@@ -1,7 +1,7 @@
 // ===== 新アトラクション用の ステージ（とおくに つくった 専用の せかい）=====
 //  どのステージも「のっている あいだだけ」見える（のりおわると かくす）ので、公園を あるく ときの 重さには ならない。
 import {STAGES, MARS_TR, JUP_TR, AU_TR} from "./df-data.js";
-import {trackPath, sstep} from "./df-coaster.js";
+import {trackPath, sstep, bankAt, bankFrame} from "./df-coaster.js";
 import {buildSweets, buildAurora, buildTerminals, dynSweets, dynAurora, genTargets, TARGETS, targetPos, frameAt, ST_AZ} from "./df-stages2.js";
 import {buildExtra} from "./df-extra.js";
 
@@ -39,9 +39,11 @@ export function buildStages(h){
             const yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2])), Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .06;
             const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, c = Math.cos(yaw), sn = Math.sin(yaw);
             // レールは 少し 太めに（遠くから 細い 1本線に 見えて 電線みたいに ならないように）。柱も ずんぐりした トラス風の 太い 柱に する
-            for(const k of [-.64, .64]) S.push({t: "b", x: mx + c * k, y: my - .1, z: mz - sn * k, w: .24, h: .26, d: Ln, c: opt.rail, ry: yaw, rx: -pit});
-            S.push({t: "b", x: mx, y: my - .62, z: mz, w: .95, h: .56, d: Ln, c: opt.spine, ry: yaw, rx: -pit});
-            if(i % 2 === 0) S.push({t: "b", x: mx, y: my - .22, z: mz, w: 1.7, h: .1, d: .24, c: "#3a3a44", ry: yaw, rx: -pit});
+            // レールも カメラと おなじ「かたむき（バンク）」で かたむける（よこに くるっと まがる ところで 線路の 下に もぐって 見えない ように）
+            const rho = tr.banked ? bankAt(P, tr, (s0 + s1) / 2) : 0, BF = bankFrame(yaw, pit, rho), rb = BF.rb, ub = BF.ub, rz = rho || undefined;
+            for(const k of [-.64, .64]) S.push({t: "b", x: mx + rb[0] * k - ub[0] * .1, y: my + rb[1] * k - ub[1] * .1, z: mz + rb[2] * k - ub[2] * .1, w: .24, h: .26, d: Ln, c: opt.rail, ry: yaw, rx: -pit, rz});
+            S.push({t: "b", x: mx - ub[0] * .62, y: my - ub[1] * .62, z: mz - ub[2] * .62, w: .95, h: .56, d: Ln, c: opt.spine, ry: yaw, rx: -pit, rz});
+            if(i % 2 === 0) S.push({t: "b", x: mx - ub[0] * .22, y: my - ub[1] * .22, z: mz - ub[2] * .22, w: 1.7, h: .1, d: .24, c: "#3a3a44", ry: yaw, rx: -pit, rz});
             if(my > 2.2 && s0 - last >= 13 && !underRail(s0, mx, my, mz)){ last = s0; cyl(S, mx, 0, mz, .5, .8, my - .95, opt.pole, 7); S.push({t: "b", x: mx, y: my - .98, z: mz, w: 2.6, h: .3, d: .7, c: opt.pole, ry: yaw}); }
             // ひかる リング（うえに 細い線を わたすと 電線みたいに 見えるので、わっかに する）
             if(s0 - gate >= opt.gateEvery){ gate = s0; const col = opt.gateCols[(Math.floor(s0 / opt.gateEvery)) % opt.gateCols.length];

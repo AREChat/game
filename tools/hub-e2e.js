@@ -67,7 +67,7 @@ async function setLang(page, l){ await page.evaluate((x) => localStorage.setItem
     if(l === "zh") check(/欢迎来到/.test(tx) && /知道了/.test(tx) && !KANA.test(tx), "案内(zh)の文字");
     if(l === "ko") check(/환영/.test(tx) && /알겠어요/.test(tx) && !KANA.test(tx), "案内(ko)の文字");
     if(l === "ja") check(/ようこそ/.test(tx) && /わかった/.test(tx), "案内(ja)の文字");
-    await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+    await page.keyboard.press("Insert"); await page.waitForTimeout(150);
     check((await page.locator("#areTips").count()) === 0, `案内(${l}): Esc で閉じる`);
     await page.reload(); await page.waitForSelector(".card"); await page.waitForTimeout(1700);
     check((await page.locator("#areTips").count()) === 0, `案内(${l}): 二度と出ない`);
@@ -356,7 +356,7 @@ async function setLang(page, l){ await page.evaluate((x) => localStorage.setItem
           const r = await ctx.request.get(u); if(r.status() !== 200) check(false, `ほかのゲームへ(${g.id}): ${x.h} → ${r.status()}`);
         }
         if(l === "en") check(links.every((x) => !KANA.test(x.t)), `ほかのゲームへ(${g.id}/en): かな ${links.filter((x) => KANA.test(x.t)).map((x) => x.t)}`);
-        await page.keyboard.press("Escape"); await page.waitForTimeout(80);
+        await page.keyboard.press("Insert"); await page.waitForTimeout(80);
         check((await page.locator("#areGameNav").count()) === 0, `Esc で とじる (${g.id})`);
       }
     }

@@ -413,12 +413,12 @@
     $("lgBtn").onclick = function(){ var order = ["ja", "en", "zh", "ko"], i = order.indexOf(L()); GK.LS.set("are_lang", order[(i + 1) % 4]); show(G.scr); };
     window.addEventListener("agegate-ok", padSync);
     window.addEventListener("storage", function(e){ if(e.key === "are_lang") show(G.scr); });
-    // B / Esc：とじる・もどる（パッドの B と ＋ も Esc として とどく）
+    // B / Fn：とじる・もどる（パッドの B と ＋ も Fn として とどく）
     var escAt = 0;
     window.addEventListener("keydown", function(e){
         if(e.key !== "Escape") return;
         var nw = performance.now(); if(nw - escAt < 160) return; escAt = nw;   // パッドの B / ＋ は 2回とどく ことがあるので 1回にまとめる
-        if(e.defaultPrevented || (window.GKI && GKI.justClosed && GKI.justClosed())) return;   // GKI が 設定パネルを とじた Esc は ここでは 使わない
+        if(e.defaultPrevented || (window.GKI && GKI.justClosed && GKI.justClosed())) return;   // GKI が 設定パネルを とじた Fn は ここでは 使わない
         var a = document.activeElement; if(a && a.tagName === "INPUT"){ a.blur(); return; }
         if(document.querySelector(".gki-modal.on")) return;
         var m = document.querySelector(".modal.on[data-closable]"); if(m){ close(m.id); e.preventDefault(); return; }

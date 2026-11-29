@@ -52,10 +52,9 @@ const FAKE = () => {
   // 声の ながさ・せりふ表（ファイル名 → [ながさ, せりふ, 字幕なし?]）
   const TAB = await page.evaluate(async () => {
     const T = {}, add = (f, d, tx, nc) => { T[f] = [d, tx, !!nc]; };
-    const ch = await import("/dream-frontier/js/df-x-cheese-lines.js"), c1 = await import("/dream-frontier/js/df-x-cosmo-lines.js"), c2 = await import("/dream-frontier/js/df-x-cosmo2-lines.js"), an = await import("/dream-frontier/js/df-announce-lines.js");
+    const ch = await import("/dream-frontier/js/df-x-cheese-lines.js"), c2 = await import("/dream-frontier/js/df-x-cosmo-lines.js"), an = await import("/dream-frontier/js/df-announce-lines.js");
     for(const [k, L] of Object.entries(ch.LINES)) add("cheese_" + k, L[2], L[1]);
-    for(const [k, L] of Object.entries(c1.COSMO_LINES)) add("cosmo_" + k, L[2], L[1]);
-    for(const [k, L] of Object.entries(c2.COSMO2_LINES)) add("cosmo2_" + k, L[2], L[1]);
+    for(const [k, L] of Object.entries(c2.COSMO_LINES)) add("cosmo_" + k, L[2], L[1]);
     for(const [k, ls] of Object.entries(an.ANN_LINES)) for(const L of ls) add(L.id, L.d, L.tx, L.nc);
     if(an.ANN_END) for(const [k, L] of Object.entries(an.ANN_END)) if(L && L.id) add(L.id, L.d, L.tx, L.nc);
     window.__TAB = T; for(const [f, v] of Object.entries(T)) window.__DUR[f] = v[0];
@@ -70,6 +69,7 @@ const FAKE = () => {
     cur = id; const e0 = errs.length;
     const r = await page.evaluate(async (id) => {
       const G = window.__df.game, a = window.__df.att.find((x) => x.id === id), TAB = window.__TAB;
+      const VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
       G.sv.coins = 99999; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true;
       window.__au.length = 0; window.__started.length = 0; window.__maxPlaying = 0;
       const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
@@ -98,7 +98,7 @@ const FAKE = () => {
       // おわったあと：声が のこって いないか
       for(let i = 0; i < 40; i++){ G.update(.05, INP); window.__simTick(G.t); }
       out.afterRide = window.__playingList().filter((x) => !/^ann_end_/.test(x.__file || x.src.split("/").pop())).length; out.mode = G.mode;
-      out.started = window.__started.map((x) => x.f); out.uniq = new Set(out.started).size;
+      out.log = VM.voiceState().log; out.started = window.__started.map((x) => x.f); out.uniq = new Set(out.started).size;
       return out;
     }, id);
     if(r.err){ check(false, r.err); continue; }
@@ -110,8 +110,12 @@ const FAKE = () => {
     check(r.mism.length === 0, tag + " 字幕と 声が ずれ：" + JSON.stringify(r.mism.slice(0, 3)) + "（" + r.mism.length + " か所）");
     check(r.capNoVoiceMax <= .85, tag + " 声が ないのに 字幕だけ " + r.capNoVoiceMax.toFixed(2) + "びょう のこった");
     check(r.afterRide === 0, tag + " ライドが おわったあとも（おわりの ひとこと いがいの）声が 鳴っている");
+    const ncN = Object.keys(TAB.T || {}).length;
     check(r.started.length === r.uniq, tag + " おなじ せりふが 2回 鳴った：" + r.started.filter((x, i) => r.started.indexOf(x) !== i).join(","));
     check(errs.length === e0, tag + " エラー：" + errs.slice(e0, e0 + 2).join(" | "));
+    // 声が 場面より おくれすぎていないか：セリフの 出番から 鳴りはじめるまでの 待ち（ほかの 声が 話している間 待つ）
+    const late = (r.log || []).filter((x) => x.wait > 1.0);
+    check(late.length === 0, tag + " 声の 待ちが 1びょう こえ：" + late.slice(0, 4).map((x) => x.file + " " + x.wait + "s").join(", ") + "（" + late.length + "本）");
     const exp = TAB.ann[id];
     if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");
     else check(r.started.length >= 8, tag + " 声が すくなすぎる（" + r.started.length + "本）");

@@ -27,7 +27,7 @@
         noPad: {ja: "パッドは まだ つながっていません（ボタンを どれか おすと つかえます）", en: "No gamepad yet (press any button to connect)", zh: "尚未连接手柄（按任意键即可使用）", ko: "게임패드 미연결 (아무 버튼이나 누르세요)"},
         padOn: {ja: "つながっている パッド：", en: "Connected pad: ", zh: "已连接手柄：", ko: "연결된 패드: "},
         kbSec: {ja: "キーボード（キーを じゆうに わりあて）", en: "Keyboard (assign any key)", zh: "键盘（自由分配按键）", ko: "키보드 (키 자유 지정)"},
-        press: {ja: "…キーを おしてください（Esc でやめる）", en: "…press a key (Esc to cancel)", zh: "…请按键（Esc 取消）", ko: "…키를 누르세요 (Esc 취소)"},
+        press: {ja: "…キーを おしてください（Fn でやめる）", en: "…press a key (Fn to cancel)", zh: "…请按键（Fn 取消）", ko: "…키를 누르세요 (Fn 취소)"},
         reset: {ja: "↩ ぜんぶ もとに もどす", en: "↩ Reset all", zh: "↩ 全部恢复默认", ko: "↩ 모두 초기화"},
         tune: {ja: "ちょうせい", en: "Tuning", zh: "调整", ko: "조정"},
         spd: {ja: "カーソルの はやさ", en: "Cursor speed", zh: "光标速度", ko: "커서 속도"},

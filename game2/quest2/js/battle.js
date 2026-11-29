@@ -207,7 +207,7 @@ export class Battle{
             if(r === 1){
                 cmdEl.hidden = false; cmdEl.innerHTML = '<div class="who">さくせん</div><div id="btCmdList"></div>';
                 const s = await UI.list(UI.$("btCmdList"), [{label: "めいれいさせろ"}, {label: "おまかせ"}], {cancel: true}); cmdEl.hidden = true;
-                if(s === 1){ this.autoAll = true; this.log("おまかせ中…（X / Esc / Bボタンで解除）"); return this._autoCmds(); }
+                if(s === 1){ this.autoAll = true; this.log("おまかせ中…（X / Fn / Bボタンで解除）"); return this._autoCmds(); }
                 continue;
             }
             if(r === 2){ const cmds = []; this.party.forEach((p, i) => { if(p.m.hp > 0) cmds[i] = {type: "run"}; }); return cmds; }

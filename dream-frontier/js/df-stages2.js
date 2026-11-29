@@ -2,7 +2,7 @@
 //  ② キラキラ・スイーツ・ブラスター … おかしの せかいを ブラスターで ねらう（絵・名前・音は ぜんぶ オリジナル）
 //  ③ オーロラ・スカイウィング … 夜空を とぶ 大ぼうけん
 import {SW_TR, AU_TR} from "./df-data.js";
-import {trackPath} from "./df-coaster.js";
+import {trackPath, bankAt, bankFrame} from "./df-coaster.js";
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 // レールの 上の ばしょ s の ざひょうと むき。よこ k の ばしょは (x + c*k, z - n*k)
@@ -98,7 +98,8 @@ export function buildAurora(K){
     // ひかりの おび（レール）と リング
     { const cols = ["#4affd8", "#6ad8ff", "#9a8aff", "#ff8ad8"]; let ring = 0;
         for(let s = 0; s < P.total - 2; s += 2.4){ const a = P.at(s), b = P.at(s + 2.4), yaw = Math.atan2(b[0] - a[0], b[2] - a[2]), pit = Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])), Ln = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) + .06, c = Math.cos(yaw), n = Math.sin(yaw), col = cols[Math.floor(s / 90) % 4];
-            for(const k of [-.9, .9]) GL.push({t: "b", x: (a[0] + b[0]) / 2 + c * k, y: (a[1] + b[1]) / 2 - .5, z: (a[2] + b[2]) / 2 - n * k, w: .26, h: .14, d: Ln, c: col, ry: yaw, rx: -pit});
+            { const rho = tr.banked ? bankAt(P, tr, s + 1.2) : 0, BF = bankFrame(yaw, pit, rho), rb = BF.rb, ub = BF.ub, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2;   /* ひかりの おびも かたむきに あわせる */
+              for(const k of [-.9, .9]) GL.push({t: "b", x: mx + rb[0] * k - ub[0] * .5, y: my + rb[1] * k - ub[1] * .5, z: mz + rb[2] * k - ub[2] * .5, w: .26, h: .14, d: Ln, c: col, ry: yaw, rx: -pit, rz: rho || undefined}); }
             if(s - ring > (s > M.helix && s < M.ship ? 20 : 66)){ ring = s;
                 const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], tl = Math.hypot(t[0], t[1], t[2]) || 1; t[0] /= tl; t[1] /= tl; t[2] /= tl;
                 let rx = t[2], rz = -t[0]; const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;   // よこ（水平）

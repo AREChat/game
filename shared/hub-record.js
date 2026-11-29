@@ -321,7 +321,7 @@
     });
     document.body.appendChild(box);
     try{ prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden"; }catch(_e){}
-    // Esc でとじる／Tab は パネルの中だけで ぐるぐる（うしろの ゲーム一覧は うごかさない）
+    // Fn でとじる／Tab は パネルの中だけで ぐるぐる（うしろの ゲーム一覧は うごかさない）
     onKey = function(ev){
       if(!box) return;
       if(ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); close(); return; }

@@ -150,7 +150,7 @@ export const cheese = {
                 const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35, p = qp(sP, lat);
                 if(Math.hypot(p.x - cam[0], p.z - cam[2]) > 40) continue;
                 const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015;
-                D.push({m, p: m, x: p.x, y: bob + jump, z: p.z, yaw: p.yaw + (i % 4 === 0 ? .9 : 0)});
+                D.push({m, p: m, x: p.x, y: bob + jump, z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035});
             }
             // ガクと ミミ：まえで おしゃべり（ライバルだけど なかよし）
             for(const [w, off, side] of [["gaku", 3.6, 1], ["mimi", 5.0, -1]]){ const p = qp(Math.min(s + off, QP.total - 3 - (side > 0 ? 0 : 1.2)), 0), sp = spk(w); D.push(SPR({m: w === "gaku" ? "ch_boy" : "ch_girl", x: p.x, y: .43 + (sp ? Math.abs(Math.sin(T * 9)) * .1 : 0) + cheer * Math.abs(Math.sin(T * 12)) * .4, z: p.z, yaw: p.yaw + Math.PI + (sp ? .5 * side : 0) + (w === "mimi" ? .4 : -.4), sx: .85, sy: .85, sz: .85}, w === "gaku" ? "ch_boy" : "ch_girl", .5)); }
@@ -197,7 +197,7 @@ export const cheese = {
         const wq = started() ? waitMinutes("cheese") : 25, step = 1.55 + (1 - Math.min(1, wq / 70)) * 2.6, per = 16, sh = (Math.floor(T / per) + ease(clamp((T % per - 11) / 3, 0, 1))) * step % step;
         for(let i = 0, s = -sh; s < L && wq > 0; i++, s += step){ if(s < 0) continue;      // まち時間 0ふん：ならんでいる人は いない
             const p = at(s); if(!p) continue; const m = "guest" + (i % 6), wave = (i % 9 === 4), lat = ((i * 5) % 3 - 1) * .35, nx = Math.cos(p.yaw) * lat, nz = -Math.sin(p.yaw) * lat;
-            D.push({m, p: m, x: p.x + nx, y: Math.abs(Math.sin(T * 2.2 + i)) * (wave ? .12 : .02), z: p.z + nz, yaw: p.yaw + Math.PI + (i % 5 === 0 ? .8 : 0)}); }   // 列は 入口（OUTQ の はじめ）へ むかって すすむので、入口の ほうを むく
+            D.push({m, p: m, x: p.x + nx, y: Math.abs(Math.sin(T * 2.2 + i)) * (wave ? .12 : .02), z: p.z + nz, yaw: p.yaw + Math.PI + (((i * 37) % 7) - 3) * .035}); }   // 列は 入口（OUTQ の はじめ）へ むかって すすむので、入口の ほうを むく
         // いせきの ゲートの うえの ねこと、あなから のぞく ねずみ
         if(!propReady("prop/cheese_gate")) D.push(SPR({m: "ch_cat", x: -95, y: 11.6, z: 62.8, yaw: Math.PI / 2 + Math.sin(T * 1.2) * .5, sx: .75, sy: .75 + Math.sin(T * 3) * .02, sz: .75}, "ch_cat", 0));
         if(propReady("prop/cheese_sign")){   // かんばんの パネルに 「いまの まち時間」を すうじで かさねる

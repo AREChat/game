@@ -47,7 +47,7 @@
     function loop(ts){
         if(!P) return; P.raf = requestAnimationFrame(loop);
         var dt = Math.min(.05, (ts - (P.last || ts)) / 1000); P.last = ts; var g = P.g;
-        if(G.paused && !$("mMenu").classList.contains("on") && !$("mInfo").classList.contains("on")){ G.paused = false; }   // Esc で ポーズ画面が とじた
+        if(G.paused && !$("mMenu").classList.contains("on") && !$("mInfo").classList.contains("on")){ G.paused = false; }   // Fn で ポーズ画面が とじた
         if(!G.paused){ ST.stepGame(g, dt); stepParts(dt); P.T += dt; }
         ctx.clearRect(0, 0, cw, chh); ST.drawGame(g, ctx, cw, chh, P.T); drawParts();
         if(g.state === "end"){

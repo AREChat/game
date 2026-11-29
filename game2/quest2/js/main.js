@@ -262,7 +262,7 @@ async function showTitle(){
     mk("🃏 ARE CARD へ", () => { location.href = "../../game4/index.html"; });
     mk("🔎 推理ゲームへ", () => { location.href = "../../game5/index.html"; });
     mk("🎡 ドリームフロンティアへ", () => { location.href = "../../dream-frontier/index.html"; });
-    $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Esc　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
+    $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Fn　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
     window.__bootDone = true;
 }
 function hideTitle(){ $("title").hidden = true; $("hud").hidden = false; document.body.dataset.mode = "field"; }

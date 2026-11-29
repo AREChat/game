@@ -64,8 +64,9 @@ const COURSE_THEMES = [
     {ground: 0x14281a, curbA: 0xffe14a, curbB: 0x2a2a2a, name: "ミステリーウッズ"},
     {ground: 0x241a3a, curbA: 0xff6fae, curbB: 0xffffff, name: "スターライトアベニュー"}
 ];
+export const GRID_I = 4;   // ならぶ ばしょは waypoint 4（waypoint 0 の ゴールラインの 少し 先）。0 に ならべると 「スタートの しゅんかんに 1周 した」と 数えて しまうため
 // コース番号(0〜31)を元に、毎回同じ形の「くねくねコース」をひとつ作る
-function buildTrack(seed){
+export function buildTrack(seed){
     const rnd = mulberry32(seed * 97531 + 12345);
     const ctrlN = 11 + Math.floor(rnd() * 4);   // 11〜14の制御点
     const baseR = 95 + rnd() * 35;
@@ -77,19 +78,32 @@ function buildTrack(seed){
         const r = baseR * (0.55 + rnd() * 0.85) + wobble;
         ctrl.push([Math.cos(theta) * r, Math.sin(theta) * r]);
     }
-    const pts = catmullRomClosed(ctrl, 14);
+    let pts = catmullRomClosed(ctrl, 14);
+    // スタート地点は「いちばん まっすぐな ところ」にする（むかしは 制御点0 の すぐ上＝カーブの とちゅうで、道の はしから 中途半端に はじまった）
+    // → ぐるっと 回して、その 場所を 先頭（waypoint 0）に する
+    (function(){
+        const n = pts.length; let best = 0, bestV = 1e9;
+        const ang = []; for(let i = 0; i < n; i++){ const a = pts[i], b = pts[(i + 1) % n], c = pts[(i + 2) % n]; let d = Math.abs(Math.atan2(c[0] - b[0], c[1] - b[1]) - Math.atan2(b[0] - a[0], b[1] - a[1])); ang.push(Math.min(d, Math.PI * 2 - d)); }
+        for(let i = 0; i < n; i++){
+            let sum = 0;
+            for(let j = -4; j <= 16; j++) sum += ang[(i + j + n * 3) % n];   // スタートの 少し うしろ〜先 の 曲がりぐあいの ごうけい
+            if(sum < bestV){ bestV = sum; best = i; }
+        }
+        best = (best - GRID_I + n) % n;   // ならぶ ばしょ（GRID_I 番目）が いちばん まっすぐな ところに なる ように、ゴールライン（waypoint 0）は その 少し うしろ
+        pts = pts.slice(best).concat(pts.slice(0, best));
+    })();
     const width = 18 + rnd() * 8;
-    return {pts, width, startX: pts[0][0], startZ: pts[0][1], theme: COURSE_THEMES[seed % COURSE_THEMES.length], courseNo: seed + 1};
+    return {pts, width, startX: pts[GRID_I][0], startZ: pts[GRID_I][1], theme: COURSE_THEMES[seed % COURSE_THEMES.length], courseNo: seed + 1};
 }
 // 障害物（コースのあちこちに置く。ぶつかると つまずく。アイテムとはちがい、消費されず ずっと残る）
-function placeObstacles(track, seed){
+export function placeObstacles(track, seed){
     const rnd = mulberry32(seed * 51913 + 777);
     const N = track.pts.length, half = track.width / 2;
     const count = 16 + Math.floor(rnd() * 10);
     const gap = Math.max(3, Math.floor(N / (count + 3)));
     const obstacles = [];
-    let idx = Math.floor(rnd() * gap);
-    while(idx < N && obstacles.length < count){
+    let idx = Math.max(GRID_I + 10, Math.floor(rnd() * gap));   // スタートの すぐ前には おかない（ならぶ ばしょ）
+    while(idx < N - Math.floor(N / 40) && obstacles.length < count){
         const p = track.pts[idx], q = track.pts[(idx + 1) % N];
         const dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz) || 1;
         const nx = -dz / len, nz = dx / len;
@@ -114,6 +128,15 @@ const ITEM_INFO = {
     10: {emoji: "📢", name: "応援メガホン"}
 };
 
+// スタートの ならび：むきは コースの 進む むき（waypoint 0 → 少し先）。よこに ならべる ほうこうは その むきに 直角（むかしは むき π/2 ・ z方向 ぎめ で、道が まがって いると はしから はみ出した）
+export const GRID_LANES = [-6, -2, 2, 6];
+export function startGrid(track){
+    const p0 = track.pts[GRID_I], q = track.pts[GRID_I + 5];
+    const dx = q[0] - p0[0], dz = q[1] - p0[1], len = Math.hypot(dx, dz) || 1, fx = dx / len, fz = dz / len;
+    const heading = Math.atan2(fx, fz), rx = fz, rz = -fx;   // 右手の よこ向き
+    return GRID_LANES.map((l, i) => ({x: p0[0] + rx * l, z: p0[1] + rz * l, heading}));
+}
+
 export function start(ctx){
     const {Input, G8, renderer, camera, makeLitScene, consumeJumpEdge, setHud, toast, showResult} = ctx;
     const scene = makeLitScene(0x9fe0ff, 0x234a2a, "race");
@@ -130,7 +153,7 @@ export function start(ctx){
     const ITEMBOX_N = 8;
     const itemBoxPts = [];
     for(let i = 0; i < ITEMBOX_N; i++){
-        const idx = Math.floor((i / ITEMBOX_N) * N);
+        const idx = Math.floor(((i + 0.5) / ITEMBOX_N) * N);   // スタート地点（0）には おかない
         itemBoxPts.push(track.pts[idx]);
     }
 
@@ -141,12 +164,12 @@ export function start(ctx){
         G8.race_set_width(track.width);
         itemBoxPts.forEach((p) => G8.race_add_itembox(p[0], p[1]));
         obstacleList.forEach((ob) => G8.race_add_obstacle(ob.x, ob.z, ob.r));
-        const lanes = [-6, -2, 2, 6];
+        const grid = startGrid(track);
         const specs = [
             {cpu: 0, mul: 1.0}, {cpu: 1, mul: 0.93}, {cpu: 1, mul: 0.97}, {cpu: 1, mul: 1.0}
         ];
         specs.forEach((s, i) => {
-            G8.race_add_car(track.startX, track.startZ + lanes[i], Math.PI / 2, s.cpu, s.mul, 0.5);
+            G8.race_add_car(grid[i].x, grid[i].z, grid[i].heading, s.cpu, s.mul, 0.5);
         });
     }
     loadRace();

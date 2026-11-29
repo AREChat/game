@@ -12,8 +12,8 @@ export const CW = 3.6;   // ろうかの はば（かたがわ）
 
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-export function buildCosmo2(K){
-    const {box, cyl, sph, pln} = K.h, L = K.mk("cosmo2", {tex: "tile", glowTint: [.9, .9, .9, .9], cloudA: .5}), S = L.solid, G = L.ground, GL = L.glow;
+export function buildCosmo(K){
+    const {box, cyl, sph, pln} = K.h, L = K.mk("cosmo", {tex: "tile", glowTint: [.9, .9, .9, .9], cloudA: .5}), S = L.solid, G = L.ground, GL = L.glow;
     const M = (n, blend) => { const m = K.h.model(n); if(blend){ m.blend = true; m.tint = [1, 1, 1, .9]; } return m.prims; };
     // ---------- 大きな ハンガー（B：あおしろ／D：くろと あか）----------
     const hall = (o, W, Z0, Z1, H, pal) => {

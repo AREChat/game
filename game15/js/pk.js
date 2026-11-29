@@ -22,7 +22,7 @@
         jg: {ja: ["良", "可", "不可"], en: ["Perfect", "Good", "Miss"], zh: ["良", "可", "不可"], ko: ["좋음", "보통", "놓침"]},
         rows: {ja: ["スコア", "良", "可", "不可", "連打", "風船", "さいだいコンボ", "せいかくさ", "魂ゲージ"], en: ["Score", "Perfect", "Good", "Miss", "Roll hits", "Balloons", "Max combo", "Accuracy", "Soul"], zh: ["得分", "良", "可", "不可", "连打", "气球", "最大连击", "准确率", "魂槽"], ko: ["점수", "좋음", "보통", "놓침", "연타", "풍선", "최대 콤보", "정확도", "혼 게이지"]},
         newbest: {ja: "🎉 ベスト更新！", en: "🎉 New best!", zh: "🎉 刷新纪录！", ko: "🎉 최고 기록!"},
-        hint: {ja: "赤：F・J　青：D・K　ポーズ：Esc", en: "Red: F/J  Blue: D/K  Pause: Esc", zh: "红：F/J　蓝：D/K　暂停：Esc", ko: "빨강: F/J  파랑: D/K  정지: Esc"},
+        hint: {ja: "赤：F・J　青：D・K　ポーズ：Fn", en: "Red: F/J  Blue: D/K  Pause: Fn", zh: "红：F/J　蓝：D/K　暂停：Fn", ko: "빨강: F/J  파랑: D/K  정지: Fn"},
         best: {ja: "ベスト", en: "Best", zh: "最高", ko: "최고"}, bigAuto: {ja: "（オート）", en: "(Auto)", zh: "（自动）", ko: "(오토)"}, bigPrac: {ja: "（れんしゅう）", en: "(Practice)", zh: "（练习）", ko: "(연습)"},
         go: {ja: "あそぶ！", en: "Play!", zh: "开始！", ko: "시작!"}, close: {ja: "とじる", en: "Close", zh: "关闭", ko: "닫기"}, setT: {ja: "せってい", en: "Settings", zh: "设置", ko: "설정"},
         tabs: {ja: ["演奏", "見た目", "音", "キー"], en: ["Play", "Look", "Sound", "Keys"]},
@@ -140,7 +140,7 @@
         $("keyHint").textContent = keyHintText(); paintSelect();
     }
     function keyName(k){ return k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k; }
-    function keyHintText(){ return {ja: "赤：" + keyName(cfg.kd1) + "・" + keyName(cfg.kd2) + "　青：" + keyName(cfg.kk1) + "・" + keyName(cfg.kk2) + "　ポーズ：Esc", en: "Red: " + keyName(cfg.kd1) + "/" + keyName(cfg.kd2) + "  Blue: " + keyName(cfg.kk1) + "/" + keyName(cfg.kk2) + "  Pause: Esc"}[lang === "ja" ? "ja" : "en"]; }
+    function keyHintText(){ return {ja: "赤：" + keyName(cfg.kd1) + "・" + keyName(cfg.kd2) + "　青：" + keyName(cfg.kk1) + "・" + keyName(cfg.kk2) + "　ポーズ：Fn", en: "Red: " + keyName(cfg.kd1) + "/" + keyName(cfg.kd2) + "  Blue: " + keyName(cfg.kk1) + "/" + keyName(cfg.kk2) + "  Pause: Fn"}[lang === "ja" ? "ja" : "en"]; }
     function paintMascots(){
         $("mascotT").innerHTML = mascotSvg(cfg.skin, "t"); $("mascotP").innerHTML = '<div class="inner">' + mascotSvg(cfg.skin, "p") + "</div>";
         $("mascotP").style.display = cfg.sMascot ? "" : "none"; $("mascotP").classList.toggle("calm", !!cfg.calm);

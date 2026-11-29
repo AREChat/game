@@ -7,7 +7,7 @@ import {ANN_LINES, ANN_END} from "./df-announce-lines.js";
 import {rideTotal} from "./df-ride.js";
 import {Snd} from "./audio.js";
 
-const OWN = {cosmo2: 1, cosmo: 1, cheese: 1, queue: 1};
+const OWN = {cosmo: 1, cheese: 1, queue: 1};
 const BASE = new URL("../voice/", import.meta.url).href;
 const SFX = new Set(["bell", "door", "clack", "belt", "whoosh", "sparkle", "rumble", "warp", "alarm", "boing", "pop", "cheer", "crash", "smash", "boo", "drop", "splash", "gold", "coin", "start", "fan", "hit", "shot"]);
 
@@ -31,6 +31,13 @@ function fire(g, R, a, L){
         else if(tok.indexOf("boom:") === 0) fxBoom(tok.slice(5), 1.2);
         else if(SFX.has(tok)) g.sfx(tok);
     }
+}
+
+// のりものが 自分で 出す「ふきだし」の 文が、アナウンスの せりふと おなじ なら true（おなじ 文を 2回 出さない：字幕は 声に あわせて 出す）
+const nz = (t) => String(t || "").replace(/[\s\u3000。、！？!?…♪・「」（）()]/g, "");
+export function annHas(id, text){
+    if(OWN[id]) return false; const ls = ANN_LINES[id]; if(!ls) return false; const n = nz(text);
+    return !!n && ls.some((L) => !L.nc && nz(L.tx) === n);
 }
 
 // 毎フレーム（updateRide の さいしょ）

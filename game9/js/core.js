@@ -450,7 +450,7 @@ function drawRadar(px, pz, yaw){
 //   左スティック／十字＝いどう　右スティック＝みまわし　ZR か A＝うつ　R か B＝グレネード　X＝リロード
 //   L＝前の武器　ZL か Y＝次の武器　＋＝タイトルにもどる
 window.ARE_PAD_OFF = () => !!G.running || (scrs["s-br"].classList.contains("on") && $("brRes").hidden);   // 遊んでいるあいだは、メニュー用のパッド操作（are-pad.js）を止める
-window.addEventListener("keydown", (e) => {            // B（もどる）：メニューでは ひとつ前へ（are-pad.js が B と ＋ を Esc として送ってくる）
+window.addEventListener("keydown", (e) => {            // B（もどる）：メニューでは ひとつ前へ（are-pad.js が B と ＋ を Fn として送ってくる）
     if(e.key !== "Escape" || G.running) return;
     const nowT = performance.now(); if(window.__g9EscT && nowT - window.__g9EscT < 150) return; window.__g9EscT = nowT;
     if(window.__g9PadBackT && nowT - window.__g9PadBackT < 700) return;     // ＋ で いま もどった直後の、おしっぱなしの 2回目は 無視

@@ -231,7 +231,7 @@ export class Battle{
                 cmdEl.hidden = false; cmdEl.innerHTML = '<div class="who">さくせん</div><div id="btCmdList"></div>';
                 const cur = this.c.S.tactic || "free";
                 const s = await UI.list(UI.$("btCmdList"), TACTICS.map((t) => ({label: t.n, meta: (t.id === cur ? "★ " : "") + t.d})), {cancel: true}); cmdEl.hidden = true;
-                if(s >= 0 && TACTICS[s].id !== "free"){ this.tactic = TACTICS[s].id; this.c.S.tactic = this.tactic; this.autoAll = true; this.log(TACTICS[s].n + "！（X / Esc / Bボタンで やめる）"); return this._autoCmds(); }
+                if(s >= 0 && TACTICS[s].id !== "free"){ this.tactic = TACTICS[s].id; this.c.S.tactic = this.tactic; this.autoAll = true; this.log(TACTICS[s].n + "！（X / Fn / Bボタンで やめる）"); return this._autoCmds(); }
                 if(s === 0){ this.tactic = "free"; this.c.S.tactic = "free"; }
                 continue;
             }

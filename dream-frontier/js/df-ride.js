@@ -1,6 +1,6 @@
 // ===== 新アトラクション（ジェット・ワールドツアー／スイーツ・ブラスター／オーロラ・スカイウィング）の のりもの ロジック =====
 //  Game から よばれる：coasterInit（のりこみ）／coasterUpdate（いちフレーム）／coasterCamera（カメラ）／stageName（見せる 舞台）
-import {trackPath, simBoomerang, simScripted, sample, coasterCam, sstep} from "./df-coaster.js";
+import {trackPath, simBoomerang, simScripted, sample, coasterCam, spinView, sstep} from "./df-coaster.js";
 import {genTargets, TARGETS, targetPos} from "./df-stages2.js";
 import {bootDfWasm} from "./df-wasm.js";
 
@@ -52,9 +52,10 @@ export function coasterUpdate(g, dt, inp){
     // ターンテーブル（木星：てっぺんで ぐるっと むきを かえる）／スピン（スイーツ）
     let turn = 0; if(A.turntable && tb.marks.top !== undefined) turn = sstep((R.ct - (tb.marks.top + .8)) / 2.6);
     const cc = coasterCam(D.path, tr, S, R.cst, {eye: R.a.eye, turn, t: g.t, dt});
-    let yaw = cc.yaw;
-    if(A.spins){ for(const sp of A.spins){ const m = M[sp.at]; if(m === undefined) continue; yaw += sp.turns * 2 * Math.PI * sstep((S.s - m) / sp.len) * (S.s < m + sp.len ? 1 : 0); } }
-    const cam = R.camOut = {eye: cc.eye, yaw: yaw + g.lookYaw, pitch: cc.pitch + g.lookPitch, roll: cc.roll, fov: cc.fov, G: cc.G, speed: cc.speed, P: cc.P};
+    let yaw = cc.yaw, pitch = cc.pitch, roll = cc.roll, spin = 0;
+    if(A.spins){ for(const sp of A.spins){ const m = M[sp.at]; if(m === undefined) continue; spin += sp.turns * 2 * Math.PI * sstep((S.s - m) / sp.len) * (S.s < m + sp.len ? 1 : 0); } }
+    if(spin){ if(cc.Ub){ const v = spinView(cc.F, cc.Ub, spin); yaw = v.yaw; pitch = v.pitch; roll = v.roll; } else yaw += spin; }
+    const cam = R.camOut = {eye: cc.eye, yaw: yaw + g.lookYaw, pitch: pitch + g.lookPitch, roll, fov: cc.fov, G: cc.G, speed: cc.speed, P: cc.P};
     // シューティング
     if(free){
         R.fire = Math.max(0, R.fire - dt); R.comboT -= dt; if(R.comboT <= 0) R.combo = 0;

@@ -231,7 +231,7 @@
         GKI.onBack(function(){ if(S.scr !== "title") $("exitBtn").click(); });
         $("wi").setAttribute("data-pad-text", "1");
     }
-    document.addEventListener("keydown", function(e){   // ことば入力中の Esc：入力をやめる
+    document.addEventListener("keydown", function(e){   // ことば入力中の Fn：入力をやめる
         if(S.scr !== "play") return;
         if(e.key === "Escape"){ S.held = null; $("wi").blur(); }
     });

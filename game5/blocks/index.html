@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8"><script src="../../protect.js"></script><script src="../../shared/are-sync.js?v=1"></script><script src="../../shared/are-padmap.js"></script>
+<meta charset="UTF-8"><script src="../../shared/are-fnkey.js"></script>
+<script src="../../protect.js"></script><script src="../../shared/are-sync.js?v=1"></script><script src="../../shared/are-padmap.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="are-orient" content="portrait">
 <script src="../../shared/are-orient.js"></script>
@@ -395,8 +396,8 @@ function startGame(r){
 }
 function buildHelp(){
   $("helpBox").innerHTML=role==="erase"
-   ? '<kbd>←</kbd><kbd>→</kbd> いどう　<kbd>↑</kbd><kbd>X</kbd> まわす　<kbd>Z</kbd> ぎゃくまわし<br><kbd>↓</kbd><kbd>Space</kbd><kbd>Enter</kbd> いっきに おとす<br><kbd>C</kbd><kbd>Shift</kbd> HOLD　<kbd>P</kbd><kbd>Esc</kbd> ポーズ<br>プロコン：十字←→=いどう ↑=まわす ↓=いっきに<br>R/A=まわす L/B=ぎゃくまわし ZL/ZR=いっきに Y=HOLD +=ポーズ'
-   : '<kbd>1</kbd>〜<kbd>7</kbd> パーツを おくる<br><kbd>G</kbd> おじゃまブロック<br><kbd>F</kbd> AIを あせらせる<br><kbd>←</kbd><kbd>→</kbd> えらぶ　<kbd>Enter</kbd> おくる<br><kbd>P</kbd><kbd>Esc</kbd> ポーズ<br>プロコン：十字=えらぶ A=おくる X=おじゃま Y=あせらせる';
+   ? '<kbd>←</kbd><kbd>→</kbd> いどう　<kbd>↑</kbd><kbd>X</kbd> まわす　<kbd>Z</kbd> ぎゃくまわし<br><kbd>↓</kbd><kbd>Space</kbd><kbd>Enter</kbd> いっきに おとす<br><kbd>C</kbd><kbd>Shift</kbd> HOLD　<kbd>P</kbd><kbd>Fn</kbd> ポーズ<br>プロコン：十字←→=いどう ↑=まわす ↓=いっきに<br>R/A=まわす L/B=ぎゃくまわし ZL/ZR=いっきに Y=HOLD +=ポーズ'
+   : '<kbd>1</kbd>〜<kbd>7</kbd> パーツを おくる<br><kbd>G</kbd> おじゃまブロック<br><kbd>F</kbd> AIを あせらせる<br><kbd>←</kbd><kbd>→</kbd> えらぶ　<kbd>Enter</kbd> おくる<br><kbd>P</kbd><kbd>Fn</kbd> ポーズ<br>プロコン：十字=えらぶ A=おくる X=おじゃま Y=あせらせる';
 }
 
 /* ========== けす役 ========== */

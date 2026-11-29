@@ -37,7 +37,7 @@ function begin(it){
     CH.cur = it; it.t0 = it.g.t; it.playing = false; it.done = false;
     const R = it.R, g = it.g;
     if(!it.nocap){ R.cap = it.cap = {who: it.who, text: it.text, until: g.t + it.dur + .8, from: g.t}; }
-    CH.log.push({file: it.file, at: g.t, dur: it.dur});
+    CH.log.push({file: it.file, at: g.t, dur: it.dur, wait: +(g.t - it.born).toFixed(2)});
     if(!Snd.isOn()){ it.silent = true; return; }
     try{
         const a = audioFor(urlOf(it.file)); it.a = a; a.volume = vol();

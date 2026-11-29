@@ -59,7 +59,7 @@ export const Input = {
         mx += this._stick.x; my += this._stick.y;
         h.up = !!(K.ArrowUp || K.w); h.down = !!(K.ArrowDown || K.s); h.left = !!(K.ArrowLeft || K.a); h.right = !!(K.ArrowRight || K.d);
         if(this._stick.y > .6) h.up = true; if(this._stick.y < -.6) h.down = true; if(this._stick.x < -.6) h.left = true; if(this._stick.x > .6) h.right = true;
-        // 一般的なPCゲームの配置：移動=WASD/矢印  決定・話す=Space/Enter/F  キャンセル・スキップ=X/Backspace/Esc  メニュー=Esc/Tab/M/I  オート=V  ダッシュ=Shift  カメラ=Q/E
+        // 一般的なPCゲームの配置：移動=WASD/矢印  決定・話す=Space/Enter/F  キャンセル・スキップ=X/Backspace/Fn  メニュー=Fn/Tab/M/I  オート=V  ダッシュ=Shift  カメラ=Q/E
         h.ok = !!(K.Enter || K.f || K.z || K[" "] || this._touchBtn.ok);
         h.cancel = !!(K.Escape || K.x || K.Backspace || this._touchBtn.cancel);
         h.menu = !!(K.Escape || K.Tab || K.m || K.i || this._touchBtn.menu);

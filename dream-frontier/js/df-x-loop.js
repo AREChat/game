@@ -1,7 +1,7 @@
 // ===== ギャラクシー・ループ（360°ループの 絶叫コースター）=====
 //  リフトで てっぺんまで → 大ドロップ → ほんものの 360°ループ ×2 → バンク・ヘアピン・コークスクリュー・ヘリックス。
 //  カメラは レールに ぴったり ついて、さかさまの ときも ちゃんと さかさまに なる。ネオンの リングを くぐろう！
-//  E（スマホは 🙌ボタン）で ばんざい！ 3かい いじょうで ボーナス。さいごまで のると スタンプ。ゆっくり おりる ときは Q / Esc。
+//  E（スマホは 🙌ボタン）で ばんざい！ 3かい いじょうで ボーナス。さいごまで のると スタンプ。ゆっくり おりる ときは Q / Fn。
 import {TAU, clamp, lerp, wrapPi, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {buildCourse, simulate, sampleAt, frame, sAtTime, speedAt, gAt} from "./df-x-loop-track.js";
 
