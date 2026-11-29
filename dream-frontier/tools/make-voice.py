@@ -12,6 +12,11 @@ V = {"gf": ("jf_tebukuro", 1.0, 1.0), "gm": ("jm_kumo", 1.0, 1.0), "gaku": ("jm_
      "cmd": ("jm_kumo", 0.97, 0.80), "gov": ("jm_kumo", 0.80, 0.64), "pico": ("jf_nezumi", 1.02, 1.38), "bot": ("jf_nezumi", 1.0, 1.22), "pilot": ("jm_kumo", 1.04, 1.02),
      "pyon": ("jf_alpha", 1.08, 1.34), "fox": ("jm_kumo", 1.1, 1.02), "bear": ("jm_kumo", .8, .6), "doll": ("jf_tebukuro", 1.0, 1.2),
      "po": ("jm_kumo", 1.04, 1.22), "do": ("jf_gongitsune", 1.1, .9)}
+try:
+    from ann_extra import VOICES as _AV
+    V.update(_AV)   # ルル・ハカセ・ボン・ばあや・ジョー
+except ImportError:
+    pass
 MAP = {"a": "a", "i": "i", "u": "ɯ", "e": "e", "o": "o", "A": "a", "I": "i", "U": "ɯ", "E": "e", "O": "o", "N": "ɴ", "cl": "ʔ",
        "k": "k", "g": "ɡ", "s": "s", "sh": "ɕ", "z": "z", "j": "ʥ", "t": "t", "ts": "ʦ", "ch": "ʨ", "d": "d", "n": "n", "ny": "ɲ", "h": "h", "hy": "ç", "f": "ɸ",
        "b": "b", "p": "p", "m": "m", "y": "j", "r": "ɾ", "w": "w", "ky": "kʲ", "gy": "ɡʲ", "py": "pʲ", "by": "bʲ", "my": "mʲ", "ry": "ɾʲ", "dy": "dʲ", "ty": "tʲ", "v": "b"}

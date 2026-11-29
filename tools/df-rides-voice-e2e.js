@@ -11,7 +11,7 @@
 "use strict";
 const {chromium} = require("playwright");
 const BASE = process.env.BASE || "http://localhost:8098";
-let ok = 0, ng = 0, cur = "";
+let ok = 0, ng = 0, cur = ""; const DUMP = {};   // DUMP=/tmp/x.json で、のりものごとの ながさと 声の はじまりの じこくを かきだす（tools/place_ann_extra.py が つかう）
 function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " + m); } }
 
 const FAKE = () => {
@@ -102,10 +102,11 @@ const FAKE = () => {
       // おわったあと：声が のこって いないか
       for(let i = 0; i < 40; i++){ G.update(.05, INP); window.__simTick(G.t); }
       out.afterRide = window.__playingList().filter((x) => !/^ann_end_/.test(x.__file || x.src.split("/").pop())).length; out.mode = G.mode;
-      out.log = VM.voiceState().log; out.started = window.__started.map((x) => x.f); out.uniq = new Set(out.started).size;
+      out.log = VM.voiceState().log; out.startedT = window.__started.map((x) => [x.f, +(x.t - out.simT0).toFixed(2)]); out.started = window.__started.map((x) => x.f); out.uniq = new Set(out.started).size;
       return out;
     }, id);
     if(r.err){ check(false, r.err); continue; }
+    if(process.env.DUMP){ DUMP[id] = {dur: r.dur, lines: r.startedT}; }
     const endAudio = r.started.filter((f) => /^ann_end_/.test(f)); r.started = r.started.filter((f) => !/^ann_end_/.test(f)); r.uniq = new Set(r.started).size;
     check(endAudio.length <= 1, id + " おわりの ひとことが 2回 鳴った");
     const tag = id + "（" + r.dur + "びょう, 声 " + r.started.length + "本）";
@@ -127,6 +128,7 @@ const FAKE = () => {
     console.log("  " + tag + " 字幕 " + r.subs + "回 さいだい同時 " + r.maxPlaying + (r.mism.length ? " ずれ " + r.mism.length : ""));
   }
   check(errs.length === 0, "ページの エラー: " + errs.slice(0, 3).join(" | "));
+  if(process.env.DUMP) require("fs").writeFileSync(process.env.DUMP, JSON.stringify(DUMP));
   await browser.close();
   console.log("\n" + (ng ? "NG " + ng + " 件 / " : "") + "OK（" + ok + " 項目）");
   process.exit(ng ? 1 : 0);

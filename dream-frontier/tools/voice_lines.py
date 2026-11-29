@@ -250,3 +250,11 @@ try:
         L["cs3_x_" + _k] = (_WM.get(_w, _w), _t)
 except ImportError:
     pass
+# 2026-11-30 #142：のりものの おしゃべり（ルル・ハカセ・ボン・ばあや・ジョー）
+try:
+    from ann_extra import X as _AX
+    for _r, _ls in _AX.items():
+        for _i, (_w, _t) in enumerate(_ls):
+            L["ann_%s_x%d" % (_r, _i + 1)] = (_w, _t)
+except ImportError:
+    pass
