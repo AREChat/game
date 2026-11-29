@@ -1,5 +1,5 @@
 "use strict";
-// ===== 100この事件（第1〜20章 × 各5話）の「なかみ」を、プレイヤーごとに 1回だけ 決める =====
+// ===== 100この事件（第1〜20章 × 各3話）の「なかみ」を、プレイヤーごとに 1回だけ 決める =====
 // ・人の名前・「好きな◯◯」は、100この事件ぜんぶのなかで、ひとつも かぶらない（同じ文字列は 二度と出さない）。
 //   （時間・順番の項目だけは、くりかえしてOK）
 // ・被害者・犯人は、話ごとに ランダム。
@@ -13,7 +13,7 @@
   function rng(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(r, a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var RESERVED = ["切札", "勝", "島田", "相田", "島田会長", "切札 勝", "坂井"];
-  var EPS = 5;
+  var EPS = 3;
 
   function tryBuild(seed){
     var r = rng(seed), used = {}, bad = [];
@@ -45,7 +45,7 @@
         var rs = shuffle(r, CAST[c].roles.map(function(_, i){ return i; })).slice(0, ch.n);
         var victim = Math.floor(r() * ch.n), culprit; do{ culprit = Math.floor(r() * ch.n); }while(culprit === victim);
         eps[c][e] = {c: c, e: e, n: ch.n, m: ch.m, names: names, roleIdx: rs, likes: [], victim: victim, culprit: culprit,
-          order: e === 2 || e === 4, toff: Math.floor(r() * (10 - ch.n + 1)), eseed: Math.floor(r() * 2147483647)};
+          order: e === 2, toff: Math.floor(r() * (10 - ch.n + 1)), eseed: Math.floor(r() * 2147483647)};
       }
     }
     // 2) 「好きな◯◯」：人数の多い話から先に くばる（あとで 足りなくならないように）
