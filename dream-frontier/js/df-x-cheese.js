@@ -11,6 +11,7 @@ import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark} from "./df-x-cheese-art.js";
 import {propReady} from "./df-props.js";
+import {speak, stopVoices, voiceTick, preloadVoices} from "./df-voice.js";
 
 export const QT = 360, BT = 7, RT = 317, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
 export const BOARD = {x: -72, z: 56};
@@ -45,17 +46,18 @@ function qs(t){ ensure(); const N = 26, per = QT / N, k = Math.min(N, Math.floor
 
 // ---------- 音声・字幕 ----------
 function say(g, R, id){
-    const L = LINES[id]; if(!L) return; R.cap = {id, who: L[0], text: L[1], until: g.t + L[2] + .8, from: g.t};
-    if(!Snd.isOn()) return;
-    try{ const a = new Audio(VOICE + "cheese_" + id + ".mp3"); a.volume = clamp(.5 + Snd.getSeVol() * .6, 0, 1); a.play().catch(() => {}); R.voices = R.voices || []; R.voices.push(a); if(R.voices.length > 6) R.voices.shift(); }catch(_e){}
+    const L = LINES[id]; if(!L) return;
+    speak(g, R, "cheese_" + id, L[0], L[1], L[2]);   // 声は 共通の 1本道（df-voice.js）：かさねて 鳴らさない／字幕は 声に あわせる
 }
 function events(){
     const E = [[3, "q01"], [34, "q02"], [62, "q03"], [68, "q04"], [76, "q05"], [83, "q06"], [120, "q07"], [160, "q08"], [200, "q09"], [206, "q10"], [238, "q11"], [246, "q12"], [300, "q13"], [336, "q14"], [QT + .8, "b01"], [QT + 3.8, "b02"]];
     const at = (k, u, id) => E.push([QT + BT + RP.tS[k] + u, id]);
     at(0, .1, "n1"); at(0, 2.9, "n2"); at(0, 5.3, "n3"); at(0, 7.6, "s1b"); at(0, 9.6, "s1a"); at(0, 14, "s1c"); at(0, 19, "s1d"); at(1, 3, "s2a"); at(1, 11, "s2b"); at(2, 4, "s3a"); at(2, 12, "s3b"); at(3, 3, "s4a"); at(3, 20.5, "s4b"); at(3, 26, "ouch");
-    at(4, 3, "s5a"); at(4, 17, "s5b"); at(5, 4, "s6a"); at(5, 16, "s6b"); at(6, 3, "s7a"); at(6, 17, "s7b"); at(7, 3, "s8a"); at(7, 14, "s8b"); at(7, 30, "s8c"); at(7, 37, "s8d"); at(7, 41, "s8e"); E.push([TOT - 5, "end"]);
+    at(4, 3, "s5a"); at(4, 17, "s5b"); at(5, 4, "s6a"); at(5, 16, "s6b"); at(6, 3, "s7a"); at(6, 17, "s7b"); at(7, 3, "s8a"); at(7, 14, "s8b"); at(7, 30, "s8c"); at(7, 37, "s8d"); at(7, 38.4, "s8e"); E.push([TOT - 3.7, "end"]);   // 「やったー」「たのしかったー」「ごらんいただき…」が かさならない じかんに（ライドは TOT+3.2 まで）
     return E.sort((a, b) => a[0] - b[0]);
 }
+
+export const schedule = () => { ensure(); return events().map((e) => ({t: e[0], id: e[1]})); };   // テスト用：セリフの 予定表（ライドじかん, せりふID）
 
 // ---------- なげる チーズの まと ----------
 function makeTargets(){
@@ -81,6 +83,7 @@ function tpos(tg, t, R){
 export const cheese = {
     build(K){ ensure(); buildModels(K); buildStage(K, RP.P); buildPark(K, BOARD); },
     init(g, R, a){
+        stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
         ensure(); R.sb = RP.sb; R.targets = makeTargets(); R.shots = []; R.fx = []; R.score = 0; R.hits = 0; R.cap = null; R.ev = events(); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
@@ -98,6 +101,7 @@ export const cheese = {
     },
     update(g, R, dt, inp){
         const t = R.t, T = g.t;
+        voiceTick(g);   // 声の 1本道を すすめる（おわった せりふの 字幕を 消し、つぎを 鳴らす）
         if(R.skipReq && t < QT - 1){ R.skipReq = false; R.fast = true; R.t = QT - .01; return; }
         R.skipReq = false;
         // ---- イベント（セリフ）----
@@ -183,7 +187,7 @@ export const cheese = {
         for(const f of R.fx){ const u = (t - f.t) / .9; if(u < 0 || u > 1) continue; for(let q = 0; q < 8; q++){ const a = q / 8 * TAU + f.id; D.push({s: "star", x: f.x + Math.cos(a) * u * 2.2, y: f.y + Math.sin(a * 2) * .6 + u * 1.2, z: f.z + Math.sin(a) * u * 2.2, w: .7 * (1 - u), h: .7 * (1 - u), c: f.c, a: 1 - u}); } }
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
-    end(g, R, ok){ clearRoot(); bodyOn("cheese", false); if(R.voices) for(const a of R.voices){ try{ a.pause(); }catch(_e){} } },
+    end(g, R, ok){ clearRoot(); bodyOn("cheese", false); stopVoices(R); },
     // ---- 公園を あるいて いる ときの ならび場（ひとが ならんでいる ふんいき）----
     walkDyn(g, D){
         const T = g.t, dx = g.x - BOARD.x, dz = g.z - BOARD.z, dist = Math.hypot(dx, dz); if(dist > 140) return;

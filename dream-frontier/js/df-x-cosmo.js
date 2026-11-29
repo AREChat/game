@@ -5,7 +5,7 @@
 //  ④ ワープで もどって ドックに ちゃくち
 //  声（キャプテン・ガイド・ロボ）は voice/cosmo_*.mp3（オリジナルの 合成音声）。キャラクター・絵・音は すべて この ゲームの オリジナル。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
-import {speak, stopVoices, capShow, capHide} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide} from "./df-voice.js";
 import {COSMO_LINES} from "./df-x-cosmo-lines.js";
 
 export const OX = 3000, OZ = 3000;
@@ -113,7 +113,7 @@ export const cosmo = {
         let id = (g._cosmoPat !== undefined) ? g._cosmoPat : Math.floor(Math.random() * 100);
         if(g._cosmoPat === undefined && id === g.sv.cosmoLast) id = (id + 1 + Math.floor(Math.random() * 98)) % 100;   // おなじ パターンが つづかない
         R.pat = id; R.dest = id % 10; R.ev = (id / 10) | 0; g.sv.cosmoLast = id; g.sv.cosmoSeen = seen.slice(0, id) + "1" + seen.slice(id + 1);
-        R.fresh = seen[id] !== "1"; R.rnd = rng(id * 977 + 13); R.flags = {}; R.cm = {roll: 0, yaw: 0, pitch: 0, fov: 0, shake: 0}; R.t = 0; R.voices = []; R.cap = null;
+        R.fresh = seen[id] !== "1"; R.rnd = rng(id * 977 + 13); R.flags = {}; R.cm = {roll: 0, yaw: 0, pitch: 0, fov: 0, shake: 0}; R.t = 0; R.voices = []; R.cap = null; stopVoices(R); preloadVoices(Object.keys(COSMO_LINES).map((k) => "cosmo_" + k));
         R.rock = []; R.fl = 0;
         bodyOn("cosmo", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh", "", "left:10px;top:8px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh", "", "left:10px;bottom:9%;font-size:clamp(11px,2.4vw,14px)"), count: el("div", "xbig", "", "top:18%;font-size:clamp(60px,16vw,140px);color:#ffe27a")};

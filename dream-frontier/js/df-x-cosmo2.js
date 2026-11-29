@@ -5,7 +5,7 @@
 //  ぜんぶ この ゲームの オリジナル（ほかの 作品の 名前・キャラ・絵・音は つかっていません）。
 //  3つの ルート × 2つの フィナーレ × 3いろの たまご ＝ 18パターンの うち どれかが ランダムに あたる。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
-import {speak, stopVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
 import {COSMO2_LINES} from "./df-x-cosmo2-lines.js";
 import {buildCosmo2, O, COLS, CORR, CW, rng2} from "./df-x-cosmo2-art.js";
 const sn = Math.sin, cs = Math.cos;
@@ -34,7 +34,7 @@ export const cosmo2 = {
         let id = (g._cosmo2Pat !== undefined) ? g._cosmo2Pat : Math.floor(Math.random() * N_PAT);
         if(g._cosmo2Pat === undefined && id === g.sv.cosmo2Last) id = (id + 1 + Math.floor(Math.random() * (N_PAT - 2))) % N_PAT;
         R.pat = id; R.route = id % 3; R.fin = ((id / 3) | 0) % 2; R.egg = ((id / 6) | 0) % 3; g.sv.cosmo2Last = id; R.fresh = mask[id] !== "1"; g.sv.cosmo2Seen = mask.slice(0, id) + "1" + mask.slice(id + 1);
-        R.t = 0; R.flags = {}; R.voices = []; R.cap = null; R.cm = {shake: 0}; R.rnd = rngf(id * 31 + 7);
+        R.t = 0; R.flags = {}; R.voices = []; R.cap = null; stopVoices(R); preloadVoices(Object.keys(COSMO2_LINES).map((k) => "cosmo2_" + k)); R.cm = {shake: 0}; R.rnd = rngf(id * 31 + 7);
         bodyOn("cosmo", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh", "", "left:10px;top:8px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh", "", "left:10px;bottom:9%;font-size:clamp(11px,2.4vw,14px)")};
         r.appendChild(R.h.top); r.appendChild(R.h.hint);
