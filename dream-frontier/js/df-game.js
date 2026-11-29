@@ -12,7 +12,7 @@ import {stageDyn} from "./df-stages.js";
 import {spriteReady} from "./df-sprites.js";
 import {bootDfWasm} from "./df-wasm.js";
 import {X} from "./df-extra.js";
-import {BoardScene, boardInfo} from "./df-board.js";
+import {BoardScene, boardInfo, DismountScene, dismountInfo} from "./df-board.js";
 // どうぶつ・おばけ・ほしのこ：絵（img/chara/<名前>_f|r|l|b.webp）が そろって いれば 絵で、なければ 今までの 手作りの 3D モデルで 出す
 const SPRITE_MODELS = {giraffe: 0, elephant: 0, fluffy: 0, lion: 0, ghost: .3, starkid: 0};   // 値：絵の 足もとを ずらす 高さ（モデルの 原点が 足もとでは ないもの）
 
@@ -263,6 +263,26 @@ export class Game{
             else this.stamp(a.id);
         } else if(!quiet) this.ui.toast("のりものから おりた。");
         this.save();
+        this.startDismount(a, ok, R);
+    }
+    // ---- おりる ときの 演出（ゴール → のりばに もどる → とまる → バー あがる → おりる）：2026-11-29 ----
+    startDismount(a, ok, R){
+        if(!a || a.orig || a.kind === "queue" || !a.board || this.mode !== "walk") return;   // キューラインは 対象外
+        const dm = this.sv.dm || (this.sv.dm = {}), n = dm[a.id] || 0; dm[a.id] = n + 1;
+        const short = n >= 2 || !!this.auto.on || !ok;
+        this.mode = "dismount"; this.dm = new DismountScene(this, a, dismountInfo(a), {ok, short}); this.dmA = a; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0;
+    }
+    updateDismount(dt, inp){
+        const D = this.dm; if(!D){ this.mode = "walk"; return; }
+        if(inp.esc || inp.act2 || inp.act) D.skipReq = true;
+        if(D.update(dt, true)) this.finishDismount();
+    }
+    finishDismount(){
+        const D = this.dm, a = this.dmA; if(D){ this.yaw = D.outYaw; D.destroy(); }
+        this.dm = null; this.mode = "walk"; if(D){ this.x = D.stop[0]; this.z = D.stop[1]; } else { this.x = a.board.x; this.z = a.board.z; } this.pitch = 0; this.lookYaw = this.lookPitch = 0;
+        try{ this.ui.el.frame.className = ""; this.ui.el.frame.style.opacity = ""; }catch(_e){}
+        if(this.auto.on) this.auto.wait = Math.max(this.auto.wait || 0, 1.2);
+        this.save();
     }
 
     // ---- いちフレーム ----
@@ -285,6 +305,7 @@ export class Game{
             if(this.t - (this._sv || 0) > 10){ this._sv = this.t; this.save(); }
         } else if(this.mode === "ride") this.updateRide(dt, inp);
         else if(this.mode === "board") this.updateBoard(dt, inp);
+        else if(this.mode === "dismount") this.updateDismount(dt, inp);
         // 別の 舞台（火星・木星・スイーツ・オーロラ）を 走っている 間は、パークの 地名（ファンタジー・グローブ など）を 出さない
         if(!(this.mode === "ride" && this.ride && this.ride.A && this.ride.A.stage)){
             const z = zoneAt(this.x, this.z); if(z !== this.zone){ this.zone = z; this.ui.area(AREA_NAMES[z]); this.hooks.zone && this.hooks.zone(z); }
@@ -360,6 +381,7 @@ export class Game{
     camera(){
         const R = this.ride; let cam = {eye: [this.x, this.eyeH + Math.sin(this.bob) * .035, this.z], yaw: this.yaw, pitch: this.pitch, fov: this.fov};
         if(this.mode === "board" && this.bd) return this.bd.camera(cam);
+        if(this.mode === "dismount" && this.dm) return this.dm.camera(cam);
         if(this.mode !== "ride" || !R) return cam; if(R.xm) return R.xm.camera(this, R); const a = R.a, t = R.t;
         const shake = this.shake ? (Math.random() - .5) * this.shake * .12 : 0;
         if(a.kind === "track"){ const p = this.paths[a.id], P = p.at(R.s), Q = p.at(R.s + 1.8), P2 = p.at(R.s + 5); const yw = yawOf(P, Q), pt = pitchOf(P, P2) * .8; cam = {eye: [P[0], P[1] + a.eye, P[2]], yaw: yw + this.lookYaw, pitch: pt + this.lookPitch + shake, fov: 72 + (R.v || 0) * .5}; if(a.id === "boat" || a.id === "safari" || a.id === "splash") cam.eye[1] += Math.sin(t * 1.7) * .03; }
