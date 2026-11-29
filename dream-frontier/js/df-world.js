@@ -261,6 +261,7 @@ export function buildWorld(){
     if(has("cheese_gate")) PR.push({img: "prop/cheese_gate", x: GATE.x, y: 0, z: GATE.z, h: GATE.h, w: GATE.w, yaw: GATE.yaw, two: true});   // チーズいせきの もん（絵）
     if(has("cheese_sign")) PR.push({img: "prop/cheese_sign", x: SIGN.x, y: 0, z: SIGN.z, h: SIGN.h, w: SIGN.w, yaw: SIGN.yaw, two: true});   // チーズいせきの まち時間かんばん（すうじは ゲーム中に かさねる）
     if(hasB("dome_front")) PR.push({img: "bld/dome_front", x: 62, y: 0, z: -49.4, h: 12, w: 22, yaw: 0, two: true});   // コスモ・ドーム
+    if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -69.5, h: 11, w: 20, yaw: 0, two: true}); sol(86, -69.5, 7); }   // コスモクルーズの 基地（のりばの うしろ）
     if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [36, 43, 50]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
     if(has("trashcan")) for(const [x, z] of [[-21, 1.5], [21, 1.5], [-3.5, 20], [3.5, 20]]){ prop("trashcan", x, z, 1.4); shadow(x, z, .7); sol(x, z, .5); }
     if(has("balloons")) for(const [x, z] of [[-6.5, -9.5], [6.5, -9.5], [-3.2, 29], [3.2, 29]]){ prop("balloons", x, z, 3.3); }
@@ -272,7 +273,7 @@ export function buildWorld(){
     {
         const KEEP = /board_station|bld\/|cloud|mountain|lamp|bench|signpost|trashcan|balloons/;
         const samples = [];
-        for(const a of ATTRACTIONS){ if(a.kind !== "track" || !a.pts) continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); samples.push([t[0], t[1], t[2]]); } }
+        for(const a of ATTRACTIONS){ if((a.kind !== "track" && a.id !== "splash") || !a.pts) continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); samples.push([t[0], t[1], t[2]]); } }
         const removed = [];
         for(let i = PR.length - 1; i >= 0; i--){
             const pr = PR[i]; if(pr.far || KEEP.test(pr.img)) continue;

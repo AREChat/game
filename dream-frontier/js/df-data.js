@@ -25,7 +25,8 @@ export const ZONES = {
     kart: {fog: [.72, .87, 1], near: 110, far: 300, amb: [.68, .72, .82], light: [.4, .85, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     cheeseq: {fog: [.42, .3, .16], near: 30, far: 120, amb: [.86, .74, .56], light: [.3, .8, .4]},
-    cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]}
+    cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]},
+    splash: {fog: [.62, .84, .98], near: 46, far: 190, amb: [.8, .84, .92], light: [.4, .85, .45]}   // ログ・スプラッシュ（ライドの なかは df-x-splash.js が spl_cur を ゾーンごとに かえる）
 };
 export const AREA_NAMES = {center: "セントラル・ガーデン", grove: "ファンタジー・グローブ", sky: "スカイ・コースト", manor: "ミステリー・マナー", lagoon: "ブルー・ラグーン"};
 export const zoneAt = (x, z) => (x > 52 && Math.abs(z) < 40) ? "manor" : (x > 52 && z >= 40 && z < 56) ? "manor" : x < -30 ? "grove" : z < -30 ? "sky" : z > 56 ? "lagoon" : "center";
@@ -56,8 +57,7 @@ export const ATTRACTIONS = [
     {id: "puzzle", n: "ミステリー・マナーの きんこ", area: "manor", kind: "quest", coin: 0, desc: "やかたの 3つの てがかりで きんこを あける。", ref: "なぞとき"},
     {id: "boat", n: "ランタン・ボートクルーズ", area: "lagoon", kind: "track", pts: BOAT_PTS, closed: true, laps: 1, speed: {type: "const", v: 2.9}, eye: .95, style: "none", vehicle: "boat", board: {x: 0, z: 60.2, r: 3.5}, coin: 10, desc: "ランタンの うかぶ みずうみを ゆったり ひとまわり。", ref: "ボート・クルーズ系",
         events: [{s: .1, text: "みずうみに ランタンが ゆらゆら うかんでいる…"}, {s: .4, text: "ほとりの はしらに ランタンが かかっているよ。"}, {s: .7, text: "たきの おとが きこえてきた。"}]},
-    {id: "splash", n: "ログ・スプラッシュ", area: "lagoon", kind: "track", pts: SPLASH_PTS, closed: true, laps: 1, speed: {type: "energy", vmin: 4.5, g: 14, h0: 14.5, lift: 70}, eye: 1.1, style: "trough", vehicle: "log", board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "まるたの ボートで すいろを すすみ、さいごは ざっぱーん！と おちる。", ref: "ログフルーム系",
-        events: [{s: .55, text: "ガコン…ガコン…（のぼってる…）", ev: "climb"}, {s: .72, text: "うわあああ！！", ev: "drop"}, {s: .8, text: "ざっぱーん！", ev: "splash"}]},
+    {id: "splash", n: "ログ・スプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 600, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ちいさな せかいを まるたの ボートで めぐる 10ぷんの たび。うさぎの ピョン・キツネの ズルリン・クマの ドスンの おはなし、3かいの ざっぱーん！（50・50・75キロ）、さいごは きねん しゃしん。", ref: "ログフルーム系 × スモールワールド系",},
     {id: "shoot", n: "スターライト・シューティング", area: "lagoon", kind: "shoot", board: {x: 18, z: 57.2, r: 3.2}, dur: 45, coin: 0, desc: "みずうみに うかぶ まとを ねらう シューティング。（Eで はっしゃ）", ref: "シューティング系"},
     {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "track", pts: SAFARI_PTS, closed: true, laps: 1, speed: {type: "const", v: 3.4}, eye: 1.55, style: "none", vehicle: "jeep", board: {x: 40, z: 57.4, r: 3.4}, coin: 10, desc: "ジープで めぐる ふしぎな どうぶつの 国。", ref: "ジャングル・サファリ系",
         events: [{s: .12, text: "ながーい くびの ふしぎな どうぶつが いるよ！"}, {s: .4, text: "おおきな ぞうさんが みずあびを している。"}, {s: .65, text: "モコモコの どうぶつが ちかづいてきた！"}, {s: .85, text: "ライオンの こどもだ。あくびを している。"}]},
@@ -74,7 +74,7 @@ export const ATTRACTIONS = [
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
     mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]},
-    rhythm: {at: [1300, 1300]}, maze: {at: [-1300, -1300]}, loop: {at: [1300, -1300]}, jump: {at: [-1300, 1300]}, kart: {at: [0, 2600]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}
+    rhythm: {at: [1300, 1300]}, maze: {at: [-1300, -1300]}, loop: {at: [1300, -1300]}, jump: {at: [-1300, 1300]}, kart: {at: [0, 2600]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}
 };
 
 // ---- ① ジェット・ワールドツアー（4分：火星 2分 ＋ 木星 2分 ／ ぎゃくそう つき）----

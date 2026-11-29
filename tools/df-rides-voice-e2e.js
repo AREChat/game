@@ -55,10 +55,13 @@ const FAKE = () => {
     const ch = await import("/dream-frontier/js/df-x-cheese-lines.js"), c2 = await import("/dream-frontier/js/df-x-cosmo-lines.js"), an = await import("/dream-frontier/js/df-announce-lines.js");
     for(const [k, L] of Object.entries(ch.LINES)) add("cheese_" + k, L[2], L[1]);
     for(const [k, L] of Object.entries(c2.COSMO_LINES)) add("cosmo_" + k, L[2], L[1]);
+    const sp = await import("/dream-frontier/js/df-x-splash-lines.js"), spm = await import("/dream-frontier/js/df-x-splash.js");
+    for(const [k, L] of Object.entries(sp.SPLASH_LINES)) add("spl_" + k, L[2], L[1]);
     for(const [k, ls] of Object.entries(an.ANN_LINES)) for(const L of ls) add(L.id, L.d, L.tx, L.nc);
     if(an.ANN_END) for(const [k, L] of Object.entries(an.ANN_END)) if(L && L.id) add(L.id, L.d, L.tx, L.nc);
     window.__TAB = T; for(const [f, v] of Object.entries(T)) window.__DUR[f] = v[0];
-    return {n: Object.keys(T).length, ann: Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length]))};
+    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length;   // ログ・スプラッシュは 自前の 声（69本）
+    return {n: Object.keys(T).length, ann: annN};
   });
   check(TAB.n > 150, "せりふ表の 数: " + TAB.n);
 

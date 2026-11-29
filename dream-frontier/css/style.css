@@ -118,3 +118,13 @@ body.riding #bTp{display:none}
 .tpg button{padding:11px 8px;min-height:44px;font-size:13px;line-height:1.25}
 @media(max-width:520px){.tpg{grid-template-columns:1fr}}
 body.riding #hudObj{display:none!important}   /* のりものに のっている あいだは「つぎの もくてき」を かくす（のりものの タイトルと かさなるため）*/
+body.x-mod #hud{display:none}   /* モジュールの のりもの（コスモ・チーズ・ログ…）は 自分の タイトルを 上に だすので、コイン バーは ひっこめる（かさなり ゼロ）*/
+
+/* ===== ライド中の ひょうじ かさなり ゼロ（PC よこ／スマホ たて・よこ）：tools/df-overlay-e2e.js で ぜんぶの のりものを しらべる ===== */
+#engineTag{bottom:16px}                         /* したの「study124」リンクと かさなる のを やめる */
+body.riding #areaName{display:none}             /* ライド中は エリア名を ださない（トーストと かさなる） */
+body.riding #rideHud{bottom:42px}               /* ひだりしたの「オフライン準備」・みぎしたの 描画/study124 の うえに */
+body.x-mod #rideHud{display:none}               /* モジュールは 自分の タイトルを だす */
+body.x-mod #toast{left:108px;right:136px;top:8px;transform:none;width:fit-content;max-width:none;margin:0 auto;padding:6px 12px;font-size:clamp(10px,2.4vw,14px);line-height:1.35;border-radius:12px}
+body.x-mod #toast.on{transform:none}            /* うえの まんなか（ホーム／チャットと、オート／テレポの あいだ） */
+@media(max-height:440px){.splpho{left:50% !important;top:8px !important;width:min(30vw,170px) !important;margin-left:calc(-1 * min(15vw,85px))}}   /* スマホ よこ：しゃしんを うえの まんなかに（字幕と かさねない） */

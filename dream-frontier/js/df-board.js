@@ -154,7 +154,7 @@ const DM_TAIL = {carousel: "たのしかったね！ おうまさん、ありが
     swing: "くるくる、たのしかった！", ghost: "こわかった？ また おいでね…ひひひ", boat: "ゆらゆら、いい きもちだったね", splash: "びしょぬれ？ かぜを ひかないでね！", shoot: "なんこ あたったかな？ ブースから おりるよ", safari: "どうぶつたち、またね！",
     fairy: "ひかりの もりの おはなし、おしまい", ship: "つきの みち、ありがとう！", spinner: "めが まわった〜！", cosmo: "ミッション かんりょう！ おつかれさま", worldjet: "せかい いっしゅう、おつかれさま！", sweets: "あまい まちを ありがとう！",
     aurora: "オーロラの そら、また とぼうね", loop: "ぐるぐる、すごかったね！"};
-const DM_OWN = {shoot: true};
+const DM_OWN = {shoot: true, splash: true};
 export const dismountInfo = (a) => { const b = BOARD[a.id] || DM_EXTRA[a.id] || {}; const o = Object.assign({s: "stop", ic: "🎢", veh: "のりもの"}, b); o.tail = DM_TAIL[a.id] || (DM_EXTRA[a.id] && DM_EXTRA[a.id].tail) || "ありがとう！"; if(DM_OWN[a.id]) o.own = true; return o; };
 export const DM_IDS = Object.keys(BOARD).concat(Object.keys(DM_EXTRA));
 

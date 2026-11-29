@@ -23,6 +23,7 @@ export function buildStages(h){
             cloud: layer(sid + "_cloud", {hidden: true, blend: true, tint: [1, 1, 1, o.cloudA || .82]}).prims
         };
         STAGE_LAYERS[sid] = [sid + "_solid", sid + "_ground", sid + "_glow", sid + "_cloud"];
+        if(o.water){ L.water = layer(sid + "_water", {hidden: true, tex: "water", blend: true, tint: [1, 1, 1, o.waterA || .8], scroll: [.012, .022]}).prims; STAGE_LAYERS[sid].push(sid + "_water"); }   // 水面（すいろ）の 専用レイヤー
         return L;
     };
     const near = (tr, x, z) => { let m = 1e9; for(const q of tr.pts){ const d = Math.hypot(q[0] - x, q[1] - z); if(d < m) m = d; } return m; };

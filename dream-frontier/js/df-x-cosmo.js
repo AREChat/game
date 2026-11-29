@@ -1,4 +1,4 @@
-// ===== コスモクルーズ・ミッション「ほしのたまご」（2026-11-27）=====
+// ===== コスモクルーズ「ほしのたまご」（2026-11-27）=====
 //  コスモクルーズ シリーズの 2つめ。 しれいかん キャプテン・ポッドから「ほしのたまご」を あずかり、
 //  シャトルで しゅっぱつ → くろがねの かんたい（アイアン・フリート）に つかまる → ゼルバ そうとくの スキャン →
 //  ピコの ハッキングで だっしゅつ → ろうかを ぬけて たて穴を おりる → だっしゅつ ポッドで 宇宙へ → えんぐん！
@@ -37,11 +37,11 @@ export const cosmo = {
         R.pat = id; R.route = id % 3; R.fin = ((id / 3) | 0) % 2; R.egg = ((id / 6) | 0) % 3; g.sv.cosmo2Last = id; R.fresh = mask[id] !== "1"; g.sv.cosmo2Seen = mask.slice(0, id) + "1" + mask.slice(id + 1);
         R.t = 0; R.flags = {}; R.voices = []; R.cap = null; stopVoices(R); preloadVoices(Object.keys(COSMO_LINES).map((k) => "cosmo_" + k)); R.cm = {shake: 0}; R.rnd = rngf(id * 31 + 7);
         bodyOn("cosmo", true); const r = root(); clearRoot();
-        R.h = {top: el("div", "xh", "", "left:10px;top:8px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh", "", "left:10px;bottom:9%;font-size:clamp(11px,2.4vw,14px)")};
+        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)")};
         r.appendChild(R.h.top); r.appendChild(R.h.hint);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         R.A.env = "cosbay"; R.A.music = "cosmo";
-        g.ui.toast("🛰️ コスモクルーズ・ミッション  きょうの ミッションは 18パターンの うち「" + (id + 1) + "ばん」" + (R.fresh ? "（はじめて！）" : ""), 4600);
+        g.ui.toast("🛰️ コスモクルーズ  きょうの ミッションは 18パターンの うち「" + (id + 1) + "ばん」" + (R.fresh ? "（はじめて！）" : ""), 4600);
     },
     update(g, R, dt, inp){
         const t = R.t, F = R.flags, once = (k, at, fn) => { if(!F[k] && t >= at){ F[k] = 1; fn(); } };
@@ -81,7 +81,7 @@ export const cosmo = {
         if(t >= T_END && !R.done){ R.done = 1; R.win = true; let bonus = R.fresh ? 8 : 0; if(!g.sv.cosmo2All && g.sv.cosmo2Seen.indexOf("0") < 0){ g.sv.cosmo2All = 1; bonus += 150; g.ui.toast("🏆 18パターン ぜんぶ コンプリート！ +150コイン", 5200); g.sfx("gold"); } g.sv.coins += bonus; if(bonus && bonus < 100) g.ui.toast("🆕 はじめての ミッション！ +" + bonus + "コイン  （みつけた " + (g.sv.cosmo2Seen.split("1").length - 1) + "/" + N_PAT + "）", 4200); }
         if(R.done && t > T_END + 1.2){ g.endRide(true, true); return; }
         const seen = g.sv.cosmo2Seen.split("1").length - 1;
-        R.h.top.innerHTML = "<span class='xpill'>🛰️ コスモクルーズ・ミッション　パターン " + (R.pat + 1) + "/" + N_PAT + "　みつけた " + seen + "/" + N_PAT + (t > 100 ? "　" + ROUTE[R.route] + " ／ " + EGG[R.egg] + "の たまご" : "") + "</span>";
+        R.h.top.innerHTML = "<span class='xpill'>🛰️ コスモクルーズ　パターン " + (R.pat + 1) + "/" + N_PAT + "　みつけた " + seen + "/" + N_PAT + (t > 100 ? "　" + ROUTE[R.route] + " ／ " + EGG[R.egg] + "の たまご" : "") + "</span>";
         R.h.hint.innerHTML = "<span class='xpill'>ドラッグ：みまわす　Fn：おりる</span>";
         capShow(R, g);
     },
@@ -101,7 +101,7 @@ export const cosmo = {
         return {eye, yaw: Math.atan2(dx, dz) + g.lookYaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch, roll: roll + (Math.random() - .5) * sh * .3, fov};
     },
     dyn(g, R, D){ dynAll(g, R, D); picSwap(R, D); },
-    hud(R){ return R.t < 36 ? "ブリーフィング・ルーム" : R.t < 72 ? "スターライト・ハンガー" : "コスモクルーズ・ミッション  パターン " + (R.pat + 1) + "/" + N_PAT; },
+    hud(R){ return R.t < 36 ? "ブリーフィング・ルーム" : R.t < 72 ? "スターライト・ハンガー" : "コスモクルーズ  パターン " + (R.pat + 1) + "/" + N_PAT; },
     end(g, R){ stopVoices(R); capHide(); clearRoot(); bodyOn("cosmo", false); }
 };
 
@@ -110,7 +110,7 @@ export const cosmo = {
 const PIC = {
     cs_cmd: ["cos_captain", 4.0, "stand"], cs_rob0: ["cos_bot", 3.0, "stand"], cs_rob1: ["cos_bot", 3.0, "stand"], cs_rob2: ["cos_bot", 3.0, "stand"],
     cs2_pico: ["cos_pico", 1.3, "center"], cs2_gov: ["cos_zelba", 4.6, "stand"], cs2_sol: ["cos_soldier", 2.3, "stand"], cs2_dart: ["cos_dart", 4.2, "center"],
-    cs2_cruiser: ["cos_ironcrown", 44, "center"], cs_shuttle: ["cos_shuttle", 3.8, "stand"],
+    cs2_cruiser: ["cos_ironcrown", 44, "center"], cs_shuttle: ["cos_shuttle", 3.8, "stand"], cs2_star: ["cos_starship", 3.8, "center"],
     cs_pl1: ["cos_planet_a", 2, "center"], cs_pl2: ["cos_planet_b", 2, "center"], cs_pl6: ["cos_planet_c", 2, "center"]
 };
 function picSwap(R, D){
