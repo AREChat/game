@@ -7,6 +7,7 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
 import {COSMO_LINES} from "./df-x-cosmo-lines.js";
+import {spriteReady, spriteImage} from "./df-sprites.js";
 import {buildCosmo, O, COLS, CORR, CW, rng2} from "./df-x-cosmo-art.js";
 const sn = Math.sin, cs = Math.cos;
 const SP = [4000, 8400];   // 宇宙の 場面の げんてん（モデルは ぜんぶ dyn で 出す）
@@ -99,10 +100,27 @@ export const cosmo = {
         const eye = [o[0] + p[0] + (Math.random() - .5) * sh * 2, p[1] + (Math.random() - .5) * sh * 1.6, o[1] + p[2]], dx = l[0] - p[0], dy = l[1] - p[1], dz = l[2] - p[2];
         return {eye, yaw: Math.atan2(dx, dz) + g.lookYaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch, roll: roll + (Math.random() - .5) * sh * .3, fov};
     },
-    dyn(g, R, D){ dynAll(g, R, D); },
+    dyn(g, R, D){ dynAll(g, R, D); picSwap(R, D); },
     hud(R){ return R.t < 36 ? "ブリーフィング・ルーム" : R.t < 72 ? "スターライト・ハンガー" : "コスモクルーズ・ミッション  パターン " + (R.pat + 1) + "/" + N_PAT; },
     end(g, R){ stopVoices(R); capHide(); clearRoot(); bodyOn("cosmo", false); }
 };
+
+// ---------- 絵（切りぬいた 1枚絵）に さしかえる ----------
+// 手作りの モデルを「絵が そろっていれば」1枚絵に する。base＝ モデルの 大きさ 1 の ときの たかさ、how＝stand（あしもとが y）／center（まんなかが y）。
+const PIC = {
+    cs_cmd: ["cos_captain", 4.0, "stand"], cs_rob0: ["cos_bot", 3.0, "stand"], cs_rob1: ["cos_bot", 3.0, "stand"], cs_rob2: ["cos_bot", 3.0, "stand"],
+    cs2_pico: ["cos_pico", 1.3, "center"], cs2_gov: ["cos_zelba", 4.6, "stand"], cs2_sol: ["cos_soldier", 2.3, "stand"], cs2_dart: ["cos_dart", 4.2, "center"],
+    cs2_cruiser: ["cos_ironcrown", 44, "center"], cs_shuttle: ["cos_shuttle", 3.8, "stand"],
+    cs_pl1: ["cos_planet_a", 2, "center"], cs_pl2: ["cos_planet_b", 2, "center"], cs_pl6: ["cos_planet_c", 2, "center"]
+};
+function picSwap(R, D){
+    const egg = ["cos_egg_a", "cos_egg_b", "cos_egg_c"][R.egg || 0];
+    for(let i = 0; i < D.length; i++){
+        const e = D[i]; if(!e.m) continue; const q = e.m === "cs2_egg" ? [egg, 1.9, "center"] : PIC[e.m]; if(!q || !spriteReady(q[0])) continue;
+        const nat = spriteImage(q[0], "f").img.naturalHeight || 256, h = q[1] * (e.sy || e.sx || 1), ss = h * 256 / nat;
+        D[i] = {m: e.m, p: q[0], x: e.x, y: q[2] === "center" ? e.y - h / 2 : e.y, z: e.z, yaw: e.yaw, ss, ns: q[2] === "center" ? 1 : 0};
+    }
+}
 
 // ---------- うごく もの ----------
 const glow = (D, x, y, z, w, c, a, h) => D.push({s: "glow", x, y, z, w, h: h || w, c, a});

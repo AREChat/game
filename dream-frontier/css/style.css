@@ -117,3 +117,4 @@ body.riding #bTp{display:none}
 .tpg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tpg button{padding:11px 8px;min-height:44px;font-size:13px;line-height:1.25}
 @media(max-width:520px){.tpg{grid-template-columns:1fr}}
+body.riding #hudObj{display:none!important}   /* のりものに のっている あいだは「つぎの もくてき」を かくす（のりものの タイトルと かさなるため）*/
