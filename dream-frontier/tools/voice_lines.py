@@ -256,5 +256,9 @@ try:
     for _r, _ls in _AX.items():
         for _i, (_w, _t) in enumerate(_ls):
             L["ann_%s_x%d" % (_r, _i + 1)] = (_w, _t)
+    from ann_extra import W as _AW
+    for _sc, _ls in _AW.items():
+        for _k, _w, _t in _ls:
+            L["ann_w_%s_%s" % (_sc, _k)] = (_w, _t)
 except ImportError:
     pass

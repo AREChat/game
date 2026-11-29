@@ -137,6 +137,28 @@ X = {
   ("joe", "ゴールまで ぜんそくりょく だぜ！"),
  ],
 }
+# あるいている とき（のりものに のって いない とき）の 声：パレード・ミステリー・マナーの きんこ（js/df-walkvoice.js）
+#   W[ばめん] = [(キー, だれ, せりふ), …]。 パレードは 1つめから じゅんばんに（js/df-walkvoice.js の PARADE_K の びょうに）、 ミステリーは できごと ごとに 1つ。
+#   だれ：gf/gm＝ガイド、 のこりは 上の なかま
+W = {
+ "parade": [
+  ("p1", "lulu", "パレードが はじまるよ！ ひろばに あつまって！"),
+  ("p2", "gf", "ごらんください、ふわふわの ゆめの ふねが とおります。"),
+  ("p3", "bon", "ぼくも いっしょに おどりたいワン！"),
+  ("p4", "hakase", "ふむふむ、あの ひかりは ほしの かけらを つかって おるのじゃ。"),
+  ("p5", "baaya", "きれいですねえ。 いつまでも みて いたいですよ。"),
+  ("p6", "gm", "パレードは もうすぐ おしまい。 また あおうね！"),
+ ],
+ "puzzle": [
+  ("clock", "hakase", "ふむ、おおきな とけいじゃ。 うらに かずが あるぞ。"),
+  ("picture", "lulu", "ふたごの ほしの え！ わくに かずが あるよ！"),
+  ("books", "baaya", "ほんの せびょうしに かずが ありますねえ。"),
+  ("all", "joe", "てがかりが そろったぜ！ きんこへ いこう！"),
+  ("need", "bon", "てがかりが たりないワン！ やかたを さがすワン！"),
+  ("open", "lulu", "やったー！ きんこが ひらいたよ！"),
+  ("ng", "bon", "ブブー！ ばんごうが ちがうワン。"),
+ ],
+}
 NAMES = {"lulu": "ルル", "hakase": "ハカセ", "bon": "ボン", "baaya": "ばあや", "joe": "ジョー"}
 COLORS = {"lulu": "#ff9ad0", "hakase": "#b8d8a0", "bon": "#9ad0ff", "baaya": "#f0c8a0", "joe": "#ffb050"}
 VOICES = {"lulu": ("jf_alpha", 1.08, 1.28), "hakase": ("jm_kumo", .9, .74), "bon": ("jm_kumo", 1.1, 1.34), "baaya": ("jf_tebukuro", .92, .82), "joe": ("jm_kumo", 1.12, .93)}
@@ -150,6 +172,11 @@ def check():
             if w not in NAMES: errs.append(f"{ride}[{i}] だれ {w}")
             if re.search(r"[A-Za-z0-9一-龥]", t): errs.append(f"{ride}[{i}] えいすうじ・かんじ: {t}")
             if len(t) > 32: errs.append(f"{ride}[{i}] ながい {len(t)}: {t}")
+    for sc, ls in W.items():
+        for i, (k, w, t) in enumerate(ls):
+            n += 1
+            if w not in NAMES and w not in ("gf", "gm"): errs.append(f"W {sc}[{i}] だれ {w}")
+            if re.search(r"[A-Za-z0-9一-龥]", t): errs.append(f"W {sc}[{i}] えいすうじ・かんじ: {t}")
     return n, errs
 if __name__ == "__main__":
     n, e = check(); print("せりふ", n, "errors", len(e)); [print(" ", x) for x in e]
