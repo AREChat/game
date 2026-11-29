@@ -25,7 +25,8 @@ export const BOARD = {
     sweets:   {s: "stop", ic: "🍬", veh: "ブラスター・カー", tail: "あまい まちへ しゅっぱつ！"},
     aurora:   {s: "stop", ic: "🌌", veh: "ウイング", tail: "オーロラの そらを とぶよ"},
     shoot:    {s: "stop", ic: "⭐", veh: "シューティング・カー", tail: "まとを ねらって、よーい…！"},
-    cosmo:    {s: "move", ic: "🛰️", veh: "トランスポーター", tail: "ミッション、スタート！"},
+    cosmo:    {s: "move", ic: "🛰️", veh: "コスモ・シャトル", tail: "ワープの じゅんび、いいかな？"},
+    egg:      {s: "move", ic: "🥚", veh: "たまご がたの ふね", tail: "たまごを だいじに、しゅっぱつ！"},
     loop:     {s: "stop", ic: "🌀", veh: "ループの せき", tail: "ぐるりと まわる じゅんび、いいかな？"}
 };
 export const boardInfo = (a) => (a && BOARD[a.id]) || null;
@@ -152,7 +153,7 @@ const DM_EXTRA = {
 // おりる ときの ひとこと（BOARD の tail は「しゅっぱつ」の ひとこと なので つかわない）／ステージから うごかない ゲームは「でぐち型」
 const DM_TAIL = {carousel: "たのしかったね！ おうまさん、ありがとう", wheel: "いい けしきだったね！", balloon: "ふわふわ、いい きもちだったね", mine: "キラキラの どうくつ、すごかったね！", sky: "そらの さんぽ、さいこう！", drop: "ドキドキしたね！ あしが ふわふわ…",
     swing: "くるくる、たのしかった！", ghost: "こわかった？ また おいでね…ひひひ", boat: "ゆらゆら、いい きもちだったね", splash: "びしょぬれ？ かぜを ひかないでね！", shoot: "なんこ あたったかな？ ブースから おりるよ", safari: "どうぶつたち、またね！",
-    fairy: "ひかりの もりの おはなし、おしまい", ship: "つきの みち、ありがとう！", spinner: "めが まわった〜！", cosmo: "ミッション かんりょう！ おつかれさま", worldjet: "せかい いっしゅう、おつかれさま！", sweets: "あまい まちを ありがとう！",
+    fairy: "ひかりの もりの おはなし、おしまい", ship: "つきの みち、ありがとう！", spinner: "めが まわった〜！", cosmo: "ワープの たび、おつかれさま！", egg: "たまごが ぶじに とどいたね！", worldjet: "せかい いっしゅう、おつかれさま！", sweets: "あまい まちを ありがとう！",
     aurora: "オーロラの そら、また とぼうね", loop: "ぐるぐる、すごかったね！"};
 const DM_OWN = {shoot: true, splash: true};
 export const dismountInfo = (a) => { const b = BOARD[a.id] || DM_EXTRA[a.id] || {}; const o = Object.assign({s: "stop", ic: "🎢", veh: "のりもの"}, b); o.tail = DM_TAIL[a.id] || (DM_EXTRA[a.id] && DM_EXTRA[a.id].tail) || "ありがとう！"; if(DM_OWN[a.id]) o.own = true; return o; };

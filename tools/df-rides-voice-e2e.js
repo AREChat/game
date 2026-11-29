@@ -52,9 +52,10 @@ const FAKE = () => {
   // 声の ながさ・せりふ表（ファイル名 → [ながさ, せりふ, 字幕なし?]）
   const TAB = await page.evaluate(async () => {
     const T = {}, add = (f, d, tx, nc) => { T[f] = [d, tx, !!nc]; };
-    const ch = await import("/dream-frontier/js/df-x-cheese-lines.js"), c2 = await import("/dream-frontier/js/df-x-cosmo-lines.js"), an = await import("/dream-frontier/js/df-announce-lines.js");
+    const ch = await import("/dream-frontier/js/df-x-cheese-lines.js"), cs = await import("/dream-frontier/js/df-x-cosmo-scenes.js"), an = await import("/dream-frontier/js/df-announce-lines.js");
     for(const [k, L] of Object.entries(ch.LINES)) add("cheese_" + k, L[2], L[1]);
-    for(const [k, L] of Object.entries(c2.COSMO_LINES)) add("cosmo_" + k, L[2], L[1]);
+    cs.CS3.S.forEach((row, i) => row[3].forEach((L, k) => add("cs3_" + String(i).padStart(3, "0") + "_" + k, L[2], L[1])));   // コスモ／たまご：100シーン×6せりふ
+    for(const [k, L] of Object.entries(cs.CS3.X)) add("cs3_x_" + k, L[1 + 1], L[1]);
     const sp = await import("/dream-frontier/js/df-x-splash-lines.js"), spm = await import("/dream-frontier/js/df-x-splash.js");
     for(const [k, L] of Object.entries(sp.SPLASH_LINES)) add("spl_" + k, L[2], L[1]);
     for(const [k, ls] of Object.entries(an.ANN_LINES)) for(const L of ls) add(L.id, L.d, L.tx, L.nc);
@@ -118,6 +119,7 @@ const FAKE = () => {
     check(errs.length === e0, tag + " エラー：" + errs.slice(e0, e0 + 2).join(" | "));
     // 声が 場面より おくれすぎていないか：セリフの 出番から 鳴りはじめるまでの 待ち（ほかの 声が 話している間 待つ）
     const late = (r.log || []).filter((x) => x.wait > 1.0);
+    if(late.length && process.env.DEBUG_LATE){ const L = r.log || []; for(const x of late){ const i = L.indexOf(x); console.log("   遅れ:", JSON.stringify(L.slice(Math.max(0, i - 3), i + 1))); } }
     check(late.length === 0, tag + " 声の 待ちが 1びょう こえ：" + late.slice(0, 4).map((x) => x.file + " " + x.wait + "s").join(", ") + "（" + late.length + "本）");
     const exp = TAB.ann[id];
     if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");

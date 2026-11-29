@@ -66,7 +66,9 @@ export const ATTRACTIONS = [
     {id: "ship", n: "ムーンシップ・フライト", area: "center", kind: "track", pts: SHIP_PTS, closed: false, laps: 1, speed: {type: "const", v: 7.2}, eye: 1.2, style: "none", vehicle: "ship", env: "night", board: {x: 44, z: -14, r: 3.4}, coin: 15, desc: "ゆめの 空とぶ ふねで、ほしぞらの パークを 一周。（よるの そらの たび）", ref: "空飛ぶ海賊船系",
         events: [{s: .08, text: "ふねが ふわり…  パークが どんどん ちいさくなる！"}, {s: .28, text: "あれは ムーンホイール！ あかりが きれいだよ。"}, {s: .5, text: "まんなかの ふんすいが ほしみたいに ひかっている。"}, {s: .7, text: "みずうみの ランタンが ゆらゆら ゆれているね。"}, {s: .9, text: "そろそろ ちゃくりくの じかんだよ。"}]},
     {id: "spinner", n: "ポップタウン・スピナー", area: "sky", kind: "orbit", mode: "cup", c: [-52, -62], r: 5.6, w: .5, h0: .9, dur: 40, board: {x: -52, z: -53.2, r: 3.2}, coin: 10, desc: "カップが ぐるぐる まわる マンガの まち。A / D で じぶんの カップを もっと まわそう！", ref: "コーヒーカップ系の 回転ライド"},
-    {id: "cosmo", n: "コスモクルーズ", area: "sky", kind: "cosmo", vehicle: "sim", env: "cosbay", dur: 274, board: {x: 86, z: -61, r: 3.6}, coin: 25, desc: "キャプテンから「ほしのたまご」を あずかって シャトルで しゅっぱつ！ くろがねの かんたいに つかまっても、ロボの ピコと だっしゅつして ぎんがを まもれ。ぜんぶ 18パターン。", ref: "コスモクルーズ シリーズ（ぼうけん・だっしゅつ型）",
+    {id: "cosmo", n: "コスモクルーズ", area: "sky", kind: "cosmo", mode: "cruise", scenes: 3, vehicle: "sim", env: "cosbay", dur: 180, board: {x: 86, z: -61, r: 3.6}, coin: 25, desc: "あんない ロボの ポンコ（きんいろ・しんぱいしょう）と にもつ ロボの ドスコ（ハリセンで ツッコミ）と いっしょに、うちゅうを めぐる 3ぷんの たび。1ぷんごとに 100シーンの なかから ランダムに 3つ。ふねを うごかして ほしの かけらを あつめよう！", ref: "スターツアーズ系（3D アクション ライド）",
+        events: []},
+    {id: "egg", n: "ほしのたまご", area: "sky", kind: "cosmo", mode: "egg", scenes: 5, vehicle: "sim", env: "cosbay", dur: 300, board: {x: 76, z: -78, r: 3.6}, coin: 35, desc: "キャプテンから あずかった「ほしのたまご」を たまご がたの ふねで とどける 5ふんの たび。1ぷんごとに 100シーンの なかから ランダムに 5つ。ドロイドの ポンコと ドスコの おしゃべりを きき ながら、さいごに たまごが ぱかーん！", ref: "スターツアーズ系（3D アクション ライド）× ほしのたまご",
         events: []},
 ];
 

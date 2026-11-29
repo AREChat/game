@@ -37,7 +37,7 @@ export class UI{
         this.el.modal.querySelectorAll("[data-tp]").forEach((b) => b.onclick = () => { const id = b.dataset.tp; this.close(); go(id); });
     }
     showStamps(g){
-        const STAMPIMG = {cheese: "cheese_stamp", cosmo: "cos_stamp"}, CARDIMG = {cheese: "cheese_card", cosmo: "cos_card"};
+        const STAMPIMG = {cheese: "cheese_stamp", cosmo: "cos_stamp", egg: "../chara/cos_egg_a_f"}, CARDIMG = {cheese: "cheese_card", cosmo: "cos_card"};
         const rows = ATTRACTIONS.map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (STAMPIMG[a.id] ? "<img src='img/prop/" + STAMPIMG[a.id] + ".webp' alt='' style='height:1.5em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.45)") + "'>" : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
         this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p>");
     }

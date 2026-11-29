@@ -42,6 +42,7 @@ bootDfWasm().then((M) => {
 // セーブの ひっこし（2026-11-29）：むかしの「コスモ・クルーズ」は なくなり、「コスモクルーズ・ミッション」(cosmo2) が「コスモクルーズ」(cosmo) に なった。
 //   スタンプは ミッションの ぶんを ひきつぎ、むかしの ぶんは けす。（mig1 で 1回だけ）
 function migrate(sv){
+    if(!sv.mig2){ sv.mig2 = 1; delete sv.cosmo2Seen; delete sv.cosmo2Last; delete sv.cosmo2All; }   // 2026-11-29：コスモクルーズが 100シーンの しくみに（むかしの 18パターンの きろくは けす）
     if(sv.mig1) return sv; sv.mig1 = 1;
     const st = sv.stamps || (sv.stamps = {});
     if(st.cosmo2) st.cosmo = st.cosmo2; else delete st.cosmo; delete st.cosmo2;

@@ -5,12 +5,13 @@ import pyopenjtalk
 from kokoro_onnx import Kokoro
 from voice_lines import L   # このフォルダの voice_lines.py
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/voice_new"
-FN = lambda i: i if i.startswith(("cosmo_", "ann_", "spl_")) else "cheese_" + i   # cosmo_ / ann_ で はじまる ものは そのまま ファイル名に する
+FN = lambda i: i if i.startswith(("cosmo_", "ann_", "spl_", "cs3_")) else "cheese_" + i   # cosmo_ / ann_ で はじまる ものは そのまま ファイル名に する
 os.makedirs(OUT, exist_ok=True)
 V = {"gf": ("jf_tebukuro", 1.0, 1.0), "gm": ("jm_kumo", 1.0, 1.0), "gaku": ("jm_kumo", 1.0, 1.14), "mimi": ("jf_alpha", 1.0, 1.10),
      "cat": ("jm_kumo", 0.98, 0.82), "mouse": ("jf_nezumi", 1.05, 1.38),
      "cmd": ("jm_kumo", 0.97, 0.80), "gov": ("jm_kumo", 0.80, 0.64), "pico": ("jf_nezumi", 1.02, 1.38), "bot": ("jf_nezumi", 1.0, 1.22), "pilot": ("jm_kumo", 1.04, 1.02),
-     "pyon": ("jf_alpha", 1.08, 1.34), "fox": ("jm_kumo", 1.1, 1.02), "bear": ("jm_kumo", .8, .6), "doll": ("jf_tebukuro", 1.0, 1.2)}
+     "pyon": ("jf_alpha", 1.08, 1.34), "fox": ("jm_kumo", 1.1, 1.02), "bear": ("jm_kumo", .8, .6), "doll": ("jf_tebukuro", 1.0, 1.2),
+     "po": ("jm_kumo", 1.04, 1.22), "do": ("jf_gongitsune", 1.1, .9)}
 MAP = {"a": "a", "i": "i", "u": "ɯ", "e": "e", "o": "o", "A": "a", "I": "i", "U": "ɯ", "E": "e", "O": "o", "N": "ɴ", "cl": "ʔ",
        "k": "k", "g": "ɡ", "s": "s", "sh": "ɕ", "z": "z", "j": "ʥ", "t": "t", "ts": "ʦ", "ch": "ʨ", "d": "d", "n": "n", "ny": "ɲ", "h": "h", "hy": "ç", "f": "ɸ",
        "b": "b", "p": "p", "m": "m", "y": "j", "r": "ɾ", "w": "w", "ky": "kʲ", "gy": "ɡʲ", "py": "pʲ", "by": "bʲ", "my": "mʲ", "ry": "ɾʲ", "dy": "dʲ", "ty": "tʲ", "v": "b"}
@@ -34,8 +35,11 @@ def phon(text):
 if __name__ == "__main__":
     k = Kokoro("kokoro.onnx", "voices.bin"); man = {}
     only = set(sys.argv[2:]) if len(sys.argv) > 2 else None
+    def want(i):   # 引数：id そのもの／"前方一致*"／"re:正規表現"
+        if not only: return True
+        return any(i == o or (o.endswith("*") and i.startswith(o[:-1])) or (o.startswith("re:") and re.search(o[3:], i)) for o in only)
     for i, (who, text) in L.items():
-        if only and i not in only: continue
+        if not want(i): continue
         v, sp, pit = V[who]; ph = phon(text); print(i, ph)
         s, sr = k.create(ph, voice=v, speed=sp, lang="ja", is_phonemes=True)
         wav = f"/tmp/{i}.wav"; sf.write(wav, s, sr)
