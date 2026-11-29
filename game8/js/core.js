@@ -50,7 +50,10 @@ const MOVEMAP = {ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "ri
 const KEYNAME = {Space: "スペース", ArrowUp: "↑", KeyW: "W", Enter: "Enter"};
 function keyLabel(code){ return KEYNAME[code] || code.replace(/^Key/, "").replace(/^Digit/, ""); }
 window.addEventListener("keydown", (e) => {
-    if(remapWaiting){ remapWaiting(e.code); return; }
+    if(remapWaiting){
+        if(e.code === "Escape"){ remapWaiting = null; e.preventDefault(); if(scrs["s-set"].classList.contains("on")) paintSettings(); return; }   // メニューキー(Fn)は 「やめる」（ジャンプキーに しない）
+        remapWaiting(e.code); return;
+    }
     const mv = MOVEMAP[e.code];
     if(mv){ setSrc(mv, "key", true); e.preventDefault(); return; }
     if(e.code === settings.jumpKey || e.code === "ArrowUp" || e.code === "KeyW"){ setSrc("jump", "key", true); if(e.code === "Space" || e.code.indexOf("Arrow") === 0) e.preventDefault(); }
@@ -175,8 +178,9 @@ export function showResult(title, bodyHtml, again, backToTitle){
     $("rBody").innerHTML = bodyHtml;
     onAgain = again; onTitle = backToTitle;
     showScreen("s-res");
+    try{ if(window.AREQuip){ if(/ゲームオーバー|over/i.test(title)) window.AREQuip.over(); else window.AREQuip.clear(); } }catch(_e){}    // ひとこと（#152）
 }
-$("rAgain").addEventListener("click", () => { showScreen("s-play"); if(onAgain) onAgain(); });
+$("rAgain").addEventListener("click", () => { showScreen("s-play"); try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} if(onAgain) onAgain(); });
 $("rTitleBtn").addEventListener("click", () => { if(onTitle) onTitle(); toTitle(); });
 
 // ---------- 一時停止・出口 ----------
@@ -244,6 +248,17 @@ $("bSet").addEventListener("click", () => openSettings(null));
 const gpMenuPrev = {};
 function padMenuPoll(){
     requestAnimationFrame(padMenuPoll);
+
+// ---------- キーボードの メニューキー（Fn／Insert／Tab。are-fnkey.js が「Esc が おされた」に 直して とどける）----------
+//   あそんでいる とき＝いちじ停止 を ひらく／とじる、あそびかた・せってい・けっか＝もどる、停止の 箱が ひらいて いる ときは とじる（#149）
+window.addEventListener("keydown", (e) => {
+    if(e.key !== "Escape" || e.repeat || e.defaultPrevented) return;
+    const on = (id) => scrs[id].classList.contains("on");
+    if(on("s-play")){ e.preventDefault(); if(paused) closePause(); else openPause(); }
+    else if(on("s-how")){ e.preventDefault(); showScreen("s-title"); }
+    else if(on("s-set")){ e.preventDefault(); const sb = document.getElementById("setBack"); if(sb) sb.click(); }
+    else if(on("s-res")){ e.preventDefault(); $("rTitleBtn").click(); }
+});
     let pads = [];
     try{ pads = navigator.getGamepads ? Array.prototype.slice.call(navigator.getGamepads()) : []; }catch(_e){}
     const p = pads.find((x) => x && x.connected);

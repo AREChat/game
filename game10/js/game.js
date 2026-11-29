@@ -155,7 +155,7 @@
         S.vis.me = S.g.S.slice(); S.vis.gh = S.ghosts.map(function(p){ return p[0].slice(); }); S.prevOpen = openNow(); sfx.loop(); paintHud(); toast("ぶんしん " + S.ghosts.length + "人目！ スタートから もういちど", 1800);
     }
     function retryLoop(){ if(!S || S.won) return; S.run = Sim.newRun(S.g); S.stepsLeft = S.lv.steps; S.vis.me = S.g.S.slice(); S.vis.gh = S.ghosts.map(function(p){ return p[0].slice(); }); S.hint = null; S.prevOpen = openNow(); paintHud(); toast("このループを やりなおし", 1200); }
-    function resetAll(){ if(!S) return; if(S.custom){ begin(S.lv, -1, S.custom); } else start(S.idx); toast("ぜんぶ やりなおし", 1200); }
+    function resetAll(){ if(!S) return; try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} if(S.custom){ begin(S.lv, -1, S.custom); } else start(S.idx); toast("ぜんぶ やりなおし", 1200); }
     function win(){
         S.won = true; sfx.clear();
         var n = S.ghosts.length, stars = n <= S.lv.par ? 3 : n <= S.lv.par + 1 ? 2 : 1;
@@ -179,6 +179,7 @@
                 $("clNext").hidden = S.idx >= LEVELS.length - 1;
             }
             $("clear").hidden = false;
+            try{ if(window.AREQuip){ if(stars >= 3) window.AREQuip.best(); else window.AREQuip.clear(); } }catch(_e){}      // ひとこと（#152）
         }, 700);
     }
     $("clNext").onclick = function(){ if(S.custom){ startGen("rand", S.custom.level, randSeed()); } else start(S.idx + 1); };

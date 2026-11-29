@@ -458,6 +458,7 @@ function endErase(){
   var nb=G.score>best.erase; if(nb){best.erase=G.score;try{localStorage.setItem("are7_best_erase",String(G.score));}catch(e){}}
   $("overEm").textContent="🧱"; $("overTitle").textContent="つみあがっちゃった！";
   $("overBody").innerHTML="スコア <b>"+G.score+"</b>　ライン <b>"+G.lines+"</b>　レベル <b>"+G.level+"</b>"+(nb?"<br>🎉 ベストスコア こうしん！":"<br>ベスト："+best.erase);
+  try{ if(window.AREQuip){ if(nb) window.AREQuip.best(); else window.AREQuip.over(); } }catch(e){}   /* ひとこと（#152） */
   showOv("ovOver",true);
 }
 function stepErase(dt){
@@ -593,6 +594,7 @@ function endSab(win){
   $("overEm").textContent=win?"🎉":"⏰";
   $("overTitle").textContent=win?"AIが つみあがった！ きみの かち！":"じかんぎれ… AIの かち";
   $("overBody").innerHTML=win?("かかった じかん <b>"+sec+"</b>びょう　おくった おじゃま <b>"+A.junk+"</b>こ<br>スコア <b>"+score+"</b>"+(nb?"<br>🎉 ベストスコア こうしん！":"<br>ベスト："+best.sab)):("AIは <b>"+A.lines+"</b>ライン けしたよ。<br>おじゃまブロックを じょうずに つかおう！");
+  try{ if(window.AREQuip){ if(nb) window.AREQuip.best(); else if(win) window.AREQuip.clear(); else window.AREQuip.over(); } }catch(e){}   /* ひとこと（#152） */
   showOv("ovOver",true);
 }
 function buildPicks(){
@@ -620,10 +622,10 @@ function resume(){ if(state!=="pause")return; showOv("ovPause",false); state="pl
 function toMenu(){ document.body.classList.remove("sab"); state="menu"; showOv("ovPause",false);showOv("ovOver",false);showOv("ovMenu",true); $("roleBadge").textContent="—"; }
 $("pauseBtn").addEventListener("click",function(){ try{this.blur();}catch(e){} state==="pause"?resume():pause(); });
 $("resumeBtn").addEventListener("click",resume);
-$("restartBtn").addEventListener("click",function(){ startGame(role); });
+$("restartBtn").addEventListener("click",function(){ try{ if(window.AREQuip) window.AREQuip.retry(); }catch(e){} startGame(role); });
 $("menuBtn").addEventListener("click",toMenu);
 $("menuBtn2").addEventListener("click",toMenu);
-$("againBtn").addEventListener("click",function(){ startGame(role); });
+$("againBtn").addEventListener("click",function(){ try{ if(window.AREQuip) window.AREQuip.retry(); }catch(e){} startGame(role); });
 $("pickErase").addEventListener("click",function(){ startGame("erase"); });
 $("pickSab").addEventListener("click",function(){ startGame("sab"); });
 $("diffRow").addEventListener("click",function(e){ var b=e.target.closest("[data-d]"); if(!b)return; diff=+b.dataset.d; Array.prototype.forEach.call($("diffRow").children,function(x){x.classList.toggle("on",x===b);}); });

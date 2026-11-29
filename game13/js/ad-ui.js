@@ -324,6 +324,7 @@
         store.set("ends", ends); store.set("ach", ach); store.set("evs", evs); store.set("runs", (st.runs || 0) + 1); if(isBest) store.set("best", score);
         if(S.daily){ var dk = "d" + GK.daySeed(); if(score > (st["" + dk] || 0)) store.set(dk, score); }
         try{ localStorage.removeItem(SAVE); }catch(_e){} GK.bgm("off");
+        try{ if(window.AREQuip) setTimeout(function(){ if(isBest) window.AREQuip.best(); else window.AREQuip.clear(); }, 1500); }catch(_e){}      /* ひとこと（#152） */
         $("endEm").textContent = E.em; $("endKind").textContent = t(E.kind === "crisis" ? "kindC" : "kindF"); $("endT").textContent = AD.txt(S, E.n) + (newEnd ? "  " + t("newEnd") : "");
         $("endB").textContent = AD.txt(S, E.d); $("endRank").textContent = rank; $("endScore").textContent = t("score", {s: score}); $("endBest").textContent = t("best", {b: Math.max(best, score)});
         var sh = ""; ["money", "hlt", "knw", "chm", "skl", "soc", "fame"].forEach(function(k){ sh += '<span class="chip">' + ICON[k] + ' ' + esc(sn(k)) + ' ' + (k === "money" ? yen(S[k]) : Math.round(S[k]).toLocaleString("en-US")) + '</span>'; });

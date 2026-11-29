@@ -303,6 +303,7 @@
         ends[id] = (ends[id] || 0) + 1; ST.achieved(S).forEach(function(a){ if(!ach[a]){ ach[a] = 1; newAch.push(a); } });
         for(var k in S.stars) stars[k] = Math.max(stars[k] || 0, S.stars[k]);
         var bestF = store.get("bestFans", 0), isBest = S.fans > bestF; if(isBest) bestF = S.fans;
+        try{ if(window.AREQuip) setTimeout(function(){ if(isBest) window.AREQuip.best(); else window.AREQuip.clear(); }, 1500); }catch(_e){}      /* ひとこと（#152） */
         store.set("ends", ends); store.set("ach", ach); store.set("stars", stars); store.set("bestFans", bestF); store.set("runs", store.get("runs", 0) + 1);
         G.endInfo = {id: id, isNew: isNew, newAch: newAch, isBest: isBest, bestF: bestF};
         show("end");

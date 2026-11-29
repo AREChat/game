@@ -111,6 +111,7 @@ async function fight(foeIds, opt){
     const bossId = foeIds.find((id) => ctx.data.monsters[id].boss); let bgm = "mainbattle"; if(bossId) bgm = ctx.data.monsters[bossId].bgm || ((story.ch >= 29 && story.ch <= 30) || story.ch >= 39 ? "lastboss" : "midboss"); battle.bgm = bgm;
     foeIds.forEach((id) => ctx.ranch.noteSeen(id)); const res = await battle.run(foeIds, Object.assign({ground}, opt));
     document.body.dataset.mode = "field"; ctx.UI.stopSkip();
+    try{ if(window.AREQuip){ if(res === "lose") window.AREQuip.over(); else if(res === "win" && bossId) window.AREQuip.clear(); } }catch(_e){}      // ひとこと（#152）
     if(res === "lose"){ await defeat(); }
     state = prev === "battle" ? "field" : prev; story.hud(); autosave();
     return res;

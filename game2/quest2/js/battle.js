@@ -81,6 +81,7 @@ export class Battle{
     pos(c){ return c.kind === "e" ? this._foeC(c) : this._partyC(c); }
     lvOf(c){ return c.kind === "e" ? Math.round((this.c.story ? this.c.story.ch : this.c.S.chapter) * 1.3 + 1) : c.m.lv; }
     _panel(){
+        try{ const hh = this.party.find((p) => !p.mon); if(window.AREQuip && hh) window.AREQuip.hp(Math.max(0, hh.m.hp), hh.st.maxhp); }catch(_e){}      // ひとこと：HP が ピンチ（#152）
         const el = this.c.UI.$("btParty"); el.innerHTML = this.party.map((p) => {
             const maxhp = p.st.maxhp, hp = Math.max(0, p.m.hp); const low = hp > 0 && hp <= maxhp * .25;
             const mp = (!p.mon && p.st.maxmp) ? '<div class="r"><b>M</b>' + Math.max(0, p.m.mp || 0) + '</div>' : "";
