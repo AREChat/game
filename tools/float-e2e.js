@@ -49,7 +49,7 @@ const PROBE = () => {
         // たくさん ありすぎるので、小さい画面は 4言語ぜんぶ／そのほかは ja・ko
         if(!/小さい|スマホ/.test(sn) && lang !== "ja" && lang !== "ko") continue;
         const ctx = await browser.newContext({viewport: {width: w, height: h}, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block"});
-        await ctx.addInitScript((l) => { try{ localStorage.setItem("are_gtips_off", "1"); localStorage.setItem("are_lang", l); }catch(_e){} }, lang);
+        await ctx.addInitScript((l) => { try{ localStorage.setItem("are_gtips_off", "1"); localStorage.setItem("are_age20", "1"); localStorage.setItem("are_lang", l); }catch(_e){} }, lang);
         const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
         const tag = rel + " / " + sn + " / " + lang;
         try{

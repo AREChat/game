@@ -14,7 +14,7 @@ button.cont{background:linear-gradient(#37e0ff,#1a8fc9);color:#03203a;border:0;f
 button.pink{background:linear-gradient(#ff5fb8,#d4217f);border-color:#ffb3dd;box-shadow:0 3px 0 #7c0f4a,0 0 18px rgba(255,62,165,.4)}
 button.gold{background:linear-gradient(#ffe56f,#ffae2b);color:#3a1d00;border:0;font-weight:900;box-shadow:0 3px 0 #a06500,0 0 18px rgba(255,190,60,.4)}
 #exitBtn,#padBtn,#sndBtn,#lgBtn{position:fixed;z-index:30;top:calc(8px + env(safe-area-inset-top));min-height:38px;padding:5px 10px;font-size:13px;border-radius:12px;background:rgba(14,8,55,.7);box-shadow:none;backdrop-filter:blur(4px)}
-#exitBtn{left:8px}#lgBtn{right:8px}#sndBtn{right:calc(8px + 64px)}#padBtn{right:calc(8px + 64px + 46px)}
+#exitBtn{left:8px}#lgBtn{right:8px}#sndBtn{right:calc(8px + 80px)}#padBtn{right:calc(8px + 80px + 46px)}
 body[data-scr=area] #exitBtn,body[data-scr=train] #exitBtn,body[data-scr=shop] #exitBtn,body[data-scr=stat] #exitBtn,body.playing #exitBtn,body.playing #padBtn,body.playing #sndBtn,body.playing #lgBtn{display:none}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:max(56px,calc(env(safe-area-inset-top) + 50px)) 14px max(14px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;text-align:center;-webkit-overflow-scrolling:touch}
 .scr.on{display:flex;animation:scrIn .28s ease-out}
