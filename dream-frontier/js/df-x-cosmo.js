@@ -289,7 +289,7 @@ export const cosmo = {
         R.t = 0; R.si = -1; R.F = {}; R.cap = null; R.stars = 0; R.hits = 0; R.newSc = 0; R.px = R.py = R.pvx = R.pvy = 0; R.z = 0; R.u = 0; R.fov = 66; R.boost = 0; R.boostCd = 0; R.shake = 0; R.fanT = 0; R.hitSw = 0; R.lastReact = -99; R.used = new Set(); R.hatched = false; R.done = false; R.i = 0; R.log = [];
         stopVoices(R); const files = []; for(const id of R.ids) for(let k = 0; k < 6; k++) files.push(voiceFile(id, k)); for(const k of Object.keys(CS3.X)) files.push("cs3_x_" + k); preloadVoices(files);
         bodyOn("cosmo", true); const r = root(); clearRoot(); const egg = R.mode === "egg";
-        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
+        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
         r.appendChild(R.h.top); r.appendChild(R.h.hint);
         const fr = document.createElement("div"); fr.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:" + (egg ? "radial-gradient(ellipse 60% 74% at 50% 55%,rgba(0,0,0,0) 60%,rgba(255,226,150,.28) 64%,rgba(28,22,60,.82) 72%,rgba(6,8,28,.95) 100%)" : "radial-gradient(ellipse 78% 90% at 50% 54%,rgba(0,0,0,0) 60%,rgba(4,6,24,.55) 100%)"); r.appendChild(fr); R.h.frame = fr;
         const wash = document.createElement("div"); wash.className = "dfwash"; r.appendChild(wash); R.h.wash = wash;

@@ -117,7 +117,7 @@
     function hit(a, b, pad){ pad = pad || 0; return Math.min(a.r, b.r) - Math.max(a.l, b.l) > pad && Math.min(a.b, b.b) - Math.max(a.t, b.t) > pad; }
     function obstacleList(movable){
         var scrolls = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0) > innerHeight + 24, out = [];
-        var list = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],#hud,#hudr,.tb,.hud,#barTitle,[data-fl-block]');
+        var list = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],#hud,#hudr,.tb,.hud,#barTitle,[data-fl-block],.xhint,#dfCap');
         for(var i = 0; i < list.length; i++){
             var e = list[i]; if(movable.indexOf(e) >= 0) continue;
             if(movable.some(function(m){ return m.contains(e); })) continue;

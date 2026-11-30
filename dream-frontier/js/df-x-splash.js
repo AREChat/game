@@ -158,11 +158,11 @@ export const splash = {
         ensure(); R.t = 0; R.cap = null; R.flags = {}; R.ev = events(R); R.evi = 0; R.pho = pickPhoto(g); R.fin = 0; R.finT = 0; R.sec = ""; R.wet = 0; R.shake = 0; R.kind = {}; R.liftT = 0; R.skipReq = false; R.vNow = 0; R.xNow = X_BOAT0; R.maxV = 0; R.splashAt = [];
         R.A.env = "spl_cur"; R.A.music = "splash"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "day", null);
         bodyOn("splash", true); const r = root(); clearRoot();
-        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"),
-            skip: el("div", "xbtn", "⏩ つぎの ばめんへ", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"),
+            skip: el("div", "xbtn xsk", "⏩ つぎの ばめんへ", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         R.h.skip.addEventListener("click", () => { R.skipReq = true; }); R.h.skip.addEventListener("touchstart", (e) => { R.skipReq = true; e.preventDefault(); }, {passive: false});
         R.h.fol = el("div", "xh", "", "left:10px;top:138px;font-size:clamp(12px,2.6vw,17px)");
-        R.h.like = el("div", "xbtn", "❤ いいね！", "right:12px;top:182px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto;background:rgba(255,80,130,.82)");
+        R.h.like = el("div", "xbtn xlk", "❤ いいね！", "right:12px;top:182px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto;background:rgba(255,80,130,.82)");
         R.likes = 0; R.likeT = -9; R.hearts = []; R.fol = 0;
         { const lk = () => doLike(g, R); R.h.like.addEventListener("click", lk); R.h.like.addEventListener("touchstart", (e) => { lk(); e.preventDefault(); }, {passive: false}); }
         for(const k of ["top", "fol", "hint", "skip", "like"]) r.appendChild(R.h[k]);
