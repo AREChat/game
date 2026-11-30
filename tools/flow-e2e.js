@@ -33,7 +33,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function open(browser, path, lang){
   const ctx = await browser.newContext(MOBILE ? {viewport: {width: 390, height: 780}, isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: "block"} : {viewport: {width: 1100, height: 800}, serviceWorkers: "block"});
-  await ctx.addInitScript((l) => { try{ localStorage.setItem("are_gtips_off", "1"); localStorage.setItem("are_lang", l); }catch(_e){} }, lang);
+  await ctx.addInitScript((l) => { try{ localStorage.setItem("are_gtips_off", "1"); localStorage.setItem("are_age20", "1"); localStorage.setItem("are_lang", l); }catch(_e){} }, lang);
   const page = await ctx.newPage(); const errs = [];
   page.on("pageerror", (e) => errs.push("pageerror " + String(e).split("\n")[0]));
   page.on("console", (m) => { if(m.type() === "error" && !/Failed to load resource|favicon|net::ERR/.test(m.text())) errs.push("console " + m.text().slice(0, 120)); });
@@ -95,7 +95,7 @@ async function flow(browser, name, g, lang){
   if(MOBILE){ const f = await t.page.evaluate(FIT); check(f.length === 0, "タイトルが はみ出す " + f.join(" / ")); }
   const reach = [];
   for(let i = 0; i < s0.btns.length; i++){
-    const bi = s0.btns[i]; if(/ほかのゲーム|ホーム|home|exit|へ もどる/i.test(bi.t) && !bi.id) continue; if(g.skip && g.skip.test(bi.t)) continue;
+    const bi = s0.btns[i]; if(/ほかのゲーム|ホーム|home|exit|へ もどる/i.test(bi.t) && !bi.id) continue; if(g.skip && g.skip.test(bi.t)) continue; if(process.env.ONLY && bi.id !== process.env.ONLY) continue;
     await reload(t.page, g, 600);
     const a = await t.page.evaluate(STATE, sel);
     if(!await tapFl(t.page, i)){ check(false, "ボタン「" + bi.t + "」(" + bi.id + ") が おせない"); continue; }
