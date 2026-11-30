@@ -48,7 +48,7 @@ const STATE = (sel) => {
   const scr = document.querySelector(".scr.on"), sid = scr ? scr.id : "";
   const btns = Array.from(document.querySelectorAll(sel)).filter(vis).filter((b) => !b.disabled);
   btns.forEach((b, i) => b.setAttribute("data-fl", i));
-  const layers = Array.from(document.body.querySelectorAll("*")).filter((e) => { const cs = getComputedStyle(e); if(cs.position !== "fixed" || (+cs.zIndex || 0) < 50) return false; const r = e.getBoundingClientRect(); return r.width > 140 && r.height > 90 && vis(e) && !/^(areQuip|areDock|areOff|toast|areGear|boot)/i.test(e.id || ""); }).map((e) => e.id || String(e.className).slice(0, 20)).join(",");
+  const layers = Array.from(document.body.querySelectorAll("*")).filter((e) => { const cs = getComputedStyle(e); if(cs.position !== "fixed" || (+cs.zIndex || 0) < 50) return false; const r = e.getBoundingClientRect(); return r.width > 140 && r.height > 90 && vis(e) && !/^(areQuip|areDock|areOff|toast|areGear|boot)/i.test(e.id || ""); }).map((e) => e.id || String(e.className).slice(0, 20) || ("L:" + (e.textContent || "").trim().slice(0, 14))).join(",");
   const modal = layers + "|" + Array.from(document.querySelectorAll('.modal.on, .modal.show, dialog[open], [role=dialog], #modal:not([hidden]), .overlay.on, .panel.on')).filter(vis).map((e) => e.id || e.className).join(",");
   const ov = Array.from(document.querySelectorAll('[id*="pause" i] button, [class*="pause" i] button, [id*="Pause"] button')).filter(vis).map((b) => ({id: b.id || "", t: (b.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24)}));
   const cls = btns.map((b) => b.className + (b.getAttribute("aria-pressed") || "") + (b.getAttribute("aria-expanded") || "")).join(",");
