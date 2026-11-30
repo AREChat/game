@@ -46,6 +46,7 @@ async function open(browser, path, lang){
 const STATE = (sel) => {
   const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 4 && r.height > 4 && cs.visibility !== "hidden" && cs.display !== "none" && +cs.opacity > .05; };
   const scr = document.querySelector(".scr.on"), sid = scr ? scr.id : "";
+  document.querySelectorAll("[data-fl]").forEach((e) => e.removeAttribute("data-fl"));   // 前の画面で つけた 番号が のこって 見えない ボタンを おさないように
   const btns = Array.from(document.querySelectorAll(sel)).filter(vis).filter((b) => !b.disabled);
   btns.forEach((b, i) => b.setAttribute("data-fl", i));
   const layers = Array.from(document.body.querySelectorAll("*")).filter((e) => { const cs = getComputedStyle(e); if(cs.position !== "fixed" || (+cs.zIndex || 0) < 50) return false; const r = e.getBoundingClientRect(); return r.width > 140 && r.height > 90 && vis(e) && !/^(areQuip|areDock|areOff|toast|areGear|boot)/i.test(e.id || ""); }).map((e) => e.id || String(e.className).slice(0, 20) || ("L:" + (e.textContent || "").trim().slice(0, 14))).join(",");
