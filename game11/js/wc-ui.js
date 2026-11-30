@@ -11,27 +11,28 @@
             howT: "あそびかた", howB: "<p>⭐ <b>ほし</b>を 右がわの <b>🚩ゴール</b>に とどけよう！</p><p>⌨️ 下の はこに <b>ことば</b>を 打つと、それが「もの」になります。たとえば「<b>はし</b>」→ 橋、「<b>ばくだん</b>」→ 爆弾、「<b>かぜ</b>」→ 風。</p><p>🔧 <b>せいしつことば</b>も 足せるよ：「<b>おおきい</b> いし」「<b>おもい</b> いわ」「<b>つるつる</b> いた」「<b>つよい</b> かぜ」…</p><p>🌏 にほんご・English・中文・한국어 どれでも OK。知らない ことばは「ふしぎもの」になります（文字の かずや にごりで 重さや はずみが 変わる！）。</p><p>📍 つくったら、場所を <b>タップ</b>して おく。<b>↻</b>で 向きを かえられます。ならべたら <b>▶スタート</b>！ 走っている あいだも ことばを 足せます。</p><p>⭐⭐⭐ すくない ことばで クリアすると ★が ふえるよ。</p>",
             selT: "ステージを えらぶ", zT: "ことばずかん", zC: "みつけた ことば {n} / {m}", ph: "ことばを いれてね（例：はし ／ big stone ／ 气球）", make: "つくる", go: "▶ スタート", stop: "■ とめる", reset: "↺ やりなおす", hintBtn: "💡",
             words: "ことば {n}/{m}", wordsInf: "ことば {n}", place: "ばしょを タップして おいてね（↻で向き）", banned: "この ことばは つかえないよ", empty: "ことばを いれてね", limit: "ことばを つかいきったよ。やりなおすか、もどしてね", full: "もう いっぱい！",
-            clear: "クリア！", cl1: "ことば {n}こ で クリア！", cNext: "▶ つぎへ", cRetry: "もういちど", cSel: "ステージえらび", lava: "ほしが ようがんに…！", fall: "ほしが おちちゃった…", stuck: "ほしが とまっちゃった…", lost: "やりなおそう！", unk: "ふしぎもの！", made: "{w} → {n}",
+            clear: "クリア！", cl1: "ことば {n}こ で クリア！", more: "ぜんぶの そざい（＋）", kb: "もじで いれる", cNext: "▶ つぎへ", cRetry: "もういちど", cSel: "ステージえらび", lava: "ほしが ようがんに…！", fall: "ほしが おちちゃった…", stuck: "ほしが とまっちゃった…", lost: "やりなおそう！", unk: "ふしぎもの！", made: "{w} → {n}",
             sandNm: "じゆうに つくる", clearAll: "ぜんぶ けす", newWord: "あたらしい ことば：{n}", hint2: "ヒント：{w}", sandHint: "じゆうに ことばを うって あそぼう。ほしを ころがしたり、ばくはつさせたり…"},
         en: {sub: "Whatever you type becomes a real object!", stages: "▶ Play Stages", sand: "🧪 Sandbox", zukan: "📖 Word Book", how: "❓ How to Play", note: "Some words can't be made. Progress is saved on this device.", back: "Back",
             howT: "How to Play", howB: "<p>⭐ Bring the <b>star</b> to the <b>🚩 goal</b> on the right!</p><p>⌨️ <b>Type a word</b> below and it becomes an object. \"<b>bridge</b>\" → a bridge, \"<b>bomb</b>\" → a bomb, \"<b>wind</b>\" → wind.</p><p>🔧 Add <b>modifiers</b>: \"<b>big</b> stone\", \"<b>heavy</b> rock\", \"<b>slippery</b> board\", \"<b>strong</b> wind\"…</p><p>🌏 Works in English, 日本語, 中文, 한국어. Unknown words become \"mystery things\" — their letters decide weight and bounce!</p><p>📍 After making a word, <b>tap</b> to place it. <b>↻</b> rotates. Then press <b>▶ Start</b>! You can add words while it runs.</p><p>⭐⭐⭐ Use fewer words for more stars.</p>",
             selT: "Choose a Stage", zT: "Word Book", zC: "Words found {n} / {m}", ph: "Type a word (e.g. bridge / big stone / 气球)", make: "Make", go: "▶ Start", stop: "■ Stop", reset: "↺ Retry", hintBtn: "💡",
             words: "Words {n}/{m}", wordsInf: "Words {n}", place: "Tap to place it (↻ to rotate)", banned: "That word can't be used", empty: "Type a word first", limit: "No words left. Retry or undo.", full: "Full!",
-            clear: "Clear!", cl1: "Cleared with {n} word(s)!", cNext: "▶ Next", cRetry: "Retry", cSel: "Stages", lava: "The star fell into lava…!", fall: "The star fell…", stuck: "The star stopped…", lost: "Try again!", unk: "A mystery thing!", made: "{w} → {n}",
+            clear: "Clear!", cl1: "Cleared with {n} word(s)!", more: "All materials (+)", kb: "Type a word", cNext: "▶ Next", cRetry: "Retry", cSel: "Stages", lava: "The star fell into lava…!", fall: "The star fell…", stuck: "The star stopped…", lost: "Try again!", unk: "A mystery thing!", made: "{w} → {n}",
             sandNm: "Sandbox", clearAll: "Clear all", newWord: "New word: {n}", hint2: "Hint: {w}", sandHint: "Type anything and play. Roll the star, blow things up…"},
         zh: {sub: "你输入的词，会变成真正的东西！", stages: "▶ 挑战关卡", sand: "🧪 自由创造", zukan: "📖 词语图鉴", how: "❓ 玩法", note: "有些词无法制作。进度保存在本设备。", back: "返回",
             howT: "玩法", howB: "<p>⭐ 把<b>星星</b>送到右边的<b>🚩终点</b>！</p><p>⌨️ 在下方<b>输入词语</b>，它就会变成物体。例如「<b>桥</b>」→ 桥，「<b>炸弹</b>」→ 炸弹，「<b>风</b>」→ 风。</p><p>🔧 还可以加<b>性质词</b>：「<b>大</b>石头」「<b>重</b>岩石」「<b>光滑</b>木板」「<b>强</b>风」…</p><p>🌏 支持中文、日本語、English、한국어。不认识的词会变成「神秘物体」，字数和字形会决定轻重与弹性！</p><p>📍 做好后<b>点击</b>场地放置，<b>↻</b>可旋转。然后按<b>▶开始</b>！运行时也能继续添加。</p><p>⭐⭐⭐ 用的词越少，星星越多。</p>",
             selT: "选择关卡", zT: "词语图鉴", zC: "已发现 {n} / {m}", ph: "输入词语（如：桥 / big stone / はし）", make: "制作", go: "▶ 开始", stop: "■ 停止", reset: "↺ 重来", hintBtn: "💡",
             words: "词 {n}/{m}", wordsInf: "词 {n}", place: "点击场地放置（↻旋转）", banned: "这个词不能用", empty: "请先输入词语", limit: "词用完了。请重来或撤销。", full: "满了！",
-            clear: "过关！", cl1: "用了 {n} 个词通关！", cNext: "▶ 下一关", cRetry: "再来一次", cSel: "选关", lava: "星星掉进岩浆了…！", fall: "星星掉下去了…", stuck: "星星停住了…", lost: "再试一次！", unk: "神秘物体！", made: "{w} → {n}",
+            clear: "过关！", cl1: "用了 {n} 个词通关！", more: "全部素材（＋）", kb: "输入文字", cNext: "▶ 下一关", cRetry: "再来一次", cSel: "选关", lava: "星星掉进岩浆了…！", fall: "星星掉下去了…", stuck: "星星停住了…", lost: "再试一次！", unk: "神秘物体！", made: "{w} → {n}",
             sandNm: "自由创造", clearAll: "全部清除", newWord: "新词语：{n}", hint2: "提示：{w}", sandHint: "随便输入词语来玩吧。滚动星星、引爆炸弹…"},
         ko: {sub: "입력한 말이 그대로 물건이 돼요!", stages: "▶ 스테이지 도전", sand: "🧪 자유롭게 만들기", zukan: "📖 단어 도감", how: "❓ 방법", note: "만들 수 없는 단어도 있어요. 진행 상황은 이 기기에 저장돼요.", back: "돌아가기",
             howT: "방법", howB: "<p>⭐ <b>별</b>을 오른쪽 <b>🚩골</b>까지 보내요!</p><p>⌨️ 아래에 <b>단어</b>를 입력하면 물건이 돼요. 예: \"<b>다리</b>\" → 다리, \"<b>폭탄</b>\" → 폭탄, \"<b>바람</b>\" → 바람.</p><p>🔧 <b>성질 단어</b>도 붙여요: \"<b>큰</b> 돌\", \"<b>무거운</b> 바위\", \"<b>미끄러운</b> 판자\", \"<b>강한</b> 바람\"…</p><p>🌏 한국어, 日本語, English, 中文 모두 OK. 모르는 단어는 \"수수께끼 물건\"이 돼요. 글자 수와 모양이 무게와 탄력을 정해요!</p><p>📍 만든 뒤 <b>탭</b>해서 놓아요. <b>↻</b>로 회전. 그다음 <b>▶시작</b>! 실행 중에도 단어를 더할 수 있어요.</p><p>⭐⭐⭐ 단어를 적게 쓸수록 별이 늘어요.</p>",
             selT: "스테이지 선택", zT: "단어 도감", zC: "찾은 단어 {n} / {m}", ph: "단어 입력 (예: 다리 / big stone / はし)", make: "만들기", go: "▶ 시작", stop: "■ 정지", reset: "↺ 다시", hintBtn: "💡",
             words: "단어 {n}/{m}", wordsInf: "단어 {n}", place: "탭해서 놓아요 (↻ 회전)", banned: "이 단어는 쓸 수 없어요", empty: "단어를 입력해요", limit: "단어를 다 썼어요. 다시 하거나 되돌려요.", full: "가득!",
-            clear: "클리어!", cl1: "단어 {n}개로 클리어!", cNext: "▶ 다음", cRetry: "다시", cSel: "스테이지", lava: "별이 용암에 빠졌어요…!", fall: "별이 떨어졌어요…", stuck: "별이 멈췄어요…", lost: "다시 해봐요!", unk: "수수께끼 물건!", made: "{w} → {n}",
+            clear: "클리어!", cl1: "단어 {n}개로 클리어!", more: "모든 소재(＋)", kb: "글자로 입력", cNext: "▶ 다음", cRetry: "다시", cSel: "스테이지", lava: "별이 용암에 빠졌어요…!", fall: "별이 떨어졌어요…", stuck: "별이 멈췄어요…", lost: "다시 해봐요!", unk: "수수께끼 물건!", made: "{w} → {n}",
             sandNm: "자유롭게 만들기", clearAll: "모두 지우기", newWord: "새 단어: {n}", hint2: "힌트: {w}", sandHint: "마음대로 단어를 입력해 놀아요. 별을 굴리고, 폭발시키고…"}
     });
+    function NM(n, l){ var a = ((l || GK.lang()) === "zh" ? n.en : n[l || GK.lang()]) || n.ja; return a[0]; }   // そざいの なまえ（中国語は つかわない：zh では 英語）
     function L(o){ var l = GK.lang(); return (o && (o[l] || o.ja)) || ""; }
 
     // ---------- じょうたい ----------
@@ -74,16 +75,45 @@
         var h = "", n = 0, l = GK.lang();
         D.NOUNS.forEach(function(nn){
             var ok = S.disc[nn.id]; if(ok) n++;
-            h += '<div class="cardbtn"><span class="e">' + (ok ? nn.emoji : "❓") + '</span><small><b style="font-size:12px">' + (ok ? esc((nn[l] || nn.ja)[0]) : "？？？") + '</b><br>' + (ok ? esc(nn.ja[0] !== (nn[l] || nn.ja)[0] ? nn.ja[0] : (nn.en[0])) : "") + '</small></div>';
+            h += '<div class="cardbtn" data-id="' + nn.id + '"><span class="e">' + (ok ? nn.emoji : "❓") + '</span><small><b style="font-size:12px">' + (ok ? esc(NM(nn, l)) : "？？？") + '</b><br>' + (ok ? esc(nn.ja[0] !== NM(nn, l) ? nn.ja[0] : (nn.en[0])) : "") + '</small></div>';
         });
         $("zgrid").innerHTML = h; $("zCount").textContent = t("zC", {n: n, m: D.NOUNS.length});
     }
+    // ---- ならべる ことば（ボタン）：代表の 6こ だけ 出す。「＋」で ぜんぶの そざい（パレット）。キーボードは「⌨」を おした ときだけ ----
+    var CHIP_BASICS = ["plank", "ramp", "spring", "wind", "balloon", "stone"];
+    var CHIP_LENGTHY = {plank: 1, ramp: 1, ice: 1, seesaw: 1, swing: 1, stick: 1, "wood-plate": 1};   // ながさを えらぶ ものは ながい／みじかい、それ以外は おおきい／ちいさい
+    function isLengthy(id){ var n = D.NMAP[id]; return !!(CHIP_LENGTHY[id] || (n && (n.form === "plate" || n.form === "pole" || n.form === "beam" || n.form === "slope"))); }
+    var VAR_W = {ja: {long: "ながい", short: "みじかい", big: "おおきい", small: "ちいさい"}, en: {long: "long", short: "short", big: "big", small: "small"}, zh: {long: "长", short: "短", big: "大", small: "小"}, ko: {long: "긴", short: "짧은", big: "큰", small: "작은"}};
+    var VAR_Q = {ja: {long: "ながい", short: "みじかい", big: "おおきな", small: "ちいさな", norm: "ふつうの"}, en: {long: "Long", short: "Short", big: "Big", small: "Small", norm: "Normal"}, zh: {long: "长的", short: "短的", big: "大的", small: "小的", norm: "普通的"}, ko: {long: "긴", short: "짧은", big: "큰", small: "작은", norm: "보통"}};
+    function chipBtn(id, l){ var n = D.NMAP[id]; return n ? '<button type="button" data-w="' + esc(NM(n, l)) + '" data-n="' + id + '">' + n.emoji + " " + esc(NM(n, l)) + '</button>' : ""; }
     function buildChips(){
-        var l = GK.lang(), h = "", basics = ["plank", "ramp", "spring", "wind", "balloon", "bomb", "stone", "ice", "fire", "water", "magnet", "fan", "rocket", "cannon", "swing", "seesaw"];
-        basics.forEach(function(id){ var n = D.NMAP[id]; if(n) h += '<button type="button" data-w="' + esc((n[l] || n.ja)[0]) + '">' + n.emoji + " " + esc((n[l] || n.ja)[0]) + '</button>'; });
-        var mods = {ja: ["おおきい", "ちいさい", "おもい", "かるい", "つるつる", "はずむ", "つよい", "ながい"], en: ["big", "small", "heavy", "light", "slippery", "bouncy", "strong", "long"], zh: ["大", "小", "重", "轻", "光滑", "弹", "强", "长"], ko: ["큰", "작은", "무거운", "가벼운", "미끄러운", "통통", "강한", "긴"]}[l] || [];
-        mods.forEach(function(m){ h += '<button type="button" data-m="' + esc(m) + '" style="background:#43206b">+' + esc(m) + '</button>'; });
+        var l = GK.lang(), h = "";
+        CHIP_BASICS.forEach(function(id){ h += chipBtn(id, l); });
+        h += '<button type="button" id="chipPlus" class="plus" aria-label="' + esc(t("more")) + '" title="' + esc(t("more")) + '">＋</button>';
+        h += '<button type="button" id="chipKey" class="plus" aria-label="' + esc(t("kb")) + '" title="' + esc(t("kb")) + '">⌨</button>';
         $("chips").innerHTML = h;
+    }
+    /** ものを タッチ → 「ながいはし？／みじかいはし？／ふつうのはし？」を えらぶ */
+    function variantList(id, l){
+        var n = D.NMAP[id]; if(!n) return [];
+        var nm = NM(n, l), W = VAR_W[l] || VAR_W.ja, Q = VAR_Q[l] || VAR_Q.ja, kinds = isLengthy(id) ? ["long", "short"] : ["big", "small"];
+        function put(m, nn){ return l === "zh" ? m + nn : m + " " + nn; }
+        var out = kinds.map(function(k){
+            var q = l === "ja" ? (isLengthy(id) ? Q[k] + nm : Q[k] + " " + nm) : (l === "en" || l === "ko" ? Q[k] + " " + nm : Q[k] + nm);
+            return {q: q + (l === "zh" || l === "ja" ? "？" : "?"), text: put(W[k], nm)};
+        });
+        out.push({q: (l === "en" || l === "ko" ? Q.norm + " " + nm : Q.norm + nm) + (l === "zh" || l === "ja" ? "？" : "?"), text: nm});
+        return out;
+    }
+    function variantClose(){ var a = $("chipAsk"); if(a){ a.classList.remove("on"); a.innerHTML = ""; } }
+    function variantOpen(btn){
+        var a = $("chipAsk"), list = variantList(btn.dataset.n, GK.lang()); if(!a || !list.length){ submitWord(btn.dataset.w); return; }
+        a.innerHTML = list.map(function(v, i){ return '<button type="button" data-v="' + i + '">' + esc(v.q) + '</button>'; }).join("");
+        a._list = list; a.classList.add("on");
+        var r = btn.getBoundingClientRect(), w = a.offsetWidth || 300;
+        a.style.left = Math.max(6, Math.min(r.left, innerWidth - w - 6)) + "px"; a.style.bottom = (innerHeight - r.top + 6) + "px";
+        GK.sfx("tap");
+        try{ a.querySelector("button").focus({preventScroll: true}); }catch(_e){}
     }
 
     // ---------- ステージ ----------
@@ -124,14 +154,14 @@
         if(S.mode === "sand" && S.pl.length >= 60){ toast(t("full")); return; }
         S.held = {text: text, a: res.spec.a0 || 0, spec: res.spec};
         $("wi").value = ""; $("wi").blur();
-        var nm = res.noun ? (res.noun[GK.lang()] || res.noun.ja)[0] : t("unk");
+        var nm = res.noun ? NM(res.noun) : t("unk");
         toast(t("place") + "  [" + (res.noun ? res.noun.emoji + " " + nm : "✨ " + nm) + "]", 2600);
         GK.sfx("pop");
     }
     function discover(spec){
         if(spec.noun && !S.disc[spec.noun]){
             S.disc[spec.noun] = 1; save.set("disc", Object.keys(S.disc)); buildZukan();
-            var nn = D.NMAP[spec.noun]; toast(t("newWord", {n: nn.emoji + " " + (nn[GK.lang()] || nn.ja)[0]}), 2200); GK.sfx("coin");
+            var nn = D.NMAP[spec.noun]; toast(t("newWord", {n: nn.emoji + " " + NM(nn)}), 2200); GK.sfx("coin");
         }
     }
     function place(x, y){
@@ -176,12 +206,18 @@
     cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
 
     $("wf").addEventListener("submit", function(e){ e.preventDefault(); submitWord($("wi").value); });
-    $("chips").addEventListener("click", function(e){
+    function onChip(e){
         var b = e.target.closest("button"); if(!b) return;
         var wi = $("wi");
+        if(b.id === "chipPlus"){ GK.sfx("tap"); if(window.WCPal) window.WCPal.open(); return; }
+        if(b.id === "chipKey"){ kbToggle(); return; }
         if(b.dataset.m){ var v = wi.value.trim(); wi.value = (v ? b.dataset.m + " " + v.replace(/^\S+\s/, function(m0){ return D.parse(m0).mods.length && !D.parse(m0).noun ? "" : m0; }) : b.dataset.m + " "); wi.focus(); GK.sfx("tap"); }
-        else if(b.dataset.w){ var cur = wi.value.trim(), mm = cur && D.parse(cur).mods.length && !D.parse(cur).noun; submitWord(mm ? cur + " " + b.dataset.w : b.dataset.w); }
-    });
+        else if(b.dataset.w){ var cur = wi.value.trim(), mm = cur && D.parse(cur).mods.length && !D.parse(cur).noun; if(mm) submitWord(cur + " " + b.dataset.w); else variantOpen(b); }
+    }
+    $("chips").addEventListener("click", onChip);
+    document.addEventListener("click", function(e){ var a = $("chipAsk"); if(!a || !a.classList.contains("on")) return; var v = e.target.closest("#chipAsk button"); if(v){ var it = a._list && a._list[+v.dataset.v]; variantClose(); if(it){ submitWord(it.text); if(window.WCPal) window.WCPal.close(); } return; } if(!e.target.closest("#chips button[data-n],#palette button[data-n]")) variantClose(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && $("chipAsk").classList.contains("on")){ variantClose(); e.stopPropagation(); } }, true);
+    function kbToggle(on){ var f = $("wf"); f.classList.toggle("show", on == null ? !f.classList.contains("show") : !!on); if(f.classList.contains("show")){ try{ $("wi").focus(); }catch(_e){} } fit(); GK.sfx("tap"); }
     function rot(d){
         if(S.held){ S.held.a = ((S.held.a + d) % 360 + 360) % 360; GK.sfx("tap"); }
         else if(S.sel >= 0 && S.pl[S.sel] && !S.running){ var p = S.pl[S.sel]; p.a = (((p.a || 0) + d) % 360 + 360) % 360; rebuild(); GK.sfx("tap"); }
@@ -205,7 +241,7 @@
         var st = S.stage; if(!st) return; var box = $("hintBox"); GK.sfx("tap");
         if(S.mode === "sand"){ box.textContent = t("sandHint"); box.classList.add("on"); return; }
         S.hintLv++; var txt = L(st.hint);
-        if(S.hintLv >= 2 && st.sol && st.sol[0]){ var w0 = String(st.sol[0].w).split(/\s+/).pop(); var r = D.make(w0); txt += "\n" + t("hint2", {w: (r.noun ? r.noun.emoji + " " : "") + (r.noun ? (r.noun[GK.lang()] || r.noun.ja)[0] : w0)}); }
+        if(S.hintLv >= 2 && st.sol && st.sol[0]){ var w0 = String(st.sol[0].w).split(/\s+/).pop(); var r = D.make(w0); txt += "\n" + t("hint2", {w: (r.noun ? r.noun.emoji + " " : "") + (r.noun ? NM(r.noun) : w0)}); }
         box.style.whiteSpace = "pre-line"; box.textContent = txt; box.classList.add("on"); clearTimeout(box._t); box._t = setTimeout(function(){ box.classList.remove("on"); }, 7000);
     });
     // キーボード・プロコンは 共通部品 GKI。スティック／十字＝カーソル、A＝ひろう・おく・ボタンを おす（ことば入力ぶぶんを おすと もじ盤が ひらく）
@@ -459,7 +495,10 @@
         window.__wcLangBtn = b;
     })();
     requestAnimationFrame(frame);
-    window.__wc = {S: S, show: show, openStage: openStage, submitWord: submitWord, place: place, STAGES: STAGES, WC: WC};
+    window.__wc = {S: S, show: show, openStage: openStage, submitWord: submitWord, place: place, STAGES: STAGES, WC: WC,
+        t: t, toast: toast, NM: NM, L: L, esc: esc, hud: hud, rebuild: rebuild, discover: discover, variantOpen: variantOpen, variantList: variantList, variantClose: variantClose,
+        kbToggle: kbToggle, buildZukan: buildZukan, buildChips: buildChips, save: save, fit: fit, D: D, SANDBOX: SANDBOX, labels: labels};
+    if(window.WCUI2) window.WCUI2.start(window.__wc);
     // タイトルでは 言語ボタンだけ見せる
     setInterval(function(){ var b = window.__wcLangBtn; if(b) b.style.display = (S.scr === "play") ? "none" : ""; }, 300);
 })();

@@ -10,15 +10,15 @@
     // ---- なまえことば ----
     // t: 形(circle/box)・大きさ・重さ・はずみ・すべり・ふるまい(kind)。 a0: 向きの初期値（度）
     var NOUNS = [
-        {id: "plank", emoji: "🪵", ja: ["はし", "いた", "かけはし", "つりばし"], en: ["bridge", "board", "plank"], zh: ["桥", "木板", "板子"], ko: ["다리", "판자", "널빤지"],
+        {id: "plank", emoji: "🌉", ja: ["はし", "いた", "かけはし", "つりばし"], en: ["bridge", "board", "plank"], zh: ["桥", "木板", "板子"], ko: ["다리", "판자", "널빤지"],
             t: {shape: "box", w: 150, h: 9, ramped: 1, density: .0009, friction: .6, burn: 1, color: "#c98a4b"}},
         {id: "stick", emoji: "📏", ja: ["ぼう", "つえ", "えだ"], en: ["stick", "pole", "rod"], zh: ["棍子", "木棍", "杆"], ko: ["막대", "막대기", "지팡이"],
             t: {shape: "box", w: 230, h: 8, ramped: 1, density: .0009, friction: .5, burn: 1, color: "#b9794a"}},
-        {id: "log", emoji: "🪵", ja: ["まるた", "きのみき"], en: ["log", "trunk"], zh: ["圆木", "原木"], ko: ["통나무"],
+        {id: "log", emoji: "🌲", ja: ["まるた", "きのみき"], en: ["log", "trunk"], zh: ["圆木", "原木"], ko: ["통나무"],
             t: {shape: "circle", r: 26, density: .0009, friction: .7, burn: 1, color: "#a8693a"}},
-        {id: "stone", emoji: "🪨", ja: ["いし", "こいし"], en: ["stone", "pebble"], zh: ["石头", "石子"], ko: ["돌", "조약돌"],
+        {id: "stone", emoji: "🌑", ja: ["いし", "こいし"], en: ["stone", "pebble"], zh: ["石头", "石子"], ko: ["돌", "조약돌"],
             t: {shape: "circle", r: 24, density: .006, friction: .6, color: "#8d96a6"}},
-        {id: "rock", emoji: "🪨", ja: ["いわ", "がんせき", "おもし"], en: ["rock", "boulder"], zh: ["岩石", "巨石"], ko: ["바위"],
+        {id: "rock", emoji: "⛰️", ja: ["いわ", "がんせき", "おもし"], en: ["rock", "boulder"], zh: ["岩石", "巨石"], ko: ["바위"],
             t: {shape: "circle", r: 44, density: .008, friction: .7, color: "#6f7788"}},
         {id: "box", emoji: "📦", ja: ["はこ", "ブロック", "つみき"], en: ["box", "block", "crate"], zh: ["箱子", "方块", "积木"], ko: ["상자", "블록"],
             t: {shape: "box", w: 62, h: 62, density: .0016, friction: .6, burn: 1, color: "#d8a458"}},
@@ -26,14 +26,14 @@
             t: {shape: "circle", r: 20, density: .012, friction: .5, metal: 1, color: "#59606f"}},
         {id: "ice", emoji: "🧊", ja: ["こおり", "アイス"], en: ["ice"], zh: ["冰"], ko: ["얼음"],
             t: {shape: "box", w: 130, h: 12, ramped: 1, density: .0008, friction: .0, melt: 1, color: "#aee6ff"}},
-        {id: "ramp", emoji: "🛝", ja: ["すべりだい", "さか", "スロープ"], en: ["slide", "ramp", "slope"], zh: ["滑梯", "斜坡"], ko: ["미끄럼틀", "경사로"],
+        {id: "ramp", emoji: "🎢", ja: ["すべりだい", "さか", "スロープ"], en: ["slide", "ramp", "slope"], zh: ["滑梯", "斜坡"], ko: ["미끄럼틀", "경사로"],
             t: {shape: "box", w: 170, h: 14, fixed: 1, friction: .02, a0: -22, color: "#7ad0e8"}},
         {id: "spring", emoji: "🌀", ja: ["ばね", "スプリング"], en: ["spring"], zh: ["弹簧"], ko: ["스프링", "용수철"],
             t: {shape: "box", w: 78, h: 18, fixed: 1, kind: "spring", boost: .9, kick: 3.5, color: "#ff7ab8"}},
         {id: "trampoline", emoji: "🎪", ja: ["トランポリン", "はずみ"], en: ["trampoline"], zh: ["蹦床"], ko: ["트램펄린"],
             t: {shape: "box", w: 150, h: 14, fixed: 1, kind: "spring", boost: .98, kick: 2, color: "#ffb347"}},
         {id: "wind", emoji: "💨", ja: ["かぜ", "そよかぜ", "あらし"], en: ["wind", "breeze", "gust"], zh: ["风", "微风"], ko: ["바람"],
-            t: {shape: "zone", w: 230, h: 150, kind: "wind", acc: .0012, color: "#cfefff"}},
+            t: {shape: "zone", w: 230, h: 150, kind: "wind", acc: .0019, a0: -90, color: "#cfefff"}},
         {id: "fan", emoji: "🌬️", ja: ["せんぷうき", "ファン"], en: ["fan"], zh: ["风扇", "电扇"], ko: ["선풍기", "팬"],
             t: {shape: "box", w: 40, h: 44, fixed: 1, kind: "fan", zw: 300, zh: 90, acc: .0018, color: "#9bb0c9"}},
         {id: "balloon", emoji: "🎈", ja: ["ふうせん", "ふうせんだま"], en: ["balloon"], zh: ["气球"], ko: ["풍선"],
@@ -48,18 +48,18 @@
             t: {shape: "zone", w: 240, h: 160, kind: "water", color: "#3aa7ff"}},
         {id: "magnet", emoji: "🧲", ja: ["じしゃく", "マグネット"], en: ["magnet"], zh: ["磁铁"], ko: ["자석"],
             t: {shape: "box", w: 44, h: 44, fixed: 1, kind: "magnet", pull: .0021, rad: 300, color: "#e0423a"}},
-        {id: "feather", emoji: "🪶", ja: ["はね", "とりのはね"], en: ["feather"], zh: ["羽毛"], ko: ["깃털"],
+        {id: "feather", emoji: "🕊️", ja: ["はね", "とりのはね"], en: ["feather"], zh: ["羽毛"], ko: ["깃털"],
             t: {shape: "circle", r: 15, density: .00008, restitution: .3, air: .045, color: "#f2f2ff"}},
-        {id: "swing", emoji: "🪢", ja: ["ぶらんこ", "ブランコ"], en: ["swing"], zh: ["秋千"], ko: ["그네"],
+        {id: "swing", emoji: "🎠", ja: ["ぶらんこ", "ブランコ"], en: ["swing"], zh: ["秋千"], ko: ["그네"],
             t: {shape: "box", w: 140, h: 14, density: .0012, friction: .8, kind: "swing", rope: 150, color: "#e8b05a"}},
         {id: "seesaw", emoji: "⚖️", ja: ["シーソー", "てんびん"], en: ["seesaw", "scale"], zh: ["跷跷板", "天平"], ko: ["시소", "저울"],
             t: {shape: "box", w: 240, h: 14, density: .0012, friction: .8, kind: "seesaw", color: "#7fd18a"}},
-        {id: "wheel", emoji: "🛞", ja: ["くるま", "しゃりん", "タイヤ"], en: ["wheel", "tire"], zh: ["车轮", "轮子"], ko: ["바퀴", "타이어"],
+        {id: "wheel", emoji: "⚫", ja: ["タイヤ", "しゃりん", "くるま"], en: ["tire", "wheel"], zh: ["车轮", "轮子"], ko: ["타이어", "바퀴"],
             t: {shape: "circle", r: 32, density: .0014, friction: .95, restitution: .2, color: "#3b3f4c"}},
         {id: "cannon", emoji: "🎯", ja: ["たいほう", "ランチャー"], en: ["cannon", "launcher"], zh: ["大炮", "发射器"], ko: ["대포", "발사기"],
             t: {shape: "box", w: 66, h: 40, fixed: 1, kind: "cannon", speed: 14, color: "#475066", a0: 0}},
-        {id: "float", emoji: "☁️", ja: ["ふわふわ", "むじゅうりょく", "うちゅう"], en: ["float", "space"], zh: ["漂浮", "失重"], ko: ["둥둥", "무중력"],
-            t: {shape: "zone", w: 200, h: 200, kind: "float", color: "#c7b8ff"}},
+        {id: "float", emoji: "🌌", ja: ["うちゅう", "ふわふわ", "むじゅうりょく"], en: ["space", "float", "zero gravity"], zh: ["漂浮", "失重"], ko: ["우주", "둥둥", "무중력"],
+            t: {shape: "zone", w: 200, h: 200, kind: "float", color: "#5a3fd8"}},
         {id: "glue", emoji: "🍯", ja: ["のり", "ガム"], en: ["glue", "gum"], zh: ["胶水", "粘胶"], ko: ["풀", "껌"],
             t: {shape: "box", w: 100, h: 20, density: .0014, friction: 7, restitution: 0, color: "#ffd66b"}},
         {id: "umbrella", emoji: "☂️", ja: ["かさ", "パラシュート"], en: ["umbrella", "parachute"], zh: ["伞", "降落伞"], ko: ["우산", "낙하산"],
@@ -68,7 +68,7 @@
             t: {shape: "circle", r: 17, density: .0004, restitution: .3, kind: "bird", fly: 2.6, color: "#58b6ff"}},
         {id: "ball", emoji: "⚽", ja: ["ボール", "たま"], en: ["ball"], zh: ["球"], ko: ["공"],
             t: {shape: "circle", r: 21, density: .0015, restitution: .86, friction: .3, color: "#ffffff"}},
-        {id: "domino", emoji: "🁢", ja: ["ドミノ"], en: ["domino"], zh: ["多米诺"], ko: ["도미노"],
+        {id: "domino", emoji: "🀄", ja: ["ドミノ"], en: ["domino"], zh: ["多米诺"], ko: ["도미노"],
             t: {shape: "box", w: 16, h: 84, density: .0018, friction: .5, color: "#f2f2f8"}}
     ];
 
@@ -83,12 +83,18 @@
         {id: "bouncy", ja: ["はずむ", "ぽよぽよ", "ぷにぷに", "ぼよんぼよん"], en: ["bouncy", "springy"], zh: ["弹", "有弹性"], ko: ["통통", "탄력"], label: "弾"},
         {id: "hot", ja: ["あつい", "あっつい", "ほのおの", "もえる"], en: ["hot", "burning", "flaming"], zh: ["热", "燃烧"], ko: ["뜨거운", "불타는"], label: "熱"},
         {id: "strong", ja: ["つよい", "きょうりょく", "パワフル"], en: ["strong", "powerful"], zh: ["强", "强力"], ko: ["강한", "강력한"], label: "強"},
-        {id: "long", ja: ["ながい", "のびる", "ロング"], en: ["long"], zh: ["长", "长的"], ko: ["긴", "기다란"], label: "長"}
+        {id: "long", ja: ["ながい", "のびる", "ロング"], en: ["long"], zh: ["长", "长的"], ko: ["긴", "기다란"], label: "長"},
+        {id: "short", ja: ["みじかい", "みじかめ", "短い"], en: ["short"], zh: ["短", "短的"], ko: ["짧은", "짧다란"], label: "短"}
     ];
 
     function norm(s){
         return String(s || "").normalize("NFKC").toLowerCase().replace(/[\s　・,.、。!！?？'"「」~〜ー-]/g, "").replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 96); });
     }
+    // そざい 500しゅ（ざいりょう×かたち）を たす。そざいに 中国語（簡体字・繁体字）は つかわない（ことばの 辞書からも はずす）。
+    var MAT = root.WCMat || (typeof require !== "undefined" ? (function(){ try{ return require("./wc-mat.js"); }catch(_e){ return null; } })() : null);
+    NOUNS.forEach(function(n){ n.cat = n.cat || "special"; });
+    if(MAT) MAT.nouns.forEach(function(n){ NOUNS.push(n); });
+    NOUNS.forEach(function(n){ delete n.zh; });
     // 「ー」は のばす音なので 辞書の ことばからも 消して あわせる（ロケット→ろけっと）
     var TOK = [];
     NOUNS.forEach(function(n){ ["ja", "en", "zh", "ko"].forEach(function(l){ (n[l] || []).forEach(function(w){ var k = norm(w); if(k) TOK.push({k: k, type: "n", id: n.id}); }); }); });
@@ -137,6 +143,7 @@
         if(m.indexOf("big") >= 0) sc(1.55);
         if(m.indexOf("small") >= 0) sc(.62);
         if(m.indexOf("long") >= 0 && t.shape === "box"){ t.w = Math.round(t.w * 1.7); }
+        if(m.indexOf("short") >= 0 && t.shape === "box"){ t.w = Math.max(24, Math.round(t.w * .55)); }
         if(m.indexOf("heavy") >= 0) t.density = (t.density || .0014) * 4;
         if(m.indexOf("light") >= 0) t.density = (t.density || .0014) * .28;
         if(m.indexOf("slick") >= 0) t.friction = 0;
