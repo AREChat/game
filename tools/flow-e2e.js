@@ -79,7 +79,10 @@ async function clickOverlay(page, re){
 }
 const changed = (a, b) => a.sid !== b.sid || a.url !== b.url || a.modal !== b.modal || a.text !== b.text || a.cls !== b.cls;
 
+const SNAP = new WeakMap();   // 最初の 保存データ（前の ボタンで できた セーブで タイトルの ボタンが ふえて ずれないように、毎回 もどす）
 async function reload(page, g, ms){
+  const snap = SNAP.get(page);
+  if(snap) await page.evaluate((o) => { try{ localStorage.clear(); for(const k in o) localStorage.setItem(k, o[k]); }catch(_e){} }, snap).catch(() => {});
   await page.goto(BASE + g.path, {waitUntil: "load"}); await sleep(ms || 600);
   if(g.pre) await g.pre(page).catch(() => {});
 }
@@ -88,6 +91,7 @@ async function flow(browser, name, g, lang){
   const sel = g.sel || SCR, anyBtn = g.sel ? "button, a.gc, a.card, [role=button]" : SCR;
   const atTitle = async (page, titleId) => g.probe ? await page.locator(g.probe).first().isVisible().catch(() => false) : (await page.evaluate(STATE, sel).catch(() => ({sid: "?"}))).sid === titleId;
   const t = await open(browser, g.path, lang);
+  SNAP.set(t.page, await t.page.evaluate(() => { const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); o[k] = localStorage.getItem(k); } }catch(_e){} return o; }));
   if(g.pre) await g.pre(t.page).catch(() => {});
   const s0 = await t.page.evaluate(STATE, sel);
   const titleId = s0.sid;
