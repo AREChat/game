@@ -70,7 +70,7 @@ async function tapFl(page, i){
   return true;
 }
 const TITLERE = /えらびなお|タイトル|title|标题|標題|제목|ゲームを えらぶ|もどる|戻る|back|返回|돌아|メニュー|menu|やめる|quit/i;
-const BACKRE = /えらびなお|もどる|戻る|back|返回|돌아|閉じる|とじる|close|关闭|닫기|やめる|せっていへ|OK|おわる|タイトル|Title|标题|제목/i;
+const BACKRE = /えらびなお|ホーム|もどる|戻る|back|返回|돌아|閉じる|とじる|close|关闭|닫기|やめる|せっていへ|OK|おわる|タイトル|Title|标题|제목/i;
 async function clickOverlay(page, re){
   const loc = page.locator('[id*="pause" i] button:visible, [class*="pause" i] button:visible');
   const n = await loc.count();
