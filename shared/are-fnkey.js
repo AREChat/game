@@ -25,7 +25,16 @@
     function isTab(e){ return e.key === "Tab" || e.code === "Tab" || e.keyCode === 9; }
     function editable(t){ return !!(t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)); }
     // Tab を メニューキーに していい 場面：Fn も Insert も 使えない と わかって いて、入力欄でも ボタンでもない（なにも 選ばれていない）とき
+    // 入口・ジャンル・ヘルプなど「ゲームではない ページ」では Tab は ふつうの キーボード移動（言語ボタンや カードへ すすむ）に しておく
+    var SELF = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
+    function plainPage(){
+        try{
+            var root = new URL("../", SELF || location.href).pathname, rel = location.pathname.indexOf(root) === 0 ? location.pathname.slice(root.length) : location.pathname.replace(/^\//, "");
+            return rel === "" || /^(index|help|login|register|recovery|chat|admin|virus)\.html$/.test(rel) || /^(genre|guide)\//.test(rel);
+        }catch(_e){ return false; }
+    }
     function tabOk(e){
+        if(plainPage()) return false;
         var m = mode === "auto" ? (seen.fn ? "fn" : seen.insert ? "insert" : "tab") : mode; if(m !== "tab") return false;
         var t = document.activeElement; if(editable(t) || editable(e.target)) return false;
         if(t && t !== document.body && t !== document.documentElement && !/^(CANVAS|IFRAME)$/.test(t.tagName)) return false;   // ボタン・リンクの 上では、Tab は 次へ すすむ ため
