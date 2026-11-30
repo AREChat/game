@@ -48,6 +48,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 .dev b{font-size:22px;grid-row:span 2}
 .dev small{color:#cdb8ff}
 .rdy-title{font-size:22px;font-weight:900;margin:0}
+@media(max-width:560px){.rdy-title{margin-top:44px}}   /* 上の ボタン（おわる・ホームへ・つながっているよ）と 字が かさならないように */
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-width:5.5em;padding:9px 6px;font-size:14px}
 .seg button.on{background:#ffcf3a;color:#2b1000;border-color:#ffcf3a;font-weight:800}
