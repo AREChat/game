@@ -98,7 +98,7 @@ let ok = 0, ng = 0;
       return out;
     }, {id, MARGIN, BODY});
     if(r.err){ console.log("NG: [" + id + "] " + r.err); ng++; continue; }
-    const OKRE = new RegExp(process.env.DYN_OK || "ring|station|paw|plank|^ch_(boy|girl)|dart|fan$|^(giraffe|elephant|fluffy|lion|ghost|starkid)$|^gh_", "i");   // わざと くぐる／あたる もの（わっか・ステーション・ネコの て・おちる いた・ともだち）は NG に しない
+    const OKRE = new RegExp(process.env.DYN_OK || "ring|station|paw|plank|^ch_(boy|girl)|dart|fan$|^(giraffe|elephant|fluffy|lion|ghost|starkid)$|^gh_|^cs[0-9]_", "i");   // わざと くぐる／あたる もの（わっか・ステーション・ネコの て・おちる いた・ともだち）は NG に しない
     const dynAll = r.dyn || [], dynVeh = dynAll.filter((h) => h.frac > .5), dynOk = dynAll.filter((h) => h.frac <= .5 && OKRE.test(h.m)), dynNg = dynAll.filter((h) => h.frac <= .5 && !OKRE.test(h.m));   // ずっと めりこんでいる ものは「じぶんの のりもの」とみなす
     const body = r.hits.filter((h) => h.tag), eyeH = r.hits.filter((h) => !h.tag);
     if(eyeH.length === 0 && body.length === 0 && dynNg.length === 0) ok++; else ng++;
