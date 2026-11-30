@@ -66,13 +66,14 @@ const FAKE = () => {
   });
   check(TAB.n > 150, "せりふ表の 数: " + TAB.n);
 
-  const ids = await page.evaluate(() => window.__df.att.filter((a) => a.kind !== "show" && a.kind !== "quest").map((a) => a.id));
+  const ids0 = await page.evaluate(() => window.__df.att.filter((a) => a.kind !== "show" && a.kind !== "quest").map((a) => a.id));
+  const ids = ids0.flatMap((x) => x === "cosmo" ? ["c3", "e3", "c5", "e5"].map((p) => "cosmo@" + p) : [x]);   // コスモクルーズは 4パターン（かけらあつめ／たまごとどけ × 3・5分）を ぜんぶ しらべる
   console.log("のりもの " + ids.length + " こ：" + ids.join(" "));
   for(const id of ids){
-    if(want.length && !want.includes(id)) continue;
+    if(want.length && !want.includes(id.split("@")[0]) && !want.includes(id)) continue;
     cur = id; const e0 = errs.length;
-    const r = await page.evaluate(async (id) => {
-      const G = window.__df.game, a = window.__df.att.find((x) => x.id === id), TAB = window.__TAB;
+    const r = await page.evaluate(async (idp) => {
+      const [id, pat] = idp.split("@"), G = window.__df.game, a = window.__df.att.find((x) => x.id === id), TAB = window.__TAB; G._cosPat = pat || null;
       const VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
       G.sv.coins = 99999; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true;
       window.__au.length = 0; window.__started.length = 0; window.__maxPlaying = 0;
@@ -122,7 +123,7 @@ const FAKE = () => {
     const late = (r.log || []).filter((x) => x.wait > 1.0);
     if(late.length && process.env.DEBUG_LATE){ const L = r.log || []; for(const x of late){ const i = L.indexOf(x); console.log("   遅れ:", JSON.stringify(L.slice(Math.max(0, i - 3), i + 1))); } }
     check(late.length === 0, tag + " 声の 待ちが 1びょう こえ：" + late.slice(0, 4).map((x) => x.file + " " + x.wait + "s").join(", ") + "（" + late.length + "本）");
-    const exp = TAB.ann[id];
+    const exp = TAB.ann[id.split("@")[0]];
     if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");
     else check(r.started.length >= 8, tag + " 声が すくなすぎる（" + r.started.length + "本）");
     console.log("  " + tag + " 字幕 " + r.subs + "回 さいだい同時 " + r.maxPlaying + (r.mism.length ? " ずれ " + r.mism.length : ""));

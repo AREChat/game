@@ -42,7 +42,15 @@ bootDfWasm().then((M) => {
 }, () => { DFW.failed = true; });
 // セーブの ひっこし（2026-11-29）：むかしの「コスモ・クルーズ」は なくなり、「コスモクルーズ・ミッション」(cosmo2) が「コスモクルーズ」(cosmo) に なった。
 //   スタンプは ミッションの ぶんを ひきつぎ、むかしの ぶんは けす。（mig1 で 1回だけ）
+export const __migrate = (sv) => migrate(sv);
 function migrate(sv){
+    if(!sv.mig3){   // 2026-11-30：「ほしのたまご」は「コスモクルーズ」に まとめた（スタンプ・きろくは ひきつぐ）
+        sv.mig3 = 1; const st = sv.stamps || (sv.stamps = {}), hadEgg = !!st.egg || (sv.bd && sv.bd.egg > 0);
+        if(st.egg) st.cosmo = true; delete st.egg;
+        if(sv.bd){ if(sv.bd.egg !== undefined) sv.bd.cosmo = (sv.bd.cosmo || 0) + sv.bd.egg; delete sv.bd.egg; }
+        if(sv.best_egg !== undefined){ sv.best_cosmo = Math.max(sv.best_cosmo || 0, sv.best_egg); } delete sv.best_egg; delete sv.tk_egg;
+        if(hadEgg && typeof sv.cosPatSeen !== "string") sv.cosPatSeen = "0101"; // たまごとどけ（e3・e5 の うち e3/e5）は あそんだ ことに する
+    }
     if(!sv.mig2){ sv.mig2 = 1; delete sv.cosmo2Seen; delete sv.cosmo2Last; delete sv.cosmo2All; }   // 2026-11-29：コスモクルーズが 100シーンの しくみに（むかしの 18パターンの きろくは けす）
     if(sv.mig1) return sv; sv.mig1 = 1;
     const st = sv.stamps || (sv.stamps = {});

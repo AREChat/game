@@ -4,7 +4,7 @@
 const {chromium} = require("playwright");
 const out = process.argv[2] || "/tmp/cosshots";
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(k + "=")); return a ? a.slice(k.length + 1) : d; };
-const ride = process.argv.includes("cosmo") ? "cosmo" : "egg";
+const ride = "cosmo", PAT = process.argv.includes("egg") ? "e5" : "c3";   // コスモクルーズ（2026-11-30 に ほしのたまごを とうごう）：egg を つけると たまごとどけ（5シーン）
 const ids = arg("ids", "0,1,2,3,4").split(",").map(Number), uu = arg("u", "25").split(",").map(Number), W = +arg("w", 800), H = +arg("h", 450);
 const BASE = process.env.BASE || "http://localhost:8098";
 (async () => {
@@ -22,7 +22,7 @@ const BASE = process.env.BASE || "http://localhost:8098";
       // 1ライド分を進める（1シーン目だけ さいしょから／あとは そのシーンの とちゅうまで）
       const info = await page.evaluate(async (o) => {
         const G = window.__df.game, B = window.__df.B, a = window.__df.att.find((x) => x.id === o.ride), VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
-        G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto(true); G._cs3Pick = o.picks;
+        G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto(true); G._cs3Pick = o.picks; G._cosPat = o.pat;
         G.board(a); const R = G.ride, INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
         const target = o.si * 60 + o.u; let n = 0; while(G.mode === "ride" && G.ride.t < target && n++ < 20000) G.update(.05, INP);
         document.querySelectorAll("body > div").forEach((e) => { const c = e.style.cssText; if(/position:\s*fixed/.test(c) && /z-index:\s*[56]/.test(c)) e.style.opacity = "0"; });   // フラッシュ・どーん文字の ふぇーどを 止める（アニメ停止中のため）
@@ -30,7 +30,7 @@ const BASE = process.env.BASE || "http://localhost:8098";
         const fd = document.getElementById("fade"); if(fd){ fd.classList.remove("go"); fd.style.opacity = "0"; fd.style.display = "none"; }   // のりこみの ホワイトアウト
         B.frame(G.camera(), G.env(), G.dyn(G.t), G.t);
         const S = G.ride && G.ride.S; return {kind: S && S.kind, name: S && S.name, stars: G.ride && G.ride.stars, t: G.ride && G.ride.t};
-      }, {ride, picks: ids.slice(), si: k, u, card: process.argv.includes("card=1")});
+      }, {ride, pat: PAT, picks: ids.slice(), si: k, u, card: process.argv.includes("card=1")});
       const f = out + "/" + ride + "_s" + k + "_u" + u + ".png"; await page.screenshot({path: f}); console.log(f, JSON.stringify(info));
     }
   }

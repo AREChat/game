@@ -229,8 +229,7 @@ function ensureCss(){ if(document.getElementById(CSS_ID)) return; const s = docu
 // ---------- シーンの えらびかた（ぜんぶ みつけるまで みていない ものを おおめに）----------
 export function pickScenes(g, n){
     const sv = g.sv, mask = (typeof sv.cs3Seen === "string" && sv.cs3Seen.length === N_POOL) ? sv.cs3Seen : "0".repeat(N_POOL), last = Array.isArray(sv.cs3Last) ? sv.cs3Last : [];
-    if(Array.isArray(g._cs3Pick)) return g._cs3Pick.slice(0, n);
-    const out = []; let guard = 0;
+    const out = Array.isArray(g._cs3Pick) ? g._cs3Pick.slice(0, n) : []; let guard = 0;   // テストで 決めうちの シーンが たりない ときは のこりを ふつうに えらぶ
     // おなじ ライドで おなじ「かたち」（id%20）も さける
     while(out.length < n && guard++ < 2000){
         const pool = []; for(let i = 0; i < N_POOL; i++){ if(out.includes(i) || last.includes(i) || out.some((x) => x % 20 === i % 20)) continue; const w = mask[i] === "1" ? 1 : 4; for(let k = 0; k < w; k++) pool.push(i); }
@@ -265,10 +264,25 @@ function seq(out, hatchKey){
     return {ls, list: out, hatchT};
 }
 
+// ---------- ミッションの パターン（2026-11-30：コスモクルーズと ほしのたまごを 1つの ライドに まとめた）----------
+//  かけらあつめ（★を あつめる）／たまごとどけ（さいごに ぱかーん）× 3シーン（3ぷん）／5シーン（5ぷん）＝ 4パターン。 のるたびに ランダム（ちがう パターンを えらびやすく）
+export const PATS = [
+    {id: "c3", mode: "cruise", n: 3, ic: "🛰️", name: "かけらあつめ"},
+    {id: "e3", mode: "egg", n: 3, ic: "🥚", name: "たまごとどけ"},
+    {id: "c5", mode: "cruise", n: 5, ic: "🛰️", name: "かけらあつめ ロング"},
+    {id: "e5", mode: "egg", n: 5, ic: "🥚", name: "たまごとどけ ロング"}
+];
+export function pickPat(g){
+    const sv = g.sv, f = g._cosPat;   // テストなどで 決めうち：g._cosPat = "e5"（IDか、パターンの オブジェクト）
+    if(f){ const q = typeof f === "string" ? PATS.find((x) => x.id === f) : f; if(q) return q; }
+    const seen = (typeof sv.cosPatSeen === "string" && sv.cosPatSeen.length === PATS.length) ? sv.cosPatSeen : "0".repeat(PATS.length), last = sv.cosPatLast, pool = [];
+    PATS.forEach((q, i) => { if(q.id === last) return; for(let k = 0; k < (seen[i] === "1" ? 1 : 4); k++) pool.push(q); });
+    return pool[Math.floor(Math.random() * pool.length)] || PATS[0];
+}
 export const cosmo = {
     build(K){ buildCosmo(K); },
     init(g, R, a){
-        ensureCss(); R.n = a.scenes || 3; R.mode = a.mode || "cruise"; R.ids = pickScenes(g, R.n); g._cs3Pick = null; R.egg = Math.floor(Math.random() * 3);
+        ensureCss(); const P = pickPat(g); g._cosPat = null; R.pat = P.id; R.n = P.n; R.mode = P.mode; R.ids = pickScenes(g, R.n); g._cs3Pick = null; R.egg = Math.floor(Math.random() * 3);
         // 場面ごとに「そらの いろ」と「そらの みせもの」を ぜんぶ ちがう ものに する（ひとめで 場面が かわった ことが わかる ように）
         R.pals = []; { const used = new Set(); for(const id of R.ids){ let p = CS3.S[id][1] % PAL.length; for(let q = 0; q < PAL.length && used.has(p); q++) p = (p + 1) % PAL.length; used.add(p); R.pals.push(p); } }
         R.skies = R.ids.map((_, i) => (R.ids[0] + i * 2 + 1) % 5); R.fxs = [];
@@ -283,7 +297,7 @@ export const cosmo = {
         const card = document.createElement("div"); card.className = "dfcard"; card.style.opacity = "0"; r.appendChild(card); R.h.card = card;
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#e8f4ff;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         R.A.env = "cos3_cur"; R.A.music = "cosmo"; ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace));
-        g.ui.toast(egg ? "🥚 5シーンの たび、しゅっぱつ！" : "🛰️ 3シーンの たび、しゅっぱつ！", 3600);   // 画面の はばが せまくても HUD に かさならない みじかさ
+        g.ui.toast(P.ic + " " + P.name + "　" + P.n + "シーンの たび、しゅっぱつ！", 3600);   // 画面の はばが せまくても HUD に かさならない みじかさ
         enter(g, R, 0);
     },
     update(g, R, dt, inp){
@@ -389,8 +403,10 @@ function autopilot(R, S, u){
 }
 function finish(g, R){
     R.done = true; R.win = true; R.tEnd = R.t; const egg = R.mode === "egg";
-    let bonus = R.newSc * 2 + (egg ? 8 : Math.floor(R.stars / 10)) + (R.hits === 0 ? 5 : 0), msg = [];          // ほしのたまごは ★の かずは かんけいなし（たまごが かえった ごほうび ＋8）
-    if(R.newSc) msg.push("🆕 はじめての シーン ×" + R.newSc); if(egg) msg.push("🐣 たまごが かえった！"); else if(R.stars >= 10) msg.push("⭐ " + R.stars + "こ"); if(R.hits === 0) msg.push("✨ ノーダメージ！");
+    const pi = PATS.findIndex((q) => q.id === R.pat), sv0 = g.sv, seen0 = (typeof sv0.cosPatSeen === "string" && sv0.cosPatSeen.length === PATS.length) ? sv0.cosPatSeen : "0".repeat(PATS.length), newPat = pi >= 0 && seen0[pi] !== "1";
+    if(pi >= 0){ sv0.cosPatSeen = seen0.slice(0, pi) + "1" + seen0.slice(pi + 1); sv0.cosPatLast = R.pat; }
+    let bonus = R.newSc * 2 + (egg ? 8 : Math.floor(R.stars / 10)) + (R.hits === 0 ? 5 : 0) + (newPat ? 3 : 0) + (R.n >= 5 ? 4 : 0), msg = [];   // ロングは +4／はじめての パターンは +3          // ほしのたまごは ★の かずは かんけいなし（たまごが かえった ごほうび ＋8）
+    if(newPat) msg.push("🆕 はじめての ミッション"); if(R.newSc) msg.push("🆕 はじめての シーン ×" + R.newSc); if(egg) msg.push("🐣 たまごが かえった！"); else if(R.stars >= 10) msg.push("⭐ " + R.stars + "こ"); if(R.hits === 0) msg.push("✨ ノーダメージ！");
     if(!g.sv.cs3All && !g.sv.cs3Seen.includes("0")){ g.sv.cs3All = 1; bonus += 150; g.ui.toast("🏆 100シーン ぜんぶ コンプリート！ +150コイン", 5200); g.sfx("gold"); }
     g.sv.coins += bonus; g.sv.cs3Last = R.ids.slice(); if(bonus && bonus < 100) g.ui.toast(msg.join("　") + "　+" + bonus + "コイン", 4600);
 }

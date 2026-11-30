@@ -1,4 +1,4 @@
-// ドリーム・フロンティア「コスモクルーズ（3分・3シーン）／ほしのたまご（5分・5シーン）」を しらべる テスト。
+// ドリーム・フロンティア「コスモクルーズ」（2026-11-30 に「ほしのたまご」を とうごう：かけらあつめ／たまごとどけ × 3分／5分 の 4パターン）を しらべる テスト。
 //   cd game && python3 -m http.server 8098 &     BASE=http://localhost:8098 NODE_PATH=$(npm root -g) node tools/df-cosmo-e2e.js [quick]
 //   quick を つけると 100シーンの スモークを 6ライド（18シーン）に へらす。
 // しらべる点：
@@ -95,7 +95,7 @@ const FAKE = () => {
   const runRide = (opts) => page.evaluate(async (o) => {
     const G = window.__df.game, a = window.__df.att.find((x) => x.id === o.id), VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
     G.sv.coins = o.coins === undefined ? 1000 : o.coins; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto(!!o.auto); window.__au.length = 0;
-    G._cs3Pick = o.picks || null; let coin0 = 0;
+    G._cs3Pick = o.picks || null; G._cosPat = o.pat || "c3"; let coin0 = 0;
     const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
     G.board(a); if(G.mode !== "ride") return {err: "のれなかった mode=" + G.mode}; coin0 = G.sv.coins;   // ふね代を はらった あと から ごほうびを はかる
     const R = G.ride, out = {ids: R.ids.slice(), n: R.n, steps: 0, t0: G.t, kinds: [], names: [], nan: 0, maxD: 0, dynBad: 0, camBad: 0, stars: 0, hits: 0, sceneStars: [], sceneHits: [], hatchT: null, overlap: 0, hud: ""};
@@ -165,9 +165,9 @@ const FAKE = () => {
   console.log("  C: コスモ " + c1.dur + "びょう " + c1.names.join(" → ") + " ／ つぎ " + c1b.names.join(" → "));
 
   cur = "C:たまご5分";
-  const c2 = await runRide({id: "egg", coins: 1000});
+  const c2 = await runRide({id: "cosmo", pat: "e5", coins: 1000});
   check(!c2.err && c2.n === 5 && c2.ids.length === 5 && new Set(c2.ids).size === 5, "5シーン えらぶ：" + JSON.stringify(c2.ids));
-  check(c2.ended && c2.dur >= 300 && c2.dur <= 306, "ほしのたまごは 5分：" + c2.dur + "びょう");
+  check(c2.ended && c2.dur >= 300 && c2.dur <= 306, "たまごとどけ（5シーン）は 5分：" + c2.dur + "びょう");
   check(c2.hatchT !== null && c2.hatchT > 240 && c2.hatchT < 296, "たまごが われる じこく：" + c2.hatchT);
   check(c2.kinds.length === 5 && c2.overlap === 0, "声が かさなった " + c2.overlap);
   check(c2.coinGain > 0, "ごほうびが 入らない");
@@ -187,6 +187,50 @@ const FAKE = () => {
   check(c3.coinGain >= 150, "100シーン コンプリートの +150：" + c3.coinGain);
   const c4 = await runRide({id: "cosmo", picks: [99, 0, 1], coins: 100});
   check(c4.coinGain < 100, "コンプリートの ごほうびが 2回 出た：" + c4.coinGain);
+
+  // ===== C2. 4パターン（かけらあつめ／たまごとどけ × 3分／5分）と とうごう =====
+  cur = "C2:パターン";
+  const info = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-cosmo.js"), G = window.__df.game; const ids = window.__df.att.map((a) => a.id);
+    const o = {pats: m.PATS.map((q) => q.id + ":" + q.mode + ":" + q.n), ids: ids.includes("egg") ? "egg が のこっている" : "ok", cosmoScenes: window.__df.att.find((a) => a.id === "cosmo").scenes, stampsN: (await import("/dream-frontier/js/df-data.js")).STAMPS.length};
+    // えらびかた：ちがう パターンが 出やすい／決めうちが きく
+    const cnt = {}; G.sv.cosPatSeen = "1111"; G.sv.cosPatLast = "e3"; for(let i = 0; i < 400; i++){ const q = m.pickPat({sv: G.sv, _cosPat: null}); cnt[q.id] = (cnt[q.id] || 0) + 1; } o.cntLast = cnt;
+    const cnt2 = {}; G.sv.cosPatSeen = "1110"; G.sv.cosPatLast = null; for(let i = 0; i < 800; i++){ const q = m.pickPat({sv: G.sv, _cosPat: null}); cnt2[q.id] = (cnt2[q.id] || 0) + 1; } o.cntNew = cnt2;
+    o.forced = m.pickPat({sv: G.sv, _cosPat: "c5"}).id; G.sv.cosPatSeen = "0000"; G.sv.cosPatLast = null; return o; });
+  check(JSON.stringify(info.pats) === JSON.stringify(["c3:cruise:3", "e3:egg:3", "c5:cruise:5", "e5:egg:5"]), "4パターン：" + info.pats);
+  check(info.ids === "ok", "のりもの一覧：" + info.ids);
+  check(info.stampsN === 27, "スタンプは 27こ：" + info.stampsN);
+  check(!info.cntLast.e3 && Object.keys(info.cntLast).length === 3, "まえと おなじ パターンは さける：" + JSON.stringify(info.cntLast));
+  check((info.cntNew.e5 || 0) > 800 * .4, "まだの パターンが 出やすい：" + JSON.stringify(info.cntNew));
+  check(info.forced === "c5", "決めうちが きかない");
+  for(const [pt, nn, mode] of [["c5", 5, "cruise"], ["e3", 3, "egg"]]){
+    cur = "C2:" + pt;
+    const r = await runRide({id: "cosmo", pat: pt, coins: 1000});
+    check(!r.err && r.n === nn && r.ids.length === nn && new Set(r.ids).size === nn, pt + "：" + nn + "シーン えらぶ " + JSON.stringify(r.ids));
+    check(r.ended && r.dur >= nn * 60 && r.dur <= nn * 60 + 6, pt + "：" + (nn * 60) + "びょう：" + r.dur);
+    check(r.overlap === 0 && r.kinds.length === nn, pt + "：声が かさなった " + r.overlap);
+    if(mode === "egg"){ check(r.hatchT !== null && r.hatchT > nn * 60 - 62 && r.hatchT < nn * 60 - 4, pt + "：たまごが われる じこく " + r.hatchT); check(r.sceneStars.every((x) => x === 0) && r.hudTexts.every((t) => !/[⭐★☆]/.test(t)), pt + "：★が ふえた／HUD に ★"); }
+    else { check(r.hatchT === null, pt + "：たまごが われた"); check(r.hudTexts.some((t) => /⭐/.test(t)), pt + "：HUD に ⭐が ない"); check(r.coinGain >= 4, pt + "：ロングの ごほうび +4 が ない " + r.coinGain); }
+    check(r.after.xh === 0 && !r.after.cls && ["walk", "dismount"].includes(r.after.mode), pt + "：おりたあと のこりもの " + JSON.stringify(r.after));
+    console.log("  C2: " + pt + " " + r.dur + "びょう " + (r.hatchT !== null ? "われる " + r.hatchT + "びょう " : "") + r.names.join(" → "));
+  }
+  // はじめての ミッションの きろく（+3）／セーブの ひっこし（ほしのたまごの スタンプ・きろくを コスモに）
+  const mg = await page.evaluate(async () => {
+    const G = window.__df.game; G.sv.cosPatSeen = "0000"; G.sv.cosPatLast = null; G.sv.cs3Seen = "0".repeat(100); G.sv.cs3All = 0;
+    const r1 = {}; const I = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false}, a = window.__df.att.find((x) => x.id === "cosmo");
+    for(const pat of ["e3", "e3"]){ G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G._cs3Pick = pat === "e3" ? [10, 11, 12] : null; G._cosPat = pat; G.board(a); const c0 = G.sv.coins; let n = 0; while(G.mode === "ride" && n++ < 4000) G.update(.05, I); (r1[pat] = r1[pat] || []).push(G.sv.coins - c0); G.sv.cs3Seen = "0".repeat(100); }
+    r1.seen = G.sv.cosPatSeen; r1.last = G.sv.cosPatLast; return r1; });
+  check(mg.seen === "0100" && mg.last === "e3", "ミッションの きろく：" + mg.seen + " / " + mg.last);
+  check(mg.e3.length === 2 && mg.e3[0] - mg.e3[1] >= 3 - 1 && mg.e3[0] - mg.e3[1] <= 3 + 1, "はじめての ミッションの +3：" + mg.e3);
+  const mig = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-game.js"); const f = m.__migrate; if(!f) return {err: "__migrate なし"};
+    const a = f({stamps: {egg: true, shoot: true}, bd: {egg: 3, cosmo: 2}, best_egg: 40, best_cosmo: 10, tk_egg: 2, mig1: 1, mig2: 1}), b = f({stamps: {cosmo: true}, mig1: 1, mig2: 1}), c = f({stamps: {}, bd: {egg: 1}, mig1: 1, mig2: 1});
+    return {a, b, c}; });
+  if(mig.err) check(false, mig.err); else {
+    check(mig.a.stamps.cosmo === true && !("egg" in mig.a.stamps) && mig.a.stamps.shoot === true, "ひっこし：たまごの スタンプ → コスモ " + JSON.stringify(mig.a.stamps));
+    check(mig.a.bd.cosmo === 5 && !("egg" in mig.a.bd) && mig.a.best_cosmo === 40 && !("best_egg" in mig.a) && !("tk_egg" in mig.a), "ひっこし：きろく " + JSON.stringify(mig.a));
+    check(mig.a.cosPatSeen === "0101", "ひっこし：たまごとどけ を あそんだ ことに " + mig.a.cosPatSeen);
+    check(mig.b.stamps.cosmo === true && mig.b.cosPatSeen === undefined, "ひっこし：えほん なしの ひとは そのまま " + JSON.stringify(mig.b));
+    check(mig.c.cosPatSeen === "0101" && !("egg" in mig.c.bd), "ひっこし：あそんだ だけ（スタンプなし）の ひと " + JSON.stringify(mig.c));
+  }
 
   // ===== D. 手うごき =====
   cur = "D:手うごき";
@@ -217,10 +261,10 @@ const FAKE = () => {
   cur = "F:画面";
   for(const vp of [[390, 844, "たて"], [360, 640, "ちいさいたて"], [844, 390, "よこ"], [1280, 720, "PC"]]){
     await page.setViewportSize({width: vp[0], height: vp[1]}); await page.waitForTimeout(150);
-    for(const id of ["cosmo", "egg"]){
+    for(const id of ["c3", "e5"]){
       const L = await page.evaluate(async ({id}) => {
-        const G = window.__df.game, a = window.__df.att.find((x) => x.id === id), VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
-        G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto(false); G._cs3Pick = [0, 1, 2, 3, 4];
+        const G = window.__df.game, a = window.__df.att.find((x) => x.id === "cosmo"), VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
+        G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto(false); G._cs3Pick = [0, 1, 2, 3, 4]; G._cosPat = id;
         const I = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false}; G.board(a); const R = G.ride; const out = {boxes: [], W: innerWidth, H: innerHeight};
         const rects = (sel) => [...document.querySelectorAll(sel)].map((e) => { e.style.transition = "none"; return e; }).filter((e) => +getComputedStyle(e).opacity > .05 && (e.textContent || "").trim()).map((e) => { const b = e.getBoundingClientRect(); return {x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height, t: (e.textContent || "").slice(0, 16)}; });
         out.pills = []; out.sw = 0; out.bsw = 0;
