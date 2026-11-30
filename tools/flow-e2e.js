@@ -27,7 +27,7 @@ const GAMES = {
   mystery: {path: "/game6/index.html", langs: ["ja"], sel: "#goStart, #goStats, #goReset", probe: "#goStart", skip: /さいしょから/},
   game11: {path: "/game11/index.html", langs: ["ja", "en", "zh", "ko"], sel: "a.gc", probe: "a.gc"},
   dream: {path: "/dream-frontier/index.html", langs: ["ja"], sel: "#startBtn", probe: "#startBtn"},
-  starweaver: {path: "/game4/starweaver/index.html", langs: ["ja"], sel: "#titleStart, #titleContinue", probe: "#titleStart"}
+  starweaver: {path: "/game4/starweaver/index.html", langs: ["ja"], sel: "#titleStart, #titleContinue", probe: "#titleStart", skip: /はじめから/}
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -51,7 +51,7 @@ const STATE = (sel) => {
   btns.forEach((b, i) => b.setAttribute("data-fl", i));
   const layers = Array.from(document.body.querySelectorAll("*")).filter((e) => { const cs = getComputedStyle(e); if(cs.position !== "fixed" || (+cs.zIndex || 0) < 50) return false; const r = e.getBoundingClientRect(); return r.width > 140 && r.height > 90 && vis(e) && !/^(areQuip|areDock|areOff|toast|areGear|boot)/i.test(e.id || ""); }).map((e) => e.id || String(e.className).slice(0, 20) || ("L:" + (e.textContent || "").trim().slice(0, 14))).join(",");
   const modal = layers + "|" + Array.from(document.querySelectorAll('.modal.on, .modal.show, dialog[open], [role=dialog], #modal:not([hidden]), .overlay.on, .panel.on')).filter(vis).map((e) => e.id || e.className).join(",");
-  const ov = Array.from(document.querySelectorAll('[id*="pause" i] button, [class*="pause" i] button, [id*="Pause"] button, .gki-modal.on button')).filter(vis).map((b) => ({id: b.id || "", t: (b.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24)}));
+  const ov = Array.from(document.querySelectorAll('[id*="pause" i] button, [class*="pause" i] button, [id*="Pause"] button, .gki-modal.on button, .modal.on button')).filter(vis).map((b) => ({id: b.id || "", t: (b.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24)}));
   const cls = btns.map((b) => b.className + (b.getAttribute("aria-pressed") || "") + (b.getAttribute("aria-expanded") || "")).join(",");
   return {sid, url: location.pathname + location.search, modal, ov, cls, n: btns.length, text: (() => { const tx = (scr ? scr.innerText : document.body.innerText).replace(/\s+/g, " "); let h = 0; for(let i = 0; i < tx.length; i++) h = (h * 31 + tx.charCodeAt(i)) | 0; return tx.length + ":" + h; })(), cls0: btns.map((b) => b.className),
     btns: btns.map((b, i) => ({i, id: b.id || "", t: (b.innerText || b.getAttribute("aria-label") || b.title || "").replace(/\s+/g, " ").trim().slice(0, 24)}))};
@@ -72,7 +72,7 @@ async function tapFl(page, i){
 const TITLERE = /えらびなお|タイトル|title|标题|標題|제목|ゲームを えらぶ|もどる|戻る|back|返回|돌아|メニュー|menu|やめる|quit/i;
 const BACKRE = /えらびなお|×|もどる|戻る|back|返回|돌아|閉じる|とじる|close|关闭|닫기|やめる|せっていへ|OK|おわる|タイトル|Title|标题|제목/i;
 async function clickOverlay(page, re){
-  const loc = page.locator('[id*="pause" i] button:visible, [class*="pause" i] button:visible, .gki-modal.on button:visible');
+  const loc = page.locator('[id*="pause" i] button:visible, [class*="pause" i] button:visible, .gki-modal.on button:visible, .modal.on button:visible');
   const n = await loc.count();
   for(let k = 0; k < n; k++){ const tx = (await loc.nth(k).innerText().catch(() => "")).replace(/\s+/g, " "); if(re.test(tx)){ try{ if(MOBILE) await loc.nth(k).tap({timeout: 2000}); else await loc.nth(k).click({timeout: 2000}); }catch(_e){ await loc.nth(k).evaluate((e) => e.click()).catch(() => {}); } return tx; } }
   return null;
