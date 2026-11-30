@@ -58,6 +58,9 @@
         star: {x: 70, y: 314, vx: 3}, goal: {x: 850, y: 306, w: 100, h: 68}, statics: [G(0, 250, 340), G(550, 960, 340)], lava: [[400, 505, 300, 130]],
         preset: [{w: "おおきい はし", x: 720, y: 240, a: 90, fixed: 1}], limit: 3, sol: [{w: "おおきい ぼう", x: 400, y: 332, a: 0}, {w: "ひ", x: 720, y: 300, a: 0}]});
 
+    var GEN = root.WCStagesGen || (typeof require !== "undefined" ? (function(){ try{ return require("./wc-stages-gen.js"); }catch(_e){ return null; } })() : null);   // 15〜：じどう せいせい（tools/g11-wc-gen.js）
+    if(GEN) GEN.forEach(add);
+
     root.WCStages = S;
     if(typeof module !== "undefined" && module.exports) module.exports = S;
 })(typeof window !== "undefined" ? window : globalThis);

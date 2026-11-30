@@ -109,7 +109,7 @@ function inspect(text, ctx){
   if(/(?<![.…\d])\.\.(?!\.)/.test(t) && !/https?:|\.\.\//.test(t)) errs.push("ピリオドが 2つ");
   if(/,,|;;/.test(t)) errs.push("カンマの 二重");
   if(!codey && /[A-Za-z]{3,} [,.!?](?!\w)/.test(t) && !/ \.\w|\d \./.test(t)) errs.push("英語：記号の 前に 空白");
-  if(!codey && /[a-z]{3,}[,;][A-Za-z]/.test(t) && !/[a-z][,;][a-z0-9_-]+[,;]/.test(t) && !/https?:|\.js|\.css|\{|=>/.test(t)) errs.push("英語：カンマの あとに 空白なし");
+  if(!codey && /[a-z]{3,}[,;][A-Za-z]/.test(t) && !/[a-z][,;][a-z0-9_-]+[,;]/.test(t) && !/https?:|\.js|\.css|\{|=>|gradient\(|rgba?\(/.test(t)) errs.push("英語：カンマの あとに 空白なし");
   if(EN_TYPO.test(t)) errs.push("英語の つづり「" + (EN_TYPO.exec(t) || [""])[0] + "」");
   // 字形
   if(t.includes("|") && KANA.test(t) && (HANGUL.test(t) || /\|[A-Za-z]/.test(t))){   // 「日本語|English|中文|한국어」の ならび：ことばごとに 見る

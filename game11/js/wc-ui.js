@@ -261,7 +261,7 @@
             if(a === "l") rot(-45); else if(a === "r") rot(45);
             else if(a === "y") $("bReset").click(); else if(a === "x") $("bGo").click();
             else if(a === "b" || a === "zl") $("bUndo").click(); else if(a === "zr") $("bHint").click();
-            else if(a === "a") $("wi").focus(); else if(a === "minus") GKI.textpad($("wi"));
+            else if(a === "a"){ if($("wf").classList.contains("show")) $("wi").focus(); else if(window.WCPal) WCPal.open(); } else if(a === "minus") GKI.textpad($("wi"));
             else if(a === "plus") $("exitBtn").click();
         });
         GKI.onBack(function(){ if(S.scr !== "title") $("exitBtn").click(); });

@@ -35,6 +35,7 @@
     var cv = $("cv"), c = cv.getContext("2d"), DPR = 1;
     var S = {scr: "title", run: null, R: null, cur: {x: W / 2, y: H / 2}, raw: {x: W / 2, y: H / 2}, down: false, tapQ: false, keys: {}, parts: [], phase: "idle", auto: false, daily: false, raf: 0, last: 0, view: null};
 
+    window.__rrState = S; window.__rrL = L; window.__rrEsc = esc;
     function show(id){
         S.scr = id; ["title", "how", "coll", "play"].forEach(function(k){ $("s-" + k).classList.toggle("on", k === id); }); $("lgBtn").style.display = id === "play" ? "none" : "";
         document.documentElement.lang = GK.lang(); applyText();
@@ -190,7 +191,7 @@
     function loop(now){
         S.raf = requestAnimationFrame(loop);
         var dt = Math.min(.05, (now - S.last) / 1000); S.last = now;
-        if(S.scr !== "play" || !S.R) return;
+        if(S.scr !== "play" || !S.R || window.__rrPaused) return;
         try{ tickGame(dt, now); }catch(e){ console.error(e); }
     }
     function tickGame(dt, now){

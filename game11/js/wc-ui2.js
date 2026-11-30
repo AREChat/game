@@ -127,11 +127,13 @@
     function slots(){ var a = X.save.get("slots", []); return Array.isArray(a) ? a : []; }
     function putSlots(a){ X.save.set("slots", a.slice(0, MAXSLOT)); }
     function who(){ return X.save.get("who", ""); }
-    function enc(pl, name){ var o = {v: 1, n: String(name || "").slice(0, 24), pl: pl.map(function(p){ return [p.w, Math.round(p.x), Math.round(p.y), Math.round(p.a || 0), p.fixed ? 1 : 0]; })}; var j = JSON.stringify(o); try{ return "WC1:" + btoa(unescape(encodeURIComponent(j))); }catch(_e){ return ""; } }
+    function enc(pl, name, mk){ var o = {v: 1, n: String(name || "").slice(0, 24), pl: pl.map(function(p){ return [p.w, Math.round(p.x), Math.round(p.y), Math.round(p.a || 0), p.fixed ? 1 : 0]; })}; if(mk) o.mk = mk; var j = JSON.stringify(o); try{ return "WC1:" + btoa(unescape(encodeURIComponent(j))); }catch(_e){ return ""; } }
     function dec(code){
         try{ code = String(code || "").trim(); if(code.indexOf("WC1:") !== 0) return null; var o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
-            if(!o || !Array.isArray(o.pl)) return null; return {name: String(o.n || "").slice(0, 24), pl: o.pl.slice(0, 200).map(function(a){ return {w: String(a[0]).slice(0, 14), x: +a[1] || 0, y: +a[2] || 0, a: +a[3] || 0, fixed: a[4] ? 1 : 0}; })}; }catch(_e){ return null; }
+            if(!o || !Array.isArray(o.pl)) return null; return {name: String(o.n || "").slice(0, 24), mk: cleanMk(o.mk), pl: o.pl.slice(0, 200).map(function(a){ return {w: String(a[0]).slice(0, 14), x: +a[1] || 0, y: +a[2] || 0, a: +a[3] || 0, fixed: a[4] ? 1 : 0}; })}; }catch(_e){ return null; }
     }
+    function cleanMk(m){ try{ return window.WCMk ? window.WCMk.clean(m) : null; }catch(_e){ return null; } }
+    function curMk(){ try{ return window.WCMk ? window.WCMk.get() : null; }catch(_e){ return null; } }
     function savesheet(){ var b = $("saveSheet"); if(!b) return; paintSave(); b.classList.add("on"); }
     function paintSave(){
         var b = $("saveSheet"), sl = slots(), n = sl.length;
@@ -143,8 +145,9 @@
             '<div class="srow"><button type="button" data-cp="1">' + esc(tx("copy")) + '</button><button type="button" data-im="1">' + esc(tx("imp")) + '</button></div></div>';
     }
     function curPl(){ return (X.S.pl || []).map(function(p){ return {w: p.w, x: p.x, y: p.y, a: p.a || 0, fixed: p.fixed ? 1 : 0}; }); }
-    function loadPl(pl, name){
+    function loadPl(pl, name, mk){
         if(!(X.S.scr === "play" && X.S.mode === "sand")) X.openStage(X.SANDBOX, "sand");
+        if(window.WCMk) window.WCMk.set(mk || null);
         X.S.pl = []; X.rebuild();
         pl.forEach(function(p){ var q = {w: p.w, x: p.x, y: p.y, a: p.a || 0}; if(p.fixed) q.fixed = 1; X.WC.add(X.S.world, q); X.S.pl.push(q); try{ var r = X.D.make(p.w); if(r.noun) { X.S.disc[r.noun] = 1; } }catch(_e){} });
         X.save.set("disc", Object.keys(X.S.disc)); X.hud();
@@ -162,19 +165,19 @@
         if(e.target.closest("[data-sc]") || e.target === b){ b.classList.remove("on"); return; }
         var sl = slots();
         if(e.target.closest("[data-sv]")){
-            var pl = curPl(); if(!pl.length){ X.toast(tx("noPl")); return; }
+            var pl = curPl(), mk0 = curMk(); if(!pl.length && !mk0){ X.toast(tx("noPl")); return; }
             if(sl.length >= MAXSLOT){ X.toast(tx("full"), 2600); return; }
             var nm = ($("svName").value || "").trim() || ("#" + (sl.length + 1)); X.save.set("who", ($("svWho").value || "").trim());
-            sl.unshift({id: "s" + Date.now().toString(36), name: nm, t: Date.now(), pl: pl}); putSlots(sl); paintSave(); X.toast(tx("saved")); GK.sfx("coin"); return;
+            sl.unshift({id: "s" + Date.now().toString(36), name: nm, t: Date.now(), pl: pl, mk: mk0}); putSlots(sl); paintSave(); X.toast(tx("saved")); GK.sfx("coin"); return;
         }
-        var ld = e.target.closest("[data-ld]"); if(ld){ var s = sl[+ld.dataset.ld]; if(s){ b.classList.remove("on"); loadPl(s.pl, s.name); } return; }
+        var ld = e.target.closest("[data-ld]"); if(ld){ var s = sl[+ld.dataset.ld]; if(s){ b.classList.remove("on"); loadPl(s.pl, s.name, s.mk); } return; }
         var dl = e.target.closest("[data-dl]"); if(dl){ sl.splice(+dl.dataset.dl, 1); putSlots(sl); paintSave(); return; }
-        var ps = e.target.closest("[data-ps]"); if(ps){ var s2 = sl[+ps.dataset.ps]; if(s2) postCode(enc(s2.pl, s2.name)); return; }
-        if(e.target.closest("[data-cp]")){ var c = enc(curPl(), ($("svName").value || "").trim()); if(!c){ X.toast(tx("noPl")); return; } $("svCode").value = c; try{ navigator.clipboard && navigator.clipboard.writeText(c).catch(function(){}); }catch(_e){} X.toast(tx("copied")); return; }
+        var ps = e.target.closest("[data-ps]"); if(ps){ var s2 = sl[+ps.dataset.ps]; if(s2) postCode(enc(s2.pl, s2.name, s2.mk)); return; }
+        if(e.target.closest("[data-cp]")){ var c = enc(curPl(), ($("svName").value || "").trim(), curMk()); if(!c){ X.toast(tx("noPl")); return; } $("svCode").value = c; try{ navigator.clipboard && navigator.clipboard.writeText(c).catch(function(){}); }catch(_e){} X.toast(tx("copied")); return; }
         if(e.target.closest("[data-im]")){
             var d = dec($("svCode").value); if(!d){ X.toast(tx("bad")); return; }
             if(sl.length >= MAXSLOT){ X.toast(tx("full"), 2600); return; }
-            sl.unshift({id: "s" + Date.now().toString(36), name: d.name || "import", t: Date.now(), pl: d.pl}); putSlots(sl); paintSave(); X.toast(tx("saved")); return;
+            sl.unshift({id: "s" + Date.now().toString(36), name: d.name || "import", t: Date.now(), pl: d.pl, mk: d.mk}); putSlots(sl); paintSave(); X.toast(tx("saved")); return;
         }
     });
     document.addEventListener("input", function(e){ if(e.target && e.target.id === "svWho") X.save.set("who", e.target.value.trim()); });
@@ -216,7 +219,7 @@
         X = x; window.__wcX = x;
         var bar = $("acts"), first = $("bHint");
         function mk(id, label, fn, cls){ if($(id)) return; var b = document.createElement("button"); b.type = "button"; b.id = id; b.className = cls || ""; b.textContent = label; b.addEventListener("click", function(){ GK.sfx("tap"); fn(); }); bar.insertBefore(b, first); return b; }
-        mk("bAns", "", ansOpen); mk("bSave", "", savesheet); mk("bPost", "", function(){ postCode(enc(curPl(), "")); });
+        mk("bAns", "", ansOpen); mk("bSave", "", savesheet); mk("bPost", "", function(){ postCode(enc(curPl(), "", curMk())); });
         function lab(){ $("bAns").textContent = tx("ans"); $("bSave").textContent = tx("sv"); $("bPost").textContent = tx("ps"); }
         lab();
         // 画面に よって ボタンを だしわけ（こたえ＝ステージ／ほぞん・ひらく・とうこう＝じゆうに つくる）
