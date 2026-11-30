@@ -99,11 +99,13 @@ const FAKE = () => {
     const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
     G.board(a); if(G.mode !== "ride") return {err: "のれなかった mode=" + G.mode}; coin0 = G.sv.coins;   // ふね代を はらった あと から ごほうびを はかる
     const R = G.ride, out = {ids: R.ids.slice(), n: R.n, steps: 0, t0: G.t, kinds: [], names: [], nan: 0, maxD: 0, dynBad: 0, camBad: 0, stars: 0, hits: 0, sceneStars: [], sceneHits: [], hatchT: null, overlap: 0, hud: ""};
+    out.pals = (R.pals || []).slice(); out.skies = (R.skies || []).slice(); out.hudTexts = [];
     const inp = o.inp ? Object.assign(INP, o.inp) : INP; let lastSi = -1, prevStars = 0, prevHits = 0, D = [];
     while(G.mode === "ride" && out.steps < (o.steps || 16000)){
       G.update(.05, inp); window.__simTick(G.t); out.steps++; const R2 = G.ride; if(!R2) break;
       if(R2.si !== lastSi){ if(lastSi >= 0){ out.sceneStars.push(R2.stars - prevStars); out.sceneHits.push(R2.hits - prevHits); } prevStars = R2.stars; prevHits = R2.hits; lastSi = R2.si; out.kinds.push(R2.S.kind); out.names.push(R2.S.name); }
       if(![R2.px, R2.py, R2.z, R2.fov, R2.u].every(Number.isFinite)) out.nan++;
+      if(out.steps % 200 === 0 && R2.h && R2.h.top) out.hudTexts.push(R2.h.top.textContent);
       if(window.__playing().length > 1) out.overlap++; out.curStars = R2.stars - prevStars; out.curHits = R2.hits - prevHits;
       if(R2.hatched && out.hatchT === null) out.hatchT = +(G.t - out.t0).toFixed(1);
       if(out.steps % 10 === 0 && R2.xm && R2.S){
@@ -113,6 +115,7 @@ const FAKE = () => {
       }
     }
     if(lastSi >= 0){ out.sceneStars.push(out.curStars); out.sceneHits.push(out.curHits); }
+    out.finalStars = G.ride ? G.ride.stars : -1; out.starObjs = 0;
     out.dur = +(G.t - out.t0).toFixed(1); out.ended = G.mode !== "ride"; out.mode = G.mode; out.coinGain = G.sv.coins - coin0;
     for(let i = 0; i < 40; i++){ G.update(.05, INP); window.__simTick(G.t); }
     out.seen = (G.sv.cs3Seen.match(/1/g) || []).length; out.last = G.sv.cs3Last; out.after = {xh: document.querySelectorAll(".xh").length, cls: document.body.classList.contains("x-cosmo"), playing: window.__playing().length, mode: G.mode};
@@ -151,6 +154,8 @@ const FAKE = () => {
   check(!c1.err && c1.n === 3 && c1.ids.length === 3 && new Set(c1.ids).size === 3, "3シーン えらぶ：" + JSON.stringify(c1.ids));
   check(c1.ended && c1.dur >= 180 && c1.dur <= 186, "コスモクルーズは 3分：" + c1.dur + "びょう");
   check(c1.coinGain > 0, "ごほうびが 入らない（コイン " + c1.coinGain + "）");
+  check(c1.hudTexts.some((t) => /⭐/.test(t)), "コスモクルーズの HUD には ⭐が のこる はず");
+  check(new Set(c1.pals).size === 3 && new Set(c1.skies).size === 3, "3シーンの そらの いろ／みせものが ダブった：" + c1.pals + " / " + c1.skies);
   check(c1.seen === 3, "はじめての シーンの きろく：" + c1.seen);
   check(JSON.stringify(c1.last) === JSON.stringify(c1.ids), "cs3Last が ちがう");
   check(c1.after.xh === 0 && !c1.after.cls && c1.after.playing === 0 && ["walk", "dismount"].includes(c1.after.mode), "おりたあと のこりもの：" + JSON.stringify(c1.after));
@@ -166,6 +171,14 @@ const FAKE = () => {
   check(c2.hatchT !== null && c2.hatchT > 240 && c2.hatchT < 296, "たまごが われる じこく：" + c2.hatchT);
   check(c2.kinds.length === 5 && c2.overlap === 0, "声が かさなった " + c2.overlap);
   check(c2.coinGain > 0, "ごほうびが 入らない");
+  // ほしのたまごは「★を とる」ゲームでは ない：かけらは ならばず、HUD にも ★が 出ない／場面ごとに そらの いろ・みせもの・かたちが ぜんぶ ちがう
+  check(c2.sceneStars.length === 5 && c2.sceneStars.every((x) => x === 0), "ほしのたまごで ★が ふえた：" + c2.sceneStars);
+  check(c2.hudTexts.length > 5 && c2.hudTexts.every((t) => !/[⭐★☆]/.test(t)), "ほしのたまごの HUD に ★が ある：" + c2.hudTexts.find((t) => /[⭐★☆]/.test(t)));
+  check(c2.pals.length === 5 && new Set(c2.pals).size === 5, "5シーンの そらの いろが ダブった：" + c2.pals);
+  check(c2.skies.length === 5 && new Set(c2.skies).size === 5, "5シーンの そらの みせものが ダブった：" + c2.skies);
+  check(new Set(c2.kinds).size === 5, "5シーンの かたちが ダブった：" + c2.kinds);
+  const sk = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-cosmo.js"), out = []; for(let i = 0; i < 300; i++){ const o = m.pickScenes({sv: {cs3Seen: "0".repeat(100), cs3Last: []}, _cs3Pick: null}, 5); if(new Set(o.map((x) => x % 20)).size !== 5) out.push(o.join(",")); } return out; });
+  check(sk.length === 0, "えらんだ 5シーンに おなじ かたちが まざった：" + sk.slice(0, 3).join(" | "));
   check(c2.after.xh === 0 && !c2.after.cls && ["walk", "dismount"].includes(c2.after.mode), "おりたあと のこりもの：" + JSON.stringify(c2.after));
   console.log("  C: たまご " + c2.dur + "びょう われる " + c2.hatchT + "びょう " + c2.names.join(" → "));
   // ぜんぶ みつけた とき +150（いちど だけ）

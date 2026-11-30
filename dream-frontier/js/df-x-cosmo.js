@@ -3,6 +3,8 @@
 //    コスモクルーズ ＝ 3シーン（3分）／ ほしのたまご ＝ 5シーン（5分）。 おなじ シーンは 1かいの ライドで 2どと でない（まえの ライドの シーンも さける）。
 //  ドロイドの 2たい（ポンコ＝きんいろの あんない ロボ・しんぱいしょう／ドスコ＝まるい にもつ ロボ・ハリセンで ツッコミ）が、 コックピットで ずっと おしゃべり。
 //  ふねは ←→↑↓（Aボタン＝ブースト）で うごかせる。 ほしの かけらを あつめ、 いんせきを よけよう（ぶつかっても だいじょうぶ）。 のりものが おまかせの ときは じどう そうじゅう。
+//  ★（ほしの かけら）を あつめるのは コスモクルーズだけ。 ほしのたまごは「たまごを とどける たび」なので、 かけらも ★の カウンターも ない（わっかは くぐると 花火が でるだけ）。
+//  どの 場面かが ひとめで わかる ように：そらの いろ（PAL・1ライド内で かぶらない）／そらの みせもの 5しゅ（skyShow）／タイトルカード・しょっくウェーブ／とちゅうの 花火。
 //  声は df-voice.js の 1本道（かさならない）。 せりふの ながさに あわせて 60びょうに ならべる。 いやな いきものは ひとつも でない。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
@@ -15,14 +17,28 @@ const SP = [4000, 8400];            // 宇宙の 場面の げんてん（モデ
 export const ST = 60, N_POOL = 100;  // 1シーンの ながさ（びょう）／ シーンの かず
 const BX = 7, BY = 4, DASH_Z = 2.3;
 const KIND = ["slalom", "ring", "nebula", "comet", "dogfight", "trench", "gates", "wormhole", "blackhole", "junkyard", "whales", "candy", "lava", "iceCanyon", "bazaar", "meteors", "parade", "station", "sun", "garden"];
+// 場面ごとの いろ。 そらの いろ（fog）を はっきり ちがう 色に して、 どの 場面か ひとめで わかる ように（c1／c2 ＝ ひかりの 2いろ）
 const PAL = [
-    {fog: [.01, .02, .08], amb: [.62, .66, .86], c1: [.5, .8, 1], c2: [1, .85, .5]}, {fog: [.06, .02, .12], amb: [.74, .6, .9], c1: [.8, .55, 1], c2: [1, .6, .9]},
-    {fog: [.12, .02, .08], amb: [.9, .62, .8], c1: [1, .5, .8], c2: [1, .85, .6]}, {fog: [.01, .08, .08], amb: [.6, .86, .84], c1: [.4, 1, .85], c2: [.8, 1, .5]},
-    {fog: [.12, .05, .02], amb: [.92, .74, .6], c1: [1, .7, .3], c2: [1, .45, .35]}, {fog: [.14, .02, .02], amb: [.92, .55, .5], c1: [1, .4, .25], c2: [1, .8, .3]},
-    {fog: [.1, .08, .02], amb: [.92, .84, .58], c1: [1, .88, .4], c2: [1, .6, .3]}, {fog: [.16, .12, .08], amb: [1, .9, .78], c1: [1, .95, .7], c2: [1, .7, .35]},
-    {fog: [.04, .1, .16], amb: [.7, .88, 1], c1: [.6, .95, 1], c2: [.85, .9, 1]}, {fog: [.02, .01, .06], amb: [.5, .46, .8], c1: [.6, .5, 1], c2: [1, .6, .4]},
-    {fog: [.08, .1, .13], amb: [.84, .9, .96], c1: [1, .7, .9], c2: [.7, 1, .9]}, {fog: [.04, .1, .05], amb: [.78, .92, .7], c1: [1, .9, .4], c2: [.6, 1, .6]}
+    {fog: [.02, .10, .46], amb: [.66, .74, 1], c1: [.4, .85, 1], c2: [1, .85, .4]},    // 0 あお（ふかい うみの いろ）
+    {fog: [.24, .04, .50], amb: [.82, .66, 1], c1: [.85, .5, 1], c2: [1, .6, .95]},    // 1 むらさき
+    {fog: [.56, .05, .32], amb: [1, .7, .86], c1: [1, .45, .8], c2: [1, .9, .55]},     // 2 ピンク
+    {fog: [.00, .36, .34], amb: [.66, 1, .92], c1: [.3, 1, .85], c2: [.9, 1, .4]},     // 3 みどりがかった あお
+    {fog: [.62, .24, .02], amb: [1, .8, .62], c1: [1, .7, .25], c2: [1, .4, .3]},      // 4 オレンジ
+    {fog: [.58, .03, .06], amb: [1, .6, .56], c1: [1, .4, .25], c2: [1, .85, .3]},     // 5 あか
+    {fog: [.54, .44, .04], amb: [1, .94, .62], c1: [1, .92, .4], c2: [1, .55, .25]},   // 6 きいろ
+    {fog: [.66, .42, .30], amb: [1, .9, .8], c1: [1, .95, .75], c2: [1, .6, .4]},      // 7 もも・クリーム
+    {fog: [.10, .42, .62], amb: [.74, .92, 1], c1: [.6, .98, 1], c2: [.9, .95, 1]},    // 8 こおりの あお
+    {fog: [.08, .03, .34], amb: [.58, .52, .92], c1: [.62, .5, 1], c2: [1, .6, .4]},   // 9 ふかい あい
+    {fog: [.42, .24, .68], amb: [.9, .86, 1], c1: [1, .7, .92], c2: [.7, 1, .9]},      // 10 ラベンダー
+    {fog: [.06, .44, .14], amb: [.78, 1, .7], c1: [1, .92, .4], c2: [.6, 1, .6]}       // 11 きみどり
 ];
+const FOGK = .72;      // そらの あかるさ（いろは そのまま）
+const KIND_EMO = {slalom: "🌠", ring: "💫", nebula: "🌌", comet: "☄️", dogfight: "🚀", trench: "🛸", gates: "🎯", wormhole: "🌀", blackhole: "🕳️", junkyard: "🛠️", whales: "🐋", candy: "🍭", lava: "🌋", iceCanyon: "❄️", bazaar: "🏮", meteors: "🪨", parade: "🎈", station: "🛰️", sun: "☀️", garden: "🌸"};
+const SKY_NAMES = ["オーロラ", "おおきな たいよう", "リングの わくせい", "いなずま あらし", "うずまき ぎんが"];
+const BOOM = ["きらきら！", "わーい！", "すごーい！", "ぴかーっ！", "どどーん！", "ひゅーっ！"];
+const hex = (c) => "#" + [0, 1, 2].map((i) => Math.round(clamp(c[i], 0, 1) * 255).toString(16).padStart(2, "0")).join("");
+const rgba = (c, a) => "rgba(" + [0, 1, 2].map((i) => Math.round(clamp(c[i], 0, 1) * 255)).join(",") + "," + a + ")";
+const mix3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const EGGN = ["ピンク", "あお", "きんいろ"];
 
 // ---------- 場面の かたち（20しゅ）----------
@@ -57,14 +73,14 @@ const cxf = (S, z) => S.K.bh ? -18 * Math.exp(-(((z - bhz(S)) / 200) ** 2)) : S.
 const cyf = (S, z) => S.K.ay * sn(z / (S.K.lam * 1.3) + 1);
 const pos3 = (S, z, lx, ly) => [SP[0] + cxf(S, z) - lx, cyf(S, z) + ly, SP[1] + z];   // lx は「がめんの みぎが ＋」（せかいの x は ひだりが ＋ なので ひく）
 
-function genScene(id, K){
+function genScene(id, K, egg){
     const r = rng2(id * 977 + 31), rnd = (a, b) => a + (b - a) * r(), V = K.V, Z = V * 54, o = [];
-    const G = {r, rnd, Z, V, o,
+    const G = {r, rnd, Z, V, o, egg,
         H(m, z, lx, ly, rad, sc, ex){ o.push(Object.assign({t: "hz", m, z, lx, ly, r: rad * .9, sc: sc || rad, yaw: r() * TAU, rx: r() * TAU, sp: rnd(-1, 1)}, ex)); },
-        S(z, lx, ly){ o.push({t: "st", z, lx, ly, r: 1.6}); },
+        S(z, lx, ly){ if(egg) return; o.push({t: "st", z, lx, ly, r: 1.6}); },      // ほしのたまごは「ほしを とる」ゲームではないので、 かけらは ならべない
         RG(z, lx, ly, rad){ o.push({t: "ring", z, lx, ly, r: rad || 3.4}); },
         GT(z, lx, ly){ o.push({t: "gate", z, lx, ly, r: 2.2}); },
-        stars(n, z0, z1){ spread(G, n, (z) => { const a = [rnd(-BX, BX), rnd(-BY, BY)], b = [rnd(-BX, BX), rnd(-BY, BY)]; for(let i = 0; i < 5; i++){ const u = i / 4; G.S(z + i * 5, lerp(a[0], b[0], u), lerp(a[1], b[1], u) + sn(u * PI) * 1.4); } }, z0, z1); }
+        stars(n, z0, z1){ if(egg) return; spread(G, n, (z) => { const a = [rnd(-BX, BX), rnd(-BY, BY)], b = [rnd(-BX, BX), rnd(-BY, BY)]; for(let i = 0; i < 5; i++){ const u = i / 4; G.S(z + i * 5, lerp(a[0], b[0], u), lerp(a[1], b[1], u) + sn(u * PI) * 1.4); } }, z0, z1); }
     };
     K.gen(G); o.sort((a, b) => a.z - b.z); return {o, Z};
 }
@@ -96,6 +112,52 @@ const BG = {
     garden(D, S, z, Tm){ for(let i = 0; i < 14; i++){ const zz = wrapz(z, i, 31, 440), sd = i % 2 ? 1 : -1; mdl(D, "cs3_flower", pos3(S, zz, sd * (BX + 8 + (i * 3) % 9), -1 + (i % 4) * 2), 5 + (i % 4) * 1.6, i * .7, 0); } for(let i = 0; i < 80; i++){ const ph = (Tm * .2 + i * .11) % 1; glow(D, pos3(S, wrapz(z, i, 12.3, 380), sn(i * 8) * 20, -10 + ph * 20), .55, [1, .9, .4], .8); } }
 };
 
+// ---------- そらの みせもの（5しゅ）・いろの くも・きらきら・バースト：場面ごとに ひとめで ちがいが わかる ように ----------
+const dirP = (E, a, e, r) => [E[0] + r * sn(a) * cs(e), E[1] + r * sn(e), E[2] + r * cs(a) * cs(e)];
+function skyShow(D, S, E, Tm){
+    // 注意：えんじんの ひかり（glow）は とおすぎると（およそ 800 より さき）えがかれない ので、 おおきさも きょりも 0.62ばいに して つかう
+    const SR = .62, AB = 1.8, r = rng2(S.id * 131 + 7), c1 = S.pal.c1, c2 = S.pal.c2, cm = mix3(c1, c2, .5), st = S.sky, sgn = r() < .5 ? -1 : 1, ba = sgn * (.3 + r() * .35), be = .2 + r() * .22, W = [1, 1, 1];
+    const gl = (p, w, c, a, h) => glow(D, p, w * SR, c, Math.min(.95, a * AB), (h || w) * SR), dp = (a, e, rad) => dirP(E, a, e, rad * SR), of = (p, dx, dy, dz) => [p[0] + dx * SR, p[1] + dy * SR, p[2] + (dz || 0) * SR];
+    // いろの くも（星雲）：どの 場面にも。 おおきく ゆっくり うごく
+    for(let i = 0; i < 22; i++){ const a = r() * TAU + Tm * .006, e = (r() - .3) * 1.25, rr = 800 + r() * 200, sz = 520 + r() * 520, q = r(), col = q < .38 ? c1 : q < .76 ? c2 : cm, al = (.15 + .13 * r()) * (.75 + .25 * sn(Tm * .35 + i * 1.7)), hh = sz * (.5 + r() * .5); gl(dp(a, e, rr), sz, col, al, hh); }
+    if(st === 0){          // オーロラ：よこに ながれる ひかりの カーテン
+        for(let j = 0; j < 46; j++){ const k = j / 45, a = (k - .5) * 2.7 + .22 * sn(Tm * .15), e = .22 + .2 * sn(k * 6 + Tm * .5), col = mix3(c1, c2, (sn(k * 3 + Tm * .3) + 1) / 2); gl(dp(a, e, 740), 70, col, .36 + .18 * sn(Tm * 1.1 + j * .6), 380 + 100 * sn(j * .9 + Tm)); gl(dp(a + .03, e + .1, 760), 34, W, .2 + .12 * sn(Tm * 1.7 + j), 250 + 70 * sn(j + Tm * .8)); }
+    } else if(st === 1){   // おおきな たいよう：まぶしい ひかりの すじ（クロスフレア）と ひかりの つぶ
+        const sp = dp(ba, be, 900);
+        gl(sp, 260, W, .95); gl(sp, 620, c2, .6); gl(sp, 1400, c1, .26); gl(sp, 2200, c2, .45, 62 + 16 * sn(Tm * 2)); gl(sp, 62 + 16 * sn(Tm * 2.3), c2, .45, 2200);
+        for(let k = 0; k < 12; k++){ const b = k * TAU / 12 + Tm * .06; for(let m = 1; m <= 7; m++) gl(of(sp, cs(b) * m * 78, sn(b) * m * 78), 54 - m * 5, k % 2 ? c1 : c2, .4 - m * .04); }
+        for(let i = 0; i < 6; i++) gl(dp(-ba * (.25 + i * .2), -be * (.3 + i * .3) + .05, 870), 70 + i * 28, i % 2 ? c1 : c2, .26);
+    } else if(st === 2){   // リングの わくせい：ひかりの つぶで できた おおきな リングと、 ながれぼし
+        const pc = dp(ba, be + .08, 900), tilt = .22 + .1 * sn(Tm * .1);
+        gl(pc, 340, c1, .7); gl(of(pc, -44, 44, -10), 170, W, .5); gl(pc, 900, c2, .24);
+        for(let i = 0; i < 84; i++){ const b = i / 84 * TAU + Tm * .12; gl(of(pc, cs(b) * 460, sn(b) * 460 * tilt, sn(b) * 60), 32 + (i % 3) * 12, i % 2 ? c1 : c2, .7); }
+        for(let k = 0; k < 7; k++){ const ph = (Tm * .32 + k * .29) % 1, a0 = (k - 3) * .34 + .1 * sn(k * 3), hp = dp(a0, .5 - ph * .26, 780), dx = cs(.5), dy = -sn(.5), fade = sn(clamp(ph, 0, 1) * PI); for(let m = 0; m < 12; m++) gl(of(hp, m * 24 * dx, m * 24 * dy), 28 - m * 1.8, m < 2 ? W : c1, .9 * (1 - m / 12) * fade); }
+    } else if(st === 3){   // いなずま あらし：ときどき おおきな いなずまが はしる
+        const ep = Math.floor(Tm / 2.6), ph = (Tm - ep * 2.6) / .42, rr = rng2(ep * 77 + S.id);
+        for(let i = 0; i < 10; i++) gl(dp((i - 4.5) * .3 + .1 * sn(Tm * .5 + i), .36 + .2 * sn(i * 2 + Tm * .4), 780), 300 + 50 * sn(i + Tm), c1, .26 + .14 * sn(Tm * 1.6 + i), 220);
+        if(ph < 1 && rr() < .75){ const a0 = (rr() - .5) * 2.2, fl = 1 - ph; let a = a0; gl(dp(a0, .6, 760), 1200, c1, .5 * fl, 800);
+            for(let i = 0; i < 16; i++){ a += (rr() - .5) * .07; const e = .8 - i * .055; gl(dp(a, e, 760), 34, W, 1 * fl); gl(dp(a, e, 760), 120, c1, .55 * fl); } }
+    } else {               // うずまき ぎんが：ひかりの うでが ぐるぐる まわる
+        const gc = dp(ba, be + .1, 900);
+        gl(gc, 340, W, .85); gl(gc, 780, c2, .42); gl(gc, 1300, c1, .24);
+        for(let arm = 0; arm < 3; arm++) for(let i = 0; i < 64; i++){ const t = i / 64, ang = t * 4 + arm * TAU / 3 + Tm * .13, rad = 50 + t * 440; gl(of(gc, cs(ang) * rad, sn(ang) * rad * .5, sn(ang) * rad * .2), 22 + (1 - t) * 40, mix3(c2, c1, t), .6 * (1 - t * .55)); }
+    }
+}
+// 船の まわりを ながれる きらきら（いろつきの ほしくず）
+function motes(D, S, R, E, Tm, z){
+    const c1 = S.pal.c1, c2 = S.pal.c2, k = R.boost > 0 ? 1.8 : 1;
+    for(let i = 0; i < 56; i++){ const zz = wrapz(z, i, 3.3, 190), a = i * 2.399 + Tm * .2, rr = 3 + (i % 9) * 1.3, tw = .6 + .4 * sn(Tm * 6 + i * 1.3), p = pos3(S, zz, cs(a) * rr, sn(a) * rr * .65), col = i % 3 === 0 ? [1, 1, 1] : i % 3 === 1 ? c1 : c2; D.push({s: "star", x: p[0], y: p[1], z: p[2], w: (.4 + (i % 4) * .18) * tw, h: (.4 + (i % 4) * .18) * tw, c: col, a: .85}); glow(D, p, .9 * k, col, .35 * tw, .9 * k * (1 + (k > 1 ? 5 : 0))); }
+}
+// ひかりの バースト（ふねの いち に ついてくる）
+function fxAdd(R, T, lx, ly, dz, c, n, big){ R.fxs.push({t: T, lx, ly, dz, c, n, big}); if(R.fxs.length > 12) R.fxs.shift(); }
+function bursts(D, S, R, Tm, z){
+    for(const f of R.fxs){
+        const k = (Tm - f.t) / 1.25; if(!(k >= 0 && k < 1)) continue; const b = pos3(S, z + f.dz + 16 * k, f.lx, f.ly), fd = 1 - k;
+        glow(D, b, 2 + k * 12 * f.big, f.c, .6 * fd * fd); glow(D, b, 1 + k * 26 * f.big, [1, 1, 1], .25 * fd * fd * fd);
+        for(let i = 0; i < f.n; i++){ const a = i * 2.399 + f.t, sp = (2.2 + (i % 6) * 1.2) * f.big, rr = sp * k * 3.2; glow(D, [b[0] - cs(a) * rr, b[1] + sn(a) * rr * .8 - 3.2 * k * k, b[2] + ((i % 5) - 2) * k * 1.4], .6 * f.big * fd + .18, i % 3 ? f.c : [1, 1, 1], .95 * fd); }
+    }
+}
+
 // ---------- ひょうじ（ふねの いち・ドロイド・ほしのたまご・ワープ）----------
 const PIC = {cs3_pl0: ["cos_planet_a", 2, "center"], cs3_pl1: ["cos_planet_b", 2, "center"], cs3_pl2: ["cos_planet_c", 2, "center"], cs2_pico: ["cos_pico", 1.3, "center"], cs2_star: ["cos_starship", 3.8, "center"], cs2_dart: ["cos_dart", 4.2, "center"]};
 function picSwap(R, D){
@@ -114,6 +176,8 @@ function dynAll(g, R, D){
     for(let i = 0; i < 150; i++){ const r = rng2(i * 7 + 3 + R.si * 13), th = r() * TAU, ph = Math.acos(1 - 2 * r()), tw = .55 + .45 * sn(Tm * 1.3 + i), q = r(); glow(D, [E[0] + 800 * sn(ph) * cs(th), E[1] + 800 * cs(ph), E[2] + 800 * sn(ph) * sn(th)], 4 + r() * 5, q > .85 ? [1, .8, .6] : q > .6 ? [.7, .85, 1] : [1, 1, 1], .95 * tw); }
     // わくせい（とおくの けしき）
     if(S.pl >= 0 && !S.K.noPl){ const t = S.pl % 4, sd = S.side, pp = [E[0] + sd * 240, E[1] + 40 + (S.pl % 3) * 18, E[2] + 900]; if(t < 3) D.push({m: "cs3_pl" + t, x: pp[0], y: pp[1], z: pp[2], yaw: Tm * .01, rx: .25, sx: 150, sy: 150, sz: 150}); else mdl(D, "cs3_planet", pp, 120, Tm * .02, .5); glow(D, [pp[0], pp[1], pp[2] - 120], 520, S.pal.c1, .14); }
+    // そらの みせもの（5しゅ）＋ いろの くも ＋ きらきら
+    skyShow(D, S, E, Tm); motes(D, S, R, E, Tm, z);
     // ほしぼこり（はやさの ながれ）
     for(let i = 0; i < 70; i++){ const zz = wrapz(z, i, 6.1, 260), a = i * 2.39; glow(D, pos3(S, zz, cs(a) * (6 + (i % 7)), sn(a) * (3.5 + (i % 5) * .8)), .32, [.85, .9, 1], .5 + (warp > 0 ? .4 : 0), .32 * (1 + warp * 14)); }
     // けしき・ぶつかる もの・あつめる もの
@@ -125,8 +189,9 @@ function dynAll(g, R, D){
         else if(o.t === "ring"){ if(o.got) continue; mdl(D, "cs3_ring", w, o.r * f, 0, 0); glow(D, w, o.r * 2.4 * f, [1, .9, .5], .12); }
         else if(o.t === "gate"){ if(o.got) continue; mdl(D, "cs3_gate", [w[0], w[1] - .5, w[2]], f, 0, 0); glow(D, [w[0], w[1] + 2.1, w[2]], 3 * f, [1, .9, .5], .3); }
     }
+    bursts(D, S, R, Tm, z);
     // ギャグの もの（セリフに あわせて ふねの よこを ひゅーんと とおる）
-    const gp = (u - S.tg) / 4.4; if(gp > -.45 && gp < 1.15){ const rel = 70 - 38 * (u - S.tg), sd = S.gside, sm = ease(clamp((u - S.tg) / 2.2, 0, 1)), q = [R.px + sd * lerp(7.5, 3.2, sm), R.py + 1.4 + .7 * sn(Tm * 3), z + rel], w = pos3(S, q[2], q[0], q[1]), sc = 3.3; D.push({m: "cs3_g_" + S.gag, x: w[0], y: w[1], z: w[2], yaw: Tm * 2.2, rx: Tm * 1.7, sx: sc, sy: sc, sz: sc}); glow(D, w, 7, S.pal.c2, .35); if(((Tm * 8) | 0) % 2) D.push({s: "star", x: w[0] + 1.2, y: w[1] + 1.4, z: w[2], w: 1.6, h: 1.6, c: [1, 1, .8], a: .9}); }
+    const gp = (u - S.tg) / 4.4; if(gp > -.45 && gp < 1.15){ const rel = 70 - 38 * (u - S.tg), sd = S.gside, sm = ease(clamp((u - S.tg) / 2.2, 0, 1)), q = [R.px + sd * lerp(7.5, 3.2, sm), R.py + 1.4 + .7 * sn(Tm * 3), z + rel], w = pos3(S, q[2], q[0], q[1]), sc = 3.3; D.push({m: "cs3_g_" + S.gag, x: w[0], y: w[1], z: w[2], yaw: Tm * 2.2, rx: Tm * 1.7, sx: sc, sy: sc, sz: sc}); glow(D, w, 7, S.pal.c2, .35); if(((Tm * 8) | 0) % 2){ if(R.mode === "egg") glow(D, [w[0] + 1.2, w[1] + 1.4, w[2]], 2.2, [1, 1, .8], .7); else D.push({s: "star", x: w[0] + 1.2, y: w[1] + 1.4, z: w[2], w: 1.6, h: 1.6, c: [1, 1, .8], a: .9}); } }
     // ワープの すじ
     if(warp > 0){ for(let i = 0; i < 90; i++){ const a = i * 2.399, rr = 3 + (i % 9) * 1.4, p0 = ((Tm * 90 + i * 17) % 320); for(let k = 0; k < 4; k++) glow(D, [E[0] + cs(a) * rr, E[1] + sn(a) * rr, E[2] + p0 - k * 5], 1.1, k % 2 ? S.pal.c1 : [1, 1, 1], (.9 - k * .15) * Math.min(1, warp * 1.6), 1.1); } }
     // コックピット：つくえ・ドロイド・ピコ（ふねの じくに くっついている）
@@ -138,20 +203,37 @@ function dynAll(g, R, D){
     const sw = R.hitSw > 0 ? R.hitSw : 0, swing = doS ? sn(Tm * 9) * .5 + .5 : 0;       // ハリセン：ドスコが しゃべる ときと ぶつかった ときに ふる
     D.push({m: "cs3_fan", x: E[0] - xo + .5 * sc, y: yb + .38 * sc, z: E[2] + d + .05 - swing * .3 * sc, yaw: PI, rx: -.4 - swing * 1.3 - (R.fanT > 0 ? (R.fanT) * 1.2 : 0), sx: sc * .9, sy: sc * .9, sz: sc * .9});
     const pd = 4.2, pico = [E[0] - pd * th * .5 + .25 * sn(Tm * 1.3), E[1] + pd * tv * .5 + .12 * sn(Tm * 2.1), E[2] + pd]; D.push({m: "cs2_pico", x: pico[0], y: pico[1], z: pico[2], yaw: PI + .2 * sn(Tm), sx: .5, sy: .5, sz: .5}); glow(D, [pico[0], pico[1] - .25, pico[2]], .5, [.4, .9, 1], .6);
-    if(R.mode === "egg" && !R.hatched){ const k = clamp((u - S.hatchT + 4) / 4, 0, 1) * (S.last ? 1 : 0), shake = k * .06 * sn(Tm * 40); D.push({m: "cs2_egg", x: E[0] + shake, y: yb + .25 + .04 * sn(Tm * 1.8), z: E[2] + d + .55, yaw: Tm * .7, sx: .5 * (1 + k * .25), sy: .5 * (1 + k * .25), sz: .5 * (1 + k * .25)}); glow(D, [E[0], yb + .45, E[2] + d + .5], 1.5 + k * 1.5, COLS.egg[R.egg], .45 + k * .4); }
+    if(R.mode === "egg" && !R.hatched){ const k = clamp((u - S.hatchT + 4) / 4, 0, 1) * (S.last ? 1 : 0), shake = k * .06 * sn(Tm * 40) + (R.fanT > 0 ? .035 * sn(Tm * 55) : 0), ep = [E[0], yb + .5, E[2] + d + .55];
+        glow(D, ep, 2.8 + k * 2.2, S.pal.c2, .3 + .2 * sn(Tm * 3));            // たまごの オーラ（その ばしょの いろ）＋ まわる きらきら
+        for(let i = 0; i < 7; i++){ const a = Tm * (1.2 + k * 2) + i * TAU / 7, rr = .55 + .1 * sn(Tm * 2 + i); D.push({s: "star", x: ep[0] + cs(a) * rr, y: ep[1] + sn(a) * rr * .45, z: ep[2] + sn(a) * .2 - .1, w: .16, h: .16, c: i % 2 ? S.pal.c1 : COLS.egg[R.egg], a: .9}); } D.push({m: "cs2_egg", x: E[0] + shake, y: yb + .25 + .04 * sn(Tm * 1.8), z: E[2] + d + .55, yaw: Tm * .7, sx: .5 * (1 + k * .25), sy: .5 * (1 + k * .25), sz: .5 * (1 + k * .25)}); glow(D, [E[0], yb + .45, E[2] + d + .5], 1.5 + k * 1.5, COLS.egg[R.egg], .45 + k * .4); }
     if(R.hatched){ const k = clamp((g.t - R.hatchedAt) / 3, 0, 1); for(let i = 0; i < 40; i++){ const a = i * 2.399 + Tm * .8, rr = 1 + k * 5 + (i % 5) * .3; D.push({s: "star", x: E[0] + cs(a) * rr, y: E[1] + sn(a * 1.3) * rr * .6, z: E[2] + d + 2 + (i % 7), w: .6 + (i % 3) * .3, h: .6 + (i % 3) * .3, c: [[1, .8, .3], [1, .5, .8], [.5, .9, 1]][i % 3], a: .9 * (1 - k * .5)}); } glow(D, [E[0], yb + .6, E[2] + d + .5], 3 + sn(Tm * 4) * .4, COLS.egg[R.egg], .6); }
 }
 // ---------- むらさき ふねの きおく：もちもの ----------
 const CSS_ID = "dfCosCss";
-function ensureCss(){ if(document.getElementById(CSS_ID)) return; const s = document.createElement("style"); s.id = CSS_ID; s.textContent = "body.x-cosmo #hud #areaName{display:none}"; document.head.appendChild(s); }
+const CSS = "body.x-cosmo #hud #areaName{display:none}" +
+    ".dfwash{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen;background:radial-gradient(ellipse 85% 70% at 50% 38%,var(--c1a) 0%,transparent 72%),radial-gradient(ellipse 60% 48% at 18% 100%,var(--c2a) 0%,transparent 72%),radial-gradient(ellipse 60% 48% at 86% 96%,var(--c1a) 0%,transparent 72%);animation:dfWash 5.5s ease-in-out infinite}" +
+    "@keyframes dfWash{0%,100%{opacity:.25}50%{opacity:.62}}" +
+    ".dfcard{position:absolute;left:50%;top:max(24%,142px);width:max-content;max-width:94vw;text-align:center;pointer-events:none;z-index:4;transform:translateX(-50%);animation:dfCard 3.9s cubic-bezier(.2,.9,.2,1) both}" +
+    "@media (max-height:480px){.dfcard{top:max(26%,134px)}.dfc-nm{font-size:clamp(16px,4.6vh,30px)!important;margin-top:3px}.dfc-no{font-size:clamp(10px,3vh,15px)}}" +
+    ".dfc-no{font-weight:900;font-size:clamp(12px,3.2vw,22px);letter-spacing:.32em;color:#fff;text-shadow:0 0 12px var(--c1),0 0 26px var(--c2),0 2px 0 rgba(0,0,0,.55)}" +
+    ".dfc-nm{margin:6px auto 0;padding:.2em .8em;border-radius:26px;font-weight:900;font-size:clamp(19px,6.2vw,52px);line-height:1.25;color:#fff;background:linear-gradient(90deg,var(--c1a),var(--c2a));background-color:rgba(8,10,40,.55);box-shadow:0 0 28px var(--c1),0 0 70px var(--c2);text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 16px #fff;border:3px solid #fff;max-width:92vw}" +
+    ".dfc-sk{margin-top:8px;font-weight:800;font-size:clamp(11px,2.8vw,18px);color:#fff;text-shadow:0 0 10px var(--c2),0 2px 0 rgba(0,0,0,.6)}" +
+    "@keyframes dfCard{0%{opacity:0;transform:translateX(-50%) scale(2.8) rotate(-5deg);filter:blur(12px)}13%{opacity:1;transform:translateX(-50%) scale(.92) rotate(1.5deg);filter:blur(0)}21%{transform:translateX(-50%) scale(1.05)}28%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.92) translateY(-16px)}}" +
+    ".dfshock{position:absolute;left:50%;top:48%;width:22vmin;height:22vmin;margin:-11vmin 0 0 -11vmin;border-radius:50%;border:1.1vmin solid var(--c1);box-shadow:0 0 6vmin var(--c1),inset 0 0 6vmin var(--c2);pointer-events:none;z-index:2;animation:dfShock 1.5s ease-out both}" +
+    ".dfshock.d2{border-color:var(--c2);animation-delay:.22s;box-shadow:0 0 6vmin var(--c2),inset 0 0 6vmin var(--c1)}" +
+    "@keyframes dfShock{0%{transform:scale(.1);opacity:0}8%{opacity:1}100%{transform:scale(7.5);opacity:0}}" +
+    ".dfdot{display:inline-block;width:.78em;height:.78em;border-radius:50%;margin:0 .14em;background:var(--c);opacity:.45;vertical-align:-.06em;box-shadow:0 0 4px var(--c)}.dfdot.done{opacity:.95}.dfdot.on{opacity:1;transform:scale(1.55);box-shadow:0 0 8px var(--c),0 0 18px var(--c);animation:dfBeat .9s ease-in-out infinite}" +
+    "@keyframes dfBeat{0%,100%{transform:scale(1.35)}50%{transform:scale(1.8)}}";
+function ensureCss(){ if(document.getElementById(CSS_ID)) return; const s = document.createElement("style"); s.id = CSS_ID; s.textContent = CSS; document.head.appendChild(s); }
 
 // ---------- シーンの えらびかた（ぜんぶ みつけるまで みていない ものを おおめに）----------
 export function pickScenes(g, n){
     const sv = g.sv, mask = (typeof sv.cs3Seen === "string" && sv.cs3Seen.length === N_POOL) ? sv.cs3Seen : "0".repeat(N_POOL), last = Array.isArray(sv.cs3Last) ? sv.cs3Last : [];
     if(Array.isArray(g._cs3Pick)) return g._cs3Pick.slice(0, n);
     const out = []; let guard = 0;
+    // おなじ ライドで おなじ「かたち」（id%20）も さける
     while(out.length < n && guard++ < 2000){
-        const pool = []; for(let i = 0; i < N_POOL; i++){ if(out.includes(i) || last.includes(i)) continue; const w = mask[i] === "1" ? 1 : 4; for(let k = 0; k < w; k++) pool.push(i); }
+        const pool = []; for(let i = 0; i < N_POOL; i++){ if(out.includes(i) || last.includes(i) || out.some((x) => x % 20 === i % 20)) continue; const w = mask[i] === "1" ? 1 : 4; for(let k = 0; k < w; k++) pool.push(i); }
         out.push(pool[Math.floor(Math.random() * pool.length)]);
     }
     return out;
@@ -187,12 +269,18 @@ export const cosmo = {
     build(K){ buildCosmo(K); },
     init(g, R, a){
         ensureCss(); R.n = a.scenes || 3; R.mode = a.mode || "cruise"; R.ids = pickScenes(g, R.n); g._cs3Pick = null; R.egg = Math.floor(Math.random() * 3);
+        // 場面ごとに「そらの いろ」と「そらの みせもの」を ぜんぶ ちがう ものに する（ひとめで 場面が かわった ことが わかる ように）
+        R.pals = []; { const used = new Set(); for(const id of R.ids){ let p = CS3.S[id][1] % PAL.length; for(let q = 0; q < PAL.length && used.has(p); q++) p = (p + 1) % PAL.length; used.add(p); R.pals.push(p); } }
+        R.skies = R.ids.map((_, i) => (R.ids[0] + i * 2 + 1) % 5); R.fxs = [];
         R.t = 0; R.si = -1; R.F = {}; R.cap = null; R.stars = 0; R.hits = 0; R.newSc = 0; R.px = R.py = R.pvx = R.pvy = 0; R.z = 0; R.u = 0; R.fov = 66; R.boost = 0; R.boostCd = 0; R.shake = 0; R.fanT = 0; R.hitSw = 0; R.lastReact = -99; R.used = new Set(); R.hatched = false; R.done = false; R.i = 0; R.log = [];
         stopVoices(R); const files = []; for(const id of R.ids) for(let k = 0; k < 6; k++) files.push(voiceFile(id, k)); for(const k of Object.keys(CS3.X)) files.push("cs3_x_" + k); preloadVoices(files);
         bodyOn("cosmo", true); const r = root(); clearRoot(); const egg = R.mode === "egg";
-        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), title: el("div", "xh", "", "left:50%;top:max(27%,134px);width:max-content;max-width:92vw;transform:translateX(-50%);font-size:clamp(14px,min(4.2vw,4.8vh),30px);text-align:center;font-weight:900;opacity:0;transition:opacity .5s")};
-        r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.title);
+        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
+        r.appendChild(R.h.top); r.appendChild(R.h.hint);
         const fr = document.createElement("div"); fr.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:" + (egg ? "radial-gradient(ellipse 60% 74% at 50% 55%,rgba(0,0,0,0) 60%,rgba(255,226,150,.28) 64%,rgba(28,22,60,.82) 72%,rgba(6,8,28,.95) 100%)" : "radial-gradient(ellipse 78% 90% at 50% 54%,rgba(0,0,0,0) 60%,rgba(4,6,24,.55) 100%)"); r.appendChild(fr); R.h.frame = fr;
+        const wash = document.createElement("div"); wash.className = "dfwash"; r.appendChild(wash); R.h.wash = wash;
+        const shk = document.createElement("div"); r.appendChild(shk); R.h.shk = shk;
+        const card = document.createElement("div"); card.className = "dfcard"; card.style.opacity = "0"; r.appendChild(card); R.h.card = card;
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#e8f4ff;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         R.A.env = "cos3_cur"; R.A.music = "cosmo"; ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace));
         g.ui.toast(egg ? "🥚 5シーンの たび、しゅっぱつ！" : "🛰️ 3シーンの たび、しゅっぱつ！", 3600);   // 画面の はばが せまくても HUD に かさならない みじかさ
@@ -215,26 +303,31 @@ export const cosmo = {
         for(const o of S.o){
             if(o.got || o.hit && o.t === "hz" && u - o.hitU < 1.2) continue; const p = posOf(o, u), dz = p[2] - z; if(Math.abs(dz) > 6) continue;
             if(o.t === "st"){ if(Math.hypot(p[0] - R.px, p[1] - R.py) < o.r + .9 * mag && Math.abs(dz) < 2.6 * mag){ o.got = 1; R.stars++; g.sfx("coin"); } }
-            else if(o.t === "ring" || o.t === "gate"){ if(Math.abs(dz) < 1.6){ const ok = o.t === "ring" ? Math.hypot(p[0] - R.px, p[1] - R.py) < o.r - .3 + (mag > 1 ? 1.4 : 0) : (Math.abs(p[0] - R.px) < 2.1 && Math.abs(p[1] - R.py) < 2.6); if(ok){ o.got = 1; R.stars += 3; g.sfx("sparkle"); g.sfx("coin"); if(R.stars % 3 === 0) fxFlash(.08, "#fff4c0"); } } }
-            else if(o.t === "hz"){ const rr = o.r + .85, near = o.vert ? Math.abs(p[0] - R.px) < rr && Math.abs(dz) < 1.4 : (Math.hypot(p[0] - R.px, p[1] - R.py) < rr && Math.abs(dz) < Math.min(rr, 2.4)); if(near){ o.hit = 1; o.hitU = u; R.hits++; R.shake = .06; R.fanT = .5; R.hitSw = .5; g.sfx(R.hits % 2 ? "hit" : "crash"); fxFlash(.22, "#ff9a5a"); react(g, R, S, u, Math.random); } }
+            else if(o.t === "ring" || o.t === "gate"){ if(Math.abs(dz) < 1.6){ const ok = o.t === "ring" ? Math.hypot(p[0] - R.px, p[1] - R.py) < o.r - .3 + (mag > 1 ? 1.4 : 0) : (Math.abs(p[0] - R.px) < 2.1 && Math.abs(p[1] - R.py) < 2.6); if(ok){ o.got = 1; g.sfx("sparkle"); if(R.mode === "egg"){ fxAdd(R, g.t, R.px, R.py, 7, o.t === "ring" ? S.pal.c1 : S.pal.c2, 30, 1.25); fxFlash(.1, hex(S.pal.c1)); } else { R.stars += 3; g.sfx("coin"); if(R.stars % 3 === 0) fxFlash(.08, "#fff4c0"); } } } }
+            else if(o.t === "hz"){ const rr = o.r + .85, near = o.vert ? Math.abs(p[0] - R.px) < rr && Math.abs(dz) < 1.4 : (Math.hypot(p[0] - R.px, p[1] - R.py) < rr && Math.abs(dz) < Math.min(rr, 2.4)); if(near){ o.hit = 1; o.hitU = u; R.hits++; R.shake = .06; R.fanT = .5; R.hitSw = .5; g.sfx(R.hits % 2 ? "hit" : "crash"); fxFlash(.22, "#ff9a5a"); fxAdd(R, g.t, R.px, R.py, 5, [1, .62, .3], 26, 1); react(g, R, S, u, Math.random); } }
         }
         // ---- こえ・ギャグ・こうか ----
         while(S.si < S.sched.length && u >= S.sched[S.si].t){ const q = S.sched[S.si++]; if(q.warp && u > 57) continue; speak(g, R, q.file, q.who, q.text, q.dur, false, {keep: true}); }
         if(!S.F.gag && u >= S.tg){ S.F.gag = 1; g.sfx("pop"); g.sfx("sparkle"); }
         if(S.last && R.mode === "egg" && !R.hatched && u >= S.hatchT){ R.hatched = true; R.hatchedAt = g.t; g.sfx("crash"); g.sfx("sparkle"); g.sfx("cheer"); fxFlash(1, "#fff8d0"); fxBoom("ぱかーん！", 1.4); }
         if(S.last && R.mode === "egg" && R.hatched && !S.F.h2 && g.t - R.hatchedAt > 1.2){ S.F.h2 = 1; g.sfx("cheer"); fxFlash(.5, "#ffd0f0"); }
+        // みせば：場面の とちゅうで ひかりの 花火（ふねの まえに どーんと）
+        const SHW = S.last ? [13.5, 31.5] : [13.5, 31.5, 47.5], sh = S.F.sh || 0;
+        if(sh < SHW.length && u >= SHW[sh]){ S.F.sh = sh + 1; fxAdd(R, g.t, -3.8, 1, 15, S.pal.c1, 34, 1.5); fxAdd(R, g.t, 3.8, 1, 15, S.pal.c2, 34, 1.5); fxAdd(R, g.t, 0, 2.8, 25, [1, 1, 1], 42, 2.1); fxFlash(.2, hex(mix3(S.pal.c2, [1, 1, 1], .4))); g.sfx("sparkle"); fxBoom(BOOM[(S.id + sh) % BOOM.length], 1.1); }
+        if(S.sky === 3){ const ep = Math.floor(g.t / 2.6); if(ep !== S.F.ep){ S.F.ep = ep; if(u > 3 && rng2(ep * 77 + S.id)() < .75){ fxFlash(.16, hex(S.pal.c1)); } } }
+        if(R.hatched && g.t - R.hatchedAt < 7 && g.t - (R.fxLast || 0) > .45){ R.fxLast = g.t; const q = R.fxN = (R.fxN || 0) + 1; fxAdd(R, g.t, ((q * 37) % 13 - 6) * .9, ((q * 53) % 7 - 3) * .9, 12 + ((q * 17) % 10), [[1, .8, .3], [1, .5, .8], [.5, .9, 1], [.6, 1, .6]][q % 4], 30, 1.5); g.sfx(q % 2 ? "sparkle" : "pop"); }
         if(warpOut > 0 && !S.F.w1 && u > 57.2){ S.F.w1 = 1; g.sfx("warp"); }
         if(warpOut > .9 && !S.F.w2){ S.F.w2 = 1; fxFlash(.95, "#e8f4ff"); }
-        if(u > 3.0 && !S.F.t2){ S.F.t2 = 1; R.h.title.style.opacity = "0"; }
         // ---- まくの ふぇーど ----
         const blk = Math.max(u < 1.3 ? 1 - u / 1.3 : 0, !S.last ? clamp((u - 58.6) / .9, 0, 1) : 0, S.last ? clamp((u - 58.6) / 1.4, 0, 1) : 0);
-        R.h.blk.style.background = S.last ? "#050818" : "#e8f4ff"; R.h.blk.style.opacity = String(si === 0 && u < 1.3 ? 1 - u / 1.3 : blk);
+        R.h.blk.style.background = S.last ? "#050818" : S.blkc; R.h.blk.style.opacity = String(si === 0 && u < 1.3 ? 1 - u / 1.3 : blk);
         // ---- かんきょう・BGM ----
         setEnv(S, dt); R.A.music = K.mus; R.A.env = "cos3_cur";
         // ---- おわり ----
         if(T >= n * ST + .6 && !R.done){ finish(g, R); }
         const seen = (g.sv.cs3Seen.match(/1/g) || []).length;
-        R.h.top.innerHTML = "<span class='xpill'>" + (R.mode === "egg" ? "🥚 ほしのたまご" : "🛰️ コスモクルーズ") + "　シーン " + (si + 1) + "/" + n + "「" + S.name + "」　⭐ " + R.stars + "　みつけた " + seen + "/" + N_POOL + "</span>";
+        const eggm = R.mode === "egg", dots = R.pals.map((pi, i) => "<i class='dfdot" + (i === si ? " on" : i < si ? " done" : "") + "' style='--c:" + hex(PAL[pi].c1) + "'></i>").join("");
+        R.h.top.innerHTML = "<span class='xpill' style='border:2px solid " + hex(S.pal.c1) + ";box-shadow:0 0 14px " + rgba(S.pal.c1, .75) + "'>" + (eggm ? "🥚 ほしのたまご" : "🛰️ コスモクルーズ") + "　シーン " + (si + 1) + "/" + n + " " + dots + "「" + S.name + "」" + (eggm ? "" : "　⭐ " + R.stars) + "　みつけた " + seen + "/" + N_POOL + "</span>";
         R.h.hint.innerHTML = "<span class='xpill'>" + (R.auto ? "おまかせ そうじゅう" : "←→↑↓：ふねを うごかす　A：ブースト") + "　Fn：おりる</span>";
         capShow(R, g);
     },
@@ -250,18 +343,32 @@ export const cosmo = {
 };
 
 function enter(g, R, si){
-    const id = R.ids[si], row = CS3.S[id], kind = KIND[id % 20], K = KC[kind], V = K.V, gen = genScene(id, K), rng = rng2(id * 53 + si);
-    const S = R.S = {id, name: row[0], pal: PAL[row[1]], pl: row[2], kind, K, V, Z: V * 54, o: gen.o, gag: GAG_NAMES[id % 25], gside: ((id * 7) % 2) ? 1 : -1, side: ((id * 5 + 1) % 2) ? 1 : -1, last: si === R.n - 1, F: {}, si: 0};
+    const id = R.ids[si], row = CS3.S[id], kind = KIND[id % 20], K = KC[kind], V = K.V, gen = genScene(id, K, R.mode === "egg"), rng = rng2(id * 53 + si);
+    const S = R.S = {id, name: row[0], pal: PAL[R.pals[si]], sky: R.skies[si], pl: row[2], kind, K, V, Z: V * 54, o: gen.o, gag: GAG_NAMES[id % 25], gside: ((id * 7) % 2) ? 1 : -1, side: ((id * 5 + 1) % 2) ? 1 : -1, last: si === R.n - 1, F: {}, si: 0};
     const sc = schedule(R, si, id, rng); S.sched = sc.list.sort((a, b) => a.t - b.t); S.tg = sc.ls[2] + .5; S.hatchT = sc.hatchT;
     R.si = si; R.px = R.py = R.pvx = R.pvy = 0; R.u = R.t - si * ST; R.z = 0;
     const m = g.sv.cs3Seen && g.sv.cs3Seen.length === N_POOL ? g.sv.cs3Seen : "0".repeat(N_POOL); if(m[id] !== "1"){ R.newSc++; g.sv.cs3Seen = m.slice(0, id) + "1" + m.slice(id + 1); } else g.sv.cs3Seen = m;
     ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace)); setEnv(S, null);
-    R.h.title.innerHTML = "<span class='xpill'>シーン " + (si + 1) + "/" + R.n + "　「" + S.name + "」</span>"; R.h.title.style.opacity = "1";
-    if(si > 0){ fxFlash(.9, "#e8f4ff"); g.sfx("warp"); }
+    S.blkc = hex(mix3(S.pal.c1, [1, 1, 1], .8)); sceneCard(R, S, si);
+    if(si > 0){ fxFlash(.9, hex(mix3(S.pal.c1, [1, 1, 1], .65))); g.sfx("warp"); g.sfx("sparkle"); }
+    R.fxs.length = 0; fxAdd(R, g.t, 0, 0, 20, S.pal.c1, 40, 2.4);
+}
+// 場面の タイトルカード（どーんと おおきく）＋ しょっくウェーブ ＋ いろの うすぎぬ ＋ ふちの いろ
+function sceneCard(R, S, si){
+    const root = R.h.card && R.h.card.parentNode; if(!root) return;
+    const c1 = S.pal.c1, c2 = S.pal.c2, st = root.style, egg = R.mode === "egg";
+    st.setProperty("--c1", hex(c1)); st.setProperty("--c2", hex(c2)); st.setProperty("--c1a", rgba(c1, .5)); st.setProperty("--c2a", rgba(c2, .45));
+    const card = document.createElement("div"); card.className = "dfcard";
+    const a = document.createElement("div"); a.className = "dfc-no"; a.textContent = "シーン " + (si + 1) + " / " + R.n;
+    const b = document.createElement("div"); b.className = "dfc-nm"; b.textContent = (KIND_EMO[S.kind] || "✨") + " " + S.name;
+    const c = document.createElement("div"); c.className = "dfc-sk"; c.textContent = SKY_NAMES[S.sky] + " の そら";
+    card.appendChild(a); card.appendChild(b); card.appendChild(c); root.replaceChild(card, R.h.card); R.h.card = card;
+    R.h.shk.innerHTML = "<div class='dfshock'></div><div class='dfshock d2'></div>";
+    R.h.frame.style.background = egg ? "radial-gradient(ellipse 74% 90% at 50% 55%,rgba(0,0,0,0) 66%," + rgba(c1, .34) + " 72%,rgba(10,8,30,.42) 82%,rgba(6,8,28,.82) 100%)" : "radial-gradient(ellipse 80% 92% at 50% 54%,rgba(0,0,0,0) 62%," + rgba(c1, .22) + " 80%,rgba(4,6,24,.55) 100%)";
 }
 function setEnv(S, dt){
     const Z = ZONES.cos3_cur, P = S.pal, f = dt === null ? 1 : 1 - Math.exp(-dt * 2.2), near = 700, far = 2600;
-    for(let i = 0; i < 3; i++){ Z.fog[i] += (P.fog[i] - Z.fog[i]) * f; Z.amb[i] += (P.amb[i] - Z.amb[i]) * f; }
+    for(let i = 0; i < 3; i++){ Z.fog[i] += (P.fog[i] * FOGK - Z.fog[i]) * f; Z.amb[i] += (P.amb[i] - Z.amb[i]) * f; }
     Z.near += (near - Z.near) * f; Z.far += (far - Z.far) * f; if(dt === null){ Z.light = [.55, .6, .4]; }
 }
 // ぶつかった ときの ひとこと：ほかの 声が ないとき だけ
@@ -281,8 +388,9 @@ function autopilot(R, S, u){
     return [clamp(ax, -1, 1), clamp(ay, -1, 1)];
 }
 function finish(g, R){
-    R.done = true; R.win = true; R.tEnd = R.t; let bonus = R.newSc * 2 + Math.floor(R.stars / 10) + (R.hits === 0 ? 5 : 0), msg = [];
-    if(R.newSc) msg.push("🆕 はじめての シーン ×" + R.newSc); if(R.stars >= 10) msg.push("⭐ " + R.stars + "こ"); if(R.hits === 0) msg.push("✨ ノーダメージ！");
+    R.done = true; R.win = true; R.tEnd = R.t; const egg = R.mode === "egg";
+    let bonus = R.newSc * 2 + (egg ? 8 : Math.floor(R.stars / 10)) + (R.hits === 0 ? 5 : 0), msg = [];          // ほしのたまごは ★の かずは かんけいなし（たまごが かえった ごほうび ＋8）
+    if(R.newSc) msg.push("🆕 はじめての シーン ×" + R.newSc); if(egg) msg.push("🐣 たまごが かえった！"); else if(R.stars >= 10) msg.push("⭐ " + R.stars + "こ"); if(R.hits === 0) msg.push("✨ ノーダメージ！");
     if(!g.sv.cs3All && !g.sv.cs3Seen.includes("0")){ g.sv.cs3All = 1; bonus += 150; g.ui.toast("🏆 100シーン ぜんぶ コンプリート！ +150コイン", 5200); g.sfx("gold"); }
     g.sv.coins += bonus; g.sv.cs3Last = R.ids.slice(); if(bonus && bonus < 100) g.ui.toast(msg.join("　") + "　+" + bonus + "コイン", 4600);
 }

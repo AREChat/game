@@ -61,7 +61,7 @@ const FAKE = () => {
     for(const [k, ls] of Object.entries(an.ANN_LINES)) for(const L of ls) add(L.id, L.d, L.tx, L.nc);
     if(an.ANN_END) for(const [k, L] of Object.entries(an.ANN_END)) if(L && L.id) add(L.id, L.d, L.tx, L.nc);
     window.__TAB = T; for(const [f, v] of Object.entries(T)) window.__DUR[f] = v[0];
-    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length;   // ログ・スプラッシュは 自前の 声（69本）
+    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length;   // バードスプラッシュは 自前の 声（69本）
     return {n: Object.keys(T).length, ann: annN};
   });
   check(TAB.n > 150, "せりふ表の 数: " + TAB.n);

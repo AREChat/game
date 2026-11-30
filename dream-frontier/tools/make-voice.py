@@ -11,7 +11,9 @@ V = {"gf": ("jf_tebukuro", 1.0, 1.0), "gm": ("jm_kumo", 1.0, 1.0), "gaku": ("jm_
      "cat": ("jm_kumo", 0.98, 0.82), "mouse": ("jf_nezumi", 1.05, 1.38),
      "cmd": ("jm_kumo", 0.97, 0.80), "gov": ("jm_kumo", 0.80, 0.64), "pico": ("jf_nezumi", 1.02, 1.38), "bot": ("jf_nezumi", 1.0, 1.22), "pilot": ("jm_kumo", 1.04, 1.02),
      "pyon": ("jf_alpha", 1.08, 1.34), "fox": ("jm_kumo", 1.1, 1.02), "bear": ("jm_kumo", .8, .6), "doll": ("jf_tebukuro", 1.0, 1.2),
-     "po": ("jm_kumo", 1.04, 1.22), "do": ("jf_gongitsune", 1.1, .9)}
+     "po": ("jm_kumo", 1.04, 1.22), "do": ("jf_gongitsune", 1.1, .9),
+     "hiro": ("jm_kumo", 1.02, 1.08), "yuna": ("jf_alpha", 1.0, 1.12), "manami": ("jf_tebukuro", 1.04, 1.18), "mei": ("jf_gongitsune", 1.06, 1.04),
+     "pri": ("jm_kumo", .86, .72), "piyo": ("jf_nezumi", 1.05, 1.42)}   # バードスプラッシュ：ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨ
 try:
     from ann_extra import VOICES as _AV
     V.update(_AV)   # ルル・ハカセ・ボン・ばあや・ジョー

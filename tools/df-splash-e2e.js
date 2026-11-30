@@ -1,9 +1,9 @@
-// ログ・スプラッシュ（ちいさな せかい × まるたの すいろ）を しらべる テスト。
+// バードスプラッシュ（ことりの ボートで めぐる エスエヌエスの せかい・7ふんの ものがたり）を しらべる テスト。
 //   cd game && python3 -m http.server 8098 &     BASE=http://localhost:8098 NODE_PATH=$(npm root -g) node tools/df-splash-e2e.js
 // しらべる点：
-//   1. じかん：ぜんぶで 10ぷん（600びょう±2）／おちるのは 3かい／はやさは たかさから けいさん（9.8m→50km/h・9.8m→50km/h・22m→75km/h）
+//   1. じかん：ぜんぶで 7ふん（420びょう±2）／おちるのは 3かい／はやさは たかさから けいさん（9.8m→50km/h・9.8m→50km/h・22m→75km/h）
 //   2. すすみかた：うしろに もどらない／とちゅうで へんに とまらない（のぼり・しゃしん・でぐちの ひとやすみ いがい）／ひとやすみの ながさ
-//   3. 声：69本ぜんぶ ならぶ／たがいに かさならない（1本道）／まちじかんが みじかい（3.2びょう いない）／悲鳴は おちる ときに／しゃしんの フラッシュは カウントの あと
+//   3. 声：86本ぜんぶ ならぶ（なまえは かな・「3、2、1」は 3かいめだけ）／たがいに かさならない（1本道）／まちじかんが みじかい（3.2びょう いない）／悲鳴は おちる ときに／しゃしんの フラッシュは カウントの あと
 //   4. 画面：ライドを さいごまで 手動クロックで すすめて エラーなし／カメラが ゆらぎすぎない／コース（すいろ）の うえに いる／ほぼ すべての ばめんで にんぎょうが 見える
 //   5. しゃしん（ポラロイド）100パターン／むしの 絵文字なし／スキップ ボタンで つぎの ばめんへ／ゴールで コイン＋おりる 演出へ
 "use strict";
@@ -39,12 +39,12 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     o.sec = art.SEC.map((s) => [s.k, +s.x0.toFixed(1), +s.x1.toFixed(1)]); o.LF = art.LF; o.XE = art.XE;
     return o;
   });
-  check(Math.abs(S.total - 600) <= 2, "ぜんぶで 10ぷん（" + S.total.toFixed(1) + "びょう／ゆうえいの はやさ " + S.vc.toFixed(2) + "m/s）");
+  check(Math.abs(S.total - 420) <= 2, "ぜんぶで 7ふん（" + S.total.toFixed(1) + "びょう／ゆうえいの はやさ " + S.vc.toFixed(2) + "m/s）");
   const kmh = (k) => (S.vmax[k] || 0) * 3.6;
   check(Math.abs(kmh("d1") - 50) <= 2, "1かいめの おちる はやさ 約50km/h（" + kmh("d1").toFixed(1) + "）");
   check(Math.abs(kmh("d2") - 50) <= 2, "2かいめ 約50km/h（" + kmh("d2").toFixed(1) + "）");
   check(Math.abs(kmh("d3") - 75) <= 2.5, "3かいめ 約75km/h（" + kmh("d3").toFixed(1) + "）");
-  check(S.vc > .9 && S.vc < 2.6, "ゆうえい中の はやさが ほどよい（" + S.vc.toFixed(2) + "m/s）");
+  check(S.vc > .9 && S.vc < 3.4, "ゆうえい中の はやさが ほどよい（" + S.vc.toFixed(2) + "m/s）");
   check(S.back === 0, "うしろに もどらない（" + S.back + "）");
   check(S.maxStep < Math.max(S.vmax.d1, S.vmax.d2, S.vmax.d3) * .05 * 1.03 + .01, "1コマの すすみが なめらか（さいだい " + S.maxStep.toFixed(2) + "m/0.05s）");
   { const hold = S.stopped.map((x) => x[0] + "s×" + x[1]); const longStop = S.stopped.filter((x) => x[1] > 1.0);
@@ -52,18 +52,31 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(S.stopped.filter((x) => x[1] <= 1.0 && x[0] > 1).length === 0, "それ以外では とまらない"); }
   check(Math.abs(S.A.holdEnd.photo - S.A.holdStart.photo - 13) < .1, "しゃしんの ひとやすみ 13びょう");
   check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 4, "3かいめの てっぺんで 4びょう以上 ためる");
-  check(S.n === 69 && new Set(S.ids).size === 69, "声 69本 ぜんぶ ならぶ（" + S.n + "）");
+  check(S.n === 86 && new Set(S.ids).size === 86, "声 86本 ぜんぶ ならぶ（" + S.n + "）");
   check(S.skipped === 0, "まち じかんが 3.2びょうを こえる 声が ない（" + S.skipped + "／さいだい " + S.maxWait.toFixed(2) + "びょう／" + JSON.stringify(S.waits) + "）");
   { const E = {}; for(const e of S.sch) E[e.id] = e;
-    check(E["65"].t >= S.A.tx.drop1 && E["65"].t - S.A.tx.drop1 < 1.2 && E["66"].t - S.A.tx.drop1 < 1.6, "1かいめの 悲鳴は おちはじめに（" + (E["65"].t - S.A.tx.drop1).toFixed(2) + "）");
-    check(E["92"].t - S.A.tx.drop2 < 1.2, "2かいめの 悲鳴は おちはじめに");
-    check(E["116"].t - S.A.tx.drop3 < 1.2 && E["117"].t - S.A.tx.drop3 < 1.8, "3かいめの 悲鳴は おちはじめに");
-    check(E["67"].t > S.A.tx.bot1 && E["67"].t - S.A.tx.bot1 < 1.6, "「ごじゅっ キロ！」は したに ついた あと");
-    check(E["118"].t > S.A.tx.bot3 && E["118"].t - S.A.tx.bot3 < 1.8, "「ななじゅうご キロ！」は したに ついた あと");
-    check(E["115"].t < S.A.holdEnd.top3 && E["115"].t > S.A.holdStart.top3, "「せーの！」は てっぺんの ひとやすみの なか");
-    const fl = E["124"].t + E["124"].dur * .93; check(fl > E["124"].t && E["125"].t > fl, "フラッシュは カウントの あと／リアクションは そのあと");
-    check(E["123"].t >= S.A.holdStart.photo && E["127"].t + E["127"].dur <= S.A.holdEnd.photo + .5, "しゃしんの 声が ひとやすみの なかに おさまる（" + (E["127"].t + E["127"].dur - S.A.holdEnd.photo).toFixed(2) + "）");
-    check(E["130"].t + E["130"].dur < S.total + 1, "さいごの アナウンスが ライドの おわりまでに おわる（" + (E["130"].t + E["130"].dur).toFixed(1) + " / " + S.total.toFixed(1) + "）"); }
+    check(E["63"].t >= S.A.tx.drop1 && E["63"].t - S.A.tx.drop1 < 1.2 && E["64"].t - S.A.tx.drop1 < 1.6, "1かいめの 悲鳴は おちはじめに（" + (E["63"].t - S.A.tx.drop1).toFixed(2) + "）");
+    check(E["93"].t - S.A.tx.drop2 < 1.2 && E["94"].t - S.A.tx.drop2 < 1.6, "2かいめの 悲鳴は おちはじめに");
+    check(E["119"].t - S.A.tx.drop3 < 1.2 && E["120"].t - S.A.tx.drop3 < 1.8, "3かいめの 悲鳴は おちはじめに");
+    check(E["65"].t > S.A.tx.bot1 && E["65"].t - S.A.tx.bot1 < 1.6, "「ごじゅっ キロ！」は したに ついた あと");
+    check(E["121"].t > S.A.tx.bot3 && E["121"].t - S.A.tx.bot3 < 1.8, "「ななじゅうご キロ！」は したに ついた あと");
+    check(E["117"].t >= S.A.holdStart.top3 && E["118"].t > E["117"].t && E["118"].t + E["118"].dur < S.A.holdEnd.top3 + .2, "3かいめだけ「さん・にー・いち」が てっぺんの ひとやすみの なか（" + (S.A.holdEnd.top3 - E["118"].t - E["118"].dur).toFixed(2) + "）");
+    const fl = E["135"].t + E["135"].dur * .93; check(fl > E["135"].t && E["136"].t > fl, "フラッシュは 「はい、ポーズ！」の あと／リアクションは そのあと");
+    check(E["134"].t >= S.A.holdStart.photo && E["137"].t + E["137"].dur <= S.A.holdEnd.photo + .5, "しゃしんの 声が ひとやすみの なかに おさまる（" + (E["137"].t + E["137"].dur - S.A.holdEnd.photo).toFixed(2) + "）");
+    check(E["138"].t >= S.A.holdEnd.photo && E["140"].t >= E["138"].t + E["138"].dur, "「ふしぎな てがみ」は しゃしんの あと／さいごの アナウンスは そのあと");
+    check(E["140"].t + E["140"].dur < S.total + 1, "さいごの アナウンスが ライドの おわりまでに おわる（" + (E["140"].t + E["140"].dur).toFixed(1) + " / " + S.total.toFixed(1) + "）");
+    check(E["01"].t < 2 && E["01"].t + E["01"].dur + 1 > 0 && E["02"].t + E["02"].dur < S.A.holdEnd.board + .5, "のりばの ひとやすみの なかで ようこそ・ピヨの あいさつ（" + (E["02"].t + E["02"].dur - S.A.holdEnd.board).toFixed(2) + "）"); }
+  // 声の ないよう：なまえは かな／よみまちがい の もとに なる 漢字・アルファベットは なし／むかしの おはなしの なまえは なし／ものがたりの なかま
+  { const LN = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-lines.js"); return m.SPLASH_LINES; }), all = Object.values(LN), txt = all.map((x) => x[1]).join("");
+    check(all.every((x) => !/[\u4e00-\u9fff]|[A-Za-z]/.test(x[1])), "声の セリフに 漢字・アルファベットが ない（よみまちがい ぼうし）");
+    check(["ヒロ", "ユナ", "マナミ", "メイ", "こうちょうせんせい", "ピヨ"].every((n) => txt.includes(n)), "ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨが でてくる");
+    check(!/ピョン|ズルリン|ドスン|ガク|ミミ|ログ|ぴょん|インスタ|けん\b|県/.test(txt), "むかしの おはなしの なまえ・インスタ・都道府県の ことばが ない");
+    check(!/アーレ|ARE/.test(txt), "アプリめいを 声で よまない");
+    check(S.sch.filter((e) => /さん[！、]? ?にー?[！、]? ?いち|いち、にの、さん/.test(LN[e.id][1])).map((e) => e.id).join() === "118", "「さん・にー・いち」の かけごえは 3かいめ（118）の 1か所だけ");
+    const res = await page.evaluate(async (ids) => { const o = []; for(const id of ids){ const r = await fetch("/dream-frontier/voice/spl_" + id + ".mp3"); const b = await r.arrayBuffer(); o.push([id, r.status, b.byteLength]); } return o; }, Object.keys(LN));
+    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイル 86本が ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
+    const oldMp3 = await page.evaluate(async () => (await Promise.all(["spl_120_old", "ann_splash_1"].map(async (n) => (await fetch("/dream-frontier/voice/" + n + ".mp3")).status))));
+    check(oldMp3[1] !== 200, "むかしの アナウンス 声は のこさない"); }
   check(S.LF && S.LF[3].up === 22 && S.LF[1].up === 9.8 && S.LF[2].up === 9.8, "おちる たかさ 9.8m・9.8m・22m");
 
   // ---- ライドを さいごまで すすめる ----
@@ -126,15 +139,15 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     G.sv.coins = 500; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true;
     const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false}, KEY = Object.assign({}, INP, {act: true});
     G.board(a); const R = G.ride; for(let i = 0; i < 20; i++) G.update(.1, INP);
-    const b0 = R.t; G.update(.1, KEY); const afterKey = R.t;
+    const b0 = R.t; G.update(.1, KEY); const afterKey = R.t, likeAfter = R.likes;
     R.t = Z.A.holdStart.photo + 2; R.evi = 0; while(R.evi < R.ev.length && R.ev[R.evi][0] < R.t) R.evi++; G.update(.1, INP);
     const b1 = R.t; G.update(.1, KEY); G.update(.1, INP); const afterPho = R.t, skipHidden = R.h.skip.style.display;
     R.t = Z.A.holdEnd.photo + 3; G.update(.1, INP); const shownAfter = R.h.skip.style.display;
     G.endRide(false, true); if(G.dm) G.finishDismount();
-    return {b0, afterKey, b1, afterPho, skipHidden, shownAfter};
+    return {b0, afterKey, likeAfter, b1, afterPho, skipHidden, shownAfter};
   });
-  check(k2.afterKey > k2.b0 + 2, "キー（E/Space/A）でも つぎの ばめんへ（" + k2.b0.toFixed(1) + "→" + k2.afterKey.toFixed(1) + "）");
-  check(k2.afterPho - k2.b1 < .5, "しゃしんの ばめんでは キーでも とばない（" + k2.b1.toFixed(1) + "→" + k2.afterPho.toFixed(1) + "）");
+  check(k2.afterKey < k2.b0 + .5 && k2.likeAfter === 1, "キー（E/Space/A）は「いいね」（スキップしない）（" + k2.b0.toFixed(1) + "→" + k2.afterKey.toFixed(1) + "／いいね " + k2.likeAfter + "）");
+  check(k2.afterPho - k2.b1 < .5, "しゃしんの ばめんでは とばない（" + k2.b1.toFixed(1) + "→" + k2.afterPho.toFixed(1) + "）");
   check(k2.skipHidden === "none" && k2.shownAfter === "", "しゃしんの あいだ だけ ⏩ボタンが きえる");
 
   // ---- しゃしん 100パターン ----
