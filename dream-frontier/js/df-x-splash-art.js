@@ -316,7 +316,7 @@ export function buildStage(K){
     // --- ぜんこう しゅうかい（たいいくかん）---
     { const z = zone("thorn"), W = z.x1 - z.x0; floor(z.x0 - 2, z.x1 + 2, "#e0b878", false);
         for(const sd of [-1, 1]) bx(S, (z.x0 + z.x1) / 2, sd * 17, 0, W + 8, 12, .8, "#f4ead0");
-        bx(S, (z.x0 + z.x1) / 2, 0, 11.2, W + 8, .7, 36, "#f4ead0"); bx(S, z.x1 + 3, 0, 0, .8, 12, 36, "#f4ead0");
+        bx(S, (z.x0 + z.x1) / 2, 0, 11.2, W + 8, .7, 36, "#f4ead0"); for(const sd of [-1, 1]) bx(S, z.x1 + 3, sd * 12, 0, .8, 12, 12, "#f4ead0"); bx(S, z.x1 + 3, 0, 8.4, .8, 3.6, 12, "#f4ead0");   // 体育館の おくの かべ：ボートが くぐる 出口（はば 12・たかさ 8.4）
         for(let x = z.x0; x < z.x1; x += 8) for(const sd of [-1, 1]){ bx(S, x, sd * 16.5, 6, 1.4, .2, 3.0, "#8ad0ff"); bx(S, x, sd * 16.4, 0, .5, 12, .6, "#c8a878"); sp_(GL, x + 4, sd * 5, 10.4, .6, "#fff4d0", 1, 6); }
         // ステージ（みぎ）：まくと マイク
         { const x = len(z, .52); bx(S, x, 10.6, 0, 16, 1.0, 7, "#c98a48"); bx(S, x, 10.6, 1.0, 16.4, .16, 7.4, "#ffd24a"); bx(S, x + 7.6, 14.4, 0, .6, 8, 8, "#c83a4a"); bx(S, x - 7.6, 14.4, 0, .6, 8, 8, "#c83a4a"); bx(S, x, 14.6, 7.4, 16, 5.6, .3, "#3a8ae8"); bx(GL, x, 14.4, 7.2, 12, 3.2, .1, "#ffffff");
@@ -334,7 +334,7 @@ export function buildStage(K){
         for(let x = z.x0 + 2; x < z.x1; x += 2.6){ const sd = (Math.round(x / 2.6) % 2) ? 1 : -1; lantern(x, sd * 8.6, 5.4 + Math.sin(x) * .4, pick(["#ff9ac0", "#ffe27a", "#8ae8ff", "#a8ff9a", "#ffb060"])); }
         for(let x = z.x0 + 2; x < z.x1 - 2; x += 5) for(const sd of [-1, 1]){ cy_(S, x, sd * 8.6, 0, .1, .13, 5.2, "#8aa0d8", 6); bx(S, x + 1.3, sd * 8.6, 4.2, 2.6, .9, .06, pick(["#ff5a7a", "#ffd24a", "#5ac8ff", "#9a7aff"])); }
         { const x = z.x0 + 12; bx(S, x, 11.5, 0, 12, .8, 8, "#c98a48"); bx(S, x, 11.5, .8, 12.4, .3, 8.4, "#ffd24a"); }
-        { const p = P_(z.x1 - 16, 0); cyl(S, p.x, 0, p.z, 3.2, 3.4, .7, "#d8dce8", 14); box(WT, p.x, .66, p.z, 5.4, .06, 5.4, "#8ae0ff"); cyl(S, p.x, .7, p.z, .5, .7, 1.8, "#d8dce8", 8); sph(GL, p.x, 2.7, p.z, .6, "#c8f4ff", 1, 7); }
+        { const p = P_(z.x1 - 16, -5.8); cyl(S, p.x, 0, p.z, 2.4, 2.6, .7, "#d8dce8", 14); box(WT, p.x, .66, p.z, 4.0, .06, 4.0, "#8ae0ff"); cyl(S, p.x, .7, p.z, .5, .7, 1.8, "#d8dce8", 8); sph(GL, p.x, 2.7, p.z, .6, "#c8f4ff", 1, 7); }
         { const x = z.x0 + 59; for(const sd of [-1, 1]){ cy_(S, x, sd * 6.5, 0, .5, .6, 6.5, "#3a8ae8", 8); sp_(GL, x, sd * 6.5, 6.9, .55, "#ff9ac8", 1, 6); } bx(S, x, 0, 6.2, 1.0, 1.0, 14.6, "#ffffff"); for(let i = 0; i < 14; i++) sp_(GL, x, -6.3 + i * .97, 6.9, .18, HC[i % HC.length], 1, 5); }
         for(let i = 0; i < 14; i++) doll(["sp_kidA", "sp_peng", "sp_birdB", "sp_dolph", "sp_mana", "sp_pbear", "sp_kidC", "sp_snow", "sp_kidD", "sp_birdY", "sp_mei", "sp_kidB", "sp_birdR", "sp_camel"][i], z.x0 + 4 + i * ((z.x1 - z.x0 - 8) / 13.4), (i % 2 ? 1 : -1) * R_(4.4, 7.4), ["dance", "wave", "hop"][i % 3], 1.1);
     }

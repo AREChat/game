@@ -136,7 +136,7 @@ export function buildWorld(){
         // 魔法の塔
         cyl(S, -70, 0, -10, 2.6, 3.2, 18, "#a8a0d8", 10); cyl(S, -70, 18, -10, 0, 4, 6, "#7a5ad8", 10); sph(GLOW, -70, 25, -10, 3, "#c8a8ff"); sol(-70, -10, 3.4);
         // トンネルの入口（岩のアーチ）
-        for(const sx of [-1, 1]) cyl(S, -40, 0, 22 + sx * 3.6, 1.4, 2.2, 6, "#8a8aa8", 7); box(S, -40, 5.6, 22, 3, 1.4, 9, "#9a9ab8"); }
+        for(const sx of [-1, 1]) cyl(S, -40, 0, 22 + sx * 5.4, 1.4, 2.2, 6, "#8a8aa8", 7); box(S, -40, 5.6, 22, 3, 1.4, 13.6, "#9a9ab8"); }   // 入口の 岩は ななめに はいる レールから はなす（カメラが めりこまない）
     // --- スカイ・コースト：雲・風車 ---
     for(let i = 0; i < 14; i++){ const x = (rnd() - .5) * 200, z = -50 - rnd() * 70, y = 24 + rnd() * 18, cr = 7 + rnd() * 4, cn = ["cloud_a", "cloud_b", "cloud_c", "cloud_d", "cloud_e", "cloud_f"][i % 6]; if(has(cn)) propW(cn, x, z, cr * 2.8, {y: y - cr * .6, far: true}); else sph(CLOUD, x, y, z, cr, "#ffffff", .5); }
     { const wx = -14, wz = -34; cyl(S, wx, 0, wz, 1, 1.5, 9, "#f0e8d8", 8); sol(wx, wz, 1.7); const wm = model("windmill"); for(let i = 0; i < 4; i++){ box(wm.prims, 0, 0, 0, .12, 5.2, .5, "#ff9a3a", 0, i * 1.5708); box(wm.prims, 0, 0, 0, .06, 5.0, 1.0, "#fff6e0", 0, i * 1.5708 + .02); } }
@@ -201,13 +201,13 @@ export function buildWorld(){
     { const x0 = -66, x1 = -44, z0 = -24, z1 = -6, h = 7.5, c = "#6a4a9a";
         box(S, (x0 + -57) / 2, 0, z1 - .4, -57 - x0, h, .8, c); box(S, (x1 + -53) / 2, 0, z1 - .4, x1 + 53, h, .8, c); box(S, -55, h - 2.2, z1 - .4, 4, 2.2, .8, "#ffd24a");
         box(S, (x0 + x1) / 2, 0, z0 + .4, x1 - x0, h, .8, c); box(S, x0 + .4, 0, (z0 + z1) / 2, .8, h, z1 - z0, c); box(S, x1 - .4, 0, (z0 + z1) / 2, .8, h, z1 - z0, c);
-        box(S, (x0 + x1) / 2, h, (z0 + z1) / 2, x1 - x0 + 1.4, .6, z1 - z0 + 1.4, "#4a2e78"); for(const [tx, tz, th] of [[x0, z1, 12], [x1, z1, 10], [-55, z0, 14]]){ if(tz === z1 && hasB("fairy_front")) continue; cyl(S, tx, 0, tz, 1.8, 2.2, th, "#9a7ad0", 8); cyl(S, tx, th, tz, 0, 2.6, 4.2, "#ff6aa8", 8); sph(GLOW, tx, th + 1.6, tz, 1.8, "#ffd2f0"); }
+        box(S, (x0 + x1) / 2, h, (z0 + z1) / 2, x1 - x0 + 1.4, .6, z1 - z0 + 1.4, "#4a2e78"); for(const [tx, tz, th] of [[x0, z1, 12], [x1, z1, 10], [-55, z0, 14]]){ if(tz === z1 && hasB("fairy_front")) continue; cyl(S, tx, 0, tz, 1.4, 1.7, th, "#9a7ad0", 8); cyl(S, tx, th, tz, 0, 2.1, 4.2, "#ff6aa8", 8); sph(GLOW, tx, th + 1.6, tz, 1.8, "#ffd2f0"); }
         for(const sx of [-1, 1]) for(let k = 0; k < 4; k++) sph(S, -55 + sx * (3.2 + k * .5), 5.6 - k * .15, z1 - .2, .22, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff"][k]);
         pln(S, -55, .04, -15, x1 - x0 - 2, z1 - z0 - 2, "#1c1430");
         for(let x = x0; x <= x1; x += 1.6){ if(x > -57.5 && x < -52.5) continue; sol(x, z1 - .4, 1); sol(x, z0 + .4, 1); } for(let z = z0; z <= z1; z += 1.6){ sol(x0 + .4, z, 1); sol(x1 - .4, z, 1); }
         // 光る木
         const gt = (x, z, hh, col) => { cyl(S, x, 0, z, .25, .35, hh, "#4a3a5a", 6); sph(S, x, hh + .5, z, 1.0, col, 1.0); sph(GLOW, x, hh + .5, z, 1.7, col); };
-        for(const [x, z, col] of [[-52.5, -12, "#6affb8"], [-48.5, -14.5, "#8ad8ff"], [-45.5, -15.6, "#6affb8"], [-49, -19.8, "#c88aff"], [-54, -22.6, "#8ad8ff"], [-60, -22.6, "#6affb8"], [-64, -19.5, "#ff9ad8"], [-63.5, -12, "#8ad8ff"], [-60.6, -9.2, "#c88aff"]]) gt(x, z, 2.4, col);
+        for(const [x, z, col] of [[-52.5, -12, "#6affb8"], [-48.5, -14.5, "#8ad8ff"], [-45.5, -15.6, "#6affb8"], [-50.4, -18.7, "#c88aff"], [-54, -22.6, "#8ad8ff"], [-60, -22.6, "#6affb8"], [-64, -19.5, "#ff9ad8"], [-63.5, -12, "#8ad8ff"], [-60.6, -9.2, "#c88aff"]]) gt(x, z, 2.4, col);
         // ガラスの おしろ（おくの かべ）
         box(S, -55, 0, -22.8, 6, 3.4, 1.4, "#cfe8ff"); cyl(S, -57.6, 0, -22.8, .9, .9, 5.4, "#bfe0ff", 8); cyl(S, -52.4, 0, -22.8, .9, .9, 5.4, "#bfe0ff", 8); cyl(S, -57.6, 5.4, -22.8, 0, 1.2, 1.8, "#ff8ac0", 8); cyl(S, -52.4, 5.4, -22.8, 0, 1.2, 1.8, "#ff8ac0", 8); cyl(S, -55, 3.4, -22.8, 0, 2.2, 3, "#ffd24a", 8); sph(GLOW, -55, 3.2, -22.2, 3.6, "#cfe8ff");
         // ランプ

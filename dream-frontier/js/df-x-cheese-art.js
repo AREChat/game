@@ -158,7 +158,8 @@ export function buildStage(K, P){
         for(let x = -24; x <= 24; x += 3){ y_(S, x, 0, z0 - HALL.lane / 2, .12, .14, .95, "#d8d8e8", 6); }
         b(S, 0, .78, z0 - HALL.lane / 2, 48, .06, .06, "#e83a4a");
         // かべの 壁画：ねこと ねずみの おいかけっこ（シルエット）と チーズの かんばん
-        for(const sx of [-1, 1]) for(let i = 0; i < 4; i++){ const z = z0 + 3 + i * 7, x = sx * (W / 2 - .1); b(S, x, 2.2, z, .3, 4.2, 5.4, "#ffe9a8"); b(S, x, 2.2, z, .35, 3.8, 5.0, i % 2 ? "#5ac8ff" : "#ff9a8a");
+        for(const sx of [-1, 1]) for(let i = 0; i < 4; i++){ const z = z0 + 3 + i * 7, x = sx * (W / 2 - .1); if(sx < 0 && (Math.abs(z - z0) < 6 || Math.abs(z - zN) < 6.4)) continue;   // にしの かべの あな（いりぐち・のりば）と かさなる 壁画は つくらない
+            b(S, x, 2.2, z, .3, 4.2, 5.4, "#ffe9a8"); b(S, x, 2.2, z, .35, 3.8, 5.0, i % 2 ? "#5ac8ff" : "#ff9a8a");
             const dir = sx > 0 ? -1 : 1; o_(S, x + dir * .3, 2.2, z - 1, .8, "#3a2a2a", 1, 6); o_(S, x + dir * .3, 3.0, z - .4, .5, "#3a2a2a", 1, 6); o_(S, x + dir * .3, 2.0, z + 1.4, .35, "#3a2a2a", 1, 6); o_(S, x + dir * .3, 2.4, z + 1.9, .22, "#3a2a2a", 1, 6); }
         // おおきな チーズ ゲート（のりば の かんばん）
         for(const sz of [-1, 1]) b(S, -27, 0, HALL.zb + sz * 3.7, 1.2, 7.4, 1.2, "#a8742a"); b(S, -27, 5.6, HALL.zb, 1.2, 1.8, 8.6, "#a8742a"); y_(S, -26.2, 7.4, HALL.zb, 3, 3, 1.5, "#ffd23a", 12); o_(GL, -26.2, 8.2, HALL.zb, 2.4, "#ffe27a", .4, 8);   // もんは あけておく（バックで さがれる・チーズが ころがって とおれる）
@@ -208,7 +209,12 @@ export function buildStage(K, P){
         if(k !== 3) fl(cx, zb + 0, W, D, pal[0]); else { fl(cx, zb, W, D, "#241a3a", -14); }
         for(const sz of [-1, 1]) b(S, cx, k === 3 ? -14 : 0, zb + sz * (D / 2 + .5), W, WH, 1, pal[1]);
         if(!outdoor) b(S, cx, 11, zb, W, .6, D + 2, "#3a2a1a");
-        for(const sx of [-1, 1]){ for(const sz of [-1, 1]) b(S, cx + sx * (W / 2), 0, zb + sz * (D / 2 - 14), 1, k === 5 ? 26 : 11, 28, pal[1]); }
+        for(const sx of [-1, 1]){ for(const sz of [-1, 1]){
+            const wz = zb + sz * (D / 2 - 14), wh = k === 5 ? 26 : 11;
+            if(k === 0 && sx === 1 && sz === -1){   // 行列の ろうか（z0）が この かべを つきぬける：とびらの あなを あける（上は まぐさ）
+                const dz = HALL.z0, hw = 3.8, a = wz - 14, c = wz + 14; b(S, cx + sx * (W / 2), 0, (a + dz - hw) / 2, 1, wh, dz - hw - a, pal[1]); b(S, cx + sx * (W / 2), 0, (dz + hw + c) / 2, 1, wh, c - dz - hw, pal[1]); b(S, cx + sx * (W / 2), 7.4, dz, 1, wh - 7.4, hw * 2, pal[1]);
+            } else b(S, cx + sx * (W / 2), 0, wz, 1, wh, 28, pal[1]);
+        } }
         for(let i = -4; i <= 4; i++){ const x = cx + i * 11; for(const sz of [-1, 1]){ if(k === 3) continue; y_(S, x, 0, zb + sz * 30, .6, .8, 7, pal[1]); o_(GL, x, 7.5, zb + sz * 30, .45, "#ffd27a", 1, 6); } }
         // 入口・出口の あかり
         for(const sx of [-1, 1]) o_(GL, cx + sx * 49, 5.5, zb + 5, .6, "#ffe27a", 1, 6);

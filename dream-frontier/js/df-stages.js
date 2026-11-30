@@ -45,7 +45,8 @@ export function buildStages(h){
             for(const k of [-.64, .64]) S.push({t: "b", x: mx + rb[0] * k - ub[0] * .1, y: my + rb[1] * k - ub[1] * .1, z: mz + rb[2] * k - ub[2] * .1, w: .24, h: .26, d: Ln, c: opt.rail, ry: yaw, rx: -pit, rz});
             S.push({t: "b", x: mx - ub[0] * .62, y: my - ub[1] * .62, z: mz - ub[2] * .62, w: .95, h: .56, d: Ln, c: opt.spine, ry: yaw, rx: -pit, rz});
             if(i % 2 === 0) S.push({t: "b", x: mx - ub[0] * .22, y: my - ub[1] * .22, z: mz - ub[2] * .22, w: 1.7, h: .1, d: .24, c: "#3a3a44", ry: yaw, rx: -pit, rz});
-            if(my > 2.2 && s0 - last >= 13 && !underRail(s0, mx, my, mz)){ last = s0; cyl(S, mx, 0, mz, .5, .8, my - .95, opt.pole, 7); S.push({t: "b", x: mx, y: my - .98, z: mz, w: 2.6, h: .3, d: .7, c: opt.pole, ry: yaw}); }
+            // 大きく かたむく／さかさの ところは 柱を たてない（ライドの 目が 柱に めりこむ）
+            if(my > 2.2 && s0 - last >= 13 && Math.cos(rho) > .9 && !underRail(s0, mx, my, mz)){ last = s0; cyl(S, mx, 0, mz, .5, .8, my - .95, opt.pole, 7); S.push({t: "b", x: mx, y: my - .98, z: mz, w: 2.6, h: .3, d: .7, c: opt.pole, ry: yaw}); }
             // ひかる リング（うえに 細い線を わたすと 電線みたいに 見えるので、わっかに する）
             if(s0 - gate >= opt.gateEvery){ gate = s0; const col = opt.gateCols[(Math.floor(s0 / opt.gateEvery)) % opt.gateCols.length];
                 for(let q = 0; q < 18; q++){ const a = q / 18 * TAU, ca = Math.cos(a) * 3.6, sa = Math.sin(a) * 3.6; sph(GL, mx + c * ca, my + 1.4 + sa, mz - sn * ca, .4, col, 1, 5); } }
