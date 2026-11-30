@@ -37,7 +37,7 @@ const PROBE = () => {
   const info = (e) => { if(!e || e.hidden || !vis(e)) return null; const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, href: e.getAttribute("href")}; };
   // ゲーム自身の 「ホームへ／チャットへ」
   const own = (re) => Array.from(document.querySelectorAll('button,a,[role="button"]')).some((e) => !(dock && dock.contains(e)) && vis(e) && re.test(String(e.textContent || "").replace(/\s+/g, " ").trim()) && String(e.textContent).trim().length <= 22);
-  return {over: out, home: info(home), chat: info(chat), ownHome: own(/(ホームへ|ゲーム一覧|ホーム|🏠|Home|主页|홈)/i), ownChat: own(/(チャットへ|チャット|💬|Chat|聊天|채팅)/i), vw: innerWidth, vh: innerHeight, nets: !!document.getElementById("areNetBadge")};
+  return {over: out, home: info(home), chat: info(chat), ownHome: own(/(ホームへ|ゲーム一覧|ホーム|🏠|Home|主页|홈)/i), ownChat: own(/(チャットへ|チャット|💬|Chat|聊天|채팅)/i), vw: innerWidth, vh: innerHeight, nets: !!document.getElementById("areNetBadge"), dockHidden: !!dock && getComputedStyle(dock).display === "none", dockHome: home && !home.hidden ? home.getAttribute("href") : null, dockChat: !!chat && !chat.hidden};
 };
 
 (async () => {
@@ -62,8 +62,17 @@ const PROBE = () => {
             const t2 = tag + " / " + state;
             check(r.over.length === 0, t2 + "：ボタンが かさなる " + r.over.slice(0, 3).join("、"));
             const web = true;
+            if(r.dockHidden){   // ドックを かくす ゲーム／のりもの中：⚙ の せってい パネルの 中に ホームへ・チャットへ が ある
+              await p.evaluate(() => { const g = document.getElementById("areGear"); if(g) g.click(); }); await p.waitForTimeout(300);
+              const nv = await p.evaluate(() => Array.from(document.querySelectorAll("#arePanel [data-nav]")).map((a) => a.getAttribute("data-nav") + "|" + a.getAttribute("href")));
+              await p.evaluate(() => { const g = document.getElementById("areGear"); if(g && document.getElementById("arePanel")) g.click(); }); await p.waitForTimeout(100);
+              if(r.dockHome) check(nv.some((x) => /areDockHome\|.*index\.html/.test(x)), t2 + "：⚙パネルに ホームへ が ない " + nv.join(","));
+              if(r.dockChat) check(nv.some((x) => /areDockChat/.test(x)), t2 + "：⚙パネルに チャットへ が ない");
+              check(!!r.dockHome || r.ownHome, t2 + "：ホームへ の リンクが ない");
+            } else {
             check(!!r.home || r.ownHome, t2 + "：ホームへ ボタンが 見えない");
             if(web) check(!!r.chat || r.ownChat, t2 + "：チャットへ ボタンが 見えない");
+            }
             for(const [k, v] of [["ホームへ", r.home], ["チャットへ", r.chat]]){
               if(!v) continue;
               check(v.l >= -.5 && v.t >= -.5 && v.r <= r.vw + .5 && v.b <= r.vh + .5, t2 + "：" + k + " ボタンが 画面の 外に はみだす");

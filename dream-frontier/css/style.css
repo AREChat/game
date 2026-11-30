@@ -149,6 +149,6 @@ body.x-mod #toast.on{transform:none}            /* うえの まんなか（ホ�
 @media(orientation:landscape) and (max-height:520px){ body.touch #stick{bottom:44px} }
 @media(orientation:landscape) and (max-height:520px){ body.touch.riding #areOffFab{display:none!important} }   /* ライド中は「オフライン準備」を かくす（そうさ ボタンと かさなるため） */
 @media(orientation:landscape) and (max-height:520px){
- body.touch.riding #rideHud{bottom:auto;top:46px;left:210px;right:140px;padding:0;font-size:13px;gap:10px;justify-content:center}
+ body.touch.riding #rideHud{bottom:auto;top:54px;left:210px;right:140px;padding:0;font-size:13px;gap:10px;justify-content:center}
  body.touch.riding #rideHud span{background:rgba(20,20,40,.55);border-radius:10px;padding:3px 10px}
 }

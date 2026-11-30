@@ -223,7 +223,13 @@
       let n = 0; try{ n = JSON.parse(lsGet(ELOG, "[]")).length; }catch(_e){}
       const tg = (k, v) => '<button type="button" data-k="' + k + '" class="' + (v ? "" : "off") + '">' + t(k) + "：" + (v ? t("on") : t("off")) + "</button>";
       const mn = playMin(), oc = offState;
-      p.innerHTML = "<h3>" + t("title") + "</h3>" +
+      let nav = "";   // アトラクションに のっている あいだは「ホームへ／チャットへ」を ここに しまう（うっかり おさない ため）
+      try{
+        const dk = document.getElementById("areDock"); if(document.body.classList.contains("riding") || (dk && getComputedStyle(dk).display === "none")){
+          ["areDockHome", "areDockChat"].forEach(id => { const a = document.getElementById(id); if(a && !a.hidden) nav += '<a href="' + a.getAttribute("href") + '" data-nav="' + id + '" style="display:inline-block;color:#fff;background:#1a2fa8;border:1px solid #8fb4ff;border-radius:8px;padding:4px 10px;margin:2px 4px 6px 0;text-decoration:none">' + a.innerHTML + "</a>"; });
+        }
+      }catch(_e){}
+      p.innerHTML = "<h3>" + t("title") + "</h3>" + (nav ? "<div>" + nav + "</div>" : "") +
         tg("big", cfg.big) + tg("calm", cfg.calm) + tg("mute", cfg.mute) +
         '<button type="button" data-k="hc">' + t("hc") + "：" + t("hcv")[cfg.hc || 0] + "</button>" +
         tg("saver", cfg.saver) + tg("vib", cfg.vib) +
