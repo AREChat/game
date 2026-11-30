@@ -11,6 +11,7 @@ import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark} from "./df-x-cheese-art.js";
 import {propReady} from "./df-props.js";
+import {dropInit, speedLines, waveWall, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
 import {speak, stopVoices, voiceTick, preloadVoices} from "./df-voice.js";
 
 export const QT = 360, BT = 7, RT = 317, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
@@ -106,6 +107,7 @@ export const cheese = {
         { const ph = document.createElement("div"); ph.style.cssText = "position:absolute;left:3%;top:calc(12% + 46px);width:min(40vw,230px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:4;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
         { const f = document.createElement("div"); f.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8d8;opacity:0;pointer-events:none;z-index:3"; r.appendChild(f); R.h.flash = f;
           const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
+        dropInit(r, R); R.slA = 0;
         if(noQ){ R.t = QT; g.ui.toast("🟢 チーズいせき  いま まち時間 0ふん！ すぐ のれるよ", 3200); }
         else g.ui.toast("🧀 チーズいせき  いまの まち時間 約" + R.w0 + "ふん（ここでは 6ふんに ぎゅっと ちぢめているよ）", 4200);
         if(R.auto && !noQ){ R.t = QT - .5; R.fast = true; }
@@ -146,7 +148,7 @@ export const cheese = {
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi, ex = V.x - Math.sin(yj) * .45, ez = V.z - Math.cos(yj) * .45;
         const kk = V.kick || 0, jx = kk * (Math.random() - .5) * .9, jy = kk * (Math.random() - .5) * .6;
         const lf = Math.min(1, Math.abs(V.lk || 0) / 2.4);   // うしろを むく ときは、ジープの うしろが じゃまに ならないよう すこし たかく して、したを のぞきこむ
-        return {eye: [ex + jx, V.y + 2.15 + lf * .9 + Math.sin(g.t * 11) * .02 * V.v + jy, ez + jx * .5], yaw: yj + (V.lk || 0) + g.lookYaw, pitch: V.pitch * .6 - .07 - lf * .13 + g.lookPitch + (V.shake ? Math.sin(g.t * 40) * .012 : 0) + kk * Math.sin(g.t * 46) * .1, fov: V.fov + kk * 8, roll: (V.roll || 0) + kk * .14 * Math.sin(g.t * 31)};
+        return {eye: [ex + jx, V.y + 2.15 + lf * .9 + Math.sin(g.t * 11) * .02 * V.v + jy, ez + jx * .5], yaw: yj + (V.lk || 0) + g.lookYaw, pitch: V.pitch * .6 - .07 - lf * .13 + g.lookPitch + (V.shake ? Math.sin(g.t * 40) * .012 : 0) + kk * Math.sin(g.t * 46) * .1, fov: V.fov + kk * 8 + (R.slA || 0) * 12, roll: (V.roll || 0) + kk * .14 * Math.sin(g.t * 31)};
     },
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
@@ -199,7 +201,7 @@ export const cheese = {
         for(const f of R.fx){ const u = (t - f.t) / .9; if(u < 0 || u > 1) continue; for(let q = 0; q < 8; q++){ const a = q / 8 * TAU + f.id; D.push({s: "star", x: f.x + Math.cos(a) * u * 2.2, y: f.y + Math.sin(a * 2) * .6 + u * 1.2, z: f.z + Math.sin(a) * u * 2.2, w: .7 * (1 - u), h: .7 * (1 - u), c: f.c, a: 1 - u}); } }
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
-    end(g, R, ok){ clearRoot(); bodyOn("cheese", false); stopVoices(R); },
+    end(g, R, ok){ dropReset(R); clearRoot(); bodyOn("cheese", false); stopVoices(R); },
     // ---- 公園を あるいて いる ときの ならび場（ひとが ならんでいる ふんいき）----
     walkDyn(g, D){
         const T = g.t, dx = g.x - BOARD.x, dz = g.z - BOARD.z, dist = Math.hypot(dx, dz); if(dist > 140) return;
@@ -304,9 +306,18 @@ function scene0fx(g, R, V){
 const FX = {};
 function sceneFx(g, R, V){
     if(V.k === 0) return scene0fx(g, R, V);
-    const f = FX[V.k]; if(!f) return;
     const u = V.u, X = R.sx || (R.sx = {}), once = (key, at, fn) => { const kk = V.k + "_" + key; if(!X[kk] && u >= at){ X[kk] = 1; fn(); } };
+    dropFx(g, R, V, u, once);
+    const f = FX[V.k]; if(!f) return;
     f(g, R, V, u, once);
+}
+// きゅうこうかの はくりょく（スピード線・パシャッと しゃしん・チーズの しぶき）：場面3（つりばしから おちる）と 場面5（ずどーんと おちる）
+function dropFx(g, R, V, u, once){
+    const w = V.k === 3 ? [T3.fall0, T3.bot] : V.k === 5 ? [T5.drop0, T5.bot] : null, on = w && u > w[0] && u < w[1];
+    R.slA += ((on ? 1 : 0) - R.slA) * .22; speedLines(R, R.slA, "rgba(255,226,120,.8)");
+    if(!w) return;
+    once("shot", w[0] + 1.0, () => { g.sfx("shutter"); dropPhoto(R, {title: V.k === 3 ? "つりばしから ドーン！ ショット" : "きゅうこうか ショット！", sub: "🧀 チーズいせき", seed: (R.pho | 0) + V.k, hold: 4400, flashFn: (a) => flash(R, a)}); });
+    once("wv", w[1], () => { waveWall(R, "rgba(255,210,70,.82)"); confetti(R, ["🧀", "✨", "🧀", "💛"], 26, "burst"); });
 }
 // 場面2（ターンテーブル）：ねずみが ハンドルを ガチャガチャ まわす → ジープが くるくる
 FX[2] = (g, R, V, u, once) => {
