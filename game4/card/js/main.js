@@ -239,8 +239,9 @@ async function startMatch(){
     const dA = {list: mine.list, are: mine.are, name: "主人公"}, dB = {list: foeDeck.list, are: foeDeck.are, name: "CPU"};
     G = new Game(db, [dA, dB], {seed: (Math.random() * 1e9) | 0, emit: onEvent, askARE: async (pl) => (pl.id === 0 ? humanAsk({attacker: lastAttacker()}) : cpuAskARE(G, pl, {attacker: lastAttacker()}, level))});
     $("foeName").textContent = "CPU　" + foeDeck.name; $("meName").textContent = "主人公　" + mine.name; msg("対戦開始！"); updateHud(); renderHand(); Snd.play("battle");
-    busy = true; busySince = performance.now();
+    busy = true; busySince = performance.now(); const myG = G;
     try{ await G.start(); if(!G.over && G.turn === 1){ let guard = 0; while(!G.over && G.turn === 1 && guard++ < 3) await cpuTurn(G, 1, {level, after: () => wait(320)}); } }catch(e){ if(!aborted) console.error(e); }
+    if(G !== myG) return;      // 対戦の とちゅうで メニューへ もどった（toMenu で G が null）
     busy = false; renderHand(); updateHud(); if(G.over) showResult(); else { msg("あなたの ターン"); checkAutoEnd(); }
 }
 function lastAttacker(){ if(!G) return null; for(let i = G.log.length - 1; i >= 0; i--){ const e = G.log[i]; if(e.type === "attack"){ const u = G.p[e.p].board[e.slot]; return u || null; } } return null; }
