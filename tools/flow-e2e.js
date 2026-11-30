@@ -141,7 +141,7 @@ async function flow(browser, name, g, lang){
       else {
         if(!mm.ov.length){ await t.page.keyboard.press("Insert"); await sleep(450); }
         const again = await t.page.evaluate(STATE, anyBtn).catch(() => null);
-        if(again && again.ov.length){ const hit = await clickOverlay(t.page, /タイトル|title|标题|제목|ゲームを えらぶ/i) || await clickOverlay(t.page, TITLERE); if(!hit) check(false, label + " の ポーズ画面に タイトルへ もどる ボタンが ない（" + again.ov.map((x) => x.t).join("/") + "）"); }
+        if(again && again.ov.length){ const hit = await clickOverlay(t.page, /タイトル|title|标题|제목|ゲームを えらぶ/i) || await clickOverlay(t.page, TITLERE) || await clickOverlay(t.page, /あきらめる|give up|放弃|포기/i); if(hit && /あきらめ|give up|放弃|포기/i.test(hit)){ await sleep(300); await clickOverlay(t.page, /^(はい|yes|是|예)$/i); } if(!hit) check(false, label + " の ポーズ画面に タイトルへ もどる ボタンが ない（" + again.ov.map((x) => x.t).join("/") + "）"); }
       }
       await sleep(500);
       if(!bb && !mm.ov.length && !g.sel){ const z = await t.page.evaluate(STATE, SCR).catch(() => null); if(z && z.sid === mm.sid && !z.btns.length){ for(let w = 0; w < 14; w++){ await sleep(500); const zz = await t.page.evaluate(STATE, SCR).catch(() => null); if(!zz || zz.sid !== mm.sid) break; } } }   // ルーレットなど じどうで すすむ 画面は まつ
