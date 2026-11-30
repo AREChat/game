@@ -20,7 +20,7 @@ const GAMES = {
   game7: {path: "/game7/index.html", langs: ["ja"]}, game8: {path: "/game8/index.html", langs: ["ja"]}, game9: {path: "/game9/index.html", langs: ["ja"]},
   game10: {path: "/game10/index.html", langs: ["ja"]}, game12: {path: "/game12/index.html", langs: ["ja", "en", "zh", "ko"]}, game13: {path: "/game13/index.html", langs: ["ja", "en", "zh", "ko"]},
   game14: {path: "/game14/index.html", langs: ["ja", "en", "zh", "ko"]}, game15: {path: "/game15/index.html", langs: ["ja", "en", "zh", "ko"]},
-  are: {path: "/game/index.html", langs: ["ja"], sel: "button.opt, #btnFs, #btnVoice, #btnBgm", probe: "button.opt", skip: /おわる|チート/},
+  are: {path: "/game/index.html", langs: ["ja"], sel: "button.opt, #btnFs, #btnVoice, #btnBgm", probe: "button.opt", skip: /おわる|チート|全画面/},
   q23: {path: "/game2/index.html", langs: ["ja"], sel: "a.card, button.pad", probe: "a.card"},
   card: {path: "/game4/card/index.html", langs: ["ja"], sel: "#btnStart, #btnGuide", probe: "#btnStart", pre: async (p) => { await p.evaluate(() => { const c = document.getElementById("tutoClose"); if(c && c.offsetParent) c.click(); }); await sleep(300); }},
   blocks: {path: "/game5/blocks/index.html", langs: ["ja"], sel: ".role, .chip:not(#bgmBtn):not(#pauseBtn)", probe: "#pickErase"},
@@ -51,7 +51,7 @@ const STATE = (sel) => {
   btns.forEach((b, i) => b.setAttribute("data-fl", i));
   const layers = Array.from(document.body.querySelectorAll("*")).filter((e) => { const cs = getComputedStyle(e); if(cs.position !== "fixed" || (+cs.zIndex || 0) < 50) return false; const r = e.getBoundingClientRect(); return r.width > 140 && r.height > 90 && vis(e) && !/^(areQuip|areDock|areOff|toast|areGear|boot)/i.test(e.id || ""); }).map((e) => e.id || String(e.className).slice(0, 20) || ("L:" + (e.textContent || "").trim().slice(0, 14))).join(",");
   const modal = layers + "|" + Array.from(document.querySelectorAll('.modal.on, .modal.show, dialog[open], [role=dialog], #modal:not([hidden]), .overlay.on, .panel.on')).filter(vis).map((e) => e.id || e.className).join(",");
-  const ov = Array.from(document.querySelectorAll('[id*="pause" i] button, [class*="pause" i] button, [id*="Pause"] button')).filter(vis).map((b) => ({id: b.id || "", t: (b.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24)}));
+  const ov = Array.from(document.querySelectorAll('[id*="pause" i] button, [class*="pause" i] button, [id*="Pause"] button, .gki-modal.on button')).filter(vis).map((b) => ({id: b.id || "", t: (b.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24)}));
   const cls = btns.map((b) => b.className + (b.getAttribute("aria-pressed") || "") + (b.getAttribute("aria-expanded") || "")).join(",");
   return {sid, url: location.pathname + location.search, modal, ov, cls, n: btns.length, text: (() => { const tx = (scr ? scr.innerText : document.body.innerText).replace(/\s+/g, " "); let h = 0; for(let i = 0; i < tx.length; i++) h = (h * 31 + tx.charCodeAt(i)) | 0; return tx.length + ":" + h; })(), cls0: btns.map((b) => b.className),
     btns: btns.map((b, i) => ({i, id: b.id || "", t: (b.innerText || b.getAttribute("aria-label") || b.title || "").replace(/\s+/g, " ").trim().slice(0, 24)}))};
@@ -70,9 +70,9 @@ async function tapFl(page, i){
   return true;
 }
 const TITLERE = /えらびなお|タイトル|title|标题|標題|제목|ゲームを えらぶ|もどる|戻る|back|返回|돌아|メニュー|menu|やめる|quit/i;
-const BACKRE = /えらびなお|ホーム|もどる|戻る|back|返回|돌아|閉じる|とじる|close|关闭|닫기|やめる|せっていへ|OK|おわる|タイトル|Title|标题|제목/i;
+const BACKRE = /えらびなお|×|もどる|戻る|back|返回|돌아|閉じる|とじる|close|关闭|닫기|やめる|せっていへ|OK|おわる|タイトル|Title|标题|제목/i;
 async function clickOverlay(page, re){
-  const loc = page.locator('[id*="pause" i] button:visible, [class*="pause" i] button:visible');
+  const loc = page.locator('[id*="pause" i] button:visible, [class*="pause" i] button:visible, .gki-modal.on button:visible');
   const n = await loc.count();
   for(let k = 0; k < n; k++){ const tx = (await loc.nth(k).innerText().catch(() => "")).replace(/\s+/g, " "); if(re.test(tx)){ try{ if(MOBILE) await loc.nth(k).tap({timeout: 2000}); else await loc.nth(k).click({timeout: 2000}); }catch(_e){ await loc.nth(k).evaluate((e) => e.click()).catch(() => {}); } return tx; } }
   return null;
