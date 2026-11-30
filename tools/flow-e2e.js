@@ -135,7 +135,7 @@ async function flow(browser, name, g, lang){
     for(let k = 0; k < 4 && !back; k++){
       const mm = await t.page.evaluate(STATE, anyBtn).catch(() => null); if(!mm){ back = true; break; }
       if(await atTitle(t.page, titleId)){ back = true; break; }
-      const bb = mm.btns.find((x) => BACKRE.test(x.t) && !/おわる/.test(x.t));
+      const bb = mm.btns.find((x) => x.t.length <= 12 && BACKRE.test(x.t) && !/おわる/.test(x.t)) || mm.btns.find((x) => BACKRE.test(x.t) && !/おわる/.test(x.t));   // 短い 「Back／もどる」を 先に（せつめい文の 中の back に ひっかからない）
       if(process.env.DEBUGBACK) console.log("  back-loop", k, mm.sid, JSON.stringify(mm.btns.map((x) => x.t)), bb && bb.t);
       if(bb){ await tapFl(t.page, bb.i); }
       else {
