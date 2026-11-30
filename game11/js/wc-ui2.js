@@ -79,26 +79,20 @@
 
     // ===== そざいパレット =====
     var pal = {tab: "special", q: ""};
-    function groups(){
-        var D = X.D, M = window.WCMat, out = [{id: "special", name: tx("sp"), em: "⭐"}];
-        (M ? M.mats : []).forEach(function(m){ var l = GK.lang(); out.push({id: m.id, name: (l === "zh" ? m.n.en : (m.n[l] || m.n.ja)), em: m.em}); });
-        return out;
-    }
     function palBuild(){
         var box = $("palette"); if(!box) return;
-        var D = X.D, tabs = groups(), q = pal.q.trim().toLowerCase();
-        var items = D.NOUNS.filter(function(n){
-            if(q){ return [].concat(n.ja || [], n.en || [], n.ko || []).some(function(w){ return String(w).toLowerCase().indexOf(q) >= 0; }); }
-            return n.cat === pal.tab;
+        var D = X.D, q = pal.q.trim().toLowerCase();
+        var items = D.SORTED.filter(function(n){
+            if(!q) return true;
+            return [].concat(n.ja || [], n.en || [], n.ko || []).some(function(w){ return String(w).toLowerCase().indexOf(q) >= 0 || D.norm(w).indexOf(D.norm(q)) >= 0; });
         });
-        var th = tabs.map(function(g){ return '<button type="button" class="tab' + (!q && g.id === pal.tab ? " on" : "") + '" data-tab="' + g.id + '">' + g.em + " " + esc(g.name) + '</button>'; }).join("");
         var tiles = items.map(function(n){
             var used = X.S.disc[n.id];
             return '<div class="pt' + (used ? "" : " new") + '"><button type="button" class="pb" data-w="' + esc(X.NM(n)) + '" data-n="' + n.id + '"><span class="e">' + n.emoji + '</span><small>' + esc(X.NM(n)) + '</small></button>' +
                 (used ? "" : '<button type="button" class="hb" data-hint="' + n.id + '" title="' + esc(tx("hintT")) + '" aria-label="' + esc(tx("hintT")) + '">💡</button>') + '</div>';
         }).join("");
         box.innerHTML = '<div class="ph"><b>' + esc(tx("pal")) + '</b><input id="palQ" type="search" placeholder="' + esc(tx("search")) + '" value="' + esc(pal.q) + '" autocomplete="off"><button type="button" data-pc="1" class="pcl">✕</button></div>' +
-            '<div class="tabs">' + th + '</div><div class="grid">' + tiles + '</div>';
+            '<div class="grid">' + tiles + '</div>';
     }
     var WCPal = {
         open: function(){ var b = $("palette"); if(!b) return; palBuild(); b.classList.add("on"); },
@@ -109,8 +103,7 @@
     document.addEventListener("click", function(e){
         var b = $("palette"); if(!b || !b.classList.contains("on")) return;
         if(e.target.closest("[data-pc]")){ WCPal.close(); return; }
-        var tb = e.target.closest("[data-tab]"); if(tb){ pal.tab = tb.dataset.tab; pal.q = ""; palBuild(); GK.sfx("tap"); return; }
-        var hb = e.target.closest("[data-hint]"); if(hb){ riddleOpen(hb.dataset.hint); GK.sfx("tap"); return; }
+                var hb = e.target.closest("[data-hint]"); if(hb){ riddleOpen(hb.dataset.hint); GK.sfx("tap"); return; }
         if(e.target === b) WCPal.close();
     });
     document.addEventListener("input", function(e){ if(e.target && e.target.id === "palQ"){ pal.q = e.target.value; var pos = e.target.selectionStart; palBuild(); var i = $("palQ"); if(i){ i.focus(); try{ i.setSelectionRange(pos, pos); }catch(_e){} } } });
@@ -130,7 +123,7 @@
     function enc(pl, name, mk){ var o = {v: 1, n: String(name || "").slice(0, 24), pl: pl.map(function(p){ return [p.w, Math.round(p.x), Math.round(p.y), Math.round(p.a || 0), p.fixed ? 1 : 0]; })}; if(mk) o.mk = mk; var j = JSON.stringify(o); try{ return "WC1:" + btoa(unescape(encodeURIComponent(j))); }catch(_e){ return ""; } }
     function dec(code){
         try{ code = String(code || "").trim(); if(code.indexOf("WC1:") !== 0) return null; var o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
-            if(!o || !Array.isArray(o.pl)) return null; return {name: String(o.n || "").slice(0, 24), mk: cleanMk(o.mk), pl: o.pl.slice(0, 200).map(function(a){ return {w: String(a[0]).slice(0, 14), x: +a[1] || 0, y: +a[2] || 0, a: +a[3] || 0, fixed: a[4] ? 1 : 0}; })}; }catch(_e){ return null; }
+            if(!o || !Array.isArray(o.pl)) return null; return {name: String(o.n || "").slice(0, 24), mk: cleanMk(o.mk), pl: o.pl.slice(0, 200).map(function(a){ return {w: String(a[0]).slice(0, 24), x: +a[1] || 0, y: +a[2] || 0, a: +a[3] || 0, fixed: a[4] ? 1 : 0}; })}; }catch(_e){ return null; }
     }
     function cleanMk(m){ try{ return window.WCMk ? window.WCMk.clean(m) : null; }catch(_e){ return null; } }
     function curMk(){ try{ return window.WCMk ? window.WCMk.get() : null; }catch(_e){ return null; } }

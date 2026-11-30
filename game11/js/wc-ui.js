@@ -73,7 +73,7 @@
     function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
     function buildZukan(){
         var h = "", n = 0, l = GK.lang();
-        D.NOUNS.forEach(function(nn){
+        D.SORTED.forEach(function(nn){
             var ok = S.disc[nn.id]; if(ok) n++;
             h += '<div class="cardbtn" data-id="' + nn.id + '"><span class="e">' + (ok ? nn.emoji : "❓") + '</span><small><b style="font-size:12px">' + (ok ? esc(NM(nn, l)) : "？？？") + '</b><br>' + (ok ? esc(nn.ja[0] !== NM(nn, l) ? nn.ja[0] : (nn.en[0])) : "") + '</small></div>';
         });
@@ -82,7 +82,7 @@
     // ---- ならべる ことば（ボタン）：代表の 6こ だけ 出す。「＋」で ぜんぶの そざい（パレット）。キーボードは「⌨」を おした ときだけ ----
     var CHIP_BASICS = ["plank", "ramp", "spring", "wind", "balloon", "stone"];
     var CHIP_LENGTHY = {plank: 1, ramp: 1, ice: 1, seesaw: 1, swing: 1, stick: 1, "wood-plate": 1};   // ながさを えらぶ ものは ながい／みじかい、それ以外は おおきい／ちいさい
-    function isLengthy(id){ var n = D.NMAP[id]; return !!(CHIP_LENGTHY[id] || (n && (n.form === "plate" || n.form === "pole" || n.form === "beam" || n.form === "slope"))); }
+    function isLengthy(id){ var n = D.NMAP[id]; return !!(CHIP_LENGTHY[id] || (n && n.t && n.t.shape === "box" && n.t.w >= 100 && !n.t.fixed && !n.t.kind)); }
     var VAR_W = {ja: {long: "ながい", short: "みじかい", big: "おおきい", small: "ちいさい"}, en: {long: "long", short: "short", big: "big", small: "small"}, zh: {long: "长", short: "短", big: "大", small: "小"}, ko: {long: "긴", short: "짧은", big: "큰", small: "작은"}};
     var VAR_Q = {ja: {long: "ながい", short: "みじかい", big: "おおきな", small: "ちいさな", norm: "ふつうの"}, en: {long: "Long", short: "Short", big: "Big", small: "Small", norm: "Normal"}, zh: {long: "长的", short: "短的", big: "大的", small: "小的", norm: "普通的"}, ko: {long: "긴", short: "짧은", big: "큰", small: "작은", norm: "보통"}};
     function chipBtn(id, l){ var n = D.NMAP[id]; return n ? '<button type="button" data-w="' + esc(NM(n, l)) + '" data-n="' + id + '">' + n.emoji + " " + esc(NM(n, l)) + '</button>' : ""; }

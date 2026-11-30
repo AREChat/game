@@ -22,11 +22,12 @@ const CAND = [
   ["じしゃく", [0]], ["ひ", [0]], ["おおきい ひ", [0]]
 ];
 const XS = [], YS = [];
-for(let x = 40; x <= 920; x += 40) XS.push(x);
-for(let y = 60; y <= 500; y += 40) YS.push(y);
+const GS = +(process.env.GRID || 40);   // GRID=60 … あらい あみで はやく さがす
+for(let x = 40; x <= 920; x += GS) XS.push(x);
+for(let y = 60; y <= 500; y += GS) YS.push(y);
 const win = (st, sol) => WC.simulate(st, sol, 2400).status === "win";
 function rob(st, sol, idx){ let n = 0; for(const dx of [-20, 0, 20]) for(const dy of [-20, 0, 20]){ if(win(st, sol.map((s, i) => i === idx ? Object.assign({}, s, {x: s.x + dx, y: s.y + dy}) : s))) n++; } return n; }
-const file = path.join(DIR, "wc-alts.js");
+const file = path.join(DIR, "wc-alts.js"), PARTOUT = process.env.PART_OUT;   // PART_OUT=ファイル … 並べて はしらせる とき、その 番号ぶんだけ JSON で かく（あとで まとめる）
 let ALT = {};
 if(merge && fs.existsSync(file)){ try{ const m = fs.readFileSync(file, "utf8").match(/WCAlts = (\{[\s\S]*?\});\n/); if(m) ALT = JSON.parse(m[1]); }catch(_e){} }
 const t0 = Date.now();
@@ -59,6 +60,7 @@ for(const st of S){
   ALT[st.id] = alts;
   console.log("#" + st.id + " " + st.name.ja + " alts=" + alts.length + " " + alts.map(a => a.map(s => s.w).join("+")).join(" | ") + "  " + ((Date.now() - t0) / 1000).toFixed(0) + "s");
 }
+if(PARTOUT){ const o = {}; for(const st of S) if(st.id >= FROM && st.id <= TO) o[st.id] = ALT[st.id] || []; fs.writeFileSync(PARTOUT, JSON.stringify(o)); console.log("部品を書きました：" + PARTOUT); process.exit(0); }
 const body = Object.keys(ALT).sort((a, b) => a - b).map(k => "\"" + k + "\": " + JSON.stringify(ALT[k])).join(",\n");
 fs.writeFileSync(file, "\"use strict\";\n/* ことばクラフト：「こたえを みる」の ほかの パターン（番号 → [ならべ方…]）。tools/g11-wc-alts.js が つくる（直接 なおさない）。*/\n(typeof window !== \"undefined\" ? window : globalThis).WCAlts = {\n" + body + "\n};\n");
 console.log("書きました：" + file);
