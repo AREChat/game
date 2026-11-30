@@ -10,21 +10,22 @@ import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js"
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
 import {SPLASH_LINES as LINES} from "./df-x-splash-lines.js";
 import {ZONES} from "./df-data.js";
-import {SX, SZ, BASE, GRAV, XS, XE, SEC, LF, NAMES, sec, secAt, lookAt, hAt, path, sOfX, xOfS, posAt, yawX, buildModels, buildStage} from "./df-x-splash-art.js";
+import {SX, SZ, BASE, GRAV, XS, XE, SEC, LF, HILLS, DROPS, ALLF, NAMES, sec, secAt, lookAt, hAt, path, sOfX, xOfS, posAt, yawX, buildModels, buildStage} from "./df-x-splash-art.js";
 import {pitchOf} from "./df-path.js";
+import {dropInit, speedLines, waveWall, confetti, dropPhoto, heartbeat} from "./df-x-dropfx.js";
 
 export const TOTAL_T = 420;            // ライドの ながさ（びょう）＝7ふん
-const VL = 1.3, BOARD_HOLD = 16.5, X_BOAT0 = 4, X_END = XE - 4, FIN0 = sec("fin").x0, FIN1 = sec("fin").x0 + 61;   // おまつりの むらの まえは ゆっくり（うたと ナレーションが ならぶ ように）
+const VL = 1.6, BOARD_HOLD = 16.5, X_BOAT0 = 4, X_END = XE - 4, FIN0 = sec("fin").x0, FIN1 = sec("fin").x0 + 61;   // おまつりの むらの まえは ゆっくり（うたと ナレーションが ならぶ ように）
 let SIM = null, DOLLS = null;
 
 // ---------- 1. はしりの シミュレーション（ゆっくり → のぼり → とまって → おちる → みずで ブレーキ）----------
 function holds(){
     const f = sec("fin");
-    return [{x: X_BOAT0, dur: BOARD_HOLD, name: "board"}, {x: LF[1].xt, dur: 3.4, name: "top1"}, {x: LF[2].xt, dur: 2.8, name: "top2"}, {x: LF[3].xt, dur: 7.6, name: "top3"}, {x: f.x0 + 60, dur: 13, name: "photo"}, {x: X_END, dur: 1.4, name: "end"}];
+    return [{x: X_BOAT0, dur: BOARD_HOLD, name: "board"}, {x: LF[3].xt, dur: 9.6, name: "top3"}, {x: f.x0 + 60, dur: 13, name: "photo"}, {x: X_END, dur: 1.4, name: "end"}];
 }
-const inRamp = (x) => [1, 2, 3].some((n) => x >= LF[n].xl0 && x < LF[n].xd0);
-const inDrop = (x) => [1, 2, 3].some((n) => x >= LF[n].xd0 && x < LF[n].xd1);
-const inPool = (x) => [1, 2, 3].some((n) => x >= LF[n].xd1 && x < LF[n].xd1 + 14);
+const inRamp = (x) => ALLF.some((n) => x >= LF[n].xl0 && x < LF[n].xd0);
+const inDrop = (x) => DROPS.some((n) => x >= LF[n].xd0 && x < LF[n].xd1);
+const inPool = (x) => DROPS.some((n) => x >= LF[n].xd1 && x < LF[n].xd1 + 14);
 function ensure(){
     if(SIM) return SIM;
     const P = path(), DS = .25, NS = Math.ceil(P.total / DS) + 2, XA = new Float32Array(NS), SL = new Float32Array(NS);
@@ -39,6 +40,7 @@ function ensure(){
         while(guard++ < 120000){
             const x = xOf(s);
             for(const sc of SEC) if(secT[sc.k] === undefined && x >= sc.x0 - .01) secT[sc.k] = t;
+            for(const n of HILLS){ const f = LF[n]; if(x >= f.xl0) mark("hr" + n); if(x >= f.xl1) mark("hp" + n); if(x >= f.xd0) mark("hd" + n); }
             for(const n of [1, 2, 3]){ const f = LF[n]; if(x >= f.xl0) mark("ramp" + n); if(x >= f.xl1) mark("plat" + n); if(x >= f.xd0) mark("drop" + n); if(x >= f.xd1) mark("bot" + n); if(x >= f.xd0 && x < f.xd1) A.vmax["d" + n] = Math.max(A.vmax["d" + n] || 0, v); }
             { const ki = Math.round(t / dt); if(keep && ki % 2 === 0 && ki > lastKi){ lastKi = ki; T.push(ki * dt); Sg.push(s); V.push(v); } }
             if(holding){ left -= dt; t += dt; v = 0; if(left <= 0){ holding = false; A.holdEnd[H[hi].name] = t; if(H[hi].name === "end"){ endT = t; break; } hi++; } continue; }
@@ -47,7 +49,7 @@ function ensure(){
             if(inDrop(x)){ v = Math.max(.35, v + (-slOf(s)) * GRAV * dt); }
             else if(inPool(x) && v > vc){ v = Math.max(vc, v - (v - vc) / 1.4 * dt - .02); }
             else {
-                const vm = (inRamp(x) || (h && h.name.startsWith("top") && dist < 14)) ? VL : (x >= FIN0 && x < FIN1 ? vc * .78 : vc), vlim = Math.max(.14, Math.sqrt(2 * AD * Math.max(0, dist)));
+                const vm = (inRamp(x) || (h && h.name.startsWith("top") && dist < 14)) ? VL : (x >= FIN0 && x < FIN1 ? vc * .5 : vc), vlim = Math.max(.14, Math.sqrt(2 * AD * Math.max(0, dist)));
                 const vt = Math.min(vm, vlim);
                 if(v < vt) v = Math.min(vt, v + AA * dt); else v = Math.max(vt, v - AD * 1.6 * dt);
             }
@@ -82,29 +84,34 @@ function events(R){
     const m0 = sec("meadow"), sn = sec("snow"), de = sec("desert"), se = sec("sea"), st = sec("story"), ch = sec("chase"), cv = sec("cave"), th = sec("thorn"), fi = sec("fin"), g = sec("gate");
     grp(.8, ["01", "02"]);
     grp(A.holdEnd.board + .3, ["03", "04", "05"]);
-    grp(tx(g.x0 + 8), ["06", "07"]);
-    grp(tx(m0.x0 + 3), ["10", "11", "12", "13", "14", "15"]);
-    grp(tx(sn.x0 + 2), ["20", "21", "22", "23"]);
+    grp(tx(g.x0 + 8), ["06"]);
+    grp(tx(m0.x0 + 3), ["10", "11", "12"]);
+    // ドキドキの のぼり（フェイント）：おちない！
+    const hill = (n, a, b, c, d) => { grp(A.tx["hr" + n] + .5, a); at(A.tx["hp" + n] + b, c); if(d) at(A.tx["hd" + n] + .2, d); };
+    hill(4, ["150", "151"], .3, "152", "153");
+    grp(tx(sn.x0 + 2), ["20", "21", "22"]);
     grp(tx(de.x0 + 2), ["30", "31", "32", "33"]);
-    grp(tx(se.x0 + 2), ["40", "41", "42", "43"]);
+    hill(5, ["154", "155"], .2, "156", "157");
+    grp(tx(se.x0 + 2), ["40", "41", "43"]);
     grp(tx(st.x0 + 2), ["50", "51", "52", "53"]);
     // のぼり①：マナミの とうこうが ひろがる → てっぺん → おちる（カウントなし）
-    grp(A.tx.ramp1 + .6, ["60", "61"]); at(A.tx.plat1 - 2.6, "62");
+    at(A.tx.plat1 - 2.6, "62");
     solo(A.tx.drop1 + .05, "63"); solo(A.tx.drop1 + .75, "64"); free = A.tx.drop1 + 1.7;
-    at(A.tx.bot1 + .9, "65"); at(free + .35, "66");
+    at(A.tx.bot1 + .9, "65");
     grp(tx(ch.x0 + 2), ["70", "71", "72", "73", "74", "75", "76"]);
-    grp(tx(cv.x0 + 2), ["80", "81", "82", "83", "84", "85", "86", "87"]);
+    hill(6, ["158", "159"], -.5, "160", "161");
+    grp(tx(cv.x0 + 2), ["80", "81", "82", "83", "84", "85", "88", "89", "86", "87"]);
     // のぼり②（カウントなし）
-    grp(A.tx.ramp2 + .6, ["90", "91"]); at(A.tx.plat2 - 2.2, "92");
     solo(A.tx.drop2 + .05, "93"); solo(A.tx.drop2 + .75, "94"); free = A.tx.drop2 + 1.7;
     at(A.tx.bot2 + .9, "95");
-    grp(tx(th.x0 + 2), ["100", "101", "102", "103", "104", "105", "106"]);
+    grp(tx(th.x0 + 2), ["100", "101", "102", "103", "104", "105", "106", "107", "108", "109"]);
+    hill(7, ["162", "163"], -.5, "164", "165");
     // のぼり③：なかなおり → ビッグ・ドロップ（ここだけ「さん・にー・いち」）
     grp(A.tx.ramp3 + .5, ["110", "111", "112", "113", "114", "115"]); at(A.tx.plat3 - 1.5, "116");
-    const t117 = Math.max(A.holdStart.top3 + .3, free + .2); solo(t117, "117"); solo(Math.max(A.holdStart.top3 + 4.6, t117 + dur("117") + .3), "118");
+    const t117 = Math.max(A.holdStart.top3 + 2.0, free + .2); solo(t117, "117"); solo(Math.max(t117 + dur("117") + .3, A.tx.drop3 - dur("118") - .55), "118");
     solo(A.tx.drop3 + .05, "119"); solo(A.tx.drop3 + .6, "120"); free = A.tx.drop3 + 1.8;
-    at(A.tx.bot3 + 1.0, "121");
-    const t130 = at(Math.max(tx(fi.x0 + 2), A.tx.bot3 + 6), "130"); at(0, "131"); at(0, "132"); at(0, "133");
+    at(A.tx.bot3 + .7, "121"); at(0, "122");
+    const t130 = at(tx(fi.x0 + 2), "130"); at(0, "132"); at(0, "133");
     R && (R.t130 = t130);
     const ph = A.holdStart.photo; R && (R.phoT = ph);
     free = 0; solo(ph + .3, "134"); solo(ph + 4.8, "135"); const flash = ph + 4.8 + dur("135") * .93; R && (R.flashT = flash);
@@ -162,6 +169,7 @@ export const splash = {
         if(!document.getElementById("splheart-css")){ const st = document.createElement("style"); st.id = "splheart-css"; st.textContent = "@keyframes splheart{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,0),-56vh) scale(1.4);opacity:0}}"; document.head.appendChild(st); }
         { const w = document.createElement("div"); w.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(circle at 12% 18%,rgba(190,235,255,.55) 0 3%,transparent 3.4%),radial-gradient(circle at 78% 24%,rgba(190,235,255,.5) 0 4%,transparent 4.4%),radial-gradient(circle at 34% 62%,rgba(190,235,255,.5) 0 2.6%,transparent 3%),radial-gradient(circle at 88% 70%,rgba(190,235,255,.55) 0 3.6%,transparent 4%),radial-gradient(circle at 56% 40%,rgba(190,235,255,.4) 0 2.2%,transparent 2.6%),radial-gradient(circle at 20% 84%,rgba(190,235,255,.5) 0 3%,transparent 3.4%),linear-gradient(rgba(120,190,240,.18),rgba(120,190,240,.05))"; r.appendChild(w); R.h.wet = w; }
         { const f = document.createElement("div"); f.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none;z-index:4"; r.appendChild(f); R.h.flash = f; }
+        dropInit(r, R); R.slA = 0; R.bpm = 72;
         { const ph = document.createElement("div"); ph.className = "splpho"; ph.style.cssText = "position:absolute;left:3%;top:calc(94px + 44px);width:min(42vw,240px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:5;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
         g.ui.toast("🐦 バードスプラッシュ  チャットの せかいを めぐる 7ふんの ものがたり（おちるのは 3かい！）", 4200);
     },
@@ -181,10 +189,20 @@ export const splash = {
         const A = Z.A;
         for(const n of [1, 2, 3]){
             const once = (k, at, fn) => { const key = k + n; if(!R.flags[key] && t >= at){ R.flags[key] = 1; if(t - at < 2.5) fn(); else if(k === "bot") R.splashAt.push({t: at, n, quiet: 1}); } };
-            once("ramp", A.tx["ramp" + n], () => g.sfx("clack")); once("top", A.holdStart["top" + n], () => { g.sfx("clack"); });
+            once("ramp", A.tx["ramp" + n], () => g.sfx("clack")); once("top", A.tx["plat" + n], () => { g.sfx("clack"); });
             once("drop", A.tx["drop" + n], () => { g.sfx("drop"); R.shake = .5; fxFlash(.18, "#f2fbff"); fxBoom(n === 3 ? "ビッグ・ドロップ！" : "ドロップ！", 1.0); });
-            once("bot", A.tx["bot" + n], () => { g.sfx("splash"); R.shake = 1; R.wet = 1; R.splashAt.push({t, n}); if(n !== 2) burstHearts(R, 16); fxFlash(.45, "#dff6ff"); fxBoom(Math.round(A.vmax["d" + n] * 3.6) + " km/h！ ざっぱーん！", 1.6); });
+            if(n === 3) once("solved", A.tx.bot3 + 3.3, () => { g.sfx("cheer"); fxFlash(.3, "#fff6c8"); fxBoom("🎉 事件解決！", 2.6); burstHearts(R, 24); confetti(R, ["🎉","🎊","✨","💖","⭐","🏆"], 56); });
+            once("shot", A.tx["drop" + n] + (n === 3 ? .75 : .6), () => { g.sfx("shutter"); dropPhoto(R, {title: n === 3 ? "ビッグ・ドロップ ショット！" : "きゅうこうか ショット！", sub: Math.round(A.vmax["d" + n] * 3.6) + " km/h", seed: n * 3 + (R.pho % 5), hold: n === 3 ? 5200 : 3800, flashFn: fxFlash}); });
+            once("bot", A.tx["bot" + n], () => { g.sfx("splash"); R.shake = 1; R.wet = 1; R.splashAt.push({t, n}); if(n !== 2) burstHearts(R, 16); fxFlash(.45, "#dff6ff"); waveWall(R); confetti(R, ["💦","💧","🫧","✨"], n === 3 ? 34 : 22, "burst"); fxBoom(Math.round(A.vmax["d" + n] * 3.6) + " km/h！ " + (n === 3 ? "ばっしゃーん！" : "ざっぱーん！"), 1.6); });
         }
+        { const Za = Z.A, inR = inRamp(R.xNow), inD = inDrop(R.xNow), top3 = t >= Za.holdStart.top3 - .2 && t < Za.tx.drop3; let prog = 0;
+          for(const n of ALLF){ const f = LF[n]; if(R.xNow >= f.xl0 && R.xNow < f.xd0) prog = clamp((R.xNow - f.xl0) / (f.xl1 - f.xl0), 0, 1); }
+          const tgt = inD ? 178 : top3 ? 168 : inR ? 98 + 62 * prog * prog : (R.fin ? 78 : 76), kk = inD ? .8 : top3 ? .9 : inR ? .15 + .55 * prog : (R.bpm > 90 ? .2 : 0);
+          R.bpm += (tgt - R.bpm) * Math.min(1, dt * (tgt > R.bpm ? 2.4 : .8));
+          heartbeat(R, dt, R.bpm, kk, () => { if(R.bpm > 92) g.sfx("heart"); });
+          R.bpmShow = Math.round(R.bpm);
+          for(const n of HILLS){ const key = "hfake" + n, at = Za.tx["hd" + n]; if(!R.flags[key] && at !== undefined && t >= at){ R.flags[key] = 1; if(t - at < 2.5){ g.sfx("boing"); R.shake = .6; fxFlash(.25, "#f4e0ff"); fxBoom("…フェイント！", 1.4); confetti(R, ["💓","✨","💦"], 14, "burst"); } } } }
+        { const inD = inDrop(R.xNow), tg = inD ? clamp(R.vNow / 11, .45, 1) : 0; R.slA += (tg - R.slA) * Math.min(1, dt * (inD ? 9 : 4)); speedLines(R, R.slA); }
         if(inRampNow(R.xNow) && t - R.liftT > 1.15){ R.liftT = t; g.sfx("climb"); }
         R.shake = Math.max(0, R.shake - dt * .8); R.wet = Math.max(0, R.wet - dt * .06);
         { const ho = A.holdStart, he = A.holdEnd; if(!R.flags.fl && R.flashT !== undefined && t >= R.flashT){ R.flags.fl = 1; g.sfx("shutter"); fxFlash(1, "#ffffff"); showPhoto(g, R); } void ho; void he; }
@@ -198,7 +216,7 @@ export const splash = {
         R.fol = Math.round(followers(R, t) + R.likes * 3);
         if(R.fol >= 10000 && !R.flags.k10){ R.flags.k10 = 1; g.sfx("cheer"); g.ui.toast("🎉 フォロワー 1まんにん とっぱ！", 3200); }
         set(h.top, "<span class='xpill'>🐦 " + NAMES[sc.k] + "　<b>" + Math.round(R.vNow * 3.6) + "</b> km/h</span>");
-        set(h.fol, "<span class='xpill'>👥 フォロワー <b>" + R.fol.toLocaleString("en-US") + "</b>　❤ " + R.likes + "</span>");
+        set(h.fol, "<span class='xpill'>👥 フォロワー <b>" + R.fol.toLocaleString("en-US") + "</b>　❤ " + R.likes + "　💓 " + (R.bpmShow || 72) + "</span>");
         set(h.hint, "<span class='xpill'>ドラッグ：みまわす　A／タップ：❤いいね　⏩：つぎの ばめんへ</span>");
         h.like.style.display = R.fin ? "none" : ""; h.skip.style.display = (R.fin || (t >= Z.A.holdStart.photo - .6 && t < Z.A.holdEnd.photo + .6)) ? "none" : "";   // ゴール・しゃしんの ばめんは とばせない
         h.wet.style.opacity = String(clamp(R.wet * 1.1, 0, .85));
@@ -209,7 +227,7 @@ export const splash = {
         const yaw = Math.atan2(a[0] - z[0], a[2] - z[2]), pit = Math.atan2(b[1] - c[1], Math.hypot(b[0] - c[0], b[2] - c[2])) * .86, T = g.t, sh = R.shake || 0, v = q.v;
         const bob = Math.sin(T * 1.7) * .035 + Math.sin(T * 2.9) * .015, rock = Math.sin(T * 1.3) * .012 + (v > 9 ? Math.sin(T * 33) * .006 * (v / 20) : 0);
         const jx = sh * (Math.random() - .5) * .5, jy = sh * (Math.random() - .5) * .4;
-        return {eye: [c[0] + jx * .3, c[1] + 1.28 + bob + jy * .3, c[2] + jx * .3], yaw: yaw + g.lookYaw, pitch: pit - .05 + g.lookPitch + sh * Math.sin(T * 38) * .03, fov: 72 + clamp(v / 20, 0, 1) * 13 + sh * 5, roll: rock + sh * .05 * Math.sin(T * 27)};
+        return {eye: [c[0] + jx * .3, c[1] + 1.28 + bob + jy * .3, c[2] + jx * .3], yaw: yaw + g.lookYaw, pitch: pit - .05 + g.lookPitch + sh * Math.sin(T * 38) * .03, fov: 72 + clamp(v / 20, 0, 1) * 13 + sh * 5 + (R.slA || 0) * 16, roll: rock + sh * .05 * Math.sin(T * 27) + (R.slA || 0) * .035 * Math.sin(T * 11)};
     },
     dyn(g, R, D){
         const Z = ensure(), T = g.t, t = R.t, q = R.sNow !== undefined ? {s: R.sNow, v: R.vNow} : simAt(t), xB = xOfS(q.s), cam = splash.camera(g, R).eye;
@@ -324,4 +342,5 @@ function particles(g, R, D, xB, T, t, cam){
         for(let i = 0; i < 16; i++){ const a = i / 16 * TAU; D.push({s: "star", x: cam[0] + 26 + ox + Math.cos(a) * r * .3, y: 16 + r * Math.sin(a) - u * u * 5 + b, z: cam[2] + oz + Math.sin(a * 1) * 0 + Math.cos(a) * r * .0 + Math.sin(a) * r * .0, w: .6, h: .6, c: cc, a: (1 - u) * .9}); } } }
 }
 export const __sim = () => ensure();
+export const __events = () => events(null);
 export const __dolls = () => DOLLS;

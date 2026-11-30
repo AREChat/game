@@ -158,6 +158,7 @@ export const Snd = {
             fire: () => { burst(300, 1.3, .5, .6); burst(900, .9, .25, 1.2); tone(90, 1.2, "sawtooth", .12); },                      // ボォーッ（ひを ふく）
             slide: () => { for(let i = 0; i < 10; i++) tone(210 - i * 7, .22, "sine", .05, i * .1); burst(500, 1.0, .12, .8); },     // ずるずる（チーズの かわを すべる）
             shutter: () => { tone(3200, .03, "square", .1); tone(1800, .05, "square", .1, .05); burst(2500, .1, .2, 2); },           // パシャッ
+            heart: () => { tone(56, .16, "sine", .4); tone(50, .22, "sine", .3, .17); },   // ドクン・ドクン（しんぞうの おと）
             thunk: () => { tone(90, .18, "square", .16); burst(300, .12, .2, 1); },
             whomp: () => { tone(60, .5, "sawtooth", .22); tone(40, .6, "square", .14, .02); burst(160, .4, .3, .8); },
             tick: () => tone(1800, .03, "square", .05),

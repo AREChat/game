@@ -7,26 +7,32 @@ export const SX = 0, SZ = -2600;           // ステージの げんてん（STA
 export const BASE = .55, GRAV = 9.8;       // すいろの みずの たかさ／じゅうりょく（おちる はやさは ここから きまる）
 // ---------- ならび（ゾーン）----------
 //  ["ゾーン名", ながさ]  ／  ["lift", ばんごう, {up: のぼる たかさ, Ll: のぼりの ながさ, Lp: てっぺんの ながさ, Ld: おちる ながさ, Lo: プールの ながさ}]
-const SEQ = [["sta", 30], ["gate", 38], ["meadow", 62], ["snow", 48], ["desert", 42], ["sea", 48], ["story", 44],
-    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["cave", 76],
-    ["lift", 2, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100],
-    ["lift", 3, {up: 22, Ll: 34, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
+const ZK = 1.42;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
+const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 6.5, Ll: 15, Lp: 4, Ld: 14, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 8, Ll: 16, Lp: 4, Ld: 14, Lo: 0}], ["sea", 48], ["story", 44],
+    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 7, Ll: 18, Lp: 4, Ld: 16, Lo: 0}], ["cave", 76],
+    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 8.5, Ll: 17, Lp: 4, Ld: 14, Lo: 0}],
+    ["lift", 3, {up: 22, Ll: 46, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
+const ZKZ = {gate: 1.1, meadow: 1.15, snow: 1.2, thorn: 1.75};   // ゾーンごとの ばいりつ（声の ながさに あわせる：おはなしの ながい ところは ながく、けしきだけの ところは みじかく）
+const SEQ = SEQ0.map((e) => (e[0] === "lift" || e[0] === "fin" || e[0] === "exit") ? e : [e[0], Math.round(e[1] * (ZKZ[e[0]] || ZK))]);   // 「のぼり」と おまつり・でぐちは そのまま
+export const HILLS = [4, 5, 6, 7];   // 「おちない のぼり」（フェイント）
+export const DROPS = [1, 2, 3];      // 「おちる のぼり」
+export const ALLF = [1, 2, 3, 4, 5, 6, 7];
 export const XS = -16;
 export const SEC = [], LF = {};
 { let x = XS;
     for(const e of SEQ){
         if(e[0] === "lift"){ const n = e[1], o = e[2], xl0 = x, xl1 = x + o.Ll, xd0 = xl1 + o.Lp, xd1 = xd0 + o.Ld, xp1 = xd1 + o.Lo;
-            LF[n] = {n, up: o.up, xl0, xl1, xd0, xd1, xp1, xt: xd0 - 1.2, ...o};
+            LF[n] = {n, up: o.up, xl0, xl1, xd0, xd1, xp1, xt: xd0 - 1.2, hill: n > 3, ...o};
             SEC.push({k: "lift" + n, x0: xl0, x1: xp1}); x = xp1;
         } else { SEC.push({k: e[0], x0: x, x1: x + e[1]}); x += e[1]; }
     }
 }
 export const XE = SEC[SEC.length - 1].x1;
 export const sec = (k) => SEC.find((s) => s.k === k);
-export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "マナミの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち"};
+export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "マナミの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "ドキドキ ガコン ガコン…（のぼりみち）", lift5: "ドキドキ ガコン ガコン…（のぼりみち）", lift6: "くらやみの のぼりみち…", lift7: "さいごの おかの ふもと…"};
 export function secAt(x){ for(const s of SEC) if(x < s.x1) return s; return SEC[SEC.length - 1]; }
 // ふつうの ゾーンの なかで「どの ゾーンの なかま」か（空・霧の いろの もと）
-export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk"};
+export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk", lift4: "day", lift5: "desert", lift6: "night", lift7: "hall"};
 export function lookAt(x){ const s = secAt(x), L = LOF(s, x); return L; }
 function LOF(s, x){   // ほらあなの でいりぐちで すこし はやめに かわる
     if(s.k === "lift2" && x < s.x0 + 14) return "cave";
@@ -36,13 +42,13 @@ function LOF(s, x){   // ほらあなの でいりぐちで すこし はやめ�
 const smooth = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 export function hAt(x){
     let h = BASE;
-    for(const n of [1, 2, 3]){ const f = LF[n];
+    for(const n of ALLF){ const f = LF[n];
         if(x >= f.xl0 && x < f.xl1) h = BASE + f.up * smooth((x - f.xl0) / f.Ll);
         else if(x >= f.xl1 && x < f.xd0) h = BASE + f.up;
         else if(x >= f.xd0 && x < f.xd1) h = BASE + f.up * (1 - smooth((x - f.xd0) / f.Ld)); }
     return h;
 }
-const STRAIGHT = () => { const a = [[XS, XS + 34]]; for(const n of [1, 2, 3]){ const f = LF[n]; a.push([f.xl0 - 8, f.xp1 + 6]); } const e = sec("exit"), p = sec("fin"); a.push([e.x0 - 4, XE + 6], [p.x0 + 30, p.x0 + 62]); return a; };
+const STRAIGHT = () => { const a = [[XS, XS + 34]]; for(const n of ALLF){ const f = LF[n]; a.push([f.xl0 - 8, f.xp1 + 6]); } const e = sec("exit"), p = sec("fin"); a.push([e.x0 - 4, XE + 6], [p.x0 + 30, p.x0 + 62]); return a; };
 const STR = STRAIGHT();
 export function zc(x){
     let m = 1; for(const [a, b] of STR){ const d = x < a ? a - x : x > b ? x - b : 0, inside = x >= a && x <= b; m = Math.min(m, inside ? 0 : clamp(d / 12, 0, 1)); }
@@ -172,7 +178,7 @@ export function buildStage(K){
         else if(ch === "T"){ box(S, p.x, y, p.z, t, s * 1.4, .5, c); box(S, p.x, y + s * 1.4 - t, p.z, s * 1.1, t, .5, c); } };
 
     // ===== すいろ（みずの みち）=====
-    const inPool = (x) => [1, 2, 3].some((n) => x >= LF[n].xd1 + 2 && x < LF[n].xp1 - 1);
+    const inPool = (x) => DROPS.some((n) => x >= LF[n].xd1 + 2 && x < LF[n].xp1 - 1);
     const P = path(), N = Math.ceil(P.total / 1.5);
     for(let i = 0; i < N; i++){
         const s0 = i / N * P.total, s1 = (i + 1) / N * P.total, A = P.at(s0), B = P.at(s1), mid = P.at((s0 + s1) / 2), xl = mid[0] - SX;
@@ -186,7 +192,7 @@ export function buildStage(K){
         if(my > 1.3 && i % 3 === 0){ for(const sd of [-1, 1]) cyl(S, mx - c * sd * 1.9, 0, mz + sn * sd * 1.9, .2, .26, my - .6, "#8aa0d8", 6); S.push({t: "b", x: mx, y: my - .98, z: mz, w: 4.4, h: .26, d: .5, c: "#4a6ab0", ry: yaw}); if(my > 5 && i % 6 === 0){ S.push({t: "b", x: mx - c * 1.9, y: my * .5, z: mz + sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: .5}); S.push({t: "b", x: mx + c * 1.9, y: my * .5, z: mz - sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: -.5}); } }
     }
     // のぼり（チェーン リフト）：まんなかに くろい チェーン（ぶつぶつ）と 左右の 黄色い ガイド
-    for(const n of [1, 2, 3]){ const f = LF[n]; for(let x = f.xl0 + 1; x < f.xl1; x += 1.7){ const p = P_(x, 0); S.push({t: "b", x: p.x, y: hAt(x) - .08, z: p.z, w: .36, h: .12, d: .5, c: "#2a2a30", ry: yawX(x), rx: -Math.atan2(hAt(x + .3) - hAt(x - .3), .6)}); }
+    for(const n of ALLF){ const f = LF[n]; for(let x = f.xl0 + 1; x < f.xl1; x += 1.7){ const p = P_(x, 0); S.push({t: "b", x: p.x, y: hAt(x) - .08, z: p.z, w: .36, h: .12, d: .5, c: "#2a2a30", ry: yawX(x), rx: -Math.atan2(hAt(x + .3) - hAt(x - .3), .6)}); }
         // てっぺんの はた・やぐら
         for(const sd of [-1, 1]){ const p = P_(f.xd0 - 2, sd * 3.0), h0 = hAt(f.xd0 - 2); cyl(S, p.x, h0, p.z, .08, .1, 3.2, "#f4f4ff", 6); box(S, p.x + .6, h0 + 2.5, p.z, 1.2, .7, .06, sd > 0 ? "#ff5a7a" : "#3a8ae8"); }
         for(let x = f.xl0 + 2; x < f.xl1; x += 8){ const p = P_(x, 0), h0 = hAt(x); for(const sd of [-1, 1]) lantern(x, sd * 2.4, h0 + 1.7, "#ffd27a"); }
@@ -277,10 +283,10 @@ export function buildStage(K){
         for(let i = 0; i < 3; i++) doll(["sp_birdB", "sp_kidA", "sp_birdY"][i], z.x0 + 8 + i * 16, (i % 2 ? 1 : -1) * R_(5.2, 7), ["wave", "hop"][i % 2], 1.1);
     }
     // --- のぼり①②③（ふもとの かんばんと けしき）---
-    for(const n of [1, 2, 3]){ const f = LF[n], hc = ["#ff4a7a", "#ffb02e", "#5ac8ff"][n - 1];
+    for(const n of ALLF){ const f = LF[n], hc = ["#ff4a7a", "#ffb02e", "#5ac8ff", "#c88aff", "#7affd8", "#ff8a5a", "#ffe27a"][n - 1];
         floor(f.xl0, f.xp1, n === 3 ? "#cfe8ff" : n === 2 ? "#a8d070" : "#9be07a", n !== 3);
         for(let x = f.xl0 + 2; x < f.xp1 - 2; x += 7){ const sd = rnd() < .5 ? -1 : 1; if(x > f.xl0 + 3 && x < f.xd1){ const hh = n === 3 ? R_(5, 9) : R_(3.5, 5.5); n === 3 ? pine(x, sd * R_(9, 15), hh, "#3a9a68", true) : tree(x, sd * R_(9, 15), hh, "#4cc05a"); } }
-        { const px = (f.xd1 + f.xp1) / 2 - 2, p = P_(px, 0); box(WT, p.x, BASE - .15, p.z, f.Lo * .9, .1, 15, "#8ae0ff"); box(S, p.x, -.3, p.z, f.Lo * .92, BASE + .05, 16, "#4a6ab0"); for(let k = 0; k < 12; k++) sph(GL, p.x + R_(-f.Lo * .4, f.Lo * .4), BASE + .3, p.z + R_(-6, 6), .2, "#c8f4ff", 1, 5); }
+        if(f.Lo > 0){ const px = (f.xd1 + f.xp1) / 2 - 2, p = P_(px, 0); box(WT, p.x, BASE - .15, p.z, f.Lo * .9, .1, 15, "#8ae0ff"); box(S, p.x, -.3, p.z, f.Lo * .92, BASE + .05, 16, "#4a6ab0"); for(let k = 0; k < 12; k++) sph(GL, p.x + R_(-f.Lo * .4, f.Lo * .4), BASE + .3, p.z + R_(-6, 6), .2, "#c8f4ff", 1, 5); }
         for(const sd of [-1, 1]) for(let q = 0; q < 3; q++){ const x = f.xd0 + 2 + q * (f.Ld / 3.4); cy_(S, x, sd * 4.0, 0, .12, .16, hAt(x) + 1.4, "#8aa0d8", 6); hlamp(x, sd * 4.0, hAt(x) + 1.9, q % 2 ? hc : "#ffffff"); }
         for(let x = f.xl0 + 4; x < f.xl1; x += 6) for(const sd of [-1, 1]) hlamp(x, sd * 3.4, hAt(x) + 2.4, HC[(Math.round(x / 6) + n) % HC.length]);
     }

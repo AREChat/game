@@ -44,15 +44,15 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   check(Math.abs(kmh("d1") - 50) <= 2, "1かいめの おちる はやさ 約50km/h（" + kmh("d1").toFixed(1) + "）");
   check(Math.abs(kmh("d2") - 50) <= 2, "2かいめ 約50km/h（" + kmh("d2").toFixed(1) + "）");
   check(Math.abs(kmh("d3") - 75) <= 2.5, "3かいめ 約75km/h（" + kmh("d3").toFixed(1) + "）");
-  check(S.vc > .9 && S.vc < 3.4, "ゆうえい中の はやさが ほどよい（" + S.vc.toFixed(2) + "m/s）");
+  check(Math.abs(S.vc * 3.6 - 15) <= 0.6, "ふつうの じそく 15km/h（" + (S.vc * 3.6).toFixed(2) + "km/h）");
   check(S.back === 0, "うしろに もどらない（" + S.back + "）");
   check(S.maxStep < Math.max(S.vmax.d1, S.vmax.d2, S.vmax.d3) * .05 * 1.03 + .01, "1コマの すすみが なめらか（さいだい " + S.maxStep.toFixed(2) + "m/0.05s）");
   { const hold = S.stopped.map((x) => x[0] + "s×" + x[1]); const longStop = S.stopped.filter((x) => x[1] > 1.0);
-    check(longStop.length === 5 && S.A.holdStart.end > 0 && S.A.holdEnd.end > S.A.holdStart.end, "ひとやすみは ちょうど 6か所（のりば・のぼり頂上3・しゃしん・でぐち）（" + hold.join(", ") + "）");
+    check(longStop.length === 3 && S.A.holdStart.end > 0 && S.A.holdEnd.end > S.A.holdStart.end, "ひとやすみは ちょうど 4か所（のりば・3かいめの頂上・しゃしん・でぐち。1・2かいめは とまらない）（" + hold.join(", ") + "）");
     check(S.stopped.filter((x) => x[1] <= 1.0 && x[0] > 1).length === 0, "それ以外では とまらない"); }
   check(Math.abs(S.A.holdEnd.photo - S.A.holdStart.photo - 13) < .1, "しゃしんの ひとやすみ 13びょう");
   check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 4, "3かいめの てっぺんで 4びょう以上 ためる");
-  check(S.n === 86 && new Set(S.ids).size === 86, "声 86本 ぜんぶ ならぶ（" + S.n + "）");
+  check(S.n === 95 && new Set(S.ids).size === 95, "声 95本 ぜんぶ ならぶ（" + S.n + "）");
   check(S.skipped === 0, "まち じかんが 3.2びょうを こえる 声が ない（" + S.skipped + "／さいだい " + S.maxWait.toFixed(2) + "びょう／" + JSON.stringify(S.waits) + "）");
   { const E = {}; for(const e of S.sch) E[e.id] = e;
     check(E["63"].t >= S.A.tx.drop1 && E["63"].t - S.A.tx.drop1 < 1.2 && E["64"].t - S.A.tx.drop1 < 1.6, "1かいめの 悲鳴は おちはじめに（" + (E["63"].t - S.A.tx.drop1).toFixed(2) + "）");
@@ -60,7 +60,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(E["119"].t - S.A.tx.drop3 < 1.2 && E["120"].t - S.A.tx.drop3 < 1.8, "3かいめの 悲鳴は おちはじめに");
     check(E["65"].t > S.A.tx.bot1 && E["65"].t - S.A.tx.bot1 < 1.6, "「ごじゅっ キロ！」は したに ついた あと");
     check(E["121"].t > S.A.tx.bot3 && E["121"].t - S.A.tx.bot3 < 1.8, "「ななじゅうご キロ！」は したに ついた あと");
-    check(E["117"].t >= S.A.holdStart.top3 && E["118"].t > E["117"].t && E["118"].t + E["118"].dur < S.A.holdEnd.top3 + .2, "3かいめだけ「さん・にー・いち」が てっぺんの ひとやすみの なか（" + (S.A.holdEnd.top3 - E["118"].t - E["118"].dur).toFixed(2) + "）");
+    check(E["117"].t >= S.A.holdStart.top3 && E["118"].t > E["117"].t && E["118"].t + E["118"].dur < S.A.tx.drop3 && E["118"].t + E["118"].dur > S.A.tx.drop3 - 1.2, "3かいめだけ「さん・にー・いち」が てっぺん〜おちる ちょくぜん（" + (S.A.tx.drop3 - E["118"].t - E["118"].dur).toFixed(2) + "）");
     const fl = E["135"].t + E["135"].dur * .93; check(fl > E["135"].t && E["136"].t > fl, "フラッシュは 「はい、ポーズ！」の あと／リアクションは そのあと");
     check(E["134"].t >= S.A.holdStart.photo && E["137"].t + E["137"].dur <= S.A.holdEnd.photo + .5, "しゃしんの 声が ひとやすみの なかに おさまる（" + (E["137"].t + E["137"].dur - S.A.holdEnd.photo).toFixed(2) + "）");
     check(E["138"].t >= S.A.holdEnd.photo && E["140"].t >= E["138"].t + E["138"].dur, "「ふしぎな てがみ」は しゃしんの あと／さいごの アナウンスは そのあと");

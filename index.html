@@ -39,6 +39,7 @@
   <div class="foot">
     <a id="backBottom" href="https://arechat.github.io/ARE/login.html">💬 チャットへもどる</a>
     <a href="https://arechat.github.io/LearnLab124/" id="learn">📚 学習サイト（LearnLab124）</a>
+    <a href="./guide/index.html" id="guideLink">📘 攻略ガイド</a>
     <a href="./help.html" id="helpLink">❓ あそびかた・よくある質問</a>
   </div>
   <p class="note" id="note">セーブはこの端末のブラウザに保存されます（別の端末・別のブラウザには引きつがれません）。</p>
@@ -67,7 +68,7 @@
     $("backTop").textContent = G.ui("backChat"); $("backBottom").textContent = G.ui("backChat2");
     $("backTop").href = chat; $("backBottom").href = chat;
     $("h1").innerHTML = G.ui("h1"); $("lead").innerHTML = G.ui("lead");
-    $("learn").textContent = G.ui("learn"); $("helpLink").textContent = G.ui("help"); $("note").textContent = G.ui("note");
+    $("learn").textContent = G.ui("learn"); $("helpLink").textContent = G.ui("help"); $("guideLink").textContent = G.ui("guide"); $("guideLink").href = "./guide/index.html" + (back ? "?back=" + encodeURIComponent(back) : ""); $("note").textContent = G.ui("note");
     $("tilesH").textContent = G.ui("genreTiles");
     $("recBtn").textContent = G.ui("myStats"); $("recBtn").hidden = !window.AREHubRecord;
     $("chips").setAttribute("aria-label", G.ui("chipsLabel"));

@@ -13,7 +13,9 @@ V = {"gf": ("jf_tebukuro", 1.0, 1.0), "gm": ("jm_kumo", 1.0, 1.0), "gaku": ("jm_
      "pyon": ("jf_alpha", 1.08, 1.34), "fox": ("jm_kumo", 1.1, 1.02), "bear": ("jm_kumo", .8, .6), "doll": ("jf_tebukuro", 1.0, 1.2),
      "po": ("jm_kumo", 1.04, 1.22), "do": ("jf_gongitsune", 1.1, .9),
      "hiro": ("jm_kumo", 1.02, 1.08), "yuna": ("jf_alpha", 1.0, 1.12), "manami": ("jf_tebukuro", 1.04, 1.18), "mei": ("jf_gongitsune", 1.06, 1.04),
-     "pri": ("jm_kumo", .86, .72), "piyo": ("jf_nezumi", 1.05, 1.42)}   # バードスプラッシュ：ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨ
+     "pri": ("jm_kumo", .86, .72), "piyo": ("jf_nezumi", 1.05, 1.42),
+     "manami_s": ("jf_tebukuro", 1.14, 1.34), "manami_c": ("jf_tebukuro", .94, 1.3), "mei_s": ("jf_gongitsune", 1.18, 1.24), "mei_c": ("jf_gongitsune", .96, 1.26), "mei_a": ("jf_gongitsune", 1.12, 1.14),
+     "hiro_s": ("jm_kumo", 1.16, 1.2), "yuna_s": ("jf_alpha", 1.14, 1.28), "yuna_a": ("jf_alpha", 1.1, 1.2), "piyo_s": ("jf_nezumi", 1.12, 1.5)}   # バードスプラッシュ：ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨ
 try:
     from ann_extra import VOICES as _AV
     V.update(_AV)   # ルル・ハカセ・ボン・ばあや・ジョー
@@ -45,9 +47,10 @@ if __name__ == "__main__":
     def want(i):   # 引数：id そのもの／"前方一致*"／"re:正規表現"
         if not only: return True
         return any(i == o or (o.endswith("*") and i.startswith(o[:-1])) or (o.startswith("re:") and re.search(o[3:], i)) for o in only)
-    for i, (who, text) in L.items():
+    for i, tp in L.items():
+        who, text = tp[0], tp[1]; st = tp[2] if len(tp) > 2 else ""   # 3つめ：声の きもち（s＝さけぶ／c＝なきさけぶ／a＝おこる）
         if not want(i): continue
-        v, sp, pit = V[who]; ph = phon(text); print(i, ph)
+        v, sp, pit = V[who + "_" + st] if st else V[who]; ph = phon(text); print(i, ph)
         s, sr = k.create(ph, voice=v, speed=sp, lang="ja", is_phonemes=True)
         wav = f"/tmp/{i}.wav"; sf.write(wav, s, sr)
         af = "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse"
