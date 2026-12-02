@@ -95,7 +95,7 @@
     AC("fame100k", "🏅", N("フォロワー10万人", "100K Followers", "10万粉丝", "팔로워 10만 명"), N("フォロワー 100,000人", "100,000 followers", "100,000粉丝", "팔로워 100,000명"), function(S){ return S.fame >= 100000; });
     AC("trips5", "🧳", N("旅の入口", "Travel Beginner", "旅行入门", "여행 입문"), N("5か所 旅した", "Visited 5 places", "去了5个地方", "5곳 여행"), function(S){ return nvis(S) >= 5; });
     AC("trips10", "🗺️", N("地図ぬりつぶし", "Map Filler", "涂满地图", "지도 채우기"), N("10か所 旅した", "Visited 10 places", "去了10个地方", "10곳 여행"), function(S){ return nvis(S) >= 10; });
-    AC("europe", "🗽", N("海を こえた", "Across the Sea", "跨越大海", "바다를 건너다"), N("ヨーロッパへ 行った", "Went to Europe", "去了欧洲", "유럽에 다녀왔어요"), function(S){ return !!S.vis.europe; });
+    AC("europe", "🏰", N("海を こえた", "Across the Sea", "跨越大海", "바다를 건너다"), N("石畳の 街へ 行った", "Went to the cobblestone towns", "去了石板路小镇", "돌길 마을에 다녀왔어요"), function(S){ return !!S.vis.europe; });
     AC("shifts50", "⏱️", N("働きもの", "Hard Worker", "勤劳的人", "일꾼"), N("シフトを 50回 こなした", "Worked 50 shifts", "完成了50次班", "근무 50회"), function(S){ return (S.cnt.shifts || 0) >= 50; });
     AC("study30", "🎓", N("勉強の鬼", "Study Demon", "学习狂魔", "공부 귀신"), N("30回 勉強した", "Studied 30 times", "学习了30次", "공부 30회"), function(S){ return (S.cnt.study || 0) >= 30; });
     AC("gym30", "🏋️", N("筋トレ習慣", "Gym Habit", "健身习惯", "운동 습관"), N("30回 運動した", "Worked out 30 times", "运动了30次", "운동 30회"), function(S){ return (S.cnt.gym || 0) >= 30; });
