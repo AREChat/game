@@ -135,7 +135,7 @@ async function setLang(page, l){ await page.evaluate((x) => localStorage.setItem
     const {ctx, page} = await newPage(browser);
     const cases = [
       ["https://arechat.github.io/ARE/chat.html", "https://arechat.github.io/ARE/chat.html"],
-      ["https://arechat.github.io/AREDA/login", "https://arechat.github.io/AREDA/login"],
+      ["https://arechat.github.io/ARE/login", "https://arechat.github.io/ARE/login"],
       ["https://evil.example/ARE/chat.html", "https://arechat.github.io/ARE/login.html"],
       ["javascript:alert(1)", "https://arechat.github.io/ARE/login.html"],
       ["https://arechat.github.io.evil.example/ARE/chat.html", "https://arechat.github.io/ARE/login.html"],

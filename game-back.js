@@ -19,7 +19,7 @@
         return false;
     }
     window.__areGameBack = true;
-    // もどる先：ブラウザ版では、チャット（ARE／AREDA）。are-mode.js が決めた行き先をそのまま使う
+    // もどる先：ブラウザ版では、チャット（ARE）。are-mode.js が決めた行き先をそのまま使う
     function chatTarget(){
         try{ if(window.AREMode && window.AREMode.chatUrl) return window.AREMode.chatUrl; }catch(_e){}
         return "https://arechat.github.io/ARE/login.html";

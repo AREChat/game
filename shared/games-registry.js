@@ -10,8 +10,8 @@
   var D = window.AREGamesData;
   if(!D){ try{ console.error("AREGames: games-data.js が読めていません"); }catch(_e){} return; }
   var LANGS = D.langs, LOG_KEY = "are_play_log", LANG_KEY = "are_lang", LAST_KEY = "are_game_last";
-  var OK_BACK = /^https:\/\/arechat\.github\.io\/(ARE|AREDA)\/(chat|login)(\.html)?(\?[^#]*)?$/;
-  var OK_REF = /^(https:\/\/arechat\.github\.io\/(ARE|AREDA)\/)/;
+  var OK_BACK = /^https:\/\/arechat\.github\.io\/ARE\/(chat|login)(\.html)?(\?[^#]*)?$/;
+  var OK_REF = /^(https:\/\/arechat\.github\.io\/ARE\/)/;
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(_e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(_e){ return false; } }
