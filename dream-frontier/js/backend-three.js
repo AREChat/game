@@ -5,6 +5,7 @@ import {T, source} from "./engine.js";          // ここで Three.js の 読み
 import {Geo} from "./gl.js";
 import {texCanvas} from "./textures.js";
 import {SPRITE_H, spriteImage, pickView, spriteReady} from "./df-sprites.js";
+import {propImg} from "./df-props.js";
 import {addPrim} from "./backend-gl2.js";
 
 export async function create(canvas, opts){
@@ -44,31 +45,41 @@ export async function create(canvas, opts){
     };
     const B = {name: "three", info: "Three.js r" + source.revision + "（" + source.used + "）", layers: [], protos: {}, pools: {}, sprites: [], used: 0};
     const root = new T.Group(); scene.add(root);
+    B.props = []; B.propMat = {}; B.propsOn = true; B.pGeoB = new T.PlaneGeometry(1, 1).translate(0, .5, 0);
+    const pmat = (d) => { const key = d.img + (d.two ? "*" : ""); if(B.propMat[key]) return B.propMat[key]; const tx = new T.Texture(propImg(d.img)); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); tx.needsUpdate = true; return B.propMat[key] = new T.MeshBasicMaterial({map: tx, transparent: false, alphaTest: .42, side: d.two ? T.DoubleSide : T.FrontSide}); };
+    B.showProps = (on) => { B.propsOn = !!on; for(const p of B.props) if(!on) p.m.visible = false; };
     B.pMats = {}; B.pSprites = []; B.pGeo = new T.PlaneGeometry(1, 1); B.sGeo = new T.CircleGeometry(1, 20); B.sMat = new T.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .25, depthWrite: false});
     B.resize = (w, h, scale) => { const s = scale || 1; renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(Math.max(2, Math.floor(w * s)), Math.max(2, Math.floor(h * s)), false); camera.aspect = w / h; camera.updateProjectionMatrix(); B.w = renderer.domElement.width; B.h = renderer.domElement.height; };
     B.getSize = () => [B.w || canvas.clientWidth, B.h || canvas.clientHeight];
     B.setScene = (sc) => {
+        for(const p of B.props) root.remove(p.m); B.props = [];
         for(const l of B.layers){ root.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); } B.layers = [];
         for(const p of Object.values(B.pools)) for(const m of p){ root.remove(m); } for(const p of Object.values(B.protos)) p.mat.dispose(); B.pools = {}; B.protos = {};
-        for(const L of sc.layers){ const g = build(L.prims); if(!g.n) continue; const mesh = new T.Mesh(toGeom(g), mkMat(L)); mesh.frustumCulled = false; mesh.castShadow = L.id === "solid"; mesh.receiveShadow = L.id === "solid" || L.id === "ground" || L.id === "paths" || L.id === "water"; if(L.add || L.blend) mesh.renderOrder = 2; root.add(mesh); B.layers.push({id: L.id, mesh, scroll: L.scroll, map: mesh.material.map}); }
+        for(const L of sc.layers){ const g = build(L.prims); if(!g.n) continue; const mesh = new T.Mesh(toGeom(g), mkMat(L)); mesh.frustumCulled = false; mesh.castShadow = L.id === "solid"; mesh.receiveShadow = L.id === "solid" || L.id === "ground" || L.id === "paths" || L.id === "water"; if(L.add || L.blend) mesh.renderOrder = 2; mesh.visible = !L.hidden; root.add(mesh); B.layers.push({id: L.id, mesh, scroll: L.scroll, map: mesh.material.map}); }
         for(const [name, M] of Object.entries(sc.models)){ const g = build(M.prims); if(g.n) B.protos[name] = {geo: toGeom(g), mat: mkMat(M)}; }
+        for(const d of (sc.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d}); }
     };
     B.setHidden = (id, h) => { for(const l of B.layers) if(l.id === id) l.mesh.visible = !h; };
     const smat = (n, add) => new T.SpriteMaterial({map: tex(n), transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending});
     B.frame = (cam, env, dyn, t) => {
-        camera.fov = cam.fov; camera.updateProjectionMatrix(); camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2]); camera.rotation.set(cam.pitch, cam.yaw + Math.PI, 0, "YXZ");
-        const c = new T.Color().setRGB(env.fog[0], env.fog[1], env.fog[2]), density = Math.max(.003, Math.min(.055, 1.4 / Math.max(1, env.far || 120))); scene.background = c; if(!scene.fog || !scene.fog.isFogExp2) scene.fog = new T.FogExp2(c, density); scene.fog.color.copy(c); scene.fog.density = density;
+        camera.fov = cam.fov; camera.updateProjectionMatrix(); camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2]); camera.rotation.set(cam.pitch, cam.yaw + Math.PI, -(cam.roll || 0), "YXZ");
+        const c = new T.Color().setRGB(env.fog[0], env.fog[1], env.fog[2]), density = Math.max(.0008, Math.min(.055, 1.4 / Math.max(1, env.far || 120))); scene.background = c; if(!scene.fog || !scene.fog.isFogExp2) scene.fog = new T.FogExp2(c, density); scene.fog.color.copy(c); scene.fog.density = density;
         amb.color.setRGB(env.amb[0], env.amb[1], env.amb[2]); amb.intensity = .48; hemi.color.setRGB(Math.min(1, env.amb[0] * 1.12), Math.min(1, env.amb[1] * 1.12), Math.min(1, env.amb[2] * 1.12)); hemi.groundColor.setRGB(env.amb[0] * .42, env.amb[1] * .34, env.amb[2] * .28); sun.color.setRGB(1, .94, .82); sun.intensity = 1.45;
         const light = env.light || [.4, .8, .45], lightLen = Math.hypot(light[0], light[1], light[2]) || 1, tx = cam.eye[0], tz = cam.eye[2]; sun.target.position.set(tx, 0, tz); sun.position.set(tx + light[0] / lightLen * 135, light[1] / lightLen * 135, tz + light[2] / lightLen * 135);
         for(const l of B.layers) if(l.scroll && l.map){ l.map.offset.set(t * l.scroll[0], t * l.scroll[1]); }
         for(const p of Object.values(B.pools)) for(const m of p) m.visible = false; for(const s of B.sprites) s.visible = false;
+        if(B.propsOn){   // たてえ（木・花・岩・街灯・雲・山・建物の正面）：近くの ものだけ ひょうじ。カメラの 方を 向く（正面の 絵は 向き 固定）
+            const kk = Math.max(.45, Math.min(1, (env.amb[0] + env.amb[1] + env.amb[2]) / 3 * 1.5)); for(const mt of Object.values(B.propMat)) mt.color.setRGB(kk, kk, kk);
+            const fr = (env.far || 150) * 1.12, ex = cam.eye[0], ez = cam.eye[2];
+            for(const p of B.props){ const d = p.d, dx = ex - d.x, dz = ez - d.z; if(!d.far && dx * dx + dz * dz > fr * fr){ p.m.visible = false; continue; } p.m.visible = true; if(d.yaw === undefined) p.m.rotation.y = Math.atan2(dx, dz); }
+        }
         const used = {}; let si = 0, ps = 0; for(const pm of B.pSprites) pm.body.visible = pm.shadow.visible = false;
         for(const d of dyn){
             if(d.p && spriteReady(d.p)){   // 1枚絵の人（画像が そろっていれば）。上下は まっすぐ、左右だけ カメラの方を向く
-                const pv = pickView(cam.eye, d.x, d.z, d.yaw), im = spriteImage(d.p, pv.view), H = (SPRITE_H[d.p] || 2.2) * im.img.naturalHeight / 256, W = H * im.img.naturalWidth / im.img.naturalHeight;
+                const pv = pickView(cam.eye, d.x, d.z, d.yaw), im = spriteImage(d.p, pv.view), H = (SPRITE_H[d.p] || 2.2) * (d.ss || 1) * im.img.naturalHeight / 256, W = H * im.img.naturalWidth / im.img.naturalHeight;
                 const key = d.p + "_" + pv.view; let mt = B.pMats[key]; if(!mt){ const tx = new T.Texture(im.img); tx.colorSpace = T.SRGBColorSpace; tx.needsUpdate = true; mt = B.pMats[key] = new T.MeshBasicMaterial({map: tx, transparent: true, alphaTest: .05, side: T.DoubleSide}); }
                 let pm = B.pSprites[ps]; if(!pm){ pm = {body: new T.Mesh(B.pGeo, mt), shadow: new T.Mesh(B.sGeo, B.sMat)}; pm.body.frustumCulled = false; pm.body.renderOrder = 3; pm.shadow.rotation.x = -Math.PI / 2; root.add(pm.body); root.add(pm.shadow); B.pSprites.push(pm); } ps++;
-                pm.body.material = mt; pm.body.visible = pm.shadow.visible = true; pm.body.position.set(d.x, (d.y || 0) + H / 2, d.z); pm.body.rotation.set(0, pv.face, 0); pm.body.scale.set(W, H, 1); pm.shadow.position.set(d.x, (d.y || 0) + .03, d.z); pm.shadow.scale.set(H * .22, H * .22, 1);
+                pm.body.material = mt; pm.body.visible = true; pm.shadow.visible = !d.ns; pm.body.position.set(d.x, (d.y || 0) + H / 2, d.z); pm.body.rotation.set(0, pv.face, 0); pm.body.scale.set(W, H, 1); pm.shadow.position.set(d.x, (d.y || 0) + .03, d.z); pm.shadow.scale.set(H * .22, H * .22, 1);
                 continue;
             }
             if(d.m){ const P = B.protos[d.m]; if(!P) continue; const pool = B.pools[d.m] || (B.pools[d.m] = []); const k = used[d.m] = (used[d.m] || 0) + 1; let m = pool[k - 1]; if(!m){ m = new T.Mesh(P.geo, P.mat); m.rotation.order = "YXZ"; m.frustumCulled = false; if(P.mat.transparent) m.renderOrder = 3; root.add(m); pool.push(m); }

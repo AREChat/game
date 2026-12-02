@@ -17,8 +17,8 @@
     }catch(_e){}
 
     var LOGIN = "https://arechat.github.io/ARE/login.html";            // ブラウザ版の もどる先（ログイン済みなら、そのままチャットへ入る）
-    var OK_BACK = /^https:\/\/arechat\.github\.io\/(ARE|AREDA)\/(chat|login)(\.html)?(\?[^#]*)?$/;
-    var OK_REF = /^(https:\/\/arechat\.github\.io\/(ARE|AREDA)\/)/;
+    var OK_BACK = /^https:\/\/arechat\.github\.io\/ARE\/(chat|login)(\.html)?(\?[^#]*)?$/;
+    var OK_REF = /^(https:\/\/arechat\.github\.io\/ARE\/)/;
     var chat = LOGIN;
     try{ var b = new URLSearchParams(q).get("back"); if(b && OK_BACK.test(b)) chat = b; else { var m = String(document.referrer || "").match(OK_REF); if(m) chat = m[1] + "chat.html"; } }catch(_e){}
 

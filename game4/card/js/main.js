@@ -105,11 +105,13 @@ async function onEvent(ev){
 function updateHud(){
     if(!G) return; const me = G.p[0], foe = G.p[1];
     $("meHp").textContent = "♥ " + me.base.hp; $("foeHp").textContent = "♥ " + foe.base.hp;
+    try{ if(window.AREQuip && inMatch) window.AREQuip.hp(me.base.hp, 20); }catch(_e){}      // ひとこと：本拠地が ピンチ（#152）
     $("meLamp").textContent = "💡 " + me.lamps + "/" + (me.maxLamps + (G.turn === 0 ? 0 : 0)); $("foeLamp").textContent = "💡 " + foe.lamps + "/" + foe.maxLamps;
     $("foeHand").textContent = "🂠 " + foe.hand.length + "　山 " + foe.deck.length;
     const ar = $("meAre"); ar.className = me.areUsed ? "used" : (G.canARE(me) ? "ready" : ""); ar.title = me.areUsed ? "AREだ！は使用済み" : "本拠地HPが10以下で攻撃されると『AREだ！』が使えます";
     $("btnEnd").disabled = busy || !G || G.over || G.turn !== 0;
     const crit = Math.min(me.base.hp, foe.base.hp) <= 10; if(inMatch) Snd.play(crit ? "battle_final" : "battle");
+    if(window.PyWinRate) window.PyWinRate.update(G);
 }
 function cardEl(c, hi){
     const e = document.createElement("div"); e.className = "card " + (c.t === "spell" ? "spell " : "") + c.rar; e.dataset.hi = hi;
@@ -237,14 +239,16 @@ async function startMatch(){
     const dA = {list: mine.list, are: mine.are, name: "主人公"}, dB = {list: foeDeck.list, are: foeDeck.are, name: "CPU"};
     G = new Game(db, [dA, dB], {seed: (Math.random() * 1e9) | 0, emit: onEvent, askARE: async (pl) => (pl.id === 0 ? humanAsk({attacker: lastAttacker()}) : cpuAskARE(G, pl, {attacker: lastAttacker()}, level))});
     $("foeName").textContent = "CPU　" + foeDeck.name; $("meName").textContent = "主人公　" + mine.name; msg("対戦開始！"); updateHud(); renderHand(); Snd.play("battle");
-    busy = true; busySince = performance.now();
+    busy = true; busySince = performance.now(); const myG = G;
     try{ await G.start(); if(!G.over && G.turn === 1){ let guard = 0; while(!G.over && G.turn === 1 && guard++ < 3) await cpuTurn(G, 1, {level, after: () => wait(320)}); } }catch(e){ if(!aborted) console.error(e); }
+    if(G !== myG) return;      // 対戦の とちゅうで メニューへ もどった（toMenu で G が null）
     busy = false; renderHand(); updateHud(); if(G.over) showResult(); else { msg("あなたの ターン"); checkAutoEnd(); }
 }
 function lastAttacker(){ if(!G) return null; for(let i = G.log.length - 1; i >= 0; i--){ const e = G.log[i]; if(e.type === "attack"){ const u = G.p[e.p].board[e.slot]; return u || null; } } return null; }
 function showResult(){
     if(!G || !G.over || G.recorded) return; G.recorded = true; inMatch = false; const win = G.over.winner === 0; const r = rec(); if(win) r.w++; else r.l++; saveRec(r);
     $("resTitle").textContent = win ? "しょうり！" : "はいぼく…"; $("resText").textContent = win ? "相手の本拠地を たおした！" : "本拠地が たおされた… 次は デッキを 変えてみよう。"; Snd.play(win ? "win" : "lose"); Snd.se(win ? "win" : "lose");
+    try{ if(window.AREQuip) setTimeout(() => { if(win) window.AREQuip.clear(); else window.AREQuip.over(); }, FAST ? 10 : 1200); }catch(_e){}      // ひとこと（#152）
     setTimeout(() => { $("result").hidden = false; }, FAST ? 10 : 700);
 }
 function toMenu(){ clearTimeout(autoTimer); aborted = true; inMatch = false; busy = false; G = null; sel = null; $("result").hidden = true; $("ask").hidden = true; $("menu").hidden = false; $("hand").innerHTML = ""; $("badges").innerHTML = ""; badgePool.length = 0; hintPool.length = 0; msg(""); Snd.play("title"); showRec(); }
@@ -345,7 +349,7 @@ async function boot(){
         if($("btnAuto")){ syncAutoBtn(); $("btnAuto").onclick = () => { autoOn = !autoOn; try{ localStorage.setItem("areq4_auto", autoOn ? "1" : "0"); }catch(_e){} syncAutoBtn(); Snd.se("ok"); if(autoOn) checkAutoEnd(); else { clearTimeout(autoTimer); updateGuide(); } }; }
         if($("btnSort")) $("btnSort").onclick = () => { if(!G || busy || G.over) return; G.p[0].hand.sort((a, b) => db[a].cost - db[b].cost || String(a).localeCompare(String(b))); sel = null; renderHand(); msg("コストの ひくい じゅんに ならべました"); };
         $("chkSnd").checked = Snd.on; $("chkSnd").onchange = () => { Snd.on = $("chkSnd").checked; Snd.save(); Snd.sync(); };
-        $("btnStart").onclick = () => { Snd.se("ok"); startMatch(); }; $("btnAgain").onclick = () => { Snd.se("ok"); startMatch(); }; $("btnToMenu").onclick = () => { Snd.se("cancel"); toMenu(); };
+        $("btnStart").onclick = () => { Snd.se("ok"); startMatch(); }; $("btnAgain").onclick = () => { Snd.se("ok"); try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} startMatch(); }; $("btnToMenu").onclick = () => { Snd.se("cancel"); toMenu(); };
         $("btnEnd").onclick = () => { Snd.se("ok"); endTurn(); }; $("btnMenu").onclick = () => { Snd.se("cancel"); toMenu(); }; $("rescueBtn").onclick = rescue; initTuto();
         let dn = null; canvas.addEventListener("pointerdown", (e) => { dn = {x: e.clientX, y: e.clientY}; }); canvas.addEventListener("pointerup", (e) => { if(dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 14) onCanvasClick(e.clientX, e.clientY); dn = null; });
         $("ui").addEventListener("pointerup", (e) => { if(e.target.id === "ui" || e.target.id === "badges" || e.target.id === "floaters") onCanvasClick(e.clientX, e.clientY); });

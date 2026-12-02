@@ -81,6 +81,7 @@ export class Battle{
     pos(c){ return c.kind === "e" ? this._foeC(c) : this._partyC(c); }
     lvOf(c){ return c.kind === "e" ? Math.round((this.c.story ? this.c.story.ch : this.c.S.chapter) * 1.3 + 1) : c.m.lv; }
     _panel(){
+        try{ const hh = this.party.find((p) => !p.mon); if(window.AREQuip && hh) window.AREQuip.hp(Math.max(0, hh.m.hp), hh.st.maxhp); }catch(_e){}      // ひとこと：HP が ピンチ（#152）
         const el = this.c.UI.$("btParty"); el.innerHTML = this.party.map((p) => {
             const maxhp = p.st.maxhp, hp = Math.max(0, p.m.hp); const low = hp > 0 && hp <= maxhp * .25;
             const mp = (!p.mon && p.st.maxmp) ? '<div class="r"><b>M</b>' + Math.max(0, p.m.mp || 0) + '</div>' : "";
@@ -135,10 +136,12 @@ export class Battle{
     // ---------- 本編 ----------
     async run(foeIds, opt){
         const o = opt || {}; this._setup(foeIds, o); if(this.c.autoBattle) this.autoAll = true; this.boss = !!o.boss || this.foes.some((f) => f.d.boss); await this.c.UI.encounterOpen(); if(!this.fast) await this.wait(.5);
+        this._statStart = (typeof performance !== "undefined" ? performance.now() : Date.now()); this._statRounds = 0;
         const first = this.foes.map((f) => f.name);
         this.log(first.join("、") + "があらわれた！"); if(!this.fast) this.c.UI.foeCard(this.foes.map((f) => f.id)); await this.wait(.9);
         let result = null;
         while(!result){
+            this._statRounds++;
             const cmds = this.autoAll ? this._autoCmds() : await this._chooseAll();
             if(!this.active) return "run";
             const acts = [];
@@ -162,8 +165,16 @@ export class Battle{
             if(!result) await this._endRound();
             if(this.autoAll && this.c.Input.edge.cancel) this.autoAll = false;
         }
-        if(result === "win") await this._win(); else if(result === "lose"){ this.c.A.se("lose"); this.log("{name}たちは ちからつきた…".replace("{name}", this.c.S.name)); await this.wait(1.1); }
+        let wonInfo = null;
+        if(result === "win"){ await this._win(); wonInfo = this.result; } else if(result === "lose"){ this.c.A.se("lose"); this.log("{name}たちは ちからつきた…".replace("{name}", this.c.S.name)); await this.wait(1.1); }
         this._finish(); this.result = result;
+        try{
+            if(window.QuestStats) window.QuestStats.record({
+                result, rounds: this._statRounds || 0, boss: !!this.boss,
+                gold: wonInfo ? (wonInfo.gold || 0) : 0, exp: wonInfo ? (wonInfo.exp || 0) : 0,
+                ms: Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - (this._statStart || 0)),
+            });
+        }catch(_e){}
         return result;
     }
     _finish(){
@@ -197,7 +208,7 @@ export class Battle{
             if(r === 1){
                 cmdEl.hidden = false; cmdEl.innerHTML = '<div class="who">さくせん</div><div id="btCmdList"></div>';
                 const s = await UI.list(UI.$("btCmdList"), [{label: "めいれいさせろ"}, {label: "おまかせ"}], {cancel: true}); cmdEl.hidden = true;
-                if(s === 1){ this.autoAll = true; this.log("おまかせ中…（X / Esc / Bボタンで解除）"); return this._autoCmds(); }
+                if(s === 1){ this.autoAll = true; this.log("おまかせ中…（X / Fn / Bボタンで解除）"); return this._autoCmds(); }
                 continue;
             }
             if(r === 2){ const cmds = []; this.party.forEach((p, i) => { if(p.m.hp > 0) cmds[i] = {type: "run"}; }); return cmds; }

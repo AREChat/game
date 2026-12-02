@@ -30,7 +30,7 @@ export function createExtra(h){
         const ss = window.speechSynthesis; ss.cancel();
         const u = new SpeechSynthesisUtterance(clean); u.lang = "ja-JP";
         const fem = /ミカ|女|ちゃん|さん$/.test(who || "") && !/くん/.test(who || "");
-        const list = (ss.getVoices() || []).filter((x) => /^ja/i.test(x.lang));
+        const list = (ss.getVoices() || []).filter((x) => /^(ja|jpn)/i.test(String(x.lang || "").replace("_", "-")) || /日本語|japanese/i.test(String(x.name || "")));
         const v = fem ? (list.find((x) => FEMALE.test(x.name) || !MALE.test(x.name))) : list.find((x) => MALE.test(x.name) && !/female/i.test(x.name));
         if(v) u.voice = v; else u.pitch = fem ? 1.3 : .7;
         ss.speak(u);
@@ -131,7 +131,7 @@ export function createExtra(h){
     const camMul = () => [1, .78, 1.35][cfg.cam] || 1;
 
     // ---- はじめての 10分（ガイド）----
-    const TUTO = [["うごく", "WASD／スティックで 歩きます。Shiftで ダッシュ。まわりの 人に ちかづいて Eキー（Aボタン）で 話せます。"], ["メニュー", "Esc／メニューボタンで つよさ・どうぐ・ずかん・セーブが ひらけます。"], ["てきが でる場所", "地面が 赤く 光る ところには モンスターが 出ます。町や 青い道は 安全です。"], ["戦闘", "コマンドを えらんで たたかいます。オートを ONに すると 自動で すすみます。"], ["迷ったら", "メニューの『もくてき』を 見ましょう。左下の ⚙ では 文字の 大きさや 動きの へらしかたを 変えられます。"]];
+    const TUTO = [["うごく", "WASD／スティックで 歩きます。Shiftで ダッシュ。まわりの 人に ちかづいて Eキー（Aボタン）で 話せます。"], ["メニュー", "Fn／メニューボタンで つよさ・どうぐ・ずかん・セーブが ひらけます。"], ["てきが でる場所", "地面が 赤く 光る ところには モンスターが 出ます。町や 青い道は 安全です。"], ["戦闘", "コマンドを えらんで たたかいます。オートを ONに すると 自動で すすみます。"], ["迷ったら", "メニューの『もくてき』を 見ましょう。左下の ⚙ では 文字の 大きさや 動きの へらしかたを 変えられます。"]];
     function tutorial(force){
         if(!force && ls.get("tuto", "") === "1") return;
         if(document.getElementById("q23Tuto")) return;

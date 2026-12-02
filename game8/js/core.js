@@ -5,6 +5,7 @@
 // ・キーボード／画面ボタン／プロコン（ゲームパッド）の入力をまとめる
 // ・タイトル・あそびかた・せってい・プレイ・けっか の画面切り替え、一時停止・出口
 import * as T from "../vendor/three/build/three.module.js";
+import {art, ready as artReady, applyScreenArt, makeBackdrop} from "./art.js";   // 1枚絵（game8/img/ に絵を置いたときだけ働く）
 
 const $ = (id) => document.getElementById(id);
 const scrs = {};
@@ -49,7 +50,10 @@ const MOVEMAP = {ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "ri
 const KEYNAME = {Space: "スペース", ArrowUp: "↑", KeyW: "W", Enter: "Enter"};
 function keyLabel(code){ return KEYNAME[code] || code.replace(/^Key/, "").replace(/^Digit/, ""); }
 window.addEventListener("keydown", (e) => {
-    if(remapWaiting){ remapWaiting(e.code); return; }
+    if(remapWaiting){
+        if(e.code === "Escape"){ remapWaiting = null; e.preventDefault(); if(scrs["s-set"].classList.contains("on")) paintSettings(); return; }   // メニューキー(Fn)は 「やめる」（ジャンプキーに しない）
+        remapWaiting(e.code); return;
+    }
     const mv = MOVEMAP[e.code];
     if(mv){ setSrc(mv, "key", true); e.preventDefault(); return; }
     if(e.code === settings.jumpKey || e.code === "ArrowUp" || e.code === "KeyW"){ setSrc("jump", "key", true); if(e.code === "Space" || e.code.indexOf("Arrow") === 0) e.preventDefault(); }
@@ -124,10 +128,13 @@ function makeSkyDome(top, bottom){
     const mat = new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide, fog: false});
     return new T.Mesh(geo, mat);
 }
-export function makeLitScene(skyTop, skyBottom){
+export function makeLitScene(skyTop, skyBottom, artKind){
     const scene = new T.Scene();
     scene.fog = new T.Fog(skyBottom, 70, 440);
     scene.add(makeSkyDome(skyTop, skyBottom));
+    // 空・遠くのけしきの絵があれば、その上に重ねる（artKind は "race" か "action"。アクションは走ると けしきが ゆっくり流れる）
+    const backdrop = artKind ? makeBackdrop("sky_" + artKind, artKind === "action" ? {scroll: 0.012} : {}) : null;
+    if(backdrop){ scene.add(backdrop); scene.userData.artBackdrop = true; }   // 絵の空があるときは、モード側が 手作りの遠景（山）を 出さないようにする
     const hemi = new T.HemisphereLight(skyTop, 0x3a3020, 0.9);
     scene.add(hemi);
     const sun = new T.DirectionalLight(0xfff3d8, 1.8);
@@ -171,8 +178,9 @@ export function showResult(title, bodyHtml, again, backToTitle){
     $("rBody").innerHTML = bodyHtml;
     onAgain = again; onTitle = backToTitle;
     showScreen("s-res");
+    try{ if(window.AREQuip){ if(/ゲームオーバー|over/i.test(title)) window.AREQuip.over(); else window.AREQuip.clear(); } }catch(_e){}    // ひとこと（#152）
 }
-$("rAgain").addEventListener("click", () => { showScreen("s-play"); if(onAgain) onAgain(); });
+$("rAgain").addEventListener("click", () => { showScreen("s-play"); try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} if(onAgain) onAgain(); });
 $("rTitleBtn").addEventListener("click", () => { if(onTitle) onTitle(); toTitle(); });
 
 // ---------- 一時停止・出口 ----------
@@ -207,7 +215,7 @@ function paintSettings(){
     sec.innerHTML =
         '<h2>⚙ せってい</h2>' +
         '<div class="panel">' +
-        '<h3>ジャンプ・アクセルのボタン</h3>' +
+        '<h3>ジャンプ・ダッシュのボタン</h3>' +
         '<p>いまのキー：<b id="jkLabel">' + keyLabel(settings.jumpKey) + '</b></p>' +
         '<button type="button" id="jkRemap">🔁 キーを変える</button>' +
         '<h3>画面のボタン</h3>' +
@@ -240,6 +248,17 @@ $("bSet").addEventListener("click", () => openSettings(null));
 const gpMenuPrev = {};
 function padMenuPoll(){
     requestAnimationFrame(padMenuPoll);
+
+// ---------- キーボードの メニューキー（Fn／Insert／Tab。are-fnkey.js が「Esc が おされた」に 直して とどける）----------
+//   あそんでいる とき＝いちじ停止 を ひらく／とじる、あそびかた・せってい・けっか＝もどる、停止の 箱が ひらいて いる ときは とじる（#149）
+window.addEventListener("keydown", (e) => {
+    if(e.key !== "Escape" || e.repeat || e.defaultPrevented) return;
+    const on = (id) => scrs[id].classList.contains("on");
+    if(on("s-play")){ e.preventDefault(); if(paused) closePause(); else openPause(); }
+    else if(on("s-how")){ e.preventDefault(); showScreen("s-title"); }
+    else if(on("s-set")){ e.preventDefault(); const sb = document.getElementById("setBack"); if(sb) sb.click(); }
+    else if(on("s-res")){ e.preventDefault(); $("rTitleBtn").click(); }
+});
     let pads = [];
     try{ pads = navigator.getGamepads ? Array.prototype.slice.call(navigator.getGamepads()) : []; }catch(_e){}
     const p = pads.find((x) => x && x.connected);
@@ -272,12 +291,15 @@ let G8mod = null;
 export const G8 = {};
 async function boot(){
     try{
+        await Promise.race([artReady, new Promise((r) => setTimeout(r, 2500))]);   // 絵の有無を調べるのを、すこしだけ待つ（絵が無くても 止まらない）
+        applyScreenArt();
         G8mod = await window.Game8Module();
         const c = (name, ret, args) => G8mod.cwrap(name, ret, args);
         G8.act_reset = c("act_reset", null, ["number", "number"]);
         G8.act_add_platform = c("act_add_platform", "number", ["number", "number", "number", "number", "number"]);
         G8.act_add_enemy = c("act_add_enemy", "number", ["number", "number", "number", "number"]);
         G8.act_add_coin = c("act_add_coin", "number", ["number", "number"]);
+        G8.act_add_item = c("act_add_item", "number", ["number", "number", "number"]);
         G8.act_set_goal = c("act_set_goal", null, ["number", "number", "number", "number"]);
         G8.act_step = c("act_step", null, ["number", "number", "number", "number", "number"]);
         G8.act_get_buffer = c("act_get_buffer", "number", []);
@@ -285,7 +307,9 @@ async function boot(){
         G8.race_add_waypoint = c("race_add_waypoint", null, ["number", "number"]);
         G8.race_set_width = c("race_set_width", null, ["number"]);
         G8.race_add_car = c("race_add_car", "number", ["number", "number", "number", "number", "number", "number"]);
-        G8.race_step = c("race_step", null, ["number", "number", "number", "number"]);
+        G8.race_add_itembox = c("race_add_itembox", "number", ["number", "number"]);
+        G8.race_add_obstacle = c("race_add_obstacle", "number", ["number", "number", "number"]);
+        G8.race_step = c("race_step", null, ["number", "number", "number", "number", "number"]);
         G8.race_get_buffer = c("race_get_buffer", "number", []);
         G8.heap = () => G8mod.HEAPF32;
         window.G8 = G8; // デバッグ・動作確認用（ゲームの動きには関係しません）

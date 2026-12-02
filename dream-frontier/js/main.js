@@ -8,6 +8,9 @@ import {UI} from "./ui.js";
 import {Controls} from "./controls.js";
 import {Snd} from "./audio.js";
 import {ATTRACTIONS} from "./df-data.js";
+import {STAGE_LAYERS} from "./df-stages.js";
+import {preloadTexImages} from "./textures.js";
+import {preloadProps} from "./df-props.js";
 
 const $ = (id) => document.getElementById(id);
 const info = window.__dfInfo = {backend: null, threeStatus: "未確認", tried: []};
@@ -22,7 +25,7 @@ async function pickBackend(world){
         setLoad("Three.js を さがしています…");
         try{
             const eng = await import("./engine.js"); info.tried = eng.source.tried; info.threeStatus = "読みこみ OK（r" + eng.source.revision + "）— ただし 動作確認は 実機でのみ";
-            const m = await import("./backend-three.js"); B = await m.create($("view"), {}); B.setScene({layers: world.layers, models: world.models});
+            const m = await import("./backend-three.js"); B = await m.create($("view"), {}); B.setScene({layers: world.layers, models: world.models, props: world.props});
             info.backend = "Three.js r" + eng.source.revision;
         }catch(e){
             info.tried = (e && e.tried) || info.tried; info.threeStatus = "使えませんでした → WebGL2 版に きりかえ：" + ((e && e.message) || e); console.warn("[DF] Three.js 版を 使えません:", e);
@@ -31,29 +34,39 @@ async function pickBackend(world){
         }
         if(!B && want === "three"){ throw new Error("Three.js 版を 強制しましたが 使えません：" + info.threeStatus); }
     } else info.threeStatus = "?engine=gl2 で WebGL2 版を 指定";
-    if(!B){ setLoad("WebGL2 版で じゅんび中…"); const m = await import("./backend-gl2.js"); B = await m.create($("view"), {}); B.setScene({layers: world.layers, models: world.models}); info.backend = "WebGL2（自作・外部ライブラリなし）"; }
+    if(!B){ setLoad("WebGL2 版で じゅんび中…"); const m = await import("./backend-gl2.js"); B = await m.create($("view"), {}); B.setScene({layers: world.layers, models: world.models, props: world.props}); info.backend = "WebGL2（自作・外部ライブラリなし）"; }
     return B;
 }
 
 async function main(){
-    const world = buildWorld(); const ui = new UI(); ui.bind(); Snd.init(); const B = await pickBackend(world);
+    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); const world = buildWorld(); const B = await pickBackend(world);
     const controls = new Controls($("view"), document.body);
     const q = {levels: [["ひくい", .55], ["ふつう", .8], ["たかい", 1]], i: params.get("q") ? +params.get("q") : (matchMedia("(pointer:coarse)").matches ? 0 : 2)};
     const resize = () => { const dpr = Math.max(1, window.devicePixelRatio || 1), qualityScale = q.levels[q.i][1]; B.resize(Math.floor(innerWidth), Math.floor(innerHeight), qualityScale * (B.name === "webgl2" ? Math.min(dpr, 2) : 1)); };
     addEventListener("resize", resize); resize();
     const inEmbed = window.parent !== window;
-    const game = new Game(world, ui, {emit: (ev, d) => { if(inEmbed){ try{ parent.postMessage({source: "dream-frontier", ev, data: d}, "*"); }catch(e){} } }, sfx: (n) => Snd.sfx(n), zone: () => Snd.setBgm(game.bgmKey())});
+    const game = new Game(world, ui, {emit: (ev, d) => { if(inEmbed){ try{ parent.postMessage({source: "dream-frontier", ev, data: d}, "*"); }catch(e){} } }, sfx: (n) => Snd.sfx(n), zone: () => Snd.setBgm(game.bgmKey()), ride: (o) => Snd.ride(o), clack: (v, c) => Snd.clack(v, c), rideEnd: () => Snd.rideStop()});
     $("engineTag").textContent = "描画: " + info.backend + "　v" + DF.version;
     window.__df = {game, B, ui, controls, info, world, att: ATTRACTIONS};
-    const menuCb = {stamps: () => ui.showStamps(game), help: () => ui.help(), snd: () => { Snd.setOn(!Snd.isOn()); ui.toast("おと：" + (Snd.isOn() ? "ON" : "OFF")); }, sndOn: () => Snd.isOn(), bgmVolume: () => Snd.getVol(), seVolume: () => Snd.getSeVol(), setBgmVolume: (v) => Snd.setVol(v), setSeVolume: (v) => Snd.setSeVol(v), q: () => { q.i = (q.i + 1) % 3; resize(); ui.toast("がしつ：" + q.levels[q.i][0]); }, quality: () => q.levels[q.i][0], diag: () => window.__showDiag && window.__showDiag(), save: () => { game.save(); ui.toast("セーブしました"); }, reset: () => { if(confirm("ほんとうに はじめから やりなおしますか？")){ game.reset(); location.reload(); } }, engine: () => info.backend, back: inEmbed ? () => parent.postMessage({source: "dream-frontier", ev: "exit"}, "*") : null};
-    let last = performance.now(), started = false, acc = 0;
+    const menuCb = {stamps: () => ui.showStamps(game), waits: () => ui.showWaits(game), pystats: () => { if(window.DfStats) window.DfStats.showPanel(); }, help: () => ui.help(), snd: () => { Snd.setOn(!Snd.isOn()); ui.toast("おと：" + (Snd.isOn() ? "ON" : "OFF")); }, sndOn: () => Snd.isOn(), bgmVolume: () => Snd.getVol(), seVolume: () => Snd.getSeVol(), setBgmVolume: (v) => Snd.setVol(v), setSeVolume: (v) => Snd.setSeVol(v), q: () => { q.i = (q.i + 1) % 3; resize(); ui.toast("がしつ：" + q.levels[q.i][0]); }, quality: () => q.levels[q.i][0], diag: () => window.__showDiag && window.__showDiag(), save: () => { game.save(); ui.toast("セーブしました"); }, reset: () => { if(confirm("ほんとうに はじめから やりなおしますか？")){ game.reset(); location.reload(); } }, engine: () => info.backend, back: inEmbed ? () => parent.postMessage({source: "dream-frontier", ev: "exit"}, "*") : null};
+    // 瞬間移動（🌀／Tキー）・オートプレイ（▶／Pキー）
+    const openTp = () => { if(!started) return; if(game.mode !== "walk"){ ui.toast("のりものを おりてから つかってね"); return; } if(ui.busy()) return; ui.showTeleport(game, (id) => game.teleport(id)); };
+    const toggleAuto = () => { if(!started) return; if(ui.modal || ui.dlg) return; game.setAuto(!game.auto.on); };
+    const bTp = $("bTp"), bAuto = $("bAuto");
+    if(bTp) bTp.addEventListener("click", openTp);
+    if(bAuto) bAuto.addEventListener("click", toggleAuto);
+    addEventListener("keydown", (e) => { if(e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if(e.code === "KeyT") openTp(); else if(e.code === "KeyP") toggleAuto(); });
+    window.__dfTp = openTp;
+    let last = performance.now(), started = false, acc = 0, curStage = null, lastBgm = null;
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
-        let inp = controls.read(); controls.wantClickAct = game.mode === "ride" && game.ride && game.ride.a.kind === "shoot";
+        let inp = controls.read(); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot)));
         if(ui.modal){ if(inp.esc || inp.act2) ui.close(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
-        else if(ui.dlg){ if(inp.act || inp.act2) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
+        else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
+        const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg); }   // 新アトラクションの 舞台は のっている あいだだけ 見せる
+        const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); }
         B.frame(game.camera(), game.env(), game.dyn(game.t), game.t);
         acc += dt; if(acc > 1){ acc = 0; window.__dfFps = Math.round(1 / Math.max(dt, .001)); }
     }

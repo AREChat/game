@@ -70,8 +70,13 @@ function afterStep(){
     if(G.mode === "map") updateHud();
 }
 function encounter(){
-    const mp = curMap(), list = mp.enc.f, tot = list.reduce((a, b) => a + b[1], 0); let r = G.rnd() * tot, pick = list[0];
-    for(const f of list){ r -= f[1]; if(r <= 0){ pick = f; break; } }
+    // 出会う敵の組み合わせを、重みつき抽選で えらぶ（C++(WebAssembly)が 読みこめていれば そちらで計算する）
+    const mp = curMap(), list = mp.enc.f, r01 = G.rnd();
+    let idx = -1;
+    if(window.GCore && GCore.ready){ try{ idx = GCore.weightedPick(list.map((f) => f[1]), r01); }catch(_e){ idx = -1; } }
+    let pick;
+    if(idx >= 0 && idx < list.length) pick = list[idx];
+    else{ const tot = list.reduce((a, b) => a + b[1], 0); let r = r01 * tot; pick = list[0]; for(const f of list){ r -= f[1]; if(r <= 0){ pick = f; break; } } }
     battleStart(pick[0].slice(), null);
 }
 function fieldAct(){
@@ -211,7 +216,8 @@ function hudHtml(){
         const mp = curMap(), ch = tileCh(S.map, S.x, S.y), danger = !!(mp && mp.enc && !S.cx.noenc && !/[DGE]/.test(ch));
         zone = danger ? '<br><b style="color:#ff9a8a">⚔ ここは モンスターが出る場所</b>' : '<br><b style="color:#8fe8a8">🕊 ここは モンスターが出ない場所</b>';
     }catch(_e){}
-    return '<div id="hud" class="win">' + lines + '</div><div id="hudr" class="win">💰' + S.gold.toLocaleString() + 'G　メモリ ' + tqMemCount() + '/6' + (G.grind ? '<br>⚡れんぞく戦闘 ' + G.grind.n + '回' : "") + (S.cx.showpos ? '<br>(' + S.x + ',' + S.y + ')' : "") + zone + '</div>';
+    let obj = ""; try{ obj = tqObjective(); }catch(_e){}
+    return '<div id="hud" class="win">' + lines + (obj ? '<div class="q">🎯 ' + esc(obj) + '</div>' : "") + '</div><div id="hudr" class="win">💰' + S.gold.toLocaleString() + 'G　メモリ ' + tqMemCount() + '/6' + (G.grind ? '<br>⚡れんぞく戦闘 ' + G.grind.n + '回' : "") + (S.cx.showpos ? '<br>(' + S.x + ',' + S.y + ')' : "") + zone + '</div>';
 }
 function updateHud(){ const h = $("hud"); if(h && G.mode === "map"){ const d = document.createElement("div"); d.innerHTML = hudHtml(); h.innerHTML = d.firstChild.innerHTML; const r = $("hudr"); if(r) r.innerHTML = d.lastChild.innerHTML; } }
 function fieldView(){

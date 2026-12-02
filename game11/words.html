@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ことばクラフト｜打った言葉が「もの」になる物理パズル</title>
+<meta name="theme-color" content="#0d0a2a">
+<meta name="description" content="「はし」「ばくだん」「おおきい いし」…打った言葉がそのまま物になる、世界初のことばパズル。日本語・英語・中国語・韓国語に対応。">
+<script src="../shared/are-fnkey.js"></script>
+<script src="../shared/are-say.js"></script>
+<script src="../protect.js"></script><script src="../shared/are-sync.js?v=1"></script><script src="../shared/are-padmap.js"></script>
+<link rel="stylesheet" href="./css/lab.css">
+<style>
+#s-play{padding:0;gap:0;justify-content:flex-start;overflow:hidden}
+#bar{width:100%;padding:calc(8px + env(safe-area-inset-top)) 100px 4px 100px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;min-height:44px}
+#bar #nm{font-weight:900;font-size:15px;text-align:left;flex:1 1 140px;min-width:0}
+#bar .pill{background:#14164acc;border:1px solid #5a63d8;border-radius:999px;padding:3px 11px;font-weight:800;font-size:13px;white-space:nowrap}
+#bar .pill.low{background:#a02a3a;border-color:#ff8090}
+#stageWrap{position:relative;flex:1;width:100%;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ctrl{width:100%;display:flex;flex-direction:column;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0f1040e6,#0a0a2cf5);border-top:1px solid #4c54c8}
+#wf{display:none;gap:8px}
+#wf.show{display:flex}
+#wi{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:10px 12px;border-radius:12px;border:2px solid #8a8fff;background:#121552;color:#fff;outline:none;-webkit-user-select:text;user-select:text}
+#wi:focus{border-color:#ffe36a;box-shadow:0 0 0 3px rgba(255,227,106,.25)}
+#acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#acts button{padding:8px 11px;font-size:14px}
+#chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button.plus{min-width:44px;font-weight:900;font-size:16px;background:#2a2f9a;border-color:#ffe36a;color:#ffe36a}
+
+#palette,#riddle,#saveSheet,#ansSheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(5,5,30,.55);align-items:flex-end;justify-content:center}
+#palette.on,#riddle.on,#saveSheet.on,#ansSheet.on{display:flex}
+#riddle{z-index:70;align-items:center}
+#palette>.ph,#palette>.tabs,#palette>.grid{width:min(100vw,720px);background:#0f1040;border-left:1px solid #4c54c8;border-right:1px solid #4c54c8}
+#palette{flex-direction:column;align-items:center;justify-content:flex-end;padding-top:12vh}
+#palette>.ph{border-top:1px solid #4c54c8;border-radius:18px 18px 0 0;padding:10px 12px 4px}
+.ph{display:flex;align-items:center;gap:8px}
+.ph b{flex:0 0 auto;font-size:16px}
+.ph input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid #5a63d8;background:#121552;color:#fff}
+.ph .cnt{flex:1;font-size:12px;color:#c4cdff}
+.pcl{flex:0 0 auto;padding:4px 10px;border-radius:999px}
+#palette .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 6px;scrollbar-width:none}
+#palette .tabs::-webkit-scrollbar{display:none}
+#palette .tab{flex:0 0 auto;padding:5px 11px;font-size:13px;border-radius:999px;background:#1c1f66;box-shadow:none;border:1px solid #5a63d8}
+#palette .tab.on{background:#ffe36a;color:#1a0b3a;border-color:#ffe36a}
+#palette .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;padding:6px 12px calc(14px + env(safe-area-inset-bottom));max-height:54vh;overflow-y:auto}
+.pt{position:relative}
+.pb{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:#1c1f66;border:1px solid #5a63d8;box-shadow:none}
+.pb .e{font-size:26px}.pb small{font-size:11px;line-height:1.2;text-align:center;word-break:break-all}
+.pt.new .pb{border-color:#ffe36a}
+.hb{position:absolute;right:-2px;top:-4px;padding:1px 5px;font-size:12px;border-radius:999px;background:#43206b;border:1px solid #ffe36a;box-shadow:none;min-width:0}
+.rbox,.sbox{width:min(94vw,560px);max-height:86vh;overflow-y:auto;background:#14164a;border:1px solid #8a8fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sbox{margin-bottom:0;border-radius:18px 18px 0 0;max-height:80vh;width:min(100vw,640px)}
+.rbox .rt{font-weight:900;color:#ffe36a}.rbox p{margin:0;font-size:15px;line-height:1.6}
+.rbox .rc{display:flex;gap:8px;flex-wrap:wrap}.rbox .rc button{padding:10px 14px;font-size:15px}
+.rbox .rr{min-height:22px;font-weight:800}.rr.ok{color:#8cf0a0}.rr.ng{color:#ff9a9a}
+.srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.srow input,.srow textarea{flex:1;min-width:0;font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1px solid #5a63d8;background:#121552;color:#fff}
+.slist{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto}
+.sl{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:#1c1f66}
+.sl small{color:#c4cdff}.sl span{display:flex;gap:4px}.sl button{padding:4px 9px;font-size:13px}
+.apat{background:#1c1f66;border-radius:12px;padding:8px 12px}.apat h4{margin:0 0 4px;color:#ffe36a}.apat ol{margin:4px 0 8px;padding-left:20px;line-height:1.6;font-size:14px}
+.awhy p{margin:2px 0;font-size:14px;line-height:1.6;color:#dfe3ff}
+#chipAsk{position:fixed;z-index:80;display:none;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 12px);padding:8px;border-radius:14px;background:#14164af2;border:1px solid #8a8fff;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+#chipAsk.on{display:flex}
+#chipAsk button{flex:0 0 auto;padding:9px 14px;font-size:15px;font-weight:800;border-radius:999px;background:#2a2f9a;border:1px solid #8a8fff;color:#fff;box-shadow:none}
+#chipAsk button:first-child{background:#43206b}
+#chips button{flex:0 0 auto;padding:5px 11px;font-size:13px;border-radius:999px;background:#1c1f66;box-shadow:none;border:1px solid #5a63d8}
+#hintBox{position:absolute;left:8px;right:8px;top:6px;background:#14164aee;border:1px solid #8a8fff;border-radius:12px;padding:7px 12px;font-size:13px;line-height:1.5;display:none;text-align:left;pointer-events:none}
+#hintBox.on{display:block}
+#zgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+#zgrid .cardbtn{padding:8px 4px}
+#zgrid .e{font-size:30px}
+.lv{position:relative}
+#levels{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:720px){#levels{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#ver{position:fixed;right:10px;bottom:6px;font-size:10px;color:#6f78c0;pointer-events:none}
+</style>
+<script src="../shared/are-offline.js" defer></script>
+</head>
+<body>
+<button id="exitBtn" type="button" aria-label="back">← もどる</button>
+<button id="sndBtn" type="button" aria-label="sound">🔊</button>
+<button id="padBtn" type="button" aria-label="controls" data-gki-settings>🎮</button>
+<main id="app">
+  <section id="s-title" class="scr on">
+    <div class="logo">ことば<br>クラフト</div>
+    <p class="sub" id="tSub"></p>
+    <div class="menu">
+      <button id="bStages" type="button" class="big"></button>
+      <button id="bSand" type="button" class="teal"></button>
+      <button id="bZukan" type="button"></button>
+      <button id="bHow" type="button"></button>
+    </div>
+    <p class="hint" id="tNote"></p>
+  </section>
+
+  <section id="s-how" class="scr">
+    <h2 id="hT"></h2>
+    <div class="panel" id="hBody"></div>
+    <div class="row"><button id="bHowBack" type="button"></button></div>
+  </section>
+
+  <section id="s-sel" class="scr">
+    <h2 id="selT"></h2>
+    <div id="levels" class="grid"></div>
+    <div class="row"><button id="bSelBack" type="button"></button></div>
+  </section>
+
+  <section id="s-zukan" class="scr">
+    <h2 id="zT"></h2>
+    <p class="sub" id="zCount"></p>
+    <div id="zgrid" class="grid"></div>
+    <div class="row"><button id="bZBack" type="button"></button></div>
+  </section>
+
+  <section id="s-play" class="scr">
+    <div id="bar"><div id="nm"></div><span class="pill" id="wInfo"></span></div>
+    <div id="stageWrap"><canvas id="cv"></canvas><div id="hintBox"></div></div>
+    <div id="ctrl">
+      <form id="wf" autocomplete="off"><input id="wi" maxlength="24" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="wMake" type="submit" class="big" style="padding:8px 16px;font-size:16px"></button></form>
+      <div id="chips"></div>
+      <div id="chipAsk" role="menu"></div>
+      <div id="acts">
+        <button id="bGo" type="button" class="teal"></button>
+        <button id="bReset" type="button"></button>
+        <button id="bUndo" type="button">↩</button>
+        <button id="bRotL" type="button" title="Q">⟲</button>
+        <button id="bRotR" type="button" title="E">⟳</button>
+        <button id="bDel" type="button">🗑</button>
+        <button id="bSpeed" type="button">⏩ ×1</button>
+        <button id="bHint" type="button">💡</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="palette"></div><div id="riddle"></div><div id="saveSheet"></div><div id="ansSheet"></div>
+<div id="toast" class="toast"></div>
+<div class="modal" id="mClear"><div class="box"><h2 id="clT"></h2><div class="stars" id="clStars"></div><p class="sub" id="clB"></p>
+  <div class="row" style="margin-top:10px"><button id="clNext" type="button" class="big"></button><button id="clRetry" type="button"></button><button id="clSel" type="button"></button></div></div></div>
+<div id="ver">v1</div>
+<script src="./vendor/matter.min.js"></script>
+<script src="../shared/are-pad.js"></script>
+<script src="../shared/gk-input.js"></script>
+<script src="../shared/gk.js"></script>
+<script src="./js/wc-banned.js"></script>
+<script src="./js/wc-mat-d1.js"></script>
+<script src="./js/wc-mat-d2.js"></script>
+<script src="./js/wc-mat-d3.js"></script>
+<script src="./js/wc-mat-d4.js"></script>
+<script src="./js/wc-mat-d5.js"></script>
+<script src="./js/wc-mat-d6.js"></script>
+<script src="./js/wc-mat-d7.js"></script>
+<script src="./js/wc-mat.js"></script>
+<script src="./js/wc-dict.js"></script>
+<script src="./js/wc-core.js"></script>
+<script src="./js/wc-stages-gen.js"></script>
+<script src="./js/wc-stages.js"></script>
+<script src="./js/wc-alts.js"></script>
+<script src="./js/wc-ui.js"></script>
+<script src="./js/wc-ui2.js"></script>
+<script src="./js/wc-maker.js"></script>
+<script src="../shared/first-tips.js" defer></script>
+</body>
+</html>

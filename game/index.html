@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' https:; frame-src https://drive.google.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; manifest-src 'self'; worker-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="are-orient" content="landscape">
+<script src="../shared/are-fnkey.js"></script>
+<script src="../shared/are-dock.js"></script>
+<script src="../shared/are-say.js"></script>
+<script src="../shared/are-orient.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' https:; frame-src 'self' https://drive.google.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://kzrrnuzzvwijujhlbtln.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1020">
 <title>ARE QUEST 〜そういうときは、AREだ！〜</title>
@@ -26,24 +31,28 @@
   <div id="flash"></div>
 </div>
 <div id="rot"><div>📱 よこむきに すると<br>もっと 大きく 遊べるよ！</div><button type="button" id="rotOk">このまま あそぶ</button></div>
-<script src="../protect.js"></script>
+<script src="../protect.js"></script><script src="../shared/are-sync.js?v=1"></script>
 <script src="../shared/are-padmap.js"></script>
 <script src="../shared/are-mode.js"></script>
 <script src="../shared/game-nav.js"></script>
 <script src="./mode.js"></script>
 <script src="./protect-game.js"></script>
+<script src="./game.wasm.js"></script>
+<script src="./gcore.js"></script>
 <!-- GAME-BUNDLE:BEGIN 自動生成（node tools/build-game.js）。直接編集しない -->
-<script src="./game.bundle-1.js?v=d098f57fb9"></script>
-<script src="./game.bundle-fb.js?v=d098f57fb9" data-seg="1" data-v="d098f57fb9"></script>
-<script src="./game.bundle-2.js?v=d098f57fb9"></script>
-<script src="./game.bundle-fb.js?v=d098f57fb9" data-seg="2" data-v="d098f57fb9"></script>
-<script src="./game.bundle-3.js?v=d098f57fb9"></script>
-<script src="./game.bundle-fb.js?v=d098f57fb9" data-seg="3" data-v="d098f57fb9"></script>
-<script src="./game.bundle-4.js?v=d098f57fb9"></script>
-<script src="./game.bundle-fb.js?v=d098f57fb9" data-seg="4" data-v="d098f57fb9"></script>
+<script src="./game.bundle-1.js?v=0be954b544"></script>
+<script src="./game.bundle-fb.js?v=0be954b544" data-seg="1" data-v="0be954b544"></script>
+<script src="./game.bundle-2.js?v=0be954b544"></script>
+<script src="./game.bundle-fb.js?v=0be954b544" data-seg="2" data-v="0be954b544"></script>
+<script src="./game.bundle-3.js?v=0be954b544"></script>
+<script src="./game.bundle-fb.js?v=0be954b544" data-seg="3" data-v="0be954b544"></script>
+<script src="./game.bundle-4.js?v=0be954b544"></script>
+<script src="./game.bundle-fb.js?v=0be954b544" data-seg="4" data-v="0be954b544"></script>
 <!-- GAME-BUNDLE:END -->
 <script src="../shared/are-guard.js"></script>
 <script src="../shared/are-common.js"></script>
+<script src="../shared/feature-panel.js"></script>
+<script src="./feature-panel-init.js"></script>
 <a href="https://arechat.github.io/LearnLab124/" target="_blank" rel="noopener" tabindex="-1" id="areStudyLink" style="position:fixed;right:6px;bottom:2px;z-index:5;font-size:10px;line-height:1.2;color:#888;opacity:.55;text-decoration:none;background:transparent">study124（学習サイト）</a>
 <script src="../shared/title-secrets.js"></script>
 <script src="./title-secrets-attach.js"></script>

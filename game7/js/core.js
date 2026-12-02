@@ -121,11 +121,13 @@
     var g = current, sc = Math.floor(S.score), mult = jackpot ? 2 : 1, gain = Math.floor(sc * g.coinRate * mult * (fromRoulette ? 1.5 : 1));
     var best = save.best[g.id] || 0, rec = sc > best; if(rec) save.best[g.id] = sc;
     save.coins += gain; save.plays++; persist(); paintWallet();
+    try{ if(window.AREFeaturePanel) window.AREFeaturePanel.recordRun("game7", sc); }catch(_e){}
     $("rTitle").textContent = g.icon + " " + g.name;
     $("rScore").textContent = sc;
     $("rInfo").innerHTML = (rec ? "🎉 ベストスコア こうしん！<br>" : "ベスト：" + best + "<br>") + (jackpot ? "📡 通信回復ジャックポット！ コイン 2 倍！<br>" : "") + (fromRoulette ? "🎰 ルーレットボーナス ×1.5" : "");
     $("rCoin").innerHTML = "🪙 +" + gain + "（ぜんぶで " + save.coins + "）";
     SFX[rec ? "fan" : "good"](); show("s-res");
+    try{ if(window.AREQuip) setTimeout(function(){ if(rec && sc > 0) window.AREQuip.best(); else if(sc > 0) window.AREQuip.clear(); else window.AREQuip.over(); }, 700); }catch(_e){}      // ひとこと（#152）
     if(core.onEnd) core.onEnd();
   }
 
@@ -154,7 +156,7 @@
 
   // ---------- ボタン ----------
   $("bRoulette").onclick = roulette;
-  $("rAgain").onclick = roulette;
+  $("rAgain").onclick = function(){ try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} roulette(); };
   $("bPick").onclick = function(){
     $("pickList").innerHTML = GAMES.map(function(g, i){ return '<button type="button" data-i="' + i + '"><span style="font-size:30px">' + g.icon + '</span><span><b>' + g.name + '</b><small>' + g.desc + '</small></span></button>'; }).join("");
     $("pickList").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ fromRoulette = false; start(GAMES[+b.dataset.i]); }; });

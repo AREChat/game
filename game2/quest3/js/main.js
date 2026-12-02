@@ -112,6 +112,7 @@ async function fight(foeIds, opt){
     const bossId = foeIds.find((id) => ctx.data.monsters[id].boss); let bgm = "mainbattle"; if(bossId) bgm = ctx.data.monsters[bossId].bgm || ((story.ch >= 29 && story.ch <= 30) || story.ch >= 39 ? "lastboss" : "midboss"); battle.bgm = bgm;
     foeIds.forEach((id) => ctx.ranch.noteSeen(id)); const res = await battle.run(foeIds, Object.assign({ground}, opt));
     document.body.dataset.mode = "field"; ctx.UI.stopSkip();
+    try{ if(window.AREQuip){ if(res === "lose") window.AREQuip.over(); else if(res === "win" && bossId) window.AREQuip.clear(); } }catch(_e){}      // ひとこと（#152）
     if(res === "lose"){ await defeat(); }
     state = prev === "battle" ? "field" : prev; story.hud(); autosave();
     return res;
@@ -257,12 +258,13 @@ async function showTitle(){
     mk("つづきから", () => continueGame(), !any);
     mk("📖 サブストーリー（外伝）", () => subMenu());
     mk("そうさの せつめい", () => showHelp());
+    mk("📊 せんせき分析（AI統計）", () => { if(window.QuestStats) window.QuestStats.showPanel(); });
     mk("🎮 ボタン設定（プロコン）", () => { if(window.AREPadMap) AREPadMap.open(); });
     const fb = mk("🔄 がめんの むき：" + FLIP[cfg.flip || "none"] + "（絵がさかさまなら押す）", () => { fb.textContent = "🔄 がめんの むき：" + nextFlip() + "（絵がさかさまなら押す）"; });
     mk("🗝️ ひみつのコード", () => codeBox());
     mk("🗡️ ARE QUEST（1）へ", () => { location.href = "../../game/index.html"; });
     mk("🎡 ドリームフロンティアへ", () => { location.href = "../../dream-frontier/index.html"; });
-    $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Esc　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
+    $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Fn　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
     window.__bootDone = true;
 }
 function hideTitle(){ $("title").hidden = true; $("hud").hidden = false; document.body.dataset.mode = "field"; }
@@ -459,7 +461,7 @@ function rescue(why){
     if(ctx.S && world){ state = "field"; hold = .3; try{ autosave(); }catch(_e){} UI.toast && UI.toast("うごかなく なったので もとに もどしました（セーブ済み）", 3500); }
     else state = "title";
 }
-// 連続エラー → じどうで もどす。 ひと休みの 自動セーブ。 Escを 3びょう 長おし／右上の ⚠ ボタンで もどす
+// 連続エラー → じどうで もどす。 ひと休みの 自動セーブ。 Fnを 3びょう 長おし／右上の ⚠ ボタンで もどす
 let errRun = 0, escHold = 0, lastAuto = 0, stallT = 0;
 addEventListener("error", () => { errRun++; if(errRun >= 4){ errRun = 0; rescue("エラーが つづいた"); } });
 addEventListener("unhandledrejection", () => { errRun++; if(errRun >= 4){ errRun = 0; rescue("エラーが つづいた"); } });
@@ -467,9 +469,9 @@ addEventListener("keydown", (e) => { if(e.key === "p" || e.key === "P"){ if(Chea
 document.addEventListener("visibilitychange", () => { if(document.hidden && ctx.S && state === "field"){ try{ autosave(); }catch(_e){} } });
 function watchdog(dt){
     if(ctx.S && state === "field"){ lastAuto += dt; if(lastAuto > 60){ lastAuto = 0; try{ autosave(); }catch(_e){} } }
-    // Esc を ずっと おす → もどす
+    // Fn を ずっと おす → もどす
     if(Input.held && (Input.held.cancel || Input.held.menu) && state !== "title"){ escHold += dt; } else escHold = 0;
-    if(escHold > 3){ escHold = 0; rescue("Escの ながおし"); }
+    if(escHold > 3){ escHold = 0; rescue("Fnの ながおし"); }
     // 「はなしかけ中・メニュー中・ビジー」のまま ぜんぜん うごかない ときの ボタン
     const stuck = (state === "busy" || state === "talk" || state === "menu") && !document.getElementById("dlg")?.offsetParent && !document.querySelector("#menu:not([hidden])");
     stallT = stuck ? stallT + dt : 0;

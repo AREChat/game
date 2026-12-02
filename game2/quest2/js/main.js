@@ -111,6 +111,7 @@ async function fight(foeIds, opt){
     const bossId = foeIds.find((id) => ctx.data.monsters[id].boss); let bgm = "mainbattle"; if(bossId) bgm = ctx.data.monsters[bossId].bgm || ((story.ch >= 29 && story.ch <= 30) || story.ch >= 39 ? "lastboss" : "midboss"); battle.bgm = bgm;
     foeIds.forEach((id) => ctx.ranch.noteSeen(id)); const res = await battle.run(foeIds, Object.assign({ground}, opt));
     document.body.dataset.mode = "field"; ctx.UI.stopSkip();
+    try{ if(window.AREQuip){ if(res === "lose") window.AREQuip.over(); else if(res === "win" && bossId) window.AREQuip.clear(); } }catch(_e){}      // ひとこと（#152）
     if(res === "lose"){ await defeat(); }
     state = prev === "battle" ? "field" : prev; story.hud(); autosave();
     return res;
@@ -254,6 +255,7 @@ async function showTitle(){
     mk("つづきから", () => continueGame(), !any);
     mk("📖 サブストーリー（外伝）", () => subMenu());
     mk("そうさの せつめい", () => showHelp());
+    mk("📊 せんせき分析（AI統計）", () => { if(window.QuestStats) window.QuestStats.showPanel(); });
     mk("🎮 ボタン設定（プロコン）", () => { if(window.AREPadMap) AREPadMap.open(); });
     const fb = mk("🔄 がめんの むき：" + FLIP[cfg.flip || "none"] + "（絵がさかさまなら押す）", () => { fb.textContent = "🔄 がめんの むき：" + nextFlip() + "（絵がさかさまなら押す）"; });
     mk("🗡️ ARE QUEST（1）へ", () => { location.href = "../../game/index.html"; });
@@ -261,7 +263,7 @@ async function showTitle(){
     mk("🃏 ARE CARD へ", () => { location.href = "../../game4/index.html"; });
     mk("🔎 推理ゲームへ", () => { location.href = "../../game5/index.html"; });
     mk("🎡 ドリームフロンティアへ", () => { location.href = "../../dream-frontier/index.html"; });
-    $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Esc　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
+    $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Fn　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
     window.__bootDone = true;
 }
 function hideTitle(){ $("title").hidden = true; $("hud").hidden = false; document.body.dataset.mode = "field"; }

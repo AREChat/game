@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><script src="../../protect.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><script src="../../shared/are-fnkey.js"></script>
+<script src="../../shared/are-say.js"></script>
+<script src="../../protect.js"></script><script src="../../shared/are-sync.js?v=1"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ARE QUEST 2 手順書</title>
 <style>
 body{font-family:"Hiragino Kaku Gothic ProN","Meiryo",system-ui,sans-serif;max-width:46em;margin:0 auto;padding:1em 1em 4em;line-height:1.75;color:#1a1d33;background:#f6f7fc}
@@ -18,11 +20,11 @@ kbd{background:#fff;border:1px solid #889;border-bottom-width:2px;border-radius:
 <tr><th>うごく</th><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> または 矢印キー</td></tr>
 <tr><th>走る</th><td><kbd>Shift</kbd> を押しながら移動</td></tr>
 <tr><th>話す・調べる・決定</th><td><kbd>Space</kbd> / <kbd>Enter</kbd> / <kbd>F</kbd>（人に近づくと「話す」の表示が出ます）</td></tr>
-<tr><th>戻る・キャンセル</th><td><kbd>X</kbd> / <kbd>Backspace</kbd> / <kbd>Esc</kbd>　※会話中に押すと、その会話をスキップします</td></tr>
-<tr><th>メニュー</th><td><kbd>Esc</kbd> / <kbd>Tab</kbd> / <kbd>M</kbd> / <kbd>I</kbd>（つよさ・どうぐ・セーブ・せってい）</td></tr>
+<tr><th>戻る・キャンセル</th><td><kbd>X</kbd> / <kbd>Backspace</kbd> / <kbd>Fn</kbd>　※会話中に押すと、その会話をスキップします</td></tr>
+<tr><th>メニュー</th><td><kbd>Fn</kbd> / <kbd>Tab</kbd> / <kbd>M</kbd> / <kbd>I</kbd>（つよさ・どうぐ・セーブ・せってい）</td></tr>
 <tr><th>オート会話</th><td><kbd>V</kbd>（ONの間は画面上部に「AUTO」が出て、会話ボックスの下に進行バーが伸びます）</td></tr>
 <tr><th>カメラ</th><td><kbd>Q</kbd> / <kbd>E</kbd>、またはマウスでドラッグ</td></tr>
-<tr><th>戦闘</th><td>↑↓（W/S）で選び、<kbd>Space</kbd>で決定。「おまかせ」で自動戦闘（<kbd>X</kbd> / <kbd>Esc</kbd> で解除）</td></tr>
+<tr><th>戦闘</th><td>↑↓（W/S）で選び、<kbd>Space</kbd>で決定。「おまかせ」で自動戦闘（<kbd>X</kbd> / <kbd>Fn</kbd> で解除）</td></tr>
 </table>
 
 <h2>2. 操作（Proコントローラー・ゲームパッド）</h2>
@@ -98,10 +100,10 @@ kbd{background:#fff;border:1px solid #889;border-bottom-width:2px;border-radius:
 <li><b>友披露</b>：トランプの4人対戦（同じ数を、場より強く出して先に上がる）。順位でコイン。</li>
 <li><b>タイピングチャレンジ</b>：出てきた言葉をローマ字で入力（スマホは画面タップでキーボード）。</li>
 <li><b>AREの達人</b>：落ちてくる丸を「ドン／カッ」に合わせて叩くリズムゲーム。</li>
-<li>すべてキーボード・ゲームパッド・タッチで遊べます。Escで途中でやめられます（コインは入りません）。</li></ul>
+<li>すべてキーボード・ゲームパッド・タッチで遊べます。Fnで途中でやめられます（コインは入りません）。</li></ul>
 
 <h2>11. ドリーム・フロンティア（3Dテーマパーク）</h2>
-<p>町の「ドリーム・フロンティア入口」から入ります。<code>dream-frontier/</code> フォルダを <code>game2/</code> と<strong>同じ階層</strong>（例：<code>ARE/game2/</code> と <code>ARE/dream-frontier/</code>）に置くと、本格版の3Dテーマパーク（14のアトラクション・スタンプラリー）が開きます。見つからない時は、内蔵のミニパークが開きます。</p>
+<p>町の「ドリーム・フロンティア入口」から入ります。<code>dream-frontier/</code> フォルダを <code>game2/</code> と<strong>同じ階層</strong>（例：<code>ARE/game2/</code> と <code>ARE/dream-frontier/</code>）に置くと、本格版の3Dテーマパーク（20以上のアトラクション・スタンプラリー）が開きます。見つからない時は、内蔵のミニパークが開きます。</p>
 <ul><li>スタンプを1つ集めるたびに コイン10まい／14こ全部で コイン300・500G・称号「ドリーム全制覇者」（1回だけ）。</li><li>右下の「✕ まちへ もどる」で いつでも もどれます。</li></ul>
 <p>くわしい 説明・公開方法は <code>dream-frontier/README.md</code> を見てください。</p>
 <h2>12. ストーリーの順番</h2>
