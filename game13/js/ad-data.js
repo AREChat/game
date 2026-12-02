@@ -74,17 +74,17 @@
     var D = function(id, em, n, cost, hpc, mp, gain, tag){ return {id: id, em: em, n: n, cost: cost, hp: hpc, mp: mp, gain: gain || {}, tag: tag}; };
     AD.reg(AD.DEST, AD.DESTMAP, [
         D("camp", "⛺", N("山のキャンプ", "Mountain camping", "山中露营", "산 캠핑"), 15000, 6, 20, {hlt: 1}),
-        D("tokyo", "🗼", N("東京のまち歩き", "Tokyo city walk", "东京城市漫步", "도쿄 시내 산책"), 18000, 4, 14, {chm: 1}),
-        D("fuji", "🗻", N("富士山の日の出", "Mt. Fuji sunrise", "富士山日出", "후지산 일출"), 22000, 10, 22, {hp: 0, hlt: 2}),
-        D("kyoto", "⛩️", N("京都ひとり旅", "Solo Kyoto trip", "京都独旅", "교토 혼자 여행"), 25000, 5, 20, {knw: 2}),
-        D("osaka", "🐙", N("大阪食べ歩き", "Osaka street food", "大阪吃吃喝喝", "오사카 먹방"), 30000, 5, 22, {soc: 1}),
+        D("tokyo", "🗼", N("ルミナ市のまち歩き", "Lumina city walk", "卢米娜市城市漫步", "루미나 시내 산책"), 18000, 4, 14, {chm: 1}),
+        D("fuji", "🗻", N("星峰山の日の出", "Mt. Hoshimine sunrise", "星峰山日出", "호시미네산 일출"), 22000, 10, 22, {hp: 0, hlt: 2}),
+        D("kyoto", "⛩️", N("月夜の古都ひとり旅", "Solo trip to the moonlit old town", "月夜古都独旅", "달밤의 고도 혼자 여행"), 25000, 5, 20, {knw: 2}),
+        D("osaka", "🐙", N("港町食べ歩き", "Harbor-town street food", "港町吃吃喝喝", "항구 마을 먹방"), 30000, 5, 22, {soc: 1}),
         D("onsen", "♨️", N("温泉でのんびり", "Hot-spring trip", "泡温泉放松", "온천 여행"), 35000, 0, 24, {hlt: 3}),
         D("island", "🏝️", N("離島のんびり旅", "Remote island", "离岛悠闲游", "섬 여행"), 55000, 5, 26, {hlt: 1}),
-        D("okinawa", "🌺", N("沖縄の海", "Okinawa sea", "冲绳的海", "오키나와 바다"), 60000, 5, 26, {chm: 1}),
-        D("hokkaido", "❄️", N("北海道の雪まつり", "Hokkaido snow", "北海道雪景", "홋카이도 눈"), 70000, 6, 24, {knw: 1}),
-        D("korea", "🇰🇷", N("韓国のカフェ巡り", "Seoul café tour", "韩国咖啡馆巡礼", "서울 카페 투어"), 70000, 5, 24, {chm: 2}),
-        D("taiwan", "🏮", N("台湾の夜市", "Taiwan night market", "台湾夜市", "대만 야시장"), 85000, 6, 26, {soc: 2}),
-        D("europe", "🗽", N("ヨーロッパ1週間", "A week in Europe", "欧洲一周", "유럽 일주일"), 280000, 8, 35, {knw: 4, chm: 2, soc: 2})
+        D("okinawa", "🌺", N("南の島の海", "Southern island sea", "南岛的海", "남쪽 섬의 바다"), 60000, 5, 26, {chm: 1}),
+        D("hokkaido", "❄️", N("北の国の雪まつり", "Northern snow festival", "北国雪祭", "북쪽 나라 눈 축제"), 70000, 6, 24, {knw: 1}),
+        D("korea", "☕", N("海の向こうのカフェ巡り", "Overseas café tour", "海外咖啡馆巡礼", "바다 건너 카페 투어"), 70000, 5, 24, {chm: 2}),
+        D("taiwan", "🏮", N("海の向こうの夜市", "Overseas night market", "海外夜市", "바다 건너 야시장"), 85000, 6, 26, {soc: 2}),
+        D("europe", "🏰", N("石畳の街で1週間", "A week in cobblestone towns", "石板路小镇一周", "돌길 마을에서 일주일"), 280000, 8, 35, {knw: 4, chm: 2, soc: 2})
     ]);
 
     // ---- 行動 ----
