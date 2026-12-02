@@ -303,6 +303,7 @@
         ends[id] = (ends[id] || 0) + 1; ST.achieved(S).forEach(function(a){ if(!ach[a]){ ach[a] = 1; newAch.push(a); } });
         for(var k in S.stars) stars[k] = Math.max(stars[k] || 0, S.stars[k]);
         var bestF = store.get("bestFans", 0), isBest = S.fans > bestF; if(isBest) bestF = S.fans;
+        try{ if(window.AREQuip) setTimeout(function(){ if(isBest) window.AREQuip.best(); else window.AREQuip.clear(); }, 1500); }catch(_e){}      /* ひとこと（#152） */
         store.set("ends", ends); store.set("ach", ach); store.set("stars", stars); store.set("bestFans", bestF); store.set("runs", store.get("runs", 0) + 1);
         G.endInfo = {id: id, isNew: isNew, newAch: newAch, isBest: isBest, bestF: bestF};
         show("end");
@@ -383,13 +384,13 @@
     }
     window.addEventListener("agegate-ok", padSync);
     window.addEventListener("storage", function(e){ if(e.key === "are_lang" && G.scr !== "play") show(G.scr); });
-    // B / Esc：とじる・もどる（パッドの B と ＋ も Esc として とどく）
+    // B / Fn：とじる・もどる（パッドの B と ＋ も Fn として とどく）
     var escAt = 0;
     window.addEventListener("keydown", function(e){
         if(e.key !== "Escape") return;
         var nw = performance.now(); if(nw - escAt < 160) return; escAt = nw;
-        if(e.defaultPrevented || (window.GKI && GKI.justClosed && GKI.justClosed())) return;   // GKI が 設定パネルを とじた Esc は ここでは 使わない
-        if(nw - (STU.pausedAt || -1e9) < 80) return;   // 同じ Esc で GKI が ポーズを ひらいた直後は とじない
+        if(e.defaultPrevented || (window.GKI && GKI.justClosed && GKI.justClosed())) return;   // GKI が 設定パネルを とじた Fn は ここでは 使わない
+        if(nw - (STU.pausedAt || -1e9) < 80) return;   // 同じ Fn で GKI が ポーズを ひらいた直後は とじない
         var a = document.activeElement; if(a && a.tagName === "INPUT"){ a.blur(); return; }
         if(document.querySelector(".gki-modal.on")) return;
         var m = document.querySelector(".modal.on[data-closable]"); if(m){ close(m.id); e.preventDefault(); return; }

@@ -182,7 +182,7 @@ export class Park{
         } else if(P.q === 5 && !P.end){
             await this.finale();
         } else if(P.end){ await say("またいつでも あそびに きてね！ ここは ずっと、みんなの 場所だから。");
-        } else await say(["", "グローブは にしの みち。かべは もう ひらいてるよ。", "スカイ・コーストは きたの みち。コースターに のってみてね！", "ミステリー・マナーは ひがしの みち。くらいけど こわくないよ…たぶん。", "ラグーンは みなみの みち。ボートと ランタンが まってる！"][P.q] || "がんばってね！", "もくてきは メニュー（Esc）でも かくにんできるよ。");
+        } else await say(["", "グローブは にしの みち。かべは もう ひらいてるよ。", "スカイ・コーストは きたの みち。コースターに のってみてね！", "ミステリー・マナーは ひがしの みち。くらいけど こわくないよ…たぶん。", "ラグーンは みなみの みち。ボートと ランタンが まってる！"][P.q] || "がんばってね！", "もくてきは メニュー（Fn）でも かくにんできるよ。");
         this.hud();
     }
     async finale(){
@@ -269,7 +269,7 @@ export class Park{
         this._mm = (e) => { if(document.pointerLockElement === cv && this.c.getState() === "park" && !this.c.UI.menuOpen() && !this.c.UI.dlgOpen()){ this.look.yaw -= e.movementX * .0024; this.look.pitch = Math.max(-1.2, Math.min(1.2, this.look.pitch - e.movementY * .0024)); } };
         this._pd = (e) => { if(e.pointerType === "touch"){ this._ty = e.clientY; this._tid = e.pointerId; } }; this._pm = (e) => { if(e.pointerId === this._tid && this.c.getState() === "park" && e.pointerType === "touch"){ this.look.pitch = Math.max(-1.1, Math.min(1.1, this.look.pitch - (e.clientY - this._ty) * .004)); this._ty = e.clientY; } };
         cv.addEventListener("click", this._lockFn); document.addEventListener("mousemove", this._mm); cv.addEventListener("pointerdown", this._pd); cv.addEventListener("pointermove", this._pm);
-        this.hint = 6; this.c.UI.toast("クリックで マウスしてん／Escで メニュー／スペースで しらべる", 4200);
+        this.hint = 6; this.c.UI.toast("クリックで マウスしてん／Fnで メニュー／スペースで しらべる", 4200);
         return new Promise((res) => { this.done = res; });
     }
     close(){

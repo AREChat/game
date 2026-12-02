@@ -1,7 +1,7 @@
 // ===== ギャラクシー・ループ（360°ループの 絶叫コースター）=====
 //  リフトで てっぺんまで → 大ドロップ → ほんものの 360°ループ ×2 → バンク・ヘアピン・コークスクリュー・ヘリックス。
 //  カメラは レールに ぴったり ついて、さかさまの ときも ちゃんと さかさまに なる。ネオンの リングを くぐろう！
-//  E（スマホは 🙌ボタン）で ばんざい！ 3かい いじょうで ボーナス。さいごまで のると スタンプ。ゆっくり おりる ときは Q / Esc。
+//  E（スマホは 🙌ボタン）で ばんざい！ 3かい いじょうで ボーナス。さいごまで のると スタンプ。ゆっくり おりる ときは Q / Fn。
 import {TAU, clamp, lerp, wrapPi, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {buildCourse, simulate, sampleAt, frame, sAtTime, speedAt, gAt} from "./df-x-loop-track.js";
 
@@ -70,7 +70,7 @@ export const loop = {
             R.fin = 1; R.win = true; R.finT = R.t; const bonus = (R.banzai >= 3 ? 20 : 0) + (R.rings >= RING_S.length ? 20 : 0); g.sv.coins += bonus; g.sv.best_loop = Math.max(g.sv.best_loop || 0, Math.round(R.inv * 10) / 10);
             g.ui.toast("🎢 おつかれさま！ リング " + R.rings + "/" + RING_S.length + "　さかさま " + R.inv.toFixed(1) + "びょう　ばんざい " + R.banzai + "かい" + (bonus ? "  ボーナス +" + bonus + "コイン" : ""), 6200); g.sfx("gold");
         }
-        if(R.fin && R.t - R.finT > 5.2) g.endRide(true, true);
+        if(R.fin && R.t - R.finT > 3.2) g.endRide(true, true);   // ゴール（のりばに ついた）あと 3.2びょう で おりる 場面へ
         R.camShake = clamp(R.v / 30, 0, 1); updateHud(R);
     },
     camera(g, R){

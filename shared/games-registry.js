@@ -10,8 +10,8 @@
   var D = window.AREGamesData;
   if(!D){ try{ console.error("AREGames: games-data.js が読めていません"); }catch(_e){} return; }
   var LANGS = D.langs, LOG_KEY = "are_play_log", LANG_KEY = "are_lang", LAST_KEY = "are_game_last";
-  var OK_BACK = /^https:\/\/arechat\.github\.io\/(ARE|AREDA)\/(chat|login)(\.html)?(\?[^#]*)?$/;
-  var OK_REF = /^(https:\/\/arechat\.github\.io\/(ARE|AREDA)\/)/;
+  var OK_BACK = /^https:\/\/arechat\.github\.io\/ARE\/(chat|login)(\.html)?(\?[^#]*)?$/;
+  var OK_REF = /^(https:\/\/arechat\.github\.io\/ARE\/)/;
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(_e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(_e){ return false; } }
@@ -30,6 +30,7 @@
     backChat: {ja: "← チャットへもどる", en: "← Back to chat", zh: "← 返回聊天", ko: "← 채팅으로 돌아가기"},
     backChat2: {ja: "💬 チャットへもどる", en: "💬 Back to chat", zh: "💬 返回聊天", ko: "💬 채팅으로 돌아가기"},
     learn: {ja: "📚 学習サイト（LearnLab124）", en: "📚 Study site (LearnLab124)", zh: "📚 学习网站（LearnLab124）", ko: "📚 학습 사이트(LearnLab124)"},
+    guide: {ja: "📘 攻略ガイド", en: "📘 Strategy guide", zh: "📘 攻略指南", ko: "📘 공략 가이드"},
     help: {ja: "❓ あそびかた・よくある質問", en: "❓ How to play & FAQ", zh: "❓ 玩法与常见问题", ko: "❓ 플레이 방법·자주 묻는 질문"},
     chipsLabel: {ja: "ゲームのしぼりこみ", en: "Filter games", zh: "筛选游戏", ko: "게임 거르기"},
     all: {ja: "すべて", en: "All", zh: "全部", ko: "전체"},

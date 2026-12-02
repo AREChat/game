@@ -152,6 +152,18 @@ export const Snd = {
             pop: () => { tone(880, .06, "triangle", .16); tone(1320, .08, "triangle", .12, .04); },
             cheer: () => [523, 659, 784, 988, 1175].forEach((f, i) => tone(f, .22, "triangle", .14, i * .07)),
             crash: () => { burst(160, .8, .6, .7); burst(900, .4, .4, 1.1); tone(68, .9, "sawtooth", .28); tone(46, 1.1, "square", .2, .03); tone(1500, .1, "square", .1); [0, 1, 2, 3].forEach((i) => tone(300 - i * 50, .2, "sawtooth", .12, .18 + i * .08)); },
+            // チーズ遺跡の 演出（2026-11-29）
+            fall: () => { for(let i = 0; i < 22; i++) tone(1100 - i * 38, .16, "sine", .08, i * .07); },                                  // ひゅーーー（おちる）
+            chime: () => [1319, 1760, 2349, 2637, 3136].forEach((f, i) => tone(f, .5, "sine", .1, i * .09)),                         // ひかりに つつまれる
+            fire: () => { burst(300, 1.3, .5, .6); burst(900, .9, .25, 1.2); tone(90, 1.2, "sawtooth", .12); },                      // ボォーッ（ひを ふく）
+            slide: () => { for(let i = 0; i < 10; i++) tone(210 - i * 7, .22, "sine", .05, i * .1); burst(500, 1.0, .12, .8); },     // ずるずる（チーズの かわを すべる）
+            shutter: () => { tone(3200, .03, "square", .1); tone(1800, .05, "square", .1, .05); burst(2500, .1, .2, 2); },           // パシャッ
+            heart: () => { tone(56, .16, "sine", .4); tone(50, .22, "sine", .3, .17); },   // ドクン・ドクン（しんぞうの おと）
+            thunk: () => { tone(90, .18, "square", .16); burst(300, .12, .2, 1); },
+            whomp: () => { tone(60, .5, "sawtooth", .22); tone(40, .6, "square", .14, .02); burst(160, .4, .3, .8); },
+            tick: () => tone(1800, .03, "square", .05),
+            plop: () => { tone(500, .08, "sine", .14); tone(260, .14, "sine", .14, .06); },
+            lift: () => [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { tone(2300, .03, "square", .04, i * .13); tone(95, .06, "square", .05, i * .13 + .02); }),   // ガチャガチャ（のぼる）
             smash: () => { burst(130, 1.0, .65, .6); burst(1200, .5, .45, 1.0); tone(60, 1.2, "sawtooth", .3); tone(40, 1.4, "square", .22, .04); [0, 1, 2, 3, 4, 5].forEach((i) => tone(900 + i * 220, .14, "triangle", .1, .25 + i * .05)); }
         };
         if(sounds[name]) sounds[name]();

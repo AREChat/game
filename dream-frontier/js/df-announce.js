@@ -2,12 +2,12 @@
 //  どの のりものでも、はじまり・みどころ・おわりに ガイドさんの 声と 字幕、こうかおん・ぱっと ひかる・おおきな もじ が はいる。
 //  せりふの 表は df-announce-lines.js（tools/ann_data.py から 自動生成）。コスモ・チーズいせきは 自前の 声なので ここでは なにもしない。
 //  声は すべて この ゲームの オリジナル（音声合成）。
-import {speak, stopVoices, capShow, capHide, fxFlash, fxBoom, fxClear, WHO} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, voiceTick, capShow, capHide, fxFlash, fxBoom, fxClear, trackAudio, WHO} from "./df-voice.js";
 import {ANN_LINES, ANN_END} from "./df-announce-lines.js";
 import {rideTotal} from "./df-ride.js";
 import {Snd} from "./audio.js";
 
-const OWN = {cosmo: 1, cheese: 1, queue: 1};
+const OWN = {cosmo: 1, cheese: 1, queue: 1, splash: 1};
 const BASE = new URL("../voice/", import.meta.url).href;
 const SFX = new Set(["bell", "door", "clack", "belt", "whoosh", "sparkle", "rumble", "warp", "alarm", "boing", "pop", "cheer", "crash", "smash", "boo", "drop", "splash", "gold", "coin", "start", "fan", "hit", "shot"]);
 
@@ -33,11 +33,19 @@ function fire(g, R, a, L){
     }
 }
 
+// のりものが 自分で 出す「ふきだし」の 文が、アナウンスの せりふと おなじ なら true（おなじ 文を 2回 出さない：字幕は 声に あわせて 出す）
+const nz = (t) => String(t || "").replace(/[\s\u3000。、！？!?…♪・「」（）()]/g, "");
+export function annHas(id, text){
+    if(OWN[id]) return false; const ls = ANN_LINES[id]; if(!ls) return false; const n = nz(text);
+    return !!n && ls.some((L) => !L.nc && nz(L.tx) === n);
+}
+
 // 毎フレーム（updateRide の さいしょ）
 export function annTick(g, R, a){
     if(OWN[a.id]) return;
     const lines = ANN_LINES[a.id]; if(!lines) return;
     const st = R.ann || (R.ann = {done: {}});
+    if(!st.pre){ st.pre = 1; stopVoices(R); preloadVoices(lines.map((L) => L.id)); }   // さいしょの 1回：まえの 声を とめて、この のりものの 声を 先読み
     const fr = progress(g, R, a);
     for(let i = 0; i < lines.length; i++){
         const L = lines[i]; if(st.done[i]) continue; const w = L.w; let go = false;
@@ -46,7 +54,7 @@ export function annTick(g, R, a){
         else if(typeof w === "string" && w[0] === "t") go = R.t >= parseFloat(w.slice(1));
         if(go){ st.done[i] = 1; fire(g, R, a, L); break; }   // 1フレームに 1つだけ（かさなりを さける）
     }
-    if(R.cap) capShow(R, g);
+    if(R.cap) capShow(R, g); else voiceTick(g);
 }
 
 // のりものを おりる ときに（endRide から）：声を とめて、おわりの ひとこと
@@ -55,6 +63,6 @@ export function annEnd(g, R, a, ok){
     stopVoices(R); capHide();
     if(!ok || !ANN_LINES[a.id] || !Snd.isOn()) return;
     const keys = Object.keys(ANN_END), k = keys[Math.floor(Math.random() * keys.length)], L = ANN_END[k];
-    try{ const au = new Audio(BASE + "ann_" + k + ".mp3"); au.volume = Math.max(0, Math.min(1, .5 + Snd.getSeVol() * .6)); au.play().catch(() => {}); }catch(_e){}
+    try{ const au = new Audio(BASE + "ann_" + k + ".mp3"); au.volume = Math.max(0, Math.min(1, .5 + Snd.getSeVol() * .6)); trackAudio(au); au.play().catch(() => {}); }catch(_e){}
     try{ g.ui.toast((WHO[L.who] || "") + "：" + L.tx, 2600); }catch(_e){}
 }

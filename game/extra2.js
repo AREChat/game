@@ -38,7 +38,7 @@ function tqGuideView(){
     let h = '<h2>❓ こまったときは</h2>' +
         '<div class="card"><b>🎯 いま やること</b><div>' + esc(tqObjective()) + '</div></div>' +
         '<div class="card"><b>📖 ここまでの ものがたり</b><div class="meta" style="white-space:pre-wrap">' + esc(story) + '</div></div>' +
-        '<div class="card"><b>🎮 そうさ</b><div class="meta">いどう：矢印キー／WASD／十字ボタン　はなす・しらべる：Enter／Z／Aボタン　メニュー：X／M　もどる：Esc／X</div></div>';
+        '<div class="card"><b>🎮 そうさ</b><div class="meta">いどう：矢印キー／WASD／十字ボタン　はなす・しらべる：Enter／Z／Aボタン　メニュー：X／M　もどる：Fn／X</div></div>';
     faq.forEach((q) => { h += '<div class="card"><b>Q. ' + esc(q[0]) + '</b><div class="meta">' + esc(q[1]) + '</div></div>'; });
     h += '<div class="card meta">くわしい てじゅんしょは <a href="https://arechat.github.io/ARE/help.html#rpg" target="_blank" rel="noopener noreferrer" style="color:#9fd0ff">help.html の「RPG 手順書」</a> に あります。</div>';
     return h;

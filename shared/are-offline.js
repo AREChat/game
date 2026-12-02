@@ -127,6 +127,57 @@
     addEventListener("resize", settle); addEventListener("orientationchange", settle);
   }
   window.areOfflinePanel = open;
-  function init(){ paint(); fab(); }
+
+  // ---- ⚙ 共通せってい を ぜんぶの ゲームに（まだ 読みこまれていなければ いっしょに 読む）----
+  function loadCommon(){
+    if(NEED || window.AREsettings || document.getElementById("areCommonJs") || document.querySelector('script[src*="are-common.js"]')) return;
+    var s = document.createElement("script"); s.id = "areCommonJs"; s.src = ROOT + "shared/are-common.js"; s.async = true; document.head.appendChild(s);
+  }
+
+  // ---- ネットに 1分 つながったら、のこりの 画像を じどうで 保存（音楽は 大きいので ボタンで）----
+  // 省データ・モバイル回線・「ネットで じどう保存」オフ のときは しない。見えていない間は 止める。1回 おわれば 次の更新まで しない。
+  var curV = "", AUTO_AFTER = 60000, autoStarted = false, onlineMs = 0, lastTick = Date.now();
+  function autoOk(){
+    var st = window.AREsettings ? window.AREsettings.get() : {}, cn = navigator.connection || {};
+    if(st.auto === false || st.saver || cn.saveData || cn.type === "cellular" || /(^|-)2g$/.test(cn.effectiveType || "")) return false;
+    return !NEED && !running && navigator.onLine !== false && !document.hidden && "caches" in window;
+  }
+  async function autoRun(){
+    if(autoStarted) return; autoStarted = true;
+    try{
+      var data = await loadList(); curV = data.v;
+      if(ls("are-off-auto") === data.v){ return; }
+      var c = await caches.open("are-media"), todo = [];
+      for(var i = 0; i < data.image.length; i++){ var u = new URL(data.image[i], ROOT).href; if(!(await c.match(u))) todo.push(u); }
+      try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_e){}
+      var done = 0, fail = 0, k = 0, tip = null;
+      function note(t){
+        if(!tip){ tip = document.createElement("div"); tip.id = "areAutoSave"; tip.setAttribute("role", "status"); tip.style.cssText = "position:fixed;right:max(6px,env(safe-area-inset-right));top:max(34px,env(safe-area-inset-top));z-index:2147483000;pointer-events:none;font:700 11px/1.3 system-ui,sans-serif;padding:3px 9px;border-radius:999px;background:rgba(16,22,46,.85);color:#cfe;border:1px solid #6b7cff"; document.body.appendChild(tip); }
+        tip.textContent = t;
+      }
+      async function worker(){
+        while(k < todo.length){
+          while(!autoOk()){ if(navigator.onLine === false && !document.hidden){} await new Promise(function(r){ setTimeout(r, 4000); }); if(k >= todo.length) return; }
+          var url = todo[k++];
+          try{ var res = await fetch(url); if(res && res.status === 200) await c.put(url, res); else fail++; }
+          catch(e){ fail++; if(e && e.name === "QuotaExceededError"){ k = todo.length; } }
+          done++; if(done % 20 === 0 || done === todo.length) note("📥 " + Math.round(done * 100 / todo.length) + "%");
+        }
+      }
+      if(todo.length){ note("📥 0%"); await Promise.all([worker(), worker()]); }
+      if(!fail) ls("are-off-auto", data.v);
+      if(tip){ tip.textContent = fail ? "📥 " + fail + "!" : "📥 ✓"; setTimeout(function(){ try{ tip.remove(); }catch(_e){} }, 3500); }
+    }catch(_e){}
+    autoStarted = !!curV && ls("are-off-auto") === curV;   // おわったら もう 動かさない（しっぱい時は 次の読みこみで やりなおす）
+  }
+  setInterval(function(){
+    var now = Date.now(), dt = now - lastTick; lastTick = now;
+    if(autoStarted || dt > 5000) return;
+    if(autoOk()) onlineMs += dt; else return;
+    if(onlineMs >= AUTO_AFTER) autoRun();
+  }, 1000);
+  window.__areOffAuto = {state: function(){ return {autoStarted: autoStarted, onlineMs: onlineMs, ok: autoOk()}; }, kick: function(){ onlineMs = AUTO_AFTER; }};
+
+  function init(){ paint(); fab(); loadCommon(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

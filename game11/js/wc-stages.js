@@ -20,9 +20,9 @@
     add({world: 1, name: T("ばねで ぴょーん", "Spring Up", "弹簧起飞", "스프링으로 점프"), hint: T("おちた ほしを「ばね」で うえに はじこう。", "Bounce the falling star up with a \"spring\".", "用「弹簧」把掉下来的星星弹上去。", "떨어지는 별을 \"스프링\"으로 튕겨 올려요."),
         star: {x: 70, y: 194, vx: 2}, goal: {x: 830, y: 226, w: 110, h: 68}, statics: [G(0, 170, 220), G(0, 960, 480), G(390, 960, 252), B(930, 960, 150, 252)], limit: 2,
         sol: [{w: "ばね", x: 246, y: 470, a: 0}]});
-    add({world: 1, name: T("かぜに のろう", "Ride the Wind", "乘风而行", "바람을 타자"), hint: T("かべが じゃま。「かぜ」を うえむきに ふかせて ほしを もちあげよう。", "A wall blocks the way. Blow the star up and over with \"wind\".", "有墙挡路，用向上的「风」把星星吹过去。", "벽이 막고 있어요. \"바람\"을 위로 불게 해요."),
-        star: {x: 70, y: 414, vx: 3}, goal: {x: 830, y: 406, w: 110, h: 68}, statics: [G(0, 960, 440), B(480, 520, 290, 440), B(930, 960, 340, 440)], limit: 2,
-        sol: [{w: "つよい かぜ", x: 440, y: 380, a: -90}]});
+    add({world: 1, name: T("かぜに のろう", "Ride the Wind", "乘风而行", "바람을 타자"), hint: T("ほしは たにに おちるよ。たにの なかに「かぜ」を おくと、うえに ふきあげて むこうの がけに のせてくれるよ。（かぜは うえむき）", "The star falls into a valley. Put \"wind\" in the valley to blow it up onto the far cliff. (Wind blows upward.)", "星星会掉进山谷。在谷底放一阵「风」，把它吹到对面的悬崖上。（风默认向上吹）", "별이 골짜기로 떨어져요. 골짜기에 \"바람\"을 놓아 건너편 절벽으로 올려 보내요. (바람은 위로 불어요)"),
+        star: {x: 70, y: 264, vx: 3}, goal: {x: 830, y: 266, w: 110, h: 68}, statics: [G(0, 300, 300), G(300, 640, 440), G(640, 960, 300), B(930, 960, 200, 300)], limit: 2,
+        sol: [{w: "かぜ", x: 500, y: 360, a: -90}]});
     add({world: 1, name: T("ふうせんで ふわり", "Balloon Lift", "气球升空", "풍선으로 둥실"), hint: T("ほしの とおり道に「ふうせん」を おくと、ほしが ふわっと うかぶよ。てんじょうの ななめを すべって ゴールへ！", "Put a \"balloon\" in the star's path. It floats up and slides along the slanted roof to the goal.", "在星星必经之路放一个「气球」，星星会飘起来，沿着斜顶滑向终点。", "별이 지나가는 길에 \"풍선\"을 놓으면 떠올라 비스듬한 천장을 따라 골로 가요."),
         star: {x: 70, y: 414, vx: 2.5}, goal: {x: 800, y: 70, w: 150, h: 140}, statics: [G(0, 960, 440), [480, 150, 520, 20, -20]], limit: 2,
         sol: [{w: "ふうせん", x: 330, y: 414, a: 0}]});
@@ -57,6 +57,9 @@
     add({world: 2, name: T("ひとつ おいて もやす", "Bridge and Burn", "架桥再点火", "다리 놓고 불 붙이기"), hint: T("ようがんの むこうに、きの かべ。はしを かけて、「ひ」で かべを もやそう。", "Lava, then a wooden wall. Bridge it, then burn the wall with \"fire\".", "熔岩对面还有木墙。先架桥，再用「火」烧墙。", "용암 건너에 나무 벽. 다리를 놓고 \"불\"로 벽을 태워요."),
         star: {x: 70, y: 314, vx: 3}, goal: {x: 850, y: 306, w: 100, h: 68}, statics: [G(0, 250, 340), G(550, 960, 340)], lava: [[400, 505, 300, 130]],
         preset: [{w: "おおきい はし", x: 720, y: 240, a: 90, fixed: 1}], limit: 3, sol: [{w: "おおきい ぼう", x: 400, y: 332, a: 0}, {w: "ひ", x: 720, y: 300, a: 0}]});
+
+    var GEN = root.WCStagesGen || (typeof require !== "undefined" ? (function(){ try{ return require("./wc-stages-gen.js"); }catch(_e){ return null; } })() : null);   // 15〜：じどう せいせい（tools/g11-wc-gen.js）
+    if(GEN) GEN.forEach(add);
 
     root.WCStages = S;
     if(typeof module !== "undefined" && module.exports) module.exports = S;

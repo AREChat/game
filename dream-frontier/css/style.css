@@ -117,3 +117,39 @@ body.riding #bTp{display:none}
 .tpg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tpg button{padding:11px 8px;min-height:44px;font-size:13px;line-height:1.25}
 @media(max-width:520px){.tpg{grid-template-columns:1fr}}
+body.riding #hudObj{display:none!important}   /* のりものに のっている あいだは「つぎの もくてき」を かくす（のりものの タイトルと かさなるため）*/
+body.x-mod #hud{display:none}   /* モジュールの のりもの（コスモ・チーズ・ログ…）は 自分の タイトルを 上に だすので、コイン バーは ひっこめる（かさなり ゼロ）*/
+
+/* ===== ライド中の ひょうじ かさなり ゼロ（PC よこ／スマホ たて・よこ）：tools/df-overlay-e2e.js で ぜんぶの のりものを しらべる ===== */
+#engineTag{bottom:16px}                         /* したの「study124」リンクと かさなる のを やめる */
+body.riding #areaName{display:none}             /* ライド中は エリア名を ださない（トーストと かさなる） */
+body.riding #rideHud{bottom:42px}               /* ひだりしたの「オフライン準備」・みぎしたの 描画/study124 の うえに */
+body.x-mod #rideHud{display:none}               /* モジュールは 自分の タイトルを だす */
+body.x-mod #toast{left:108px;right:136px;top:8px;transform:none;width:fit-content;max-width:none;margin:0 auto;padding:6px 12px;font-size:clamp(10px,2.4vw,14px);line-height:1.35;border-radius:12px}
+body.x-mod #toast.on{transform:none}            /* うえの まんなか（ホーム／チャットと、オート／テレポの あいだ） */
+@media(max-height:440px){.splpho{left:50% !important;top:8px !important;width:min(30vw,170px) !important;margin-left:calc(-1 * min(15vw,85px))}}   /* スマホ よこ：しゃしんを うえの まんなかに（字幕と かさねない） */
+
+/* ===== 横向きの スマホ（ひくい がめん）の タッチ そうさ：ボタン・字幕・ヒントが かさならない ように ならべなおす（2026-11-30）=====
+   みぎ：うえから オフライン／メニュー／（つぎのばめんへ・いいね）／おりる・はしる・E は したの よこ一列
+   ひだり：ジョイスティック　まんなか：字幕とヒント（ひだり ひだり 160px〜みぎ 250px の あいだ） */
+@media(orientation:landscape) and (max-height:520px){
+ body.touch #bAct{right:14px;bottom:14px;width:76px;height:76px}
+ body.touch #bRun{right:100px;bottom:16px;width:56px;height:56px}
+ body.touch #bExit{right:166px;bottom:16px;width:56px;height:56px;font-size:13px}
+ body.touch #bMenu{right:12px;top:56px;width:50px;height:50px;font-size:10px;line-height:1.1;white-space:nowrap;padding:0;text-align:center}
+ body.touch #dfTools{top:auto;bottom:100px;right:12px}
+ body.touch #dfTools button{min-height:34px;padding:5px 10px;font-size:12px}
+ body.touch .xsk{top:46px!important;bottom:auto!important;height:auto!important;right:70px!important;font-size:13px!important;padding:5px 12px!important}
+ body.touch .xlk{top:88px!important;bottom:auto!important;height:auto!important;right:70px!important;font-size:13px!important;padding:5px 12px!important}
+ body.touch .xhint{left:160px!important;bottom:8px!important;max-width:calc(100vw - 160px - 250px);font-size:11px!important;line-height:1.3}
+ body.touch #dfCap{left:calc(50% - 45px)!important;width:calc(100vw - 160px - 250px)!important;bottom:24%!important;font-size:clamp(12px,2.4vw,16px)!important}
+ body.touch #dfCap span{padding:4px 10px!important}
+}
+@media(orientation:landscape) and (max-height:520px){ body.touch #engineTag{display:none} }
+@media(orientation:landscape) and (max-height:520px){ body.touch #stick{bottom:44px} }
+@media(orientation:landscape) and (max-height:520px){ body.touch.riding #areOffFab{display:none!important} }   /* ライド中は「オフライン準備」を かくす（そうさ ボタンと かさなるため） */
+@media(orientation:landscape) and (max-height:520px){
+ body.touch.riding #rideHud{bottom:auto;top:54px;left:210px;right:140px;padding:0;font-size:13px;gap:10px;justify-content:center}
+ body.touch.riding #rideHud span{background:rgba(20,20,40,.55);border-radius:10px;padding:3px 10px}
+}
+body:has(#loading:not(.off)) #stick,body:has(#loading:not(.off)) #touch .tb{visibility:hidden}

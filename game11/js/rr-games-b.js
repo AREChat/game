@@ -50,7 +50,7 @@
             if(R.px === undefined){ R.px = i.x; R.py = i.y; }
             if(i.down){
                 var sx = R.px, sy = R.py, ex = i.x, ey = i.y, len = Math.hypot(ex - sx, ey - sy);
-                for(var q = R.it.length - 1; q >= 0; q--){ var t = R.it[q], r = 30 * R.sz + 8, d;
+                for(var q = R.it.length - 1; q >= 0; q--){ var t = R.it[q], r = (t.bomb ? 30 : 30 * R.sz) + 8, d;   /* 「おおきい」ルールは フルーツだけ 切りやすく（💣まで 大きくならない） */
                     if(len > 260 || len < 1) d = dist(ex, ey, t.x, t.y); else { var u = cl(((t.x - sx) * (ex - sx) + (t.y - sy) * (ey - sy)) / (len * len), 0, 1); d = dist(sx + (ex - sx) * u, sy + (ey - sy) * u, t.x, t.y); }
                     if(d < r){ R.it.splice(q, 1); if(t.bomb){ R.lose("bomb"); R.fx(t.x, t.y, "#ff5d7a"); R.sfx("boom"); return; } R.score++; R.fx(t.x, t.y, "#ffe36a"); R.sfx("slash"); if(R.score >= R.need){ R.win(); return; } } }
             }
@@ -60,7 +60,9 @@
         draw: function(R, c){ bg(c, "#3b2a1a", "#150d06"); R.it.forEach(function(t){ E(c, t.e, t.x, t.y, 56 * R.sz); }); if(R.px !== undefined){ c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 3; c.beginPath(); c.arc(R.px, R.py, 10, 0, 6.3); c.stroke(); } hud(c, R.score + " / " + R.need); },
         ai: function(R, i){
             var b = null; R.it.forEach(function(t){ if(t.bomb || t.y > H - 30 || t.y < 80) return; if(!b || t.y < b.y) b = t; });
-            if(b){ var bombNear = R.it.some(function(t){ return t.bomb && dist(t.x, t.y, b.x, b.y) < 70 + 30 * R.sz; }); if(!bombNear){ i.x = b.x; i.y = b.y; i.down = true; return; } }
+            if(b){ var bombNear = R.it.some(function(t){ return t.bomb && dist(t.x, t.y, b.x, b.y) < 70 + 30 * R.sz; }); var sx = R.px === undefined ? b.x : R.px, sy = R.py === undefined ? b.y : R.py, sl = Math.hypot(b.x - sx, b.y - sy), rr = 30 * (R.sz > 1 ? 1 : R.sz) + 14;
+                var pathHit = R.it.some(function(t){ if(!t.bomb) return false; if(sl > 260 || sl < 1) return dist(b.x, b.y, t.x, t.y) < rr; var u = cl(((t.x - sx) * (b.x - sx) + (t.y - sy) * (b.y - sy)) / (sl * sl), 0, 1); return dist(sx + (b.x - sx) * u, sy + (b.y - sy) * u, t.x, t.y) < rr; });   /* すべらせる 線の とちゅうに 💣が あれば まつ */
+                if(!bombNear && !pathHit){ i.x = b.x; i.y = b.y; i.down = true; return; } }
             i.x = R.px === undefined ? 200 : R.px; i.y = R.py === undefined ? 300 : R.py; i.down = false;
         }});
 

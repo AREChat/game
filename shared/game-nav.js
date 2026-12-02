@@ -148,7 +148,7 @@
         if(!window.AREGames) ensureRegistry().then(function(ok){ if(ok) show(window.AREGames); });
         box.addEventListener("click", function(e){ if(e.target === box) close(); });
         document.body.appendChild(box);
-        // ゲーム本体のキー操作が 後ろで動かないようにする（Esc で とじる／Tab・Enter はそのまま使える）
+        // ゲーム本体のキー操作が 後ろで動かないようにする（Fn で とじる／Tab・Enter はそのまま使える）
         onKey = function(e){ if(e.key === "Escape"){ close(); } e.stopPropagation(); };
         window.addEventListener("keydown", onKey, true);
     }

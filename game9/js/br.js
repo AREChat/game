@@ -603,6 +603,7 @@ function hud(){
     $("brZoneT").textContent = S.phase === "plane" ? "✈ ジャンプまで " + Math.max(0, Math.ceil(PLANE_T - S.t)) + "秒（スペース／🪂 でとびおりる）" : S.phase === "glide" ? "🪂 こうか中" : zt;
     $("brZoneT").classList.toggle("bad", z.mode === "shrink" && S.phase === "play");
     $("brStorm").classList.toggle("on", P.alive && P.grounded && !inZone(P.x, P.z));
+    try{ if(window.AREQuip && P.alive) window.AREQuip.hp(P.hp, 100); }catch(_e){}      // ひとこと：HP が ピンチ（#152）
     $("brHp").firstElementChild.style.width = clamp(P.hp, 0, 100) + "%"; $("brHp").lastElementChild.textContent = Math.ceil(P.hp);
     $("brArmor").firstElementChild.style.width = clamp(P.armor, 0, 100) + "%";
     $("brSlots").innerHTML = P.slots.map((s, i) => '<button type="button" class="brSlot' + (i === P.cur ? " on" : "") + '" data-i="' + i + '" style="border-color:' + (s ? RAR[s.rar].css : "#fff3") + '"><span class="k">' + (i + 1) + '</span>' + (s ? WD[s.type].ic + '<b>' + s.mag + '</b>' : "－") + '</button>').join("");
@@ -625,6 +626,7 @@ function showResult(){
     $("brResT").textContent = o.win ? "🏆 ビクトリー・ロワイヤル！" : "💥 " + o.place + "位 でした";
     $("brResB").innerHTML = "生きのこり順位：<b>" + o.place + "位 / " + (S.diff.bots + 1) + "人</b><br>たおした数：<b>" + P.kills + "</b>　あたえたダメージ：<b>" + Math.round(P.dmgDealt) + "</b><br>生きた時間：<b>" + Math.floor(S.t) + "秒</b>　スコア：<b>" + score + "</b>";
     $("brRes").hidden = false; stopBgm();
+    try{ if(window.AREQuip){ if(o.win) window.AREQuip.clear(); else window.AREQuip.over(); } }catch(_e){}      // ひとこと（#152）
     try{
         const rec = JSON.parse(localStorage.getItem("g9_mission_rec") || "{\"runs\":0,\"clears\":0,\"bestScore\":0}");
         rec.brRuns = (rec.brRuns || 0) + 1; if(o.win) rec.brWins = (rec.brWins || 0) + 1; rec.brBestKills = Math.max(rec.brBestKills || 0, P.kills); rec.brBestPlace = Math.min(rec.brBestPlace || 99, o.place);
@@ -686,6 +688,7 @@ function loop(t){
     if(!active) return;
     raf = requestAnimationFrame(loop);
     let dt = (t - lastT) / 1000; lastT = t; if(dt > .05) dt = .05; if(dt < 0) dt = 0;
+    if(window.__g9Paused) return;      // いちじ停止（Fn）
     padFrame(dt);
     step(dt); render(dt);
     hudT -= dt; if(hudT <= 0){ hudT = .08; hud(); }

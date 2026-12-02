@@ -274,6 +274,7 @@ function roundEnd(){
     const b = G.b, S = G.S;
     if(foesAlive().length === 0){ endBattle("win"); return; }
     if(!S.party.some((id) => bAlive(id))){ endBattle("lose"); return; }
+    try{ if(window.AREQuip && S.m.hero){ const hs = tqStat("hero"); window.AREQuip.hp(S.m.hero.hp, hs.maxhp); } }catch(_e){}      // ひとこと：HP が ピンチ（#152）
     b.turn++; if(b.buff.atk > 0) b.buff.atk--; if(b.buff.def > 0) b.buff.def--;
     if(S.cx.areall) S.gauge = 100;
     b.text = b.log.slice(-8).join("\n"); b.busy = false; render(); scheduleAuto();
@@ -282,6 +283,7 @@ function endBattle(res){
     const b = G.b, S = G.S, log = b.log.slice(-6);
     if(res === "run"){ G.mode = "map"; G.b = null; G.info = log.join("\n"); render(); tqAutoSave(); return; }
     if(res === "lose"){
+        try{ if(window.AREQuip && !b.spar) window.AREQuip.over(); }catch(_e){}      // ひとこと（#152）
         const spar = b.spar, after = b.after; G.b = null; G.scripts.length = 0; tqHealAll();
         if(spar){
             G.scripts.push({a:(after || []).slice(), i:0}); G.scripts.push({a:[["say", "", "（模擬戦だから、負けても だいじょうぶ！ みんな すぐに 元気に なった。）"]], i:0}); G.mode = "script"; pump(); return;
@@ -307,6 +309,7 @@ function endBattle(res){
     else if(!b.boss && G.rnd() < 0.03){ S.items.omamori = Math.min(99, (S.items.omamori || 0) + 1); lines.push("ふっかつのおまもりを ひろった！"); }
     const ups = tqGain(exp); ups.forEach((u) => lines.push(u));
     if(ups.length) tqCelebrate("LEVEL UP！", "lv"); else if(b.boss) tqCelebrate("VICTORY！", "win");
+    try{ if(window.AREQuip && b.boss) setTimeout(() => window.AREQuip.clear(), 1200); }catch(_e){}      // ひとこと（#152）
     S.party.forEach((id) => { if(S.m[id].hp <= 0) S.m[id].hp = 1; });
     const after = b.after; G.b = null;
     if(G.grind){ G.grind.n++; S.grinds = (S.grinds || 0) + 1; }

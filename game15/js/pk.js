@@ -8,10 +8,10 @@
     var LANGS = ["ja", "en", "zh", "ko"];
     var T = {
         sub: {ja: "流れてくる赤と青の音符を、リズムに合わせて たたこう！", en: "Hit the red and blue notes in time with the music!", zh: "跟着节奏，敲打流过来的红蓝音符！", ko: "흘러오는 빨강·파랑 음표를 리듬에 맞춰 두드려요!"},
-        note: {ja: "絵も音も、ぜんぶ このゲームのオリジナルです。キーボード・タッチ・ゲームパッドで あそべます。せっていで 自分好みに カスタマイズ！", en: "All art and music are original. Play with keyboard, touch or gamepad. Customize everything in Settings!", zh: "画面和音乐全部为原创。可用键盘、触屏或手柄游玩。", ko: "그림과 음악은 모두 오리지널입니다. 키보드·터치·게임패드로 즐겨요."},
+        note: {ja: "絵も音も、ぜんぶ このゲームのオリジナルです。キーボード・タッチ・ゲームパッドで あそべます。せっていで 自分好みに カスタマイズ！", en: "All art and music are original. Play with keyboard, touch or gamepad. Customize everything in Settings!", zh: "画面和音乐全部为原创。可用键盘、触屏或手柄游玩。可在设置中自由定制！", ko: "그림과 음악은 모두 오리지널입니다. 키보드·터치·게임패드로 즐겨요. 설정에서 마음껏 꾸밀 수 있어요!"},
         play: {ja: "あそぶ", en: "Play", zh: "开始", ko: "시작"}, how: {ja: "あそびかた", en: "How to play", zh: "玩法", ko: "하는 법"}, back: {ja: "もどる", en: "Back", zh: "返回", ko: "뒤로"},
         howT: {ja: "あそびかた", en: "How to play", zh: "玩法", ko: "하는 법"},
-        howB: {ja: "<b>🔴 赤い音符（ドン）</b>：<b>F・J</b> キー（ふつうの たいこの まんなか）<br><b>🔵 青い音符（カッ）</b>：<b>D・K</b> キー（ふち）<br><b>大きい音符</b>：2ばいの 点です<br><b>🟡 連打</b>：光っている間、どちらでも たくさん たたく<br><b>🎈 風船</b>：決まった回数 たたくと われて ボーナス！<br><b>魂ゲージ</b>：上の ゲージが 旗（クリアライン）を こえたら クリア。<br>スマホは 画面下の たいこを タッチ。ゲームパッドは A B X Y が 赤、L R ZL ZR・十字が 青。<br><b>⚙ せってい</b>で、スクロールの はやさ・色・音・キーなど 自由に えらべます。「曲の はやさ」と「れんしゅう」で 苦手を 練習！", en: "<b>🔴 Red (Don)</b>: <b>F / J</b> keys (the drum face)<br><b>🔵 Blue (Ka)</b>: <b>D / K</b> keys (the rim)<br><b>Big notes</b> = double points<br><b>🟡 Rolls</b>: tap rapidly while it glows<br><b>🎈 Balloons</b>: hit the shown number of times to pop them for a bonus!<br><b>Soul gauge</b>: fill it past the flag to clear.<br>On phones tap the drum at the bottom. Gamepad: A B X Y = red, L R ZL ZR / D-pad = blue.<br>Open <b>⚙ Settings</b> to change scroll speed, colours, sounds, keys and more. Use tempo + practice to master hard parts!"},
+        howB: {ja: "<b>🔴 赤い音符（ドン）</b>：<b>F・J</b> キー（ふつうの たいこの まんなか）<br><b>🔵 青い音符（カッ）</b>：<b>D・K</b> キー（ふち）<br><b>大きい音符</b>：2ばいの 点です<br><b>🟡 連打</b>：光っている間、どちらでも たくさん たたく<br><b>🎈 風船</b>：決まった回数 たたくと われて ボーナス！<br><b>魂ゲージ</b>：上の ゲージが 旗（クリアライン）を こえたら クリア。<br>スマホは 画面下の たいこを タッチ。ゲームパッドは A B X Y が 赤、L R ZL ZR・十字が 青。<br><b>⚙ せってい</b>で、スクロールの はやさ・色・音・キーなど 自由に えらべます。「曲の はやさ」と「れんしゅう」で 苦手を 練習！", en: "<b>🔴 Red (Don)</b>: <b>F / J</b> keys (the drum face)<br><b>🔵 Blue (Ka)</b>: <b>D / K</b> keys (the rim)<br><b>Big notes</b> = double points<br><b>🟡 Rolls</b>: tap rapidly while it glows<br><b>🎈 Balloons</b>: hit the shown number of times to pop them for a bonus!<br><b>Soul gauge</b>: fill it past the flag to clear.<br>On phones tap the drum at the bottom. Gamepad: A B X Y = red, L R ZL ZR / D-pad = blue.<br>Open <b>⚙ Settings</b> to change scroll speed, colours, sounds, keys and more. Use tempo + practice to master hard parts!", zh: "<b>🔴 红色音符（咚）</b>：<b>F·J</b> 键（鼓面）<br><b>🔵 蓝色音符（咔）</b>：<b>D·K</b> 键（鼓边）<br><b>大音符</b>：双倍得分<br><b>🟡 连打</b>：发光期间用任意键猛敲<br><b>🎈 气球</b>：敲够指定次数就会爆开，获得奖励！<br><b>魂槽</b>：上方的魂槽超过旗帜（通关线）就算通关。<br>手机请触摸屏幕下方的太鼓。手柄：A B X Y 为红，L R ZL ZR·十字键为蓝。<br>在<b>⚙ 设置</b>中可自由选择滚动速度、颜色、音效、按键等。用“曲速”和“练习”攻克弱项！", ko: "<b>🔴 빨간 음표(동)</b>: <b>F·J</b> 키(북 가운데)<br><b>🔵 파란 음표(캇)</b>: <b>D·K</b> 키(북 테두리)<br><b>큰 음표</b>: 2배 점수<br><b>🟡 연타</b>: 빛나는 동안 아무 키로 여러 번 두드려요<br><b>🎈 풍선</b>: 정해진 횟수만큼 두드리면 터지며 보너스!<br><b>혼 게이지</b>: 위쪽 게이지가 깃발(클리어 라인)을 넘으면 클리어.<br>스마트폰은 화면 아래 북을 터치하세요. 게임패드는 A B X Y가 빨강, L R ZL ZR·십자키가 파랑.<br><b>⚙ 설정</b>에서 스크롤 속도·색·소리·키 등을 마음껏 바꿀 수 있어요. 「곡 속도」와 「연습」으로 어려운 부분을 연습!"},
         sel: {ja: "曲をえらぼう", en: "Choose a song", zh: "选择歌曲", ko: "곡을 고르세요"}, auto: {ja: "オート", en: "Auto", zh: "自动", ko: "오토"}, prac: {ja: "れんしゅう", en: "Practice", zh: "练习", ko: "연습"},
         sett: {ja: "⚙ せってい", en: "⚙ Settings", zh: "⚙ 设置", ko: "⚙ 설정"}, all: {ja: "すべて", en: "All", zh: "全部", ko: "전체"},
         diff: {ja: ["かんたん", "ふつう", "むずかしい", "おに"], en: ["Easy", "Normal", "Hard", "Oni"], zh: ["简单", "普通", "困难", "鬼"], ko: ["쉬움", "보통", "어려움", "도깨비"]},
@@ -22,18 +22,18 @@
         jg: {ja: ["良", "可", "不可"], en: ["Perfect", "Good", "Miss"], zh: ["良", "可", "不可"], ko: ["좋음", "보통", "놓침"]},
         rows: {ja: ["スコア", "良", "可", "不可", "連打", "風船", "さいだいコンボ", "せいかくさ", "魂ゲージ"], en: ["Score", "Perfect", "Good", "Miss", "Roll hits", "Balloons", "Max combo", "Accuracy", "Soul"], zh: ["得分", "良", "可", "不可", "连打", "气球", "最大连击", "准确率", "魂槽"], ko: ["점수", "좋음", "보통", "놓침", "연타", "풍선", "최대 콤보", "정확도", "혼 게이지"]},
         newbest: {ja: "🎉 ベスト更新！", en: "🎉 New best!", zh: "🎉 刷新纪录！", ko: "🎉 최고 기록!"},
-        hint: {ja: "赤：F・J　青：D・K　ポーズ：Esc", en: "Red: F/J  Blue: D/K  Pause: Esc", zh: "红：F/J　蓝：D/K　暂停：Esc", ko: "빨강: F/J  파랑: D/K  정지: Esc"},
+        hint: {ja: "赤：F・J　青：D・K　ポーズ：Fn", en: "Red: F/J  Blue: D/K  Pause: Fn", zh: "红：F/J　蓝：D/K　暂停：Fn", ko: "빨강: F/J  파랑: D/K  정지: Fn"},
         best: {ja: "ベスト", en: "Best", zh: "最高", ko: "최고"}, bigAuto: {ja: "（オート）", en: "(Auto)", zh: "（自动）", ko: "(오토)"}, bigPrac: {ja: "（れんしゅう）", en: "(Practice)", zh: "（练习）", ko: "(연습)"},
         go: {ja: "あそぶ！", en: "Play!", zh: "开始！", ko: "시작!"}, close: {ja: "とじる", en: "Close", zh: "关闭", ko: "닫기"}, setT: {ja: "せってい", en: "Settings", zh: "设置", ko: "설정"},
-        tabs: {ja: ["演奏", "見た目", "音", "キー"], en: ["Play", "Look", "Sound", "Keys"]},
-        early: {ja: "はやい", en: "Early"}, late: {ja: "おそい", en: "Late"}, combo: {ja: "コンボ", en: "COMBO"}, notes: {ja: "ノーツ", en: "notes"},
-        reset: {ja: "ぜんぶ もどす", en: "Reset all"}, exp: {ja: "書き出し", en: "Export"}, imp: {ja: "読みこむ", en: "Import"}, preset: {ja: "プリセット", en: "Preset"}, saveP: {ja: "ほぞん", en: "Save"}, loadP: {ja: "よびだし", en: "Load"},
-        cal: {ja: "はかる", en: "Calibrate"}, calT: {ja: "判定の ずれを はかる", en: "Measure your timing"}, calP: {ja: "ピッ という 音に あわせて、どれかの キーか たいこを たたいてください（8回い上）。", en: "Tap any key or the drum in time with each beep (8+ times)."},
-        calA: {ja: "この値を 使う", en: "Use this value"}, test: {ja: "ためす", en: "Test"}, press: {ja: "キーを おす…", en: "Press a key…"}, name: {ja: "名前", en: "Name"},
-        histT: {ja: "魂ゲージの うごき", en: "Soul gauge over time"}, histE: {ja: "たたいた タイミング（左：はやい ／ 右：おそい）", en: "Timing (left: early / right: late)"},
-        avgErr: {ja: "平均ずれ", en: "Average"}, daily: {ja: "きょうの1曲", en: "Today's song"}, len: {ja: "長さ", en: "Length"}, playsT: {ja: "あそんだ回数", en: "Plays"},
-        pracR: {ja: "れんしゅう：小節", en: "Practice bars"}, pracTo: {ja: "から", en: "to"}, pracNote: {ja: "（くり返しで あそびます。記録は のこりません）", en: "(loops; no records are saved)"},
-        practiceStop: {ja: "れんしゅうを おわる", en: "Stop practice"}, balloonLeft: {ja: "あと", en: "x"}
+        tabs: {ja: ["演奏", "見た目", "音", "キー"], en: ["Play", "Look", "Sound", "Keys"], zh: ["演奏", "外观", "声音", "按键"], ko: ["연주", "디자인", "소리", "키"]},
+        early: {ja: "はやい", en: "Early", zh: "偏早", ko: "빠름"}, late: {ja: "おそい", en: "Late", zh: "偏晚", ko: "느림"}, combo: {ja: "コンボ", en: "COMBO", zh: "连击", ko: "콤보"}, notes: {ja: "ノーツ", en: "notes", zh: "音符", ko: "노트"},
+        reset: {ja: "ぜんぶ もどす", en: "Reset all", zh: "全部重置", ko: "모두 초기화"}, exp: {ja: "書き出し", en: "Export", zh: "导出", ko: "내보내기"}, imp: {ja: "読みこむ", en: "Import", zh: "导入", ko: "가져오기"}, preset: {ja: "プリセット", en: "Preset", zh: "预设", ko: "프리셋"}, saveP: {ja: "ほぞん", en: "Save", zh: "保存", ko: "저장"}, loadP: {ja: "よびだし", en: "Load", zh: "读取", ko: "불러오기"},
+        cal: {ja: "はかる", en: "Calibrate", zh: "校准", ko: "측정"}, calT: {ja: "判定の ずれを はかる", en: "Measure your timing", zh: "测量判定偏差", ko: "판정 어긋남 측정"}, calP: {ja: "ピッ という 音に あわせて、どれかの キーか たいこを たたいてください（8回いじょう）。", en: "Tap any key or the drum in time with each beep (8+ times).", zh: "听到“哔”的一声，就跟着节奏敲任意键或太鼓（8次以上）。", ko: "‘삑’ 소리에 맞춰 아무 키나 북을 두드려 주세요(8번 이상)."},
+        calA: {ja: "この値を 使う", en: "Use this value", zh: "使用此数值", ko: "이 값 사용"}, test: {ja: "ためす", en: "Test", zh: "试试", ko: "테스트"}, press: {ja: "キーを おす…", en: "Press a key…", zh: "请按键…", ko: "키를 누르세요…"}, name: {ja: "名前", en: "Name", zh: "名字", ko: "이름"},
+        histT: {ja: "魂ゲージの うごき", en: "Soul gauge over time", zh: "魂槽变化", ko: "혼 게이지 변화"}, histE: {ja: "たたいた タイミング（左：はやい ／ 右：おそい）", en: "Timing (left: early / right: late)", zh: "敲击时机（左：偏早／右：偏晚）", ko: "두드린 타이밍(왼쪽: 빠름 / 오른쪽: 느림)"},
+        avgErr: {ja: "平均ずれ", en: "Average", zh: "平均偏差", ko: "평균 오차"}, daily: {ja: "きょうの1曲", en: "Today's song", zh: "今日一曲", ko: "오늘의 한 곡"}, len: {ja: "長さ", en: "Length", zh: "长度", ko: "길이"}, playsT: {ja: "あそんだ回数", en: "Plays", zh: "游玩次数", ko: "플레이 횟수"},
+        pracR: {ja: "れんしゅう：小節", en: "Practice bars", zh: "练习：小节", ko: "연습: 마디"}, pracTo: {ja: "から", en: "to", zh: "到", ko: "~"}, pracNote: {ja: "（くり返しで あそびます。記録は のこりません）", en: "(loops; no records are saved)", zh: "（循环游玩，不保存记录）", ko: "(반복해서 플레이해요. 기록은 남지 않아요)"},
+        practiceStop: {ja: "れんしゅうを おわる", en: "Stop practice", zh: "结束练习", ko: "연습 끝내기"}, balloonLeft: {ja: "あと", en: "x"}
     };
     var lang = "ja";
     try{ var sv = localStorage.getItem("are_lang"); if(LANGS.indexOf(sv) >= 0) lang = sv; }catch(_e){}
@@ -140,7 +140,7 @@
         $("keyHint").textContent = keyHintText(); paintSelect();
     }
     function keyName(k){ return k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k; }
-    function keyHintText(){ return {ja: "赤：" + keyName(cfg.kd1) + "・" + keyName(cfg.kd2) + "　青：" + keyName(cfg.kk1) + "・" + keyName(cfg.kk2) + "　ポーズ：Esc", en: "Red: " + keyName(cfg.kd1) + "/" + keyName(cfg.kd2) + "  Blue: " + keyName(cfg.kk1) + "/" + keyName(cfg.kk2) + "  Pause: Esc"}[lang === "ja" ? "ja" : "en"]; }
+    function keyHintText(){ return {ja: "赤：" + keyName(cfg.kd1) + "・" + keyName(cfg.kd2) + "　青：" + keyName(cfg.kk1) + "・" + keyName(cfg.kk2) + "　ポーズ：Fn", en: "Red: " + keyName(cfg.kd1) + "/" + keyName(cfg.kd2) + "  Blue: " + keyName(cfg.kk1) + "/" + keyName(cfg.kk2) + "  Pause: Fn", zh: "红：" + keyName(cfg.kd1) + "/" + keyName(cfg.kd2) + "　蓝：" + keyName(cfg.kk1) + "/" + keyName(cfg.kk2) + "　暂停：Fn", ko: "빨강: " + keyName(cfg.kd1) + "/" + keyName(cfg.kd2) + "  파랑: " + keyName(cfg.kk1) + "/" + keyName(cfg.kk2) + "  정지: Fn"}[lang] || ""; }
     function paintMascots(){
         $("mascotT").innerHTML = mascotSvg(cfg.skin, "t"); $("mascotP").innerHTML = '<div class="inner">' + mascotSvg(cfg.skin, "p") + "</div>";
         $("mascotP").style.display = cfg.sMascot ? "" : "none"; $("mascotP").classList.toggle("calm", !!cfg.calm);
@@ -191,6 +191,7 @@
         setTimeout(function(){ if(G.scr !== "play"){ useCtx = !!(ctx && ctx.state === "running"); begin(); } }, 600);
     }
     function begin(){
+        try{ if(window.AREQuip) window.AREQuip.resetStreak(); }catch(_e){}
         if(G.scr === "play" || G.beginning) return; G.beginning = true;
         var s = G.song, rate = cfg.rate, bar = 240 / s.bpm, chart = chartOf(s, G.diff).map(function(n){ return {t: n.t, type: n.type, end: n.end, need: n.need, done: false, hits: 0, res: ""}; }), music = P.makeMusic(s).map(function(e){ return {t: e.t, k: e.k, f: e.f, d: e.d, v: e.v}; });
         G.rate = rate; G.bs = 60 / (s.bpm * rate); G.shift = 0; G.loopEnd = 0;
@@ -231,7 +232,7 @@
         var W = wnd(), best = null, i, n, isD;
         for(i = G.ni; i < G.notes.length; i++){ n = G.notes[i]; if(n.done) continue; if(n.t - tm > W.bad) break;
             if(n.type === "r" || n.type === "R" || n.type === "b"){
-                if(tm >= n.t - 0.02 && tm <= n.end + 0.05){ n.hits++; var big = n.type === "R"; if(n.type === "b"){ addScore(300); fxBurst(0, "#ff9ac8", false); if(n.hits >= n.need){ n.done = true; G.balloons++; addScore(5000); G.gauge = Math.min(100, G.gauge + G.gainG * 2); fxBurst(0, "#ffd24a", true); popText(t("balloonLeft") === "x" ? "POP!" : "パーン！", "#ffd24a"); mascotJump(); paintHud(); } }
+                if(tm >= n.t - 0.02 && tm <= n.end + 0.05){ n.hits++; var big = n.type === "R"; if(n.type === "b"){ addScore(300); fxBurst(0, "#ff9ac8", false); if(n.hits >= n.need){ n.done = true; G.balloons++; addScore(5000); G.gauge = Math.min(100, G.gauge + G.gainG * 2); fxBurst(0, "#ffd24a", true); popText(({ja: "パーン！", zh: "砰！", ko: "펑!"})[lang] || "POP!", "#ffd24a"); mascotJump(); paintHud(); } }
                     else { G.roll++; addScore(big ? 600 : 300); fxBurst(0, "#ffd24a", false); } return false; }
                 continue; }
             if(Math.abs(n.t - tm) <= W.bad){ best = n; break; } }
@@ -243,6 +244,7 @@
         return bigN;
     }
     function good(n, grade, big, err){
+        try{ if(window.AREQuip && !G.auto) window.AREQuip.hit(); }catch(_e){}      // ひとこと：れんぞく せいかい（#152）
         n.done = true; n.res = grade ? "o" : "g"; G.combo++; if(G.combo > G.maxCombo) G.maxCombo = G.combo; G.comboT = clock();
         if(grade){ G.o++; G.gauge = Math.min(100, G.gauge + G.gainO); } else { G.g++; G.gauge = Math.min(100, G.gauge + G.gainG); }
         G.errs.push(err);
@@ -256,6 +258,7 @@
     }
     function missNote(n){
         if(!n.done){ n.done = true; n.res = "m"; }
+        try{ if(window.AREQuip && !G.auto && G.running) window.AREQuip.miss(); }catch(_e){}      // ひとこと：れんぞく ミス（#152）
         G.m++; G.combo = 0; G.gauge = Math.max(0, G.gauge - G.loss); popText(t("jg")[2], "#8a9aff"); G.sadT = clock(); mascotState("sad"); if(G.gauge < cfg.clearAt) mascotFever(false); paintHud();
     }
     function popText(txt, col){ G.jT = clock(); G.jTxt = txt; G.jCol = col; }
@@ -425,9 +428,10 @@
         $("reClear").textContent = ap ? t("ap") : fc ? t("fc") : cleared ? t("clear") : t("fail"); $("reRank").textContent = rank;
         var rows = t("rows"), vals = [G.score, G.g, G.o, G.m, G.roll, G.balloons, G.maxCombo, acc.toFixed(1) + "%", Math.round(G.gauge) + "%"];
         $("reTable").innerHTML = rows.map(function(l, i){ return "<tr><td>" + l + "</td><td>" + vals[i] + "</td></tr>"; }).join("");
-        $("reNew").textContent = isNew ? t("newbest") : (!canSave && !G.auto ? "（" + (lang === "ja" ? "記録は のこりません" : "record not saved") + "）" : "");
+        $("reNew").textContent = isNew ? t("newbest") : (!canSave && !G.auto ? "（" + ({ja: "記録は のこりません", zh: "不保存记录", ko: "기록은 남지 않아요"}[lang] || "record not saved") + "）" : "");
         var avg = G.errs.length ? G.errs.reduce(function(a, b){ return a + b; }, 0) / G.errs.length : 0; $("reErr").textContent = t("avgErr") + "：" + (avg > 0 ? "+" : "") + avg.toFixed(1) + "ms" + (G.errs.length ? "（" + (avg < -5 ? t("early") : avg > 5 ? t("late") : "OK") + "）" : "");
         window.PK_last = {score: G.score, g: G.g, o: G.o, m: G.m, roll: G.roll, balloons: G.balloons, maxCombo: G.maxCombo, gauge: G.gauge, clear: cleared, fc: fc, ap: ap, acc: acc, rank: rank};
+        try{ if(window.AREQuip && !G.auto){ if(isNew) window.AREQuip.best(); else if(cleared) window.AREQuip.clear(); else window.AREQuip.over(); window.AREQuip.resetStreak(); } }catch(_e){}      // ひとこと（#152）
         show("result"); paintResultCharts(); paintSelect();
     }
     function paintResultCharts(){
@@ -479,7 +483,7 @@
         var body = $("setBody"); body.innerHTML = "";
         S.SCHEMA.filter(function(d){ return d.tab === setTab; }).forEach(function(d){ body.appendChild(settingRow(d)); });
         if(setTab === 3){ var r = document.createElement("div"); r.className = "setRow"; r.innerHTML = "<label>" + t("name") + "</label>"; var inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 12; inp.value = cfg.name; inp.style.cssText = "background:#1a0a30;color:#fff;border:1px solid #fff4;border-radius:8px;padding:6px 8px"; inp.oninput = function(){ S.set("name", inp.value); }; r.appendChild(inp); body.appendChild(r);
-            var h = document.createElement("div"); h.className = "hint"; h.textContent = lang === "ja" ? "スペース・Enter でも 赤（ドン）を たたけます。ゲームパッドは A B X Y が 赤、L R ZL ZR・十字が 青。" : "Space/Enter also hit red. Gamepad: A B X Y = red, L R ZL ZR / D-pad = blue."; body.appendChild(h); }
+            var h = document.createElement("div"); h.className = "hint"; h.textContent = {ja: "スペース・Enter でも 赤（ドン）を たたけます。ゲームパッドは A B X Y が 赤、L R ZL ZR・十字が 青。", zh: "按空格或 Enter 也能敲红色（咚）。手柄：A B X Y 为红，L R ZL ZR·十字键为蓝。", ko: "스페이스·Enter로도 빨강(동)을 칠 수 있어요. 게임패드는 A B X Y가 빨강, L R ZL ZR·십자키가 파랑."}[lang] || "Space/Enter also hit red. Gamepad: A B X Y = red, L R ZL ZR / D-pad = blue."; body.appendChild(h); }
         var foot = $("setFoot"); foot.innerHTML = "";
         var mk = function(txt, fn){ var b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.onclick = fn; foot.appendChild(b); return b; };
         var pres = S.presets();

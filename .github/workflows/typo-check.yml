@@ -1,0 +1,21 @@
+# 誤字脱字・虫ことば・ゲーム一覧の整合を、push のたびに自動でしらべる（裏で自動チェック）
+name: typo-check
+on:
+  push:
+  pull_request:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 誤字脱字（文の機械チェック）
+        run: node tools/typo-scan.js
+      - name: 禁止ことば（虫の言葉・絵文字）
+        run: node tools/check-bugs.js .
+      - name: ゲーム一覧が最新か
+        run: node tools/build-registry.js --check
+      - name: ことばクラフトのステージ検査
+        run: node tools/g11-wc-test.js

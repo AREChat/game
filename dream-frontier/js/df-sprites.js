@@ -1,9 +1,9 @@
 // ===== 人（NPC・ゲスト）を 1枚絵で ひょうじする ための 共通部品 =====
 // 画像は img/chara/<名前>_f|r|l|b.webp（前・右むき・左むき・後ろ）。どちらの描画エンジンでも 同じ 選びかたを つかう。
 // 読みこめない あいだ／失敗した ときは、呼ぶ側が 手作りの3Dモデルで 表示する（なので 画像が なくても ゲームは 動く）。
-export const SPRITE_H = {rihito: 2.35, satoshi: 2.3, akane: 2.25, maika: 2.2, staff_jet: 2.3, staff_sweets: 2.3, staff_aurora: 2.4, giraffe: 6.4, elephant: 3.7, fluffy: 2.6, lion: 2.5, ghost: 2.4, starkid: 1.35, guest0: 1.9, guest1: 1.9, guest2: 2.4, guest3: 2.3, guest4: 1.9, guest5: 1.9, ch_boy: 2.0, ch_girl: 2.0, ch_boyS: 2.0, ch_girlS: 2.0, ch_cat: 1.9, ch_cat_soot: 1.9, ch_mouse: 1.35, ch_duck: 1.2, ch_bomb: 1.0, ch_wheel: 3.07, ch_paw: 1.6, ch_bal0: 1.3, ch_bal1: 1.3, ch_bal2: 1.3};
+export const SPRITE_H = {cos_captain: 1, cos_bot: 1, cos_pico: 1, cos_zelba: 1, cos_soldier: 1, cos_egg_a: 1, cos_egg_b: 1, cos_egg_c: 1, cos_planet_a: 1, cos_planet_b: 1, cos_planet_c: 1, cos_starship: 1, cos_shuttle: 1, cos_dart: 1, cos_ironcrown: 1, cos_base: 1, rihito: 2.35, satoshi: 2.3, akane: 2.25, maika: 2.2, staff_jet: 2.3, staff_sweets: 2.3, staff_aurora: 2.4, giraffe: 6.4, elephant: 3.7, fluffy: 2.6, lion: 2.5, ghost: 2.4, starkid: 1.35, guest0: 1.9, guest1: 1.9, guest2: 2.4, guest3: 2.3, guest4: 1.9, guest5: 1.9, ch_boy: 2.0, ch_girl: 2.0, ch_boyS: 2.0, ch_girlS: 2.0, ch_cat: 1.9, ch_cat_soot: 1.9, ch_mouse: 1.35, ch_duck: 1.2, ch_bomb: 1.0, ch_wheel: 3.07, ch_paw: 1.6, ch_bal0: 1.3, ch_bal1: 1.3, ch_bal2: 1.3};
 // 1まいだけの 絵（どの 向きから 見ても おなじ）：img/chara/<名前>_f.webp だけ あれば よい
-export const ONE = new Set(["ch_duck", "ch_bomb", "ch_wheel", "ch_paw", "ch_bal0", "ch_bal1", "ch_bal2"]);
+export const ONE = new Set(["cos_egg_a", "cos_egg_b", "cos_egg_c", "cos_planet_a", "cos_planet_b", "cos_planet_c", "cos_starship", "cos_shuttle", "cos_dart", "cos_ironcrown", "cos_base", "ch_duck", "ch_bomb", "ch_wheel", "ch_paw", "ch_bal0", "ch_bal1", "ch_bal2"]);
 const cache = {};
 export function spriteImage(name, view){
     if(ONE.has(name)) view = "f";

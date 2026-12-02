@@ -6,6 +6,9 @@
 <title>ループ・ラボ 〜過去の自分と協力パズル〜</title>
 <meta name="theme-color" content="#0b1230">
 <meta name="description" content="過去の自分（ぶんしん）と力を合わせて、トビラを開いて出口へ。タイムループ協力パズル「ループ・ラボ」。全10ステージ。">
+<script src="../shared/are-fnkey.js"></script>
+<script src="../shared/are-dock.js"></script>
+<script src="../shared/are-say.js"></script>
 <script src="../protect.js"></script><script src="../shared/are-sync.js?v=1"></script><script src="../shared/are-padmap.js"></script>
 <link rel="stylesheet" href="./style.css">
 <script src="../shared/are-offline.js" defer></script>
@@ -48,7 +51,7 @@
       <div id="lvName"></div>
       <div id="lvInfo"><span id="gInfo"></span><span id="sInfo"></span></div>
     </div>
-    <div id="stageWrap"><canvas id="cv"></canvas><div id="toast"></div></div>
+    <div id="stageWrap"><canvas id="cv"></canvas><div id="toast" data-fl-block="1"></div></div>
     <div id="ctrl">
       <div id="dpad">
         <button type="button" data-d="U" aria-label="うえ">▲</button>

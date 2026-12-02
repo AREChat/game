@@ -42,7 +42,7 @@ export function clearRoot(){ const r = document.getElementById("xRoot"); if(r) r
 export function el(tag, cls, html, style){
     const e = document.createElement(tag); if(cls) e.className = cls; if(html !== undefined) e.innerHTML = html; if(style) e.style.cssText = style; return e;
 }
-export const bodyOn = (k, on) => document.body.classList.toggle("x-" + k, !!on);
+export const bodyOn = (k, on) => { const cl = document.body.classList; cl.toggle("x-" + k, !!on); cl.toggle("x-mod", [...cl].some((c) => /^x-/.test(c) && c !== "x-mod")); };   // x-mod ＝ のりもの モジュールが うごいている あいだ（上の コイン バーを かくして タイトルと かさねない）
 export const isTouch = () => document.body.classList.contains("touch");
 
 // ---- カメラの うつし：ワールドの 点が 画面の どこに くるか（ピクセル）----
