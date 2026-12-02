@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="../shared/are-fnkey.js"></script>
+<script src="../shared/are-say.js"></script>
+<script src="../protect.js"></script><script src="../shared/are-sync.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1030">
+<title>ARE ゲーム 攻略ガイド</title>
+<meta name="description" content="AREのゲーム全部の攻略ガイド。操作・コツ・やりこみを日本語・English・中文・한국어でまとめました。">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#080d24;--panel:#121a3d;--line:#2b3868;--text:#eef1ff;--muted:#a9b4e0;--accent:#7aa2ff;--gold:#ffd24a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Meiryo",system-ui,sans-serif;line-height:1.8;
+  background:radial-gradient(900px 500px at 15% -10%,#26357f 0%,transparent 60%),radial-gradient(800px 500px at 95% 0%,#4a2a86 0%,transparent 55%),var(--bg);min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 60px}
+.toprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.back{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.langsw{display:flex;gap:6px;flex-wrap:wrap}
+.lb{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.lb[aria-pressed="true"]{background:var(--accent);color:#06102e;border-color:var(--accent)}
+.back:focus-visible,.lb:focus-visible,.chip:focus-visible,.card:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.tools input{flex:1 1 200px;min-width:0;font:inherit;color:var(--text);background:#0c1330;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chip{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--gold);color:#241a00;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(135deg,var(--c1,#2a3a80),var(--c2,#4a2a86));position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:rgba(6,10,36,.62)}
+.card>*{position:relative}
+.card b{font-size:17px;display:block}
+.card .em{font-size:28px;display:block}
+.card small{color:#d9defa;display:block;font-size:12.5px;margin-top:2px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.sec h2{font-size:17px;margin:0 0 8px;color:var(--gold)}
+.sec ul,.sec ol{margin:0;padding-left:1.4em}
+.sec li{margin:6px 0}
+.hero{display:flex;gap:12px;align-items:center;margin:10px 0}
+.hero .em{font-size:44px}
+.hero h1{margin:0}
+.hero .sub{color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px 4px 0 0;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:14px;padding:11px 20px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.btn.main{background:var(--gold);color:#241a00;border-color:var(--gold)}
+.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.empty{color:var(--muted)}
+.foot{margin-top:24px;display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.note{color:var(--muted);font-size:12.5px;margin-top:14px}
+@media (max-width:480px){.grid{grid-template-columns:1fr 1fr}.card b{font-size:15px}.card .em{font-size:24px}.card small{font-size:11.5px}.hero .em{font-size:36px}}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .12s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow">
+    <a class="back" id="backLink" href="../index.html">← ゲーム一覧へ</a>
+    <div id="langsw"></div>
+  </div>
+  <main id="main"></main>
+  <div class="foot">
+    <a id="helpLink" href="../help.html">❓ あそびかた</a>
+    <a id="chatLink" href="https://arechat.github.io/ARE/login.html">💬 チャットへもどる</a>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+<script src="../shared/games-data.js"></script>
+<script src="../shared/games-registry.js"></script>
+<script src="./guide-data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var G = window.AREGames, GD = window.AREGuide || {}, $ = function(id){ return document.getElementById(id); };
+  if(!G){ document.body.textContent = "games-data.js ?"; return; }
+  var tgt = G.chatTarget(), back = tgt.back, chat = tgt.chat;
+  var UI = {
+    title:   {ja: "ARE ゲーム 攻略ガイド", en: "ARE GAMES Strategy Guide", zh: "ARE 游戏攻略指南", ko: "ARE 게임 공략 가이드"},
+    lead:    {ja: "全ゲームの操作・コツ・やりこみをまとめました。ゲームをえらんでください。", en: "Controls, tips and extras for every game. Pick a game.", zh: "汇总了所有游戏的操作、窍门和进阶玩法。请选择游戏。", ko: "모든 게임의 조작·요령·도전 요소를 모았어요. 게임을 골라 보세요."},
+    search:  {ja: "ゲームを さがす", en: "Search games", zh: "搜索游戏", ko: "게임 검색"},
+    all:     {ja: "ぜんぶ", en: "All", zh: "全部", ko: "전체"},
+    none:    {ja: "このしぼりこみに合うゲームはありません。", en: "No games match.", zh: "没有符合条件的游戏。", ko: "조건에 맞는 게임이 없어요."},
+    hub:     {ja: "← ゲーム一覧へ", en: "← All games", zh: "← 游戏列表", ko: "← 게임 목록"},
+    list:    {ja: "← 攻略ガイドの一覧", en: "← Guide index", zh: "← 攻略目录", ko: "← 공략 목록"},
+    goal:    {ja: "🎯 どんなゲーム？", en: "🎯 What is it?", zh: "🎯 这是什么游戏？", ko: "🎯 어떤 게임?"},
+    ctl:     {ja: "🎮 そうさ", en: "🎮 Controls", zh: "🎮 操作", ko: "🎮 조작"},
+    tips:    {ja: "💡 こうりゃくのコツ", en: "💡 Tips", zh: "💡 攻略窍门", ko: "💡 공략 요령"},
+    ex:      {ja: "⭐ やりこみ・くふう", en: "⭐ Extras", zh: "⭐ 进阶・小技巧", ko: "⭐ 도전·팁"},
+    play:    {ja: "▶ このゲームで遊ぶ", en: "▶ Play this game", zh: "▶ 玩这个游戏", ko: "▶ 이 게임 하기"},
+    again:   {ja: "📖 はじめての案内をもういちど見る", en: "📖 Show the first-time guide again", zh: "📖 再看一次首次玩法说明", ko: "📖 처음 안내 다시 보기"},
+    prev:    {ja: "← まえのゲーム", en: "← Previous", zh: "← 上一个", ko: "← 이전 게임"},
+    next:    {ja: "つぎのゲーム →", en: "Next →", zh: "下一个 →", ko: "다음 게임 →"},
+    help:    {ja: "❓ あそびかた", en: "❓ How to play", zh: "❓ 玩法", ko: "❓ 플레이 방법"},
+    chat:    {ja: "💬 チャットへもどる", en: "💬 Back to chat", zh: "💬 返回聊天", ko: "💬 채팅으로 돌아가기"},
+    nf:      {ja: "そのゲームは見つかりませんでした。一覧にもどります…", en: "Game not found. Going back to the index…", zh: "找不到该游戏，正在返回目录…", ko: "게임을 찾을 수 없어요. 목록으로 돌아가요…"},
+    note:    {ja: "文章は、ゲームの中の案内と説明にあることだけを書いています。", en: "This guide only describes what is stated in each game's own guide and notes.", zh: "本指南只记载各游戏内说明中已有的内容。", ko: "이 가이드는 각 게임의 안내와 설명에 있는 내용만 적었어요."},
+    age:     {ja: "🔞 20歳以上向け", en: "🔞 20+ only", zh: "🔞 仅限20岁以上", ko: "🔞 20세 이상"}
+  };
+  function u(k, l){ return UI[k][l] || UI[k].ja; }
+  function bq(){ return back ? "?back=" + encodeURIComponent(back) : ""; }
+  var gid = ""; try{ gid = new URLSearchParams(location.search).get("g") || ""; }catch(_e){}
+  var state = {q: "", genre: ""};
+  function esc(s){ return G.esc(s); }
+  function gameLink(g){ return "./index.html?g=" + encodeURIComponent(g.id) + (back ? "&back=" + encodeURIComponent(back) : ""); }
+  function head(l){
+    $("langsw").innerHTML = G.langSwitchHTML(l);
+    document.documentElement.lang = l;
+    $("backLink").textContent = u("hub", l); $("backLink").href = "../index.html" + bq();
+    $("chatLink").textContent = u("chat", l); $("chatLink").href = chat;
+    $("helpLink").textContent = u("help", l); $("helpLink").href = "../help.html";
+    $("note").textContent = u("note", l);
+  }
+  function renderList(l){
+    document.title = u("title", l);
+    var gs = G.games.slice().sort(function(a, b){ return (a.genre === b.genre ? 0 : G.genres.findIndex(function(x){ return x.id === a.genre; }) - G.genres.findIndex(function(x){ return x.id === b.genre; })) || a.order - b.order; });
+    var q = state.q.trim().toLowerCase();
+    var chips = '<button type="button" class="chip" data-genre="" aria-pressed="' + (state.genre === "" ? "true" : "false") + '">' + esc(u("all", l)) + '</button>' + G.genres.map(function(gn){
+      return '<button type="button" class="chip" data-genre="' + gn.id + '" aria-pressed="' + (state.genre === gn.id ? "true" : "false") + '">' + esc((gn.emoji || "") + " " + G.t(gn.name, l)) + '</button>';
+    }).join("");
+    var list = gs.filter(function(g){
+      if(state.genre && g.genre !== state.genre) return false;
+      if(!q) return true;
+      return (G.t(g.name, l) + " " + G.t(g.sub, l) + " " + G.t(g.desc, l) + " " + g.id + " " + G.t(g.name, "ja")).toLowerCase().indexOf(q) >= 0;
+    });
+    var cards = list.map(function(g){
+      return '<a class="card" style="--c1:' + esc(g.c1) + ';--c2:' + esc(g.c2) + '" href="' + esc(gameLink(g)) + '"><span class="em" aria-hidden="true">' + esc(g.emoji) + '</span><b>' + esc(G.t(g.name, l)) + '</b><small>' + esc(G.t(g.sub, l)) + '</small></a>';
+    }).join("");
+    var keep = document.activeElement && document.activeElement.id === "q";
+    $("main").innerHTML = '<h1>' + esc(u("title", l)) + '</h1><p class="lead">' + esc(u("lead", l)) + '</p>' +
+      '<div class="tools"><input id="q" type="search" autocomplete="off" placeholder="' + esc(u("search", l)) + '" value="' + esc(state.q) + '" aria-label="' + esc(u("search", l)) + '"></div>' +
+      '<div class="tools" role="group">' + chips + '</div>' +
+      (cards ? '<div class="grid">' + cards + '</div>' : '<p class="empty">' + esc(u("none", l)) + '</p>');
+    if(keep){ var qi = $("q"); qi.focus(); try{ qi.setSelectionRange(qi.value.length, qi.value.length); }catch(_e){} }
+  }
+  function lines(a, l){ return a.map(function(x){ return "<li>" + esc(G.t(x, l)) + "</li>"; }).join(""); }
+  function renderGame(g, l){
+    var d = GD[g.id] || {goal: g.desc, ctl: [], tips: [], ex: []};
+    var nm = G.t(g.name, l);
+    document.title = nm + " ｜ " + u("title", l);
+    var i = G.games.indexOf(g), order = G.games.slice().sort(function(a, b){ return a.order - b.order; });
+    var idx = order.indexOf(g), pv = order[(idx + order.length - 1) % order.length], nx = order[(idx + 1) % order.length];
+    var gn = G.genre(g.genre);
+    var tags = (g.tags && g.tags[l] || g.tags && g.tags.ja || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("");
+    var url = G.gameUrl(g, back, "../");
+    var tipsUrl = url + (url.indexOf("?") >= 0 ? "&" : "?") + "tips=1";
+    function sec(key, arr, ol){ return arr && arr.length ? '<section class="sec"><h2>' + esc(u(key, l)) + '</h2><' + (ol ? "ol" : "ul") + '>' + lines(arr, l) + '</' + (ol ? "ol" : "ul") + '></section>' : ""; }
+    $("main").innerHTML =
+      '<p><a class="back" href="./index.html' + bq() + '">' + esc(u("list", l)) + '</a></p>' +
+      '<div class="hero"><span class="em" aria-hidden="true">' + esc(g.emoji) + '</span><div><h1>' + esc(nm) + '</h1><div class="sub">' + esc(G.t(g.sub, l)) + '</div><div>' + (gn ? '<span class="tag">' + esc((gn.emoji || "") + " " + G.t(gn.name, l)) + '</span>' : "") + tags + (g.genre === "sim" ? '<span class="tag">' + esc(u("age", l)) + '</span>' : "") + '</div></div></div>' +
+      '<div class="acts"><a class="btn main" href="' + esc(url) + '">' + esc(u("play", l)) + '</a><a class="btn" href="' + esc(tipsUrl) + '">' + esc(u("again", l)) + '</a></div>' +
+      '<section class="sec"><h2>' + esc(u("goal", l)) + '</h2><p style="margin:0">' + esc(G.t(d.goal, l)) + '</p></section>' +
+      sec("ctl", d.ctl, false) + sec("tips", d.tips, true) + sec("ex", d.ex, false) +
+      '<div class="pn"><a class="btn" href="' + esc(gameLink(pv)) + '">' + esc(u("prev", l)) + ' ' + esc(G.t(pv.name, l)) + '</a><a class="btn" href="' + esc(gameLink(nx)) + '">' + esc(G.t(nx.name, l)) + ' ' + esc(u("next", l)) + '</a></div>';
+  }
+  function render(){
+    var l = G.lang(); head(l);
+    if(gid){
+      var g = G.byId(gid);
+      if(g){ renderGame(g, l); return; }
+      $("main").innerHTML = '<p class="empty">' + esc(u("nf", l)) + '</p>';
+      setTimeout(function(){ try{ location.replace("./index.html" + bq()); }catch(_e){} }, 1800); return;
+    }
+    renderList(l);
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".lb");
+    if(b){ G.setLang(b.dataset.lang); render(); var nb = document.querySelector('.lb[aria-pressed="true"]'); if(nb) nb.focus(); return; }
+    var c = e.target.closest && e.target.closest(".chip");
+    if(c && c.dataset.genre !== undefined){ state.genre = c.dataset.genre; render(); }
+  });
+  document.addEventListener("input", function(e){ if(e.target && e.target.id === "q"){ state.q = e.target.value; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

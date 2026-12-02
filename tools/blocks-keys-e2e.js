@@ -90,7 +90,7 @@ async function startErase(page){ await page.click("#pickErase"); await page.wait
     a = await page.evaluate(snap); await page.keyboard.press("Shift"); b = await page.evaluate(snap);
     check(b.hold === a.t, "Shift でも HOLD");
     // ポーズ
-    await page.keyboard.press("Escape"); check(await page.evaluate(() => window.__are7.state) === "pause", "Esc で ポーズ");
+    await page.keyboard.press("Insert"); check(await page.evaluate(() => window.__are7.state) === "pause", "Esc で ポーズ");
     await page.waitForTimeout(300); await page.keyboard.press("p"); check(await page.evaluate(() => window.__are7.state) === "play", "P で つづき");
     check(errs.length === 0, "エラーなし（キーボード）：" + errs.join(" | "));
     await ctx.close();

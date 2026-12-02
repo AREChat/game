@@ -22,7 +22,7 @@ button.big{font-size:19px;font-weight:900;padding:14px 28px;border:0;color:#fff;
 button.cont{background:linear-gradient(#4de1ff,#1a8fc9);color:#03203a;border:0;font-weight:800;box-shadow:0 3px 0 #0b5f8a}
 button.warn{background:linear-gradient(#5a1a2a,#3a0f1c);border-color:#ff8a9a}
 #exitBtn,#padBtn,#sndBtn,#lgBtn{position:fixed;z-index:30;top:calc(8px + env(safe-area-inset-top));min-height:38px;padding:5px 10px;font-size:13px;border-radius:12px;background:rgba(14,8,55,.72);box-shadow:none;pointer-events:auto}
-#exitBtn{left:8px}#lgBtn{right:8px}#sndBtn{right:calc(8px + 64px)}#padBtn{right:calc(8px + 64px + 46px)}
+#exitBtn{left:8px}#lgBtn{right:8px}#sndBtn{right:calc(8px + 80px)}#padBtn{right:calc(8px + 80px + 46px)}
 body[data-scr=play] #exitBtn,body[data-scr=play] #padBtn,body[data-scr=play] #sndBtn,body[data-scr=play] #lgBtn,body[data-scr=brief] #exitBtn,body[data-scr=res] #exitBtn,body[data-scr=pause] #exitBtn,body[data-scr=end] #exitBtn{display:none}
 body[data-scr=sel] #exitBtn,body[data-scr=how] #exitBtn,body[data-scr=opt] #exitBtn{display:none}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:max(54px,calc(env(safe-area-inset-top) + 48px)) 14px max(14px,env(safe-area-inset-bottom));text-align:center;overflow:auto}

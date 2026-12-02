@@ -278,6 +278,7 @@
     }
     function hud(B, R, dt){
         var P = B.P, pct = clamp(P.hp / P.maxhp, 0, 1);
+        try{ if(window.AREQuip && P.maxhp > 0) window.AREQuip.hp(P.hp, P.maxhp); }catch(_e){}      /* ひとこと：HP が ピンチ（#152） */
         $("hpFill").style.width = (pct * 100).toFixed(1) + "%"; S.hpLag = Math.max(pct, S.hpLag - dt * .4); $("hpLag").style.width = (Math.max(pct, S.hpLag) * 100).toFixed(1) + "%";
         setTxt("hdHp", Math.ceil(P.hp) + " / " + P.maxhp);
         var mus = P.mus / 100; $("muFill").style.width = (clamp(mus, 0, 1) * 100).toFixed(1) + "%"; var rdy = P.mus >= 50; var mb = $("muFill").parentNode;
@@ -327,10 +328,11 @@
             $("rsTable").innerHTML = [[X("timeT"), fmtTime(B.t)], [X("koT"), B.ko]].map(function(r){ return "<span>" + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span>"; }).join("");
             $("bRsNext").style.display = "none";
         }
+        try{ if(window.AREQuip){ if(win) window.AREQuip.clear(); else window.AREQuip.over(); } }catch(_e){}      /* ひとこと（#152） */
         show("res"); var first = win ? $("bRsNext") : $("bRsRetry"); setTimeout(function(){ try{ first.focus({preventScroll: true}); }catch(_e){} if(window.AREPadFocus && GKI.padConnected && GKI.padConnected()) try{ AREPadFocus(first); }catch(_e){} }, 80);
     }
     $("bRsMenu").onclick = function(){ GK.sfx("tap"); goMenu(); };
-    $("bRsRetry").onclick = function(){ GK.sfx("tap"); startBattle(); };
+    $("bRsRetry").onclick = function(){ GK.sfx("tap"); try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} startBattle(); };
     $("bRsNext").onclick = function(){
         GK.sfx("ok");
         if(S.endPend){ store.set("over", 1); $("enBody").textContent = T(US.STAGES[US.STAGES.length - 1].end) + "\n\n" + X("clearedAll"); $("enBody").style.whiteSpace = "pre-line"; show("end"); S.endPend = false; return; }

@@ -15,7 +15,7 @@
         var t = norm(text); if(!t) return false;
         for(var i = 0; i < LIST.length; i++){
             var w = norm(LIST[i]);
-            if(w.length <= 2){ if(t === w) return true; }
+            if(w.length <= 2 || w === "ちょう"){ if(t === w) return true; }
             else if(/^[a-z]+$/.test(w)){ if(t === w || t.indexOf(w) >= 0 && w.length >= 5) return true; if(t.indexOf(w) === 0 && w.length === 4 && t.length <= 6) return true; }
             else if(t.indexOf(w) >= 0) return true;
         }

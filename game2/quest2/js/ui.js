@@ -50,7 +50,7 @@ export const UI = {
     // items: [{label, meta, disabled}]  → Promise<index | -1(キャンセル)>
     menu(title, items, opt){
         const o = opt || {};
-        return this.list($("menuList"), items, Object.assign({}, o, {panel: $("menu"), title, titleEl: $("menuTitle"), hintEl: $("menuHint"), hint: o.hint === undefined ? "↑↓：えらぶ　Space/Enter/タップ：けってい　X/Esc：もどる" : o.hint}));
+        return this.list($("menuList"), items, Object.assign({}, o, {panel: $("menu"), title, titleEl: $("menuTitle"), hintEl: $("menuHint"), hint: o.hint === undefined ? "↑↓：えらぶ　Space/Enter/タップ：けってい　X/Fn：もどる" : o.hint}));
     },
     list(container, items, o){
         return new Promise((resolve) => {

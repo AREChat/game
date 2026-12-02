@@ -60,8 +60,8 @@
         setup: function(R){ R.p = 0; R.dir = 1; R.zc = .3 + R.rnd() * .4; R.need = 3; },
         update: function(R, dt, i){
             var sp = 1.0 * (1 + R.lv * .25), zw = .26 * R.sz / (1 + R.lv * .12);
-            R.p += R.dir * sp * dt; if(R.p > 1){ R.p = 1; R.dir = -1; } if(R.p < 0){ R.p = 0; R.dir = 1; }
             if(i.tap){ if(Math.abs(R.p - R.zc) <= zw / 2){ R.score++; R.fx(60 + R.p * 280, 280, "#59e6d0"); R.sfx("ok"); R.zc = .15 + R.rnd() * .7; if(R.score >= R.need) R.win(); } else { R.lose("miss"); R.sfx("ng"); } }
+            R.p += R.dir * sp * dt; if(R.p > 1){ R.p = 1; R.dir = -1; } if(R.p < 0){ R.p = 0; R.dir = 1; }
         },
         draw: function(R, c){ bg(c, "#12304a", "#0a1020"); var zw = .26 * R.sz / (1 + R.lv * .12); c.fillStyle = "#22304f"; c.fillRect(60, 250, 280, 60); c.fillStyle = "#33d17a"; c.fillRect(60 + (R.zc - zw / 2) * 280, 250, zw * 280, 60); c.fillStyle = "#fff"; c.fillRect(60 + R.p * 280 - 4, 238, 8, 84); c.strokeStyle = "#8a8fff"; c.lineWidth = 3; c.strokeRect(60, 250, 280, 60); hud(c, R.score + " / " + R.need); },
         ai: function(R, i){ var zw = .26 * R.sz / (1 + R.lv * .12); if(Math.abs(R.p - R.zc) < zw * .3) i.tap = true; }});

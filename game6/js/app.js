@@ -1,6 +1,6 @@
 "use strict";
 // ===== 推理ゲーム（game6）本体 =====
-// ・全20章 × 各5話。第1〜10章＝事件ファイル、第11〜20章＝「やりすぎヒーロー伝説」。
+// ・全20章 × 各3話（表は 4×4＝3パターン か 8×8＝2パターン。どれか1パターンを完成させれば クリア）。第1〜10章＝事件ファイル、第11〜20章＝「やりすぎヒーロー伝説」。
 // ・人の名前・好きなもの・被害者・犯人は、plan.js が プレイヤーごとに 100この話ぜんぶで かぶらないように 決める。
 // ・表（マス目）の書きかた：
 //     【本書き】マスをタップすると ○ が入り、その場で 正解か まちがいか 判定される。
@@ -29,7 +29,7 @@
     var raw = localStorage.getItem(SAVE_KEY);
     if(raw){ var o = JSON.parse(raw); if(o && typeof o === "object"){ save.cleared = o.cleared || {}; save.diff = BASE[o.diff] ? o.diff : "normal"; save.mute = !!o.mute; save.seed = (o.seed >>> 0) || 0; } }
     else{
-      var old = localStorage.getItem(OLD_KEY);     // 旧版（各10話）の きろくは、最初の5話ぶんだけ ひきつぐ
+      var old = localStorage.getItem(OLD_KEY);     // 旧版（各10話・各5話）の きろくは、最初の3話ぶんだけ ひきつぐ
       if(old){ var oo = JSON.parse(old); if(oo && typeof oo === "object"){ for(var k0 in (oo.cleared || {})){ var pp = k0.split("-"); if(+pp[1] < EPN && +pp[0] < NCH) save.cleared[k0] = oo.cleared[k0]; } save.diff = BASE[oo.diff] ? oo.diff : "normal"; save.mute = !!oo.mute; } }
     }
   }catch(_e){}
@@ -145,7 +145,7 @@
     if(inGame){ confirmBox("いまの事件を やめて、もどる？<br>（進みぐあいは 保存されないよ）", "もどる", leave); return; }
     leave();
   });
-  // プロコンの B（もどる）＝ Esc：ひらいている確認の窓は 閉じ、なければ「もどる」を押す（are-pad.js が Esc を 2回送るので、2回目は無視）
+  // プロコンの B（もどる）＝ Fn：ひらいている確認の窓は 閉じ、なければ「もどる」を押す（are-pad.js が Fn を 2回送るので、2回目は無視）
   window.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
     var n = performance.now(); if(window.__g6EscT && n - window.__g6EscT < 150) return; window.__g6EscT = n;
@@ -162,7 +162,7 @@
     var done = clearedTotal(), sp = "";
     for(var i = 0; i < 26; i++) sp += '<i style="left:' + Math.round(Math.random() * 100) + '%;top:' + Math.round(Math.random() * 100) + '%;animation-delay:' + (Math.random() * 4).toFixed(2) + 's;animation-duration:' + (2 + Math.random() * 3).toFixed(2) + 's;font-size:' + (10 + Math.round(Math.random() * 14)) + 'px">' + (i % 3 ? "✦" : "★") + '</i>';
     app.innerHTML = '<section class="hero"><div class="spark" aria-hidden="true">' + sp + '</div>' + imgTag("logo.webp", "logo") + '<h1>推理ゲーム</h1>' +
-      '<p class="lead">人の話から「いつ」「なにが好き」を推理して、表をうめよう。<br>全20章・各5話。第11章からは<b>「やりすぎヒーロー伝説」</b>！<br>○を入れると、その場で 正解かどうか わかるよ。</p>' +
+      '<p class="lead">人の話から「いつ」「なにが好き」を推理して、表をうめよう。<br>全20章・各3話。表は 4×4 か 8×8。<b>どれか1つの表を完成させれば クリア</b>！ 第11章からは<b>「やりすぎヒーロー伝説」</b>！<br>○を入れると、その場で 正解かどうか わかるよ。</p>' +
       '<button class="btn big pulse" id="goStart" type="button">' + (done ? "つづきから" : "はじめる") + '</button>' +
       '<button class="btn sub" id="goStats" type="button">📊 推理せいせき分析（Python）</button>' +
       '<p class="note">クリアした話：' + done + ' / ' + (NCH * EPN) + '</p>' +
@@ -185,7 +185,7 @@
       var open = chOpen(c), cnt = chCount(c), pct = Math.round(cnt / EPN * 100);
       h += '<button type="button" class="chcard' + (ch.hero ? " hero" : "") + (open ? "" : " lock") + (cnt === EPN ? " done" : "") + '" data-c="' + c + '" style="' + bgStyle(c) + ';background-size:cover">' +
         '<span class="tag' + (ch.hero ? " h" : ch.kind === "お試し" ? " b" : ch.kind === "練習" ? " c" : "") + '">' + esc(ch.kind) + '</span><b>第' + (c + 1) + '章 ' + esc(ch.name) + '</b>' +
-        '<small>表の大きさ ' + ch.n + '×' + ch.n + '（人＋' + ch.m + '項目）　' + cnt + '/' + EPN + '話クリア' + (cnt === EPN ? " ✔" : "") + (open ? "" : "　🔒 前の章をクリアすると開くよ") + '</small>' +
+        '<small>表 ' + ch.n + '×' + ch.n + '（' + ch.m + 'パターン）　' + cnt + '/' + EPN + '話クリア' + (cnt === EPN ? " ✔" : "") + (open ? "" : "　🔒 前の章をクリアすると開くよ") + '</small>' +
         '<span class="bar"><span style="width:' + pct + '%"></span></span></button>';
     });
     app.innerHTML = h + '</div>';
@@ -196,7 +196,7 @@
   function screenEpisodes(c){
     mode = "episodes"; playBgm("bgm_story");
     var ch = S.CH[c];
-    var h = '<h2>第' + (c + 1) + '章 ' + esc(ch.name) + '</h2><p class="note">' + esc(ch.kind) + '／表の大きさ ' + ch.n + '×' + ch.n + '（人＋' + ch.m + '項目）。前の話をクリアすると、次の話が開くよ。</p><div class="eps">';
+    var h = '<h2>第' + (c + 1) + '章 ' + esc(ch.name) + '</h2><p class="note">' + esc(ch.kind) + '／表 ' + ch.n + '×' + ch.n + '（' + ch.m + 'パターン・どれか1つを完成させればクリア）。前の話をクリアすると、次の話が開くよ。</p><div class="eps">';
     ch.items.forEach(function(it, e){
       var cl = save.cleared[ck(c, e)], open = epOpen(c, e);
       h += '<button type="button" class="ep' + (cl ? " cleared" : "") + (open ? "" : " lock") + '" data-e="' + e + '"><b>第' + (e + 1) + '話</b><small>' + esc(it[0]) + '</small>' +
@@ -326,6 +326,7 @@
     var ci = choice === "yes" ? 0 : choice === "no" ? 1 : 2;
     var seed = (((save.seed ^ ((c + 1) * 100003)) + (e + 1) * 1009 + ci * 7919 + lvl * 104729) | 0);
     var pz = G.makePuzzle(n, lvl, seed, m);
+    try{ if(window.AREQuip) window.AREQuip.resetStreak(); }catch(_e){}
     var rr = G.rng(ep.eseed ^ (ci * 977));
     var ppl = castOf(c, e), roleOf = {}; ppl.forEach(function(x){ roleOf[x.name] = {r: x.role, s: x.pre}; });
     var attrs = [], i;
@@ -337,10 +338,10 @@
       attrs.push({label: ch.Alabel, kind: "time", act: ch.act, vals: tv, adj: "前後すぐ（" + dur(ch.step) + "ちがい）の時間に", gap: function(d){ return dur(d * ch.step); }});
     }
     ep.likes.forEach(function(l){ attrs.push({label: l.label, kind: "like", noun: l.noun, vals: l.vals.slice()}); });
-    P = {c: c, e: e, n: n, m: m, ep: ep, pz: pz, lvl: lvl, people: ep.names.slice(), attrs: attrs, ch: ch, roleOf: roleOf, ppl: ppl, mode: "ok", mist: 0, hints: 0, choice: choice, res: res, cat: null, marks: {}, blk: "0_1", struck: {}, done: false, busy: false};
+    P = {c: c, e: e, n: n, m: m, ep: ep, pz: pz, lvl: lvl, run: 0, people: ep.names.slice(), attrs: attrs, ch: ch, roleOf: roleOf, ppl: ppl, mode: "ok", mist: 0, hints: 0, choice: choice, res: res, cat: null, marks: {}, blk: "0_1", struck: {}, done: false, busy: false};
     P.cat = [{name: "人", items: P.people}].concat(attrs.map(function(x){ return {name: x.label, items: x.vals}; }));
     P.blocks = [];
-    for(var R = 0; R <= m; R++) for(var C = 1; C <= m; C++) if(R === 0 || C < R){
+    for(var R = 0; R <= 0; R++) for(var C = 1; C <= m; C++){   // 「人 × 項目」の表だけ（4×4＝3パターン／8×8＝2パターン）
       var grid = []; for(i = 0; i < n; i++){ grid[i] = []; for(var k = 0; k < n; k++) grid[i][k] = {s: 0, a: 0, d: 0}; }
       P.marks[R + "_" + C] = grid; P.blocks.push({key: R + "_" + C, R: R, C: C});
     }
@@ -448,12 +449,15 @@
     return any;
   }
   // 人の行（人×各項目）が ぜんぶ ○ か
+  // どれか 1パターン（1まいの表）が ぜんぶ ○ なら クリア
   function isComplete(){
-    for(var C = 1; C <= P.m; C++){ var g = P.marks["0_" + C]; for(var i = 0; i < P.n; i++){ var ok = false; for(var j = 0; j < P.n; j++) if(g[i][j].s === 1){ ok = true; break; } if(!ok) return false; } }
-    return true;
+    for(var k = 0; k < P.blocks.length; k++) if(blockDone(P.blocks[k])) return true;
+    return false;
   }
   function blockDone(b){ var g = P.marks[b.key]; for(var i = 0; i < P.n; i++){ var ok = false; for(var j = 0; j < P.n; j++) if(g[i][j].s === 1){ ok = true; break; } if(!ok) return false; } return true; }
-  function progress(){ var d = 0, t = P.n * P.m; for(var C = 1; C <= P.m; C++){ var g = P.marks["0_" + C]; for(var i = 0; i < P.n; i++) for(var j = 0; j < P.n; j++) if(g[i][j].s === 1) d++; } return [d, t]; }
+  function blockCount(b){ var g = P.marks[b.key], d = 0; for(var i = 0; i < P.n; i++) for(var j = 0; j < P.n; j++) if(g[i][j].s === 1) d++; return d; }
+  // いちばん すすんでいる 表（クリアまで あと なんこ）
+  function progress(){ var best = 0; P.blocks.forEach(function(b){ best = Math.max(best, blockCount(b)); }); return [best, P.n]; }
 
   // ○ を入れる（本書き）。その場で 正解／まちがいを 判定する
   function placeOk(blkKey, i, j, byHint){
@@ -478,7 +482,7 @@
     mode = "puzzle"; inGame = true; btnBack.style.visibility = "visible"; document.body.classList.add("in-puzzle");
     playBgm(P.lvl >= 3 ? "bgm_puzzle_hard" : P.lvl >= 1 ? "bgm_puzzle_normal" : "bgm_puzzle_easy");
     var vic = P.ppl[P.ep.victim], n = P.n;
-    var h = '<div class="pz' + (P.ch.hero ? " hero" : "") + '"><aside class="cluecol" id="cluecol"><button type="button" class="sheetbar" id="sheetBtn">💬 みんなの話（' + P.lines.length + 'こ） <span class="car">▲</span></button><div class="cluebody"><div class="panel"><div class="badges"><span class="chip">第' + (P.c + 1) + '章 第' + (P.e + 1) + '話</span><span class="chip">表 ' + n + '×' + n + '（人＋' + P.m + '項目）</span><span class="chip">難しさ：' + (LEVELNAME[BASE[save.diff] || 2] === LEVELNAME[P.lvl] ? LEVELNAME[P.lvl] : LEVELNAME[BASE[save.diff] || 2] + '→' + LEVELNAME[P.lvl]) + '</span></div>' +
+    var h = '<div class="pz' + (P.ch.hero ? " hero" : "") + '"><aside class="cluecol" id="cluecol"><button type="button" class="sheetbar" id="sheetBtn">💬 みんなの話（' + P.lines.length + 'こ） <span class="car">▲</span></button><div class="cluebody"><div class="panel"><div class="badges"><span class="chip">第' + (P.c + 1) + '章 第' + (P.e + 1) + '話</span><span class="chip">表 ' + n + '×' + n + '（' + P.m + 'パターン）</span><span class="chip">難しさ：' + (LEVELNAME[BASE[save.diff] || 2] === LEVELNAME[P.lvl] ? LEVELNAME[P.lvl] : LEVELNAME[BASE[save.diff] || 2] + '→' + LEVELNAME[P.lvl]) + '</span></div>' +
       '<div class="victim">🩹 被害者：<b>' + esc(vic.name) + '</b>（' + esc(vic.role) + '）</div><h3>みんなの話 <small>（タップで ✓ 線をひけるよ）</small></h3><div class="log" id="clues">';
     P.lines.forEach(function(l, k){
       h += '<div class="line' + (l.noise ? " noise" : "") + '" data-k="' + k + '">' + avHtml(l.who) + '<div class="bub"><b>' + esc(l.who) + (l.role ? "（" + esc(l.role) + "）" : "") + '</b>' + esc(l.text) + '</div></div>';
@@ -507,7 +511,7 @@
     document.getElementById("blk").classList.toggle("drmode", P.mode === "dr");
   }
   function updateMeter(){
-    var pr = progress(); document.getElementById("progTxt").textContent = "人の行 " + pr[0] + " / " + pr[1];
+    var pr = progress(); document.getElementById("progTxt").textContent = "いちばん進んだ表 " + pr[0] + " / " + pr[1] + "（1つ完成でクリア）";
     document.getElementById("progBar").style.width = Math.round(pr[0] / pr[1] * 100) + "%";
     var mt = document.getElementById("mistTxt"); mt.textContent = "まちがい " + P.mist + "　ヒント " + P.hints;
   }
@@ -565,6 +569,17 @@
     var r = wrap.querySelector('.rh[data-i="' + i + '"]'), c = wrap.querySelector('.vh[data-j="' + j + '"]'); if(r) r.classList.add("hl"); if(c) c.classList.add("hl");
     clearTimeout(hl.t); hl.t = setTimeout(function(){ wrap.querySelectorAll(".hl").forEach(function(x){ x.classList.remove("hl"); }); }, 1100);
   }
+  var WRONG = ["あれ？ ちがうみたい…", "うーん、そこは ちがうよ。", "おしい…！ …いや、そうでもない！", "ざんねん、そこじゃないんだな〜。", "ぎゃふん！ ちがったよ。", "ありゃりゃ、はずれ〜！", "ちょっと待った、そこは ちがうぞ！", "ふむ、名探偵でも まちがえる日は ある！"];
+  var RIGHT = ["おお、いいカン！", "さすが探偵、冴えてるね〜", "ピンポーン！ その調子！", "ズバリ！ 名推理だ！", "ほっほっ、見事じゃのう。", "ひらめきの一手だね！"];
+  // つづけて まちがえたとき：3回目に「適当にやり過ぎじゃ」、5回目・それ以降は ツッコミ
+  function missQuip(){
+    try{
+      var Q = window.AREQuip; if(!Q) return;
+      if(P.run === 3) Q.say("miss3", {force: true, idx: 0});
+      else if(P.run === 5) Q.say("miss5", {force: true});
+      else if(P.run > 5 && P.run % 3 === 0) Q.say("miss3", {force: true});
+    }catch(_e){}
+  }
   function cellClick(ev){
     var btn = ev.target.closest && ev.target.closest(".cl"); if(!btn || !P || P.done || P.busy) return;
     var i = +btn.dataset.i, j = +btn.dataset.j, x = cellOf(P.blk, i, j);
@@ -577,10 +592,25 @@
     if(r.r === "already"){ toast("そこは もう ○ だよ"); return; }
     if(r.r === "x"){ toast("そこは もう ✕ と わかっているよ（自動で入った ✕ だよ）"); sfx("ng"); return; }
     if(r.r === "wrong"){
-      sfx("ng"); buzz(80); paintCell(btn, x, "wrong"); setTimeout(function(){ if(P && P.marks) paintCell(btn, x); }, 650);
-      var wl = ["あれ？ ちがうみたい…", "うーん、そこは ちがうよ。", "おしい…！ もう一度、手がかりを 見なおそう。", "ざんねん、そこじゃないみたい。"];
-      toast(wl[P.mist % wl.length]); updateMeter(); return;
+      sfx("ng"); buzz(80); paintCell(btn, x, "wrong");
+      P.run++; missQuip();
+      // まちがえたら、その行の「ただしい マス」に 答えを 出す（○が 入って、まわりの ✕ も ひろがる）
+      var b0 = P.blocks.filter(function(q){ return q.key === P.blk; })[0], jt = -1;
+      for(var jj = 0; jj < P.n; jj++) if(truthCell(b0.R, b0.C, i, jj)){ jt = jj; break; }
+      var rv = jt >= 0 ? placeOk(P.blk, i, jt, true) : null;
+      var wl = WRONG[P.mist % WRONG.length];
+      setTimeout(function(){
+        if(!P || !P.marks) return;
+        paintCell(btn, x);
+        if(rv && rv.r === "ok"){
+          var tb = document.querySelector('#blk .cl[data-i="' + i + '"][data-j="' + jt + '"]');
+          applyFx(rv, tb); if(tb){ tb.classList.add("reveal"); setTimeout(function(){ tb.classList.remove("reveal"); }, 2200); }
+        }
+      }, 520);
+      toast(wl + "　正解は ここ！ → " + P.people[i] + "さんは「" + P.cat[b0.C].items[jt] + "」"); updateMeter(); return;
     }
+    P.run = 0; try{ if(window.AREQuip) window.AREQuip.hit(); }catch(_e){}
+    if(Math.random() < .12) toast(RIGHT[Math.floor(Math.random() * RIGHT.length)]);
     applyFx(r, btn);
   }
   // ○ が決まったあとの 見た目（ポン！ → 自動の ✕ が さざなみのように ひろがる）
@@ -604,10 +634,13 @@
   }
   function hint(){
     if(!P || P.done) return;
-    var cand = [];
-    for(var C = 1; C <= P.m; C++) for(var p = 0; p < P.n; p++){ var g = P.marks["0_" + C][p], has = false; for(var v = 0; v < P.n; v++) if(g[v].s === 1) has = true; if(!has) cand.push([C, p]); }
+    // いちばん すすんでいる 表の、まだ ○ の ない 行から 1つ（その表を 完成させやすく する）
+    var bb = null, bn = -1; P.blocks.forEach(function(q){ var cn = blockCount(q); if(cn < P.n && cn > bn){ bn = cn; bb = q; } });
+    if(!bb) return;
+    var cand = [], gb = P.marks[bb.key];
+    for(var p = 0; p < P.n; p++){ var has = false; for(var v = 0; v < P.n; v++) if(gb[p][v].s === 1) has = true; if(!has) cand.push([bb.C, p]); }
     if(!cand.length) return;
-    var x = cand[Math.floor(Math.random() * cand.length)], C2 = x[0], p2 = x[1], tv = P.pz.sol.S[C2 - 1][p2];
+    var x = cand[0], C2 = x[0], p2 = x[1], tv = P.pz.sol.S[C2 - 1][p2];
     P.hints++; P.blk = "0_" + C2; renderTabs(); renderBlock();
     var r = placeOk("0_" + C2, p2, tv, true); P.mode = "ok"; updateMode();
     var btn = document.querySelector('#blk .cl[data-i="' + p2 + '"][data-j="' + tv + '"]');
@@ -630,6 +663,7 @@
   }
   function win(){
     if(P.done) return; P.done = true; P.busy = true; sfx("clear"); buzz(30);
+
     // のこりの マスを ぜんぶ ひらく（さざなみ）
     eachCell(function(b, i, j, x){ if(x.s === 0){ x.s = truthCell(b.R, b.C, i, j) ? 1 : 2; x.a = 1; x.d = 0; } });
     renderTabs(); renderBlock();
@@ -657,6 +691,7 @@
     var prev = save.cleared[ck(P.c, P.e)];
     if(!prev || (prev.s || 0) < stars) save.cleared[ck(P.c, P.e)] = {s: stars, l: lucky ? 1 : (prev && prev.l) || 0};
     persist(); inGame = false; mode = "result";
+    setTimeout(function(){ try{ if(window.AREQuip) window.AREQuip.clear(); }catch(_e){} }, 1400);   // 「つっこみ」の ふきだしを じゃましない よう、すこし あとで
     try{ if(window.DeduceStats) window.DeduceStats.record({c: P.c, e: P.e, stars: stars, mist: P.mist || 0, hints: P.hints || 0, lucky: !!lucky, n: P.n}); }catch(_e){}
     var lastCh = P.c === NCH - 1 && P.e === EPN - 1;
     playBgm(lastCh ? "bgm_final" : "bgm_result");

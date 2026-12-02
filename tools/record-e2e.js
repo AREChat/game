@@ -67,7 +67,7 @@ function logOf(map, days){ const g = {}; for(const k of Object.keys(map)) g[k] =
     check(document_active(await page.evaluate(() => document.activeElement && document.activeElement.id)) === "hrClose", `からっぽ(${l}): 最初のフォーカスは「✕」`);
     await page.waitForTimeout(400);
     check(!reqs.some((u) => /csharp-achievements|java-stats/.test(u)), `からっぽ(${l}): Java/C# を 読んでしまった`);
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Insert");
     check(await page.locator("#hrOverlay").count() === 0, `からっぽ(${l}): Escで閉じる`);
     check(await page.evaluate(() => document.activeElement && document.activeElement.id) === "recBtn", `からっぽ(${l}): 閉じたら ボタンに もどる`);
     check(await page.evaluate(() => document.body.style.overflow) !== "hidden", `からっぽ(${l}): 背景のスクロールが もどる`);
@@ -193,13 +193,13 @@ function logOf(map, days){ const g = {}; for(const k of Object.keys(map)) g[k] =
     await page.waitForTimeout(200);
     check(await page.locator("#hrOverlay").count() === 1, "記録の更新通知で 壊れない");
     // 連打：開く→閉じる ×40
-    for(let i = 0; i < 40; i++){ await page.keyboard.press("Escape"); await page.click("#recBtn"); await page.waitForSelector("#hrOverlay"); }
+    for(let i = 0; i < 40; i++){ await page.keyboard.press("Insert"); await page.click("#recBtn"); await page.waitForSelector("#hrOverlay"); }
     await waitCs(page);
     check(await page.locator("iframe").count() === 1, `iframe は 1つだけ（${await page.locator("iframe").count()}）`);
     check(await page.locator("#hrOverlay").count() === 1, "オーバーレイは 1つだけ");
     // 閉じている間に Esc を 押しても 何も おこらない／背景のキーは 通る
-    await page.keyboard.press("Escape");
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Insert");
+    await page.keyboard.press("Insert");
     check(await page.locator("#hrOverlay").count() === 0, "とじた");
     check(errs.length === 0, `連打: エラー ${errs.slice(0, 2)}`);
     await ctx.close();
@@ -214,7 +214,7 @@ function logOf(map, days){ const g = {}; for(const k of Object.keys(map)) g[k] =
     await ctx.route("**/java-stats/**", (r) => r.abort());
     await page.evaluate(() => { window.__t = 1; });
     await openPanel(page);   // 既定は 45秒。ここでは テスト用に 短く → 下で open しなおす
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Insert");
     await page.evaluate(() => window.AREHubRecord.open({prefix: "", csTimeout: 6000}));
     await page.waitForSelector("#hrLoadCs");
     await page.waitForFunction(() => /読みこめませんでした/.test(document.querySelector("#hrHabits").innerText), null, {timeout: 8000});
@@ -230,7 +230,7 @@ function logOf(map, days){ const g = {}; for(const k of Object.keys(map)) g[k] =
     check(await page.locator(".hr-badges li").count() === 10, "もう一度 で 直る");
     check(await page.evaluate(() => localStorage.getItem("are_hub_cs")) === "1", "成功したら 印がつく");
     // Java も もう一度（とじて 開く）
-    await page.keyboard.press("Escape"); await page.click("#recBtn"); await page.waitForSelector("#hrHabits .hr-bands, #hrHabits .hr-none", {timeout: 10000});
+    await page.keyboard.press("Insert"); await page.click("#recBtn"); await page.waitForSelector("#hrHabits .hr-bands, #hrHabits .hr-none", {timeout: 10000});
     check(!/読みこめませんでした/.test(await page.locator("#hrHabits").innerText()), "Java も 開きなおせば 直る");
     check(errs.length === 0, `失敗テスト: エラー ${errs.slice(0, 2)}`);
     await ctx.close();
@@ -310,7 +310,7 @@ function logOf(map, days){ const g = {}; for(const k of Object.keys(map)) g[k] =
       const on = await page.locator(".hr-badges li.on").evaluateAll((l) => l.map((x) => x.dataset.badge));
       const nx = await page.locator("#hrNext").getAttribute("data-id");
       const nr = await page.locator("#hrNext small").innerText();
-      await page.keyboard.press("Escape");
+      await page.keyboard.press("Insert");
       return {on, nx, nr};
     }
     await page.evaluate(() => window.AREGames.recordPlay("are-quest"));
@@ -458,7 +458,7 @@ function logOf(map, days){ const g = {}; for(const k of Object.keys(map)) g[k] =
     check(true, "オフライン: 開く");
     check(await page.locator("#hrTotal").count() === 1, "オフライン: 回数は 出る");
     check(await page.locator("#hrClose").count() === 1, "オフライン: とじられる");
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Insert");
     await ctx.setOffline(false);
     check(errs.length === 0, `オフライン: エラー ${errs.slice(0, 2)}`);
     await ctx.close();

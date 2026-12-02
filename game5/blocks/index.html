@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8"><script src="../../protect.js"></script><script src="../../shared/are-sync.js?v=1"></script><script src="../../shared/are-padmap.js"></script>
+<meta charset="UTF-8"><script src="../../shared/are-fnkey.js"></script>
+<script src="../../shared/are-dock.js"></script>
+<script src="../../shared/are-say.js"></script>
+<script src="../../protect.js"></script><script src="../../shared/are-sync.js?v=1"></script><script src="../../shared/are-padmap.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="are-orient" content="portrait">
 <script src="../../shared/are-orient.js"></script>
@@ -395,8 +398,8 @@ function startGame(r){
 }
 function buildHelp(){
   $("helpBox").innerHTML=role==="erase"
-   ? '<kbd>←</kbd><kbd>→</kbd> いどう　<kbd>↑</kbd><kbd>X</kbd> まわす　<kbd>Z</kbd> ぎゃくまわし<br><kbd>↓</kbd><kbd>Space</kbd><kbd>Enter</kbd> いっきに おとす<br><kbd>C</kbd><kbd>Shift</kbd> HOLD　<kbd>P</kbd><kbd>Esc</kbd> ポーズ<br>プロコン：十字←→=いどう ↑=まわす ↓=いっきに<br>R/A=まわす L/B=ぎゃくまわし ZL/ZR=いっきに Y=HOLD +=ポーズ'
-   : '<kbd>1</kbd>〜<kbd>7</kbd> パーツを おくる<br><kbd>G</kbd> おじゃまブロック<br><kbd>F</kbd> AIを あせらせる<br><kbd>←</kbd><kbd>→</kbd> えらぶ　<kbd>Enter</kbd> おくる<br><kbd>P</kbd><kbd>Esc</kbd> ポーズ<br>プロコン：十字=えらぶ A=おくる X=おじゃま Y=あせらせる';
+   ? '<kbd>←</kbd><kbd>→</kbd> いどう　<kbd>↑</kbd><kbd>X</kbd> まわす　<kbd>Z</kbd> ぎゃくまわし<br><kbd>↓</kbd><kbd>Space</kbd><kbd>Enter</kbd> いっきに おとす<br><kbd>C</kbd><kbd>Shift</kbd> HOLD　<kbd>P</kbd><kbd>Fn</kbd> ポーズ<br>プロコン：十字←→=いどう ↑=まわす ↓=いっきに<br>R/A=まわす L/B=ぎゃくまわし ZL/ZR=いっきに Y=HOLD +=ポーズ'
+   : '<kbd>1</kbd>〜<kbd>7</kbd> パーツを おくる<br><kbd>G</kbd> おじゃまブロック<br><kbd>F</kbd> AIを あせらせる<br><kbd>←</kbd><kbd>→</kbd> えらぶ　<kbd>Enter</kbd> おくる<br><kbd>P</kbd><kbd>Fn</kbd> ポーズ<br>プロコン：十字=えらぶ A=おくる X=おじゃま Y=あせらせる';
 }
 
 /* ========== けす役 ========== */
@@ -455,6 +458,7 @@ function endErase(){
   var nb=G.score>best.erase; if(nb){best.erase=G.score;try{localStorage.setItem("are7_best_erase",String(G.score));}catch(e){}}
   $("overEm").textContent="🧱"; $("overTitle").textContent="つみあがっちゃった！";
   $("overBody").innerHTML="スコア <b>"+G.score+"</b>　ライン <b>"+G.lines+"</b>　レベル <b>"+G.level+"</b>"+(nb?"<br>🎉 ベストスコア こうしん！":"<br>ベスト："+best.erase);
+  try{ if(window.AREQuip){ if(nb) window.AREQuip.best(); else window.AREQuip.over(); } }catch(e){}   /* ひとこと（#152） */
   showOv("ovOver",true);
 }
 function stepErase(dt){
@@ -590,6 +594,7 @@ function endSab(win){
   $("overEm").textContent=win?"🎉":"⏰";
   $("overTitle").textContent=win?"AIが つみあがった！ きみの かち！":"じかんぎれ… AIの かち";
   $("overBody").innerHTML=win?("かかった じかん <b>"+sec+"</b>びょう　おくった おじゃま <b>"+A.junk+"</b>こ<br>スコア <b>"+score+"</b>"+(nb?"<br>🎉 ベストスコア こうしん！":"<br>ベスト："+best.sab)):("AIは <b>"+A.lines+"</b>ライン けしたよ。<br>おじゃまブロックを じょうずに つかおう！");
+  try{ if(window.AREQuip){ if(nb) window.AREQuip.best(); else if(win) window.AREQuip.clear(); else window.AREQuip.over(); } }catch(e){}   /* ひとこと（#152） */
   showOv("ovOver",true);
 }
 function buildPicks(){
@@ -617,10 +622,10 @@ function resume(){ if(state!=="pause")return; showOv("ovPause",false); state="pl
 function toMenu(){ document.body.classList.remove("sab"); state="menu"; showOv("ovPause",false);showOv("ovOver",false);showOv("ovMenu",true); $("roleBadge").textContent="—"; }
 $("pauseBtn").addEventListener("click",function(){ try{this.blur();}catch(e){} state==="pause"?resume():pause(); });
 $("resumeBtn").addEventListener("click",resume);
-$("restartBtn").addEventListener("click",function(){ startGame(role); });
+$("restartBtn").addEventListener("click",function(){ try{ if(window.AREQuip) window.AREQuip.retry(); }catch(e){} startGame(role); });
 $("menuBtn").addEventListener("click",toMenu);
 $("menuBtn2").addEventListener("click",toMenu);
-$("againBtn").addEventListener("click",function(){ startGame(role); });
+$("againBtn").addEventListener("click",function(){ try{ if(window.AREQuip) window.AREQuip.retry(); }catch(e){} startGame(role); });
 $("pickErase").addEventListener("click",function(){ startGame("erase"); });
 $("pickSab").addEventListener("click",function(){ startGame("sab"); });
 $("diffRow").addEventListener("click",function(e){ var b=e.target.closest("[data-d]"); if(!b)return; diff=+b.dataset.d; Array.prototype.forEach.call($("diffRow").children,function(x){x.classList.toggle("on",x===b);}); });

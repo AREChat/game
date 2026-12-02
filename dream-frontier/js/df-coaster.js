@@ -168,6 +168,43 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const tang = (path, s, h) => norm(sub(path.at(s + h), path.at(s - h)));
 const sn = (x) => Math.sin(x) + .5 * Math.sin(x * 2.31 + 1.7) + .3 * Math.sin(x * 5.07 + .4);
 
+// ===== バンク（レールの かたむき）（2026-11-29）=====
+//  むかしは カメラだけが かたむいて、レールは まっすぐ 平らな まま だった → 横に くるっと まがる ところで「レールから はみ出す／線路の 下を はしる」ように 見えた。
+//  いまは レールの かたむき（バンク）を 1つの 表（bankAt）から ひいて、レールの かたちと カメラの かたむきを 「かならず おなじ」にする。
+//  tr.banked が true の トラックだけ（ワールドジェット・オーロラ）。ひねり（tr.rolls）も レールごと ねじれる。
+const BANK = new WeakMap(), BANK_MAX = .82, BANK_V = 21;
+function bankTable(path, tr){
+    let B = BANK.get(tr); if(B && B.total === path.total) return B;
+    const step = 1.5, n = Math.ceil(path.total / step) + 1, raw = new Array(n), Y = [0, 1, 0];
+    for(let i = 0; i < n; i++){
+        const s = Math.min(i * step, path.total - .01), t = tang(path, s, 2.5), t0 = tang(path, s - 1, 2.5), t1 = tang(path, s + 1, 2.5);
+        const kap = [(t1[0] - t0[0]) / 2, (t1[1] - t0[1]) / 2, (t1[2] - t0[2]) / 2], V2 = BANK_V * BANK_V;
+        const felt = [kap[0] * V2, kap[1] * V2 + GRAV, kap[2] * V2];
+        const up0 = norm(sub(Y, t.map((q) => q * t[1]))), right = norm(cross(t, up0));
+        const fp = sub(felt, t.map((q) => q * dot(felt, t))), fl = Math.hypot(fp[0], fp[1], fp[2]);
+        const w = clamp((fl / GRAV - .15) / .5, 0, 1), fu = fl > 1e-4 ? fp.map((q) => q / fl) : up0;
+        const upv = norm([up0[0] * (1 - w) + fu[0] * w, up0[1] * (1 - w) + fu[1] * w, up0[2] * (1 - w) + fu[2] * w]);
+        raw[i] = clamp(Math.atan2(dot(upv, right), dot(upv, up0)), -BANK_MAX, BANK_MAX);
+        if(Math.abs(raw[i]) < .04) raw[i] = 0;
+    }
+    let a = raw;   // なめらかに（まえ・うしろ 6こ ずつの 平均を 2かい）
+    for(let pass = 0; pass < 2; pass++){ const b = new Array(n); for(let i = 0; i < n; i++){ let sum = 0, c = 0; for(let k = -6; k <= 6; k++){ const j = i + k; if(j < 0 || j >= n) continue; sum += a[j]; c++; } b[i] = sum / c; } a = b; }
+    B = {step, arr: a, total: path.total}; BANK.set(tr, B); return B;
+}
+// みちのり s での かたむき（ラジアン）。ひねり（rolls）も ふくむ
+export function bankAt(path, tr, s){
+    const B = bankTable(path, tr), x = clamp(s, 0, path.total) / B.step, i = Math.min(B.arr.length - 2, Math.floor(x)), f = x - i;
+    let r = lerp(B.arr[i], B.arr[i + 1], f);
+    for(const q of tr.rolls || []){ if(s >= q.s0) r += q.turns * TAU * sstep((s - q.s0) / (q.s1 - q.s0)); }
+    return r;
+}
+// レールの かたむき 枠：yaw・pit（水平の むき・のぼり）と かたむき rho から、レールの「よこ(rb)」と「うえ(ub)」の むき
+export function bankFrame(yaw, pit, rho){
+    const c = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), cr = Math.cos(rho), sr = Math.sin(rho);
+    const r0 = [c, 0, -sn], u0 = [-sp * sn, cp, -sp * c];
+    return {rb: [r0[0] * cr + u0[0] * sr, r0[1] * cr + u0[1] * sr, r0[2] * cr + u0[2] * sr], ub: [u0[0] * cr - r0[0] * sr, u0[1] * cr - r0[1] * sr, u0[2] * cr - r0[2] * sr]};
+}
+
 // カメラ（R: のりもの状態。R.roll など を なめらかに するための きおく）
 // opt: {eye, face(+1/-1), turn(0..1: てんかん台), look:[yaw,pitch], dt}
 export function coasterCam(path, tr, S, R, opt){
@@ -189,8 +226,20 @@ export function coasterCam(path, tr, S, R, opt){
     const eyeH = O.eye === undefined ? 1.1 : O.eye;
     // 視点は 「レールの まうえ」に おく：かたむく（バンクする）ときも、よこに ずれて レールから はみだして 見えないように、よこ方向の ずれを けす
     const lat = dot(upv, right), upE = [upv[0] - right[0] * lat, upv[1] - right[1] * lat, upv[2] - right[2] * lat], ul = Math.hypot(upE[0], upE[1], upE[2]), uu = ul > .3 ? upE.map((q) => q / ul) : up0;
-    const eye = [P[0] + uu[0] * eyeH, P[1] + uu[1] * eyeH + sn(T * 41) * .014 * sh, P[2] + uu[2] * eyeH];
-    const pitch = Math.asin(clamp(F[1], -1, 1)) + sn(T * 37 + 2) * .0016 * sh, yaw = Math.atan2(F[0], F[2]);
+    let eye = [P[0] + uu[0] * eyeH, P[1] + uu[1] * eyeH + sn(T * 41) * .014 * sh, P[2] + uu[2] * eyeH], rollOut = R.roll + extra, Ub = null, vw = null;
+    if(tr.banked){   // レールと おなじ かたむき（表）を つかう：目は かたむいた レールの まうえ
+        const ph = bankAt(path, tr, s), upt = norm(sub(Y, t.map((q) => q * t[1]))), rt = norm(cross(t, upt)), ub = [upt[0] * Math.cos(ph) + rt[0] * Math.sin(ph), upt[1] * Math.cos(ph) + rt[1] * Math.sin(ph), upt[2] * Math.cos(ph) + rt[2] * Math.sin(ph)];
+        eye = [P[0] + ub[0] * eyeH, P[1] + ub[1] * eyeH + sn(T * 41) * .014 * sh, P[2] + ub[2] * eyeH]; rollOut = face * ph; Ub = ub;
+        if(turn){ vw = spinView(t.map((q) => q * face), ub, Math.PI * turn); rollOut = vw.roll; }   // ターンテーブルで うしろを 向いても、うえ向きは レールの うえ向き
+        R.roll = rollOut;
+    }
+    const pitch = (vw ? vw.pitch : Math.asin(clamp(F[1], -1, 1))) + sn(T * 37 + 2) * .0016 * sh, yaw = vw ? vw.yaw : Math.atan2(F[0], F[2]);
     const G = fl / GRAV, Gt = Math.hypot(felt[0], felt[1], felt[2]) / GRAV;
-    return {eye, yaw, pitch, roll: R.roll + extra + sn(T * 29 + 5) * .004 * sh, fov: 68 + 16 * clamp(Math.abs(u) / 32, 0, 1) + (G > 2 ? (G - 2) * 1.2 : 0), G: Gt, Gv: G, speed: Math.abs(u), P, F};
+    return {eye, yaw, pitch, roll: rollOut + sn(T * 29 + 5) * .004 * sh, fov: 68 + 16 * clamp(Math.abs(u) / 32, 0, 1) + (G > 2 ? (G - 2) * 1.2 : 0), G: Gt, Gv: G, speed: Math.abs(u), P, F, Ub};
+}
+// 見まわし（スピン）：レールの「うえ」を じくに、前を th ラジアン まわす。かたむいた レールでも、カメラの うえ向きは レールの うえ向きの ままに する（よこを 向いても 水平線が ずれない）
+export function spinView(F, Ub, th){
+    const c = Math.cos(th), s = Math.sin(th), d = dot(Ub, F), x = cross(Ub, F), G = [F[0] * c + x[0] * s + Ub[0] * d * (1 - c), F[1] * c + x[1] * s + Ub[1] * d * (1 - c), F[2] * c + x[2] * s + Ub[2] * d * (1 - c)];
+    const up0 = norm(sub([0, 1, 0], G.map((q) => q * G[1]))), right = norm(cross(G, up0));
+    return {yaw: Math.atan2(G[0], G[2]), pitch: Math.asin(clamp(G[1], -1, 1)), roll: Math.atan2(dot(Ub, right), dot(Ub, up0))};
 }

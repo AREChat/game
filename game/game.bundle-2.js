@@ -1699,7 +1699,7 @@ ACT.rStart = () => {
 function helpText(){
     return "【このゲームは どんな ゲーム？】\n未来の ラボから 過去の 世界へ タイムスリップして、ノイズ（かわいい モンスター）に うばわれた『大事なメモリ』6つを 取りもどす 冒険（ぼうけん）RPG です。ARE QUEST 2 → 3 の つづきの、さいごの 物語です。\n\n" +
         "【はじめの 3ステップ】\n① ラボで アキトと ハルキに 話しかける（Enter／Aボタン）\n② 部屋の まんなかの 青い『ゲート』に のって、行き先を えらぶ\n③ 街の 人に 話を きいて、ノイズを たおして メモリを ゲット！\n※いま 何をするか わからなく なったら、画面の 左上の「🎯」を 見てね。メニューの「メモリ・もくてき」にも のっているよ。\n\n" +
-        "【うごかしかた】\n・いどう：矢印キー／WASD／画面の ボタン／十字キー／左スティック\n・はなす・しらべる・けってい：Enter／Z／スペース／Aボタン\n・メニュー：X／M／メニューボタン　・もどる：X／Esc／Bボタン\n・「✖ おわる」：右上。やめても 自動で 記録されるよ\n\n" +
+        "【うごかしかた】\n・いどう：矢印キー／WASD／画面の ボタン／十字キー／左スティック\n・はなす・しらべる・けってい：Enter／Z／スペース／Aボタン\n・メニュー：X／M／メニューボタン　・もどる：X／Fn／Bボタン\n・「✖ おわる」：右上。やめても 自動で 記録されるよ\n\n" +
         "【たたかい（むずかしくないよ）】\n・「たたかう」を 押して、てきを えらぶだけ！ なかまは 自動で たすけてくれる\n・HPが へったら「どうぐ」で かいふく。ダメなら「にげる」もOK\n・めんどうな ときは「オート戦闘」！ 自動で 戦ってくれる\n・ダメージで『ARE ゲージ』が たまる。MAXで「ARE！」を 押すと ひっさつ技\n・負けても ゲームオーバーじゃ ないよ（ゴールドが 半分に なって、ラボで めがさめるだけ）\n\n" +
         "【レベルを あげるには】\nノイズを たおすと 強く なる。つよくなるほど 先へ すすめるよ。メニューの「じどう」で 自動レベル上げも できる。\n\n" +
         "【ほかにも】\n・冒険の書は 3つ（いつでも セーブ）\n・パーティは 最大4人\n・声は ブラウザの 読み上げ／BGMは game/bgm の mp3 を ループ再生\n・🔑 ひみつの コードを さがすと…？ ヒント：意外と たんじゅん。";
@@ -2575,6 +2575,7 @@ function roundEnd(){
     const b = G.b, S = G.S;
     if(foesAlive().length === 0){ endBattle("win"); return; }
     if(!S.party.some((id) => bAlive(id))){ endBattle("lose"); return; }
+    try{ if(window.AREQuip && S.m.hero){ const hs = tqStat("hero"); window.AREQuip.hp(S.m.hero.hp, hs.maxhp); } }catch(_e){}      // ひとこと：HP が ピンチ（#152）
     b.turn++; if(b.buff.atk > 0) b.buff.atk--; if(b.buff.def > 0) b.buff.def--;
     if(S.cx.areall) S.gauge = 100;
     b.text = b.log.slice(-8).join("\n"); b.busy = false; render(); scheduleAuto();
@@ -2583,6 +2584,7 @@ function endBattle(res){
     const b = G.b, S = G.S, log = b.log.slice(-6);
     if(res === "run"){ G.mode = "map"; G.b = null; G.info = log.join("\n"); render(); tqAutoSave(); return; }
     if(res === "lose"){
+        try{ if(window.AREQuip && !b.spar) window.AREQuip.over(); }catch(_e){}      // ひとこと（#152）
         const spar = b.spar, after = b.after; G.b = null; G.scripts.length = 0; tqHealAll();
         if(spar){
             G.scripts.push({a:(after || []).slice(), i:0}); G.scripts.push({a:[["say", "", "（模擬戦だから、負けても だいじょうぶ！ みんな すぐに 元気に なった。）"]], i:0}); G.mode = "script"; pump(); return;
@@ -2608,6 +2610,7 @@ function endBattle(res){
     else if(!b.boss && G.rnd() < 0.03){ S.items.omamori = Math.min(99, (S.items.omamori || 0) + 1); lines.push("ふっかつのおまもりを ひろった！"); }
     const ups = tqGain(exp); ups.forEach((u) => lines.push(u));
     if(ups.length) tqCelebrate("LEVEL UP！", "lv"); else if(b.boss) tqCelebrate("VICTORY！", "win");
+    try{ if(window.AREQuip && b.boss) setTimeout(() => window.AREQuip.clear(), 1200); }catch(_e){}      // ひとこと（#152）
     S.party.forEach((id) => { if(S.m[id].hp <= 0) S.m[id].hp = 1; });
     const after = b.after; G.b = null;
     if(G.grind){ G.grind.n++; S.grinds = (S.grinds || 0) + 1; }

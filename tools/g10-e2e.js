@@ -249,7 +249,7 @@ async function stage(page){ return page.evaluate(() => { const S = window.__g10.
     const {ctx, page, errs} = await newPage(browser);
     await page.goto(URL10); await page.click("#bGen"); await page.waitForSelector(".gbtn");
     await page.click('.gbtn[data-k=rand][data-lv="2"]'); await waitPlay(page);
-    await page.keyboard.press("Escape");   // ＋ボタン相当
+    await page.keyboard.press("Insert");   // ＋ボタン相当
     check(await page.locator("#s-gen.on").count() === 1, "Esc: プレイ中 → えらぶ画面");
     await page.click("#exitBtn"); check(await page.locator("#s-title.on").count() === 1, "もどる: えらぶ → タイトル");
     await page.click("#bGen"); await page.click('.gbtn[data-k=rand][data-lv="3"]'); await waitPlay(page);

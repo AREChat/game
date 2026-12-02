@@ -5,14 +5,15 @@ import {waitMinutes, hasQueue, started as waitStarted} from "./df-wait.js";
 import {yawOf, pitchOf} from "./df-path.js";
 import {pathOf} from "./df-world.js";
 import {coasterInit, coasterUpdate, coasterCamera, stageName} from "./df-ride.js";
-import {annTick, annEnd} from "./df-announce.js";
+import {annTick, annEnd, annHas} from "./df-announce.js";
 import {ghostDyn} from "./df-ghost.js";
 import {fxFlash} from "./df-voice.js";
+import {wvTick, wvSay} from "./df-walkvoice.js";
 import {stageDyn} from "./df-stages.js";
 import {spriteReady} from "./df-sprites.js";
 import {bootDfWasm} from "./df-wasm.js";
 import {X} from "./df-extra.js";
-import {BoardScene, boardInfo} from "./df-board.js";
+import {BoardScene, boardInfo, DismountScene, dismountInfo} from "./df-board.js";
 // どうぶつ・おばけ・ほしのこ：絵（img/chara/<名前>_f|r|l|b.webp）が そろって いれば 絵で、なければ 今までの 手作りの 3D モデルで 出す
 const SPRITE_MODELS = {giraffe: 0, elephant: 0, fluffy: 0, lion: 0, ghost: .3, starkid: 0};   // 値：絵の 足もとを ずらす 高さ（モデルの 原点が 足もとでは ないもの）
 
@@ -39,6 +40,25 @@ bootDfWasm().then((M) => {
     SHOOTW.pick = M.cwrap("df_shoot_pick", "number", ["number", "number", "number", "number", "number", "number", "number"]);
     SHOOTW.ready = true;
 }, () => { DFW.failed = true; });
+// セーブの ひっこし（2026-11-29）：むかしの「コスモ・クルーズ」は なくなり、「コスモクルーズ・ミッション」(cosmo2) が「コスモクルーズ」(cosmo) に なった。
+//   スタンプは ミッションの ぶんを ひきつぎ、むかしの ぶんは けす。（mig1 で 1回だけ）
+export const __migrate = (sv) => migrate(sv);
+function migrate(sv){
+    if(!sv.mig3){   // 2026-11-30：「ほしのたまご」は「コスモクルーズ」に まとめた（スタンプ・きろくは ひきつぐ）
+        sv.mig3 = 1; const st = sv.stamps || (sv.stamps = {}), hadEgg = !!st.egg || (sv.bd && sv.bd.egg > 0);
+        if(st.egg) st.cosmo = true; delete st.egg;
+        if(sv.bd){ if(sv.bd.egg !== undefined) sv.bd.cosmo = (sv.bd.cosmo || 0) + sv.bd.egg; delete sv.bd.egg; }
+        if(sv.best_egg !== undefined){ sv.best_cosmo = Math.max(sv.best_cosmo || 0, sv.best_egg); } delete sv.best_egg; delete sv.tk_egg;
+        if(hadEgg && typeof sv.cosPatSeen !== "string") sv.cosPatSeen = "0101"; // たまごとどけ（e3・e5 の うち e3/e5）は あそんだ ことに する
+    }
+    if(!sv.mig2){ sv.mig2 = 1; delete sv.cosmo2Seen; delete sv.cosmo2Last; delete sv.cosmo2All; }   // 2026-11-29：コスモクルーズが 100シーンの しくみに（むかしの 18パターンの きろくは けす）
+    if(sv.mig1) return sv; sv.mig1 = 1;
+    const st = sv.stamps || (sv.stamps = {});
+    if(st.cosmo2) st.cosmo = st.cosmo2; else delete st.cosmo; delete st.cosmo2;
+    if(sv.bd){ if(sv.bd.cosmo2 !== undefined) sv.bd.cosmo = sv.bd.cosmo2; else delete sv.bd.cosmo; delete sv.bd.cosmo2; }
+    delete sv.cosmoLast; delete sv.cosmoSeen; delete sv.best_cosmo; delete sv.best_cosmo2; delete sv.tk_cosmo; delete sv.tk_cosmo2;
+    return sv;
+}
 const DEF = () => ({stamps: {}, coins: 30, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
 export class Game{
     constructor(world, ui, hooks){
@@ -51,7 +71,7 @@ export class Game{
         // オートプレイ（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
-    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return Object.assign(DEF(), j); }catch(e){} return DEF(); }
+    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(Object.assign(DEF(), j)); }catch(e){} return DEF(); }
     save(){ this.sv.pos = [this.x, this.z]; this.sv.yaw = this.yaw; try{ localStorage.setItem(DF.saveKey, JSON.stringify(this.sv)); }catch(e){} }
     reset(){ this.sv = DEF(); this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.save(); }
     count(){ return STAMPS.filter((s) => this.sv.stamps[s]).length; }
@@ -180,12 +200,12 @@ export class Game{
         if(n.kind === "npc") return this.talk(n.q);
         if(n.kind === "info") return this.ui.showStamps(this);
         if(n.kind === "fountain"){ if(this.sv.coins <= 0) return this.ui.toast("コインが ないよ…"); this.sv.coins--; this.sv.wish++; this.ui.toast(["コインを ちゃぽん。 ねがいごと、ひとつ。", "きらきらっ！ ふんすいが すこし ひかった。", "ふんすいが 「A R E」と ささやいた きがする…"][this.sv.wish % 3]); this.fx.push({t: 0, x: 0, z: 0}); this.sfx("coin"); this.save(); return; }
-        if(n.kind === "clue"){ const T = {clock: ["おおきな とけいだ。 はりは 「4」じを さしている。 うらに「4」と きざまれている。", 4], picture: ["えの なかで ふたごの ほしが 「2」つ かがやいている。 わくに「2」の もよう。", 2], books: ["ほんだなの ほんが なんさつか ならんでいる。 せびょうしに かかれた かず「7」。", 7]}[n.id]; this.sv.clues[n.id] = true; this.ui.say("てがかり", [T[0], "（メモ：" + ["とけい", "え", "ほん"].filter((_, i) => this.sv.clues[["clock", "picture", "books"][i]]).join("・") + " を しらべた）"]); this.sfx("clue"); this.save(); return; }
+        if(n.kind === "clue"){ const T = {clock: ["おおきな とけいだ。 はりは 「4」じを さしている。 うらに「4」と きざまれている。", 4], picture: ["えの なかで ふたごの ほしが 「2」つ かがやいている。 わくに「2」の もよう。", 2], books: ["ほんだなの ほんが なんさつか ならんでいる。 せびょうしに かかれた かず「7」。", 7]}[n.id]; const had = Object.keys(this.sv.clues).length; this.sv.clues[n.id] = true; wvSay(this, Object.keys(this.sv.clues).length >= 3 && had < 3 ? "all" : n.id); this.ui.say("てがかり", [T[0], "（メモ：" + ["とけい", "え", "ほん"].filter((_, i) => this.sv.clues[["clock", "picture", "books"][i]]).join("・") + " を しらべた）"]); this.sfx("clue"); this.save(); return; }
         if(n.kind === "safe"){
             if(this.sv.safeOpen) return this.ui.toast("きんこは もう あいている。 なかは からっぽだ。");
             const have = Object.keys(this.sv.clues).length;
-            if(have < 3) return this.ui.say("きんこ", ["3けたの ばんごうで ひらくようだ。", "てがかりは やかたの なかに あるらしい。（とけい・え・ほんだな）"]);
-            return this.ui.keypad((v) => { if(v === CODE){ this.sv.safeOpen = true; this.ui.say("きんこ", ["カチリ…！ きんこが ひらいた！", "なかには「ふしぎな ほしの かけら」が はいっていた。"]); this.stamp("puzzle"); this.sfx("ok"); } else { this.ui.toast("ブブー。 ばんごうが ちがうみたい。"); this.sfx("ng"); } return v === CODE; });
+            if(have < 3){ wvSay(this, "need"); return this.ui.say("きんこ", ["3けたの ばんごうで ひらくようだ。", "てがかりは やかたの なかに あるらしい。（とけい・え・ほんだな）"]); }
+            return this.ui.keypad((v) => { if(v === CODE){ this.sv.safeOpen = true; this.ui.say("きんこ", ["カチリ…！ きんこが ひらいた！", "なかには「ふしぎな ほしの かけら」が はいっていた。"]); this.stamp("puzzle"); this.sfx("ok"); wvSay(this, "open"); } else { this.ui.toast("ブブー。 ばんごうが ちがうみたい。"); this.sfx("ng"); wvSay(this, "ng"); } return v === CODE; });
         }
     }
     talk(q){ const L = q.lines; const i = (this.sv["tk_" + q.id] || 0); this.sv["tk_" + q.id] = i + 1; this.ui.say(q.name, [L[i % L.length]]); const ps = this.paradeState(); }
@@ -253,6 +273,26 @@ export class Game{
             else this.stamp(a.id);
         } else if(!quiet) this.ui.toast("のりものから おりた。");
         this.save();
+        this.startDismount(a, ok, R);
+    }
+    // ---- おりる ときの 演出（ゴール → のりばに もどる → とまる → バー あがる → おりる）：2026-11-29 ----
+    startDismount(a, ok, R){
+        if(!a || a.orig || a.kind === "queue" || !a.board || this.mode !== "walk") return;   // キューラインは 対象外
+        const dm = this.sv.dm || (this.sv.dm = {}), n = dm[a.id] || 0; dm[a.id] = n + 1;
+        const short = n >= 2 || !!this.auto.on || !ok;
+        this.mode = "dismount"; this.dm = new DismountScene(this, a, dismountInfo(a), {ok, short}); this.dmA = a; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0;
+    }
+    updateDismount(dt, inp){
+        const D = this.dm; if(!D){ this.mode = "walk"; return; }
+        if(inp.esc || inp.act2 || inp.act) D.skipReq = true;
+        if(D.update(dt, true)) this.finishDismount();
+    }
+    finishDismount(){
+        const D = this.dm, a = this.dmA; if(D){ this.yaw = D.outYaw; D.destroy(); }
+        this.dm = null; this.mode = "walk"; if(D){ this.x = D.stop[0]; this.z = D.stop[1]; } else { this.x = a.board.x; this.z = a.board.z; } this.pitch = 0; this.lookYaw = this.lookPitch = 0;
+        try{ this.ui.el.frame.className = ""; this.ui.el.frame.style.opacity = ""; }catch(_e){}
+        if(this.auto.on) this.auto.wait = Math.max(this.auto.wait || 0, 1.2);
+        this.save();
     }
 
     // ---- いちフレーム ----
@@ -271,10 +311,11 @@ export class Game{
             // パレードを 見る
             const ps = this.paradeState();
             if(ps.on && !this.sv.stamps.parade){ const r = Math.hypot(this.x, this.z); if(r > 8 && r < 26){ this.watch += dt; if(this.watch > 4) this.stamp("parade"); } } else if(!ps.on) this.watch = 0;
-            if(ps.on && !this._pshow){ this._pshow = true; this.ui.toast("🎉 ドリーム・パレードが はじまったよ！ ひろばに あつまれ！"); this.sfx("fan"); } if(!ps.on) this._pshow = false;
+            wvTick(this); if(ps.on && !this._pshow){ this._pshow = true; this.ui.toast("🎉 ドリーム・パレードが はじまったよ！ ひろばに あつまれ！"); this.sfx("fan"); } if(!ps.on) this._pshow = false;
             if(this.t - (this._sv || 0) > 10){ this._sv = this.t; this.save(); }
         } else if(this.mode === "ride") this.updateRide(dt, inp);
         else if(this.mode === "board") this.updateBoard(dt, inp);
+        else if(this.mode === "dismount") this.updateDismount(dt, inp);
         // 別の 舞台（火星・木星・スイーツ・オーロラ）を 走っている 間は、パークの 地名（ファンタジー・グローブ など）を 出さない
         if(!(this.mode === "ride" && this.ride && this.ride.A && this.ride.A.stage)){
             const z = zoneAt(this.x, this.z); if(z !== this.zone){ this.zone = z; this.ui.area(AREA_NAMES[z]); this.hooks.zone && this.hooks.zone(z); }
@@ -305,7 +346,7 @@ export class Game{
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
         const free = (R.a.kind === "shoot") || !!(R.A && R.A.shoot);
         if(!free && !inp.looking){ this.lookYaw *= Math.pow(.4, dt); this.lookPitch *= Math.pow(.4, dt); }
-        const ev = (list, frac) => { for(const e of list || []){ if(!R.texts[e.s] && frac >= e.s){ R.texts[e.s] = 1; this.ui.toast(e.text, 3200); if(e.ev === "drop") this.shake = .6; if(e.ev === "splash"){ this.shake = 1; this.fxSplash = this.t; } if(e.ev === "climb" || e.ev === "drop" || e.ev === "splash") this.sfx(e.ev); } } };
+        const ev = (list, frac) => { for(const e of list || []){ if(!R.texts[e.s] && frac >= e.s){ R.texts[e.s] = 1; if(!annHas(a.id, e.text)) this.ui.toast(e.text, 3200); /* 声と おなじ 文は 字幕で 出す（二重に 出さない） */ if(e.ev === "drop") this.shake = .6; if(e.ev === "splash"){ this.shake = 1; this.fxSplash = this.t; } if(e.ev === "climb" || e.ev === "drop" || e.ev === "splash") this.sfx(e.ev); } } };
         if(a.kind === "track"){
             const p = this.paths[a.id], tot = p.total; let v;
             const y0 = p.at(R.s)[1], sp = a.speed;
@@ -320,11 +361,10 @@ export class Game{
             // メリーゴーランド・バルーンは「1しゅう した」時点で たっせい（スタンプ）。オートプレイは 30びょう だけ まわって おりる
             const lapKind = a.mode === "horse" || a.mode === "balloon", lim = (lapKind && this.auto.on) ? Math.min(30, a.dur) : a.dur;
             R.frac = R.t / lim; R.lim = lim;
-            if(lapKind){ R.ang = (R.ang || 0) + a.w * dt; if(!R.lap1 && R.ang >= TAU){ R.lap1 = true; const got = this.stamp(a.id); this.ui.toast("🔄 1しゅう したよ！" + (got ? "" : "（スタンプは もう もっているよ）") + "　このまま たのしんでも、Q・Esc で おりても いいよ", 3600); } }
+            if(lapKind){ R.ang = (R.ang || 0) + a.w * dt; if(!R.lap1 && R.ang >= TAU){ R.lap1 = true; const got = this.stamp(a.id); this.ui.toast("🔄 1しゅう したよ！" + (got ? "" : "（スタンプは もう もっているよ）") + "　このまま たのしんでも、Q・Fn で おりても いいよ", 3600); } }
             if(a.mode === "cup"){ R.spinV = lerpv(R.spinV === undefined ? 1 : R.spinV, 1.0 - inp.mx * 2.8, 1 - Math.pow(.15, dt)); R.spin = (R.spin || 0) + R.spinV * dt; } if(a.mode === "balloon"){ R.alt = clamp(R.alt + (inp.my > .3 ? 1 : inp.my < -.3 ? -1 : 0) * dt * .25, 0, 1); } if(R.t >= lim) this.endRide(true); }
         else if(a.kind === "coaster") coasterUpdate(this, dt, inp);
         else if(a.kind === "wheel"){ R.frac = R.t / a.dur; if(R.t > a.dur) this.endRide(true); }
-        else if(a.kind === "sim"){ R.frac = R.t / a.dur; ev(a.events, R.frac); if(!R.texts.w && R.frac > .7){ R.texts.w = 1; this.ui.fade(); this.sfx("fan"); } if(!R.texts.s && R.frac > .34){ R.texts.s = 1; this.sfx("drop"); } this.shake = (R.frac > .34 && R.frac < .52) ? .5 : (R.frac > .7 && R.frac < .86 ? .3 : .08); if(R.t > a.dur) this.endRide(true); }
         else if(a.kind === "drop"){ if(R.t > 16.2) this.endRide(true); else if(R.t > 9 && !R.texts[1]){ R.texts[1] = 1; this.ui.toast("てっぺんだ…！ いくよ…！", 2000); } else if(R.t > 11.6 && !R.texts[2]){ R.texts[2] = 1; this.shake = .7; this.sfx("drop"); } }
         else if(a.kind === "shoot"){
             R.fire = Math.max(0, R.fire - dt); R.spawn -= dt;
@@ -351,10 +391,10 @@ export class Game{
     camera(){
         const R = this.ride; let cam = {eye: [this.x, this.eyeH + Math.sin(this.bob) * .035, this.z], yaw: this.yaw, pitch: this.pitch, fov: this.fov};
         if(this.mode === "board" && this.bd) return this.bd.camera(cam);
+        if(this.mode === "dismount" && this.dm) return this.dm.camera(cam);
         if(this.mode !== "ride" || !R) return cam; if(R.xm) return R.xm.camera(this, R); const a = R.a, t = R.t;
         const shake = this.shake ? (Math.random() - .5) * this.shake * .12 : 0;
         if(a.kind === "track"){ const p = this.paths[a.id], P = p.at(R.s), Q = p.at(R.s + 1.8), P2 = p.at(R.s + 5); const yw = yawOf(P, Q), pt = pitchOf(P, P2) * .8; cam = {eye: [P[0], P[1] + a.eye, P[2]], yaw: yw + this.lookYaw, pitch: pt + this.lookPitch + shake, fov: 72 + (R.v || 0) * .5}; if(a.id === "boat" || a.id === "safari" || a.id === "splash") cam.eye[1] += Math.sin(t * 1.7) * .03; }
-        else if(a.kind === "sim"){ const f = R.frac, z = this.cosmoZ(t, a), sh = this.shake; const sw = Math.sin(t * .6) * .06; cam = {eye: [Math.sin(t * .9) * .6 + (Math.random() - .5) * sh * .5, 400 + Math.sin(t * 1.1) * .5 + (Math.random() - .5) * sh * .5, z], yaw: sw + this.lookYaw + (f > .15 && f < .3 ? .22 : 0), pitch: this.lookPitch + (Math.random() - .5) * sh * .06 + Math.sin(t * .5) * .03, fov: 70 + (f > .7 && f < .88 ? 30 * Math.sin((f - .7) / .18 * Math.PI) : 0)}; }
         else if(a.kind === "orbit"){ const k = a.mode, w = a.w; if(k === "cup"){ const ph = t * w, [cx, cz] = a.c; cam = {eye: [cx + Math.sin(ph) * a.r, 2.3, cz + Math.cos(ph) * a.r], yaw: (R.spin || 0) + this.lookYaw, pitch: this.lookPitch - .06, fov: 78}; } else if(k === "horse"){ const ph = t * w; const [cx, cz] = a.c; cam = {eye: [cx + Math.sin(ph) * a.r, a.h0 + a.bob * Math.sin(t * 2.4) + 1.35, cz + Math.cos(ph) * a.r], yaw: ph + Math.PI / 2 + this.lookYaw, pitch: this.lookPitch - .05, fov: 72}; }
             else if(k === "balloon"){ const ph = t * w, h = lerp(a.h0, a.h1, R.alt); const [cx, cz] = a.c; cam = {eye: [cx + Math.sin(ph) * a.r, h + 1.6, cz + Math.cos(ph) * a.r], yaw: ph + Math.PI / 2 + this.lookYaw, pitch: this.lookPitch - .12, fov: 74}; }
             else { const f = t / a.dur, rise = ease(clamp(f / .25, 0, 1)) * (1 - ease(clamp((f - .85) / .15, 0, 1))); const r = lerp(a.r, a.r1, rise), w2 = lerp(a.w, a.w1, rise), ph = (this._sw = (this._sw || 0)), h = lerp(a.h0, a.h1, rise); this._sw = (t < .05 ? 0 : this._sw) + w2 * (1 / 60); const [cx, cz] = a.c; const phi = this.swPhase(t, a); cam = {eye: [cx + Math.sin(phi) * r, h - 3.2 + 1.2, cz + Math.cos(phi) * r], yaw: phi + Math.PI / 2 + this.lookYaw, pitch: this.lookPitch - .05 - rise * .1, fov: 76}; } }
@@ -369,7 +409,6 @@ export class Game{
     }
     wheelAng(t, a){ return Math.PI + t / a.dur * TAU; }
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
-    cosmoZ(t, a){ const T1 = a.dur * .7, T2 = a.dur * .86; const v = (u) => u < T1 ? 14 : u < T2 ? 14 + 56 * ease((u - T1) / (T2 - T1)) : 14 + 56 * (1 - ease((u - T2) / (a.dur - T2))); let z = 0; for(let u = 0; u < t; u += .1) z += v(u) * Math.min(.1, t - u); return z; }
     env(){ let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } return ZONES[z] || ZONES.center; }
     stageName(){ return stageName(this); }
     bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && r.A.music){ return (r.A.music === "mars" || r.A.music === "jupiter" || r.A.music === "cheeseq" || r.A.music === "cheeseride") ? r.A.music : "score:" + r.A.music; } const e = r.a.env; if(e === "ghost") return "demoncastle"; if(e === "dark") return "town"; if(e === "night") return "sea"; if(e === "space") return "field"; } return ({center: "town", grove: "cave", sky: "field", manor: "demoncastle", lagoon: "sea"})[this.zone || "center"]; }
@@ -416,14 +455,6 @@ export class Game{
         { const rs = riding("ship"); if(!rs) D.push({m: "skyship", x: 44, y: 1.2 + Math.sin(T * 1.2) * .25, z: -19.2, yaw: Math.PI / 2 + Math.sin(T * .5) * .08}); else { for(let i = 0; i < 70; i++){ const a = i * 2.399, r = 40 + (i * 37 % 90); D.push({s: "star", x: Math.cos(a) * r, y: 55 + (i * 53 % 70), z: Math.sin(a) * r * .9, w: 1.1 + Math.sin(T * 3 + i) * .35, h: 1.1 + Math.sin(T * 3 + i) * .35, c: [1, .95, .7], a: .85}); } } }
         // ポップタウン・スピナー
         { const a = byId("spinner"), rs = riding("spinner"); for(let i = 0; i < 6; i++){ const ph = (rs ? R.t : T) * a.w + i / 6 * TAU; D.push({m: "cup", x: a.c[0] + Math.sin(ph) * a.r, y: .5, z: a.c[1] + Math.cos(ph) * a.r, yaw: i === 0 && rs ? (R.spin || 0) : T * (1 + i * .27)}); } }
-        // コスモ・クルーズ
-        if(riding("cosmo")){ const a = R.a, cz = this.cosmoZ(R.t, a), f = R.frac; const Y = 400, warp = f > .7 && f < .88;
-            D.push({m: "planetA", x: -70, y: Y + 6, z: 90, sx: 26, sy: 26, sz: 26}); D.push({m: "planetB", x: 96, y: Y - 18, z: 560, sx: 24, sy: 24, sz: 24, yaw: R.t * .1});
-            for(let i = 0; i < 36; i++){ const q = (i * 97 % 100) / 100, q2 = (i * 53 % 100) / 100, q3 = (i * 31 % 100) / 100; D.push({m: "rock", x: (q - .5) * 70, y: Y + (q2 - .5) * 36, z: 250 + q3 * 120, sx: 1.2 + q2 * 2.6, sy: 1.2 + q * 2.6, sz: 1.2 + q3 * 2.6, yaw: R.t * (q - .5), rx: R.t * (q2 - .5)}); }
-            for(const gz of [440, 500]) D.push({m: "gate", x: 0, y: Y, z: gz, yaw: 0, rx: 0, sx: 1.2, sy: 1.2, sz: 1.2});
-            D.push({m: "station", x: 0, y: Y - 4, z: this.cosmoZ(a.dur, a) + 70, yaw: 0});
-            for(const [dx, dy, dz] of [[-6, 3, 40], [8, -2, 70], [-3, 5, 120]]) D.push({m: "drone", x: dx * (1 + Math.sin(R.t) * .2), y: Y + dy, z: cz + dz - (f > .2 && f < .34 ? 10 : 0), yaw: Math.sin(R.t * 2) * .3});
-            for(let i = 0; i < 150; i++){ const sx = ((i * 73 % 180) - 90), sy = ((i * 41 % 120) - 60), sz = (i * 29 % 200); const rel = (((sz - cz) % 200) + 200) % 200; D.push({s: "glow", x: sx, y: Y + sy, z: cz + rel, w: .6, h: warp ? .6 + 3 : .6, c: warp ? [.7, .85, 1] : [1, 1, 1], a: .9}); } }
         // 自分のりもの
         if(riding("balloon")){ const a = R.a, ph = R.t * a.w, h = lerp(a.h0, a.h1, R.alt); D.push({m: "balloon", x: a.c[0] + Math.sin(ph) * a.r, y: h, z: a.c[1] + Math.cos(ph) * a.r}); }
         if(R && R.a.kind === "coaster") stageDyn(this, D);

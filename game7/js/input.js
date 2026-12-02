@@ -105,13 +105,13 @@
   window.addEventListener("keydown", function(e){
     setLast("key");
     var k = nk(e.key);
-    if(e.key === "Escape"){ var nw = performance.now(); if(nw - lastEsc < 90) return; lastEsc = nw; }   // are-pad.js は Esc を 2回ずつ 送るので、つづけて来た分は 1回に する
+    if(e.key === "Escape"){ var nw = performance.now(); if(nw - lastEsc < 90) return; lastEsc = nw; }   // are-pad.js は Fn を 2回ずつ 送るので、つづけて来た分は 1回に する
     if(capture){ onCaptureKey(e); return; }
     if(C.isRunning()){
       var other = document.querySelector(".scr.on");
       if(other && other.id !== "s-play"){ menuKey(e); return; }                // いちじ停止から ひらいた せってい・あそびかた の 画面
       if(e.key === "Escape" || k === "p"){
-        if(e.key === "Escape" && performance.now() - pauseAt < 380) return;    // パッドの ＋ で とめた直後に Esc が とどく のを むし
+        if(e.key === "Escape" && performance.now() - pauseAt < 380) return;    // パッドの ＋ で とめた直後に Fn が とどく のを むし
         e.preventDefault(); togglePause(); return;
       }
       if(C.paused){ menuKey(e); return; }
@@ -128,7 +128,7 @@
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ releaseAll(); if(C.isRunning() && !C.paused) pauseNow(); } });
   ["pointerdown", "touchstart"].forEach(function(t){ document.addEventListener(t, function(e){ setLast((e.pointerType === "touch" || t === "touchstart") ? "touch" : "mouse"); }, {passive: true, capture: true}); });
 
-  // メニューの キー そうさ：矢印で ボタンを えらぶ／Esc で もどる
+  // メニューの キー そうさ：矢印で ボタンを えらぶ／Fn で もどる
   function visibleButtons(root){
     return [].filter.call(root.querySelectorAll("button, a[href], select, input"), function(b){
       if(b.disabled || b.hidden) return false; var r = b.getBoundingClientRect(); if(r.width < 4 || r.height < 4) return false;
@@ -312,7 +312,7 @@
     s.innerHTML = '<p class="rdy-title">' + esc(g.icon + " " + g.name) + '</p><p class="sub">' + esc(g.desc || "") + '</p>' +
       '<button type="button" class="big" id="rdyGo">▶ スタート</button>' +
       '<div class="row"><button type="button" id="rdySet">⚙ せってい（ボタンの へんこう）</button><button type="button" id="rdyBack">もどる</button></div>' +
-      '<div class="panel"><h3>🎮 あそびかた</h3>' + devRows(g) + '<p class="note2">ゲーム中は <b>' + esc("P") + '</b> キー・Esc・プロコンの ＋ か、画面の「⏸ ていし」で いちじ停止できるよ。</p></div>';
+      '<div class="panel"><h3>🎮 あそびかた</h3>' + devRows(g) + '<p class="note2">ゲーム中は <b>' + esc("P") + '</b> キー・Fn・プロコンの ＋ か、画面の「⏸ ていし」で いちじ停止できるよ。</p></div>';
     C.show("s-ready");
     $("rdyGo").onclick = function(){ set.seen[g.id] = 1; saveSet(); go(g); };
     $("rdySet").onclick = function(){ openSettings(function(){ showReady(g, go); }); };
@@ -327,7 +327,7 @@
     var s = $("s-help");
     s.innerHTML = '<div class="topbar"><button type="button" id="helpBackTop">← もどる</button></div><h2>📖 あそびかた</h2><p class="hint">スマホ・タブレットは タッチ、パソコンは キーボード、プロコンでも あそべるよ。</p>' +
       C.games.map(function(g){ return INFO[g.id] ? '<div class="panel"><h3>' + esc(g.icon + " " + g.name) + '</h3>' + devRows(g) + '</div>' : ""; }).join("") +
-      '<div class="panel"><h3>🎛 そのほか</h3><div class="dev"><b>⏸</b><span><strong>いちじ停止</strong></span><span>ゲーム中に P キー・Esc・プロコンの ＋・画面の「⏸ ていし」</span></div>' +
+      '<div class="panel"><h3>🎛 そのほか</h3><div class="dev"><b>⏸</b><span><strong>いちじ停止</strong></span><span>ゲーム中に P キー・Fn・プロコンの ＋・画面の「⏸ ていし」</span></div>' +
       '<div class="dev"><b>⚙</b><span><strong>せってい</strong></span><span>キーの へんこう、ゲームの 速さ（ゆっくり）、画面の ボタン、プロコンの ボタン設定</span></div></div>' +
       '<div class="row"><button type="button" class="big" id="helpBack">もどる</button></div>';
     C.show("s-help");
@@ -358,7 +358,7 @@
       '<p class="note2">「じどう」＝ タッチの 端末で、プロコンを つないでいない とき だけ 出します。</p></div>' +
       '<div class="panel"><h3>📖 あそぶ前の 説明</h3>' + segHtml("every", [["0", "はじめて だけ"], ["1", "まいかい 出す"]], set.every ? "1" : "0") + '</div>' +
       '<div class="panel"><h3>⌨️ キーボード（ボタンを おして、あたらしい キーを おす）</h3>' + keyRows +
-      '<p class="stat" id="capMsg">' + esc(capMsg) + '</p><p class="note2">1つの こうどうに キーを 2つまで。Backspace で けせます。Esc・P は いちじ停止用なので つかえません。</p>' +
+      '<p class="stat" id="capMsg">' + esc(capMsg) + '</p><p class="note2">1つの こうどうに キーを 2つまで。Backspace で けせます。Fn・P は いちじ停止用なので つかえません。</p>' +
       '<div class="row"><button type="button" id="keyReset">↩ キーを もとに もどす</button></div></div>' +
       '<div class="panel"><h3>🎮 プロコン・ゲームパッド</h3><p class="stat" id="padStat"></p>' +
       '<div class="row"><button type="button" data-are-padmap>🎮 ボタン設定を ひらく</button></div>' +

@@ -198,12 +198,12 @@
       "id": "game11", "genre": "puzzle", "folder": "game11", "href": "game11/index.html", "emoji": "🧪", "c1": "#7a3cff", "c2": "#16b8c8",
       "order": 3, "isNew": true, "gamepad": true, "inGameLangs": ["ja", "en", "zh", "ko"],
       "name": {"ja": "ARE 前代未聞ラボ", "en": "ARE Unheard-of Lab", "zh": "ARE 前所未闻实验室", "ko": "ARE 전대미문 랩"},
-      "sub": {"ja": "ことばクラフト・ふたごの世界・ルール・ルーレット・こだまの部屋", "en": "Word Craft, Twin Worlds, Rule Roulette, Echo Room", "zh": "文字工坊・双子世界・规则轮盘・回声之间", "ko": "말 크래프트·쌍둥이 세계·룰 룰렛·메아리 방"},
+      "sub": {"ja": "ことばクラフト・ルール・ルーレット", "en": "Word Craft, Rule Roulette", "zh": "文字工坊・规则轮盘", "ko": "말 크래프트·룰 룰렛"},
       "desc": {
-        "ja": "打った言葉がそのまま「もの」になる物理パズル、鏡あわせの2つの世界を同時にあやつるパズル、ルールが毎回かわるミニゲーム、自分の動きが「こだま」になる部屋。4本ぜんぶ あそべます。",
-        "en": "Four puzzles: typed words become physical objects, two mirrored worlds controlled at once, mini-games whose rules change every round, and a room where your own moves echo back.",
-        "zh": "四款谜题：输入的文字会变成实物的物理谜题、同时操控镜像两个世界、规则每次都变的小游戏，以及自己的动作会化为“回声”的房间。",
-        "ko": "네 가지 퍼즐: 입력한 말이 그대로 물건이 되는 물리 퍼즐, 거울 같은 두 세계를 동시에 조종, 규칙이 매번 바뀌는 미니게임, 내 움직임이 ‘메아리’가 되는 방."
+        "ja": "打った言葉がそのまま「もの」になる物理パズル（100ステージ・500ことば）と、ルールが毎回かわるミニゲーム。2本ぜんぶ あそべます。",
+        "en": "Two games: a physics puzzle where typed words become real objects (100 stages, 500 words), and mini-games whose rules change every round.",
+        "zh": "两款游戏：输入的文字会变成实物的物理谜题（100关・500个词），以及规则每次都变的小游戏。",
+        "ko": "두 가지 게임: 입력한 말이 그대로 물건이 되는 물리 퍼즐(100 스테이지·500 단어)과 규칙이 매번 바뀌는 미니게임."
       },
       "tags": {"ja": ["パズル", "物理", "言葉", "4か国語"], "en": ["Puzzle", "Physics", "Words", "4 languages"], "zh": ["谜题", "物理", "文字", "四语言"], "ko": ["퍼즐", "물리", "말", "4개 국어"]}
     },

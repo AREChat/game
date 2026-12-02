@@ -10,6 +10,8 @@ export const ZONES = {
     night: {fog: [.04, .06, .2], near: 60, far: 200, amb: [.26, .3, .5], light: [.2, .8, .3]},
     space: {fog: [.01, .01, .05], near: 160, far: 420, amb: [.5, .5, .65], light: [.5, .6, .4]},
     cosspace: {fog: [.01, .01, .06], near: 600, far: 1500, amb: [.62, .62, .78], light: [.55, .6, .4]},
+    cos2cor: {fog: [.05, .07, .15], near: 45, far: 190, amb: [.9, .92, 1.05], light: [.5, .8, .4]},
+    ironbay: {fog: [.12, .03, .04], near: 45, far: 230, amb: [.62, .42, .46], light: [.7, .6, .4]},
     cosbay: {fog: [.05, .07, .14], near: 90, far: 270, amb: [.82, .84, .96], light: [.4, .8, .4]},
     ghost: {fog: [.05, .04, .1], near: 3, far: 18, amb: [.3, .26, .4], light: [.2, .6, .2]},
     mars: {fog: [.62, .3, .2], near: 90, far: 360, amb: [.7, .46, .38], light: [.6, .5, .3]},
@@ -23,7 +25,8 @@ export const ZONES = {
     kart: {fog: [.72, .87, 1], near: 110, far: 300, amb: [.68, .72, .82], light: [.4, .85, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     cheeseq: {fog: [.42, .3, .16], near: 30, far: 120, amb: [.86, .74, .56], light: [.3, .8, .4]},
-    cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]}
+    cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]},
+    splash: {fog: [.62, .84, .98], near: 46, far: 190, amb: [.8, .84, .92], light: [.4, .85, .45]}   // バードスプラッシュ（ライドの なかは df-x-splash.js が spl_cur を ゾーンごとに かえる）
 };
 export const AREA_NAMES = {center: "セントラル・ガーデン", grove: "ファンタジー・グローブ", sky: "スカイ・コースト", manor: "ミステリー・マナー", lagoon: "ブルー・ラグーン"};
 export const zoneAt = (x, z) => (x > 52 && Math.abs(z) < 40) ? "manor" : (x > 52 && z >= 40 && z < 56) ? "manor" : x < -30 ? "grove" : z < -30 ? "sky" : z > 56 ? "lagoon" : "center";
@@ -54,8 +57,7 @@ export const ATTRACTIONS = [
     {id: "puzzle", n: "ミステリー・マナーの きんこ", area: "manor", kind: "quest", coin: 0, desc: "やかたの 3つの てがかりで きんこを あける。", ref: "なぞとき"},
     {id: "boat", n: "ランタン・ボートクルーズ", area: "lagoon", kind: "track", pts: BOAT_PTS, closed: true, laps: 1, speed: {type: "const", v: 2.9}, eye: .95, style: "none", vehicle: "boat", board: {x: 0, z: 60.2, r: 3.5}, coin: 10, desc: "ランタンの うかぶ みずうみを ゆったり ひとまわり。", ref: "ボート・クルーズ系",
         events: [{s: .1, text: "みずうみに ランタンが ゆらゆら うかんでいる…"}, {s: .4, text: "ほとりの はしらに ランタンが かかっているよ。"}, {s: .7, text: "たきの おとが きこえてきた。"}]},
-    {id: "splash", n: "ログ・スプラッシュ", area: "lagoon", kind: "track", pts: SPLASH_PTS, closed: true, laps: 1, speed: {type: "energy", vmin: 4.5, g: 14, h0: 14.5, lift: 70}, eye: 1.1, style: "trough", vehicle: "log", board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "まるたの ボートで すいろを すすみ、さいごは ざっぱーん！と おちる。", ref: "ログフルーム系",
-        events: [{s: .55, text: "ガコン…ガコン…（のぼってる…）", ev: "climb"}, {s: .72, text: "うわあああ！！", ev: "drop"}, {s: .8, text: "ざっぱーん！", ev: "splash"}]},
+    {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 420, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふんの ものがたり。ヒロと ユナが、チャットで にんきの フォロワーに なる ほうほうを マナミに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
     {id: "shoot", n: "スターライト・シューティング", area: "lagoon", kind: "shoot", board: {x: 18, z: 57.2, r: 3.2}, dur: 45, coin: 0, desc: "みずうみに うかぶ まとを ねらう シューティング。（Eで はっしゃ）", ref: "シューティング系"},
     {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "track", pts: SAFARI_PTS, closed: true, laps: 1, speed: {type: "const", v: 3.4}, eye: 1.55, style: "none", vehicle: "jeep", board: {x: 40, z: 57.4, r: 3.4}, coin: 10, desc: "ジープで めぐる ふしぎな どうぶつの 国。", ref: "ジャングル・サファリ系",
         events: [{s: .12, text: "ながーい くびの ふしぎな どうぶつが いるよ！"}, {s: .4, text: "おおきな ぞうさんが みずあびを している。"}, {s: .65, text: "モコモコの どうぶつが ちかづいてきた！"}, {s: .85, text: "ライオンの こどもだ。あくびを している。"}]},
@@ -64,15 +66,15 @@ export const ATTRACTIONS = [
     {id: "ship", n: "ムーンシップ・フライト", area: "center", kind: "track", pts: SHIP_PTS, closed: false, laps: 1, speed: {type: "const", v: 7.2}, eye: 1.2, style: "none", vehicle: "ship", env: "night", board: {x: 44, z: -14, r: 3.4}, coin: 15, desc: "ゆめの 空とぶ ふねで、ほしぞらの パークを 一周。（よるの そらの たび）", ref: "空飛ぶ海賊船系",
         events: [{s: .08, text: "ふねが ふわり…  パークが どんどん ちいさくなる！"}, {s: .28, text: "あれは ムーンホイール！ あかりが きれいだよ。"}, {s: .5, text: "まんなかの ふんすいが ほしみたいに ひかっている。"}, {s: .7, text: "みずうみの ランタンが ゆらゆら ゆれているね。"}, {s: .9, text: "そろそろ ちゃくりくの じかんだよ。"}]},
     {id: "spinner", n: "ポップタウン・スピナー", area: "sky", kind: "orbit", mode: "cup", c: [-52, -62], r: 5.6, w: .5, h0: .9, dur: 40, board: {x: -52, z: -53.2, r: 3.2}, coin: 10, desc: "カップが ぐるぐる まわる マンガの まち。A / D で じぶんの カップを もっと まわそう！", ref: "コーヒーカップ系の 回転ライド"},
-    {id: "cosmo", n: "コスモ・クルーズ", area: "sky", kind: "cosmo", vehicle: "sim", env: "space", dur: 78, board: {x: 62, z: -50, r: 3.2}, coin: 15, desc: "うちゅうせんの コックピットで ワープしながら わくせいの たびへ。", ref: "宇宙旅行シミュレーター系",
-        events: [{s: .02, text: "コスモ・クルーズ、はっしん！ シートベルトを しめてね。"}, {s: .15, text: "ひだりに あおい わくせい「ルナリア」が みえる！"}, {s: .34, text: "ちゅうい！ がれきの おびだ！ おおきく ゆれるよ！"}, {s: .55, text: "ゲートを くぐるよ…！"}, {s: .7, text: "ワープ・かいし！"}, {s: .88, text: "とうちゃく。ステーションが みえてきた！"}]}
+    {id: "cosmo", n: "コスモクルーズ", area: "sky", kind: "cosmo", vehicle: "sim", env: "cosbay", dur: 240, board: {x: 86, z: -61, r: 3.6}, coin: 30, desc: "あんない ロボの ポンコ（きんいろ・しんぱいしょう）と にもつ ロボの ドスコ（ハリセンで ツッコミ）と いっしょに、うちゅうを めぐる たび。のるたびに ミッションが ランダム：「かけらあつめ」（ほしの かけらを あつめる）か「たまごとどけ」（キャプテンの たまごを とどけて、さいごに ぱかーん！）を、3ぷん（3シーン）か 5ふん（5シーン）で。1ぷんごとに 100シーンの なかから えらぶよ。ふねを うごかして たのしもう！", ref: "スターツアーズ系（3D アクション ライド）",
+        events: []},
 ];
 
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
     mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]},
-    rhythm: {at: [1300, 1300]}, maze: {at: [-1300, -1300]}, loop: {at: [1300, -1300]}, jump: {at: [-1300, 1300]}, kart: {at: [0, 2600]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}
+    rhythm: {at: [1300, 1300]}, maze: {at: [-1300, -1300]}, loop: {at: [1300, -1300]}, jump: {at: [-1300, 1300]}, kart: {at: [0, 2600]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}
 };
 
 // ---- ① ジェット・ワールドツアー（4分：火星 2分 ＋ 木星 2分 ／ ぎゃくそう つき）----
@@ -109,6 +111,7 @@ const AU_H = [{len: 32}, {len: 160, mark: "liftoff"}, {len: 144, turn: -30}, {le
 const AU_V = [[0, 6, 0], [32, 6, 0], [150, 24, 24], [260, 58, 14], [330, 68, 0], [380, 56, -38], [470, 18, -42], [560, 12, 0], [680, 26, 14], [800, 34, 0], [930, 20, -32], [1060, 18, 0], [1160, 26, 12], [1300, 38, 0], [1460, 20, -30], [1600, 18, 0],
     [1720, 24, 10], [1840, 20, 0], [1940, 48, 30], [2020, 66, 0], [2090, 70, 0], [2160, 62, -34], [2220, 20, -50], [2264, 8, -10]];
 export const AU_TR = buildTrack({x: STAGES.aurora.at[0], z: STAGES.aurora.at[1], yaw: 0}, AU_H, scV(AU_V, .855).concat([[1990, 6.5, 0], [2066, 6, 0]]));
+MARS_TR.banked = JUP_TR.banked = AU_TR.banked = true;   // レールと カメラを おなじ かたむき（バンク）に する（df-coaster.js の bankAt）
 export const AU_SIM = (L) => ({s0: 0, hold0: 5, endHold: 3, keys: [[0, 2.5], [32, 5], [100, 9], [150, 12], [250, 8], [330, 6], [372, 12], [430, 26], [520, 20], [640, 16], [800, 14], [900, 22], [960, 26], [1060, 19], [1200, 16], [1300, 14], [1420, 24], [1480, 26], [1620, 20],
     [1750, 15], [1900, 12], [2010, 8], [2090, 9], [2160, 20], [2230, 21]].map((q) => [Math.round(q[0] * .886), q[1] * 1.25]).filter((q) => q[0] < L - 150).concat([[L - 130, 25], [L - 76, 16], [L - 31, 7], [L - 8, 2.2], [L, .4]]), marks: [{name: "mid", s: L * .5}]});
 

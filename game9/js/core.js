@@ -16,7 +16,29 @@ const WEAPONS = [
 const $ = (id) => document.getElementById(id);
 const scrs = {};
 ["s-title","s-how","s-set","s-play","s-res","s-br"].forEach((id) => { scrs[id] = $(id); });
-function showScreen(id){ Object.keys(scrs).forEach((k) => scrs[k].classList.toggle("on", k === id)); document.body.classList.toggle("g9br", id === "s-br"); }
+function showScreen(id){ Object.keys(scrs).forEach((k) => scrs[k].classList.toggle("on", k === id)); document.body.classList.toggle("g9br", id === "s-br"); setPaused(false); }
+
+// ---------- いちじ停止（キーボードの Fn／Insert：ふつうの ステージも バトルロワイヤルも。#149）----------
+//   あそんでいる とき Fn → とまって「つづける／タイトルへ」。もういちど Fn で つづける。マウスの ポインターロックも いったん はなす
+window.__g9Paused = false;
+function pauseBox(){
+    let b = document.getElementById("g9PauseBox");
+    if(!b){
+        b = document.createElement("div"); b.id = "g9PauseBox"; b.hidden = true;
+        b.style.cssText = "position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(8,6,24,.78);color:#fff;text-align:center;padding:16px";
+        b.innerHTML = '<h2 style="margin:0">⏸ いちじ停止</h2><button id="g9pResume" type="button" class="big">▶ つづける</button><button id="g9pTitle" type="button">🏠 タイトルへ</button><p class="sub">Fn キー：つづける</p>';
+        document.body.appendChild(b);
+        b.querySelector("#g9pResume").addEventListener("click", () => setPaused(false));
+        b.querySelector("#g9pTitle").addEventListener("click", () => { setPaused(false); document.getElementById("exitBtn").click(); });
+    }
+    return b;
+}
+function setPaused(on){
+    window.__g9Paused = !!on;
+    const b = document.getElementById("g9PauseBox"); if(!on && !b) return;
+    const box = pauseBox(); box.hidden = !on; box.style.display = on ? "flex" : "none";
+    if(on){ try{ if(document.exitPointerLock) document.exitPointerLock(); }catch(_e){} Input.firing = false; mouseDown = false; }
+}
 
 // ---------- 進捗・せってい（この端末だけに保存） ----------
 const PKEY = "game9_progress_v2", SKEY = "game9_settings_v2";
@@ -402,6 +424,7 @@ function endStage(cleared, finalScore){
             localStorage.setItem("g9_mission_rec", JSON.stringify(rec));
         }
     }catch(_e){}
+    try{ if(window.AREQuip){ if(cleared) window.AREQuip.clear(); else window.AREQuip.over(); } }catch(_e){}      // ひとこと（#152）
     if(cleared){
         saveProgress(Math.min(STAGES.length - 1, G.stageIdx + 1));
         sfxClear();
@@ -450,8 +473,12 @@ function drawRadar(px, pz, yaw){
 //   左スティック／十字＝いどう　右スティック＝みまわし　ZR か A＝うつ　R か B＝グレネード　X＝リロード
 //   L＝前の武器　ZL か Y＝次の武器　＋＝タイトルにもどる
 window.ARE_PAD_OFF = () => !!G.running || (scrs["s-br"].classList.contains("on") && $("brRes").hidden);   // 遊んでいるあいだは、メニュー用のパッド操作（are-pad.js）を止める
-window.addEventListener("keydown", (e) => {            // B（もどる）：メニューでは ひとつ前へ（are-pad.js が B と ＋ を Esc として送ってくる）
-    if(e.key !== "Escape" || G.running) return;
+window.addEventListener("keydown", (e) => {            // B（もどる）：メニューでは ひとつ前へ（are-pad.js が B と ＋ を Fn として送ってくる）
+    if(e.key !== "Escape") return;
+    if(G.running || (scrs["s-br"].classList.contains("on") && $("brRes").hidden)){     // あそんでいる：いちじ停止 ⇄ つづける
+        if(e.repeat) return; const nT = performance.now(); if(window.__g9PsT && nT - window.__g9PsT < 250) return; window.__g9PsT = nT;
+        e.preventDefault(); setPaused(!window.__g9Paused); return;
+    }
     const nowT = performance.now(); if(window.__g9EscT && nowT - window.__g9EscT < 150) return; window.__g9EscT = nowT;
     if(window.__g9PadBackT && nowT - window.__g9PadBackT < 700) return;     // ＋ で いま もどった直後の、おしっぱなしの 2回目は 無視
     if(scrs["s-how"].classList.contains("on") || scrs["s-set"].classList.contains("on")) showScreen("s-title");
@@ -477,6 +504,7 @@ function loop(t){
     let dt = (t - lastT) / 1000; lastT = t;
     if(dt > 0.05) dt = 0.05;
     requestAnimationFrame(loop);
+    if(window.__g9Paused) return;
 
     const km = keyboardMove();
     let moveF = km.f, moveS = km.s;
@@ -624,6 +652,7 @@ function loop(t){
     lastBoss = bossActive ? 1 : 0;
 
     // HUD
+    try{ if(window.AREQuip && maxHp > 0) window.AREQuip.hp(hp, maxHp); }catch(_e){}      // ひとこと：HP が ピンチ（#152）
     $("hpBar").style.width = Math.max(0, (hp / maxHp) * 100) + "%";
     $("hpText").textContent = Math.ceil(hp) + " / " + maxHp;
     $("hudScore").textContent = "スコア " + score;
@@ -699,7 +728,7 @@ try{ const o = JSON.parse(localStorage.getItem("g9_br_opts") || "null"); if(o){ 
 $("bBR").addEventListener("click", launchBR);
 $("brAgain").addEventListener("click", launchBR);
 $("brHome").addEventListener("click", () => { if(brMod) brMod.stopBR(); paintStageSelect(); showScreen("s-title"); });
-$("resRetry").addEventListener("click", () => startStage(G.stageIdx));
+$("resRetry").addEventListener("click", () => { try{ if(window.AREQuip) window.AREQuip.retry(); }catch(_e){} startStage(G.stageIdx); });
 $("resNext").addEventListener("click", () => startStage(Math.min(STAGES.length - 1, G.stageIdx + 1)));
 $("resTitleBtn").addEventListener("click", () => { paintStageSelect(); showScreen("s-title"); });
 $("exitBtn").addEventListener("click", () => {
