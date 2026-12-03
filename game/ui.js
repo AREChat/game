@@ -43,7 +43,7 @@ function tqAtArm(){
     const len = Array.from(String(G.say.text || "")).length;
     G.atT = setTimeout(() => {
         if(!G.autoTalk || G.mode !== "talk" || G.typing || G.dlg) return;
-        try{ if(window.speechSynthesis && window.speechSynthesis.speaking) { tqAtArm(); return; } }catch(_e){}
+        try{ if(window.AREVoice && AREVoice.speaking()) { tqAtArm(); return; } }catch(_e){}
         tqSpeakStop(); pump();
     }, 900 + len * 70);
 }

@@ -152,6 +152,8 @@ const AUTOPLAY = String.raw`(function(){
   const q = await p.$("[data-a='pQuick']"); if(q){ await q.click(); await p.waitForTimeout(800); }
   console.log("mode after quick:", await p.evaluate(() => G.mode));
   if(process.env.TRACE) await p.evaluate("window.__trace=true");
+  // 声（Kokoro）の 抜け調べ：ゲームが よもうとした せりふの うち、音声ファイルが 無かった ものを 集める
+  await p.evaluate(() => { window.__vmiss = []; window.__vhit = 0; if(window.AREVoice){ AREVoice.onMiss = (x) => window.__vmiss.push(x); } });
   await p.evaluate(AUTOPLAY);
   let res = "", n = 0;
   while(Date.now() - t0 < MAXSEC * 1000){
@@ -163,6 +165,7 @@ const AUTOPLAY = String.raw`(function(){
   }
   const fin = await p.evaluate(() => ({mode: G.mode, obj: tqObjective(), flags: Object.keys(G.S.f), stuck: window.__ap.st.stuck.slice(-3), log: window.__ap.st.log.slice(-12), maps: window.__ap.st.maps}));
   console.log("RESULT", res, JSON.stringify(fin));
+  try{ const v = await p.evaluate(() => ({hit: AREVoice.stats.hit, miss: AREVoice.stats.miss, m: (window.__vmiss || []).slice(0, 12), all: window.__vmiss || []})); if(process.env.VMISS) require('fs').writeFileSync(process.env.VMISS, JSON.stringify(v.all)); console.log("声：音声あり", v.hit, "／ 音声なし", v.miss, JSON.stringify(v.m)); }catch(_e){}
   await p.screenshot({path: "/tmp/fp/are-final.png"});
   console.log("エラー", errs.length, errs.slice(0, 5).join(" | "), "秒", Math.round((Date.now() - t0) / 1000));
   await br.close();
