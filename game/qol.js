@@ -165,13 +165,7 @@
     };
 
 
-    // ---------- 声の高さ（T055）----------
-    try{
-        if(window.speechSynthesis){
-            const ss = window.speechSynthesis, os = ss.speak.bind(ss);
-            ss.speak = (u) => { try{ const m = [0.85, 1, 1.15][G.set.vpitch == null ? 1 : G.set.vpitch]; u.pitch = Math.max(0.1, Math.min(2, u.pitch * m)); }catch(_e){} os(u); };
-        }
-    }catch(_e){}
+    // ---------- 声の高さ（T055）：Kokoro の 音声を 再生する ときに かける（core.js の tqSpeak）----------
     ACT.sYomi = () => {
         if(!G.S){ return; }
         const cur = G.S.yomi || "", v = prompt("主人公「" + G.S.name + "」の よみがな（ひらがな・かたかな）。空にすると 名前のまま よみます。", cur);

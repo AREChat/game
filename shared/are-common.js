@@ -71,13 +71,12 @@
     b.classList.remove("are-hc1", "are-hc2"); if(cfg.hc) b.classList.add("are-hc" + cfg.hc);
     document.querySelectorAll("img:not([loading])").forEach((i) => { i.loading = "lazy"; });
     try{ document.querySelectorAll("audio,video").forEach((m) => { m.muted = !!cfg.mute; }); }catch(_e){}
-    if(cfg.mute){ try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(_e){} }
+    if(cfg.mute){ try{ window.AREVoice && AREVoice.stop(); }catch(_e){} }
   }
   // 音を消す：あとから鳴らす音にも 効くように
   try{
     const op = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function(){ if(cfg.mute) this.muted = true; return op.apply(this, arguments); };
-    if(window.speechSynthesis){ const os = window.speechSynthesis.speak.bind(window.speechSynthesis); window.speechSynthesis.speak = (u) => { if(!cfg.mute) os(u); }; }
   }catch(_e){}
 
   // 音量の 上限（とつぜんの 大音量を ふせぐ）

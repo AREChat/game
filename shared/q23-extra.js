@@ -21,19 +21,16 @@ export function createExtra(h){
         try{ pushLog(who || "", String(text)); if(cfg.voice) speak(String(text), who); }catch(_e){}
         return origSay(who, text);
     };
-    // ---- 会話の 読み上げ（ブラウザの こえ。男女で 声を えらぶ）----
-    const MALE = /ichiro|otoya|takumi|hattori|keita|kenji|ryo|male|男|いちろう|おとや/i, FEMALE = /kyoko|haruka|ayumi|nanami|sayaka|mizuki|o-?ren|female|女|google|きょうこ|はるか/i;
+    // ---- 会話の 読み上げ（声は ぜんぶ Kokoro：先に つくった 音声ファイル。ブラウザの 標準の 声は つかわない）----
+    //   音声ファイルは <ゲーム>/voice/ に ある。まだ 音声が ない せりふは、声を 出さない（だまる）。
+    const vbase = (document.currentScript && document.currentScript.dataset.voiceBase) || "voice/";
+    try{ if(window.AREVoice) AREVoice.init({base: vbase, moraBase: "../../shared/voice-mora/", muted: () => !cfg.voice}); }catch(_e){}
     function speak(text, who){
-        if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance !== "function") return;
-        let src = String(text); try{ const S = ctx.S; if(S && S.yomi && S.name) src = src.split(S.name).join(S.yomi); }catch(_e){}
-        const clean = src.replace(/[「」『』（）()…♪★☆]/g, "、").replace(/\s+/g, ""); if(!clean.replace(/、/g, "")) return;
-        const ss = window.speechSynthesis; ss.cancel();
-        const u = new SpeechSynthesisUtterance(clean); u.lang = "ja-JP";
-        const fem = /ミカ|女|ちゃん|さん$/.test(who || "") && !/くん/.test(who || "");
-        const list = (ss.getVoices() || []).filter((x) => /^(ja|jpn)/i.test(String(x.lang || "").replace("_", "-")) || /日本語|japanese/i.test(String(x.name || "")));
-        const v = fem ? (list.find((x) => FEMALE.test(x.name) || !MALE.test(x.name))) : list.find((x) => MALE.test(x.name) && !/female/i.test(x.name));
-        if(v) u.voice = v; else u.pitch = fem ? 1.3 : .7;
-        ss.speak(u);
+        try{
+            if(!window.AREVoice) return;
+            const S = ctx.S || {}; if(who && S.name && String(who) === S.name) who = "{name}";
+            AREVoice.speak(String(text), who || "", {name: S.name, yomi: S.yomi});
+        }catch(_e){}
     }
     // ---- 戦闘ログ（さいご の 戦いの ぶん）----
     let BLOG = [];
@@ -124,7 +121,7 @@ export function createExtra(h){
     ];
     function settingsHandle(i){
         if(i === 0) cfg.enc = (cfg.enc + 1) % 3; else if(i === 1) cfg.cam = (cfg.cam + 1) % 3; else if(i === 2) cfg.mini = !cfg.mini;
-        else if(i === 3) cfg.pen = cfg.pen ? 0 : 1; else if(i === 4){ cfg.voice = !cfg.voice; if(!cfg.voice){ try{ speechSynthesis.cancel(); }catch(_e){} } }
+        else if(i === 3) cfg.pen = cfg.pen ? 0 : 1; else if(i === 4){ cfg.voice = !cfg.voice; if(!cfg.voice){ try{ window.AREVoice && AREVoice.stop(); }catch(_e){} } }
         saveCfg();
     }
     const encMul = () => [.5, 1, 1.6][cfg.enc] || 1;
