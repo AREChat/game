@@ -63,12 +63,23 @@ async function cases(game, dir, linesFile){
   for(const g of ["q2", "q3"]){
     if(only.length && !only.includes(g)) continue; const dir = g === "q2" ? "game2/quest2/voice" : "game2/quest3/voice";
     if(!fs.existsSync(path.join(__dirname, "..", dir, "manifest.json"))){ console.log(g, "：音声が まだ ないので、組みこみだけ 確認"); }
-    const {p, errs, cx} = await open("/game2/" + (g === "q2" ? "quest2" : "quest3") + "/index.html");
+    const cx0 = await br.newContext({serviceWorkers: "block"}); await cx0.addInitScript(INIT); await cx0.addInitScript((k) => { localStorage.setItem(k, JSON.stringify({voice: true})); }, g === "q2" ? "areq2_cfg" : "areq3_cfg"); const p = await cx0.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e).split("\n")[0])); await p.goto(BASE + "/game2/" + (g === "q2" ? "quest2" : "quest3") + "/index.html", {waitUntil: "load"}); const cx = cx0;
     await p.waitForFunction(() => window.__q2, null, {timeout: 60000}); await p.waitForTimeout(500);
     check(await p.evaluate(() => !!window.AREVoice), g + ": AREVoice が ある");
     await p.evaluate(() => window.__q2.fast(true)); await p.evaluate(() => window.__q2.begin("テスト", undefined)); await p.waitForTimeout(800);
-    const r = await p.evaluate(async () => { const c = window.__q2.ctx; const cfgKey = Object.keys(localStorage).filter((k) => /cfg/i.test(k)); window.__au = []; const m = []; AREVoice.onMiss = (x) => m.push(x); return {cfgKey, speaking: AREVoice.speaking()}; });
-    check(true, g + ": 起動 OK " + JSON.stringify(r.cfgKey));
+    const mfile = path.join(__dirname, "..", dir, "manifest.json");
+    if(fs.existsSync(mfile) && fs.existsSync("/tmp/vo/" + g + "-lines.json")){
+      const C = await cases(g, dir, "/tmp/vo/" + g + "-lines.json"); console.log(g, "声が そろった せりふ", C.full.length, "なまえ入り", C.withName.length, "まだ", C.missing.length);
+      await p.evaluate(() => { window.__q2.S.name = "テスト"; window.__q2.S.yomi = "てすと"; AREVoice._moraHave = new Set(["て", "す", "と"]); });
+      const say = async (who, text) => { await p.evaluate(({who, text}) => { window.__au = []; window.__q2.ctx.UI.say(who, text); }, {who, text}); let n = -1; for(let i = 0; i < 20; i++){ await p.waitForTimeout(300); const m = await p.evaluate(() => window.__au.length); if(m === n && m > 0) break; n = m; } return voiceSrcs(await p.evaluate(() => window.__au)); };   // 画面の 描画が 重い ので、再生が おわるまで ようすを 見る
+      for(const c of C.full.slice(0, 3).concat(C.full.slice(-2))){
+        const srcs = await say(c.ln.who === "{name}" ? "テスト" : c.ln.who, c.ln.text); const exp = c.p.segs.map((x) => "/game2/" + (g === "q2" ? "quest2" : "quest3") + "/voice/" + x.f + ".mp3");
+        check(JSON.stringify(srcs) === JSON.stringify(exp), g + ": [" + c.ln.who + "] " + c.ln.text.slice(0, 14) + " の 音声 " + JSON.stringify(srcs).slice(0, 80) + " ≠ " + JSON.stringify(exp).slice(0, 80));
+      }
+      const nm = C.withName[0];
+      if(nm){ const srcs = await say(nm.ln.who === "{name}" ? "テスト" : nm.ln.who, nm.ln.text.split("\u0001").join("テスト")); const exp = []; nm.p.segs.forEach((x) => { if(x.name) ["て", "す", "と"].forEach((m) => exp.push("/shared/voice-mora/" + nm.p.fam + "/" + m + ".mp3")); else exp.push("/game2/" + (g === "q2" ? "quest2" : "quest3") + "/voice/" + x.f + ".mp3"); }); check(JSON.stringify(srcs) === JSON.stringify(exp), g + ": なまえ入りの 並び " + JSON.stringify(srcs) + " ≠ " + JSON.stringify(exp)); }
+      const off = await p.evaluate(async () => { window.__au = []; const cfgs = JSON.parse(localStorage.getItem("areq2_cfg") || localStorage.getItem("areq3_cfg") || "{}"); return cfgs.voice; }); check(off === true, g + ": せってい（声）が オン");
+    }
     check((await p.evaluate(() => window.__ss)) === 0, g + ": ブラウザ標準の 声は つかわれない");
     check(errs.length === 0, g + ": ページの エラー " + errs.slice(0, 2).join(" | "));
     await cx.close();
