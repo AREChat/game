@@ -2,7 +2,7 @@
 // ===== ゲーム画面の「もどる」ボタン ＋ 端末の「戻る」（Android の三角・iPhone の画面ふちスワイプ）=====
 // ・スマホ・タブレットでは、画面の左上に小さな「← もどる」を出します（キーボードのないスマホでも、ゲームから出られるように）。
 // ・Android の「戻る」を押しても、ブラウザごと閉じません。まず「いま上に開いている画面（閉じる／キャンセルなど）」を1つ閉じ、
-//   何も開いていなければ、1回目は「もう一度おすとチャットにもどる」と知らせ、2秒ちょっとのうちにもう一度おしたときだけ、チャットにもどります。
+//   何も開いていなければ、1回目は「もう一度おすとゲームのホームにもどる」と知らせ、2秒ちょっとのうちにもう一度おしたときだけ、ゲームのホームにもどります。
 // ・iPhone には「戻る」ボタンがありませんが、画面のふちのスワイプ戻りも同じ動きにそろえます（同じ処理が動きます）。
 // ・ゲームが自分で「もどる／おわる」ボタンを いつも出しているときは、ボタンが2つにならないよう、この「← もどる」はかくします。
 // ・ゲーム側で特別な「戻る」の動きが要るときは、window.AREGameBack = function(){ …押した扱いにしたら true を返す… } を置いてください。
@@ -23,6 +23,12 @@
     function chatTarget(){
         try{ if(window.AREMode && window.AREMode.chatUrl) return window.AREMode.chatUrl; }catch(_e){}
         return "https://arechat.github.io/ARE/login.html";
+    }
+    // もどる先（2026-12-04 変更）：チャットではなく「ゲームのホーム」（ゲーム一覧）。ブラウザ版では、ホームから さらにチャットへ行ける
+    var HOME = ""; try{ HOME = (document.currentScript && document.currentScript.src || "").replace(/game-back\.js.*$/, "index.html"); }catch(_e){}
+    function homeTarget(){
+        if(!HOME) return chatTarget();
+        try{ return HOME + "?back=" + encodeURIComponent(chatTarget()); }catch(_e){ return HOME; }
     }
     var armedAt = 0, leaving = false, btn = null, toastEl = null, toastTimer = 0;
     var CLOSE_RE = /^(閉じる|とじる|キャンセル|やめる|✕|✖ ?閉じる|×)$/;
@@ -65,8 +71,8 @@
         leaving = true;
         try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_e){}
         try{ if(window.tqAutoSave) window.tqAutoSave(); }catch(_e){}
-        var chatUrl = chatTarget();
-        try{ location.replace(chatUrl); }catch(_e){ location.href = chatUrl; }
+        var homeUrl = homeTarget();
+        try{ location.replace(homeUrl); }catch(_e){ location.href = homeUrl; }
     }
     // 「もどる」の本体：1) ゲーム独自の動き 2) 上に開いている画面を閉じる 3) チャットにもどる（2回おし）
     function go(){
@@ -75,7 +81,7 @@
         var now = Date.now();
         if(now - armedAt < 2600){ armedAt = 0; leave(); return false; }
         armedAt = now;
-        toast("もう一度「もどる」をおすと、ゲームをおわって チャットにもどります");
+        toast("もう一度「もどる」をおすと、ゲームをおわって ゲームのホームにもどります");
         return true;
     }
     window.AREGameBackNow = go;
