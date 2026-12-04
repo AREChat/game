@@ -52,7 +52,7 @@ async function playBot(page){
   for(const t of toks){ await page.keyboard.press(KEY[t]); }
   return toks.length;
 }
-async function waitPlay(page){ await page.waitForFunction(() => document.getElementById("s-play").classList.contains("on") && window.__g10 && window.__g10.S, null, {timeout: 20000}); }
+async function waitPlay(page){ await page.waitForFunction(() => document.getElementById("s-play").classList.contains("on") && window.__g10 && window.__g10.S, null, {timeout: 20000}); await page.waitForTimeout(400); }
 async function stage(page){ return page.evaluate(() => { const S = window.__g10.S; return S ? {map: S.lv.map.join("\n"), par: S.lv.par, steps: S.lv.steps, custom: S.custom, name: document.getElementById("lvName").textContent} : null; }); }
 
 (async () => {
