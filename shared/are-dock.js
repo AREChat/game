@@ -1,6 +1,6 @@
 "use strict";
 // ===== ゲームの「ホームへ」「チャットへ」ボタン ＋ 画面に はりついた ボタンが かさならない ように する しくみ（2026-11-29）=====
-// ・「🏠 ホームへ」＝ゲームの ホーム（ゲーム一覧）へ。「💬 チャットへ」＝チャットへ。ふたつは べつべつの ボタン。
+// ・「🏠 ホームへ」＝ゲームの ホーム（ゲーム一覧）へ。（2026-12-04：いつでも見える ボタンに もどした。「💬 チャットへ」は ドリーム・フロンティアだけ）
 //   ゲームが じぶんで 同じ ボタン（「← チャットへ」など）を 出して いるときは、そのぶんは だぶらないよう 出さない。
 // ・「オフライン」の おしらせ・📊・⚙・← もどる・この ホーム／チャット ボタンなど、あとから 画面に 出る ボタンは、
 //   ゲームの ボタン（⏸・🎮・音・ことば・タッチの ボタンなど）や おたがいと ぜったいに かさならない ように、空いている ばしょへ じどうで うつる。
@@ -35,7 +35,7 @@
     // ---------- ボタンの 置き場（かたちを そろえる）----------
     var css = "#areDock{position:fixed;z-index:2147483200;display:flex;gap:4px;font:700 13px/1 system-ui,sans-serif;pointer-events:none}" +
         "#areDock a{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 11px;border-radius:17px;border:1px solid rgba(255,255,255,.55);background:rgba(10,10,20,.66);color:#fff;text-decoration:none;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}" +
-        "body.riding #areDock{display:none!important}" + (/dream-frontier\//.test(location.pathname) ? "" : "#areDock{display:none!important}") + "#areDock a:active{background:rgba(60,70,140,.85)}#areDock a[hidden]{display:none}" +
+        "body.riding #areDock{display:none!important}" + (/dream-frontier\//.test(location.pathname) ? "" : "#areDockChat{display:none!important}") + "#areDock a:active{background:rgba(60,70,140,.85)}#areDock a[hidden]{display:none}" +
         "#areDock.are-fl-c a{min-height:28px;padding:0 8px;font-size:11px;border-radius:14px}" +
         "#areDock.are-fl-i a span{display:none}#areDock.are-fl-i a{min-width:30px;min-height:30px;padding:0 6px;justify-content:center;font-size:15px}" +
         ".are-fl-c#areNetBadge,.are-fl-c#areGameBackBtn,.are-fl-c#areOffFab{font-size:10px!important;padding:3px 7px!important;min-width:0!important;height:auto!important;min-height:0!important}" +
@@ -83,7 +83,7 @@
     function updateDock(){
         if(!dock) return;
         var m = mode(), h = dock.querySelector("#areDockHome"), c = dock.querySelector("#areDockChat");
-        var showHome = !ownHas(HOME_RE), showChat = m === "web" && !ownHas(CHAT_RE);
+        var showHome = !ownHas(HOME_RE), showChat = m === "web" && /dream-frontier\//.test(location.pathname) && !ownHas(CHAT_RE);   // ふだんの ゲームは「🏠 ホームへ」だけ（チャットへは もどさない）
         h.hidden = !showHome; c.hidden = !showChat;
         dock.style.display = (showHome || showChat) ? "flex" : "none";
     }
