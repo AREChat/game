@@ -71,7 +71,7 @@ const PROBE = () => {
               check(!!r.dockHome || r.ownHome, t2 + "：ホームへ の リンクが ない");
             } else {
             check(!!r.home || r.ownHome, t2 + "：ホームへ ボタンが 見えない");
-            if(web) check(!!r.chat || r.ownChat, t2 + "：チャットへ ボタンが 見えない");
+            // 2026-12-04：チャットへは もどさない（「🏠 ホームへ」だけ いつでも 見える）。チャットへ ボタンは あっても なくても よい
             }
             for(const [k, v] of [["ホームへ", r.home], ["チャットへ", r.chat]]){
               if(!v) continue;
