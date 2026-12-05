@@ -287,7 +287,7 @@ export const cosmo = {
         // 場面ごとに「そらの いろ」と「そらの みせもの」を ぜんぶ ちがう ものに する（ひとめで 場面が かわった ことが わかる ように）
         R.pals = []; { const used = new Set(); for(const id of R.ids){ let p = CS3.S[id][1] % PAL.length; for(let q = 0; q < PAL.length && used.has(p); q++) p = (p + 1) % PAL.length; used.add(p); R.pals.push(p); } }
         R.skies = R.ids.map((_, i) => (R.ids[0] + i * 2 + 1) % 5); R.fxs = [];
-        R.t = 0; R.si = -1; R.F = {}; R.cap = null; R.hits = 0; R.newSc = 0; R.px = R.py = R.pvx = R.pvy = 0; R.z = 0; R.u = 0; R.fov = 66; R.boost = 0; R.boostCd = 0; R.shake = 0; R.fanT = 0; R.hitSw = 0; R.lastReact = -99; R.used = new Set(); R.hatched = false; R.done = false; R.i = 0; R.log = [];
+        R.t = 0; R.si = -1; R.F = {}; R.cap = null; R.hits = 0; R.newSc = 0; R.px = R.py = R.pvx = R.pvy = 0; R.z = 0; R.u = 0; R.fov = 66; R.boost = 0; R.boostCd = 0; R.shake = 0; R.fanT = 0; R.hitSw = 0; R.lastReact = -99; R.used = new Set(); R.pend = null; R.hatched = false; R.done = false; R.i = 0; R.log = [];
         stopVoices(R); const files = []; for(const id of R.ids) for(let k = 0; k < 6; k++) files.push(voiceFile(id, k)); for(const k of Object.keys(CS3.X)) files.push("cs3_x_" + k); preloadVoices(files);
         bodyOn("cosmo", true); const r = root(); clearRoot(); const egg = R.mode === "egg";
         R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
@@ -309,7 +309,8 @@ export const cosmo = {
         let mx = inp.mx || 0, my = inp.my || 0; if(R.auto) { const c = autopilot(R, S, u); mx = c[0]; my = c[1]; }
         // パイロットが てきとうに ハンドルを きる（じぶんで うごかしても ぐらぐら ゆれる）
         { const C = R.ch = chaosAt(S.evs, u); mx += .35 * sn(g.t * 2.7 + S.id) + C.dx * .12; my += .25 * sn(g.t * 2.1 + S.id * 2) + C.dy * .08; mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
-          chaosFire(S.evs, u, (e) => thrillStart(g, R, S, e)); }
+          chaosFire(S.evs, u, (e) => thrillStart(g, R, S, e));
+          if(R.pend){ if(u > R.pend.until || u > 55) R.pend = null; else if(shoutTry(g, R, S, R.pend.k)) R.pend = null; } }
         const boostNow = (inp.act && R.boostCd <= 0 && !R.auto) || (R.auto && R.boostCd <= 0 && ((u * 3) | 0) % 25 === 0 && u > 8);
         if(boostNow){ R.boost = 1.1; R.boostCd = 3; g.sfx("whoosh"); } R.boostCd = Math.max(0, R.boostCd - dt); R.boost = Math.max(0, R.boost - dt);
         const k1 = Math.min(1, dt * 6); R.pvx += (mx * 15 - R.pvx) * k1; R.pvy += (my * 10 - R.pvy) * k1; R.px = clamp(R.px + R.pvx * dt, -BX, BX); R.py = clamp(R.py + R.pvy * dt, -BY, BY); if(Math.abs(R.px) >= BX) R.pvx *= .3; if(Math.abs(R.py) >= BY) R.pvy *= .3;
@@ -367,13 +368,16 @@ function thrillStart(g, R, S, e){
     else if(K === "spin" || K === "loop"){ R.pvx += dir * 10; g.sfx("warp"); g.sfx("whoosh"); fxFlash(.22, hex(mix3(S.pal.c1, [1, 1, 1], .6))); }
     else { R.pvy += (dir > 0 ? 9 : -9); g.sfx("hit"); }
     R.shake = Math.max(R.shake, .05 + .03 * KINDS[K].shake);
-    // しゃべっている さいちゅう・つぎの せりふが ちかい ときは ひめいを がまん（声が かさならない／待たせない）
-    const vs = voiceState(); if(vs.cur || vs.queued.length || R.done || e.t < 4 || e.t > 55) return;
-    const nx = S.sched[S.si]; const U = R.used, pool = COSMO_SHOUT[K].filter((i) => !U.has(i)); if(!pool.length) return;   // おなじ せりふは 1回の ライドで 1どだけ
-    const id = shout(pool, U, Math.random), L = TL[id]; if(!L) return; if(nx && nx.t - R.u < L[2] + .9){ U.delete(id); return; }
-    speak(g, R, "cs3_x_" + id, L[0], L[1], L[2], false, {});
+    // しゃべっている さいちゅう・つぎの せりふが ちかい ときは ひめいを がまん（声が かさならない／待たせない）。 がまんした ときは 3びょうだけ あきを まって もういちど ためす
+    if(e.t < 4 || e.t > 55) return; if(!shoutTry(g, R, S, K)) R.pend = {k: K, until: R.u + 3.2};
 }
-function enter(g, R, si){
+function shoutTry(g, R, S, K){
+    const vs = voiceState(); if(vs.cur || vs.queued.length || R.done) return false;
+    const nx = S.sched[S.si]; const U = R.used, pool = COSMO_SHOUT[K].filter((i) => !U.has(i)); if(!pool.length) return true;   // おなじ せりふは 1回の ライドで 1どだけ
+    const id = shout(pool, U, Math.random), L = TL[id]; if(!L) return true; if(nx && nx.t - R.u < L[2] + .9){ U.delete(id); return false; }
+    speak(g, R, "cs3_x_" + id, L[0], L[1], L[2], false, {}); return true;
+}
+function enter(g, R, si){ R.pend = null;
     const id = R.ids[si], row = CS3.S[id], kind = KIND[id % 20], K = KC[kind], V = K.V, gen = genScene(id, K, R.mode === "egg"), rng = rng2(id * 53 + si);
     const S = R.S = {id, name: row[0], pal: PAL[R.pals[si]], sky: R.skies[si], pl: row[2], kind, K, V, Z: V * 54, o: gen.o, gag: GAG_NAMES[id % 25], gside: ((id * 7) % 2) ? 1 : -1, side: ((id * 5 + 1) % 2) ? 1 : -1, last: si === R.n - 1, F: {}, si: 0};
     const sc = schedule(R, si, id, rng); S.sched = sc.list.sort((a, b) => a.t - b.t); S.tg = sc.ls[2] + .5; S.hatchT = sc.hatchT;

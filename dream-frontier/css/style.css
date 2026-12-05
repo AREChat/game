@@ -153,3 +153,5 @@ body.x-mod #toast.on{transform:none}            /* うえの まんなか（ホ�
  body.touch.riding #rideHud span{background:rgba(20,20,40,.55);border-radius:10px;padding:3px 10px}
 }
 body:has(#loading:not(.off)) #stick,body:has(#loading:not(.off)) #touch .tb{visibility:hidden}
+/* のりものの なかは 「描画: Three.js」の ひょうじを かくす（電波バッジ・歯車と かさなる） */
+body.riding #engineTag{display:none}

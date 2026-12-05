@@ -6,7 +6,7 @@ import {yawOf, pitchOf} from "./df-path.js";
 import {pathOf} from "./df-world.js";
 import {coasterInit, coasterUpdate, coasterCamera, stageName} from "./df-ride.js";
 import {annTick, annEnd, annHas} from "./df-announce.js";
-import {ghostDyn} from "./df-ghost.js";
+import {ghostDyn} from "./df-ghost.js"; import {ghostPre} from "./df-x-ghostpre.js";
 import {fxFlash} from "./df-voice.js";
 import {wvTick, wvSay} from "./df-walkvoice.js";
 import {stageDyn} from "./df-stages.js";
@@ -237,7 +237,7 @@ export class Game{
         this._noBoard = false;
         this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1};
         if(a.coin && !free){ this.sv.coins -= a.coin; }
-        this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
+        this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
         this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});
         if(a.kind === "shoot"){ this.yaw = 0; this.pitch = 0; }
         if(a.kind === "wheel") this.yaw = -Math.PI / 4;
@@ -437,7 +437,7 @@ export class Game{
         // ウィンド・スイング
         { const a = byId("swing"); const rs = riding("swing"); const t0 = rs ? R.t : (T % a.dur); const f = t0 / a.dur, rise = rs || true ? ease(clamp(f / .25, 0, 1)) * (1 - ease(clamp((f - .85) / .15, 0, 1))) : 0; const r = lerp(a.r, a.r1, rise), h = lerp(a.h0, a.h1, rise); const base = this.swPhase(t0, a); D.push({m: "swingtop", x: a.c[0], y: h, z: a.c[1], yaw: base}); for(let i = 0; i < 6; i++){ const ph = base + i / 6 * TAU; D.push({m: "chair", x: a.c[0] + Math.sin(ph) * r, y: h, z: a.c[1] + Math.cos(ph) * r, yaw: ph + Math.PI / 2}); } if(rs) D.splice(D.length - 6, 1); }
         // スカイ・ドロップ
-        { const a = byId("drop"); const t0 = riding("drop") ? R.t : (T % 22); D.push({m: "platform", x: a.c[0], y: this.dropY(t0, a), z: a.c[1]}); }
+        { const a = byId("drop"); const rd = riding("drop"); D.push({m: "platform", x: a.c[0], y: rd && R.tw ? R.tw.y : this.dropY(rd ? R.t : (T % 22), a), z: a.c[1]}); }
         // ゴースト
         if(riding("ghost")){ const a = R.a; const frac = R.frac || 0; ghostDyn(this, R, D, T); for(const sc of a.scares) if(Math.abs(frac - sc.s) < .1){ const k = 1 - Math.abs(frac - sc.s) / .1; D.push({m: "gh_cute", x: sc.ghost[0] + Math.sin(T * 2) * .6, y: .3 + k * .6, z: sc.ghost[1], yaw: Math.atan2(this.camPos()[0] - sc.ghost[0], this.camPos()[2] - sc.ghost[1]), sx: .85, sy: .85, sz: .85}); } }
         else { const a = byId("ghost"); for(let i = 0; i < 2; i++) D.push({m: "ghost", x: 79 + Math.sin(T * .5 + i * 3) * 6, y: 1.6 + Math.sin(T + i) * .4, z: 28 + Math.cos(T * .4 + i * 2) * 6, yaw: T + i}); }

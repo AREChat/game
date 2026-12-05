@@ -7,7 +7,7 @@ import {ANN_LINES, ANN_END} from "./df-announce-lines.js";
 import {rideTotal} from "./df-ride.js";
 import {Snd} from "./audio.js";
 
-const OWN = {cosmo: 1, cheese: 1, queue: 1, splash: 1};
+const OWN = {cosmo: 1, cheese: 1, queue: 1, splash: 1, drop: 1};
 const BASE = new URL("../voice/", import.meta.url).href;
 const SFX = new Set(["bell", "door", "clack", "belt", "whoosh", "sparkle", "rumble", "warp", "alarm", "boing", "pop", "cheer", "crash", "smash", "boo", "drop", "splash", "gold", "coin", "start", "fan", "hit", "shot"]);
 
@@ -42,7 +42,7 @@ export function annHas(id, text){
 
 // 毎フレーム（updateRide の さいしょ）
 export function annTick(g, R, a){
-    if(OWN[a.id]) return;
+    if(OWN[a.id] || R.preshow) return;
     const lines = ANN_LINES[a.id]; if(!lines) return;
     const st = R.ann || (R.ann = {done: {}});
     if(!st.pre){ st.pre = 1; stopVoices(R); preloadVoices(lines.map((L) => L.id)); }   // さいしょの 1回：まえの 声を とめて、この のりものの 声を 先読み

@@ -87,7 +87,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     G.sv.coins = 500; G.sv.dm = {}; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto && G.setAuto(false);
     const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
     const c0 = G.sv.coins; G.board(a); const R = G.ride; o.mode = G.mode; o.kind = a.kind; o.hasXm = !!R.xm;
-    const P = art.path(); let minGap = 99, maxJump = 0, lastEye = null, minDollsSeen = 99, dynMax = 0, photoShown = 0, flashed = 0, speedMax = 0, secs = new Set(), envs = new Set();
+    const P = art.path(); let minGap = 99, maxJump = 0, lastEye = null, minDollsSeen = 99, dynMax = 0, photoShown = 0, flashed = 0, lastDp = "", speedMax = 0, secs = new Set(), envs = new Set();
     const t0 = performance.now(); let steps = 0;
     while(G.mode === "ride" && steps < 20000){
       try{ G.update(.1, INP); }catch(e){ o.errs.push("update " + String(e)); break; } steps++;
@@ -101,7 +101,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
         }catch(e){ o.errs.push("dyn/cam " + String(e) + " t=" + R.t.toFixed(1)); break; }
       }
       secs.add(R.sec); speedMax = Math.max(speedMax, R.vNow);
-      if(R.phoShown) photoShown = 1; if(R.flags && R.flags.fl) flashed = 1;
+      { const dd = R.h && R.h.dfx; if(dd && dd.dp && dd.dp.innerHTML !== "" && dd.dp.innerHTML !== lastDp){ photoShown++; flashed = 1; lastDp = dd.dp.innerHTML; } }
     }
     function dollN(n){ o.dollN = Math.max(o.dollN, n); minDollsSeen = Math.min(minDollsSeen, n); }
     o.ms = Math.round(performance.now() - t0); o.steps = steps; o.endMode = G.mode; o.dynMax = dynMax; o.maxJump = maxJump; o.photoShown = photoShown; o.flashed = flashed; o.speedMax = speedMax; o.secs = [...secs]; o.coinDelta = G.sv.coins - c0; o.tEnd = R.t;
@@ -114,7 +114,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   check(r.endMode === "dismount", "ゴールで「おりる 演出」へ（" + r.endMode + "）");
   check(r.coinDelta === -15 + 15 + 20, "コイン −15 ＋ スタンプ +15 ＋ ゴール +20（" + r.coinDelta + "）");
   check(r.splashAt.length === 3 && r.splashAt.every((x, i) => x[0] === i + 1 && !x[2]), "ざっぱーん が 3かい（" + JSON.stringify(r.splashAt) + "）");
-  check(r.photoShown === 1 && r.flashed === 1, "しゃしん：フラッシュ → ポラロイド");
+  check(r.photoShown === 1 && r.flashed === 1, "しゃしん：さいごの おちる しゅんかんに 1かいだけ（" + r.photoShown + "）");
   check(r.maxJump < 5, "カメラが とばない（さいだい " + r.maxJump.toFixed(2) + "m）");
   check(r.secs.length >= 14, "ゾーンを ぜんぶ とおる（" + r.secs.length + "）");
   check(r.dollN >= 8, "にんぎょうが たくさん 見える（さいだい " + r.dollN + "）");

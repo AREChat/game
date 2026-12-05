@@ -233,7 +233,7 @@ const FAKE = () => {
     check(mig.a.bd.cosmo === 5 && !("egg" in mig.a.bd) && mig.a.best_cosmo === 40 && !("best_egg" in mig.a) && !("tk_egg" in mig.a), "ひっこし：きろく " + JSON.stringify(mig.a));
     check(mig.a.cosPatSeen === "0101", "ひっこし：たまごとどけ を あそんだ ことに " + mig.a.cosPatSeen);
     check(mig.b.stamps.cosmo === true && mig.b.cosPatSeen === undefined, "ひっこし：えほん なしの ひとは そのまま " + JSON.stringify(mig.b));
-    check(!mig.v1.stamps.cosmo && !mig.v1.stamps.cheese && mig.v1.stamps.drop === true && mig.v1.stamps.aurora === true, "アトラクション更新：✓が はずれる ものと のこる もの " + JSON.stringify(mig.v1.stamps));
+    check(!mig.v1.stamps.cosmo && !mig.v1.stamps.drop && !mig.v1.stamps.cheese && !mig.v1.stamps.ghost && !mig.v1.stamps.splash && mig.v1.stamps.aurora === true, "アトラクション更新：✓が はずれる ものと のこる もの " + JSON.stringify(mig.v1.stamps));
     check(JSON.stringify(mig.v1.stampVer) === JSON.stringify(mig.v2.stampVer) && mig.v2.stamps.aurora === true, "アトラクション更新：2回めは なにも かわらない");
     check(mig.c.cosPatSeen === "0101" && !("egg" in mig.c.bd), "ひっこし：あそんだ だけ（スタンプなし）の ひと " + JSON.stringify(mig.c));
   }

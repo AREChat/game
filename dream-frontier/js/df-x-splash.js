@@ -192,7 +192,7 @@ export const splash = {
             once("ramp", A.tx["ramp" + n], () => g.sfx("clack")); once("top", A.tx["plat" + n], () => { g.sfx("clack"); });
             once("drop", A.tx["drop" + n], () => { g.sfx("drop"); R.shake = .5; fxFlash(.18, "#f2fbff"); fxBoom(n === 3 ? "ビッグ・ドロップ！" : "ドロップ！", 1.0); });
             if(n === 3) once("solved", A.tx.bot3 + 3.3, () => { g.sfx("cheer"); fxFlash(.3, "#fff6c8"); fxBoom("🎉 事件解決！", 2.6); burstHearts(R, 24); confetti(R, ["🎉","🎊","✨","💖","⭐","🏆"], 56); });
-            once("shot", A.tx["drop" + n] + (n === 3 ? .75 : .6), () => { g.sfx("shutter"); dropPhoto(R, {title: n === 3 ? "ビッグ・ドロップ ショット！" : "きゅうこうか ショット！", sub: Math.round(A.vmax["d" + n] * 3.6) + " km/h", seed: n * 3 + (R.pho % 5), hold: n === 3 ? 5200 : 3800, flashFn: fxFlash}); });
+            if(n === 3) once("shot", A.tx.drop3 + .75, () => { g.sfx("shutter"); dropPhoto(R, {title: n === 3 ? "ビッグ・ドロップ ショット！" : "きゅうこうか ショット！", sub: Math.round(A.vmax["d" + n] * 3.6) + " km/h", seed: n * 3 + (R.pho % 5), hold: n === 3 ? 5200 : 3800, flashFn: fxFlash}); });
             once("bot", A.tx["bot" + n], () => { g.sfx("splash"); R.shake = 1; R.wet = 1; R.splashAt.push({t, n}); if(n !== 2) burstHearts(R, 16); fxFlash(.45, "#dff6ff"); waveWall(R); confetti(R, ["💦","💧","🫧","✨"], n === 3 ? 34 : 22, "burst"); fxBoom(Math.round(A.vmax["d" + n] * 3.6) + " km/h！ " + (n === 3 ? "ばっしゃーん！" : "ざっぱーん！"), 1.6); });
         }
         { const Za = Z.A, inR = inRamp(R.xNow), inD = inDrop(R.xNow), top3 = t >= Za.holdStart.top3 - .2 && t < Za.tx.drop3; let prog = 0;
@@ -205,8 +205,6 @@ export const splash = {
         { const inD = inDrop(R.xNow), tg = inD ? clamp(R.vNow / 11, .45, 1) : 0; R.slA += (tg - R.slA) * Math.min(1, dt * (inD ? 9 : 4)); speedLines(R, R.slA); }
         if(inRampNow(R.xNow) && t - R.liftT > 1.15){ R.liftT = t; g.sfx("climb"); }
         R.shake = Math.max(0, R.shake - dt * .8); R.wet = Math.max(0, R.wet - dt * .06);
-        { const ho = A.holdStart, he = A.holdEnd; if(!R.flags.fl && R.flashT !== undefined && t >= R.flashT){ R.flags.fl = 1; g.sfx("shutter"); fxFlash(1, "#ffffff"); showPhoto(g, R); } void ho; void he; }
-        if(R.phoShown && t > R.flashT + 10.5){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; }
         if(g.hooks && g.hooks.ride) g.hooks.ride({v: clamp(q.v / 18, 0, 1), music: clamp(q.v / 18, 0, 1)});
         // ---- ゴール ----
         if(t >= Z.total - .2 && !R.fin){ R.fin = 1; R.finT = t; { const bonus = Math.min(30, Math.floor(R.likes / 5)); g.sv.coins += 20 + bonus; g.ui.toast("🎉 ゴール！ ごらんいただき ありがとう！ +" + (20 + bonus) + "コイン　❤ " + R.likes + "こ", 4600); } g.sfx("gold"); }
