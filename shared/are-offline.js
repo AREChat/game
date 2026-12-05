@@ -2,6 +2,8 @@
 (function(){
   "use strict";
   var cs = document.currentScript, SRC = cs && cs.src ? cs.src : location.href;
+  var ONLY_NET = !!(cs && cs.getAttribute("data-only") === "net");   // 電波の表示だけ（サービスワーカー・ダウンロードボタンは、ほかで やっているページ用）
+  if(window.__areOffLoaded) return; window.__areOffLoaded = 1;
   var ROOT = new URL("../", SRC).href;
   var path = location.pathname, base = path.split("/").pop() || "index.html"; try{ base = decodeURIComponent(base); }catch(_e){}
   // ネットが ないと 動かない ページ（アカウント・チャット・管理・ウイルス図鑑など）
@@ -14,30 +16,137 @@
   try{ var ins = document.createElement("script"); ins.src = ROOT + "shared/are-install.js"; ins.async = true; (document.head || document.documentElement).appendChild(ins); }catch(_e){}
 
   // ---- サービスワーカー ----
-  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+  if(!ONLY_NET && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
     window.addEventListener("load", function(){ try{ navigator.serviceWorker.register(ROOT + "sw.js", {scope: ROOT}).catch(function(){}); }catch(_e){} });
   }
 
-  // ---- 右上の表示 ----
-  var badge = null;
+  // ---- 右上の表示：電波（3G=弱い / 4G=ふつう / 5G=良い・Wi-Fi）＋ オフライン / Wi-Fi必須 ----
+  // ・Network Information API（Chrome・Edge・Android）の type / effectiveType / downlink / rtt から決める
+  //   Wi-Fi・有線＝5G ／ 速くて遅延が小さい＝5G ／ 遅い・遅延が大きい＝3G ／ それ以外＝4G
+  // ・Safari・Firefox など API がない端末は、いま読み込んだファイルの速さ（Resource Timing）から同じ基準で決める（追加の通信なし）
+  // ・iframe の中・ページの中の小さな窓では出さない（二重に出ないように）。localStorage "are-sig-hide"=1 で消せる。
+  var badge = null, sigLv = 4, sigPrev = 0, sigEntries = 0;
+  var SIGTX = {
+    ja: {5: "電波：良好（Wi-Fiなど・高速）", 4: "電波：ふつう", 3: "電波：弱い（読み込みが遅くなります）"},
+    en: {5: "Signal: good (Wi-Fi / fast)", 4: "Signal: normal", 3: "Signal: weak (loading may be slow)"},
+    zh: {5: "信号：良好（Wi-Fi／高速）", 4: "信号：一般", 3: "信号：较弱（加载可能较慢）"},
+    ko: {5: "신호: 좋음 (Wi-Fi·고속)", 4: "신호: 보통", 3: "신호: 약함 (로딩이 느릴 수 있어요)"}
+  };
+  function sigLang(){ var l = ls("are_lang"); if(!/^(ja|en|zh|ko)$/.test(l || "")){ l = (navigator.language || "ja").slice(0, 2); } return SIGTX[l] ? l : "ja"; }
+  function sigCalc(speed, rtt, kind){   // speed: Mbps（0=不明） / rtt: ms（0=不明） / kind: "wifi" など
+    if(rtt >= 400 || (speed > 0 && speed < 1.5)) return 3;
+    if(kind === "wifi" || kind === "ethernet") return 5;
+    if(speed >= 8 && rtt > 0 && rtt <= 120) return 5;
+    if(speed >= 8 && rtt === 0) return 5;
+    return 4;
+  }
+  function sigPassive(){
+    try{
+      var list = performance.getEntriesByType("resource"), mb = [], i;
+      for(i = list.length - 1; i >= 0 && mb.length < 8; i--){
+        var e = list[i], ms = e.responseEnd - e.responseStart;
+        if(e.encodedBodySize > 15000 && e.transferSize > 0 && ms > 5) mb.push(e.encodedBodySize * 8 / ms / 1000);
+      }
+      var rtt = 0, n = performance.getEntriesByType("navigation")[0];
+      if(n && n.requestStart && n.responseStart && n.transferSize > 0) rtt = Math.max(0, n.responseStart - n.requestStart);
+      if(!mb.length) return sigLv;   // まだ測れない：そのまま
+      mb.sort(function(a, b){ return a - b; });
+      return sigCalc(mb[mb.length >> 1], rtt, "");
+    }catch(_e){ return sigLv; }
+  }
+  function sigLevel(){
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if(c && (c.effectiveType || c.downlink || c.type)){
+      var et = c.effectiveType || "", dl = +c.downlink || 0, rtt = +c.rtt || 0;
+      if(et === "slow-2g" || et === "2g" || et === "3g") return 3;
+      return sigCalc(dl, rtt, c.type || "");
+    }
+    return sigPassive();
+  }
+  function sigHidden(){ try{ if(window.top !== window) return true; }catch(_e){ return true; } return ls("are-sig-hide") === "1"; }
+  var sigSlot = 0;
+  function sigPlace(row, i){   // row: "top"|"bottom"。右はしから 左へ（バッジ1つぶん＋すきま）ずらしていく
+    var w = badge.getBoundingClientRect().width || 48;
+    badge.style.top = badge.style.bottom = badge.style.left = "auto";
+    badge.style[row] = "max(6px,env(safe-area-inset-" + row + "))";
+    badge.style.right = i === 0 ? "max(6px,env(safe-area-inset-right))" : (6 + i * (w + 6)) + "px";
+  }
+  function sigAvoid(){   // ゲームの ボタンなど（are-dock.js が ある ときは そちらに まかせる）と かさなったら 空いている ばしょへ うつる
+    if(!badge || window.AREFloat) return;
+    try{
+      var els = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],[data-fl-block]'), rects = [];
+      for(var i = 0; i < els.length; i++){
+        var e = els[i]; if(e === badge || badge.contains(e)) continue;
+        var q = e.getBoundingClientRect(); if(q.width < 2 || q.height < 2) continue;
+        var cs = getComputedStyle(e); if(cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
+        rects.push(q);
+      }
+      var w = badge.getBoundingClientRect().width || 48, maxI = Math.max(1, Math.floor((window.innerWidth - 12) / (w + 6)));
+      var rows = ["top", "bottom"], found = false;
+      for(var r = 0; r < rows.length && !found; r++){
+        for(var s = 0; s < maxI && !found; s++){
+          sigPlace(rows[r], s);
+          var b = badge.getBoundingClientRect(), hit = false;
+          for(var k = 0; k < rects.length && !hit; k++){ var c = rects[k]; if(c.left < b.right + 2 && c.right > b.left - 2 && c.top < b.bottom + 2 && c.bottom > b.top - 2) hit = true; }
+          if(!hit) found = true;
+        }
+      }
+      if(!found) sigPlace("top", 0);   // どこも あいていない：右上（さわれない ひょうじなので じゃまには ならない）
+    }catch(_e){}
+  }
+  var avoidT = 0;
+  function sigAvoidSoon(){ clearTimeout(avoidT); avoidT = setTimeout(sigAvoid, 400); }
+  function sigChip(lv){
+    var bg = lv >= 5 ? "#1b8a3a" : lv === 4 ? "#1565c0" : "#e65100", lit = lv >= 5 ? 4 : lv === 4 ? 3 : 2, s = "";
+    for(var i = 1; i <= 4; i++) s += '<i style="display:inline-block;width:3px;height:' + (2 + i * 2) + 'px;margin-right:1px;border-radius:1px;background:#fff;opacity:' + (i <= lit ? 1 : 0.3) + '"></i>';
+    return '<span class="areSig" data-lv="' + lv + '" style="display:inline-flex;align-items:flex-end;gap:3px;background:' + bg + ';color:#fff;border-radius:999px;padding:2px 7px 2px 6px;line-height:1.2"><span style="display:inline-flex;align-items:flex-end;height:10px">' + s + '</span><b style="font:800 11px/1 system-ui,sans-serif;letter-spacing:.2px">' + lv + 'G</b></span>';
+  }
   function paint(){
     if(!document.body) return;
     var off = navigator.onLine === false;
-    if(!NEED && !off){ if(badge){ badge.remove(); badge = null; } return; }
+    var inFrame = false; try{ inFrame = window.top !== window; }catch(_e){ inFrame = true; }
+    if(inFrame || (sigHidden() && !(NEED && (off || sigLv < 5)))){ if(badge){ badge.remove(); badge = null; } return; }
     if(!badge){
-      badge = document.createElement("div"); badge.id = "areNetBadge"; badge.setAttribute("role", "status"); badge.setAttribute("aria-live", "polite");
-      badge.style.cssText = "position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483000;pointer-events:none;font:700 12px/1.3 system-ui,sans-serif;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:70vw";
+      badge = document.createElement("div"); badge.id = "areNetBadge"; badge.setAttribute("role", "status");
+      badge.style.cssText = "position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483000;pointer-events:none;font:700 12px/1.3 system-ui,sans-serif;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:70vw;display:flex;align-items:center;gap:6px";
       document.body.appendChild(badge);
     }
-    if(NEED){
-      var lg = base === "login.html";
-      badge.textContent = lg ? (off ? "📶 ログインは Wi-Fi必須（ゲームは このまま OK）" : "📶 ログイン・チャットは Wi-Fi必須") : (off ? "📶 Wi-Fi必須（いま つながっていません）" : "📶 Wi-Fi必須");
-      badge.style.background = off ? "#c62828" : "#ffb300"; badge.style.color = off ? "#fff" : "#2b1b00";
+    // 表示するのは 3G / 4G / 5G の どれか だけ（オフラインのときは 3G）。「Wi-Fi必須」は、Wi-Fiが いる ページで 3G・4G のときだけ 添える（5G なら 出さない）
+    var lv = off ? 3 : sigLv;
+    var chip = sigHidden() ? "" : sigChip(lv);
+    var msg = "";
+    badge.style.padding = ""; badge.style.boxShadow = "0 2px 8px rgba(0,0,0,.35)";
+    if(NEED && lv < 5){
+      msg = base === "login.html" ? "📶 ログイン・チャットは Wi-Fi必須" : "📶 Wi-Fi必須";
+      badge.style.background = lv === 3 ? "#c62828" : "#ffb300"; badge.style.color = lv === 3 ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px 3px 4px";
     }else{
-      badge.textContent = "✈ オフライン中（このまま あそべます）";
-      badge.style.background = "#455a64"; badge.style.color = "#fff";
+      badge.style.background = "transparent"; badge.style.boxShadow = "none"; badge.style.padding = "0";
     }
+    var html = chip + (msg ? '<span class="areSigMsg"></span>' : "");
+    if(badge.getAttribute("data-k") !== html + "|" + msg){
+      badge.innerHTML = html; badge.setAttribute("data-k", html + "|" + msg);
+      var m = badge.querySelector(".areSigMsg"); if(m) m.textContent = msg;
+      badge.setAttribute("aria-live", msg ? "polite" : "off");
+      sigAvoidSoon();
+    }
+    var t = sigHidden() ? "" : SIGTX[sigLang()][lv]; badge.title = t; badge.setAttribute("aria-label", (t ? t + (msg ? "／" : "") : "") + msg);
   }
+  function sigUpdate(){
+    var lv = sigLevel();
+    if(lv === sigLv){ sigPrev = lv; }
+    else if(lv === sigPrev || !sigEntries){ sigLv = lv; sigPrev = lv; }   // 2回つづけて同じ結果のときだけ変える（ちらつき防止）。さいしょの1回は すぐ
+    else sigPrev = lv;
+    sigEntries++; paint();
+  }
+  try{ var cn = navigator.connection; if(cn && cn.addEventListener) cn.addEventListener("change", function(){ sigPrev = 0; sigEntries = 0; sigUpdate(); }); }catch(_e){}
+  window.addEventListener("resize", sigAvoidSoon); window.addEventListener("orientationchange", sigAvoidSoon);
+  window.addEventListener("load", function(){ setTimeout(sigAvoid, 300); setTimeout(sigAvoid, 1500); });
+  try{   // あとから 画面に 出てくる ボタン（ポイント・設定など）とも かさならないように
+    new MutationObserver(function(ms){
+      for(var i = 0; i < ms.length; i++){ var tg = ms[i].target; if(!badge || (tg && (tg === badge || badge.contains(tg)))) continue; sigAvoidSoon(); return; }
+    }).observe(document.documentElement, {childList: true, subtree: true});
+  }catch(_e){}
+  setInterval(function(){ sigUpdate(); sigAvoid(); }, 15000);
   window.addEventListener("online", paint); window.addEventListener("offline", paint);
 
   // ---- オフライン用ダウンロード ----
@@ -181,6 +290,6 @@
   }, 1000);
   window.__areOffAuto = {state: function(){ return {autoStarted: autoStarted, onlineMs: onlineMs, ok: autoOk()}; }, kick: function(){ onlineMs = AUTO_AFTER; }};
 
-  function init(){ paint(); fab(); loadCommon(); }
+  function init(){ sigUpdate(); if(ONLY_NET) return; fab(); loadCommon(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
