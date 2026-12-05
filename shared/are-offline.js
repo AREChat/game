@@ -151,60 +151,189 @@
   setInterval(function(){ sigUpdate(); sigAvoid(); }, 15000);
   window.addEventListener("online", paint); window.addEventListener("offline", paint);
 
-  // ---- オフライン用ダウンロード ----
-  var panel = null, running = false, cancel = false;
-  function mb(n){ return Math.round(n / 1048576) + "MB"; }
-  async function loadList(){ var r = await fetch(ROOT + "precache.json", {cache: "no-cache"}); if(!r.ok) throw new Error("list"); return r.json(); }
-  async function run(kind, out, bar){
-    running = true; cancel = false;
+  // ---- ダウンロード（ゲームごと／ぜんぶ一括）----
+  // 画像・音楽・声を、ブラウザの「are-media」に保存して、ネットがなくても遊べるようにします（ページ本体は サービスワーカーが 先に保存ずみ）。
+  //   AREOffline.sizes(group, level) / status(group, level) / download(group, level, onProgress) / remove(group, level) / widget(el, group)
+  //   group: ゲームの id（shared/games-registry.json の id）か "all"（ぜんぶ）／ level: "img"（画像）・"all"（＋音楽）・"full"（＋声）
+  var running = false, cancel = false;
+  var DLTX = {
+    ja: {title: "📥 ダウンロード", lead: "Wi-Fi のあるところで保存すると、あとはネットがなくても遊べます。", lvImg: "画像だけ", lvAll: "画像＋音楽", lvFull: "ぜんぶ（声もふくむ）", dl: "ダウンロード", del: "保存を消す", stop: "やめる", all: "全ゲーム一括", thisGame: "このゲーム", saved: "保存ずみ", partial: "{n}%保存ずみ", none: "まだ保存していません", nothing: "このゲームは、ページを開くだけで保存されます（追加のファイルなし）", prog: "保存中… {d} / {t}", done: "✅ 保存できました。ネットがなくても遊べます。", fail: "保存できなかったものが {n} 件。もう一度押すと、つづきからやります。", quota: "端末の空き容量がたりません。", stopped: "とちゅうでやめました。もう一度押すと、つづきからやります。", already: "もう ぜんぶ保存ずみです。", cant: "いまはダウンロードできません（ネットを確認してね）。", deleted: "保存を消しました。", size: "約{s}", close: "とじる", confirmDel: "保存したファイルを消します。よろしいですか？", level: "ふくめるもの", free: "端末の空き：約{s}", extPlay: "このゲームは外のサイトにあるため、ここでは保存できません。", busy: "ほかのダウンロードが動いています。"},
+    en: {title: "📥 Download", lead: "Save once on Wi-Fi and you can play without a connection.", lvImg: "Images only", lvAll: "Images + music", lvFull: "Everything (incl. voices)", dl: "Download", del: "Remove saved", stop: "Stop", all: "All games", thisGame: "This game", saved: "Saved", partial: "{n}% saved", none: "Not saved yet", nothing: "This game is saved just by opening its page (no extra files).", prog: "Saving… {d} / {t}", done: "✅ Saved. You can play offline.", fail: "{n} files could not be saved. Press again to continue.", quota: "Not enough free space on this device.", stopped: "Stopped. Press again to continue.", already: "Everything is already saved.", cant: "Cannot download now (check your connection).", deleted: "Saved files removed.", size: "about {s}", close: "Close", confirmDel: "Remove the saved files?", level: "Include", free: "Free space: about {s}", extPlay: "This game lives on another site, so it can't be saved here.", busy: "Another download is running."},
+    zh: {title: "📥 下载", lead: "在有 Wi-Fi 的地方保存一次，之后没有网络也能玩。", lvImg: "仅图片", lvAll: "图片＋音乐", lvFull: "全部（含语音）", dl: "下载", del: "删除已保存", stop: "停止", all: "全部游戏一键下载", thisGame: "这个游戏", saved: "已保存", partial: "已保存{n}%", none: "尚未保存", nothing: "这个游戏只要打开页面就会保存（没有额外文件）", prog: "保存中… {d} / {t}", done: "✅ 保存完成，没有网络也能玩。", fail: "有 {n} 个文件没能保存。再按一次会接着保存。", quota: "设备的可用空间不足。", stopped: "已中途停止。再按一次会接着保存。", already: "已经全部保存了。", cant: "现在无法下载（请检查网络）。", deleted: "已删除保存的文件。", size: "约{s}", close: "关闭", confirmDel: "要删除已保存的文件吗？", level: "包含内容", free: "设备剩余空间：约{s}", extPlay: "这个游戏在其他网站上，无法在这里保存。", busy: "有其他下载正在进行。"},
+    ko: {title: "📥 다운로드", lead: "Wi-Fi가 있는 곳에서 한 번 저장하면, 이후엔 인터넷 없이도 즐길 수 있어요.", lvImg: "이미지만", lvAll: "이미지＋음악", lvFull: "전부(음성 포함)", dl: "다운로드", del: "저장 지우기", stop: "중지", all: "모든 게임 한 번에", thisGame: "이 게임", saved: "저장됨", partial: "{n}% 저장됨", none: "아직 저장하지 않았어요", nothing: "이 게임은 페이지를 여는 것만으로 저장돼요(추가 파일 없음)", prog: "저장 중… {d} / {t}", done: "✅ 저장했어요. 인터넷 없이도 즐길 수 있어요.", fail: "저장하지 못한 파일이 {n}개 있어요. 다시 누르면 이어서 해요.", quota: "기기의 남은 용량이 부족해요.", stopped: "중간에 멈췄어요. 다시 누르면 이어서 해요.", already: "이미 전부 저장돼 있어요.", cant: "지금은 다운로드할 수 없어요(인터넷을 확인해 주세요).", deleted: "저장한 파일을 지웠어요.", size: "약 {s}", close: "닫기", confirmDel: "저장한 파일을 지울까요?", level: "포함할 것", free: "기기의 남은 용량: 약 {s}", extPlay: "이 게임은 다른 사이트에 있어서 여기서는 저장할 수 없어요.", busy: "다른 다운로드가 진행 중이에요."}
+  };
+  function dlT(k, o){ var l = sigLang(), s = (DLTX[l] && DLTX[l][k]) || DLTX.ja[k] || k; if(o) for(var x in o) s = s.split("{" + x + "}").join(String(o[x])); return s; }
+  function fmt(n){ return n >= 1073741824 ? (n / 1073741824).toFixed(1) + "GB" : n >= 1048576 ? Math.max(1, Math.round(n / 1048576)) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB"; }
+  var dataP = null, voiceP = null, snapP = null;
+  function loadList(){ if(!dataP) dataP = fetch(ROOT + "precache.json", {cache: "no-cache"}).then(function(r){ if(!r.ok) throw new Error("list"); return r.json(); }).catch(function(e){ dataP = null; throw e; }); return dataP; }
+  function loadVoice(){ if(!voiceP) voiceP = fetch(ROOT + "precache-voice.json", {cache: "no-cache"}).then(function(r){ if(!r.ok) throw new Error("voice"); return r.json(); }).catch(function(e){ voiceP = null; throw e; }); return voiceP; }
+  function ownerOf(d, f){ var best = "common", bl = 0, g = d.groups || {}; for(var id in g){ var ps = g[id].p || []; for(var i = 0; i < ps.length; i++) if(f.indexOf(ps[i]) === 0 && ps[i].length > bl){ best = id; bl = ps[i].length; } } return best; }
+  function wanted(group, o){ return group === "all" || o === group || o === "common"; }
+  // 保存する ファイルの 一覧（ROOT からの 相対パス）
+  async function fileList(group, level){
+    var d = await loadList(), out = [], i, f;
+    var lists = [d.image]; if(level !== "img") lists.push(d.audio);
+    if(level === "full"){ try{ lists.push((await loadVoice()).voice || []); }catch(_e){ throw new Error("voice"); } }
+    for(var k = 0; k < lists.length; k++) for(i = 0; i < lists[k].length; i++){ f = lists[k][i]; if(wanted(group, ownerOf(d, f))) out.push(f); }
+    return out;
+  }
+  // 容量（バイト）：precache.json の groups から 足す（声の一覧は 読まない）
+  async function sizes(group, level){
+    var d = await loadList(), g = d.groups || {}, t = 0, n = 0;
+    for(var id in g){ if(!wanted(group, id)) continue; var s = g[id].n || {}; t += (s.ib || 0) + (level !== "img" ? (s.ab || 0) : 0) + (level === "full" ? (s.vb || 0) : 0); n += (s.i || 0) + (level !== "img" ? (s.a || 0) : 0) + (level === "full" ? (s.v || 0) : 0); }
+    return {bytes: t, files: n};
+  }
+  async function snapshot(fresh){
+    if(snapP && !fresh) return snapP;
+    snapP = (async function(){ var set = {}; try{ var c = await caches.open("are-media"), ks = await c.keys(); for(var i = 0; i < ks.length; i++) set[ks[i].url] = 1; }catch(_e){} return set; })();
+    return snapP;
+  }
+  function abs(f){ return new URL(f, ROOT).href; }
+  async function status(group, level){
+    var set = await snapshot(), list = await fileList(group, level), have = 0;
+    for(var i = 0; i < list.length; i++) if(set[abs(list[i])]) have++;
+    return {have: have, total: list.length};
+  }
+  async function download(group, level, cb){
+    if(running) return {state: "busy"};
+    running = true; cancel = false; cb = cb || function(){};
     try{
-      var data = await loadList();
-      var files = data.image.concat(kind === "all" ? data.audio : []);
-      var c = await caches.open("are-media"), todo = [];
-      for(var i = 0; i < files.length; i++){ var u = new URL(files[i], ROOT).href; if(!(await c.match(u))) todo.push(u); }
-      if(!todo.length){ out.textContent = "もう ぜんぶ 保存ずみです。ネットが なくても あそべます。"; ls("are-off-done", data.v + ":" + kind); running = false; return; }
+      var list = await fileList(group, level), c = await caches.open("are-media"), set = await snapshot(true), todo = [], i;
+      for(i = 0; i < list.length; i++){ var u = abs(list[i]); if(!set[u]) todo.push(u); }
+      if(!todo.length){ running = false; cb({state: "already", done: 0, total: 0, fail: 0}); return {state: "already"}; }
       try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(_e){}
-      var done = 0, fail = 0, k = 0;
+      var done = 0, fail = 0, k = 0, quota = false;
       async function worker(){
         while(k < todo.length && !cancel){
           var url = todo[k++];
           try{ var res = await fetch(url); if(res && res.status === 200) await c.put(url, res); else fail++; }
-          catch(e){ fail++; if(e && e.name === "QuotaExceededError"){ cancel = true; out.textContent = "端末の あき容量が たりません。"; } }
-          done++; bar.value = done; bar.max = todo.length; if(!cancel) out.textContent = "保存中… " + done + " / " + todo.length;
+          catch(e){ fail++; if(e && e.name === "QuotaExceededError"){ quota = true; cancel = true; } }
+          done++; cb({state: "run", done: done, total: todo.length, fail: fail});
         }
       }
-      bar.hidden = false; bar.value = 0; bar.max = todo.length;
-      await Promise.all([worker(), worker(), worker()]);
-      if(cancel){ if(!/容量/.test(out.textContent)) out.textContent = "とちゅうで やめました（つづきは また 押せば 再開）。"; }
-      else if(fail){ out.textContent = "保存できなかったものが " + fail + " 件。もう一度 押すと つづきから やります。"; }
-      else { out.textContent = "✅ 保存できました！ ネットが なくても あそべます。"; ls("are-off-done", data.v + ":" + kind); }
-    }catch(e){ out.textContent = "いま ダウンロードできません（ネットを 確認してね）。"; }
-    running = false;
+      cb({state: "run", done: 0, total: todo.length, fail: 0});
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      snapP = null;
+      var st = quota ? "quota" : cancel ? "stopped" : fail ? "fail" : "done";
+      if(st === "done" && group === "all"){ try{ var d = await loadList(); ls("are-off-done", d.v + ":" + (level === "img" ? "img" : "all")); if(level === "img" || level === "all" || level === "full") ls("are-off-auto", d.v); }catch(_e){} }
+      running = false; cb({state: st, done: done, total: todo.length, fail: fail}); return {state: st, fail: fail};
+    }catch(e){ running = false; snapP = null; cb({state: "cant", done: 0, total: 0, fail: 0}); return {state: "cant"}; }
   }
-  var opening = false;
+  async function remove(group, level){
+    var list = await fileList(group, level), c = await caches.open("are-media"), n = 0;
+    for(var i = 0; i < list.length; i++){ try{ if(await c.delete(abs(list[i]))) n++; }catch(_e){} }
+    snapP = null;
+    try{ var d = await loadList(); ls("are-off-auto", d.v); ls("are-off-done", ""); }catch(_e){}   // 消したあとに、じどう保存が 勝手に もどさないように
+    return n;
+  }
+  function stopDl(){ cancel = true; }
+  var LV = [["img", "lvImg"], ["all", "lvAll"], ["full", "lvFull"]];
+  function level(){ var v = ls("are-dl-level"); return v === "img" || v === "all" || v === "full" ? v : "all"; }
+  var dlCssDone = false;
+  function dlCss(){
+    if(dlCssDone) return; dlCssDone = true;
+    var s = document.createElement("style");
+    s.textContent = ".aredl{font:14px/1.6 system-ui,-apple-system,'Hiragino Kaku Gothic ProN',sans-serif;color:inherit}.aredl .dl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.aredl .dl-info{flex:1 1 180px;min-width:0}.aredl .dl-st{font-size:12.5px;opacity:.85}.aredl button{font:700 14px system-ui,sans-serif;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:#3d5afe;color:#fff;min-height:40px}.aredl button.sub{background:#37405f}.aredl button[disabled]{opacity:.5;cursor:default}.aredl progress{width:100%;height:10px;margin-top:6px}.aredl .dl-msg{min-height:1.4em;font-size:13px;margin-top:4px}.aredl button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}";
+    (document.head || document.documentElement).appendChild(s);
+  }
+  // 1つの 行（ボタンと 進みぐあい）。group: ゲームの id か "all"。opts.noLevel=true なら ふくめる物の えらびは 出さない（上で 共通に えらぶとき）
+  function widget(host, group, opts){
+    opts = opts || {}; dlCss();
+    host.classList.add("aredl"); host.textContent = "";
+    var row = document.createElement("div"); row.className = "dl-row";
+    var info = document.createElement("div"); info.className = "dl-info";
+    var st = document.createElement("div"); st.className = "dl-st"; st.setAttribute("aria-live", "polite");
+    info.appendChild(st);
+    var bDl = document.createElement("button"); bDl.type = "button"; bDl.textContent = dlT("dl");
+    var bDel = document.createElement("button"); bDel.type = "button"; bDel.className = "sub"; bDel.textContent = dlT("del");
+    var bStop = document.createElement("button"); bStop.type = "button"; bStop.className = "sub"; bStop.textContent = dlT("stop"); bStop.hidden = true;
+    row.append(info, bDl, bDel, bStop);
+    var bar = document.createElement("progress"); bar.hidden = true;
+    var msg = document.createElement("div"); msg.className = "dl-msg"; msg.setAttribute("role", "status");
+    host.append(row, bar, msg);
+    var lv = opts.level || level;
+    async function refresh(){
+      if(!("caches" in window)){ st.textContent = dlT("cant"); bDl.disabled = bDel.disabled = true; return; }
+      try{
+        var L = typeof lv === "function" ? lv() : lv, sz = await sizes(group, L), s = await status(group, L);
+        if(!s.total){ st.textContent = dlT("nothing"); bDl.disabled = true; bDel.disabled = true; return; }
+        var pct = Math.floor(s.have * 100 / s.total);
+        st.textContent = dlT("size", {s: fmt(sz.bytes)}) + "　" + (s.have >= s.total ? "✅ " + dlT("saved") : s.have ? dlT("partial", {n: pct}) : dlT("none"));
+        bDl.disabled = s.have >= s.total; bDel.disabled = !s.have;
+      }catch(_e){ st.textContent = dlT("cant"); }
+    }
+    bDl.onclick = async function(){
+      if(running){ msg.textContent = dlT("busy"); return; }
+      bDl.disabled = true; bStop.hidden = false; bar.hidden = false; msg.textContent = "";
+      var L = typeof lv === "function" ? lv() : lv;
+      var r = await download(group, L, function(p){
+        bar.max = p.total || 1; bar.value = p.done || 0;
+        if(p.state === "run") msg.textContent = dlT("prog", {d: p.done, t: p.total});
+        else msg.textContent = p.state === "fail" ? dlT("fail", {n: p.fail}) : dlT(p.state);
+      });
+      bStop.hidden = true; if(r.state !== "run") setTimeout(function(){ bar.hidden = true; }, 1200);
+      await refresh();
+      try{ host.dispatchEvent(new CustomEvent("aredl-change", {bubbles: true})); }catch(_e){}
+    };
+    bStop.onclick = stopDl;
+    bDel.onclick = async function(){
+      if(running) return;
+      if(!window.confirm(dlT("confirmDel"))) return;
+      bDel.disabled = true; var L = typeof lv === "function" ? lv() : lv; await remove(group, L); msg.textContent = dlT("deleted"); await refresh();
+      try{ host.dispatchEvent(new CustomEvent("aredl-change", {bubbles: true})); }catch(_e){}
+    };
+    host.__refresh = refresh; refresh();
+    document.addEventListener("aredl-change", function onc(){ if(!host.isConnected){ document.removeEventListener("aredl-change", onc); return; } refresh(); });   // ほかの行（まとめて／ゲームごと）が 変わったら こちらも 更新
+    return {refresh: refresh};
+  }
+  // ふくめるもの（画像／＋音楽／ぜんぶ）の えらび。えらんだら host の 中の widget を 更新する
+  function levelPicker(onChange){
+    dlCss();
+    var box = document.createElement("div"); box.className = "aredl"; box.setAttribute("role", "group"); box.setAttribute("aria-label", dlT("level"));
+    box.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center";
+    var lab = document.createElement("span"); lab.textContent = dlT("level") + "："; lab.style.cssText = "font-size:13px;opacity:.9"; box.appendChild(lab);
+    var bs = [];
+    LV.forEach(function(p){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = dlT(p[1]); b.dataset.lv = p[0]; b.className = "sub";
+      b.setAttribute("aria-pressed", p[0] === level() ? "true" : "false"); if(p[0] === level()) b.style.background = "#3d5afe";
+      b.onclick = function(){ ls("are-dl-level", p[0]); bs.forEach(function(x){ var on = x.dataset.lv === p[0]; x.setAttribute("aria-pressed", on ? "true" : "false"); x.style.background = on ? "#3d5afe" : ""; }); if(onChange) onChange(p[0]); };
+      bs.push(b); box.appendChild(b);
+    });
+    return box;
+  }
+  window.AREOffline = {sizes: sizes, status: status, download: download, remove: remove, stop: stopDl, widget: widget, levelPicker: levelPicker, level: level, fmt: fmt, t: dlT, isRunning: function(){ return running; }, refreshList: function(){ snapP = null; }};
+
+  // ---- 右下の「オフライン準備」パネル：このゲームだけ／ぜんぶ ----
+  var panel = null, opening = false;
+  async function gameHere(){   // いま開いているページが どのゲームの 置き場所か（precache.json の groups の 前方一致）
+    try{ var d = await loadList(), o = ownerOf(d, rel); return o === "common" ? "" : o; }catch(_e){ return ""; }
+  }
   async function open(){
     if(panel){ panel.remove(); panel = null; return; }
-    if(opening) return;   // 連打で2つ開かないように
-    opening = true;
-    var sizes = {image: 0, audio: 0}, ok = false;
-    try{ var d = await loadList(); sizes.image = d.bytes.image; sizes.audio = d.bytes.audio; ok = true; }catch(_e){}
-    opening = false;
+    if(opening) return; opening = true;
+    var hereP = gameHere(); await hereP; opening = false;
     if(panel) return;
-    panel = document.createElement("div"); panel.id = "areOffPanel";
-    panel.style.cssText = "position:fixed;left:50%;bottom:max(46px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483001;width:min(92vw,380px);background:#10162e;color:#fff;border:1px solid #6b7cff;border-radius:14px;padding:14px;font:14px/1.6 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.55)";
-    var h = document.createElement("div"); h.style.cssText = "font-weight:800;margin-bottom:6px"; h.textContent = "📥 ネットが ない家でも あそぶ準備";
-    var p = document.createElement("div"); p.style.cssText = "font-size:12px;opacity:.9"; p.textContent = "Wi-Fi の あるところで 1回だけ 保存すると、あとは オフラインで あそべます。（チャット・ログインなどは Wi-Fi が 必要です）";
-    var out = document.createElement("div"); out.style.cssText = "margin:8px 0;min-height:1.4em;font-size:13px";
-    var bar = document.createElement("progress"); bar.hidden = true; bar.style.cssText = "width:100%";
-    var b1 = btn("画像だけ（約" + mb(sizes.image) + "）", function(){ if(!running) run("img", out, bar); });
-    var b2 = btn("音楽も ぜんぶ（約" + mb(sizes.image + sizes.audio) + "）", function(){ if(!running) run("all", out, bar); });
-    var b3 = btn("とじる", function(){ cancel = true; if(panel){ panel.remove(); panel = null; } ls("are-off-hide", "1"); var f = document.getElementById("areOffFab"); if(f) f.remove(); });
-    b3.style.background = "#37405f";
-    if(!ok){ out.textContent = "いまは 一覧を 読めません（ネットを 確認してね）。"; }
-    else { var done = ls("are-off-done"); if(done) out.textContent = "前回の 保存: " + (/:all$/.test(done) ? "音楽ふくむ ぜんぶ" : "画像まで") + "（更新が あれば もう一度 押してね）"; }
-    panel.append(h, p, out, bar, b1, b2, b3); document.body.appendChild(panel);
+    panel = document.createElement("div"); panel.id = "areOffPanel"; dlCss();
+    panel.style.cssText = "position:fixed;left:50%;bottom:max(46px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483001;width:min(94vw,420px);max-height:80vh;overflow:auto;background:#10162e;color:#fff;border:1px solid #6b7cff;border-radius:14px;padding:14px;font:14px/1.6 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.55)";
+    var h = document.createElement("div"); h.style.cssText = "font-weight:800;margin-bottom:6px"; h.textContent = dlT("title");
+    var p = document.createElement("div"); p.style.cssText = "font-size:12px;opacity:.9;margin-bottom:8px"; p.textContent = dlT("lead");
+    panel.append(h, p);
+    var hosts = [];
+    var pick = levelPicker(function(){ hosts.forEach(function(x){ if(x.__refresh) x.__refresh(); }); });
+    panel.appendChild(pick);
+    function section(label, group){
+      var t = document.createElement("div"); t.style.cssText = "font-weight:700;margin:12px 0 4px"; t.textContent = label;
+      var host = document.createElement("div"); panel.append(t, host); hosts.push(host); widget(host, group);
+    }
+    var here = await hereP, G = window.AREGames, g = here && G && G.byId ? G.byId(here) : null;
+    var gname = g && G.t ? G.t(g.name) : String(document.title || here).split("｜")[0].trim();
+    if(here) section(dlT("thisGame") + "：" + gname, here);
+    section(dlT("all"), "all");
+    var link = document.createElement("a"); link.href = ROOT + "download/index.html"; link.textContent = "📥 " + dlT("all") + " →"; link.style.cssText = "display:block;margin-top:10px;color:#9db0ff;font-size:13px"; panel.appendChild(link);
+    var b3 = btn(dlT("close"), function(){ stopDl(); if(panel){ panel.remove(); panel = null; } });
+    b3.style.background = "#37405f"; panel.appendChild(b3); document.body.appendChild(panel);
   }
-  function btn(t, fn){ var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = "display:block;width:100%;margin:6px 0 0;padding:10px;border:0;border-radius:10px;background:#3d5afe;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer"; b.onclick = fn; return b; }
+  function btn(t, fn){ var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = "display:block;width:100%;margin:10px 0 0;padding:10px;border:0;border-radius:10px;background:#3d5afe;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer"; b.onclick = fn; return b; }
   function fab(){
     if(!HUB || NEED || document.getElementById("areOffFab") || ls("are-off-hide") === "1" || !("caches" in window)) return;
     var b = document.createElement("button"); b.id = "areOffFab"; b.type = "button"; b.textContent = "📥 オフライン準備";
