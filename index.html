@@ -25,7 +25,7 @@
     <h1 id="h1">あそびたいゲームを<br>えらぼう</h1>
     <p class="lead" id="lead">ぜんぶブラウザでそのままあそべます（無料）。スマホ・タブレットは<b>横向き</b>がおすすめです。</p>
     <div class="resume" id="resume"></div>
-    <div class="recrow"><button type="button" class="recbtn" id="recBtn" aria-haspopup="dialog">📊 あなたの記録</button></div>
+    <div class="recrow"><button type="button" class="recbtn" id="recBtn" aria-haspopup="dialog">📊 あなたの記録</button> <button type="button" class="recbtn" id="dailyBtn" aria-haspopup="dialog">🏆 今日のチャレンジ</button></div>
   </header>
 
   <h2 class="sect" id="tilesH">ジャンルから えらぶ</h2>
@@ -50,6 +50,7 @@
 <script src="./shared/games-data.js"></script>
 <script src="./shared/games-registry.js"></script>
 <script src="./shared/hub-record.js"></script>
+<script src="./shared/are-daily.js" defer></script>
 <script>
 (function(){
   "use strict";
