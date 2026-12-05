@@ -100,13 +100,14 @@ const FAKE = () => {
     G.board(a); if(G.mode !== "ride") return {err: "のれなかった mode=" + G.mode}; coin0 = G.sv.coins;   // ふね代を はらった あと から ごほうびを はかる
     const R = G.ride, out = {ids: R.ids.slice(), n: R.n, steps: 0, t0: G.t, kinds: [], names: [], nan: 0, maxD: 0, dynBad: 0, camBad: 0, stars: 0, hits: 0, sceneStars: [], sceneHits: [], hatchT: null, overlap: 0, hud: ""};
     out.pals = (R.pals || []).slice(); out.skies = (R.skies || []).slice(); out.hudTexts = [];
-    const inp = o.inp ? Object.assign(INP, o.inp) : INP; let lastSi = -1, prevStars = 0, prevHits = 0, D = [];
+    const inp = o.inp ? Object.assign(INP, o.inp) : INP; let lastSi = -1, prevStars = 0, prevHits = 0, D = [], curEv = 0, prevEv = 0; out.evFired = 0;
     while(G.mode === "ride" && out.steps < (o.steps || 16000)){
       G.update(.05, inp); window.__simTick(G.t); out.steps++; const R2 = G.ride; if(!R2) break;
-      if(R2.si !== lastSi){ if(lastSi >= 0){ out.sceneStars.push(R2.stars - prevStars); out.sceneHits.push(R2.hits - prevHits); } prevStars = R2.stars; prevHits = R2.hits; lastSi = R2.si; out.kinds.push(R2.S.kind); out.names.push(R2.S.name); }
+      if(R2.si !== lastSi){ out.evFired += (lastSi >= 0 ? prevEv : 0); if(lastSi >= 0){ out.sceneStars.push(0 - prevStars); out.sceneHits.push(R2.hits - prevHits); } prevStars = 0; prevHits = R2.hits; lastSi = R2.si; prevEv = 0; out.kinds.push(R2.S.kind); out.names.push(R2.S.name); }
+      if(R2.S && R2.S.evs){ prevEv = R2.S.evs.filter((e) => e.fired).length; }
       if(![R2.px, R2.py, R2.z, R2.fov, R2.u].every(Number.isFinite)) out.nan++;
       if(out.steps % 200 === 0 && R2.h && R2.h.top) out.hudTexts.push(R2.h.top.textContent);
-      if(window.__playing().length > 1) out.overlap++; out.curStars = R2.stars - prevStars; out.curHits = R2.hits - prevHits;
+      if(window.__playing().length > 1) out.overlap++; out.curStars = 0 - prevStars; out.curHits = R2.hits - prevHits;
       if(R2.hatched && out.hatchT === null) out.hatchT = +(G.t - out.t0).toFixed(1);
       if(out.steps % 10 === 0 && R2.xm && R2.S){
         D = []; try{ R2.xm.dyn(G, R2, D); const c = R2.xm.camera(G, R2); if(![c.eye[0], c.eye[1], c.eye[2], c.yaw, c.pitch, c.fov, c.roll].every(Number.isFinite)) out.camBad++; }catch(e){ out.dynErr = String(e); out.dynBad++; }
@@ -115,7 +116,7 @@ const FAKE = () => {
       }
     }
     if(lastSi >= 0){ out.sceneStars.push(out.curStars); out.sceneHits.push(out.curHits); }
-    out.finalStars = G.ride ? G.ride.stars : -1; out.starObjs = 0;
+    out.finalStars = 0; out.starObjs = 0; out.evFired += prevEv; out.shouts = window.__au.filter((a) => a.__file && /cs3_x_z/.test(a.__file)).length;
     out.dur = +(G.t - out.t0).toFixed(1); out.ended = G.mode !== "ride"; out.mode = G.mode; out.coinGain = G.sv.coins - coin0;
     for(let i = 0; i < 40; i++){ G.update(.05, INP); window.__simTick(G.t); }
     out.seen = (G.sv.cs3Seen.match(/1/g) || []).length; out.last = G.sv.cs3Last; out.after = {xh: document.querySelectorAll(".xh").length, cls: document.body.classList.contains("x-cosmo"), playing: window.__playing().length, mode: G.mode};
@@ -141,7 +142,6 @@ const FAKE = () => {
     check(r.overlap === 0, "[" + g + "] 声が かさなった " + r.overlap + "ステップ");
     if(errs.length) badScenes.push(g + ":" + errs.slice(0, 1)), errs.length = 0;
   }
-  check(zeroStar.length <= 3, "おまかせ そうじゅうで 星を ひとつも あつめられない シーン：" + zeroStar.slice(0, 6).join(", "));
   check(badScenes.length === 0, "スモーク中の ページ エラー：" + badScenes.slice(0, 2).join(" | "));
   check(!totHits || totHits / sceneN < 2, "おまかせ そうじゅうが ぶつかりすぎ：" + totHits + "回/" + sceneN + "シーン");
   console.log("  B: " + sceneN + "シーン スモーク・かたち " + Object.entries(kindCount).map(([k, v]) => k + v).join(" ") + "・星 " + totStars + "・ぶつかり " + totHits);
@@ -154,7 +154,10 @@ const FAKE = () => {
   check(!c1.err && c1.n === 3 && c1.ids.length === 3 && new Set(c1.ids).size === 3, "3シーン えらぶ：" + JSON.stringify(c1.ids));
   check(c1.ended && c1.dur >= 180 && c1.dur <= 186, "コスモクルーズは 3分：" + c1.dur + "びょう");
   check(c1.coinGain > 0, "ごほうびが 入らない（コイン " + c1.coinGain + "）");
-  check(c1.hudTexts.some((t) => /⭐/.test(t)), "コスモクルーズの HUD には ⭐が のこる はず");
+  check(c1.hudTexts.length > 5 && c1.hudTexts.every((t) => !/[⭐★☆]/.test(t) && !/みつけた/.test(t)), "コスモクルーズの HUD に ★／みつけた が ある");
+  check(c1.evFired >= 3 * 5, "パイロットの あばれが すくない：" + c1.evFired + "かい");
+  check(c1.shouts >= 3, "ひめいの せりふが すくない：" + c1.shouts);
+  check(c1.starObjs === 0, "★の ひろいものが のこっている");
   check(new Set(c1.pals).size === 3 && new Set(c1.skies).size === 3, "3シーンの そらの いろ／みせものが ダブった：" + c1.pals + " / " + c1.skies);
   check(c1.seen === 3, "はじめての シーンの きろく：" + c1.seen);
   check(JSON.stringify(c1.last) === JSON.stringify(c1.ids), "cs3Last が ちがう");
@@ -209,7 +212,7 @@ const FAKE = () => {
     check(r.ended && r.dur >= nn * 60 && r.dur <= nn * 60 + 6, pt + "：" + (nn * 60) + "びょう：" + r.dur);
     check(r.overlap === 0 && r.kinds.length === nn, pt + "：声が かさなった " + r.overlap);
     if(mode === "egg"){ check(r.hatchT !== null && r.hatchT > nn * 60 - 62 && r.hatchT < nn * 60 - 4, pt + "：たまごが われる じこく " + r.hatchT); check(r.sceneStars.every((x) => x === 0) && r.hudTexts.every((t) => !/[⭐★☆]/.test(t)), pt + "：★が ふえた／HUD に ★"); }
-    else { check(r.hatchT === null, pt + "：たまごが われた"); check(r.hudTexts.some((t) => /⭐/.test(t)), pt + "：HUD に ⭐が ない"); check(r.coinGain >= 4, pt + "：ロングの ごほうび +4 が ない " + r.coinGain); }
+    else { check(r.hatchT === null, pt + "：たまごが われた"); check(r.hudTexts.every((t) => !/[⭐★☆]/.test(t)), pt + "：HUD に ★が ある"); check(r.coinGain >= 4, pt + "：ロングの ごほうび +4 が ない " + r.coinGain); }
     check(r.after.xh === 0 && !r.after.cls && ["walk", "dismount"].includes(r.after.mode), pt + "：おりたあと のこりもの " + JSON.stringify(r.after));
     console.log("  C2: " + pt + " " + r.dur + "びょう " + (r.hatchT !== null ? "われる " + r.hatchT + "びょう " : "") + r.names.join(" → "));
   }
@@ -222,13 +225,16 @@ const FAKE = () => {
   check(mg.seen === "0100" && mg.last === "e3", "ミッションの きろく：" + mg.seen + " / " + mg.last);
   check(mg.e3.length === 2 && mg.e3[0] - mg.e3[1] >= 3 - 1 && mg.e3[0] - mg.e3[1] <= 3 + 1, "はじめての ミッションの +3：" + mg.e3);
   const mig = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-game.js"); const f = m.__migrate; if(!f) return {err: "__migrate なし"};
-    const a = f({stamps: {egg: true, shoot: true}, bd: {egg: 3, cosmo: 2}, best_egg: 40, best_cosmo: 10, tk_egg: 2, mig1: 1, mig2: 1}), b = f({stamps: {cosmo: true}, mig1: 1, mig2: 1}), c = f({stamps: {}, bd: {egg: 1}, mig1: 1, mig2: 1});
-    return {a, b, c}; });
+    const a = f({stampVer: {cosmo: 2}, stamps: {egg: true, shoot: true}, bd: {egg: 3, cosmo: 2}, best_egg: 40, best_cosmo: 10, tk_egg: 2, mig1: 1, mig2: 1}), b = f({stamps: {cosmo: true}, stampVer: {cosmo: 2}, mig1: 1, mig2: 1}), c = f({stamps: {}, bd: {egg: 1}, mig1: 1, mig2: 1});
+    const v1 = f({stamps: {cosmo: true, drop: true, aurora: true, cheese: true, ghost: true, splash: true}, mig1: 1, mig2: 1, mig3: 1}), v2 = f(JSON.parse(JSON.stringify(v1)));
+    return {a, b, c, v1, v2}; });
   if(mig.err) check(false, mig.err); else {
     check(mig.a.stamps.cosmo === true && !("egg" in mig.a.stamps) && mig.a.stamps.shoot === true, "ひっこし：たまごの スタンプ → コスモ " + JSON.stringify(mig.a.stamps));
     check(mig.a.bd.cosmo === 5 && !("egg" in mig.a.bd) && mig.a.best_cosmo === 40 && !("best_egg" in mig.a) && !("tk_egg" in mig.a), "ひっこし：きろく " + JSON.stringify(mig.a));
     check(mig.a.cosPatSeen === "0101", "ひっこし：たまごとどけ を あそんだ ことに " + mig.a.cosPatSeen);
     check(mig.b.stamps.cosmo === true && mig.b.cosPatSeen === undefined, "ひっこし：えほん なしの ひとは そのまま " + JSON.stringify(mig.b));
+    check(!mig.v1.stamps.cosmo && !mig.v1.stamps.cheese && mig.v1.stamps.drop === true && mig.v1.stamps.aurora === true, "アトラクション更新：✓が はずれる ものと のこる もの " + JSON.stringify(mig.v1.stamps));
+    check(JSON.stringify(mig.v1.stampVer) === JSON.stringify(mig.v2.stampVer) && mig.v2.stamps.aurora === true, "アトラクション更新：2回めは なにも かわらない");
     check(mig.c.cosPatSeen === "0101" && !("egg" in mig.c.bd), "ひっこし：あそんだ だけ（スタンプなし）の ひと " + JSON.stringify(mig.c));
   }
 

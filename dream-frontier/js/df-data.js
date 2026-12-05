@@ -165,6 +165,9 @@ export const NEW5_ATTRACTIONS = [
 ];
 ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
 export const STAMPS = ATTRACTIONS.map((a) => a.id);
+// アトラクションの「かいていばん」。 つくりなおした・おおきく かえた アトラクションは ここを +1 する → あそんだ人の ✓（スタンプ）が はずれて、また のってもらえる
+//   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞらホテル）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
+export const ATTR_VER = {cosmo: 2, cheese: 2};
 export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
 
 export const QUARTET = [

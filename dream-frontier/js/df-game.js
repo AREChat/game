@@ -1,6 +1,6 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {DF} from "./config.js";
-import {ZONES, AREA_NAMES, zoneAt, ATTRACTIONS, STAMPS, byId, QUARTET, BOAT_PTS} from "./df-data.js";
+import {ZONES, AREA_NAMES, zoneAt, ATTRACTIONS, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS} from "./df-data.js";
 import {waitMinutes, hasQueue, started as waitStarted} from "./df-wait.js";
 import {yawOf, pitchOf} from "./df-path.js";
 import {pathOf} from "./df-world.js";
@@ -44,6 +44,8 @@ bootDfWasm().then((M) => {
 //   スタンプは ミッションの ぶんを ひきつぎ、むかしの ぶんは けす。（mig1 で 1回だけ）
 export const __migrate = (sv) => migrate(sv);
 function migrate(sv){
+    // アトラクションが 更新（ATTR_VER が ふえた）されたら、その ぶんの ✓（スタンプ）だけ はずす。あたらしく あそんでもらう ため
+    { const SV = sv.stampVer || (sv.stampVer = {}); for(const id of Object.keys(ATTR_VER)){ if((SV[id] || 1) < ATTR_VER[id]){ if(sv.stamps && sv.stamps[id]) delete sv.stamps[id]; SV[id] = ATTR_VER[id]; } } }
     if(!sv.mig3){   // 2026-11-30：「ほしのたまご」は「コスモクルーズ」に まとめた（スタンプ・きろくは ひきつぐ）
         sv.mig3 = 1; const st = sv.stamps || (sv.stamps = {}), hadEgg = !!st.egg || (sv.bd && sv.bd.egg > 0);
         if(st.egg) st.cosmo = true; delete st.egg;
@@ -93,7 +95,7 @@ export class Game{
         const p = this.posOf(a); this.x = p[0]; this.z = p[1]; this.yaw = this.entranceYaw(a); this.pitch = 0; this.bob = 0;
         // 入口が たてもの・のりものの かべに すこし かさなる ところは、そとへ おしだす
         for(let k = 0; k < 2; k++) for(const s of this.world.solids){ const ex = this.x - s.x, ez = this.z - s.z, d = Math.hypot(ex, ez), m = s.r + .5; if(d < m && d > .0001){ this.x = s.x + ex / d * m; this.z = s.z + ez / d * m; } }
-        this.auto.tgt = null; this.auto.wait = Math.max(this.auto.wait, 1.2);
+        this.auto.tgt = null; this.auto.wait = Math.max(this.auto.wait, 1.2); this._tp = id;   // 瞬間移動の すぐあとに オートを おしたら、この アトラクションに のる
         this.ui.fade(); this.sfx("fan");
         this.ui.toast("🌀 「" + a.n + "」の いりぐちに とんだよ！" + (a.board ? "  ［E］で のれるよ" : ""), 3200);
         this.save(); this.emit("teleport", {id}); return true;
@@ -109,6 +111,8 @@ export class Game{
     }
     autoPick(){
         const A = this.auto, ok = ATTRACTIONS.filter((a) => a.board && a.kind !== "quest" && a.kind !== "show");
+        const tp = this._tp; this._tp = null;   // 瞬間移動の 直後（まだ その 入口の ちかく）なら、えらんだ アトラクションを さいしょに
+        if(tp){ const t = ok.find((a) => a.id === tp); if(t && Math.hypot(t.board.x - this.x, t.board.z - this.z) < 12) return t; }
         if(A.certPending) return {id: "__fountain", n: "ふんすい", fountain: true, board: {x: 0, z: 5.0, r: 1}};   // 全制覇：ふんすいで しょうめいしょ
         const un = ok.filter((a) => !this.sv.stamps[a.id]);
         if(un.length){   // まだ スタンプが ない ところを、ちかい じゅんに
@@ -212,7 +216,7 @@ export class Game{
 
     // ---- スタンプ ----
     stamp(id){
-        if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; const a = byId(id); const c = this.count(); const coin = (a && a.coin) || 20; this.sv.coins += coin;
+        if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; (this.sv.stampVer || (this.sv.stampVer = {}))[id] = ATTR_VER[id] || 1; const a = byId(id); const c = this.count(); const coin = (a && a.coin) || 20; this.sv.coins += coin;
         this.ui.toast("🏅 スタンプ ゲット！「" + (a ? a.n : id) + "」  (" + c + "/" + STAMPS.length + ")  +" + coin + "コイン"); this.sfx("stamp"); this.emit("stamp", {id, count: c, coins: this.sv.coins});
         try{ if(window.DfStats) window.DfStats.record({id, area: a ? a.area : "", coin, count: c}); }catch(_e){}
         if(c >= STAMPS.length && !this.sv.done){ this.sv.done = true;
@@ -231,7 +235,7 @@ export class Game{
         // のりこみの 演出（動く床／1台ずつ停止）：2026-11-27 から。オートプレイ中・まち列から出たあとの 2回目は、ここで一度だけ 見せる
         if(!free && !this._noBoard && this.mode === "walk"){ const bi = boardInfo(a); if(bi){ this._noQueue = false; return this.startBoarding(a, bi); } }
         this._noBoard = false;
-        const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1};
+        this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1};
         if(a.coin && !free){ this.sv.coins -= a.coin; }
         this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
         this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});

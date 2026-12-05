@@ -3,8 +3,8 @@
 //  コスモ・クルーズ・全アトラクションの アナウンスで つかう。声は すべて この ゲームの オリジナル（音声合成）。
 import {Snd} from "./audio.js";
 const BASE = new URL("../voice/", import.meta.url).href;
-export const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", cmd: "キャプテン・ポッド", gov: "ゼルバ そうとく", pico: "ピコ", bot: "ロボクルー", pilot: "パイロット", nav: "ナビ", po: "ポンコ", do: "ドスコ", lulu: "ルル", hakase: "ハカセ", bon: "ボン", baaya: "ばあや", joe: "ジョー", hiro: "ヒロ", yuna: "ユナ", manami: "マナミ", mei: "メイ", pri: "こうちょうせんせい", piyo: "ピヨ"};
-export const WCOL = {gaku: "#6ab8ff", mimi: "#ff8ac0", gf: "#ffe27a", gm: "#9affc0", cat: "#ffb060", mouse: "#d8c0ff", cmd: "#ffd24a", gov: "#ff6a5a", pico: "#7affd8", bot: "#7affd8", pilot: "#9ad8ff", nav: "#ffffff", po: "#ffc83a", do: "#b8a8ff", lulu: "#ff9ad0", hakase: "#b8d8a0", bon: "#9ad0ff", baaya: "#f0c8a0", joe: "#ffb050", hiro: "#6ab8ff", yuna: "#ff9ad0", manami: "#ffb0e8", mei: "#c8a8ff", pri: "#d8d8e8", piyo: "#7ad8ff"};
+export const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", cmd: "キャプテン・ポッド", gov: "ゼルバ そうとく", pico: "ピコ", bot: "ロボクルー", pilot: "パイロット", nav: "ナビ", bell: "ベルボーイ", nar: "ナレーター", ghost: "しつじ", guest: "おきゃくさん", po: "ポンコ", do: "ドスコ", lulu: "ルル", hakase: "ハカセ", bon: "ボン", baaya: "ばあや", joe: "ジョー", hiro: "ヒロ", yuna: "ユナ", manami: "マナミ", mei: "メイ", pri: "こうちょうせんせい", piyo: "ピヨ"};
+export const WCOL = {gaku: "#6ab8ff", mimi: "#ff8ac0", gf: "#ffe27a", gm: "#9affc0", cat: "#ffb060", mouse: "#d8c0ff", cmd: "#ffd24a", gov: "#ff6a5a", pico: "#7affd8", bot: "#7affd8", pilot: "#9ad8ff", nav: "#ffffff", bell: "#ffd86a", nar: "#c8b8ff", ghost: "#b8f0e0", guest: "#ff9ac0", po: "#ffc83a", do: "#b8a8ff", lulu: "#ff9ad0", hakase: "#b8d8a0", bon: "#9ad0ff", baaya: "#f0c8a0", joe: "#ffb050", hiro: "#6ab8ff", yuna: "#ff9ad0", manami: "#ffb0e8", mei: "#c8a8ff", pri: "#d8d8e8", piyo: "#7ad8ff"};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ===== 声の「1本道」（2026-11-29）=====
