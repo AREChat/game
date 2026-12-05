@@ -14,6 +14,8 @@
 
   // ---- アプリにする（設定ファイルと「📲 アプリにする」ボタン） ----
   try{ var ins = document.createElement("script"); ins.src = ROOT + "shared/are-install.js"; ins.async = true; (document.head || document.documentElement).appendChild(ins); }catch(_e){}
+  // ---- おしらせ板・「新しい版があります」・パッド接続の表示・横向き（are-pwa.js）----
+  try{ if(!window.AREPWA && !NEED){ var pw = document.createElement("script"); pw.src = ROOT + "shared/are-pwa.js"; pw.async = true; pw.dataset.app = "game"; if(HUB) pw.dataset.show = "1"; (document.head || document.documentElement).appendChild(pw); } }catch(_e){}
 
   // ---- サービスワーカー ----
   if(!ONLY_NET && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
