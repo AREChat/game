@@ -119,7 +119,7 @@
     var msg = "";
     badge.style.padding = ""; badge.style.boxShadow = "0 2px 8px rgba(0,0,0,.35)";
     if(NEED && lv < 5){
-      msg = base === "login.html" ? "📶 ログイン・チャットは Wi-Fi必須" : "📶 Wi-Fi必須";
+      msg = base === "login.html" ? "ログイン・チャットは Wi-Fi必須" : "Wi-Fi必須";
       badge.style.background = lv === 3 ? "#c62828" : "#ffb300"; badge.style.color = lv === 3 ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px 3px 4px";
     }else{
       badge.style.background = "transparent"; badge.style.boxShadow = "none"; badge.style.padding = "0";
