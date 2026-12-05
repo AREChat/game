@@ -6,7 +6,7 @@ export class Controls{
         addEventListener("keyup", (e) => { this.k[e.code] = false; });
         addEventListener("blur", () => { this.k = {}; });
         const lockOk = !!canvas.requestPointerLock;
-        canvas.addEventListener("mousedown", (e) => { if(e.button !== 0) return; this.fireDown = true; this.pressed.Click = true; if(lockOk && !this.touchOnly && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)){ try{ canvas.requestPointerLock(); }catch(_e){} } this.drag = {x: e.clientX, y: e.clientY}; });
+        canvas.addEventListener("mousedown", (e) => { if(e.button !== 0) return; this.fireDown = true; this.pressed.Click = true; if(lockOk && !(window.AREsettings && window.AREsettings.get().mlook === false) && !this.touchOnly && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)){ try{ canvas.requestPointerLock(); }catch(_e){} } this.drag = {x: e.clientX, y: e.clientY}; });
         addEventListener("mouseup", () => { this.drag = null; this.fireDown = false; });
         document.addEventListener("pointerlockchange", () => { this.locked = document.pointerLockElement === canvas; });
         addEventListener("mousemove", (e) => { const s = .0024 * this.sens; if(this.locked){ this.lx += e.movementX * s; this.ly += e.movementY * s; } else if(this.drag){ this.lx += (e.clientX - this.drag.x) * s * 1.2; this.ly += (e.clientY - this.drag.y) * s * 1.2; this.drag = {x: e.clientX, y: e.clientY}; } });

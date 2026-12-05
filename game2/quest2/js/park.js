@@ -265,7 +265,7 @@ export class Park{
         const R = this.c.R; if(!this.built) this.build();
         const P = this.S; this.p.x = 14; this.p.z = 13; this.look = {yaw: Math.atan2(-14, -13) + Math.PI * 0 , pitch: -.05}; this.exiting = false; this.ride = null; this.busy = false; this.zone = "center"; this.env = null;
         this.c.setState("park"); document.body.dataset.mode = "park"; $("prompt").hidden = true; this.hud();
-        const cv = $("gl"); this._lockFn = () => { if(this.c.getState() === "park" && !(this.c.Input.touch) && !document.pointerLockElement && !this.busy){ try{ cv.requestPointerLock && cv.requestPointerLock(); }catch(_e){} } };
+        const cv = $("gl"); this._lockFn = () => { if(this.c.getState() === "park" && !(this.c.Input.touch) && !document.pointerLockElement && !this.busy && !(window.AREsettings && window.AREsettings.get().mlook === false)){ try{ cv.requestPointerLock && cv.requestPointerLock(); }catch(_e){} } };
         this._mm = (e) => { if(document.pointerLockElement === cv && this.c.getState() === "park" && !this.c.UI.menuOpen() && !this.c.UI.dlgOpen()){ this.look.yaw -= e.movementX * .0024; this.look.pitch = Math.max(-1.2, Math.min(1.2, this.look.pitch - e.movementY * .0024)); } };
         this._pd = (e) => { if(e.pointerType === "touch"){ this._ty = e.clientY; this._tid = e.pointerId; } }; this._pm = (e) => { if(e.pointerId === this._tid && this.c.getState() === "park" && e.pointerType === "touch"){ this.look.pitch = Math.max(-1.1, Math.min(1.1, this.look.pitch - (e.clientY - this._ty) * .004)); this._ty = e.clientY; } };
         cv.addEventListener("click", this._lockFn); document.addEventListener("mousemove", this._mm); cv.addEventListener("pointerdown", this._pd); cv.addEventListener("pointermove", this._pm);

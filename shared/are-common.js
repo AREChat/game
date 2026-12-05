@@ -6,8 +6,10 @@
   const SELF = document.currentScript && document.currentScript.src ? document.currentScript.src : location.href;
   const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(_e){ return d; } };
   const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(_e){} };
-  let cfg = {big:false, calm:false, mute:false, hc:0, saver:false, vib:true, vol:2, brk:0, wake:false, ap:true, auto:true};
+  let cfg = {big:false, calm:false, mute:false, hc:0, saver:false, vib:true, vol:2, brk:1, wake:true, ap:true, auto:true, mlook:true};
   try{ Object.assign(cfg, JSON.parse(lsGet(KEY, "{}"))); }catch(_e){}
+  // ★ 「個々の せっていは はじめから オン」：前から つかっている人にも 1回だけ、休けいのおしらせ・画面を つけたまま を オンにする（そのあと 自分で変えた分は そのまま）
+  if(!cfg.dv){ cfg.dv = 1; if(!cfg.brk) cfg.brk = 1; cfg.wake = true; if(cfg.mlook == null) cfg.mlook = true; try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_e){} }
   const save = () => lsSet(KEY, JSON.stringify(cfg));
   window.AREsettings = {get: () => Object.assign({}, cfg)};
   window.addEventListener("storage", (e) => { if(e.key === KEY){ try{ Object.assign(cfg, JSON.parse(e.newValue || "{}")); }catch(_e){} } });
@@ -29,6 +31,7 @@
     brk: {ja: "休けいの おしらせ", en: "Break reminder", zh: "休息提醒", ko: "휴식 알림"},
     brkv: {ja: ["なし", "30分ごと", "60分ごと"], en: ["Off", "Every 30 min", "Every 60 min"], zh: ["关闭", "每30分钟", "每60分钟"], ko: ["끔", "30분마다", "60분마다"]},
     brkMsg: {ja: "☕ 30分あそんだよ。ひとやすみ しよう！（目と手を休めてね）", en: "☕ Time for a short break! Rest your eyes and hands.", zh: "☕ 玩了一会儿啦，休息一下吧！（让眼睛和手歇歇）", ko: "☕ 잠깐 쉬어요! 눈과 손을 쉬게 해주세요."},
+    mlook: {ja: "マウスで見渡す", en: "Look around with mouse", zh: "用鼠标环视", ko: "마우스로 둘러보기"},
     wake: {ja: "画面を つけたまま", en: "Keep screen on", zh: "保持亮屏", ko: "화면 켜두기"},
     auto: {ja: "ネットで じどう保存", en: "Auto-save when online", zh: "联网时自动保存", ko: "온라인 시 자동 저장"},
     ap: {ja: "ほかの画面で 音を とめる", en: "Pause sound when hidden", zh: "切到后台时静音", ko: "다른 화면일 때 소리 멈춤"},
@@ -234,7 +237,7 @@
         tg("saver", cfg.saver) + tg("vib", cfg.vib) +
         '<button type="button" data-k="vol">' + t("vol") + "：" + t("volv")[cfg.vol == null ? 2 : cfg.vol] + "</button>" +
         '<button type="button" data-k="brk">' + t("brk") + "：" + t("brkv")[cfg.brk || 0] + "</button>" +
-        tg("wake", cfg.wake) + tg("ap", cfg.ap) + tg("auto", cfg.auto) +
+        tg("wake", cfg.wake) + tg("mlook", cfg.mlook !== false) + tg("ap", cfg.ap) + tg("auto", cfg.auto) +
         '<button type="button" data-k="fs">' + t("fs") + "</button>" +
         "<small>" + t("play") + "：" + mn + t("min") + "</small>" +
         "<hr style='border-color:#334'><div><b>" + t("off1") + "：" + (oc.pct == null ? "…" : oc.pct + "%") + "</b>" + (oc.pct != null && oc.pct < 100 ? ' <button type="button" data-k="offgo">' + t("off2") + "</button>" : "") + "<small>" + t("off3") + "</small></div>" +
@@ -246,7 +249,8 @@
     g.addEventListener("click", () => { if(p){ close(); return; } p = document.createElement("div"); p.id = "arePanel"; document.body.appendChild(p); offCheck().then(() => { if(p) paint(); }); paint(); });
     document.addEventListener("click", (e) => {
       const k = e.target && e.target.dataset && e.target.dataset.k; if(!k || !p || !p.contains(e.target)) return;
-      if(k === "big" || k === "calm" || k === "mute" || k === "saver" || k === "vib" || k === "wake" || k === "ap" || k === "auto"){ cfg[k] = !cfg[k]; save(); apply(); paint(); if(k === "wake") wakeSync(); }
+      if(k === "mlook"){ cfg.mlook = cfg.mlook === false; save(); apply(); paint(); if(cfg.mlook === false){ try{ if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }catch(_e){} } }
+      else if(k === "big" || k === "calm" || k === "mute" || k === "saver" || k === "vib" || k === "wake" || k === "ap" || k === "auto"){ cfg[k] = !cfg[k]; save(); apply(); paint(); if(k === "wake") wakeSync(); }
       else if(k === "vol"){ cfg.vol = (((cfg.vol == null ? 2 : cfg.vol) + 1) % 3); save(); apply(); paint(); }
       else if(k === "brk"){ cfg.brk = ((cfg.brk || 0) + 1) % 3; save(); brkReset(); paint(); }
       else if(k === "fs"){ fullscreen(); }

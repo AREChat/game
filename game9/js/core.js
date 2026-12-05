@@ -142,7 +142,7 @@ function keyboardMove(){
 let mouseDown = false;
 canvas.addEventListener("pointerdown", (e) => {
     if(e.pointerType === "mouse"){
-        if(document.pointerLockElement !== canvas){ try{ canvas.requestPointerLock && canvas.requestPointerLock(); }catch(_e){} }
+        if(document.pointerLockElement !== canvas && !(window.AREsettings && window.AREsettings.get().mlook === false)){ try{ canvas.requestPointerLock && canvas.requestPointerLock(); }catch(_e){} }
         Input.firing = true; mouseDown = true;
     }
 });

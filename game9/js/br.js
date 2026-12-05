@@ -707,7 +707,7 @@ function initInput(){
     });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
     const cv = $("cvb");
-    cv.addEventListener("pointerdown", (e) => { if(e.pointerType !== "mouse" || !active) return; try{ if(document.pointerLockElement !== cv) cv.requestPointerLock && cv.requestPointerLock(); }catch(_e){} Inp.fire = true; cv.dataset.md = "1"; });
+    cv.addEventListener("pointerdown", (e) => { if(e.pointerType !== "mouse" || !active) return; try{ if(document.pointerLockElement !== cv && !(window.AREsettings && window.AREsettings.get().mlook === false)) cv.requestPointerLock && cv.requestPointerLock(); }catch(_e){} Inp.fire = true; cv.dataset.md = "1"; });
     window.addEventListener("pointerup", (e) => { if(e.pointerType === "mouse"){ Inp.fire = false; cv.dataset.md = ""; } });
     window.addEventListener("mousemove", (e) => { if(!active) return; if(document.pointerLockElement !== cv && !cv.dataset.md) return; Inp.yaw -= (e.movementX || 0) * .0026 * ((opts && opts.settings.sens) || 1.1); });
     window.addEventListener("resize", resize);
