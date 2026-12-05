@@ -6,15 +6,88 @@
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
- "display_override": ["fullscreen", "standalone"],
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
  "orientation": "any",
  "background_color": "#0a1030",
  "theme_color": "#0a1030",
  "lang": "ja",
- "categories": ["games", "entertainment"],
+ "categories": [
+  "games",
+  "entertainment"
+ ],
  "icons": [
-  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "ゲーム一覧",
+   "short_name": "ゲーム",
+   "description": "あそべるゲームの一覧を ひらく",
+   "url": "./index.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "ARE QUEST",
+   "short_name": "ARE QUEST",
+   "description": "RPG「ARE」の タイトルへ",
+   "url": "./game/index.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "攻略ガイド",
+   "short_name": "攻略",
+   "description": "ゲームの 攻略ガイドを ひらく",
+   "url": "./guide/index.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "あそびかた",
+   "short_name": "あそびかた",
+   "description": "あそびかた・よくある質問",
+   "url": "./help.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
  ]
 }
