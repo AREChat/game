@@ -10,6 +10,9 @@
   var HUB = rel === "" || rel === "index.html" || rel === "login.html" || /^(game|game2|game3|game4|game5|game6|game7|dream-frontier|daifugo)\/(index\.html)?$/.test(rel);   // 入口・ゲームのタイトルだけ（ブロックなど あそぶ画面には 出さない）
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(_e){} return null; }
 
+  // ---- アプリにする（設定ファイルと「📲 アプリにする」ボタン） ----
+  try{ var ins = document.createElement("script"); ins.src = ROOT + "shared/are-install.js"; ins.async = true; (document.head || document.documentElement).appendChild(ins); }catch(_e){}
+
   // ---- サービスワーカー ----
   if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
     window.addEventListener("load", function(){ try{ navigator.serviceWorker.register(ROOT + "sw.js", {scope: ROOT}).catch(function(){}); }catch(_e){} });
