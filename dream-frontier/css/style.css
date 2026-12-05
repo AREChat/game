@@ -155,3 +155,40 @@ body.x-mod #toast.on{transform:none}            /* うえの まんなか（ホ�
 body:has(#loading:not(.off)) #stick,body:has(#loading:not(.off)) #touch .tb{visibility:hidden}
 /* のりものの なかは 「描画: Three.js」の ひょうじを かくす（電波バッジ・歯車と かさなる） */
 body.riding #engineTag{display:none}
+
+/* ===== スマホ（タッチ）の ライド中：ボタン・字幕・ヒント・ひょうじが かさならない配置（2026-12-05）=====
+   tools/df-overlay-e2e.js が、スマホ たて／よこ（タッチあり）で ぜんぶの のりものを しらべる
+   たて：うえ＝（テレポ・オート／メニュー）の列→ のりものの ひょうじ→ ★ ヒント／字幕は したの ボタンの うえ ／ したの ボタン＝ E・はしる・おりる */
+body.touch.riding #areOffFab{display:none!important}
+@media(orientation:portrait){
+ body.touch.riding #bExit{right:112px;bottom:96px;width:56px;height:56px;font-size:13px}
+ body.touch.riding #dfTools{top:62px;right:76px;bottom:auto;flex-direction:row;gap:6px}
+ body.touch.riding.x-mod #toast{left:108px;right:80px;top:8px;transform:none!important;width:fit-content;max-width:none;margin:0 auto;max-height:52px;overflow:hidden;font-size:10.5px;line-height:1.3;padding:3px 10px}
+ body.touch.riding #dfTools button{min-height:34px;padding:5px 9px;font-size:12px}
+ body.touch.riding #rideHud{bottom:auto;top:112px;left:10px;right:80px;padding:0;gap:6px;flex-wrap:wrap;justify-content:flex-start;font-size:13px}
+ body.touch.riding #rideHud span{background:rgba(20,20,40,.55);border-radius:10px;padding:3px 10px}
+ body.touch .xtop{max-width:calc(100vw - 96px)}
+ body.touch .xhint{left:10px!important;right:96px!important;bottom:156px!important;width:auto!important;max-width:none!important;transform:none!important;font-size:12px!important;line-height:1.3}
+ body.touch .xcap,body.touch.riding #dfCap{left:50px!important;right:10px!important;width:auto!important;transform:none!important;bottom:236px!important}
+ body.touch .xfol{max-width:calc(100vw - 170px)}
+ body.touch .xgauge{bottom:190px!important}
+ body.touch.riding:not(.x-mod) #toast{top:196px;left:20px;right:20px;width:auto;transform:none!important;max-height:110px;overflow:hidden;font-size:12px}
+ body.touch .xspd,body.touch .xfl{bottom:auto!important;top:112px!important;right:12px!important}
+ body.touch .xbtn:not(.xsk):not(.xlk){right:14px!important;bottom:150px!important;top:auto!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body.touch.riding #bMenu{top:46px;width:46px;height:46px}
+ body.touch.riding #dfTools{top:auto;bottom:100px;right:12px;flex-direction:row;gap:6px}
+ body.touch.riding #rideHud{top:62px;flex-wrap:wrap}
+ body.touch.riding #toast{left:128px;right:150px;top:6px;transform:none!important;width:fit-content;max-width:none;margin:0 auto;max-height:54px;font-size:10.5px;line-height:1.3;padding:3px 10px;overflow:hidden}
+ body.touch.riding:not(.x-mod) #toast{left:210px}
+ body.touch .xsk{top:62px!important}
+ body.touch .xlk{top:104px!important}
+ body.touch .xhint{max-width:calc(100vw - 160px - 250px)!important;width:auto!important;transform:none!important;right:auto!important}
+ body.touch .xcap,body.touch.riding #dfCap{left:calc(50% - 45px)!important;width:calc(100vw - 160px - 250px)!important;bottom:52px!important;font-size:12px!important}
+ body.touch .xgauge{left:150px!important;transform:none!important;bottom:24px!important}
+ body.touch .xspd,body.touch .xfl{bottom:auto!important;top:112px!important;right:12px!important}
+ body.touch .xbtn:not(.xsk):not(.xlk){right:12px!important;bottom:140px!important;top:auto!important}
+ body.touch .xflL{right:92px!important}
+}
+@media(orientation:landscape) and (max-height:340px){ body.touch .xhint{font-size:10px!important;max-width:calc(100vw - 390px)!important} }

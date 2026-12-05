@@ -88,7 +88,7 @@ export const loop = {
 
 function ensure(R){
     bodyOn("loop", true); const r = root(), h = R.hud; clearRoot();
-    h.big = el("div", "xbig", "", "top:20%;font-size:clamp(42px,11vw,100px);color:#ffe27a"); h.stat = el("div", "xh", "", "left:12px;top:86px;line-height:1.2"); h.g = el("div", "xh", "", "right:12px;top:150px;text-align:right"); h.inv = el("div", "xbig", "", "top:36%;font-size:clamp(26px,6vw,56px);color:#ff9ad8;opacity:0");
+    h.big = el("div", "xbig", "", "top:20%;font-size:clamp(42px,11vw,100px);color:#ffe27a"); h.stat = el("div", "xh xtop", "", "left:12px;top:86px;line-height:1.2"); h.g = el("div", "xh xfl xflL", "", "right:12px;top:150px;text-align:right"); h.inv = el("div", "xbig", "", "top:36%;font-size:clamp(26px,6vw,56px);color:#ff9ad8;opacity:0");
     h.bar = el("div", "xbar", "<i></i>", "top:6px"); h.pose = el("div", "xh", "🙌", "left:50%;bottom:5vh;transform:translateX(-50%);font-size:clamp(70px,16vw,150px);opacity:0;transition:opacity .15s");
     h.btn = el("div", "xbtn", "🙌", "right:14px;bottom:calc(9vh + 8px);width:72px;height:72px"); h.btn.addEventListener("pointerdown", (e) => { e.preventDefault(); R.banzaiReq = true; h.btn.classList.add("on"); }); h.btn.addEventListener("pointerup", () => h.btn.classList.remove("on")); h.btn.addEventListener("pointercancel", () => h.btn.classList.remove("on"));
     for(const e of [h.big, h.stat, h.g, h.inv, h.bar, h.pose, h.btn]) r.appendChild(e);

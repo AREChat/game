@@ -215,6 +215,7 @@ const CSS = "body.x-cosmo #hud #areaName{display:none}" +
     ".dfwash{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen;background:radial-gradient(ellipse 85% 70% at 50% 38%,var(--c1a) 0%,transparent 72%),radial-gradient(ellipse 60% 48% at 18% 100%,var(--c2a) 0%,transparent 72%),radial-gradient(ellipse 60% 48% at 86% 96%,var(--c1a) 0%,transparent 72%);animation:dfWash 5.5s ease-in-out infinite}" +
     "@keyframes dfWash{0%,100%{opacity:.25}50%{opacity:.62}}" +
     ".dfcard{position:absolute;left:50%;top:max(24%,142px);width:max-content;max-width:94vw;text-align:center;pointer-events:none;z-index:4;transform:translateX(-50%);animation:dfCard 3.9s cubic-bezier(.2,.9,.2,1) both}" +
+    "@media (max-height:340px) and (orientation:landscape){.dfcard{top:62px!important}body.touch .xtopC{max-width:200px!important}}" +
     "@media (max-height:480px){.dfcard{top:max(26%,134px)}.dfc-nm{font-size:clamp(16px,4.6vh,30px)!important;margin-top:3px}.dfc-no{font-size:clamp(10px,3vh,15px)}}" +
     ".dfc-no{font-weight:900;font-size:clamp(12px,3.2vw,22px);letter-spacing:.32em;color:#fff;text-shadow:0 0 12px var(--c1),0 0 26px var(--c2),0 2px 0 rgba(0,0,0,.55)}" +
     ".dfc-nm{margin:6px auto 0;padding:.2em .8em;border-radius:26px;font-weight:900;font-size:clamp(19px,6.2vw,52px);line-height:1.25;color:#fff;background:linear-gradient(90deg,var(--c1a),var(--c2a));background-color:rgba(8,10,40,.55);box-shadow:0 0 28px var(--c1),0 0 70px var(--c2);text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 16px #fff;border:3px solid #fff;max-width:92vw}" +
@@ -290,7 +291,7 @@ export const cosmo = {
         R.t = 0; R.si = -1; R.F = {}; R.cap = null; R.hits = 0; R.newSc = 0; R.px = R.py = R.pvx = R.pvy = 0; R.z = 0; R.u = 0; R.fov = 66; R.boost = 0; R.boostCd = 0; R.shake = 0; R.fanT = 0; R.hitSw = 0; R.lastReact = -99; R.used = new Set(); R.pend = null; R.hatched = false; R.done = false; R.i = 0; R.log = [];
         stopVoices(R); const files = []; for(const id of R.ids) for(let k = 0; k < 6; k++) files.push(voiceFile(id, k)); for(const k of Object.keys(CS3.X)) files.push("cs3_x_" + k); preloadVoices(files);
         bodyOn("cosmo", true); const r = root(); clearRoot(); const egg = R.mode === "egg";
-        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
+        R.h = {top: el("div", "xh xtop xtopC", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
         r.appendChild(R.h.top); r.appendChild(R.h.hint);
         const fr = document.createElement("div"); fr.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:" + (egg ? "radial-gradient(ellipse 60% 74% at 50% 55%,rgba(0,0,0,0) 60%,rgba(255,226,150,.28) 64%,rgba(28,22,60,.82) 72%,rgba(6,8,28,.95) 100%)" : "radial-gradient(ellipse 78% 90% at 50% 54%,rgba(0,0,0,0) 60%,rgba(4,6,24,.55) 100%)"); r.appendChild(fr); R.h.frame = fr;
         const wash = document.createElement("div"); wash.className = "dfwash"; r.appendChild(wash); R.h.wash = wash;

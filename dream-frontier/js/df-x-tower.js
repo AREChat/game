@@ -123,7 +123,7 @@ export const tower = {
         R.A.env = "tower_lobby"; R.A.music = "aurora"; R.flick = 0; R.shk = 0; R.fov = 74; R.hand = 0; R.light = 0;
         stopVoices(R); preloadVoices(ALL.filter((k) => !/^tw_2/.test(k) || k === SLOTS[slot].voice));
         bodyOn("tower", true); const r = root(); clearRoot();
-        R.h = {top: el("div", "xh", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
+        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh xfl", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
         r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl);
         dropInit(r, R);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
