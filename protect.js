@@ -26,6 +26,37 @@
         notice();
     }, true);
 
+    // ===== 開発者モード対策：管理者・家族「以外」は、F12・検証（Ctrl+Shift+I/J/C）・開発者ツールを開いた瞬間に ウイルス画面（virus-dev.html）へ =====
+    //  管理者・家族かどうかは、チャット画面が この端末に書く are_dev_exempt（"1"）で見分けます（同じ サイトの ほかの画面・ゲームでも 同じ）。
+    //  ログインしていない・区分が わからない人は「それ以外」として あつかいます。
+    (function () {
+        var KEY = "are_dev_exempt", gone = false, me = document.currentScript && document.currentScript.src;
+        function exempt() { try { return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        function go(why) {
+            if (gone || exempt()) return;
+            if (/virus-dev\.html$/.test(location.pathname)) return;
+            gone = true;
+            try { sessionStorage.setItem("are_dev_back", location.href); } catch (_e) { /* 何もしない */ }
+            var u; try { u = new URL("virus-dev.html", me || location.href).href; } catch (_e) { u = "virus-dev.html"; }
+            try { location.replace(u + "?why=" + encodeURIComponent(why)); } catch (_e) { location.href = u; }
+        }
+        window.__areDevVirus = go;
+        window.addEventListener("keydown", function (e) {
+            var k = String(e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+            if (e.key === "F12" || (c && e.shiftKey && (k === "i" || k === "j" || k === "c")) || (c && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u")) || (c && !e.shiftKey && !e.altKey && k === "u")) go("key");
+        }, true);
+        // コンソールの おとり：開発者ツール（コンソール）が 開いていると、おとりの中身を読みに来るので わかる（2回つづけて）
+        try {
+            var hit = false, cnt = 0, bait = document.createElement("div"), cd = console.debug;
+            Object.defineProperty(bait, "id", { get: function () { hit = true; return ""; } });
+            setInterval(function () {
+                hit = false;
+                try { cd.call(console, bait); } catch (_e) { /* 何もしない */ }
+                if (hit) { cnt++; if (cnt >= 2) go("tools"); } else cnt = 0;
+            }, 700);
+        } catch (_e) { /* 何もしない */ }
+    })();
+
     // 右クリック（長押しメニュー含む）：全画面で禁止。メニューは一切出さない
     function stopMenu(event) { event.preventDefault(); /* 標準メニューだけ止める。アプリ独自メニュー(長押し・コピー)は伝播させて動かす */ }
     document.addEventListener("contextmenu", stopMenu, true);
