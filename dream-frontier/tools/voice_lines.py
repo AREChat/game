@@ -208,3 +208,10 @@ try:
     L.update(_CS)
 except ImportError:
     pass
+
+# ---- コスモクルーズ ものがたり フライト（9まく × 6せりふ。 cs3_<101〜135>_<0-5>）----
+try:
+    from cosmo_story import L as _STL
+    L.update(_STL)
+except ImportError:
+    pass

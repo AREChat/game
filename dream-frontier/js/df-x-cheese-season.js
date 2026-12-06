@@ -2,6 +2,7 @@
 //  はる（3〜5月）・なつ（6〜8月）・あき（9〜11月）・ふゆ（12〜2月）で、 そらの いろ・みちぞいの き・まいちる ものが かわる。
 //  ライドの ちゅうで きせつの 「どーん」（はなふぶき・ひまわり・おちばの うず・ふぶき）も ある。 おまちじかんの ひとことも きせつごと。
 //  いきものは どうぶつと おばけだけ。
+import {dfSeason} from "./df-date.js";
 import {TAU, clamp, ease} from "./df-xlib.js";
 import {ZONES} from "./df-data.js";
 import {confetti} from "./df-x-dropfx.js";
@@ -14,8 +15,7 @@ export const SEA = {
 };
 export function chSeason(g){
     if(g && g._chSeason) return g._chSeason;
-    const m = new Date().getMonth() + 1;
-    return m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+    return dfSeason(g);
 }
 const BASE = {};
 export function seasonBuild(K){

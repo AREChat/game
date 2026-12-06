@@ -55,10 +55,10 @@ const FAKE = () => {
     const bad = []; const who = new Set(); let maxLen = 0, minDur = 99, maxDur = 0;
     S.forEach((row, i) => { if(row[3].length !== 6) bad.push("シーン" + i + " せりふ " + row[3].length); for(const L of row[3]){ who.add(L[0]); maxLen = Math.max(maxLen, L[1].length); minDur = Math.min(minDur, L[2]); maxDur = Math.max(maxDur, L[2]); if(/[A-Za-z0-9]/.test(L[1])) bad.push("英数字 " + L[1]); if(/[一-龥]/.test(L[1])) bad.push("漢字 " + L[1]); if(!(L[2] > .3 && L[2] < 9)) bad.push("ながさ " + L[1]); } if(/[一-龥A-Za-z0-9]/.test(row[0])) bad.push("なまえ " + row[0]); });
     for(const [k, L] of Object.entries(X)){ if(/[A-Za-z0-9一-龥]/.test(L[1])) bad.push("X " + k + " " + L[1]); }
-    return {n: S.length, names: new Set(S.map((r) => r[0])).size, xk: Object.keys(X), files: Object.keys(T), bad, who: [...who], maxLen, minDur, maxDur};
+    const SD = S.filter(Boolean); return {n: SD.length, names: new Set(SD.map((r) => r[0])).size, xk: Object.keys(X), files: Object.keys(T), bad, who: [...who], maxLen, minDur, maxDur};
   });
-  check(D.n === 100, "シーン数 " + D.n);
-  check(D.names === 100, "シーンの なまえが かぶる：ユニーク " + D.names);
+  check(D.n === 109, "シーン数（100 + ものがたり 9） " + D.n);
+  check(D.names === 109, "シーンの なまえが かぶる：ユニーク " + D.names);
   check(D.bad.length === 0, "データの もんだい：" + D.bad.slice(0, 4).join(" / "));
   const need = ["ci0", "ci1", "ci2", "ei0", "ei1", "ei2", "co0", "co1", "co2", "eo0", "eo1", "eo2", "eo3", "eo4", "h0", "h1", "h2", "h3"];
   for(let i = 0; i < 6; i++) need.push("w" + i); for(let i = 0; i < 16; i++){ const n = "i" + String(i).padStart(2, "0"); need.push(n + "a", n + "b"); }
@@ -196,16 +196,16 @@ const FAKE = () => {
   const info = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-cosmo.js"), G = window.__df.game; const ids = window.__df.att.map((a) => a.id);
     const o = {pats: m.PATS.map((q) => q.id + ":" + q.mode + ":" + q.n), ids: ids.includes("egg") ? "egg が のこっている" : "ok", cosmoScenes: window.__df.att.find((a) => a.id === "cosmo").scenes, stampsN: (await import("/dream-frontier/js/df-data.js")).STAMPS.length};
     // えらびかた：ちがう パターンが 出やすい／決めうちが きく
-    const cnt = {}; G.sv.cosPatSeen = "1111"; G.sv.cosPatLast = "e3"; for(let i = 0; i < 400; i++){ const q = m.pickPat({sv: G.sv, _cosPat: null}); cnt[q.id] = (cnt[q.id] || 0) + 1; } o.cntLast = cnt;
-    const cnt2 = {}; G.sv.cosPatSeen = "1110"; G.sv.cosPatLast = null; for(let i = 0; i < 800; i++){ const q = m.pickPat({sv: G.sv, _cosPat: null}); cnt2[q.id] = (cnt2[q.id] || 0) + 1; } o.cntNew = cnt2;
-    o.forced = m.pickPat({sv: G.sv, _cosPat: "c5"}).id; G.sv.cosPatSeen = "0000"; G.sv.cosPatLast = null; return o; });
-  check(JSON.stringify(info.pats) === JSON.stringify(["c3:cruise:3", "e3:egg:3", "c5:cruise:5", "e5:egg:5"]), "4パターン：" + info.pats);
+    const cnt = {}; G.sv.cosPatSeen = "11111"; G.sv.cosPatLast = "e3"; for(let i = 0; i < 400; i++){ const q = m.pickPat({sv: G.sv, _cosPat: null}); cnt[q.id] = (cnt[q.id] || 0) + 1; } o.cntLast = cnt;
+    const cnt2 = {}; G.sv.cosPatSeen = "11110"; G.sv.cosPatLast = null; for(let i = 0; i < 800; i++){ const q = m.pickPat({sv: G.sv, _cosPat: null}); cnt2[q.id] = (cnt2[q.id] || 0) + 1; } o.cntNew = cnt2;
+    o.forced = m.pickPat({sv: G.sv, _cosPat: "c5"}).id; G.sv.cosPatSeen = "00000"; G.sv.cosPatLast = null; return o; });
+  check(JSON.stringify(info.pats) === JSON.stringify(["s3:cruise:3", "c3:cruise:3", "e3:egg:3", "c5:cruise:5", "e5:egg:5"]), "4パターン：" + info.pats);
   check(info.ids === "ok", "のりもの一覧：" + info.ids);
   check(info.stampsN === 27, "スタンプは 27こ：" + info.stampsN);
-  check(!info.cntLast.e3 && Object.keys(info.cntLast).length === 3, "まえと おなじ パターンは さける：" + JSON.stringify(info.cntLast));
+  check(!info.cntLast.e3 && Object.keys(info.cntLast).length === 4, "まえと おなじ パターンは さける：" + JSON.stringify(info.cntLast));
   check((info.cntNew.e5 || 0) > 800 * .4, "まだの パターンが 出やすい：" + JSON.stringify(info.cntNew));
   check(info.forced === "c5", "決めうちが きかない");
-  for(const [pt, nn, mode] of [["c5", 5, "cruise"], ["e3", 3, "egg"]]){
+  for(const [pt, nn, mode] of [["c5", 5, "cruise"], ["e3", 3, "egg"], ["s3", 3, "cruise"]]){
     cur = "C2:" + pt;
     const r = await runRide({id: "cosmo", pat: pt, coins: 1000});
     check(!r.err && r.n === nn && r.ids.length === nn && new Set(r.ids).size === nn, pt + "：" + nn + "シーン えらぶ " + JSON.stringify(r.ids));
@@ -218,11 +218,11 @@ const FAKE = () => {
   }
   // はじめての ミッションの きろく（+3）／セーブの ひっこし（ほしのたまごの スタンプ・きろくを コスモに）
   const mg = await page.evaluate(async () => {
-    const G = window.__df.game; G.sv.cosPatSeen = "0000"; G.sv.cosPatLast = null; G.sv.cs3Seen = "0".repeat(100); G.sv.cs3All = 0;
+    const G = window.__df.game; G.sv.cosPatSeen = "00000"; G.sv.cosPatLast = null; G.sv.cs3Seen = "0".repeat(100); G.sv.cs3All = 0;
     const r1 = {}; const I = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false}, a = window.__df.att.find((x) => x.id === "cosmo");
     for(const pat of ["e3", "e3"]){ G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G._cs3Pick = pat === "e3" ? [10, 11, 12] : null; G._cosPat = pat; G.board(a); const c0 = G.sv.coins; let n = 0; while(G.mode === "ride" && n++ < 4000) G.update(.05, I); (r1[pat] = r1[pat] || []).push(G.sv.coins - c0); G.sv.cs3Seen = "0".repeat(100); }
     r1.seen = G.sv.cosPatSeen; r1.last = G.sv.cosPatLast; return r1; });
-  check(mg.seen === "0100" && mg.last === "e3", "ミッションの きろく：" + mg.seen + " / " + mg.last);
+  check(mg.seen === "00100" && mg.last === "e3", "ミッションの きろく：" + mg.seen + " / " + mg.last);
   check(mg.e3.length === 2 && mg.e3[0] - mg.e3[1] >= 3 - 1 && mg.e3[0] - mg.e3[1] <= 3 + 1, "はじめての ミッションの +3：" + mg.e3);
   const mig = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-game.js"); const f = m.__migrate; if(!f) return {err: "__migrate なし"};
     const a = f({stampVer: {cosmo: 2}, stamps: {egg: true, shoot: true}, bd: {egg: 3, cosmo: 2}, best_egg: 40, best_cosmo: 10, tk_egg: 2, mig1: 1, mig2: 1}), b = f({stamps: {cosmo: true}, stampVer: {cosmo: 3}, mig1: 1, mig2: 1}), c = f({stamps: {}, bd: {egg: 1}, mig1: 1, mig2: 1});

@@ -5,6 +5,7 @@
 //  ・ひとだま（あおい ほのお）／かべから ひょっこり ばあっ！
 //  のっている あいだだけ dyn() で 出す（そとからは 見えない）。 モデルは build() で つくる。
 import {TAU, clamp} from "./df-xlib.js";
+import {dfNow} from "./df-date.js";
 const sn = Math.sin, cs = Math.cos;
 const GT = "gh_";
 
@@ -68,7 +69,7 @@ export function ghostBuild(K){
 // ---- きせつ：ハロウィン（9/1〜10/31）／ふつう／クリスマス（11/1〜12/25）----
 export function ghostSeason(g){
     if(g && g._ghSeason) return g._ghSeason;
-    const d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+    const d = dfNow(g), m = d.getMonth() + 1, dd = d.getDate();
     return (m === 9 || m === 10) ? "halloween" : (m === 11 || (m === 12 && dd <= 25)) ? "christmas" : "normal";
 }
 export const SEASONS = {

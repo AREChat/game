@@ -9,6 +9,7 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
 import {CS3} from "./df-x-cosmo-scenes.js";
+import {STORIES} from "./df-x-cosmo-story.js";   // ものがたり フライト（3まく×1ぷん）：CS3.S の 100よりうしろに 9まく ならぶ
 import {spriteReady, spriteImage} from "./df-sprites.js";
 import {buildCosmo, COLS, GAG_NAMES, ROCK_COLS, rng2} from "./df-x-cosmo-art.js";
 import {ZONES} from "./df-data.js";
@@ -269,6 +270,7 @@ function seq(out, hatchKey){
 // ---------- ミッションの パターン（2026-11-30：コスモクルーズと ほしのたまごを 1つの ライドに まとめた）----------
 //  かけらあつめ（★を あつめる）／たまごとどけ（さいごに ぱかーん）× 3シーン（3ぷん）／5シーン（5ぷん）＝ 4パターン。 のるたびに ランダム（ちがう パターンを えらびやすく）
 export const PATS = [
+    {id: "s3", mode: "cruise", n: 3, ic: "📖", name: "ものがたり フライト", story: 1},
     {id: "c3", mode: "cruise", n: 3, ic: "🛰️", name: "おおあばれ フライト"},
     {id: "e3", mode: "egg", n: 3, ic: "🥚", name: "たまごとどけ"},
     {id: "c5", mode: "cruise", n: 5, ic: "🛰️", name: "おおあばれ フライト ロング"},
@@ -278,13 +280,19 @@ export function pickPat(g){
     const sv = g.sv, f = g._cosPat;   // テストなどで 決めうち：g._cosPat = "e5"（IDか、パターンの オブジェクト）
     if(f){ const q = typeof f === "string" ? PATS.find((x) => x.id === f) : f; if(q) return q; }
     const seen = (typeof sv.cosPatSeen === "string" && sv.cosPatSeen.length === PATS.length) ? sv.cosPatSeen : "0".repeat(PATS.length), last = sv.cosPatLast, pool = [];
-    PATS.forEach((q, i) => { if(q.id === last) return; for(let k = 0; k < (seen[i] === "1" ? 1 : 4); k++) pool.push(q); });
+    PATS.forEach((q, i) => { if(q.id === last) return; for(let k = 0; k < (seen[i] === "1" ? 1 : 4) * (q.story ? 2 : 1); k++) pool.push(q); });
     return pool[Math.floor(Math.random() * pool.length)] || PATS[0];
+}
+// ものがたり フライト：3つの おはなしを じゅんばんに（まえに のった おはなしは さける）。 g._cosStory＝テストで きめうち
+export function pickStory(g, R){
+    const sv = g.sv, f = g._cosStory; let i = Number.isInteger(f) ? f : -1;
+    if(i < 0){ const last = Number.isInteger(sv.cosStoryLast) ? sv.cosStoryLast : -1, pool = []; STORIES.forEach((_, k) => { if(k !== last) pool.push(k); }); i = pool[Math.floor(Math.random() * pool.length)]; }
+    g._cosStory = null; sv.cosStoryLast = i; R.story = i; return STORIES[i].ids.slice();
 }
 export const cosmo = {
     build(K){ buildCosmo(K); },
     init(g, R, a){
-        ensureCss(); const P = pickPat(g); g._cosPat = null; R.pat = P.id; R.n = P.n; R.mode = P.mode; R.ids = pickScenes(g, R.n); g._cs3Pick = null; R.egg = Math.floor(Math.random() * 3);
+        ensureCss(); const P = pickPat(g); g._cosPat = null; R.pat = P.id; R.n = P.n; R.mode = P.mode; R.ids = P.story ? pickStory(g, R) : pickScenes(g, R.n); g._cs3Pick = null; R.egg = Math.floor(Math.random() * 3);
         // 場面ごとに「そらの いろ」と「そらの みせもの」を ぜんぶ ちがう ものに する（ひとめで 場面が かわった ことが わかる ように）
         R.pals = []; { const used = new Set(); for(const id of R.ids){ let p = CS3.S[id][1] % PAL.length; for(let q = 0; q < PAL.length && used.has(p); q++) p = (p + 1) % PAL.length; used.add(p); R.pals.push(p); } }
         R.skies = R.ids.map((_, i) => (R.ids[0] + i * 2 + 1) % 5); R.fxs = [];
@@ -380,12 +388,12 @@ function shoutTry(g, R, S, K){
 }
 function enter(g, R, si){ R.pend = null;
     const id = R.ids[si], row = CS3.S[id], kind = KIND[id % 20], K = KC[kind], V = K.V, gen = genScene(id, K, R.mode === "egg"), rng = rng2(id * 53 + si);
-    const S = R.S = {id, name: row[0], pal: PAL[R.pals[si]], sky: R.skies[si], pl: row[2], kind, K, V, Z: V * 54, o: gen.o, gag: GAG_NAMES[id % 25], gside: ((id * 7) % 2) ? 1 : -1, side: ((id * 5 + 1) % 2) ? 1 : -1, last: si === R.n - 1, F: {}, si: 0};
+    const S = R.S = {id, name: row[0], pal: PAL[R.pals[si]], sky: R.skies[si], pl: row[2], kind, K, V, Z: V * 54, o: gen.o, gag: row[4] || GAG_NAMES[id % 25], gside: ((id * 7) % 2) ? 1 : -1, side: ((id * 5 + 1) % 2) ? 1 : -1, last: si === R.n - 1, F: {}, si: 0};
     const sc = schedule(R, si, id, rng); S.sched = sc.list.sort((a, b) => a.t - b.t); S.tg = sc.ls[2] + .5; S.hatchT = sc.hatchT;
     // パイロット（ドスコ）の あばれ：1シーンに 8〜10回（ぐるぐる・ストンと おちる・ひっくりかえる は 3〜4回まで）。 ゆれの せりふは 声ぞいに ひめい
     S.evs = plan(id * 31 + si * 7 + 5, 6, 54, 5.4, {drop: 3, spin: 2, loop: 1, lurch: 3, whip: 3, jolt: 3, bank: 2}, 4);
     R.si = si; R.px = R.py = R.pvx = R.pvy = 0; R.u = R.t - si * ST; R.z = 0;
-    const m = g.sv.cs3Seen && g.sv.cs3Seen.length === N_POOL ? g.sv.cs3Seen : "0".repeat(N_POOL); if(m[id] !== "1"){ R.newSc++; g.sv.cs3Seen = m.slice(0, id) + "1" + m.slice(id + 1); } else g.sv.cs3Seen = m;
+    const m = g.sv.cs3Seen && g.sv.cs3Seen.length === N_POOL ? g.sv.cs3Seen : "0".repeat(N_POOL); if(id >= N_POOL){ g.sv.cs3Seen = m; } else if(m[id] !== "1"){ R.newSc++; g.sv.cs3Seen = m.slice(0, id) + "1" + m.slice(id + 1); } else g.sv.cs3Seen = m;
     ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace)); setEnv(S, null);
     S.blkc = hex(mix3(S.pal.c1, [1, 1, 1], .8)); sceneCard(R, S, si);
     if(si > 0){ fxFlash(.9, hex(mix3(S.pal.c1, [1, 1, 1], .65))); g.sfx("warp"); g.sfx("sparkle"); }
