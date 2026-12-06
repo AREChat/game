@@ -13,7 +13,10 @@
   // ★ マウスを ドラッグしても 勝手に「みまわす」に ならない（2026-12-06）：「マウスで見渡す」は はじめから オフ。まえから つかっている人も 1回だけ オフに もどす（オンに したい人は ⚙ から）
   if((cfg.dv | 0) < 2){ cfg.dv = 2; cfg.mlook = false; try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_e){} }
   const save = () => lsSet(KEY, JSON.stringify(cfg));
-  window.AREsettings = {get: () => Object.assign({}, cfg)};
+  window.AREsettings = {get: () => Object.assign({}, cfg),
+    // ドリームフロンティアの「📅 ひづけ」ボタンから きせつを かえる（0=いまの ひづけ,1=はる,2=なつ,3=あき,4=ふゆ）。 ⚙の せっていと おなじ 設定
+    setDfd: (n) => { cfg.dfd = ((n | 0) % 5 + 5) % 5; save(); try{ window.dispatchEvent(new CustomEvent("are-dfdate")); }catch(_e){} },
+    text: (k) => t(k)};
   window.addEventListener("storage", (e) => { if(e.key === KEY){ try{ Object.assign(cfg, JSON.parse(e.newValue || "{}")); }catch(_e){} } });
 
   // ---- ことば（ja / en / zh / ko。がめんの ことばと おなじ localStorage "are_lang"）----
