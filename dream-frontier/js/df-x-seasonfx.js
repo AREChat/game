@@ -1,0 +1,90 @@
+// ===== ぜんぶの のりものの きせつの えんしゅつ（2026-12-06）=====
+//  ・そらの いろ（きり・あかり）を きせつで ほんのり かえる（env() から seasonTint を よぶ）
+//  ・がめんに きせつの ものが ひらひら：はる＝さくらの はなびら／なつ＝まぶしい ひかりの つぶ／あき＝おちば／ふゆ＝ゆき
+//    ・うちゅうの のりもの（コスモ など）は ふわふわ ういた「ほしくず」（はる＝もも／なつ＝きん／あき＝だいだい／ふゆ＝みずいろ）
+//  ・のりこむとき「きせつの ひとこと」を 1かい だす。 ひづけが せっていで かわって いる ときは 「📅」バッジも でる
+//  ・チーズいせき・ゴースト・ギャラリーは それぞれ じぶんの きせつの えんしゅつが あるので、 ここでは なにも しない
+//  ・⚙ せっていの「うごきを へらす」では ほとんど うごかさず、「省エネ」では だしません。 いきものは でません。
+import {dfSeason, dfMode} from "./df-date.js";
+export const SEAFX = {
+    spring: {jp: "はる", ic: "🌸", mul: [1.05, .99, 1.04], add: [.012, .0, .008], amb: [1.04, 1.0, 1.03], say: "🌸 はるの えんしゅつ：さくらの はなびらが ひらひら まいおりるよ", cols: ["#ffc3d8", "#ffadc8", "#ffe0ea", "#ff9ec0"]},
+    summer: {jp: "なつ", ic: "🌻", mul: [1.06, 1.03, .92], add: [.018, .012, -.01], amb: [1.07, 1.04, .95], say: "🌻 なつの えんしゅつ：まぶしい おひさまの ひかりが きらきら ゆれるよ", cols: ["#fff2a8", "#ffe070", "#ffffff", "#ffd24a"]},
+    autumn: {jp: "あき", ic: "🍁", mul: [1.10, .96, .80], add: [.02, .0, -.02], amb: [1.08, .97, .84], say: "🍁 あきの えんしゅつ：あかや きいろの おちばが かぜに のって まうよ", cols: ["#e8601a", "#d83a1a", "#f0b020", "#b8480a"]},
+    winter: {jp: "ふゆ", ic: "❄️", mul: [.95, 1.0, 1.10], add: [.0, .012, .035], amb: [.93, 1.0, 1.1], say: "❄️ ふゆの えんしゅつ：しんしんと ゆきが ふって くるよ", cols: ["#ffffff", "#eaf6ff", "#cfe8ff", "#ffffff"]}
+};
+const OWN = new Set(["cheese", "cheeseq", "ghost", "gh_pre", "gh_tour", "ghost_tour"]);      // じぶんの きせつが ある ゾーン
+const SPACE = new Set(["space", "cosspace", "cos2cor", "ironbay", "cosbay", "mars", "jupiter", "aurora"]);   // うちゅう・おほしさま系
+const ownRide = (id) => id === "cheese" || id === "ghost";
+const scratch = {};
+const clamp01 = (v) => v < 0 ? 0 : v > 1.6 ? 1.6 : v;
+// env()：きせつの いろあいを のせた ゾーン（じぶんの きせつが ある ところは そのまま）
+export function seasonTint(key, z, g){
+    if(!z || OWN.has(key) || /^gh_|^ghost|^tower_cur$|^spl_cur$/.test(key)) return z;   // ほかで まいフレーム かえて いる ものは さわらない
+    const S = SEAFX[dfSeason(g)], sp = SPACE.has(key) ? .45 : 1;
+    const sc = scratch[key] || (scratch[key] = {o: {}, fog: [0, 0, 0], amb: [0, 0, 0]}), o = sc.o;
+    Object.assign(o, z); o.fog = sc.fog; o.amb = sc.amb;
+    for(let i = 0; i < 3; i++){ o.fog[i] = clamp01(z.fog[i] * (1 + (S.mul[i] - 1) * sp) + S.add[i] * sp); o.amb[i] = clamp01(z.amb[i] * (1 + (S.amb[i] - 1) * sp)); }
+    return o;
+}
+// ---- がめんの ひらひら ----
+let cv = null, cx = null, badge = null, P = [], W = 0, H = 0, lastT = 0, key = "", sayKey = "", g0 = null, vis = true;
+const R = Math.random;
+function cfg(){ try{ return (window.AREsettings && window.AREsettings.get()) || {}; }catch(_e){ return {}; } }
+function mk(sea, space, init){
+    const p = {x: R() * W, y: init ? R() * H : -12 - R() * 40, r: 0, a: R() * 6.28, va: (R() - .5) * 2, s: .6 + R() * .9, ph: R() * 6.28, c: SEAFX[sea].cols[Math.floor(R() * 4)]};
+    if(space){ p.x = R() * W; p.y = R() * H; p.vx = (R() - .5) * 10; p.vy = -4 - R() * 8; p.life = R() * 6; p.s = .5 + R() * 1.3; return p; }
+    if(sea === "winter"){ p.vy = 28 + R() * 40; p.vx = (R() - .5) * 14; p.s = 1 + R() * 1.6; }
+    else if(sea === "spring"){ p.vy = 22 + R() * 26; p.vx = 8 + R() * 18; p.s = 1 + R() * 1.2; }
+    else if(sea === "autumn"){ p.vy = 26 + R() * 30; p.vx = 10 + R() * 22; p.s = 1.2 + R() * 1.5; }
+    else { p.x = R() * W; p.y = init ? R() * H : R() * H; p.vx = 0; p.vy = -2 - R() * 5; p.life = R() * 6; p.s = .8 + R() * 1.8; }   // なつ：ひかりの つぶ
+    return p;
+}
+function size(){ if(!cv) return; const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1); if(cv.width !== Math.round(w * d)){ cv.width = Math.round(w * d); cv.height = Math.round(h * d); } W = w; H = h; cx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); }
+function shape(sea, p){
+    cx.save(); cx.translate(p.x, p.y);
+    if(sea === "spring"){ cx.rotate(p.a); cx.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph))); cx.fillStyle = p.c; cx.beginPath(); cx.ellipse(0, 0, 5 * p.s, 3 * p.s, 0, 0, 6.283); cx.fill(); cx.fillStyle = "rgba(255,255,255,.5)"; cx.beginPath(); cx.ellipse(-1 * p.s, -.5 * p.s, 2.2 * p.s, 1.1 * p.s, 0, 0, 6.283); cx.fill(); }
+    else if(sea === "autumn"){ cx.rotate(p.a); cx.scale(1, .5 + .5 * Math.abs(Math.sin(p.ph))); cx.fillStyle = p.c; cx.beginPath(); cx.moveTo(0, -6 * p.s); cx.lineTo(3.5 * p.s, -1 * p.s); cx.lineTo(6 * p.s, 0); cx.lineTo(3 * p.s, 3 * p.s); cx.lineTo(0, 7 * p.s); cx.lineTo(-3 * p.s, 3 * p.s); cx.lineTo(-6 * p.s, 0); cx.lineTo(-3.5 * p.s, -1 * p.s); cx.closePath(); cx.fill(); cx.strokeStyle = "rgba(90,40,10,.55)"; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(0, -5 * p.s); cx.lineTo(0, 7 * p.s); cx.stroke(); }
+    else if(sea === "winter"){ cx.fillStyle = p.c; cx.globalAlpha = .9; cx.beginPath(); cx.arc(0, 0, 1.6 * p.s, 0, 6.283); cx.fill(); }
+    cx.restore();
+}
+function glow(sea, p, t){   // なつ・うちゅうの ひかりの つぶ
+    const a = (.25 + .5 * Math.abs(Math.sin(p.ph + t * 1.3))) * (sea === "summer" ? .85 : .7), r = 6 * p.s;
+    const gr = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gr.addColorStop(0, p.c); gr.addColorStop(1, "rgba(255,255,255,0)"); cx.globalAlpha = a; cx.fillStyle = gr; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 6.283); cx.fill(); cx.globalAlpha = 1;
+}
+function ensure(){
+    if(cv) return; cv = document.createElement("canvas"); cv.id = "dfSeaFx"; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:none";
+    const v = document.getElementById("view"); (v && v.parentNode ? v.parentNode : document.body).insertBefore(cv, v ? v.nextSibling : null); cx = cv.getContext("2d");
+    badge = document.createElement("div"); badge.id = "dfSeaBadge"; badge.style.cssText = "position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:5;pointer-events:none;font:700 12px/1 system-ui,sans-serif;color:#fff;background:rgba(20,30,60,.6);padding:4px 10px;border-radius:12px;display:none;white-space:nowrap";
+    (document.body).appendChild(badge); addEventListener("resize", size); document.addEventListener("visibilitychange", () => { vis = !document.hidden; });
+}
+function curInfo(g){
+    let id = null, env = g.zone || "center";
+    if(g.mode === "ride" && g.ride){ id = g.ride.a && g.ride.a.id; const e = (g.ride.A && g.ride.A.env) || (g.ride.a && g.ride.a.env); if(e) env = e; }
+    return {id, env};
+}
+function frame(now){
+    requestAnimationFrame(frame); const g = g0; if(!g || !vis) return;
+    const t = now / 1000, dt = Math.min(.1, t - lastT || .016); lastT = t;
+    const c = cfg(), sea = dfSeason(g), inf = curInfo(g), off = c.saver || inf.id && ownRide(inf.id) || OWN.has(inf.env);
+    const mode = dfMode(g);
+    if(badge){ const on = mode > 0 && g.mode !== "ride"; badge.style.display = on ? "block" : "none"; if(on) badge.textContent = "📅 " + SEAFX[sea].ic + " " + SEAFX[sea].jp + "の ひづけ（⚙ で もどせます）"; }
+    // のりこむ ときの ひとこと
+    if(g.mode === "ride" && g.ride && !off){ const k = (g.ride.a && g.ride.a.id) + ":" + sea; if(sayKey !== k && g.ride.a && g.ride.a.id){ sayKey = k; setTimeout(() => { try{ if(g.mode === "ride" && g.ui && g.ui.toast) g.ui.toast(SEAFX[sea].say, 3800); }catch(_e){} }, 1600); } }
+    else if(g.mode !== "ride") sayKey = "";
+    if(off || (g.mode !== "ride" && g.mode !== "walk" && g.mode !== "dismount")){ if(cv && cv.style.display !== "none") cv.style.display = "none"; return; }
+    ensure(); if(cv.style.display === "none") cv.style.display = "block"; size();
+    const space = SPACE.has(inf.env), calm = !!c.calm, want = calm ? 8 : (g.mode === "walk" ? 26 : (space ? 36 : 56)), k = sea + (space ? "s" : "");
+    if(k !== key){ key = k; P = []; }
+    while(P.length < want) P.push(mk(sea, space || sea === "summer", true)); if(P.length > want) P.length = want;
+    cx.clearRect(0, 0, W, H);
+    const wind = Math.sin(t * .4) * 10;
+    for(const p of P){
+        if(space || sea === "summer"){ p.x += (p.vx || 0) * dt; p.y += p.vy * dt; p.life += dt; if(p.y < -10 || p.x < -10 || p.x > W + 10){ Object.assign(p, mk(sea, true, true)); p.y = H + 8; } glow(sea, p, t); }
+        else{ p.x += (p.vx + wind) * dt * (calm ? .3 : 1); p.y += p.vy * dt * (calm ? .3 : 1); p.a += p.va * dt; p.ph += dt * 2.2; if(sea !== "winter") p.x += Math.sin(p.ph) * 12 * dt; if(p.y > H + 12 || p.x > W + 14 || p.x < -14){ Object.assign(p, mk(sea, false, false)); if(R() < .35) p.x = -8; } shape(sea, p); }
+    }
+    cx.globalAlpha = 1;
+    // なつ：うえから ひかりの おび
+    if(sea === "summer" && !space && !calm){ const gr = cx.createLinearGradient(0, 0, W * .6, H * .5); gr.addColorStop(0, "rgba(255,244,190,.16)"); gr.addColorStop(1, "rgba(255,244,190,0)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
+    if(sea === "winter" && !space){ const gr = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, "rgba(220,240,255,0)"); gr.addColorStop(1, "rgba(220,240,255,.14)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
+}
+export function seasonFxInit(g){ g0 = g; g.__seaTint = seasonTint; requestAnimationFrame(frame); }

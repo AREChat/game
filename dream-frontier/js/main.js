@@ -11,6 +11,7 @@ import {ATTRACTIONS} from "./df-data.js";
 import {STAGE_LAYERS} from "./df-stages.js";
 import {preloadTexImages} from "./textures.js";
 import {preloadProps} from "./df-props.js";
+import {seasonFxInit} from "./df-x-seasonfx.js";
 
 const $ = (id) => document.getElementById(id);
 const info = window.__dfInfo = {backend: null, threeStatus: "未確認", tried: []};
@@ -57,6 +58,7 @@ async function main(){
     if(bAuto) bAuto.addEventListener("click", toggleAuto);
     addEventListener("keydown", (e) => { if(e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if(e.code === "KeyT") openTp(); else if(e.code === "KeyP") toggleAuto(); });
     window.__dfTp = openTp;
+    seasonFxInit(game);
     let last = performance.now(), started = false, acc = 0, curStage = null, lastBgm = null;
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }

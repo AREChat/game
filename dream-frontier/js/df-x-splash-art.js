@@ -8,9 +8,9 @@ export const BASE = .55, GRAV = 9.8;       // すいろの みずの たかさ�
 // ---------- ならび（ゾーン）----------
 //  ["ゾーン名", ながさ]  ／  ["lift", ばんごう, {up: のぼる たかさ, Ll: のぼりの ながさ, Lp: てっぺんの ながさ, Ld: おちる ながさ, Lo: プールの ながさ}]
 const ZK = 1.42;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
-const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 6.5, Ll: 15, Lp: 4, Ld: 3, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 8, Ll: 16, Lp: 4, Ld: 3, Lo: 0}], ["sea", 48], ["story", 44],
-    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 7, Ll: 18, Lp: 4, Ld: 3, Lo: 0}], ["cave", 76],
-    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 8.5, Ll: 17, Lp: 4, Ld: 3, Lo: 0}],
+const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 6.5, Ll: 15, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 8, Ll: 16, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
+    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 7, Ll: 18, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
+    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 8.5, Ll: 17, Lp: 6.6, Ld: .4, Lo: 0}],
     ["lift", 3, {up: 22, Ll: 46, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
 const ZKZ = {gate: 1.1, meadow: 1.15, snow: 1.2, thorn: 1.75};   // ゾーンごとの ばいりつ（声の ながさに あわせる：おはなしの ながい ところは ながく、けしきだけの ところは みじかく）
 const SEQ = SEQ0.map((e) => (e[0] === "lift" || e[0] === "fin" || e[0] === "exit") ? e : [e[0], Math.round(e[1] * (ZKZ[e[0]] || ZK))]);   // 「のぼり」と おまつり・でぐちは そのまま

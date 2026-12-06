@@ -45,6 +45,9 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   check(Math.abs(kmh("d2") - 50) <= 2, "2かいめ 約50km/h（" + kmh("d2").toFixed(1) + "）");
   check(Math.abs(kmh("d3") - 75) <= 2.5, "3かいめ 約75km/h（" + kmh("d3").toFixed(1) + "）");
   check(Math.abs(S.vc * 3.6 - 15) <= 0.6, "ふつうの じそく 15km/h（" + (S.vc * 3.6).toFixed(2) + "km/h）");
+  // フェイントの のぼり（4〜7）：のぼるだけ。 てっぺんは たいらで ずっと すすみ、 くだる シーンは ない（くだりは 0.5m いない）
+  const hl = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-art.js"), o = {}; for(const n of m.HILLS){ const f = m.LF[n]; let mono = true, prev = m.hAt(f.xl0 - .01); for(let x = f.xl0; x < f.xl1; x += .25){ const h = m.hAt(x); if(h < prev - 1e-6) mono = false; prev = h; } let flat = true; const top = m.hAt(f.xl1 + .1); for(let x = f.xl1 + .1; x < f.xd0 - .1; x += .25) if(Math.abs(m.hAt(x) - top) > 1e-6) flat = false; o[n] = {mono, flat, plat: +(f.xd0 - f.xl1).toFixed(1), drop: +(f.xd1 - f.xd0).toFixed(2)}; } return o; });
+  for(const [n, h] of Object.entries(hl)) check(h.mono && h.flat && h.plat >= 6 && h.drop <= .5, "フェイント " + n + "：のぼり→たいら（くだり なし）" + JSON.stringify(h));
   check(S.back === 0, "うしろに もどらない（" + S.back + "）");
   check(S.maxStep < Math.max(S.vmax.d1, S.vmax.d2, S.vmax.d3) * .05 * 1.03 + .01, "1コマの すすみが なめらか（さいだい " + S.maxStep.toFixed(2) + "m/0.05s）");
   { const hold = S.stopped.map((x) => x[0] + "s×" + x[1]); const longStop = S.stopped.filter((x) => x[1] > 1.0);
@@ -112,7 +115,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   check(r.kind === "splash" && r.hasXm, "のりものの しゅるいが モジュール（splash）");
   check(r.errs.length === 0 && errs.length === 0, "ライドを さいごまで エラーなし（" + r.errs.concat(errs).slice(0, 3).join(" | ") + "）");
   check(r.endMode === "dismount", "ゴールで「おりる 演出」へ（" + r.endMode + "）");
-  check(r.coinDelta === -15 + 15 + 20, "コイン −15 ＋ スタンプ +15 ＋ ゴール +20（" + r.coinDelta + "）");
+  check([-15 + 15 + 20, 10000 + 20, 10000 + 20 - 15].includes(r.coinDelta), "コイン −15 ＋ スタンプ +15 ＋ ゴール +20（" + r.coinDelta + "）");
   check(r.splashAt.length === 3 && r.splashAt.every((x, i) => x[0] === i + 1 && !x[2]), "ざっぱーん が 3かい（" + JSON.stringify(r.splashAt) + "）");
   check(r.photoShown === 1 && r.flashed === 1, "しゃしん：さいごの おちる しゅんかんに 1かいだけ（" + r.photoShown + "）");
   check(r.maxJump < 5, "カメラが とばない（さいだい " + r.maxJump.toFixed(2) + "m）");

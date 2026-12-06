@@ -201,7 +201,7 @@ export const splash = {
           R.bpm += (tgt - R.bpm) * Math.min(1, dt * (tgt > R.bpm ? 2.4 : .8));
           heartbeat(R, dt, R.bpm, kk, () => { if(R.bpm > 92) g.sfx("heart"); });
           R.bpmShow = Math.round(R.bpm);
-          for(const n of HILLS){ const key = "hfake" + n, at = Za.tx["hd" + n] - .6; if(!R.flags[key] && t >= at){ R.flags[key] = 1; if(t - at < 2.5){ g.sfx("boing"); whiteCover(R, 1700); confetti(R, ["✨","💓"], 10, "burst"); } } } }
+          for(const n of HILLS){ const key = "hfake" + n, at = Za.tx["hd" + n] - .9; if(!R.flags[key] && t >= at){ R.flags[key] = 1; if(t - at < 2.5){ g.sfx("boing"); whiteCover(R, 2300); confetti(R, ["✨","💓"], 10, "burst"); } } } }
         { const A2 = Z.A; if(!R.flags.fp && t >= A2.holdStart.photo + 1.0 && t < A2.holdEnd.photo){ R.flags.fp = 1; showPhoto(g, R); }
           if(R.phoShown && t >= A2.holdEnd.photo - .2){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; } }
         { const inD = inDrop(R.xNow), tg = inD ? clamp(R.vNow / 11, .45, 1) : 0; R.slA += (tg - R.slA) * Math.min(1, dt * (inD ? 9 : 4)); speedLines(R, R.slA); }
@@ -279,7 +279,7 @@ function showPhoto(g, R){
 // フェイントの のぼりは「のぼるだけ」：てっぺんで ふわっと しろく なって、つぎの けしきへ（くだる シーンは みせない）
 function whiteCover(R, ms){
     const f = R.h && R.h.flash; if(!f) return; clearTimeout(R.wcT);
-    f.style.background = "#fff"; f.style.transition = "opacity .3s ease-in"; f.style.opacity = "1";
+    f.style.background = "#fff"; f.style.zIndex = "9"; f.style.transition = "opacity .25s ease-in"; f.style.opacity = "1";
     R.wcT = setTimeout(() => { try{ f.style.transition = "opacity .7s ease-out"; f.style.opacity = "0"; }catch(_e){} }, ms);
 }
 
