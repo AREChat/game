@@ -224,9 +224,9 @@ const FAKE = () => {
     r1.seen = G.sv.cosPatSeen; r1.last = G.sv.cosPatLast; return r1; });
   check(mg.seen === "00100" && mg.last === "e3", "ミッションの きろく：" + mg.seen + " / " + mg.last);
   check(mg.e3.length === 2 && mg.e3[0] - mg.e3[1] >= 3 - 1 && mg.e3[0] - mg.e3[1] <= 3 + 1, "はじめての ミッションの +3：" + mg.e3);
-  const mig = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-game.js"); const f = m.__migrate; if(!f) return {err: "__migrate なし"};
-    const a = f({stampVer: {cosmo: 2}, stamps: {egg: true, shoot: true}, bd: {egg: 3, cosmo: 2}, best_egg: 40, best_cosmo: 10, tk_egg: 2, mig1: 1, mig2: 1}), b = f({stamps: {cosmo: true}, stampVer: {cosmo: 3}, mig1: 1, mig2: 1}), c = f({stamps: {}, bd: {egg: 1}, mig1: 1, mig2: 1});
-    const v1 = f({stamps: {cosmo: true, drop: true, aurora: true, cheese: true, ghost: true, splash: true}, mig1: 1, mig2: 1, mig3: 1}), v2 = f(JSON.parse(JSON.stringify(v1)));
+  const mig = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-game.js"); const AV = (await import("/dream-frontier/js/df-data.js")).ATTR_VER; const f = m.__migrate; if(!f) return {err: "__migrate なし"};
+    const a = f({stampVer: {cosmo: AV.cosmo, shoot: AV.shoot}, stamps: {egg: true, shoot: true}, bd: {egg: 3, cosmo: 2}, best_egg: 40, best_cosmo: 10, tk_egg: 2, mig1: 1, mig2: 1}), b = f({stamps: {cosmo: true}, stampVer: {cosmo: AV.cosmo}, mig1: 1, mig2: 1}), c = f({stamps: {}, bd: {egg: 1}, mig1: 1, mig2: 1});
+    const v1 = f({stamps: {cosmo: true, drop: true, aurora: true, cheese: true, ghost: true, splash: true}, stampVer: {aurora: AV.aurora}, mig1: 1, mig2: 1, mig3: 1}), v2 = f(JSON.parse(JSON.stringify(v1)));
     return {a, b, c, v1, v2}; });
   if(mig.err) check(false, mig.err); else {
     check(mig.a.stamps.cosmo === true && !("egg" in mig.a.stamps) && mig.a.stamps.shoot === true, "ひっこし：たまごの スタンプ → コスモ " + JSON.stringify(mig.a.stamps));

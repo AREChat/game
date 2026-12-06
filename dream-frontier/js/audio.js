@@ -1,4 +1,5 @@
 import {createScore} from "./df-score.js";
+import {dfSeason} from "./df-date.js";
 const PREF_KEY = "dreamFrontierSound_v1";
 const SCALES = {town: [0, 2, 4, 7, 9, 12, 9, 7], cave: [0, 3, 7, 10, 12, 10, 7, 3], field: [0, 4, 7, 9, 12, 9, 7, 4], demoncastle: [0, 1, 4, 5, 7, 5, 4, 1], sea: [0, 2, 5, 7, 9, 7, 5, 2]};
 const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
@@ -7,10 +8,28 @@ let ac = null, bgmBus = null, seBus = null, unlocked = false, on = prefs.on !== 
 // 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに、 BGM も 効果音も 声も 最大に（あとで スライダーで さげられる）
 if(prefs.vmax !== 1){ prefs.vmax = 1; prefs.bgmVol = 1; prefs.seVol = 1; try{ localStorage.setItem(PREF_KEY, JSON.stringify({on: prefs.on !== false, bgmVol: 1, seVol: 1, vmax: 1})); }catch(_e){} }
 let bgmVol = clamp(prefs.bgmVol === undefined ? 1 : prefs.bgmVol), seVol = clamp(prefs.seVol === undefined ? 1 : prefs.seVol);
+// ===== 歩きまわる ときの BGM（フリー素材：Musopen CC0 ショパン・米海軍バンド（パブリックドメイン）。2026-12-06）=====
+//  スタイル：おまかせ（きせつ）／クラシック／エントランス／はる／なつ／クリスマス／いままでの曲。 メニューで きりかえ。
+const BGM_STYLES = ["auto", "classic", "entrance", "spring", "summer", "xmas", "old"];
+const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", entrance: "エントランス", spring: "はる", summer: "なつ", xmas: "クリスマス", old: "いままでの曲"};
+const WALK_OLD = {center: "town", grove: "cave", sky: "field", manor: "demoncastle", lagoon: "sea"};
+let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto", rawKey = "town";
+function resolveKey(name){
+    if(typeof name !== "string" || name.indexOf("walk:") !== 0) return name;
+    const zone = name.slice(5) || "center";
+    if(bgmStyle === "old") return WALK_OLD[zone] || "town";
+    if(bgmStyle !== "auto") return {classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas"}[bgmStyle];
+    let season = "autumn"; try{ season = dfSeason(window.__df && window.__df.game); }catch(_e){}
+    if(zone === "manor") return "fm_classic";
+    if(season === "winter") return "fm_xmas";
+    if(season === "spring") return "fm_spring";
+    if(season === "summer") return "fm_summer";
+    return (zone === "center" || zone === "sky") ? "fm_entrance" : "fm_classic";
+}
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
 const tracks = {}, failedTracks = {};
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
-const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
+const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_xmas: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride: 1};   // はじまるたびに あたまから
 const hz = (n) => 261.63 * Math.pow(2, n / 12);
 
@@ -38,7 +57,7 @@ function burst(freq, dur, vol, q){
     if(!unlocked || !on || !ensure()) return; const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const src = ac.createBufferSource(); src.buffer = buf; const fl = ac.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = freq; fl.Q.value = q || 1.2; const gn = ac.createGain(); gn.gain.value = vol; src.connect(fl); fl.connect(gn); gn.connect(seBus); src.start();
 }
-function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({on, bgmVol, seVol, vmax: 1})); }catch(_e){} }
+function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({on, bgmVol, seVol, vmax: 1, bgmStyle})); }catch(_e){} }
 
 function tone(f, d, type, v, when, bus){
     if(!unlocked || !on || !ensure()) return;
@@ -111,6 +130,7 @@ async function syncBgm(){
 
 export const Snd = {
     init(){
+        try{ window.addEventListener("are-dfdate", () => { const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } }); }catch(_e){}
         if(seBus){ bgmBus.gain.value = bgmVol; seBus.gain.value = seVol; }
         document.addEventListener("visibilitychange", () => {
             if(document.hidden){ fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; }
@@ -174,7 +194,13 @@ export const Snd = {
     ride(o){ const w = ensureWind(); if(!w) return; const t = ac.currentTime, v = Math.max(0, Math.min(1, o.v || 0)); w.gn.gain.setTargetAtTime(Math.min(.45, v * v * .5 + .015), t, .15); w.fl.frequency.setTargetAtTime(340 + v * 2300, t, .2); score.setIntensity(o.music === undefined ? v : o.music); },
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
-    setBgm(name){ key = name; syncBgm(); },
+    setBgm(name){ rawKey = name; key = resolveKey(name); syncBgm(); },
+    bgmStyle: () => bgmStyle,
+    bgmStyleLabel: () => BGM_LABEL[bgmStyle],
+    bgmStyles: () => BGM_STYLES.slice(),
+    setBgmStyle(v){ if(BGM_STYLES.indexOf(v) < 0) return; bgmStyle = v; savePrefs(); const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } },
+    cycleBgmStyle(){ this.setBgmStyle(BGM_STYLES[(BGM_STYLES.indexOf(bgmStyle) + 1) % BGM_STYLES.length]); return BGM_LABEL[bgmStyle]; },
+    currentKey: () => key,
     startBgm(){ syncBgm(); },
     stopBgm(){ fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); },
     _score: score

@@ -167,7 +167,9 @@ ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
 export const STAMPS = ATTRACTIONS.map((a) => a.id);
 // アトラクションの「かいていばん」。 つくりなおした・おおきく かえた アトラクションは ここを +1 する → あそんだ人の ✓（スタンプ）が はずれて、また のってもらえる
 //   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞら てんもんだい）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
-export const ATTR_VER = {cosmo: 3, cheese: 2, drop: 3, ghost: 3, splash: 2};
+//   2026-12-06：コスモクルーズ（ものがたり フライト）／バードスプラッシュ（フェイントは のぼり→たいら）／ぜんぶの のりもの（きせつの えんしゅつ＋ひづけ せってい）→ ぜんぶ +1
+const ATTR_VER0 = {cosmo: 3, cheese: 2, drop: 3, ghost: 3, splash: 2};
+export const ATTR_VER = Object.fromEntries(STAMPS.map((id) => [id, (ATTR_VER0[id] || 1) + 1]));
 export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
 
 export const QUARTET = [

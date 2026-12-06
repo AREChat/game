@@ -215,3 +215,10 @@ try:
     L.update(_STL)
 except ImportError:
     pass
+
+# ---- バードスプラッシュ 20わの おはなし（spl_s<NN>_…）----
+try:
+    from bird_story_voice import L as _BSL
+    L.update(_BSL)
+except ImportError:
+    pass

@@ -73,11 +73,11 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   { const LN = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-lines.js"); return m.SPLASH_LINES; }), all = Object.values(LN), txt = all.map((x) => x[1]).join("");
     check(all.every((x) => !/[\u4e00-\u9fff]|[A-Za-z]/.test(x[1])), "声の セリフに 漢字・アルファベットが ない（よみまちがい ぼうし）");
     check(["ヒロ", "ユウ", "アカリ", "マユミ", "こうちょうせんせい", "ピヨ"].every((n) => txt.includes(n)), "ヒロ・ユウ・アカリ・マユミ・こうちょうせんせい・ピヨが でてくる");
-    check(!/ピョン|ズルリン|ドスン|ガク|ミミ|ログ|ぴょん|インスタ|けん\b|県/.test(txt), "むかしの おはなしの なまえ・インスタ・都道府県の ことばが ない");
+    check(!/ピョン|ズルリン|ドスン|ガク|ミミ|ログ(?!イン)|ぴょん|インスタ|(?<!はっ)けん\b|県/.test(txt), "むかしの おはなしの なまえ・インスタ・都道府県の ことばが ない");
     check(!/アーレ|ARE/.test(txt), "アプリめいを 声で よまない");
     check(S.sch.filter((e) => /さん[！、]? ?にー?[！、]? ?いち|いち、にの、さん/.test(LN[e.id][1])).length === 0, "「さん・にー・いち」の かけごえは どこにも ない");
     const res = await page.evaluate(async (ids) => { const o = []; for(const id of ids){ const r = await fetch("/dream-frontier/voice/spl_" + id + ".mp3"); const b = await r.arrayBuffer(); o.push([id, r.status, b.byteLength]); } return o; }, Object.keys(LN));
-    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイル 93本が ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
+    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイルが ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
     const oldMp3 = await page.evaluate(async () => (await Promise.all(["spl_120_old", "ann_splash_1"].map(async (n) => (await fetch("/dream-frontier/voice/" + n + ".mp3")).status))));
     check(oldMp3[1] !== 200, "むかしの アナウンス 声は のこさない"); }
   check(S.LF && S.LF[3].up === 22 && S.LF[1].up === 9.8 && S.LF[2].up === 9.8, "おちる たかさ 9.8m・9.8m・22m");

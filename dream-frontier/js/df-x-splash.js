@@ -7,8 +7,9 @@
 //  ・「A／タップ：いいね」で ハートを おくれる（フォロワーが ふえる）。⏩で つぎの ばめんへ。
 //  ・さいごの ステーションの まえで きねん しゃしん（フラッシュ → ポラロイド 100パターン）。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
-import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, WHO_OVR} from "./df-voice.js";
 import {SPLASH_LINES as LINES} from "./df-x-splash-lines.js";
+import {BSTORY, BSTORY_N} from "./df-x-splash-story.js";
 import {ZONES} from "./df-data.js";
 import {SX, SZ, BASE, GRAV, XS, XE, SEC, LF, HILLS, DROPS, ALLF, NAMES, sec, secAt, lookAt, hAt, path, sOfX, xOfS, posAt, yawX, buildModels, buildStage} from "./df-x-splash-art.js";
 import {pitchOf} from "./df-path.js";
@@ -76,6 +77,7 @@ export const speedAt = (t) => simAt(t).v;
 const secStart = (k) => ensure().secT[k];
 function events(R){
     const Z = ensure(), A = Z.A, E = [], dur = (id) => LINES[id][2];
+    const SN = R && R.sn ? R.sn : 4, ST = SN !== 4 && BSTORY[SN] ? BSTORY[SN].ids : null;   // 4わめ（アカリと マユミ）は これまでの せりふ
     let free = 0;   // いまの 声が おわる じかん
     const at = (t, id) => { t = Math.max(t, free + .3); E.push([t, id]); free = t + dur(id); return t; };
     const solo = (t, id) => { E.push([t, id]); free = Math.max(free, t + dur(id)); return t; };   // さけびごえ など「その ときに ぴったり」の 声（さえぎる）
@@ -85,7 +87,7 @@ function events(R){
     grp(.8, ["01", "02"]);
     grp(A.holdEnd.board + .3, ["03", "04", "05"]);
     grp(tx(g.x0 + 8), ["06"]);
-    grp(tx(m0.x0 + 3), ["10", "11", "12"]);
+    grp(tx(m0.x0 + 3), ST ? ST.G : ["10", "11", "12"]);
     // ドキドキの のぼり（フェイント）：おちない！
     const hill = (n, a, b, c, d) => { grp(A.tx["hr" + n] + .5, a); at(A.tx["hp" + n] + b, c); if(d) at(A.tx["hd" + n] + .2, d); };
     hill(4, ["150", "151"], .3, "152", "153");
@@ -93,25 +95,25 @@ function events(R){
     grp(tx(de.x0 + 2), ["30", "31", "32", "33"]);
     hill(5, ["154", "155"], .2, "156", "157");
     grp(tx(se.x0 + 2), ["40", "41", "43"]);
-    grp(tx(st.x0 + 2), ["50", "51", "52", "53"]);
+    grp(tx(st.x0 + 2), ST ? ST.B : ["50", "51", "52", "53"]);
     // のぼり①：アカリの とうこうが ひろがる → てっぺん → おちる（カウントなし）
     at(A.tx.plat1 - 2.6, "62");
     solo(A.tx.drop1 + .05, "63"); solo(A.tx.drop1 + .75, "64"); free = A.tx.drop1 + 1.7;
-    at(A.tx.bot1 + .9, "65");
-    grp(tx(ch.x0 + 2), ["70", "71", "72", "73", "74", "75", "76"]);
+    at(A.tx.bot1 + .9, ST ? "g65" : "65");
+    grp(tx(ch.x0 + 2), ST ? ST.C : ["70", "71", "72", "73", "74", "75", "76"]);
     hill(6, ["158", "159"], -.5, "160", "161");
-    grp(tx(cv.x0 + 2), ["80", "81", "82", "83", "84", "85", "88", "89", "86", "87"]);
+    grp(tx(cv.x0 + 2), ST ? ST.D : ["80", "81", "82", "83", "84", "85", "88", "89", "86", "87"]);
     // のぼり②（カウントなし）
     solo(A.tx.drop2 + .05, "93"); solo(A.tx.drop2 + .75, "94"); free = A.tx.drop2 + 1.7;
-    at(A.tx.bot2 + .9, "95");
-    grp(tx(th.x0 + 2), ["100", "101", "102", "103", "104", "105", "106", "107", "108", "109"]);
+    at(A.tx.bot2 + .9, ST ? "g95" : "95");
+    grp(tx(th.x0 + 2), ST ? ST.E : ["100", "101", "102", "103", "104", "105", "106", "107", "108", "109"]);
     hill(7, ["162", "163"], -.5, "164", "165");
     // のぼり③：なかなおり → ビッグ・ドロップ（ここだけ「さん・にー・いち」）
-    grp(A.tx.ramp3 + .5, ["110", "111", "112", "113", "114", "115"]); at(A.tx.plat3 - 1.5, "116");
+    if(!ST) grp(A.tx.ramp3 + .5, ["110", "111", "112", "113", "114", "115"]); at(A.tx.plat3 - 1.5, ST ? "g116" : "116");
     // ここは カウントなし：てっぺんで ちょっと ためて、いっきに おちる
     solo(A.tx.drop3 + .05, "119"); solo(A.tx.drop3 + .6, "120"); free = A.tx.drop3 + 1.8;
     at(A.tx.bot3 + .7, "121"); at(0, "122");
-    const t130 = at(tx(fi.x0 + 2), "130"); at(0, "132"); at(0, "133");
+    let t130; if(ST) t130 = grp(tx(fi.x0 + 2), ST.F); else { t130 = at(tx(fi.x0 + 2), "130"); at(0, "132"); at(0, "133"); }
     R && (R.t130 = t130);
     const ph = A.holdStart.photo; R && (R.phoT = ph);
     free = 0; solo(ph + .3, "134"); solo(ph + 4.8, "135"); const flash = ph + 4.8; R && (R.flashT = flash);   // さつえいは しない（おちた しゅんかんの しゃしんを みせる）
@@ -120,6 +122,20 @@ function events(R){
     at(tx(XE - 34), "140");
     return E.sort((a, b) => a[0] - b[0]);
 }
+// ---------- 2b. 20わの おはなし（のるたびに じゅんばんに かわる）----------
+//  あたらしい はなしが ひと まわり するまで 出やすい（まだ きいて いない ほう 4ばい）／まえと おなじ はなしは さける。 4わめ ＝ これまでの「アカリと マユミ」
+export function pickBirdStory(g){
+    if(g && g._splStory) return g._splStory | 0;
+    const sv = g && g.sv ? g.sv : {}, seen = typeof sv.splSeen === "string" && sv.splSeen.length === BSTORY_N ? sv.splSeen : "0".repeat(BSTORY_N), last = sv.splLast | 0, pool = [];
+    for(let n = 1; n <= BSTORY_N; n++){ if(n === last) continue; if(n !== 4 && !BSTORY[n]) continue; for(let k = 0; k < (seen[n - 1] === "1" ? 1 : 4); k++) pool.push(n); }
+    const n = pool[Math.floor(Math.random() * pool.length)] || 4;
+    if(g && g.sv){ g.sv.splSeen = seen.slice(0, n - 1) + "1" + seen.slice(n); g.sv.splLast = n; }
+    return n;
+}
+// ゾーンの なまえ：4わめ いがいは アカリ・しょうこ・ぜんこう しゅうかい を はなしに あわせて かえる
+function zn(R, k){ const n = R && R.sn, m = n && n !== 4 && BSTORY[n] ? BSTORY[n].names : null; if(m){ if(k === "story") return m.a + "の おうち"; if(k === "cave") return "たねあかしの ほらあな"; if(k === "thorn") return "なぞときの ひろま"; } return NAMES[k]; }
+function setNames(n){ for(const k of Object.keys(WHO_OVR)) delete WHO_OVR[k]; const m = n !== 4 && BSTORY[n] ? BSTORY[n].names : null; if(m){ WHO_OVR.manami = m.a; WHO_OVR.mei = m.b; WHO_OVR.pri = m.p; } }
+export const scheduleFor = (n) => events({sn: n}).map((e) => ({t: e[0], id: e[1], who: LINES[e[1]][0], dur: LINES[e[1]][2]}));
 export const schedule = () => events(null).map((e) => ({t: e[0], id: e[1], who: LINES[e[1]][0], dur: LINES[e[1]][2]}));
 
 // ---------- 3. しゃしん（ポラロイド）：かお 10 × わく 10 ＝ 100パターン ----------
@@ -154,8 +170,8 @@ const pose = (s, lat) => { const P = path(), c = P.at(s), a = P.at(Math.max(0, s
 export const splash = {
     build(K){ ensure(); buildModels(K); const r = buildStage(K); DOLLS = r.DOLLS; },
     init(g, R, a){
-        stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "spl_" + k));
-        ensure(); R.t = 0; R.cap = null; R.flags = {}; R.ev = events(R); R.evi = 0; R.pho = pickPhoto(g); R.fin = 0; R.finT = 0; R.sec = ""; R.wet = 0; R.shake = 0; R.kind = {}; R.liftT = 0; R.skipReq = false; R.vNow = 0; R.xNow = X_BOAT0; R.maxV = 0; R.splashAt = [];
+        stopVoices(R);
+        ensure(); R.t = 0; R.cap = null; R.flags = {}; R.sn = pickBirdStory(g); setNames(R.sn); R.ev = events(R); R.evi = 0; preloadVoices(Object.keys(LINES).filter((k) => !/^s\d\d_/.test(k)).concat(R.ev.map((e) => e[1]).filter((k) => /^s\d\d_/.test(k))).map((k) => "spl_" + k)); R.pho = pickPhoto(g); R.fin = 0; R.finT = 0; R.sec = ""; R.wet = 0; R.shake = 0; R.kind = {}; R.liftT = 0; R.skipReq = false; R.vNow = 0; R.xNow = X_BOAT0; R.maxV = 0; R.splashAt = [];
         R.A.env = "spl_cur"; R.A.music = "splash"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "day", null);
         bodyOn("splash", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"),
@@ -183,7 +199,7 @@ export const splash = {
         // ---- 声 ----
         while(R.evi < R.ev.length && R.ev[R.evi][0] <= t){ const e = R.ev[R.evi++]; if(t - e[0] < 3.2) say(g, R, e[1]); }
         // ---- ばめんの なまえ ----
-        const sc = secAt(R.xNow); if(sc.k !== R.sec){ R.sec = sc.k; if(t > 1) g.ui.toast("💦 " + NAMES[sc.k], 2400); }
+        const sc = secAt(R.xNow); if(sc.k !== R.sec){ R.sec = sc.k; if(t > 1) g.ui.toast("💦 " + zn(R, sc.k), 2400); }
         setEnv(R, lookAt(R.xNow), dt);
         // ---- こうか（おと・ゆれ・みず）----
         const A = Z.A;
@@ -215,7 +231,7 @@ export const splash = {
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
         R.fol = Math.round(followers(R, t) + R.likes * 3);
         if(R.fol >= 10000 && !R.flags.k10){ R.flags.k10 = 1; g.sfx("cheer"); g.ui.toast("🎉 フォロワー 1まんにん とっぱ！", 3200); }
-        set(h.top, "<span class='xpill'>🐦 " + NAMES[sc.k] + "　<b>" + Math.round(R.vNow * 3.6) + "</b> km/h</span>");
+        set(h.top, "<span class='xpill'>🐦 " + zn(R, sc.k) + "　<b>" + Math.round(R.vNow * 3.6) + "</b> km/h</span>");
         set(h.fol, "<span class='xpill'>👥 フォロワー <b>" + R.fol.toLocaleString("en-US") + "</b>　❤ " + R.likes + "　💓 " + (R.bpmShow || 72) + "</span>");
         set(h.hint, "<span class='xpill'>" + lookTip().replace(/^　/, "") + (lookTip() ? "　" : "") + "A／タップ：❤いいね　⏩：つぎの ばめんへ</span>");
         h.like.style.display = R.fin ? "none" : ""; h.skip.style.display = (R.fin || (t >= Z.A.holdStart.photo - .6 && t < Z.A.holdEnd.photo + .6)) ? "none" : "";   // ゴール・しゃしんの ばめんは とばせない
@@ -263,8 +279,8 @@ export const splash = {
         // ---- ゆき・みずしぶき・はなび ----
         particles(g, R, D, xB, T, t, cam);
     },
-    hud(R){ return NAMES[R.sec] || "バードスプラッシュ"; },
-    end(g, R, ok){ stopVoices(R); capHide(); clearRoot(); bodyOn("splash", false); }
+    hud(R){ return zn(R, R.sec) || "バードスプラッシュ"; },
+    end(g, R, ok){ setNames(4); stopVoices(R); capHide(); clearRoot(); bodyOn("splash", false); }
 };
 function inRampNow(x){ return inRamp(x) && x < LF[3].xd0; }
 function nextScene(t){ const Z = ensure(), A = Z.A, L = Object.values(Z.secT).concat([A.tx.drop1, A.tx.drop2, A.tx.drop3, A.holdStart.photo, Z.total - 20]).filter((v) => v > t + 1).sort((a, b) => a - b); return L.length ? L[0] : t; }

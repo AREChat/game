@@ -125,7 +125,8 @@ const FAKE = () => {
     if(late.length && process.env.DEBUG_LATE){ const L = r.log || []; for(const x of late){ const i = L.indexOf(x); console.log("   遅れ:", JSON.stringify(L.slice(Math.max(0, i - 3), i + 1))); } }
     check(late.length === 0, tag + " 声の 待ちが 1びょう こえ：" + late.slice(0, 4).map((x) => x.file + " " + x.wait + "s").join(", ") + "（" + late.length + "本）");
     const exp = TAB.ann[id.split("@")[0]];
-    if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");
+    if(/^splash/.test(id)) check(r.started.length >= 40 && r.started.length <= 120, tag + " 声の 数（おはなし1わ）：" + r.started.length);
+    else if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");
     else check(r.started.length >= 8, tag + " 声が すくなすぎる（" + r.started.length + "本）");
     console.log("  " + tag + " 字幕 " + r.subs + "回 さいだい同時 " + r.maxPlaying + (r.mism.length ? " ずれ " + r.mism.length : ""));
   }
