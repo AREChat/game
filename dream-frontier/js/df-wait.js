@@ -34,9 +34,21 @@ export function patterns(id){
     BASE[pop ? "pop" : "nor"].forEach((v, i) => { if(i === jp){ day.push(joke); return; } v += Math.floor(r01("v" + id + i) * 3) - 1; while(used.has(v)) v++; used.add(v); day.push(v); });   // アトラクションごとに ちょっとずつ ちがう 5つ
     return PATS[id] = {day, eve: BASE.eve.slice(), joke};
 }
+// ★ とくに にんきの アトラクション（2026-12-06）：日中（10じ〜17じ）の まち時間が ふつうに この じかんに なる
+//   チーズいせき・バードスプラッシュ＝2じかん（120ふん）／おばけやしき・スカイ・ドロップ（タワーオブテラー）・コスモクルーズ＝1じかん（60ふん）
+export const PEAK = {cheese: 120, splash: 120, ghost: 60, drop: 60, cosmo: 60};
+const PK_F = (h) => h < 9 ? 0 : h < 10 ? .5 : h < 11 ? .8 : h < 17 ? 1 : h < 18 ? .85 : h < 21 ? .5 : 0;   // じかんたい ごとの わりあい
+const PK_J = [-10, -5, 0, 5, 10];                                                                        // 20分ごとの ゆれ
+function peakWait(id, d, h, wd){
+    const pk = PEAK[id], we = wd === 0 || wd === 6, f = we ? (h >= 8 && h < 20 ? Math.max(PK_F(h), h < 9 ? .5 : 0) : 0) : PK_F(h);
+    if(f <= 0) return 0;
+    const k = Math.floor(r01("w" + ymd(d) + Math.floor(h * 3) + id) * 5), v = pk * f * (we ? 1.05 : 1) + PK_J[k] * (pk / 60) * (f >= .99 ? 1 : f);
+    return Math.max(5, Math.round(v / 5) * 5);
+}
 export function waitMinutes(id, d){
     d = d || new Date(); if(NOQ[id] || d < LAUNCH) return 0;
     const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay();
+    if(PEAK[id]) return peakWait(id, d, h, wd);
     if(wd === 0 || wd === 6) return h >= 8 && h < 20 ? 20 : 0;
     if(h < 9 || h >= 21) return 0;
     const P = patterns(id), k = Math.floor(r01("w" + ymd(d) + Math.floor(h * 3) + id) * 5);   // 20分ごとに 5パターンの どれかに かわる

@@ -68,3 +68,6 @@ export function circleRects(x, z, r, rects){   // 円(x,z,r) が 長方形 {x0,x
     }
     return [x, z];
 }
+
+// 「ドラッグ：みまわす」の ヒントは、スマホ（タッチ）か「マウスで見渡す」が オンの ときだけ 出す（さきに ＋ 区切りの ぜんかくスペースを つける）
+export const lookTip = () => { let on = false; try{ on = (window.AREsettings && window.AREsettings.get().mlook === true) || navigator.maxTouchPoints > 0; }catch(_e){} return on ? "　ドラッグ：みまわす" : ""; };

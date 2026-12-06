@@ -166,7 +166,7 @@ L = {
 # ---- コスモクルーズ／ほしのたまご 100シーン（cs3_<シーン3けた>_<せりふ0-5>）----
 try:
     from cosmo_scenes import SCENES as _CS3
-    _WM = {"po": "po", "do": "do", "pi": "pico", "cm": "cmd"}
+    _WM = {"po": "po", "do": "do", "pi": "pico", "cm": "cmd", "gv": "gov"}
     for _i, (_nm, _pal, _pl, _ls) in enumerate(_CS3):
         for _j, (_w, _t) in enumerate(_ls):
             L["cs3_%03d_%d" % (_i, _j)] = (_WM[_w], _t)
@@ -191,5 +191,20 @@ except ImportError:
 try:
     from bird_lines import BIRD   # バードスプラッシュ（7ふん）
     L.update(BIRD)
+except ImportError:
+    pass
+try:
+    from cheese_extra import L as _CX   # チーズいせき：せきぞう10パターン・フィナーレ・はんのう（2026-12-06）
+    L.update(_CX)
+except ImportError:
+    pass
+try:
+    from ghost_tour import L as _GT   # ゴースト・ギャラリー おやしき ツアー（2026-12-06）
+    L.update(_GT)
+except ImportError:
+    pass
+try:
+    from cheese_season import L as _CS   # チーズいせき：きせつの ひとこと（2026-12-06）
+    L.update(_CS)
 except ImportError:
     pass

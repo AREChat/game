@@ -7,7 +7,7 @@ export const BGM = {
 };
 const ONESHOT = {ending: 1, save: 1};
 export const Audio2 = {
-    vol: 0.5, seVol: 0.6, on: true, cur: "", map: {}, one: null, fade: null, ac: null, unlocked: false, bad: {},
+    vol: 1, seVol: 1, on: true, cur: "", map: {}, one: null, fade: null, ac: null, unlocked: false, bad: {},
     // 音が出ない理由を、画面に ひとこと 出す（ブラウザの制限か、ファイルか、設定か を見分けるため）
     hint(msg){
         try{
@@ -18,7 +18,7 @@ export const Audio2 = {
     },
     status(){ return {on: this.on, unlocked: this.unlocked, ac: this.ac && this.ac.state, want: this.want, cur: this.cur, vol: this.vol, bad: Object.keys(this.bad), playing: Object.entries(this.map).filter(([k, a]) => !a.paused).map(([k]) => k)}; },
     init(cfg){
-        this.on = cfg.sound !== false; this.vol = cfg.bgmVol == null ? .5 : cfg.bgmVol; this.seVol = cfg.seVol == null ? .6 : cfg.seVol;
+        this.on = cfg.sound !== false; this.vol = cfg.bgmVol == null ? 1 : cfg.bgmVol; this.seVol = cfg.seVol == null ? 1 : cfg.seVol;
         const unlock = () => { this.unlocked = true; try{ const A = window.AudioContext || window.webkitAudioContext; if(A && !this.ac) this.ac = new A(); if(this.ac && this.ac.state === "suspended") this.ac.resume(); }catch(_e){} this.sync(); };
         ["pointerdown", "keydown", "touchend", "click"].forEach((ev) => addEventListener(ev, unlock, {passive: true}));
         document.addEventListener("visibilitychange", () => this.sync());

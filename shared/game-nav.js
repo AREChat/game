@@ -73,7 +73,7 @@
         if(onKey){ window.removeEventListener("keydown", onKey, true); onKey = null; }
     }
     var FALLBACK_TXT = {
-        ja: {head: "🎮 ほかのゲームへ", note: "いまのゲームは、できるだけ セーブしてから うつってね。", close: "とじる", all: "🏠 ゲーム一覧"},
+        ja: {head: "🎮 他のゲームへ", note: "いまのゲームは、できるだけ セーブしてから うつってね。", close: "とじる", all: "🏠 ゲーム一覧"},
         en: {head: "🎮 Other games", note: "Please save the current game before you move on.", close: "Close", all: "🏠 All games"},
         zh: {head: "🎮 去玩别的游戏", note: "切换前请尽量先保存当前游戏。", close: "关闭", all: "🏠 游戏列表"},
         ko: {head: "🎮 다른 게임으로", note: "옮기기 전에 지금 게임을 저장해 주세요.", close: "닫기", all: "🏠 게임 목록"}

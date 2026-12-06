@@ -42,7 +42,7 @@ export function annHas(id, text){
 
 // 毎フレーム（updateRide の さいしょ）
 export function annTick(g, R, a){
-    if(OWN[a.id] || R.preshow) return;
+    if(OWN[a.id] || R.preshow || R.tour) return;
     const lines = ANN_LINES[a.id]; if(!lines) return;
     const st = R.ann || (R.ann = {done: {}});
     if(!st.pre){ st.pre = 1; stopVoices(R); preloadVoices(lines.map((L) => L.id)); }   // さいしょの 1回：まえの 声を とめて、この のりものの 声を 先読み
@@ -63,6 +63,6 @@ export function annEnd(g, R, a, ok){
     stopVoices(R); capHide();
     if(!ok || !ANN_LINES[a.id] || !Snd.isOn()) return;
     const keys = Object.keys(ANN_END), k = keys[Math.floor(Math.random() * keys.length)], L = ANN_END[k];
-    try{ const au = new Audio(BASE + "ann_" + k + ".mp3"); au.volume = Math.max(0, Math.min(1, .5 + Snd.getSeVol() * .6)); trackAudio(au); au.play().catch(() => {}); }catch(_e){}
+    try{ const au = new Audio(BASE + "ann_" + k + ".mp3"); au.volume = Math.max(0, Math.min(1, .7 + Snd.getSeVol() * .6)); trackAudio(au); au.play().catch(() => {}); }catch(_e){}
     try{ g.ui.toast((WHO[L.who] || "") + "：" + L.tx, 2600); }catch(_e){}
 }

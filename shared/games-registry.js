@@ -70,7 +70,7 @@
     recClearAsk: {ja: "あそんだ記録を消します。セーブデータは消えません。よろしいですか？", en: "This clears your play record only. Save data is not deleted. Continue?", zh: "将清除游戏记录。存档数据不会被删除。要继续吗？", ko: "플레이 기록만 지워요. 저장 데이터는 지워지지 않아요. 계속할까요?"},
     notFound: {ja: "そのジャンルは見つかりませんでした。一覧にもどります。", en: "That genre was not found. Returning to the list.", zh: "没有找到该类型，返回列表。", ko: "그 장르를 찾지 못했어요. 목록으로 돌아가요."},
     myStats: {ja: "📊 あなたの記録", en: "📊 Your record", zh: "📊 你的记录", ko: "📊 나의 기록"},
-    navHead: {ja: "🎮 ほかのゲームへ", en: "🎮 Other games", zh: "🎮 去玩别的游戏", ko: "🎮 다른 게임으로"},
+    navHead: {ja: "🎮 他のゲームへ", en: "🎮 Other games", zh: "🎮 去玩别的游戏", ko: "🎮 다른 게임으로"},
     navNote: {ja: "いまのゲームは、できるだけ セーブしてから うつってね。", en: "Please save the current game before you move on.", zh: "切换前请尽量先保存当前游戏。", ko: "옮기기 전에 지금 게임을 저장해 주세요."},
     navClose: {ja: "とじる", en: "Close", zh: "关闭", ko: "닫기"},
     navAll: {ja: "🏠 ゲーム一覧", en: "🏠 All games", zh: "🏠 游戏列表", ko: "🏠 게임 목록"}

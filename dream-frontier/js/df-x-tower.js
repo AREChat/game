@@ -1,4 +1,4 @@
-// ===== スカイ・ドロップ「ほしぞらホテル」（2026-12-05）=====
+// ===== スカイ・ドロップ「ほしぞら てんもんだい」（2026-12-05）=====
 //  タワー・オブ・テラー ふうの ライド（ぜんぶ この ゲームの オリジナル）。
 //   1) まえぶたい：ホテルの ロビー。 「はぐるま」を まわすと、 ナレーションの 声が ながれ、 ホテルの とけいが うごきだす（A ボタン）。
 //   2) エレベーター：のぼる → ちゅうかんの フロアで あかりが ちらつく → てっぺんで とびらが ひらき、 いまの じかん（あさ・ひる・ゆうがた・よる）の けしき。
@@ -129,7 +129,7 @@ export const tower = {
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 55%,rgba(30,10,0,.55) 100%)"; r.appendChild(vg);
         g.lookYaw = 0; g.lookPitch = 0;
-        g.ui.toast("🛎️ ほしぞらホテルへ ようこそ。 はぐるまを まわして みよう！", 3600);
+        g.ui.toast("🔭 ほしぞら てんもんだいへ ようこそ。 はぐるまを まわして みよう！", 3600);
     },
     update(g, R, dt, inp){
         const a = R.a, T = R.t;
@@ -158,7 +158,7 @@ export const tower = {
         return {eye: [a.c[0] + (Math.random() - .5) * shk, y + 1.38 + (Math.random() - .5) * shk * .8, a.c[1] + 4.4], yaw: pan + g.lookYaw + (Math.random() - .5) * shk * .5, pitch: g.lookPitch - .1 * top - k * .08, roll: (Math.random() - .5) * shk * 1.2 + k * .04 * sn(E * 33), fov: (74 + k * 26 + (E > TM.fall - .8 && E < TM.fall ? -3 : 0)) * pf};
     },
     dyn(g, R, D){ towerDyn(g, R, D); },
-    hud(R){ return "スカイ・ドロップ  ほしぞらホテル" + (R && R.slot ? "（" + SLOTS[R.slot].jp + "）" : ""); },
+    hud(R){ return "スカイ・ドロップ  ほしぞら てんもんだい" + (R && R.slot ? "（" + SLOTS[R.slot].jp + "）" : ""); },
     end(g, R){ dropReset(R); stopVoices(R); capHide(); clearRoot(); bodyOn("tower", false); }
 };
 
@@ -195,8 +195,8 @@ function lobbyStep(g, R, a, dt, T, press){
     R.h.blk.style.opacity = String(b);
 }
 function startCar(g, R, a){
-    R.ph = "car"; R.tw.ph = "car"; R.e0 = R.t; R.A.env = "tower_cur"; setSlotEnv(R); R.F = {}; R.vq = []; R.pa = true; g.lookYaw = 0; g.lookPitch = 0; R.shk = .6;
-    preloadVoices([]); g.ui.toast("🛗 ほしぞらホテル ごじょうしゃ ありがとう ございます", 2600);
+    R.ph = "car"; R.tw.ph = "car"; R.e0 = R.t; R.E = 0; R.A.env = "tower_cur"; setSlotEnv(R); R.F = {}; R.vq = []; R.pa = true; g.lookYaw = 0; g.lookPitch = 0; R.shk = .6;
+    preloadVoices([]); g.ui.toast("🛗 ほしぞら てんもんだい ごじょうしゃ ありがとう ございます", 2600);
 }
 
 // ---------------------------------------------------------------------------------
@@ -214,7 +214,7 @@ function carStep(g, R, a, dt, T){
     at(TM.go2, "r2", () => { g.sfx("door"); g.sfx("rumble"); R.shk = .5; });
     at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.2, "#fff6d0"); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
-    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞらホテル！", 1.8); });
+    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞら てんもんだい！", 1.8); });
     at(TM.warn, "v12", () => { say(g, R, "tw_12"); g.sfx("alarm"); R.flick = 1; });
     at(TM.close, "cl", () => { g.sfx("door"); g.sfx("alarm"); R.shk = .6; });
     for(const [t, k] of [[TM.d1, "d1"], [TM.d2, "d2"]]) at(t, k, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(k === "d1" ? "ガクン！" : "ガクン！！", 1.0); });
@@ -222,7 +222,7 @@ function carStep(g, R, a, dt, T){
     at(TM.fall - .6, "wk", () => { g.sfx("alarm"); R.flick = 1; });
     at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; });
     at(TM.fall + .25, "v13", () => say(g, R, "tw_13", {pri: 0}));
-    at(TM.photo, "ph", () => { R.tw.photo++; g.sfx("shutter"); const sp = Math.round(fallSpeed(a) * 3.6); dropPhoto(R, {title: "ほしぞらホテル　" + S.jp + "の ドロップ ショット！", sub: sp + " km/h", seed: (R.slot === "night" ? 3 : R.slot === "day" ? 1 : R.slot === "evening" ? 2 : 0) + 5 * Math.floor(Math.random() * 3), faces: S.faces, bg: S.bg, hold: 5200, flashFn: fxFlash}); });
+    at(TM.photo, "ph", () => { R.tw.photo++; g.sfx("shutter"); const sp = Math.round(fallSpeed(a) * 3.6); dropPhoto(R, {title: "ほしぞら てんもんだい　" + S.jp + "の ドロップ ショット！", sub: sp + " km/h", seed: (R.slot === "night" ? 3 : R.slot === "day" ? 1 : R.slot === "evening" ? 2 : 0) + 5 * Math.floor(Math.random() * 3), faces: S.faces, bg: S.bg, hold: 5200, flashFn: fxFlash}); });
     at(TM.photo + .4, "v14", () => say(g, R, "tw_14"));
     at(TM.fall + 1.7, "lnd", () => { g.sfx("crash"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom("ドスン！", 1.1); });
     at(TM.bounce, "bn", () => { g.sfx("boing"); R.shk = .6; });
@@ -248,7 +248,7 @@ function carStep(g, R, a, dt, T){
 
 function hudTick(g, R, a){
     const S = SLOTS[R.slot];
-    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🛎️ ほしぞらホテル　" + S.ic + " " + S.jp + "</span>";
+    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 ほしぞら てんもんだい　" + S.ic + " " + S.jp + "</span>";
     if(R.ph === "car"){
         const E = R.E, y = yAt(E, a), fl = clamp(Math.round((y - a.y0) / (a.H - a.y0) * 13 + 1), 1, 14);
         R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "F</span>";

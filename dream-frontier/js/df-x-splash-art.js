@@ -1,5 +1,5 @@
 // ===== バードスプラッシュ（ことりの ボートで めぐる エスエヌエスの せかい）の 絵：コース・ゾーン・なかま =====
-//  すいろは +x に すすむ 1本道。ゾーン（のりば／もん／とうこうの もり／チャレンジの ゆきやま／フォロワーの オアシス／いいねの うみ／マナミの おうち／よるの まち／しょうこの ほらあな／ぜんこう しゅうかい／おまつり／でぐち）を
+//  すいろは +x に すすむ 1本道。ゾーン（のりば／もん／とうこうの もり／チャレンジの ゆきやま／フォロワーの オアシス／いいねの うみ／アカリの おうち／よるの まち／しょうこの ほらあな／ぜんこう しゅうかい／おまつり／でぐち）を
 //  じゅんばんに ぬけて、3つの「のぼり→おちる」で ざっぱーん！ ぜんぶ この ゲームの オリジナル。ARE chat の ような チャットの せかい。むしは ひとつも でてきません。
 import {makePath} from "./df-path.js";
 import {TAU, clamp, lerp, ease, rng} from "./df-xlib.js";
@@ -8,9 +8,9 @@ export const BASE = .55, GRAV = 9.8;       // すいろの みずの たかさ�
 // ---------- ならび（ゾーン）----------
 //  ["ゾーン名", ながさ]  ／  ["lift", ばんごう, {up: のぼる たかさ, Ll: のぼりの ながさ, Lp: てっぺんの ながさ, Ld: おちる ながさ, Lo: プールの ながさ}]
 const ZK = 1.42;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
-const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 6.5, Ll: 15, Lp: 4, Ld: 14, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 8, Ll: 16, Lp: 4, Ld: 14, Lo: 0}], ["sea", 48], ["story", 44],
-    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 7, Ll: 18, Lp: 4, Ld: 16, Lo: 0}], ["cave", 76],
-    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 8.5, Ll: 17, Lp: 4, Ld: 14, Lo: 0}],
+const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 6.5, Ll: 15, Lp: 4, Ld: 3, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 8, Ll: 16, Lp: 4, Ld: 3, Lo: 0}], ["sea", 48], ["story", 44],
+    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 7, Ll: 18, Lp: 4, Ld: 3, Lo: 0}], ["cave", 76],
+    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 8.5, Ll: 17, Lp: 4, Ld: 3, Lo: 0}],
     ["lift", 3, {up: 22, Ll: 46, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
 const ZKZ = {gate: 1.1, meadow: 1.15, snow: 1.2, thorn: 1.75};   // ゾーンごとの ばいりつ（声の ながさに あわせる：おはなしの ながい ところは ながく、けしきだけの ところは みじかく）
 const SEQ = SEQ0.map((e) => (e[0] === "lift" || e[0] === "fin" || e[0] === "exit") ? e : [e[0], Math.round(e[1] * (ZKZ[e[0]] || ZK))]);   // 「のぼり」と おまつり・でぐちは そのまま
@@ -29,7 +29,7 @@ export const SEC = [], LF = {};
 }
 export const XE = SEC[SEC.length - 1].x1;
 export const sec = (k) => SEC.find((s) => s.k === k);
-export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "マナミの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "ドキドキ ガコン ガコン…（のぼりみち）", lift5: "ドキドキ ガコン ガコン…（のぼりみち）", lift6: "くらやみの のぼりみち…", lift7: "さいごの おかの ふもと…"};
+export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "ドキドキ ガコン ガコン…（のぼりみち）", lift5: "ドキドキ ガコン ガコン…（のぼりみち）", lift6: "くらやみの のぼりみち…", lift7: "さいごの おかの ふもと…"};
 export function secAt(x){ for(const s of SEC) if(x < s.x1) return s; return SEC[SEC.length - 1]; }
 // ふつうの ゾーンの なかで「どの ゾーンの なかま」か（空・霧の いろの もと）
 export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk", lift4: "day", lift5: "desert", lift6: "night", lift7: "hall"};
@@ -135,7 +135,7 @@ export function buildModels(K){
         box(P, -1.4, .42, .5, 1.4, .07, 1.7, b2, 0, 0, .25); box(P, 1.4, .42, .5, 1.4, .07, 1.7, b2, 0, 0, -.25); box(P, -1.5, .5, .5, 1.1, .06, 1.2, wh, 0, 0, .25); box(P, 1.5, .5, .5, 1.1, .06, 1.2, wh, 0, 0, -.25);
         for(let k = -2; k <= 2; k++){ box(P, k * .3, .5 + Math.abs(k) * -.04, -2.3, .16, .12, .9, k % 2 ? yl : b2, 0, -.5 + Math.abs(k) * .04, k * .12); }
         box(P, 0, .5, .6, 1.76, .1, .1, "#cfcfe0"); box(P, 0, .5, -.8, 1.76, .1, .1, "#cfcfe0"); for(const s of [-1, 1]) box(P, s * .6, .25, .05, .5, .22, .7, yl); }
-    // ヒロの なかま：マナミ・メイ・こうちょうせんせい
+    // ヒロの なかま：アカリ・マユミ・こうちょうせんせい
     kid(M("sp_mana"), {legs: "#fff0f4", shoe: "#ff8aa8", top: "#ff7ac0", hair: "#6a3a22", hat: (P) => { box(P, 0, 1.0, -.28, .56, .62, .14, "#6a3a22"); sph(P, .24, 1.56, -.02, .13, "#ff3a8a", 1, 5); sph(P, .4, 1.5, -.02, .1, "#ff3a8a", 1, 5); }});
     kid(M("sp_mei"), {legs: "#3a2a5a", shoe: "#ffffff", top: "#a070ff", hair: "#2a1a3a", hat: (P) => { sph(P, -.36, 1.12, -.04, .15, "#2a1a3a", 1.2, 6); sph(P, .36, 1.12, -.04, .15, "#2a1a3a", 1.2, 6); sph(P, -.36, 1.3, -.04, .08, "#ffd24a", 1, 5); sph(P, .36, 1.3, -.04, .08, "#ffd24a", 1, 5); }});
     kid(M("sp_pri"), {legs: "#2a2a3a", shoe: "#1a1a22", top: "#4a4a5a", hair: "#e8e8e8", hat: (P) => { box(P, 0, 1.24, .29, .52, .05, .03, "#222233"); sph(P, -.12, 1.24, .3, .08, "#bfe8ff", 1, 5); sph(P, .12, 1.24, .3, .08, "#bfe8ff", 1, 5); box(P, 0, .84, .16, .1, .4, .04, "#d83a3a"); sph(P, 0, 1.46, 0, .3, "#ffd5b0", .6, 8); }});
@@ -146,9 +146,7 @@ export function buildModels(K){
     { const P = M("sp_phone"); box(P, 0, 0, 0, 1.5, 2.8, .2, "#2a2a40"); box(P, 0, .15, .11, 1.3, 2.4, .03, "#d8f0ff"); box(P, 0, 2.2, .13, .6, .22, .02, "#ff7ac0"); for(let k = 0; k < 3; k++){ box(P, -.1, 1.55 - k * .6, .13, .9, .4, .02, ["#ffd8e8", "#d8ffe8", "#fff4c0"][k]); sph(P, -.52, 1.55 - k * .6, .14, .12, ["#ff6a9a", "#5ad08a", "#ffb02e"][k], 1, 5); } sph(P, 0, .05, .13, .08, "#7a7a90", 1, 5); }
     { const P = M("sp_tower"); box(P, 0, 0, 0, 1.3, 1, 1.3, "#ffd24a"); for(let k = 1; k < 8; k++) box(P, 0, k / 8, 0, 1.36, .06, 1.36, k % 2 ? "#ff8aa8" : "#ffffff"); }
     { const P = M("sp_lens"); for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2; sph(P, Math.cos(a) * .7, 1.3 + Math.sin(a) * .7, 0, .09, "#ffd24a", 1, 5); } box(P, 0, 1.3, 0, 1.3, 1.3, .03, "#bfeaff"); box(P, .62, .52, 0, .16, .95, .12, "#8a5a2a", 0, 0, .7854); }
-    // ふんすい（ひかる）・カメラ
-    { const P = M("sp_cam"); box(P, 0, .0, 0, .12, 1.7, .12, "#5a4a3a", 0, 0, .25); box(P, 0, .0, 0, .12, 1.7, .12, "#5a4a3a", 1.57, 0, .25); box(P, 0, .0, 0, .12, 1.7, .12, "#5a4a3a", 3.14, 0, .25);
-        box(P, -.5, 1.7, -.3, 1.0, .8, .6, "#3a3a44"); cyl(P, 0, 1.95, .3, .3, .36, .5, "#222233", 12); box(P, 0, 1.5 + .0, .0, .5, .0, .0, "#222233"); sph(P, 0, 2.2, .56, .22, "#6ac8ff", 1, 8); box(P, .3, 2.5, -.3, .5, .3, .3, "#ffffff"); }
+    // ふんすい（ひかる）
 }
 
 // ---------- ステージ（しかけの ない ぶぶん）----------
@@ -270,7 +268,7 @@ export function buildStage(K){
         const n = 9; for(let i = 0; i < n; i++) doll(["sp_dolph", "sp_heartP", "sp_fishO", "sp_heart", "sp_dolph", "sp_heartB", "sp_fishB", "sp_heartG", "sp_fishP"][i], z.x0 + 5 + i * ((z.x1 - z.x0 - 10) / (n - .6)), (i % 2 ? 1 : -1) * R_(5, 8.4), i === 0 || i === 4 ? "jump" : ["bob", "wave", "dance"][i % 3], 1.15, ["sp_heart", "sp_heartP", "sp_heartB", "sp_heartG"].includes(["sp_dolph", "sp_heartP", "sp_fishO", "sp_heart", "sp_dolph", "sp_heartB", "sp_fishB", "sp_heartG", "sp_fishP"][i]) ? {y: .6} : {});
         for(let i = 0; i < 4; i++) doll(["sp_birdW", "sp_birdB", "sp_birdW", "sp_birdY"][i], z.x0 + 10 + i * ((z.x1 - z.x0 - 14) / 3.6), (i % 2 ? 1 : -1) * R_(8, 11), "hop", 1.0, {y: 4 + i % 2});
     }
-    // --- マナミの おうち ---
+    // --- アカリの おうち ---
     { const z = zone("story"); floor(z.x0, z.x1, "#9be07a", true);
         hill(len(z, .3), 16, 11, "#8ad468", .7); hill(len(z, .75), -20, 13, "#7ac85a"); hill(len(z, .1), -18, 9, "#92dc70");
         house(len(z, .36), 11.2, 5.6, 3.4, "#ffe8f0", "#ff7ac0"); bx(S, len(z, .36), 11.2, 0, 1.2, 2.0, .2, "#ffb0d0");
@@ -308,7 +306,7 @@ export function buildStage(K){
         { const p = P_(x0 + 2, 0); for(const sd of [-1, 1]){ box(S, p.x, 0, p.z + sd * 8.2, 4, 11, 4.6, "#5a4a74"); box(S, p.x, 0, p.z + sd * 6.2, 3.2, 8.6, 3, "#4a3a64"); } box(S, p.x, 8.4, p.z, 4.4, 3, 20, "#5a4a74"); }
         for(let x = x0 + 4; x < x1 - 1; x += 2.6){ const p = P_(x, R_(-9, 9)); cyl(S, p.x, 9.4 - R_(1.4, 3.4), p.z, .5, 0, R_(1.4, 3.4), "#6a5a88", 6); }
         for(let x = x0 + 3; x < x1; x += 3.4){ const sd = rnd() < .5 ? -1 : 1, p = P_(x, sd * R_(3.4, 9)), cc = pick(["#7affd8", "#ff8ad8", "#8ac8ff", "#c8ff8a"]), hh = R_(.8, 2.4); cyl(GL, p.x, 0, p.z, 0, .38, hh, cc, 5); sph(GL, p.x, hh * .5, p.z, .8, cc, 1, 6); }
-        // メイの へや：ひかる がめん（とうこうの きろく）が ならぶ
+        // マユミの へや：ひかる がめん（とうこうの きろく）が ならぶ
         { const x = len(z, .52); for(let k = 0; k < 5; k++){ bx(S, x - 3 + k * 1.7, 11.4, 0, 1.4, 1.9, .16, "#2a2a40"); bx(GL, x - 3 + k * 1.7, 11.3, .2, 1.18, 1.5, .1, ["#a8d8ff", "#ffd8e8", "#d8ffe8", "#fff4c0", "#e0d0ff"][k]); }
             bx(S, x, 8.6, 0, 6.0, .8, 1.6, "#6a5a88"); bx(S, x + 3.6, 8.4, 0, 1.6, .5, 1.6, "#d8b868"); }
         for(let i = 0; i < 3; i++) doll(["sp_birdB", "sp_bubble", "sp_birdW"][i], x0 + 12 + i * ((x1 - x0 - 16) / 2.6), (i % 2 ? 1 : -1) * R_(5, 7), ["bob", "wave"][i % 2], 1.0);

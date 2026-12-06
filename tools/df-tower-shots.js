@@ -1,4 +1,4 @@
-// スカイ・ドロップ「ほしぞらホテル」の 場面を スクリーンショットに する（演出の みくらべ用）。
+// スカイ・ドロップ「ほしぞら てんもんだい」の 場面を スクリーンショットに する（演出の みくらべ用）。
 //   cd game && python3 -m http.server 8098 &     BASE=http://localhost:8098 NODE_PATH=$(npm root -g) node tools/df-tower-shots.js OUTDIR [slot=night] [times=lobby:3,lobby:12,car:5,car:18] [w=800] [h=450]
 "use strict";
 const {chromium} = require("playwright");

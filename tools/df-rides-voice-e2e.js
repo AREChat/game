@@ -62,7 +62,7 @@ const FAKE = () => {
     { const th = await import("/dream-frontier/js/df-x-thrill-lines.js"); for(const [k, L] of Object.entries(th.TL)) if(/^(tw|gh)_/.test(k)) add(k, L[2], L[1]); }
     if(an.ANN_END) for(const [k, L] of Object.entries(an.ANN_END)) if(L && L.id) add(L.id, L.d, L.tx, L.nc);
     window.__TAB = T; for(const [f, v] of Object.entries(T)) window.__DUR[f] = v[0];
-    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length; { const gp = await import("/dream-frontier/js/df-x-ghostpre.js"), gg = await import("/dream-frontier/js/df-ghost.js"); annN.ghost += gp.SEQ[gg.ghostSeason({})].length; }   // バードスプラッシュは 自前の 声（69本）
+    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length; { const gp = await import("/dream-frontier/js/df-x-ghostpre.js"), gg = await import("/dream-frontier/js/df-ghost.js"); const gt = await import("/dream-frontier/js/df-x-ghostour.js"), sea = gg.ghostSeason({}); annN.ghost = gp.SEQ[sea].length + gt.plan(sea).E.length; }   // まえぶたい ＋ おやしき ツアー（かいせつ＋おばけの こ）   // バードスプラッシュは 自前の 声（69本）
     return {n: Object.keys(T).length, ann: annN};
   });
   check(TAB.n > 150, "せりふ表の 数: " + TAB.n);

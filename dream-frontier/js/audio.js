@@ -4,7 +4,9 @@ const SCALES = {town: [0, 2, 4, 7, 9, 12, 9, 7], cave: [0, 3, 7, 10, 12, 10, 7, 
 const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 const prefs = (() => { try{ return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); }catch(_e){ return {}; } })();
 let ac = null, bgmBus = null, seBus = null, unlocked = false, on = prefs.on !== false;
-let bgmVol = clamp(prefs.bgmVol === undefined ? .48 : prefs.bgmVol), seVol = clamp(prefs.seVol === undefined ? .58 : prefs.seVol);
+// 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに、 BGM も 効果音も 声も 最大に（あとで スライダーで さげられる）
+if(prefs.vmax !== 1){ prefs.vmax = 1; prefs.bgmVol = 1; prefs.seVol = 1; try{ localStorage.setItem(PREF_KEY, JSON.stringify({on: prefs.on !== false, bgmVol: 1, seVol: 1, vmax: 1})); }catch(_e){} }
+let bgmVol = clamp(prefs.bgmVol === undefined ? 1 : prefs.bgmVol), seVol = clamp(prefs.seVol === undefined ? 1 : prefs.seVol);
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
 const tracks = {}, failedTracks = {};
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
@@ -36,7 +38,7 @@ function burst(freq, dur, vol, q){
     if(!unlocked || !on || !ensure()) return; const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const src = ac.createBufferSource(); src.buffer = buf; const fl = ac.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = freq; fl.Q.value = q || 1.2; const gn = ac.createGain(); gn.gain.value = vol; src.connect(fl); fl.connect(gn); gn.connect(seBus); src.start();
 }
-function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({on, bgmVol, seVol})); }catch(_e){} }
+function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({on, bgmVol, seVol, vmax: 1})); }catch(_e){} }
 
 function tone(f, d, type, v, when, bus){
     if(!unlocked || !on || !ensure()) return;

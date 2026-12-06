@@ -21,12 +21,13 @@ const BASE = process.env.BASE || "http://localhost:8098";
       const G = window.__df.game, B = window.__df.B, a = window.__df.att.find((x) => x.id === "ghost"), VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset();
       G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto(true); G._ghSeason = o.sea;
       G.board(a); const R = G.ride, INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
-      let n = 0; const cond = () => o.ph === "pre" ? (R.preshow && R.t < o.tv) : (R.preshow || R.t < o.tv);
+      let n = 0; let tgt = o.tv; if(o.ph === "room"){ const TM = await import("/dream-frontier/js/df-x-ghostour.js"), P = TM.plan(o.sea), r = P.rooms[Math.floor(o.tv)]; tgt = r.t0 + (o.tv % 1) * (r.t1 - r.t0); }
+      const cond = () => o.ph === "pre" ? (R.preshow && R.t < o.tv) : (R.preshow || R.t < tgt);
       while(G.mode === "ride" && cond() && n++ < 40000) G.update(.05, INP);
       document.querySelectorAll("body > div").forEach((e) => { const c = e.style.cssText; if(/position:\s*fixed/.test(c) && /z-index:\s*[56]/.test(c)) e.style.opacity = "0"; });
       const fd = document.getElementById("fade"); if(fd){ fd.classList.remove("go"); fd.style.opacity = "0"; fd.style.display = "none"; }
-      B.frame(G.camera(), G.env(), G.dyn(G.t), G.t);
-      return {pre: !!R.preshow, t: +R.t.toFixed(1), s: R.s};
+      const DD = G.dyn(G.t); B.frame(G.camera(), G.env(), DD, G.t);
+      return {pre: !!R.preshow, t: +R.t.toFixed(1), nd: DD.length, tour: !!R.tour, cap: R.cap && R.cap.text && R.cap.text.slice(0, 30), total: R.pl && +R.pl.total.toFixed(0)};
     }, {sea, ph, tv});
     const f = out + "/" + sea + "_" + ph + tt + ".png"; await page.screenshot({path: f}); console.log(f, JSON.stringify(info));
   }

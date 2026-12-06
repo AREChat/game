@@ -1,12 +1,13 @@
 // ===== ゴースト・ギャラリー「まえぶたい」（2026-12-05）=====
-//  ホーンテッドマンション ふうの ぶたい：まるい ぶたいの へやに みんなで はいる → とびらが しまり、 エレベーターが ひとりでに うごきだす。
-//  ゆかが さがるように かべが ぐんぐん のびて、 かいがの おばけたちが めを さます… あかりが きえて… とびらが ひらき、 しつじが おじぎ。 そのまま のりものへ。
+//  まるい エレベーターの へやに みんなで はいる → とびらが しまり、 エレベーターが ひとりでに ちかへ おりていく。
+//  えの おばけたちが めを さます… あかりが きえて… とびらが ひらき、 ガイドの モコが おじぎ。 そのまま のりものへ。
 //  きせつ（ハロウィン 9/1〜10/31／ふつう／クリスマス 11/1〜12/25）で へやの かざり・声が かわる。 声は df-voice.js の 1本道（Kokoro）。 いやな いきものは ひとつも でない。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
 import {ghostSeason, SEASONS, applySeason} from "./df-ghost.js";
+import {ghostTour} from "./df-x-ghostour.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const GP = [5200, 0, 5200];                 // ぶたいの ばしょ（とおい ところ）
 const RAD = 4.6;                                    // へやの はんけい
@@ -49,7 +50,7 @@ export const ghostPre = {
         // ---- 声を じゅんばんに ----
         if(T > 1.0 && R.si < R.seq.length && T > R.tl + .4 && laneIdle()){
             const k = R.seq[R.si++], L = LINE(k); R.st[k] = T; speak(g, R, k, L[0], L[1], L[2], false, {keep: true});
-            if(k === "gh_01"){ g.sfx("door"); g.sfx("rumble"); R.shk = .8; }
+            if(k === "gh_01"){ g.sfx("door"); }
             if(k === "gh_03"){ g.sfx("boo"); }
             if(k === "gh_05"){ g.sfx("rumble"); R.flick = 1; }
             if(k === "gh_06"){ g.sfx("door"); g.sfx("bell"); }
@@ -60,8 +61,7 @@ export const ghostPre = {
         P.stretch = s1 === undefined ? 0 : ease((T - s1) / 14); P.dark = s5 === undefined ? 0 : ease((T - s5) / 1.6) * (1 - ease((T - (s6 === undefined ? 1e9 : s6)) / 1.2) * .85);
         P.door = s6 === undefined ? 0 : ease((T - s6 - .8) / 2.4); P.go = s7 === undefined ? 0 : ease((T - s7 - 1.2) / 2.4);
         R.shk = Math.max(0, (R.shk || 0) - dt * .8); R.flick = Math.max(0, (R.flick || 0) - dt * 2);
-        if(P.stretch > 0 && P.stretch < 1 && ((T * 2) | 0) !== R.F.rb){ R.F.rb = (T * 2) | 0; if(R.F.rb % 3 === 0) g.sfx("rumble"); }
-        if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); fxFlash(.3, "#cfe4ff"); }
+                if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); fxFlash(.3, "#cfe4ff"); }
         // ---- まくの ふぇーど ----
         let b = T < 1.2 ? 1 - T / 1.2 : 0;
         if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .7 : 0);
@@ -72,14 +72,14 @@ export const ghostPre = {
         // ---- ひょうじ ----
         const S = SEASONS[R.sea];
         R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #b8f0e0;box-shadow:0 0 14px rgba(150,255,220,.6)'>" + S.ic + " ゴースト・ギャラリー" + (R.sea === "normal" ? "" : "　" + R.th.name) + "</span>";
-        R.h.fl.innerHTML = P.stretch > 0 && P.stretch < 1 ? "<span class='xpill' style='border:2px solid #ff9a8a'>🛗 ⬇ ゆれて います…</span>" : "";
+        R.h.fl.innerHTML = P.stretch > 0 && P.stretch < 1 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🛗 エレベーターが おりて います…</span>" : "";
         R.h.hint.innerHTML = P.dark > .5 ? "<span class='xpill'>…</span>" : "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>";
         capShow(R, g);
         if(fin > .9 && !R.xmEnd){ R.xmEnd = true; endPre(g, R); }
     },
     camera(g, R){
-        const T = R.t, P = R.pre, sh = (R.shk || 0) * .05 + P.stretch * (1 - P.stretch) * .05 + .002, go = P.go || 0, jr = () => (Math.random() - .5) * sh;
-        return {eye: [GP[0] + jr(), 1.6 + .03 * sn(T * 1.1) + jr(), GP[2] + go * 6.2], yaw: g.lookYaw + .03 * sn(T * .5) + P.stretch * TAU, pitch: g.lookPitch + P.stretch * (1 - P.stretch) * .5 * sn(T * .3), roll: jr() * .6, fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
+        const T = R.t, P = R.pre, sh = .002, go = P.go || 0, jr = () => (Math.random() - .5) * sh;
+        return {eye: [GP[0] + jr(), 1.6 + .03 * sn(T * 1.1) + jr(), GP[2] + go * 6.2], yaw: g.lookYaw + .03 * sn(T * .5) , pitch: g.lookPitch, roll: jr() * .6, fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
     },
     dyn(g, R, D){ preDyn(g, R, D); },
     hud(R){ return "ゴースト・ギャラリー  まえぶたい" + (R && R.sea && R.sea !== "normal" ? "（" + SEASONS[R.sea].jp + "）" : ""); },
@@ -88,13 +88,14 @@ export const ghostPre = {
 
 // まえぶたいが おわって、 ほんとうの のりものへ（このまま ふつうの ライドに なる）
 function endPre(g, R){
-    ghostPre.end(g, R); R.xm = null; R.A = undefined; R.t = 0; R.s = 0; R.preshow = false; R.pre = null; R.cap = null; g.lookYaw = 0; g.lookPitch = 0;
+    ghostPre.end(g, R); R.xm = ghostTour; R.A = undefined; R.t = 0; R.s = 0; R.preshow = false; R.pre = null; R.cap = null; g.lookYaw = 0; g.lookPitch = 0;
     try{ g.ui.fade && g.ui.fade(); }catch(_e){}
     g.sfx("start");
+    ghostTour.init(g, R, R.a);   // ここから 10の おへやを めぐる 5ふんの ツアー
 }
 
 function preDyn(g, R, D){
-    const T = g.t, P = R.pre, th = R.th, [X, , Z] = GP, H = lerp(4.8, 17, P.stretch), sea = R.sea;
+    const T = g.t, P = R.pre, th = R.th, [X, , Z] = GP, H = 4.8, sea = R.sea;
     // ---- へや：かべ（8まい）・ゆか・てんじょう ----
     const n = 8, side = 2 * RAD * Math.tan(PI / n) + .12, door = 0;
     for(let i = 0; i < n; i++){
@@ -102,7 +103,7 @@ function preDyn(g, R, D){
         const isDoor = i === door;
         if(!isDoor){ D.push({m: GH("slab"), x, y: 0, z, yaw, sx: side, sy: H, sz: .5}); D.push({m: GH("slabg"), x: x - sn(a) * .02, y: .9, z: z - cs(a) * .02, yaw, sx: side - .1, sy: .12, sz: .56}); D.push({m: GH("slabg"), x: x - sn(a) * .02, y: H - .5, z: z - cs(a) * .02, yaw, sx: side - .1, sy: .2, sz: .56}); }
         // かいが（かべが のびると たかい ところに ならぶ）
-        if(!isDoor){ const fy = lerp(1.6, 2.3, P.stretch), fx = x - sn(a) * .35, fz = z - cs(a) * .35; for(let q = 0; q < 1 + Math.floor(P.stretch * 4); q++){ const yy = fy + q * (H - 3) / 4.2 * (q ? 1 : 0), sc = 1.15 - q * .08; D.push({m: GH("frame"), x: fx, y: yy, z: fz, yaw: a + PI, sx: sc, sy: sc, sz: sc}); if(q <= Math.floor(P.stretch * 4)){ const f = (R.t - (R.st.gh_01 || 0)) > 2 ? 1 : 0; if(f) for(const sd of [-1, 1]) glow(D, fx - sn(a) * .16 + cs(a) * sd * .2 * sc, yy + 1.32 * sc, fz - cs(a) * .16 - sn(a) * sd * .2 * sc, .26, [1, .98, .7], .85 * (.6 + .4 * sn(T * 2 + i + q))); } } }
+        if(!isDoor){ const fy = lerp(1.6, 2.3, P.stretch), fx = x - sn(a) * .35, fz = z - cs(a) * .35; for(let q = 0; q < 1; q++){ const yy = fy + q * (H - 3) / 4.2 * (q ? 1 : 0), sc = 1.15 - q * .08; D.push({m: GH("frame"), x: fx, y: yy, z: fz, yaw: a + PI, sx: sc, sy: sc, sz: sc}); if(q <= Math.floor(P.stretch * 4)){ const f = (R.t - (R.st.gh_01 || 0)) > 2 ? 1 : 0; if(f) for(const sd of [-1, 1]) glow(D, fx - sn(a) * .16 + cs(a) * sd * .2 * sc, yy + 1.32 * sc, fz - cs(a) * .16 - sn(a) * sd * .2 * sc, .26, [1, .98, .7], .85 * (.6 + .4 * sn(T * 2 + i + q))); } } }
     }
     D.push({m: GH("slab"), x: X, y: H, z: Z, yaw: 0, sx: RAD * 2.2, sy: .5, sz: RAD * 2.2});
     D.push({m: GH("slab"), x: X, y: -.3, z: Z, yaw: 0, sx: RAD * 2.4, sy: .3, sz: RAD * 2.4}); D.push({m: GH("slabr"), x: X, y: 0, z: Z, yaw: 0, sx: RAD * 1.5, sy: .04, sz: RAD * 1.5});
@@ -116,7 +117,7 @@ function preDyn(g, R, D){
       for(let i = 0; i < cnt; i++){ const rr = rs(i * 17 + 3), a = rr() * TAU, rad = 3.2 + rr() * .9, y = 1.4 + rr() * (H - 3) * .9 + sn(T * 1.2 + i) * .3, nmI = nm || names[i % 3]; D.push({m: GH(nmI), x: X + sn(a) * rad, y, z: Z + cs(a) * rad, yaw: a + PI + sn(T + i) * .3, sx: .9, sy: .9, sz: .9}); if(i % 4 === 0) glow(D, X + sn(a) * rad, y + 1, Z + cs(a) * rad, 2, [.8, .95, 1], .12 * (1 - P.dark)); }
       // 「あなたの ぶんの おへや」：まんなかの すこし うえで ひかる あきの ひょうしょう（gh_04 のとき）
       const s4 = R.st.gh_04; if(s4 !== undefined){ const u = clamp((T - s4) / 2, 0, 1); D.push({m: GH("frame"), x: X + 2.0, y: 1.3 + .1 * sn(T * 1.3), z: Z + 2.2, yaw: PI + .6, sx: 1.3 * u, sy: 1.3 * u, sz: 1.3 * u}); glow(D, X + 2.0, 2.3, Z + 2.0, 5, th.c2, .35 * u * (1 - P.dark * .8), 5); }
-      // しつじ：とびらの そばで おじぎ
+      // モコ：とびらの そばで おじぎ
       if(P.door > .01){ const bow = sn(clamp((T - (R.st.gh_07 || T)) / 2.6, 0, 1) * PI); D.push({m: GH("butler"), x: X + 1.9, y: 0, z: Z + RAD - 1.0, yaw: PI + .35, sx: 1.4, sy: 1.4, sz: 1.4, rx: -bow * .5}); } }
     // ---- きせつの かざり ----
     if(sea === "halloween"){ for(let i = 0; i < 9; i++){ const a = 1.1 + i / 8 * (TAU - 2.2), x = X + sn(a) * (RAD - .9), z = Z + cs(a) * (RAD - .9); D.push({m: GH("pump"), x, y: 0, z, yaw: a + PI, sx: 1.1, sy: 1.1, sz: 1.1}); glow(D, x, .6, z, 2.2 * (.85 + .15 * sn(T * 5 + i)), i % 2 ? th.c1 : th.c2, .55 * (1 - P.dark * .7), 2.6); } for(let k = 0; k < 18; k++){ const a = k / 18 * TAU + T * .15; glow(D, X + cs(a) * 2.2, 1 + sn(T * .9 + k) * .8 + P.stretch * 3, Z + sn(a) * 2.2, .5, k % 2 ? th.c1 : th.c2, .6, .5); } }

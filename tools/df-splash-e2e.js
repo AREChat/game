@@ -51,8 +51,8 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(longStop.length === 3 && S.A.holdStart.end > 0 && S.A.holdEnd.end > S.A.holdStart.end, "ひとやすみは ちょうど 4か所（のりば・3かいめの頂上・しゃしん・でぐち。1・2かいめは とまらない）（" + hold.join(", ") + "）");
     check(S.stopped.filter((x) => x[1] <= 1.0 && x[0] > 1).length === 0, "それ以外では とまらない"); }
   check(Math.abs(S.A.holdEnd.photo - S.A.holdStart.photo - 13) < .1, "しゃしんの ひとやすみ 13びょう");
-  check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 4, "3かいめの てっぺんで 4びょう以上 ためる");
-  check(S.n === 95 && new Set(S.ids).size === 95, "声 95本 ぜんぶ ならぶ（" + S.n + "）");
+  check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 1.5 && S.A.holdEnd.top3 - S.A.holdStart.top3 <= 4, "3かいめの てっぺんは みじかい ため（カウントなし）");
+  check(S.n === 93 && new Set(S.ids).size === 93, "声 93本 ぜんぶ ならぶ（" + S.n + "）");
   check(S.skipped === 0, "まち じかんが 3.2びょうを こえる 声が ない（" + S.skipped + "／さいだい " + S.maxWait.toFixed(2) + "びょう／" + JSON.stringify(S.waits) + "）");
   { const E = {}; for(const e of S.sch) E[e.id] = e;
     check(E["63"].t >= S.A.tx.drop1 && E["63"].t - S.A.tx.drop1 < 1.2 && E["64"].t - S.A.tx.drop1 < 1.6, "1かいめの 悲鳴は おちはじめに（" + (E["63"].t - S.A.tx.drop1).toFixed(2) + "）");
@@ -60,8 +60,8 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(E["119"].t - S.A.tx.drop3 < 1.2 && E["120"].t - S.A.tx.drop3 < 1.8, "3かいめの 悲鳴は おちはじめに");
     check(E["65"].t > S.A.tx.bot1 && E["65"].t - S.A.tx.bot1 < 1.6, "「ごじゅっ キロ！」は したに ついた あと");
     check(E["121"].t > S.A.tx.bot3 && E["121"].t - S.A.tx.bot3 < 1.8, "「ななじゅうご キロ！」は したに ついた あと");
-    check(E["117"].t >= S.A.holdStart.top3 && E["118"].t > E["117"].t && E["118"].t + E["118"].dur < S.A.tx.drop3 && E["118"].t + E["118"].dur > S.A.tx.drop3 - 1.2, "3かいめだけ「さん・にー・いち」が てっぺん〜おちる ちょくぜん（" + (S.A.tx.drop3 - E["118"].t - E["118"].dur).toFixed(2) + "）");
-    const fl = E["135"].t + E["135"].dur * .93; check(fl > E["135"].t && E["136"].t > fl, "フラッシュは 「はい、ポーズ！」の あと／リアクションは そのあと");
+    check(!E["117"] && !E["118"] && E["119"].t - S.A.tx.drop3 < 1.2, "「さん・にー・いち」は なし：てっぺんから いっきに おちる");
+    check(E["136"].t > E["135"].t + E["135"].dur, "ゴールの 声（やったー）のあとに リアクション");
     check(E["134"].t >= S.A.holdStart.photo && E["137"].t + E["137"].dur <= S.A.holdEnd.photo + .5, "しゃしんの 声が ひとやすみの なかに おさまる（" + (E["137"].t + E["137"].dur - S.A.holdEnd.photo).toFixed(2) + "）");
     check(E["138"].t >= S.A.holdEnd.photo && E["140"].t >= E["138"].t + E["138"].dur, "「ふしぎな てがみ」は しゃしんの あと／さいごの アナウンスは そのあと");
     check(E["140"].t + E["140"].dur < S.total + 1, "さいごの アナウンスが ライドの おわりまでに おわる（" + (E["140"].t + E["140"].dur).toFixed(1) + " / " + S.total.toFixed(1) + "）");
@@ -69,12 +69,12 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   // 声の ないよう：なまえは かな／よみまちがい の もとに なる 漢字・アルファベットは なし／むかしの おはなしの なまえは なし／ものがたりの なかま
   { const LN = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-lines.js"); return m.SPLASH_LINES; }), all = Object.values(LN), txt = all.map((x) => x[1]).join("");
     check(all.every((x) => !/[\u4e00-\u9fff]|[A-Za-z]/.test(x[1])), "声の セリフに 漢字・アルファベットが ない（よみまちがい ぼうし）");
-    check(["ヒロ", "ユナ", "マナミ", "メイ", "こうちょうせんせい", "ピヨ"].every((n) => txt.includes(n)), "ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨが でてくる");
+    check(["ヒロ", "ユウ", "アカリ", "マユミ", "こうちょうせんせい", "ピヨ"].every((n) => txt.includes(n)), "ヒロ・ユウ・アカリ・マユミ・こうちょうせんせい・ピヨが でてくる");
     check(!/ピョン|ズルリン|ドスン|ガク|ミミ|ログ|ぴょん|インスタ|けん\b|県/.test(txt), "むかしの おはなしの なまえ・インスタ・都道府県の ことばが ない");
     check(!/アーレ|ARE/.test(txt), "アプリめいを 声で よまない");
-    check(S.sch.filter((e) => /さん[！、]? ?にー?[！、]? ?いち|いち、にの、さん/.test(LN[e.id][1])).map((e) => e.id).join() === "118", "「さん・にー・いち」の かけごえは 3かいめ（118）の 1か所だけ");
+    check(S.sch.filter((e) => /さん[！、]? ?にー?[！、]? ?いち|いち、にの、さん/.test(LN[e.id][1])).length === 0, "「さん・にー・いち」の かけごえは どこにも ない");
     const res = await page.evaluate(async (ids) => { const o = []; for(const id of ids){ const r = await fetch("/dream-frontier/voice/spl_" + id + ".mp3"); const b = await r.arrayBuffer(); o.push([id, r.status, b.byteLength]); } return o; }, Object.keys(LN));
-    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイル 86本が ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
+    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイル 93本が ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
     const oldMp3 = await page.evaluate(async () => (await Promise.all(["spl_120_old", "ann_splash_1"].map(async (n) => (await fetch("/dream-frontier/voice/" + n + ".mp3")).status))));
     check(oldMp3[1] !== 200, "むかしの アナウンス 声は のこさない"); }
   check(S.LF && S.LF[3].up === 22 && S.LF[1].up === 9.8 && S.LF[2].up === 9.8, "おちる たかさ 9.8m・9.8m・22m");

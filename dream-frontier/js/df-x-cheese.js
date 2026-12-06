@@ -2,8 +2,8 @@
 //  ライバルだけど とても なかよしの 男の子「ガク」と 女の子「ミミ」の ジープに ご とうじょう！
 //  いたずら ねこ「モフゾー」と ちゃっかり ねずみ「チュッピ」の ドタバタ おいかけっこの なかを ぬけて、おたからの チーズを めざそう。
 //  ① キューライン（6ふん）：ならぶ へやを すこしずつ すすむ。BGM は 曲の 0:00〜6:00。  ② ライド（5ふん17びょう）：BGM は 曲の 6:00〜さいごまで。
-//  E：（ならんでいる とき）みんなで かんせい！／（のって いる とき）チーズを なげる。 虫は ぜったい でてきません。キャラは ぜんぶ オリジナル。
-import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn} from "./df-xlib.js";
+//  E：（ならんでいる とき）みんなで かんせい！／（のって いる とき）← → か A D か スティックで ハンドルを じゆうに まわす（→ みぎまわり・← ひだりまわり）。 虫は ぜったい でてきません。キャラは ぜんぶ オリジナル。
+import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
 import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
@@ -13,6 +13,7 @@ import {SX, SZ, HALL, OUTQ, SCN, SIGN, queuePts, stationPt, buildModels, buildSt
 import {propReady} from "./df-props.js";
 import {dropInit, speedLines, waveWall, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
 import {speak, stopVoices, voiceTick, preloadVoices, voiceState} from "./df-voice.js";
+import {chSeason, seasonBuild, seasonInit, seasonDyn, seasonFx, SEA} from "./df-x-cheese-season.js";
 import {TL, plan, at as chaosAt, fire as chaosFire, shout, CHEESE_SHOUT} from "./df-x-thrill.js";
 
 export const QT = 360, BT = 7, RT = 317, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
@@ -54,56 +55,37 @@ function say(g, R, id){
 const FACES = [["😝", "🤪"], ["🤪", "😜"], ["🥴", "😵‍💫"], ["😲", "🤭"], ["🤯", "😱"], ["😛", "😝"], ["🥳", "🤩"], ["😤", "😆"], ["🙃", "😂"], ["🤡", "👻"]];   // ガクと ミミの 変顔 10パターン
 const FRAMES = [["#ffe27a", "🧀"], ["#ffb0e0", "💖"], ["#a8e8ff", "⭐"], ["#c8ffb0", "🍀"], ["#ffc08a", "🔥"], ["#d8c0ff", "✨"], ["#ffffff", "🎈"], ["#ff9a9a", "🎉"], ["#9affd8", "🌈"], ["#f0f0a0", "👑"]];   // わく 10しゅるい ＝ 100パターン
 const REACT = [["pr0", "pr1"], ["pr2", "pr3"], ["pr0", "pr4"], ["pr2", "pr5"], ["pr1", "pr3"], ["pr0", "pr5"]];
-const T8 = {fuse: 11.4, fire: 12.6, sp: 12.75, cat: 21.0, count: 23.4};       // フィナーレ：クラッカー・しゃしん
+const T8 = {fuse: 11.4, fire: 12.6, sp: 12.75, cat: 20.4, count: 23.4};       // フィナーレ：クラッカー・しゃしん
 const flashAt8 = () => T8.count + ((LINES.s8q || [0, 0, 1.3])[2]) * .93;      // 「チーズ！」を いい おわる ころに フラッシュ
 function events(R){
     const E = [[3, "q01"], [34, "q02"], [62, "q03"], [68, "q04"], [76, "q05"], [83, "q06"], [120, "q07"], [160, "q08"], [200, "q09"], [206, "q10"], [238, "q11"], [246, "q12"], [300, "q13"], [336, "q14"], [QT + .8, "b01"], [QT + 3.8, "b02"]];
     const at = (k, u, id) => E.push([QT + BT + RP.tS[k] + u, id]);
-    at(0, .1, "n1"); at(0, 2.9, "n2"); at(0, 5.3, "n3"); at(0, 7.6, "s1b"); at(0, 9.6, "s1a"); at(0, 14, "s1c"); at(0, 19, "s1d"); at(1, 3, "s2a"); at(1, 11, "s2b"); at(2, 3, "s3p"); at(2, 8.2, "s3m"); at(2, 12.4, "s3a"); at(2, 19.4, "s3b");
+    at(0, .1, "n1"); at(0, 2.9, "n2"); at(0, 5.3, "n3"); at(0, 7.6, "s1b"); at(0, 9.6, "s1a"); at(0, 14, "s1c"); at(0, 19, "s1d"); at(1, 3, "s2a"); at(2, 3, "s3p"); at(2, 8.2, "s3m"); at(2, 12.4, "s3a"); at(2, 19.4, "s3b");
     at(3, 3, "s4a"); at(3, 9.4, "s4m"); at(3, 14.6, "s4p"); at(3, 18.35, "s4b"); at(3, 19.7, "s4c"); at(3, 22.3, "s4d"); at(3, 25.2, "s4e"); at(3, 28.8, "ouch");
-    at(4, 3, "s5a"); at(4, 15.6, "s5s"); at(4, 21.1, "s5g"); at(4, 23.4, "s5m"); at(4, 26.7, "s5p"); at(4, 30.2, "s5b");
+    at(4, 3, "s5a"); at(4, 15.6, "st" + ((R && R.st) | 0)); at(4, 21.1, REAC[statKind(R)][0]); at(4, 23.4, REAC[statKind(R)][1]); at(4, 26.7, "s5p"); at(4, 30.2, "s5b");
     at(5, 4, "s6u"); at(5, 13, "s6t"); at(5, 24.35, "s6a"); at(5, 29.9, "s6k"); at(5, 31.9, "s6l"); at(5, 33.9, "s6n");
     at(6, 3, "s7a"); at(6, 7.5, "s7c"); at(6, 12.2, "s7d"); at(6, 15.3, "s7e"); at(6, 17.7, "s7b"); at(6, 24.5, "s7f");
     const rc = REACT[((R && R.pho) || 0) % REACT.length], fl8 = flashAt8();
     const t1 = T8.count + (LINES.s8q || [0, 0, 1.3])[2] + .35, t2 = t1 + LINES[rc[0]][2] + .35, tc = Math.max(30.6, t2 + LINES[rc[1]][2] + .4);   // しゃしんの ばめんは なくなった：「ばんざーい」の あとに ふたりの ひとこと
-    at(7, 3, "s8a"); at(7, 9.9, "s8k"); at(7, 15.8, "s8b"); at(7, T8.cat, "s8p"); at(7, T8.count, "s8q"); at(7, t1, rc[0]); at(7, t2, rc[1]); at(7, tc, "s8c"); at(7, 36.6, "s8d"); at(7, 38.4, "s8e"); E.push([TOT - 2.8, "end"]);   // 「やったー」「たのしかったー」「ごらんいただき…」が かさならない じかんに（ライドは TOT+3.3 まで）
+    at(7, 3, "s8a"); at(7, 9.9, "s8k"); at(7, 15.8, "s8b"); at(7, T8.cat, "s8p"); at(7, T8.count, "s8q"); at(7, t1, rc[0]); at(7, t2, rc[1]); at(7, tc, "s8c"); at(7, 35.6, "fg" + ((R && R.fg) | 0)); at(7, 38.2, "fm" + ((R && R.fm) | 0)); E.push([TOT - 2.8, "end"]);   // 「やったー」「たのしかったー」「ごらんいただき…」が かさならない じかんに（ライドは TOT+3.3 まで）
+    if(R && R.csea){ const ids = SEA[R.csea].ids; E.push([44, ids[0]], [142, ids[3]]); at(1, 12, ids[1]); at(2, 31, ids[2]); }   // きせつの ひとこと（おまち じかんと ライドの なか）
     return E.sort((a, b) => a[0] - b[0]);
 }
 
 export const schedule = (R) => { ensure(); return events(R).map((e) => ({t: e[0], id: e[1]})); };   // テスト用：セリフの 予定表（ライドじかん, せりふID）
 
-// ---------- なげる チーズの まと ----------
-function makeTargets(){
-    const T = [], sbk = RP.sb, add = (k, f, lat, y, kind, ex) => { const s = sbk[k] + f * (sbk[k + 1] - sbk[k]), p = pp(s, lat, y); T.push(Object.assign({k, s, x: p.x, y: p.y, z: p.z, yaw: p.yaw, kind, hit: 0, cool: 0, id: T.length, lat}, ex || {})); };
-    [[.3, 3.5, 3.4], [.5, -3.5, 3.8], [.7, 3.2, 3.2]].forEach(([f, l, y]) => add(0, f, l, y, "bal"));
-    [.14, .22, .32, .58, .66, .76, .86].forEach((f, i) => add(1, f, (i % 2 ? -1 : 1) * 4.9, 1.7, "paw", {side: i % 2 ? -1 : 1}));
-    for(let i = 0; i < 6; i++){ const a = i / 6 * TAU + .3, c = SCN[2].cx + SX, z0 = HALL.zb + 14 + SZ; T.push({k: 2, kind: "bal", x: c + Math.cos(a) * 22, y: 3.4 + (i % 2), z: z0 + Math.sin(a) * 22, yaw: 0, hit: 0, cool: 0, id: T.length}); }
-    [[.15, 4, 2.6], [.28, -4, 2.2], [.42, 4.4, 2.8], [.78, -4.2, 2.4]].forEach(([f, l, y]) => add(3, f, l, y, "bal"));
-    for(let i = 0; i < 6; i++) T.push({k: 4, kind: "crate", belt: i % 3, off: i * 11.5, x: 0, y: 1.0, z: SZ + HALL.zb + (i % 3 - 1) * 22, yaw: 0, hit: 0, cool: 0, id: T.length});
-    for(let i = 0; i < 5; i++) add(5, .12 + i * .17, (i % 2 ? -1 : 1) * 5.4, 1.4, "bomb");
-    for(let i = 0; i < 8; i++) add(6, .08 + i * .1, (i % 2 ? -1 : 1) * (2.8 + (i % 3)), .5, "duck");
-    for(let i = 0; i < 8; i++) add(7, .08 + i * .09, (i % 2 ? -1 : 1) * (3.6 + (i % 3) * 1.4), 2.6 + (i % 3) * .7, "bal");
-    return T;
-}
-function tpos(tg, t, R){
-    if(tg.kind === "paw"){ const ext = .5 + .5 * Math.sin(t * 1.4 + tg.id * 1.9), e = (tg.hit && t < tg.cool) ? Math.max(0, ext - Math.min(1, (t - tg.hit) * 3)) : ext, p = pp(tg.s, tg.side * (4.9 - 3.4 * e), 1.7); return {x: p.x, y: p.y, z: p.z, yaw: Math.PI / 2 * tg.side - p.yaw, vis: e > .12, ok: e > .35 && !(tg.hit && t < tg.cool)}; }
-    if(tg.kind === "crate"){ const x = SX + SCN[4].cx + 38 - ((tg.off + t * 2.4) % 76); return {x, y: tg.y, z: tg.z + (tg.belt === 1 ? 0 : 0), yaw: 0, vis: !tg.hit || t < tg.hit + .9, ok: !tg.hit}; }
-    const bob = tg.kind === "duck" ? Math.sin(t * 2 + tg.id) * .12 : tg.kind === "bal" ? Math.sin(t * 1.5 + tg.id) * .25 : 0;
-    return {x: tg.x, y: tg.y + bob, z: tg.z, yaw: tg.yaw, vis: !tg.hit || t < tg.hit + .9, ok: !tg.hit};
-}
-
 // ---------- モジュール ----------
 export const cheese = {
-    build(K){ ensure(); buildModels(K); buildStage(K, RP.P); buildPark(K, BOARD); },
+    build(K){ ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
-        ensure(); R.sb = RP.sb; R.targets = makeTargets(); R.shots = []; R.fx = []; R.score = 0; R.hits = 0; R.cap = null; R.pho = pickPhoto(g); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        ensure(); seasonInit(g, R); R.sb = RP.sb; R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pick10(g, "_chSt", "chSt"); R.fg = pick10(g, "_chFg", "chFg"); R.fm = pick10(g, "_chFm", "chFm"); R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), cap: el("div", "xh xcap", "", "left:50%;transform:translateX(-50%);bottom:19%;width:min(92vw,720px);text-align:center;font-size:clamp(15px,3.4vw,24px);line-height:1.4"),
-            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ ファストパス", "right:12px;bottom:25%;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
-        R.h.skip.addEventListener("click", () => { R.skipReq = true; }); R.h.skip.addEventListener("touchstart", (e) => { R.skipReq = true; e.preventDefault(); }, {passive: false});
+            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+        { const tk = () => { if(!R.skipReq && g.useTicket()) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         for(const k of ["top", "cap", "cross", "hint", "skip"]) r.appendChild(R.h[k]);
         R.h.cross.style.display = "none";
         { const ph = document.createElement("div"); ph.style.cssText = "position:absolute;left:3%;top:calc(12% + 46px);width:min(40vw,230px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:4;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
@@ -126,22 +108,18 @@ export const cheese = {
             R.A.music = "cheeseq"; R.A.env = "cheeseq"; R.sq = qs(t);
             if(inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1400); if(R.cap === null || T > R.cap.until) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits++) % 4]); }
         } else {
-            if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  E：チーズを なげて しかけを ねらえ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
+            if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
             R.A.music = "cheeseride"; R.A.env = "cheese"; R.V = rideState(R, t); sceneFx(g, R, R.V); thrillTick(g, R, R.V);
-            // ---- チーズを なげる ----
-            R.autoT -= dt;
-            let go = !!inp.act, need = false; if(R.auto && R.autoT <= 0){ go = true; need = true; }   // オートは「ねらえる まとが ある ときだけ」なげる（むだな チーズを とばさない）
-            if(go && !R.fin && t > QT + BT && t - R.thr > .25){ if(throwCheese(g, R, t, need)){ R.thr = t; if(need) R.autoT = 1.7; } else if(need) R.autoT = .35; }
-            R.shots = R.shots.filter((s) => t - s.t0 < s.d + .05);
-            R.fx = R.fx.filter((f) => t - f.t < 1.2);
+            // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
+            steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30コイン", 5200); g.sfx("gold"); }
             if(R.fin && t - R.finT > 3.3) g.endRide(true, true);
         }
         // ---- がめん ----
         if(R.phoShown && R.h.photo && R.V && R.V.k === 7 && R.V.u > flashAt8() + 4.6){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; }
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと 約 <b>" + m + "</b> ふん</span>"); set(h.hint, "<span class='xpill'>E：みんなで かんせい！　ドラッグ：みまわす</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
-        else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀 " + (R.V.k >= 0 ? (k + 1) + "/8 " + SCN[k].n : "しゅっぱつ！") + "</span>"); set(h.hint, "<span class='xpill'>E：チーズを なげる　ドラッグ：みまわす</span>"); h.skip.style.display = "none"; h.cross.style.display = ""; }
+        if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと 約 <b>" + m + "</b> ふん</span>"); set(h.hint, "<span class='xpill'>E：みんなで かんせい！" + lookTip() + "</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
+        else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀" + SEA[R.csea || "winter"].ic + " " + (R.V.k >= 0 ? (k + 1) + "/8 " + SCN[k].n : "しゅっぱつ！") + "</span>"); set(h.hint, "<span class='xpill'>← →：ハンドルを まわす" + lookTip() + "</span>"); h.skip.style.display = "none"; h.cross.style.display = "none"; }
         if(R.cap && T < R.cap.until) set(h.cap, "<span style='display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(20,14,40,.72);border:2px solid " + WCOL[R.cap.who] + "'><b style='color:" + WCOL[R.cap.who] + "'>" + WHO[R.cap.who] + "</b>　" + R.cap.text + "</span>"); else set(h.cap, "");
     },
     camera(g, R){
@@ -155,6 +133,7 @@ export const cheese = {
     },
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
+        if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
         const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y + .05 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
@@ -185,26 +164,15 @@ export const cheese = {
                 for(let q = 0; q < 3; q++) D.push({s: "glow", x: cx - face * .4 * (q + 1) * -1, y: .5, z, w: 1.4, h: .7, c: [1, 1, 1], a: .3 - q * .08}); }
             // ステーションの ジープ
             const st = pp(RP.sb[0], 0, 0), yj = st.yaw; jeepAt({x: st.x, y: st.y, z: st.z, v: 0}, yj);
-            for(const f of R.fx || []){} // （きほん：なし）
             if(cheer > 0) for(let q = 0; q < 14; q++){ const a = q / 14 * TAU + T, rr = 1.5 + (1 - cheer) * 4; D.push({s: "star", x: cam[0] + Math.sin(a) * rr + Math.sin(yawOf(QP, s)) * 3, y: 1.6 + (1 - cheer) * 3 + Math.sin(a * 3) * .5, z: cam[2] + Math.cos(a) * rr + Math.cos(yawOf(QP, s)) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
             return;
         }
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi;
         jeepAt(V, yj); seat("ch_boy", V, yj, 1, spk("gaku")); seat("ch_girl", V, yj, -1, spk("mimi"));
         gags(g, R, D, V, T); boulderDraw(D, V, T);
-        // まと
-        for(const tg of R.targets){ const p = tpos(tg, t, R); if(!p.vis) continue; const dx = p.x - V.x, dz = p.z - V.z; if(dx * dx + dz * dz > 1600) continue; const hit = tg.hit && t >= tg.hit, hu = hit ? clamp((t - tg.hit) / .9, 0, 1) : 0;
-            if(tg.kind === "paw"){ D.push(SPR({m: "ch_paw", x: p.x, y: p.y, z: p.z, yaw: p.yaw, sx: 1.3, sy: 1.3, sz: 1.3}, "ch_paw", "c")); }
-            else if(tg.kind === "bal") D.push(SPR({m: "ch_bal", x: p.x, y: p.y - 2 * hu, z: p.z, yaw: T, sx: 1.3 * (1 - hu), sy: 1.3 * (1 - hu), sz: 1.3 * (1 - hu)}, "ch_bal" + (R.targets.indexOf(tg) % 3), "c"));
-            else if(tg.kind === "bomb") D.push(SPR({m: "ch_bomb", x: p.x, y: p.y, z: p.z, yaw: p.yaw, sx: hit ? 1 + hu * 2 : 1.4, sy: hit ? 1 + hu * 2 : 1.4, sz: hit ? 1 + hu * 2 : 1.4}, "ch_bomb", 0)), D.push({s: "glow", x: p.x, y: p.y + 1.4, z: p.z, w: .9 + Math.sin(T * 25) * .2, h: .9, c: [1, .6, .2], a: .9});
-            else if(tg.kind === "duck") D.push(SPR({m: "ch_duck", x: p.x, y: p.y - hu * .6, z: p.z, yaw: p.yaw + hu * 6, sx: 1.5, sy: 1.5 * (1 - hu * .9), sz: 1.5}, "ch_duck", 0));
-            else if(tg.kind === "crate") D.push({m: "ch_crate", x: p.x, y: p.y + hu * 2, z: p.z, yaw: hu * 6, sx: 1.3 * (1 - hu), sy: 1.3 * (1 - hu), sz: 1.3 * (1 - hu)});
-        }
-        for(const s of R.shots){ const u = (t - s.t0) / s.d; if(u < 0 || u > 1) continue; D.push({m: "ch_cheese", x: lerp(s.a[0], s.b[0], u), y: lerp(s.a[1], s.b[1], u) + Math.sin(u * Math.PI) * 1.2, z: lerp(s.a[2], s.b[2], u), yaw: T * 5, rx: T * 6, sx: .5, sy: .5, sz: .5}); }
-        for(const f of R.fx){ const u = (t - f.t) / .9; if(u < 0 || u > 1) continue; for(let q = 0; q < 8; q++){ const a = q / 8 * TAU + f.id; D.push({s: "star", x: f.x + Math.cos(a) * u * 2.2, y: f.y + Math.sin(a * 2) * .6 + u * 1.2, z: f.z + Math.sin(a) * u * 2.2, w: .7 * (1 - u), h: .7 * (1 - u), c: f.c, a: 1 - u}); } }
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
-    end(g, R, ok){ dropReset(R); clearRoot(); bodyOn("cheese", false); stopVoices(R); },
+    end(g, R, ok){ window.__dfSteerArrows = false; dropReset(R); clearRoot(); bodyOn("cheese", false); stopVoices(R); },
     // ---- 公園を あるいて いる ときの ならび場（ひとが ならんでいる ふんいき）----
     walkDyn(g, D){
         const T = g.t, dx = g.x - BOARD.x, dz = g.z - BOARD.z, dist = Math.hypot(dx, dz); if(dist > 140) return;
@@ -230,11 +198,26 @@ const yawOf = (P, s) => hdg(P, clamp(s, 0, P.total - .01), 1.2);
 export const __photo = {pick: pickPhoto, FACES, FRAMES, REACT, flashAt: flashAt8, T8};   // テスト用：しゃしんの パターン
 export const __rp = () => { ensure(); return RP; };   // テスト用：ライドの みち（RP）
 
+// ---------- ハンドル ----------
+//  → ／ D ／ スティックみぎ：みぎまわり（とけいまわり）、 ← ／ A ／ スティックひだり：ひだりまわり。 はなすと すこしずつ まえに もどる（とちゅうで はなしても OK）
+export const STEER = {rate: 2.6, back: .55, idle: 1.4};
+export function steerTick(R, dt, inp){
+    const k = clamp((inp.ax || 0) + (inp.mx || 0), -1, 1), pre = R.steer || 0;
+    if(Math.abs(k) > .05){ R.steerIdle = 0; R.steer = pre - k * STEER.rate * dt; }      // みぎ（→）で yaw が へる ＝ みぎまわり
+    else { R.steerIdle = (R.steerIdle || 0) + dt; if(R.steerIdle > STEER.idle){ const tgt = Math.round(pre / TAU) * TAU, d = tgt - pre, st = STEER.back * dt; R.steer = Math.abs(d) <= st ? tgt : pre + Math.sign(d) * st; } }
+    return R.steer;
+}
 // ---------- ライドの じょうたい ----------
 const T2 = {crank: 9.0, sp1: 10.6, sp2: 16.6};
 const T3 = {push: 17.7, fall0: 18.3, bot: 19.9, trk: 21.2, rise0: 22.8, rise1: 31.2};     // つりばし：ねずみが おす → おちる → ひかり・レールが でる → うかびあがる
-const T4 = {fire0: 18.6, fire1: 21.6};                                                       // ひみつこうじょう：ほのおの せきぞう
-const T6 = {w0: 17.8};                                                                       // フォンデュ：ねこの おたまの うずまき
+let T4 = {fire0: 18.6, fire1: 21.6};                                                       // ひみつこうじょう：ほのおの せきぞう
+const T6 = {w0: 17.8};
+// ---- せきぞう 10パターン（2026-12-06）：「おろかものめー！ ○○○！」 のとおりに ほんとうに おこる ----
+const STK = ["fire", "fire", "heat", "fire", "spin", "ice", "cheese", "ice", "spin", "cheese"];     // st0〜st9 の しゅるい
+const REAC = {fire: ["s5g", "s5m"], heat: ["rh1", "s5m"], spin: ["rs1", "rm2"], ice: ["ri1", "rm2"], cheese: ["rc1", "rc2"]};
+const PAL = {fire: [1, .35, .1], heat: [1, .15, .08], spin: [.72, .42, 1], ice: [.5, .85, 1], cheese: [1, .88, .3]};
+const statKind = (R) => STK[(R && R.st) | 0] || "fire";
+function setStat(R){ const n = (R.st | 0), d = LINES["st" + n][2]; T4.fire0 = 15.6 + (n === 0 ? 3.0 : Math.max(2.4, d - 1.9)); T4.fire1 = T4.fire0 + 3; }                                                                       // フォンデュ：ねこの おたまの うずまき
 const yo3 = (u) => u < T3.fall0 ? 0 : u < T3.bot ? -9 * Math.pow((u - T3.fall0) / (T3.bot - T3.fall0), 2) : u < T3.rise0 ? -9 + .1 * Math.sin((u - T3.bot) * 3) : -9 * (1 - ease((u - T3.rise0) / (T3.rise1 - T3.rise0)));
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
@@ -262,7 +245,10 @@ function rideState(R, t){
             roll = .05 * sn(u * 1.7) + .2 * clamp((u - T3.push) / .4, 0, 1) * (1 - clamp((u - T3.fall0 - .3) / .8, 0, 1)) + .05 * rise * sn(u * 2.2);
             pitch += .32 * fall - .1 * rise; fov = 72 + 16 * fall + 4 * rise;
             shake = (u > T3.fall0 && u < T3.bot + .7); if(u > T3.push && u < T3.push + 1.1) kick = Math.exp(-(u - T3.push) * 3.2); break; }
-        case 4: psi = .6 * sn(tau * Math.PI * 6) * (u > T4.fire0 - 1 && u < T4.fire1 + .6 ? .2 : 1); if(u > T4.fire0 && u < T4.fire1) kick = Math.max(kick, .35 * (.6 + .4 * sn(u * 14))); shake = shake || (u > T4.fire0 && u < T4.fire1); break;
+        case 4: { const jx = (u - PIT.uJ0) / (PIT.uJ1 - PIT.uJ0); if(jx > 0 && jx < 1) yOff = 1.7 * sn(jx * Math.PI); if(u > PIT.uJ0 - .1 && u < PIT.uJ0 + .5) kick = Math.max(kick, .3 * Math.exp(-(u - PIT.uJ0) * 3)); if(u > PIT.uJ1 && u < PIT.uJ1 + 1.1) kick = Math.max(kick, .75 * Math.exp(-(u - PIT.uJ1) * 3.2)); }
+            psi = .6 * sn(tau * Math.PI * 6) * (u > T4.fire0 - 1 && u < T4.fire1 + .6 ? .2 : 1); const sk4 = statKind(R);
+            if(sk4 === "spin"){ const sp = E(clamp((u - T4.fire0 - .1) / 2.6, 0, 1)); psi += (R.sdir || 1) * TAU * sp; roll += (R.sdir || 1) * .18 * sn(sp * Math.PI); }   // 「まわれ まわれ」：ひだり／みぎ どちらかに 1しゅう
+            if(sk4 !== "cheese" && sk4 !== "spin" && u > T4.fire0 && u < T4.fire1) kick = Math.max(kick, (sk4 === "ice" ? .15 : .35) * (.6 + .4 * sn(u * (sk4 === "ice" ? 30 : 14)))); shake = shake || (sk4 !== "cheese" && u > T4.fire0 && u < T4.fire1); break;
         case 5: { // ぐるぐるは ねこ（ハンドルを うばう）と ねずみ（ハンマーで カキーン）が やる：じぶんでは まわらない
             const sp1 = E((u - (T5.cat0 + .6)) / 2.2), sp2 = E((u - (T5.hit + .1)) / 2.0), dv = clamp(-pitch * 2.2, 0, 1), plunge = clamp((u - T5.drop0) / 1.0, 0, 1) * (1 - clamp((u - T5.bot) / 1.5, 0, 1));
             psi = 2 * Math.PI * sp1 + 2 * Math.PI * sp2 + .04 * sn(u * 1.7); roll = .1 * sn(u * 2.1) * (1 - plunge) + (sp1 > 0 && sp1 < 1 ? .18 * sn(sp1 * Math.PI) : 0) + (sp2 > 0 && sp2 < 1 ? .18 * sn(sp2 * Math.PI) : 0);
@@ -281,6 +267,7 @@ function rideState(R, t){
             shake = u > T8.fire && u < T8.fire + 1.0; if(u > T8.fire && u < T8.fire + 1.6) kick = Math.max(kick, Math.exp(-(u - T8.fire) * 2.6)); break; }
     }
     if(k === 0 && lk > .3) fov = Math.max(fov, 76);
+    psi += R.steer || 0;      // プレイヤーが まわした ハンドル（じゆうに なんしゅうでも）
     return {k, u, tau, s, x: c[0], y: c[1] + yOff, z: c[2], yaw, yaw2, pitch, psi, roll, fov, yOff, v, shake: shake || kick > .05, rt, lk, kick, bk};
 }
 
@@ -295,8 +282,14 @@ function wheel0(V){
 // ---------- インディ・ジョーンズ ふうの ドタバタ（2026-12-05）----------
 //  ・場面ごとに「ガタン！ ぐらっ！ ストン！」の あばれ（df-x-thrill.js）＋ ガクと ミミの ひめい ＋ ホコリの フラッシュ
 //  ・おおきな チーズの いわが ごろごろ おいかけて くる（場面1・4・6）。 ぎりぎりで よこを ごーっと ぬけていく
-const CMIX = {drop: 2, lurch: 3, whip: 3, jolt: 4, bank: 2};
+const CMIX = {lurch: 3, whip: 3, jolt: 4, bank: 2};      // 「ストンと したに おちる」ゆれは なし（おちるのは つりばしの 場面だけ）
 const BOUL = {1: [3.5, 17], 4: [4, 16], 6: [3, 14.5]};      // 場面 → いわが おいかけて くる じかん（u びょう）
+// ---- 会話に でてくる ことを ほんとうに おこす しかけ ----
+const SPK = {u0: 19.6, uC: 21.4, end: 25.2};                 // 場面1：「とげとげの わなが でたわー！」 ゆかから とげが ぴょこぴょこ
+const WB = {uL: 30.2, dt: 1.05, gap: .22};                    // 場面1：「かべが くずれるー！ ぬけろー！」 かべが ドミノみたいに たおれて くだける
+const PIT = {uV: 7.4, uJ0: 8.9, uJ1: 10.7};                    // 場面4：「おとしあなだー！ ミミ、ジャンプ！」 おとしあなの うえを ジャンプ
+const sAt = (k, u) => RP.sb[k] + (RP.sb[k + 1] - RP.sb[k]) * prog(k, clamp(u / SCN[k].d, 0, 1));
+function wallZone(){ ensure(); const s = sAt(1, WB.uL + 1.0); return [s - 7.4, s + 7.4, s]; }
 const BOOMS = ["ガタガタッ！", "ドスン！", "ゴゴゴゴッ！", "ひゃあっ！", "ガクン！", "ぐらぐらっ！"];
 function boulder(V){
     const w = BOUL[V.k]; if(!w || V.u < w[0] || V.u > w[1] + 2.2) return null; const ph = (V.u - w[0]) / (w[1] - w[0]);
@@ -309,7 +302,7 @@ function thrillTick(g, R, V){
     const k = V.k; if(k < 0 || R.fin) return; R.ce = R.ce || {};
     if(!R.ce[k]){
         const d = SCN[k].d; let ev = plan(k * 53 + ((R.pho | 0) % 7) + 9, 3, k === 7 ? 11 : d - 3, 4.4, CMIX, 3);
-        const bad = k === 0 ? [0, 18] : k === 2 ? [T2.crank - 1, T2.sp2 + 3.6] : k === 3 ? [T3.push - 1.5, T3.rise0 + .5] : k === 5 ? [T5.drop0 - 2.5, T5.bot + 2] : null;   // もともと しかけの ある ところは さける
+        const bad = k === 0 ? [0, 18] : k === 1 ? [SPK.u0 - 1.5, WB.uL + 4] : k === 4 ? [PIT.uV - 1, PIT.uJ1 + 1.5] : k === 2 ? [T2.crank - 1, T2.sp2 + 3.6] : k === 3 ? [T3.push - 1.5, T3.rise0 + .5] : k === 5 ? [T5.drop0 - 2.5, T5.bot + 2] : null;   // もともと しかけの ある ところは さける
         if(bad) ev = ev.filter((e) => e.t + e.d < bad[0] || e.t > bad[1]);
         R.ce[k] = ev;
     }
@@ -329,6 +322,43 @@ function thrillTick(g, R, V){
         if(b.ph > .78 && !X[kk + "p"]){ X[kk + "p"] = 1; g.sfx("whoosh"); g.sfx("smash"); flash(R, .6, "#fff0c0"); boom(R, "ぎりぎりセーフ！"); if(canSay(R, 2.6) && !(R.usedJ || (R.usedJ = new Set())).has("j04")){ R.usedJ.add("j04"); sayJ(g, R, "j04"); } }
     }
 }
+// ---- 場面1：とげとげの わな／くずれる かべ ----
+//  ・とげ：ゆかの りょうがわから ぴょこぴょこ でてくる（ジープは まんなかを とおる）
+//  ・かべ：みちの みぎがわの かべが ぐらぐら ゆれて、ドミノみたいに みちへ たおれて くだけ、がれきと ほこりが とびちる。ジープは その なかを つきぬける
+function wallGags(D, V, T){
+    const u = V.u, zc = wallZone()[2];
+    // とげ
+    { const sc = sAt(1, SPK.uC);
+        for(let r = 0; r < 7; r++) for(const sd of [-1, 1]){
+            const t0 = SPK.u0 + (6 - r) * .13 + (sd > 0 ? .05 : 0), up = clamp((u - t0) / .28, 0, 1), dn = clamp((u - (SPK.end + r * .08)) / .5, 0, 1); let h = ease(up) * (1 - ease(dn)); if(up > 0 && up < 1) h *= 1 + .25 * Math.sin(up * Math.PI);
+            if(h < .02) continue; const p = pp(sc + (r - 3) * 2.5, sd * 2.3, 0); D.push({m: "ch_spike", x: p.x, y: p.y, z: p.z, yaw: p.yaw, sy: h, sx: 1, sz: 1});
+            if(up > 0 && up < .6) D.push({s: "glow", x: p.x, y: p.y + .3, z: p.z, w: 1.4, h: .8, c: [1, .95, .7], a: .6 * (1 - up / .6)}); } }
+    // かべ
+    for(let i = 0; i < 4; i++){
+        const si = zc - 7.4 + 1.85 + 3.7 * i, st = WB.uL - WB.dt + (i - 1.5) * WB.gap, tt = u - st, p = pp(si, 6.8, 0), th = p.yaw - Math.PI / 2;
+        if(tt < WB.dt){
+            let rx = 0; if(tt < 0){ if(tt > -1.5) rx = .03 * Math.sin(T * 38 + i * 2) * (1 + (-tt < 1 ? 1 : 0)); } else rx = -Math.PI / 2 * Math.pow(tt / WB.dt, 1.7);
+            D.push({m: "ch_wslab", x: p.x, y: p.y, z: p.z, yaw: th, rx});
+            if(tt > -1.6){ for(let q = 0; q < 3; q++){ const ph = (T * .9 + q * .33 + i * .17) % 1, f = pp(si + (q - 1) * 1.1, 6.2 - ph * .6, 5.4 - ph * 5.2); D.push({m: "ch_brick", x: f.x, y: f.y, z: f.z, yaw: T * 4 + q, rx: T * 5, sx: .35, sy: .35, sz: .35}); }   // ぱらぱら こまかい かけらが おちる
+                const dh = pp(si, 6.2, 5.6); D.push({s: "glow", x: dh.x, y: dh.y, z: dh.z, w: 2.4 + (tt + 1.6) * 1.2, h: 1.6, c: [.9, .78, .55], a: .3}); }
+            continue;
+        }
+        const tau = tt - WB.dt;                                // たおれて くだけた あと
+        { const pc = pp(si, 3.8, .6); if(tau < 2.2){ const k = tau / 2.2; D.push({s: "glow", x: pc.x, y: pc.y + 1.2 + tau * 1.6, z: pc.z, w: 5 + tau * 9, h: 4 + tau * 5, c: [.92, .8, .58], a: .62 * (1 - k)}); D.push({s: "glow", x: pc.x, y: pc.y + 3, z: pc.z, w: 3 + tau * 5, h: 3 + tau * 4, c: [1, .95, .8], a: .4 * Math.max(0, 1 - tau / .8)}); } }
+        for(let j = 0; j < 9; j++){
+            const fw = (j % 5 - 2) * 1.0, l0 = 3.8 + ((j % 3) - 1) * 1.7, vl = (j % 2 ? -1 : 1) * (.9 + (j % 3) * .8), vy = 3.2 + (j % 4) * 1.5, ty = Math.min(tau, 1.9), keep = j < 5;
+            let y = .55 + vy * ty - 4.6 * ty * ty; if(y < .35){ y = .35; } const rest = tau > 1.4 && y <= .36, lat = clamp(l0 + vl * Math.min(tau, 1.3) * (rest ? .5 : 1), 1.7, 8), sc = keep ? 1 : (tau < 1.8 ? 1 : Math.max(0, 1 - (tau - 1.8) / .6));
+            if(sc <= 0) continue; const f = pp(si + fw + (tau < 1.4 ? fw * tau * .6 : fw * .84), lat, y - (rest ? 0 : 0)); D.push({m: "ch_brick", x: f.x, y: f.y, z: f.z, yaw: j * 1.3 + (rest ? 0 : T * 6), rx: rest ? 0 : T * 7, sx: 1.25 * sc, sy: 1.25 * sc, sz: 1.25 * sc});
+        }
+    }
+}
+// ---- 場面4：おとしあな（ジープは ジャンプで とびこえる）----
+function pitGag(D, V, T){
+    const sc = sAt(4, (PIT.uJ0 + PIT.uJ1) / 2), p = pp(sc, 0, 0); D.push({m: "ch_pit", x: p.x, y: p.y, z: p.z, yaw: p.yaw - Math.PI / 2});
+    const u = V.u; if(u > PIT.uV - 2 && u < PIT.uJ1 + 2){ for(let q = 0; q < 6; q++){ const ph = (T * .7 + q * .17) % 1, a = q / 6 * TAU, f = pp(sc + Math.sin(a) * 1.8, Math.cos(a) * 1.4, .4 + ph * 2.2); D.push({s: "glow", x: f.x, y: f.y, z: f.z, w: 1.2 + ph, h: 1.2 + ph, c: [.4, .3, .25], a: .35 * (1 - ph)}); } }   // あなから ふきあがる くらい けむり
+    if(u > PIT.uJ0 && u < PIT.uJ1 + 1.2){ const tj = u - PIT.uJ1; if(tj > -.15 && tj < 1.2){ const f = pp(V.s - 1.2, 0, .3); D.push({s: "glow", x: f.x, y: f.y, z: f.z, w: 3 + tj * 6, h: 1.6, c: [.9, .8, .6], a: .5 * Math.max(0, 1 - tj / 1.1)}); } }   // ちゃくちの ほこり
+}
+
 function boulderDraw(D, V, T){
     const b = boulder(V); if(!b || b.vis <= 0) return; const sv = V.s, s = sv - b.gap, w = pp(s, b.lat, WR), sc = WSS * b.vis * 1.15;
     D.push(SPR({m: "ch_wheel", x: w.x, y: w.y + Math.abs(Math.sin(T * 9)) * .12, z: w.z, yaw: w.yaw, rx: s / WR, sx: sc * 1.4, sy: sc, sz: sc * 1.4}, "ch_wheel", "c"));
@@ -354,8 +384,8 @@ function sceneFx(g, R, V){
     if(V.k === 0) return scene0fx(g, R, V);
     const u = V.u, X = R.sx || (R.sx = {}), once = (key, at, fn) => { const kk = V.k + "_" + key; if(!X[kk] && u >= at){ X[kk] = 1; fn(); } };
     dropFx(g, R, V, u, once);
-    const f = FX[V.k]; if(!f) return;
-    f(g, R, V, u, once);
+    const f = FX[V.k]; if(f) f(g, R, V, u, once);
+    seasonFx(g, R, V, u, once);   // きせつの 「どーん」
 }
 // きゅうこうかの はくりょく（スピード線・パシャッと しゃしん・チーズの しぶき）：場面3（つりばしから おちる）と 場面5（ずどーんと おちる）
 function dropFx(g, R, V, u, once){
@@ -363,7 +393,7 @@ function dropFx(g, R, V, u, once){
     R.slA += ((on ? 1 : 0) - R.slA) * .22; speedLines(R, R.slA, "rgba(255,226,120,.8)");
     if(!w) return;
     // しゃしんは ライドで 1回だけ：さいごの おおきな 「ずどーん」の おちる しゅんかん（場面5）。 へんがお 100パターンの どれかが でる
-    if(V.k === 5) once("shot", w[0] + 1.0, () => { const p = R.pho | 0, seen = (g.sv.chPhotos = (g.sv.chPhotos || []).filter((x) => x >= 0 && x < 100)), first = seen.indexOf(p) < 0; if(first) seen.push(p); g.save();
+    if(V.k === 5) once("shot", w[0] + 1.0, () => { const p = R.pho | 0, seen = (g.sv.chPhotos = (g.sv.chPhotos || []).filter((x) => x >= 0 && x < 100)), first = seen.indexOf(p) < 0; if(first) seen.push(p); g.save(); R.fallShot = {n: seen.length, first};   // ゴールで もういちど みせる
         dropPhoto(R, {title: "ずどーん！ へんがお ショット", sub: "🧀 へんがお " + seen.length + "/100" + (first ? "　🆕" : ""), faces: FACES[p % 10], bg: FRAMES[(p / 10) | 0][0], hold: 5600, flashFn: (a, c) => flash(R, a, c), sfx: () => g.sfx("shutter")}); });
     once("wv", w[1], () => { waveWall(R, "rgba(255,210,70,.82)"); confetti(R, ["🧀", "✨", "🧀", "💛"], 26, "burst"); });
 }
@@ -385,11 +415,38 @@ FX[3] = (g, R, V, u, once) => {
     for(let q = 0; q < 6; q++) once("lf" + q, T3.rise0 + q * 1.3, () => g.sfx("lift"));
     once("top", T3.rise1, () => { g.sfx("chime"); });
 };
+// 場面1（かべの めいろ）：とげとげの わな → かべが くずれる
+FX[1] = (g, R, V, u, once) => {
+    once("sp0", SPK.u0 - .2, () => { sayJ(g, R, "j07"); });
+    once("sp1", SPK.u0 + .05, () => { g.sfx("thunk"); g.sfx("boing"); boom(R, "ジャキーン！"); flash(R, .25, "#e8f0ff"); try{ if(navigator.vibrate) navigator.vibrate([40, 30, 60]); }catch(_e){} });
+    once("sp2", SPK.end, () => g.sfx("plop"));
+    const st0 = WB.uL - WB.dt - 1.5 * WB.gap;
+    once("w0", st0 - 1.5, () => { g.sfx("rumble"); });
+    once("w1", st0 - .55, () => { sayJ(g, R, "j12"); g.sfx("rumble"); boom(R, "ガラガラ…！"); });
+    for(let i = 0; i < 4; i++) once("wl" + i, WB.uL - WB.dt + (i - 1.5) * WB.gap + WB.dt, () => { g.sfx(i % 2 ? "crash" : "smash"); if(i === 1){ flash(R, .7, "#fff0c8"); boom(R, "ドッシャーン！"); try{ if(navigator.vibrate) navigator.vibrate([90, 40, 160]); }catch(_e){} } });
+    once("w2", WB.uL + 1.2, () => { g.sfx("whoosh"); g.sfx("rumble"); });
+};
 // 場面4（ひみつこうじょう）：ほのおを ふく せきぞう！
 FX[4] = (g, R, V, u, once) => {
+    once("pv", PIT.uV, () => sayJ(g, R, "j02"));
+    once("pj", PIT.uJ0, () => { g.sfx("boing"); g.sfx("whoosh"); boom(R, "ジャンプ！"); });
+    once("pl", PIT.uJ1, () => { g.sfx("thunk"); flash(R, .25, "#ffe2a8"); });
+    const K = statKind(R), vib = (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_e){} };
     once("rum", T4.fire0 - 3.4, () => g.sfx("rumble")); once("gl", T4.fire0 - 1.3, () => { g.sfx("thunk"); g.sfx("boing"); });
-    once("fire", T4.fire0, () => { g.sfx("fire"); boom(R, "ゴォォォッ！"); flash(R, .55); try{ if(navigator.vibrate) navigator.vibrate([120, 40, 160]); }catch(_e){} });
-    once("fire2", T4.fire0 + 1.4, () => { g.sfx("fire"); });
+    if(K === "fire" || K === "heat"){
+        once("fire", T4.fire0, () => { g.sfx("fire"); boom(R, K === "heat" ? "あっつーい！" : "ゴォォォッ！"); flash(R, .55, K === "heat" ? "#ff7a3a" : "#ffe2a8"); vib([120, 40, 160]); });
+        once("fire2", T4.fire0 + 1.4, () => { g.sfx("fire"); if(K === "heat") flash(R, .3, "#ff5a2a"); });
+        if(K === "heat") once("fire3", T4.fire0 + 2.4, () => flash(R, .3, "#ff8a3a"));
+    } else if(K === "ice"){
+        once("fire", T4.fire0, () => { g.sfx("chime"); g.sfx("sparkle"); boom(R, "ピキーン！"); flash(R, .6, "#cfefff"); vib([60, 30, 60]); });
+        once("ice2", T4.fire0 + 1.0, () => { g.sfx("sparkle"); flash(R, .3, "#bfe8ff"); }); once("ice3", T4.fire0 + 2.1, () => { g.sfx("chime"); flash(R, .25, "#bfe8ff"); });
+    } else if(K === "spin"){
+        once("fire", T4.fire0, () => { g.sfx("whoosh"); g.sfx("sparkle"); boom(R, "まわれ まわれ！"); flash(R, .4, "#e0c8ff"); });
+        once("sp2", T4.fire0 + 1.0, () => g.sfx("whoosh")); once("sp3", T4.fire0 + 2.2, () => g.sfx("boing"));
+    } else {
+        once("fire", T4.fire0, () => { g.sfx("sparkle"); g.sfx("boing"); g.sfx("chime"); boom(R, "ぽーん！ チーズ！"); flash(R, .5, "#fff0a0"); vib([40, 30, 80]); });
+        once("ch2", T4.fire0 + .6, () => g.sfx("thunk")); once("ch3", T4.fire1 + 1.8, () => { g.sfx("plop"); g.sfx("sparkle"); });
+    }
     once("end", T4.fire1 + .2, () => { g.sfx("plop"); });
 };
 // 場面6（フォンデュの かわ）：レールが ない。チーズの ながれに のって ぬるぬる すべる
@@ -407,9 +464,15 @@ FX[7] = (g, R, V, u, once) => {
     const f8 = flashAt8();
     for(let q = 0; q < 3; q++) once("pc" + q, T8.count + .1 + q * .37, () => g.sfx("tick"));
     // （しゃしんは ライドで 1回だけ：さいごの おちる しゅんかん（場面5）。ここでは フラッシュも しゃしんも なし）
+    once("fp", f8 - 1.2, () => showPhoto(g, R));      // おちた しゅんかんに とった しゃしんを ここで みせる（あたらしく とらない・フラッシュなし）
     once("fan", f8 + .5, () => g.sfx("fan"));
     once("stop", 41.6, () => g.sfx("chime"));
 };
+// 10パターンから ランダム（前回と おなじ ものは さける）。テスト用に g._chSt などで きめうち できる
+function pick10(g, over, key){
+    if(g[over] != null) return g[over] | 0;
+    const sv = g.sv || {}, last = sv[key] == null ? -1 : sv[key]; let n = Math.floor(Math.random() * 10); if(n === last) n = (n + 1 + Math.floor(Math.random() * 9)) % 10; sv[key] = n; return n;
+}
 // ---- しゃしん（ポラロイド）：ガクと ミミの 変顔 10 × わく 10 ＝ 100パターン ----
 function pickPhoto(g){
     const seen = new Set((g.sv && g.sv.chPhotos) || []), left = []; for(let i = 0; i < 100; i++) if(!seen.has(i)) left.push(i);
@@ -417,17 +480,17 @@ function pickPhoto(g){
     return pool[Math.floor(Math.random() * pool.length)];
 }
 function showPhoto(g, R){
-    const h = R.h && R.h.photo; if(!h || R.pho == null) return;
-    const p = R.pho, [fa, fb] = FACES[p % 10], [bg, dec] = FRAMES[(p / 10) | 0];
-    const seen = (g.sv.chPhotos = (g.sv.chPhotos || []).filter((x) => x >= 0 && x < 100)), first = seen.indexOf(p) < 0; if(first) seen.push(p); g.save();
+    const h = R.h && R.h.photo; if(!h || R.pho == null || !R.fallShot) return;      // 場面5で おちた しゅんかんに とれた しゃしんが あるときだけ
+    const p = R.pho, [fa, fb] = FACES[p % 10], [bg, dec] = FRAMES[(p / 10) | 0], F = R.fallShot;
     const fs = "font-size:clamp(34px,10vw,64px);line-height:1;display:inline-block;margin:0 .06em;";
     h.innerHTML = "<div style='position:relative;background:" + bg + ";border-radius:4px;padding:12px 4px 8px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)'>" +
         "<span style='position:absolute;left:3px;top:0;font-size:18px'>" + dec + "</span><span style='position:absolute;right:3px;top:0;font-size:18px'>" + dec + "</span><span style='position:absolute;left:3px;bottom:0;font-size:18px'>" + dec + "</span><span style='position:absolute;right:3px;bottom:0;font-size:18px'>" + dec + "</span>" +
         "<span style='" + fs + "transform:rotate(-8deg)'>" + fa + "</span><span style='" + fs + "transform:rotate(7deg)'>" + fb + "</span></div>" +
-        "<div style='margin-top:6px;font-weight:900;color:#333;font-size:clamp(11px,2.8vw,15px);white-space:nowrap'>📸 へんがお " + seen.length + "/100" + (first ? " <b style='color:#e83a4a'>NEW!</b>" : "") + "</div>";
+        "<div style='margin-top:6px;font-weight:900;color:#333;font-size:clamp(11px,2.8vw,15px);line-height:1.3'>📸 ずどーん！ と おちた<br>しゅんかんの しゃしん</div>" +
+        "<div style='font-weight:800;color:#c0392b;font-size:clamp(10px,2.6vw,13px)'>🧀 へんがお " + F.n + "/100" + (F.first ? " <b>NEW!</b>" : "") + "</div>";
     h.style.transition = "none"; h.style.opacity = "0"; h.style.transform = "rotate(14deg) scale(.15)"; h.style.display = "block"; void h.offsetWidth;   // いちど はじめの すがたを かくてい してから ぽんっと おおきく
     h.style.transition = "transform .5s cubic-bezier(.2,1.5,.4,1),opacity .2s"; h.style.opacity = "1"; h.style.transform = "rotate(" + ((p % 7) - 3) * 1.6 + "deg) scale(1)";
-    R.phoShown = true; if(seen.length >= 100 && first) g.ui.toast("🏆 へんがお 100まい コンプリート！", 4200);
+    R.phoShown = true;
 }
 // 場面5（トロッコ きゅうこうか）：のぼり → てっぺんで ひと休み → きゅうこうか → ねこが ハンドルを うばう（スピン）→ ねずみの ホームラン（スピン）→ ひかりの でぐち
 const T5 = {top0: 20.9, top1: 24.0, drop0: 24.3, bot: 28.5, cat0: 29.7, cat1: 33.2, hit: 35.95};
@@ -445,21 +508,6 @@ FX[5] = (g, R, V, u, once) => {
     once("out", 37.4, () => { g.sfx("sparkle"); g.sfx("chime"); flash(R, .6); });
 };
 
-// ---------- チーズを なげる ----------
-function throwCheese(g, R, t, need){
-    const V = R.V, cam = cheese.camera(g, R), fy = cam.yaw, fp = cam.pitch, fx = Math.sin(fy), fz = Math.cos(fy);
-    let best = null, bd = .42;
-    for(const tg of R.targets){ const p = tpos(tg, t, R); if(!p.vis || !p.ok) continue; const dx = p.x - cam.eye[0], dz = p.z - cam.eye[2], dist = Math.hypot(dx, dz); if(dist > 30 || dist < 2) continue;
-        const ang = Math.abs(wrapPi(Math.atan2(dx, dz) - fy)), pit = Math.abs(Math.atan2(p.y - cam.eye[1], dist) - (-fp)); if(ang < bd && pit < .6){ bd = ang; best = {tg, p}; } }
-    const a = [cam.eye[0] + fx * .7, cam.eye[1] - .35, cam.eye[2] + fz * .7];
-    if(!best && need) return false;
-    if(!best){ R.shots.push({t0: t, d: .5, a, b: [cam.eye[0] + fx * 14, cam.eye[1] - 1.2 - fp * 6, cam.eye[2] + fz * 14]}); g.sfx("shot"); return true; }
-    const {tg, p} = best, d = clamp(Math.hypot(p.x - a[0], p.z - a[2]) / 30, .22, .6); R.shots.push({t0: t, d, a, b: [p.x, p.y, p.z]}); g.sfx("shot");
-    tg.hit = t + d; tg.cool = t + d + 3; R.score += 100; R.hits++; R.fx.push({t: t + d, x: p.x, y: p.y, z: p.z, id: tg.id, c: tg.kind === "bomb" ? [1, .6, .3] : tg.kind === "bal" ? [1, .5, .8] : [1, .9, .4]});
-    setTimeout(() => { try{ g.sfx(tg.kind === "bomb" ? "drop" : "hit"); }catch(_e){} }, d * 1000);
-    if(R.hits % 4 === 0 && (!R.cap || g.t > R.cap.until)) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits / 4 | 0) % 4]);
-    return true;
-}
 
 // ---------- 各シーンの しかけ（ねこ・ねずみ・おじゃま）----------
 const Cat = (D, x, y, z, yaw, sc, soot, sq) => D.push(SPR({m: soot ? "ch_cat_soot" : "ch_cat", x, y, z, yaw, sx: sc * (sq ? sq[0] : 1), sy: sc * (sq ? sq[1] : 1), sz: sc * (sq ? sq[0] : 1)}, soot ? "ch_cat_soot" : "ch_cat", 0));
@@ -467,6 +515,7 @@ const Mouse = (D, x, y, z, yaw, sc) => D.push(SPR({m: "ch_mouse", x, y, z, yaw, 
 const stars = (D, x, y, z, T, n, r, sz) => { for(let i = 0; i < n; i++){ const a = T * 3 + i / n * TAU; D.push({s: "star", x: x + Math.cos(a) * r, y: y + Math.sin(a * 2) * .15, z: z + Math.sin(a) * r, w: sz || .5, h: sz || .5, c: [1, .9, .4], a: 1}); } };
 function gags(g, R, D, V, T){
     const k = V.k, u = V.u, sb = RP.sb[k], sl = RP.sb[k + 1] - RP.sb[k], sv = V.s, tau = V.tau; if(k < 0) return;
+    if(k === 1) wallGags(D, V, T); else if(k === 4) pitGag(D, V, T);
     if(k === 0){   // バックで おおきな チーズに ぶつかって、ころがる チーズに おいかけられる！
         const W = wheel0(V), crashS = W.crashS, sw = W.sw, gap = W.gap, e = Math.max(0, (sw - crashS) / 3.3), ub = u - BUMP;
         if(e <= 0){
@@ -523,16 +572,30 @@ function gags(g, R, D, V, T){
     } else if(k === 4){   // ねずみの ひみつこうじょう：ハンマーで ぺしゃんこ → ぽん！
         for(let i = 0; i < 4; i++){ const p = pp(sb + (.12 + i * .22) * sl, (i % 2 ? -1 : 1) * 4.6, 5); D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (i % 2 ? -1 : 1) * .9, sx: 1.4, sy: 1.4, sz: 1.4}); }
         for(let i = 0; i < 3; i++){ const p = pp(sb + (.2 + i * .28) * sl, 0, 9.4); D.push({m: "ch_hammer", x: p.x, y: p.y, z: p.z, yaw: p.yaw, rx: Math.sin(T * 2 + i * 1.6) * .9, sx: 1.3, sy: 1.3, sz: 1.3}); }
-        // ほのおを ふく 石像！ いたずらネズミが あたまの うえで チーズを かかえて ひとり しゃべる
-        { const hs = RP.sb[4] + sl * prog(4, .4), st = pp(hs + 11.5, -3.9, 0), yw = Math.atan2(V.x - st.x, V.z - st.z), fx = Math.sin(yw), fz = Math.cos(yw), f0 = T4.fire0, f1 = T4.fire1;
+        // しゃべる 石像（10パターン）：ほのお・あつさ・まわれ・こおり・きょだいチーズ。 いたずらネズミが あたまの うえで チーズを かかえて ひとり しゃべる
+        { const hs = RP.sb[4] + sl * prog(4, .4), st = pp(hs + 11.5, -3.9, 0), yw = Math.atan2(V.x - st.x, V.z - st.z), fx = Math.sin(yw), fz = Math.cos(yw), f0 = T4.fire0, f1 = T4.fire1, K = statKind(R), pc = PAL[K];
             const warn = clamp((u - (f0 - 1.6)) / 1.2, 0, 1) * (1 - clamp((u - f1) / 1.2, 0, 1)), I = u > f0 && u < f1 ? Math.sin(clamp((u - f0) / (f1 - f0), 0, 1) * Math.PI) : 0, mx = st.x + fx * 2.1, mz = st.z + fz * 2.1, my = 6.7;
             D.push({m: "ch_statue", x: st.x, y: 0, z: st.z, yaw: yw, sx: 1, sy: 1, sz: 1});
-            for(const sd of [-1, 1]) D.push({s: "glow", x: st.x + fx * 2.0 + fz * sd * .95, y: 8.25, z: st.z + fz * 2.0 - fx * sd * .95, w: .8 + warn * .9 + I * .6, h: .8 + warn * .9 + I * .6, c: [1, .35, .1], a: .45 + .5 * warn});
-            if(warn > 0) D.push({s: "glow", x: mx, y: my, z: mz, w: 1.4 + 2.6 * I, h: 1.2 + 2.4 * I, c: [1, .55, .15], a: .35 + .55 * Math.max(warn * .5, I)});
-            if(I > .02){ const tx = V.x, ty = V.y + 1.6, tz = V.z;
-                for(let i = 0; i < 56; i++){ const f = ((T * 1.7 + i * .0179 + (i % 7) * .13) % 1), sw = (.25 + f * 1.5), jx = Math.sin(i * 12.9 + T * 7) * sw, jy = Math.cos(i * 7.7 + T * 6) * sw * .8;
-                    D.push({s: "glow", x: lerp(mx, tx, f * .97) + jx * fz, y: lerp(my, ty, f * .97) + jy + f * .6, z: lerp(mz, tz, f * .97) - jx * fx, w: .5 + f * 2.4 * I, h: .5 + f * 2.4 * I, c: [1, .85 - .6 * f, .25 - .2 * f], a: (1 - f * .45) * I * .8}); } }
-            { const hop = I > .05 ? Math.abs(Math.sin(T * 9)) * .7 : Math.abs(Math.sin(T * 3)) * .1; Mouse(D, st.x + fx * 1.0, 10.5 + hop, st.z + fz * 1.0, yw, 1.4); D.push({m: "ch_cheese", x: st.x + fx * 1.0 - fz * .7, y: 12.0 + hop, z: st.z + fz * 1.0 + fx * .7, yaw: T * 2, sx: 1.4, sy: 1.4, sz: 1.4}); } }
+            for(const sd of [-1, 1]) D.push({s: "glow", x: st.x + fx * 2.0 + fz * sd * .95, y: 8.25, z: st.z + fz * 2.0 - fx * sd * .95, w: .8 + warn * .9 + I * .6, h: .8 + warn * .9 + I * .6, c: pc, a: .45 + .5 * warn});   // 目が ひかる
+            if(warn > 0) D.push({s: "glow", x: mx, y: my, z: mz, w: 1.4 + 2.6 * I, h: 1.2 + 2.4 * I, c: K === "ice" ? [.6, .9, 1] : K === "cheese" ? [1, .9, .35] : K === "spin" ? [.8, .5, 1] : [1, .55, .15], a: .35 + .55 * Math.max(warn * .5, I)});
+            if((K === "fire" || K === "heat" || K === "ice") && I > .02){ const tx = V.x, ty = V.y + 1.6, tz = V.z, hot = K === "heat" ? 1.35 : 1, cold = K === "ice";
+                for(let i = 0; i < (K === "heat" ? 72 : 56); i++){ const f = ((T * 1.7 + i * .0179 + (i % 7) * .13) % 1), sw = (.25 + f * 1.5), jx = Math.sin(i * 12.9 + T * 7) * sw, jy = Math.cos(i * 7.7 + T * 6) * sw * .8;
+                    D.push({s: cold ? "star" : "glow", x: lerp(mx, tx, f * .97) + jx * fz, y: lerp(my, ty, f * .97) + jy + (cold ? -f * .4 : f * .6), z: lerp(mz, tz, f * .97) - jx * fx, w: (.5 + f * 2.4 * I) * hot * (cold ? .7 : 1), h: (.5 + f * 2.4 * I) * hot * (cold ? .7 : 1), c: cold ? [.62 + .38 * f, .92, 1] : K === "heat" ? [1, .55 - .5 * f, .12 - .1 * f] : [1, .85 - .6 * f, .25 - .2 * f], a: (1 - f * .45) * I * .8}); } }
+            // あつさ：ジープの まわりが ゆらゆら あかく ひかる
+            if(K === "heat" && I > .02) for(let i = 0; i < 18; i++){ const a = i / 18 * TAU + T * 1.3, r = 2.4 + Math.sin(T * 3 + i) * .6; D.push({s: "glow", x: V.x + Math.cos(a) * r, y: V.y + 1.2 + Math.sin(T * 4 + i * 2) * .9, z: V.z + Math.sin(a) * r, w: 1.6, h: 2.2, c: [1, .3, .1], a: .3 * I}); }
+            // こおり：ゆきの けっしょうが ふりそそぎ、つららが にょきにょき。 ジープも うっすら 青く
+            if(K === "ice" && u > f0 - .3 && u < f1 + 2.2){ const iu = clamp((u - f0 + .3) / 1.2, 0, 1) * (1 - clamp((u - f1 - .6) / 1.6, 0, 1));
+                for(let i = 0; i < 40; i++){ const a = i * 2.399 + T * .35, r = 1.6 + (i * 37 % 7) * .6, ph = (T * .6 + i * .137) % 1; D.push({s: "star", x: V.x + Math.cos(a) * r, y: V.y + 5 - ph * 5, z: V.z + Math.sin(a) * r, w: .32 + (i % 3) * .1, h: .32 + (i % 3) * .1, c: [.85, .95, 1], a: iu * .9}); }
+                for(let i = 0; i < 12; i++){ const q = pp(hs + 2 + i * 1.5, (i % 2 ? -1 : 1) * (2.6 + (i % 3) * .5), 0), g2 = ease(clamp((u - f0 - i * .12) / .5, 0, 1)) * (1 - clamp((u - f1 - .6) / 1.6, 0, 1)); if(g2 > .02) D.push({m: "ch_icicle", x: q.x, y: 7.2 - (1 - g2) * 2.8, z: q.z, yaw: i, sx: .9, sy: g2 * 1.6, sz: .9}); }
+                D.push({s: "glow", x: V.x, y: V.y + 1.2, z: V.z, w: 5, h: 3, c: [.55, .85, 1], a: .26 * iu}); }
+            // まわれ：にじいろの ほしが うずを まく
+            if(K === "spin" && u > f0 - .2 && u < f1 + .6){ const su = clamp((u - f0 + .2) / .5, 0, 1) * (1 - clamp((u - f1) / .6, 0, 1));
+                for(let i = 0; i < 48; i++){ const a = i / 48 * TAU * 3 + T * 4 * (R.sdir || 1), r = 1.2 + (i / 48) * 3.4; D.push({s: "star", x: V.x + Math.cos(a) * r, y: V.y + .6 + (i / 48) * 3.4, z: V.z + Math.sin(a) * r, w: .5, h: .5, c: [[1, .5, .8], [.5, .8, 1], [1, .9, .3]][i % 3], a: su * .9}); } }
+            // チーズくれー：おおきな チーズが ゆかから ぽーん！（ひかりの たまと キラキラ）
+            if(K === "cheese" && u > f0 - .1 && u < f1 + 3.4){ const cu = clamp((u - f0) / 1.2, 0, 1), out = clamp((u - f1 - 1.8) / 1.2, 0, 1), cp = pp(hs + 9, 5.6, 0), by = -4 + 6.4 * ease(cu) + Math.abs(Math.sin((u - f0) * 5)) * .5 * (1 - cu) - out * 3, sc = 3.4 * (1 - out);
+                if(sc > .05){ D.push({m: "ch_gcheese", x: cp.x, y: by, z: cp.z, yaw: T * .8, sx: sc, sy: sc, sz: sc}); D.push({s: "glow", x: cp.x, y: by + 2.4, z: cp.z, w: 9, h: 9, c: [1, .88, .35], a: .32 * cu * (1 - out)});
+                    for(let i = 0; i < 16; i++){ const a = i / 16 * TAU + T, r = 3.2 + Math.sin(T * 3 + i) * .5; D.push({s: "star", x: cp.x + Math.cos(a) * r, y: by + 1.6 + Math.sin(a * 2 + T * 2) * 1.2, z: cp.z + Math.sin(a) * r, w: .6, h: .6, c: [1, .92, .4], a: .85 * cu * (1 - out)}); } } }
+            { const hop = I > .05 || (K === "cheese" && u > f0 && u < f1 + 1) ? Math.abs(Math.sin(T * 9)) * .7 : Math.abs(Math.sin(T * 3)) * .1; Mouse(D, st.x + fx * 1.0, 10.5 + hop, st.z + fz * 1.0, yw, 1.4); D.push({m: "ch_cheese", x: st.x + fx * 1.0 - fz * .7, y: 12.0 + hop, z: st.z + fz * 1.0 + fx * .7, yaw: T * 2, sx: 1.4, sy: 1.4, sz: 1.4}); } }
         { const hs = RP.sb[4] + sl * prog(4, .78), uu = u - 28.6, p = pp(hs + 7, uu > 4.4 ? 6 * ease(uu - 4.4) : 0, 0); let sq = [1, 1]; if(uu > 1.2 && uu < 3.2) sq = [1.7, .14]; else if(uu >= 3.2 && uu < 4.6){ const q = (uu - 3.2) / 1.4; sq = [1.7 - .7 * q, .14 + .86 * q + Math.sin(q * 9) * .18 * (1 - q)]; }
             if(uu > 0) Cat(D, p.x, p.y, p.z, p.yaw + Math.PI, .65, false, sq); if(uu > 1.2 && uu < 1.5){ D.push({m: "ch_pan", x: p.x, y: 2.2, z: p.z, yaw: p.yaw, sx: 1.6, sy: 1.6, sz: 1.6}); } if(uu > 3.2 && uu < 4.6) stars(D, p.x, 2.0, p.z, T, 5, .8); }
         { const p = pp(sb + .3 * sl, 5, .6); Mouse(D, p.x, p.y + Math.abs(Math.sin(T * 6)) * .1, p.z, p.yaw - 1.2, 1.2); }
@@ -587,16 +650,12 @@ function gags(g, R, D, V, T){
                 if(uf > -.05 && uf < .4) D.push({s: "glow", x: cn.x + fx * 2.6, y: 2.2, z: cn.z + fz * 2.6, w: 6 * (1 - uf), h: 6 * (1 - uf), c: [1, .95, .6], a: .95 - uf * 1.5});
                 if(uf > 0 && uf < 3) for(let i = 0; i < 90; i++){ const t = uf - i * .006; if(t < 0) continue; const sp = 7 + (i % 5) * 1.2, ox = Math.sin(i * 91.7) * 2.6, oy = Math.cos(i * 37.3) * 1.6;
                     D.push({s: "star", x: cn.x + fx * (2.6 + t * sp) + fz * ox * t, y: 2.4 + t * (5 + oy) - 4.4 * t * t, z: cn.z + fz * (2.6 + t * sp) - fx * ox * t, w: .5, h: .5, c: [[1, .5, .8], [.4, .8, 1], [1, .9, .3], [.6, 1, .6], [1, .6, .3]][i % 5], a: Math.max(0, 1 - t / 3)}); } } }
-        // ---- フォトスポット：カメラの ねこ と ひかりばんの ねずみ ----
-        { const sH = sb + sl * prog(7, .58), jp = pp(sH, 0, 0), cm = pp(sH + 7.4, -2.5, 0), yw = Math.atan2(jp.x - cm.x, jp.z - cm.z), fx = Math.sin(yw), fz = Math.cos(yw), f8 = flashAt8(), uf = u - f8;
+        // ---- ゴール前の おまつり：ねずみと おおきな チーズ（ここでは しゃしんを とらない。「おちた しゅんかんの しゃしん」を がめんに だすだけ）----
+        { const sH = sb + sl * prog(7, .58), jp = pp(sH, 0, 0), f8 = flashAt8();
             if(u > 17 && u < f8 + 6.5){
-                D.push({m: "ch_cam", x: cm.x, y: 0, z: cm.z, yaw: yw, sx: 1.5, sy: 1.5, sz: 1.5});
-                const cnt = u > T8.count && u < f8 + .2;
-                const tp = pp(sH + 7.4, 0, 0), tx = tp.x - cm.x, tz = tp.z - cm.z, tl = Math.hypot(tx, tz) || 1; Cat(D, cm.x + tx / tl * 1.7, Math.abs(Math.sin(T * (cnt ? 16 : 6))) * (cnt ? .22 : .06), cm.z + tz / tl * 1.7, yw, .5, false);
-                const rp = pp(sH + 7.0, 3.6, 0); Mouse(D, rp.x, Math.abs(Math.sin(T * 6)) * .16, rp.z, Math.atan2(jp.x - rp.x, jp.z - rp.z), 1.2); D.push({m: "ch_gcheese", x: rp.x + fz * .9, y: 1.5, z: rp.z - fx * .9, yaw: T * 1.8, sx: .9, sy: 1.3, sz: .9});
-                if(uf > -.1 && uf < .7){ const k2 = Math.max(0, 1 - Math.max(0, uf) / .7); D.push({s: "glow", x: cm.x + fx * .9, y: 2.4, z: cm.z + fz * .9, w: 11 * k2 + 1, h: 11 * k2 + 1, c: [1, 1, .95], a: Math.min(1, k2 + .2)});
-                    for(let i = 0; i < 16; i++){ const a = i / 16 * TAU; D.push({s: "star", x: cm.x + fx * 1.2 + Math.cos(a) * (uf + .1) * 5, y: 2.4 + Math.sin(a * 2) * (uf + .1) * 3, z: cm.z + fz * 1.2 + Math.sin(a) * (uf + .1) * 5, w: .7 * k2, h: .7 * k2, c: [1, .95, .6], a: k2}); } } }
+                const rp = pp(sH + 7.0, 3.6, 0), fx = Math.sin(Math.atan2(jp.x - rp.x, jp.z - rp.z)), fz = Math.cos(Math.atan2(jp.x - rp.x, jp.z - rp.z)); Mouse(D, rp.x, Math.abs(Math.sin(T * 6)) * .16, rp.z, Math.atan2(jp.x - rp.x, jp.z - rp.z), 1.2); D.push({m: "ch_gcheese", x: rp.x + fz * .9, y: 1.5, z: rp.z - fx * .9, yaw: T * 1.8, sx: .9, sy: 1.3, sz: .9}); }
             // ステーションの スタッフ（ゴールの あと、ジープを むかえて てを ふる）
             if(u > 28) for(let i = 0; i < 4; i++){ const sx = -39 - i * 3.4, sz = (i % 2 ? -1 : 1) * 6.3, m = "guest" + ((i * 2 + 1) % 6), wx = SX + SCN[7].cx + sx, wz = SZ + HALL.zb + sz; D.push({m, p: m, x: wx, y: .5 + Math.abs(Math.sin(T * 5 + i * 1.7)) * .2, z: wz, yaw: (i % 2 ? Math.PI : 0) + Math.PI / 2 + (i % 2 ? -.15 : .15)}); } }
     }
 }
+export const __t4 = () => T4;   // テスト用

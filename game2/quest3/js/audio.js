@@ -8,9 +8,9 @@ export const BGM = {
 };
 const ONESHOT = {ending: 1, save: 1};
 export const Audio2 = {
-    mode: (() => { try{ return localStorage.getItem("areq3_amode") === "mp3" ? "mp3" : "synth"; }catch(_e){ return "synth"; } })(), vol: 0.5, seVol: 0.6, on: true, cur: "", map: {}, one: null, fade: null, ac: null, unlocked: false, bad: {},
+    mode: (() => { try{ return localStorage.getItem("areq3_amode") === "mp3" ? "mp3" : "synth"; }catch(_e){ return "synth"; } })(), vol: 1, seVol: 1, on: true, cur: "", map: {}, one: null, fade: null, ac: null, unlocked: false, bad: {},
     init(cfg){
-        this.on = cfg.sound !== false; this.vol = cfg.bgmVol == null ? .5 : cfg.bgmVol; this.seVol = cfg.seVol == null ? .6 : cfg.seVol;
+        this.on = cfg.sound !== false; this.vol = cfg.bgmVol == null ? 1 : cfg.bgmVol; this.seVol = cfg.seVol == null ? 1 : cfg.seVol;
         const unlock = () => { this.unlocked = true; try{ const A = window.AudioContext || window.webkitAudioContext; if(A && !this.ac) this.ac = new A(); if(this.ac && this.ac.state === "suspended") this.ac.resume(); }catch(_e){} this.sync(); };
         ["pointerdown", "keydown", "touchend"].forEach((ev) => addEventListener(ev, unlock, {passive: true}));
         document.addEventListener("visibilitychange", () => this.sync());

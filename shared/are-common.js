@@ -1,15 +1,17 @@
 "use strict";
-// ===== ARE 共通：設定(T023)・エラーの記録(T028)・アプリとして入れる案内(T033) =====
+// ===== ARE 共通：設定(T023)・エラーの記録(T028)・アプリ化する案内(T033) =====
 // すべて この端末の中だけで 動きます（サーバーには何も送りません）。
 (function(){
   const KEY = "are_settings", ELOG = "are_errlog";
   const SELF = document.currentScript && document.currentScript.src ? document.currentScript.src : location.href;
   const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(_e){ return d; } };
   const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(_e){} };
-  let cfg = {big:false, calm:false, mute:false, hc:0, saver:false, vib:true, vol:2, brk:1, wake:true, ap:true, auto:true, mlook:true};
+  let cfg = {big:false, calm:false, mute:false, hc:0, saver:false, vib:true, vol:2, brk:1, wake:true, ap:true, auto:true, mlook:false};
   try{ Object.assign(cfg, JSON.parse(lsGet(KEY, "{}"))); }catch(_e){}
   // ★ 「個々の せっていは はじめから オン」：前から つかっている人にも 1回だけ、休けいのおしらせ・画面を つけたまま を オンにする（そのあと 自分で変えた分は そのまま）
   if(!cfg.dv){ cfg.dv = 1; if(!cfg.brk) cfg.brk = 1; cfg.wake = true; if(cfg.mlook == null) cfg.mlook = true; try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_e){} }
+  // ★ マウスを ドラッグしても 勝手に「みまわす」に ならない（2026-12-06）：「マウスで見渡す」は はじめから オフ。まえから つかっている人も 1回だけ オフに もどす（オンに したい人は ⚙ から）
+  if((cfg.dv | 0) < 2){ cfg.dv = 2; cfg.mlook = false; try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_e){} }
   const save = () => lsSet(KEY, JSON.stringify(cfg));
   window.AREsettings = {get: () => Object.assign({}, cfg)};
   window.addEventListener("storage", (e) => { if(e.key === KEY){ try{ Object.assign(cfg, JSON.parse(e.newValue || "{}")); }catch(_e){} } });
@@ -27,7 +29,7 @@
     saver: {ja: "省エネ・省データ", en: "Battery / data saver", zh: "省电·省流量", ko: "절전·데이터 절약"},
     vib: {ja: "ふるえ", en: "Vibration", zh: "震动", ko: "진동"},
     vol: {ja: "音の大きさ", en: "Volume", zh: "音量", ko: "음량"},
-    volv: {ja: ["しずか", "ふつう", "大きめ"], en: ["Quiet", "Normal", "Loud"], zh: ["安静", "普通", "较大"], ko: ["조용히", "보통", "크게"]},
+    volv: {ja: ["しずか", "ふつう", "最大"], en: ["Quiet", "Normal", "Max"], zh: ["安静", "普通", "最大"], ko: ["조용히", "보통", "최대"]},
     brk: {ja: "休けいの おしらせ", en: "Break reminder", zh: "休息提醒", ko: "휴식 알림"},
     brkv: {ja: ["なし", "30分ごと", "60分ごと"], en: ["Off", "Every 30 min", "Every 60 min"], zh: ["关闭", "每30分钟", "每60分钟"], ko: ["끔", "30분마다", "60분마다"]},
     brkMsg: {ja: "☕ 30分あそんだよ。ひとやすみ しよう！（目と手を休めてね）", en: "☕ Time for a short break! Rest your eyes and hands.", zh: "☕ 玩了一会儿啦，休息一下吧！（让眼睛和手歇歇）", ko: "☕ 잠깐 쉬어요! 눈과 손을 쉬게 해주세요."},
@@ -40,7 +42,7 @@
     off1: {ja: "オフライン準備", en: "Offline ready", zh: "离线准备", ko: "오프라인 준비"},
     off2: {ja: "いま 準備する", en: "Prepare now", zh: "现在准备", ko: "지금 준비"},
     off3: {ja: "（1分 ネットに つなげば、あとは オフラインで あそべます）", en: "(Stay online for a minute and the rest works offline.)", zh: "（联网1分钟后，其余可离线游玩）", ko: "(1분만 인터넷에 연결하면 나머지는 오프라인으로 즐길 수 있어요)"},
-    inst: {ja: "アプリとして入れる", en: "Install as an app", zh: "安装为应用", ko: "앱으로 설치"},
+    inst: {ja: "アプリ化する", en: "Install as an app", zh: "安装为应用", ko: "앱으로 설치"},
     instB: {ja: "ホームに 追加する", en: "Add to home screen", zh: "添加到主屏幕", ko: "홈 화면에 추가"},
     instI: {ja: "Safariの「共有」→「ホーム画面に追加」で 入れられます。", en: "In Safari: Share → Add to Home Screen.", zh: "在 Safari 中：分享 → 添加到主屏幕。", ko: "Safari: 공유 → 홈 화면에 추가."},
     instA: {ja: "ブラウザのメニューの「インストール」または「ホーム画面に追加」で 入れられます。", en: "Use the browser menu: Install / Add to Home screen.", zh: "使用浏览器菜单：安装 / 添加到主屏幕。", ko: "브라우저 메뉴의 설치 / 홈 화면에 추가를 사용하세요."},
@@ -74,18 +76,19 @@
     b.classList.remove("are-hc1", "are-hc2"); if(cfg.hc) b.classList.add("are-hc" + cfg.hc);
     document.querySelectorAll("img:not([loading])").forEach((i) => { i.loading = "lazy"; });
     try{ document.querySelectorAll("audio,video").forEach((m) => { m.muted = !!cfg.mute; }); }catch(_e){}
+    try{ if(typeof bnodes !== "undefined") bnodes.forEach((g) => { g.gain.value = boostK(); }); }catch(_e){}
     if(cfg.mute){ try{ window.AREVoice && AREVoice.stop(); }catch(_e){} }
   }
   // 音を消す：あとから鳴らす音にも 効くように
   try{
     const op = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function(){ if(cfg.mute) this.muted = true; return op.apply(this, arguments); };
+    HTMLMediaElement.prototype.play = function(){ if(cfg.mute) this.muted = true; try{ if(!this.__areB && typeof mediaHook === "function") mediaHook(this); }catch(_e){} return op.apply(this, arguments); };
   }catch(_e){}
 
-  // 音量の 上限（とつぜんの 大音量を ふせぐ）
+  // 音量の 上限（「最大」は 1.0 まで。 さらに 下の 「音の ブースト」で 大きく する）
   try{
     const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "volume");
-    if(d && d.set) Object.defineProperty(HTMLMediaElement.prototype, "volume", {get: d.get, set(v){ d.set.call(this, Math.min(Number(v) || 0, [.3, .6, .85][cfg.vol == null ? 2 : cfg.vol] || .85)); }, configurable:true});
+    if(d && d.set) Object.defineProperty(HTMLMediaElement.prototype, "volume", {get: d.get, set(v){ d.set.call(this, Math.min(Number(v) || 0, [.5, .8, 1][cfg.vol == null ? 2 : cfg.vol] || 1)); }, configurable:true});
   }catch(_e){}
   // ふるえ（バイブ）：ゲームから AREvib(ms) で よぶ。⚙でオフにできる
   window.AREvib = (ms) => { try{ if(cfg.vib && !cfg.saver && navigator.vibrate) navigator.vibrate(ms || 30); }catch(_e){} };
@@ -106,7 +109,7 @@
   window.addEventListener("unhandledrejection", (e) => logErr("promise: " + (e.reason && e.reason.message || e.reason), ""));
   const errText = () => { let L = []; try{ L = JSON.parse(lsGet(ELOG, "[]")); }catch(_e){} return "ARE エラー記録\n端末: " + navigator.userAgent + "\n画面: " + innerWidth + "x" + innerHeight + "\n" + L.map((x) => x.t + " " + x.u + " " + x.m + " (" + x.w + ")").join("\n"); };
 
-  // ---- アプリとして入れる ----
+  // ---- アプリ化する ----
   let dip = null;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dip = e; });
 
@@ -174,12 +177,39 @@
       else if(!cfg.wake && wl){ await wl.release(); wl = null; }
     }catch(_e){ wl = null; }
   }
+  // ---- 音を 大きく（最大音量）：AudioContext の 出口に ゲイン＋リミッターを はさみ、 <audio> も おなじ 道に とおす ----
+  //  「音の大きさ：最大」のとき BOOST ばい（ひずまないよう リミッターつき）。 iPhone／iPad は 本体の ボリュームに まかせる。
+  const BOOST = [1, 1.25, 2.4];
+  const boostK = () => BOOST[cfg.vol == null ? 2 : cfg.vol] || 1;
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const bnodes = [];
+  function boostCtx(c){
+    if(IOS) return;
+    try{
+      const gain = c.createGain(), comp = c.createDynamicsCompressor();
+      comp.threshold.value = -4; comp.knee.value = 3; comp.ratio.value = 20; comp.attack.value = .002; comp.release.value = .09;
+      gain.gain.value = boostK(); gain.connect(comp); comp.connect(c.destination);
+      Object.defineProperty(c, "destination", {get(){ return gain; }, configurable: true});
+      c.__areGain = gain; bnodes.push(gain);
+    }catch(_e){}
+  }
+  let mctx = null;
+  function mediaHook(el){
+    if(IOS || el.__areB || cfg.vol === 0) return;
+    try{
+      const u = new URL(el.currentSrc || el.src || "", location.href); if(u.origin !== location.origin && u.protocol !== "blob:" && u.protocol !== "data:") return;
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      if(!mctx) mctx = new AC();
+      if(mctx.state !== "running"){ try{ mctx.resume(); }catch(_e){} if(mctx.state !== "running") return; }   // まだ 動いて いない あいだは ふつうの 道（あとで 動いたら つぎから）
+      const src = mctx.createMediaElementSource(el); src.connect(mctx.destination); el.__areB = 1;
+    }catch(_e){ el.__areB = 1; }
+  }
   // ---- ほかの 画面に いる あいだは 音を とめる（AudioContext と メディア）----
   const ctxs = [];
   try{
     ["AudioContext", "webkitAudioContext"].forEach((nm) => {
       const C = window[nm]; if(!C || C.__are) return;
-      const W = function(...a){ const c = new C(...a); ctxs.push(c); return c; };
+      const W = function(...a){ const c = new C(...a); ctxs.push(c); boostCtx(c); return c; };
       W.prototype = C.prototype; W.__are = 1; try{ Object.setPrototypeOf(W, C); }catch(_e){} window[nm] = W;
     });
   }catch(_e){}

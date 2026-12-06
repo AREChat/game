@@ -1507,7 +1507,7 @@ ACT.dlgok = () => { const v = ($("dlgIn") || {}).value || "", f = G.dlg.fn; G.dl
 // ---------------------------------------------------------------- タイトル
 function viewTitle(){
     G.draft = null;
-    return '<div id="tm" class="win"><button class="opt" data-a="tNew">はじめから</button><button class="opt" data-a="tLoad">つづきから</button><button class="opt" data-a="tHelp">あそびかた</button><button class="opt" data-a="tSet">せってい</button><button class="opt" data-a="tMovie">🎬 しょうかい映像</button>' + '<button class="opt" data-a="tPad">🎮 ボタン設定</button>' + (window.AREGameNav && AREGameNav.canShow() ? '<button class="opt" data-a="tGames">🎮 ほかのゲーム</button>' : "") + (G.installEv ? '<button class="opt" data-a="tInstall">📲 アプリとして インストール</button>' : "") + '<button class="opt" data-a="tCheat">🔑 チート</button></div>' +
+    return '<div id="tm" class="win"><button class="opt" data-a="tNew">はじめから</button><button class="opt" data-a="tLoad">つづきから</button><button class="opt" data-a="tHelp">あそびかた</button><button class="opt" data-a="tSet">せってい</button><button class="opt" data-a="tMovie">🎬 しょうかい映像</button>' + '<button class="opt" data-a="tPad">🎮 ボタン設定</button>' + (window.AREGameNav && AREGameNav.canShow() ? '<button class="opt" data-a="tGames">🎮 他のゲームへ</button>' : "") + (G.installEv ? '<button class="opt" data-a="tInstall">📲 アプリ化する</button>' : "") + '<button class="opt" data-a="tCheat">🔑 チート</button></div>' +
         '<div class="foot">ARE QUEST 〜そういうときは、AREだ！〜　／　タップ・矢印キー+Enter・コントローラー（A=けってい B=もどる）で えらべます</div>';
 }
 ACT.tGames = () => { if(window.AREGameNav) AREGameNav.open({before: () => { try{ if(window.tqAutoSave && G.S) tqAutoSave(); }catch(_e){} }}); };
@@ -1686,7 +1686,7 @@ ACT.hBack = () => { if(G.helpFrom === "menu"){ G.mode = "menu"; G.menuTab = "mai
 function viewSettings(){
     const s = G.set, sp = ["ふつう", "はやい", "すごくはやい"][s.speed || 0], pad = {auto:"じどう", on:"ひょうじ", off:"ひひょうじ"}[s.pad || "auto"];
     return '<div class="win panel sm scroll"><h2>⚙️ せってい</h2><div class="card"><div class="row"><button class="btn" data-a="sVoice">🔊 声（読み上げ）：' + (s.voice ? "オン" : "オフ") + '</button></div><div class="meta">ブラウザの 設定で ゆるされていないと 鳴りません。</div></div>' +
-        '<div class="card"><div class="row"><button class="btn" data-a="sBgm">🎵 BGM：' + (s.bgm === false ? "オフ" : "オン") + '</button><button class="btn sub" data-a="sBgmVol">音量：' + ["小", "中", "大"][s.bgmVol == null ? 1 : s.bgmVol] + '</button></div><div class="meta">曲は game/bgm/ に置いた mp3 が 鳴ります（ずっと ループ）。</div></div>' +
+        '<div class="card"><div class="row"><button class="btn" data-a="sBgm">🎵 BGM：' + (s.bgm === false ? "オフ" : "オン") + '</button><button class="btn sub" data-a="sBgmVol">音量：' + ["小", "中", "最大"][s.bgmVol == null ? 2 : s.bgmVol] + '</button></div><div class="meta">曲は game/bgm/ に置いた mp3 が 鳴ります（ずっと ループ）。</div></div>' +
         (G.S ? '<div class="card"><div class="meta">自分の よびかた（一人称）</div><div class="row">' + TQ_PRONS.map((p) => '<button class="btn' + (tqPronKey() === p[0] ? "" : " sub") + '" data-a="sPron" data-v="' + p[0] + '">' + esc(p[0] === "name" ? G.S.name : p[1]) + '</button>').join("") + '</div></div>' : "") +
         '<div class="card"><div class="row"><button class="btn" data-a="sSpeed">⏩ オート戦闘の はやさ：' + sp + '</button></div></div>' +
         '<div class="card"><div class="row"><button class="btn" data-a="sPad">🎮 タッチ ボタン：' + pad + '</button><button class="btn sub" data-a="sFull">全画面</button></div><div class="meta">スマホ・タブレットは よこむき が おすすめ。</div></div>' +
@@ -1696,7 +1696,7 @@ ACT.sVoice = () => { G.set.voice = !G.set.voice; if(!G.set.voice) tqSpeakStop();
 function tqPronKey(){ return (G.S && G.S.pron) || (G.S && G.S.sex === "f" ? "watashi" : "boku"); }
 ACT.sPron = (v) => { if(G.S && TQ_PRONS.some((p) => p[0] === v)){ G.S.pron = v; tqAutoSave(); } render(); };
 ACT.sBgm = () => { G.set.bgm = G.set.bgm === false; tqSettingsSave(); if(G.set.bgm === false) tqBgmStop(); else tqBgmSync(); $("btnBgm").textContent = G.set.bgm === false ? "BGM：オフ" : "BGM：オン"; render(); };
-ACT.sBgmVol = () => { G.set.bgmVol = ((G.set.bgmVol == null ? 1 : G.set.bgmVol) + 1) % 3; tqSettingsSave(); tqBgmSync(); render(); };
+ACT.sBgmVol = () => { G.set.bgmVol = ((G.set.bgmVol == null ? 2 : G.set.bgmVol) + 1) % 3; tqSettingsSave(); tqBgmSync(); render(); };
 ACT.sSpeed = () => { G.set.speed = ((G.set.speed || 0) + 1) % 3; tqSettingsSave(); render(); };
 ACT.sPad = () => { G.set.pad = G.set.pad === "auto" ? "on" : G.set.pad === "on" ? "off" : "auto"; tqSettingsSave(); render(); };
 ACT.sFull = () => toggleFullscreen();

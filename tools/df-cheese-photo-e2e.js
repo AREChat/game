@@ -58,7 +58,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(r.mode === "ride", "のれた");
     check(r.shutter === 1, "シャッターの おとは ライドで 1回だけ（" + r.shutter + "）");
     check(r.cards === 1 && r.k5 === 1 && r.kOther === 0, "しゃしんカードは 場面5 の 1回だけ（" + r.cards + " / 場面5 " + r.k5 + " / ほか " + r.kOther + "）");
-    check(r.finale === 0, "フィナーレの しゃしんは なくなった");
+    check(r.finale > 0, "フィナーレでは おちた しゅんかんに とれた しゃしんを みせる（あたらしく とらない）");
     check(/1\/100/.test(r.html) && r.html.indexOf("🆕") >= 0, "1まいめは 🆕 と 1/100（" + r.html + "）");
     check(r.saved && r.saved.length === 1 && r.saved[0] === r.pho, "セーブに きろく（" + JSON.stringify(r.saved) + "）");
     check(errs.length === 0, "エラー（" + errs.slice(0, 2).join(" / ") + "）");

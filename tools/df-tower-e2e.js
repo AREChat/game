@@ -1,4 +1,4 @@
-// スカイ・ドロップ「ほしぞらホテル」（タワー・オブ・テラー ふう）の テスト。 2026-12-05
+// スカイ・ドロップ「ほしぞら てんもんだい」（タワー・オブ・テラー ふう）の テスト。 2026-12-05
 //   cd game && python3 -m http.server 8098 &     BASE=http://localhost:8098 NODE_PATH=$(npm root -g) node tools/df-tower-e2e.js
 // しらべる点：
 //   1. いまの じかんで 4つ（あさ・ひる・ゆうがた・よる）に わかれる／けしき（ZONES.tower_cur）と 声（tw_20〜23）が かわる

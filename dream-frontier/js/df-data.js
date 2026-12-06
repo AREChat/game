@@ -52,12 +52,12 @@ export const ATTRACTIONS = [
     {id: "sky", n: "スカイ・ライナー", area: "sky", kind: "track", pts: SKY_PTS, closed: true, laps: 2, speed: {type: "energy", vmin: 7, g: 12, h0: 18.5, lift: 55}, eye: 1.1, style: "rails", color: "#ff6a4a", manual: true, board: {x: 0, z: -42.2, r: 5.5}, coin: 20, desc: "いちばん たかい ところから かけおりる ジェットコースター。↑かそく ↓ブレーキ。", ref: "ジェットコースター系"},
     {id: "drop", n: "スカイ・ドロップ", area: "sky", kind: "drop", c: [30, -42], H: 48, y0: 2, board: {x: 30, z: -36.2, r: 3.4}, coin: 15, desc: "てっぺんまで ぐーんと のぼって、いっきに おちる タワー。", ref: "フリーフォール系"},
     {id: "swing", n: "ウィンド・スイング", area: "sky", kind: "orbit", mode: "chair", c: [-32, -44], r: 4, r1: 9, w: 1.0, w1: 1.6, h0: 6, h1: 12, dur: 36, board: {x: -32, z: -38.4, r: 3.4}, coin: 10, desc: "ぐるぐる まわりながら ひろがる 空中ブランコ。", ref: "スペースシップ・チェア系"},
-    {id: "ghost", n: "ゴースト・ギャラリー", area: "manor", kind: "track", pts: GHOST_PTS, closed: false, laps: 1, speed: {type: "const", v: 2.3}, eye: 1.35, style: "none", vehicle: "cart", env: "ghost", board: {x: 79, z: 15.4, r: 3.2}, coin: 15, desc: "くらい おやしきを ゆっくり すすむ おばけ屋敷の のりもの。", ref: "ホーンテッド・ハウス系",
+    {id: "ghost", n: "ゴースト・ギャラリー", area: "manor", kind: "track", pts: GHOST_PTS, closed: false, laps: 1, speed: {type: "const", v: 2.3}, eye: 1.35, style: "none", vehicle: "cart", env: "ghost", board: {x: 79, z: 15.4, r: 3.2}, coin: 15, desc: "くらい おやしきの 10の おへやを 5ふんかけて めぐる おばけ屋敷。おばけガイド モコの かいせつつき。ハロウィン・クリスマスは とくべつ バージョン。", ref: "ホーンテッド・ハウス系",
         scares: [{s: .16, ghost: [72, 27], text: "…ヒュウウ…"}, {s: .32, ghost: [70, 31], text: "うしろに だれか いる…？"}, {s: .5, ghost: [80, 33], text: "ガタガタ！"}, {s: .68, ghost: [88, 30], text: "ようこそ… わたしの おやしきへ…"}, {s: .86, ghost: [85, 23], text: "また おいで… ヒヒヒ"}]},
     {id: "puzzle", n: "ミステリー・マナーの きんこ", area: "manor", kind: "quest", coin: 0, desc: "やかたの 3つの てがかりで きんこを あける。", ref: "なぞとき"},
     {id: "boat", n: "ランタン・ボートクルーズ", area: "lagoon", kind: "track", pts: BOAT_PTS, closed: true, laps: 1, speed: {type: "const", v: 2.9}, eye: .95, style: "none", vehicle: "boat", board: {x: 0, z: 60.2, r: 3.5}, coin: 10, desc: "ランタンの うかぶ みずうみを ゆったり ひとまわり。", ref: "ボート・クルーズ系",
         events: [{s: .1, text: "みずうみに ランタンが ゆらゆら うかんでいる…"}, {s: .4, text: "ほとりの はしらに ランタンが かかっているよ。"}, {s: .7, text: "たきの おとが きこえてきた。"}]},
-    {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 420, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふんの ものがたり。ヒロと ユナが、チャットで にんきの フォロワーに なる ほうほうを マナミに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
+    {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 420, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふんの ものがたり。ヒロと ユウが、チャットで にんきの フォロワーに なる ほうほうを アカリに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
     {id: "shoot", n: "スターライト・シューティング", area: "lagoon", kind: "shoot", board: {x: 18, z: 57.2, r: 3.2}, dur: 45, coin: 0, desc: "みずうみに うかぶ まとを ねらう シューティング。（Eで はっしゃ）", ref: "シューティング系"},
     {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "track", pts: SAFARI_PTS, closed: true, laps: 1, speed: {type: "const", v: 3.4}, eye: 1.55, style: "none", vehicle: "jeep", board: {x: 40, z: 57.4, r: 3.4}, coin: 10, desc: "ジープで めぐる ふしぎな どうぶつの 国。", ref: "ジャングル・サファリ系",
         events: [{s: .12, text: "ながーい くびの ふしぎな どうぶつが いるよ！"}, {s: .4, text: "おおきな ぞうさんが みずあびを している。"}, {s: .65, text: "モコモコの どうぶつが ちかづいてきた！"}, {s: .85, text: "ライオンの こどもだ。あくびを している。"}]},
@@ -166,8 +166,8 @@ export const NEW5_ATTRACTIONS = [
 ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
 export const STAMPS = ATTRACTIONS.map((a) => a.id);
 // アトラクションの「かいていばん」。 つくりなおした・おおきく かえた アトラクションは ここを +1 する → あそんだ人の ✓（スタンプ）が はずれて、また のってもらえる
-//   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞらホテル）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
-export const ATTR_VER = {cosmo: 2, cheese: 2, drop: 2, ghost: 2, splash: 2};
+//   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞら てんもんだい）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
+export const ATTR_VER = {cosmo: 3, cheese: 2, drop: 3, ghost: 3, splash: 2};
 export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
 
 export const QUARTET = [
@@ -176,7 +176,7 @@ export const QUARTET = [
     {id: "satoshi", name: "智司（さとし）", look: {shirt: "#e0793a", hair: "#3a2a20", style: "spiky", accent: "#ffffff"}, at: [-11.4, 18.4], yaw: 2.2,
         lines: ["高いところは にがてなんだけど… スカイ・ドロップは のらないと 全制覇に ならないんだよなあ。", "ウサウサランドの 脱出ゲームみたいに、ここの きんこも ばんごうを あわせるらしいよ。"]},
     {id: "akane", name: "赤音（あかね）", look: {shirt: "#d94a6a", hair: "#5a2a1a", style: "long", accent: "#ffe9a0"}, at: [-14.6, 18.6], yaw: .6,
-        lines: ["完璧な スケジュール、できてるよ！ パレードは 150びょうごとに 1かい。のがさないでね。", "ファストパスは いらない。ここは まちじかんが ゼロだから！"]},
+        lines: ["完璧な スケジュール、できてるよ！ パレードは 150びょうごとに 1かい。のがさないでね。", "時短チケットは いらない。ここは まちじかんが ゼロだから！"]},
     {id: "maika", name: "舞華（まいか）", look: {shirt: "#6a4ad8", hair: "#caa070", style: "bun", accent: "#ffb0c8"}, at: [-12.4, 20], yaw: 3.0,
         lines: ["わたし ぜっきょうけいは にがてだけど、ボートと カルーセルは だいすき！", "シューティングは ぜんぶ あてると いいことが あるって うわさだよ。"]},
     // ---- 新しい 3つの アトラクションの 案内係（1枚絵は img/chara/staff_*_f|r|l|b.webp。のりばから すこし はなれた ところに たっている）----

@@ -12,7 +12,7 @@ export class UI{
     toast(t, ms){ const e = this.el.toast; e.textContent = t; e.classList.add("on"); clearTimeout(this.toastT); this.toastT = setTimeout(() => e.classList.remove("on"), ms || 3400); }
     area(n){ const e = this.el.area; e.textContent = n; e.classList.remove("show"); void e.offsetWidth; e.classList.add("show"); }
     hud(g){
-        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins;
+        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + (g.unlimited() ? " ♾" : "");
         const o = g.objective(); this.el.obj.textContent = o ? "▶ " + o.text : "";
         const n = g.near; this.el.prompt.textContent = (!this.busy() && n && g.mode === "walk") ? "［E］ " + n.label : ""; this.el.prompt.classList.toggle("on", !!this.el.prompt.textContent);
         const ba = $("bAuto"); if(ba){ const on = !!g.auto.on; if(ba.dataset.on !== (on ? "1" : "0")){ ba.dataset.on = on ? "1" : "0"; ba.classList.toggle("on", on); ba.textContent = on ? "⏸ オートプレイ中" : "▶ オートプレイ"; } }
@@ -57,7 +57,7 @@ export class UI{
             + "<p style='margin:4px 0'>いま いちばん すいている：" + best + "　／　あなたの きろく：ならんだ " + mn + "かい、へいきん " + (mn ? Math.round(ms / mn) : 0) + "ふん</p>"
             + "<div>" + btn("wait", "まち時間の みじかい じゅん") + btn("name", "アトラクション じゅん") + btn("me", "あなたの きろく じゅん") + "</div>"
             + "<div style='max-height:46vh;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:clamp(11px,2.3vw,14px);text-align:center'><thead><tr><th style='text-align:left'>アトラクション</th><th>いま</th><th>きょうの うごき<br><small>" + OPEN_H + "じ→23じ</small></th><th>導入いらい<br><small>へいきん</small></th><th>あなたの きろく</th></tr></thead><tbody>" + tr + "</tbody></table></div>"
-            + "<p class='hint'>アトラクションは 24時間 やっています。まち時間は 時計（じかん・曜日）で かわります：平日の 夜21じ〜朝9じは 0ふん、昼間（9〜18じ）は にんきの アトラクション 25ふん前後・ほか 10ふん前後、夕方（18〜21じ）は どれも 5〜10ふん。土日の 8〜20じは どれも 20ふんで、それ いがいは 0ふんです。キューラインでは「ファストパス」で とばせます。</p>");
+            + "<p class='hint'>アトラクションは 24時間 やっています。まち時間は 時計（じかん・曜日）で かわります：平日の 夜21じ〜朝9じは 0ふん、昼間（9〜18じ）は にんきの アトラクション 25ふん前後・ほか 10ふん前後、夕方（18〜21じ）は どれも 5〜10ふん。土日の 8〜20じは どれも 20ふんで、それ いがいは 0ふんです。キューラインでは「時短チケット」（1000コイン。ぜんぶ ☑で むせいげん）で とばせます。</p>");
         this.el.modal.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => this.showWaits(g, b.dataset.s));
     }
     cert(g){

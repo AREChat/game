@@ -64,8 +64,8 @@ export const COSMO_SHOUT = {
     lurch: ["z01", "z05", "z07", "z08", "z18", "z20", "z22"], whip: ["z08", "z05", "z09", "z23", "z26", "z29"], jolt: ["z03", "z11", "z04", "z09", "z20", "z23", "z26"], bank: ["z07", "z17", "z14", "z21", "z27", "z29", "z28"]
 };
 // チーズいせき：ガクと ミミ
-export const CHEESE_SHOUT = {
-    drop: ["j02", "j14", "j15"], spin: ["j00", "j01"], loop: ["j00"], lurch: ["j05", "j01", "j13"], whip: ["j12", "j13", "j06"], jolt: ["j00", "j07", "j10"], bank: ["j05", "j13", "j11"]
+export const CHEESE_SHOUT = {      // 「おちる」「かべが くずれる」「おとしあな」「とげとげ」は ほんとうに その しかけが ある ときだけ（df-x-cheese.js）
+    spin: ["j00", "j01"], loop: ["j00"], lurch: ["j05", "j01", "j13"], whip: ["j13", "j06"], jolt: ["j00", "j10"], bank: ["j05", "j13", "j11"]
 };
 export const isLoud = (k) => LOUD.indexOf(k) >= 0;
 export {clamp};

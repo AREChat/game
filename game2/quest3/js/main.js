@@ -27,8 +27,9 @@ const rnd = qs.get("seed") ? mulberry(+qs.get("seed")) : Math.random;
 
 // ---------- 設定 ----------
 const CFG_KEY = "areq3_cfg";
-const cfg = Object.assign({flip: "none", quality: "auto", touch: "auto", speed: 2, auto: false, sound: true, bgmVol: .5, seVol: .6}, (() => { try{ return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_e){ return {}; } })());
+const cfg = Object.assign({flip: "none", quality: "auto", touch: "auto", speed: 2, auto: false, sound: true, bgmVol: 1, seVol: 1}, (() => { try{ return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_e){ return {}; } })());
 const saveCfg = () => { try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(_e){} };
+if(!cfg.vmax){ cfg.bgmVol = 1; cfg.seVol = 1; cfg.vmax = 1; saveCfg(); }   // 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに BGM も 効果音も 最大に
 UI.textSpeed = cfg.speed;
 
 // ---------- 全体の状態 ----------
@@ -262,8 +263,7 @@ async function showTitle(){
     mk("🎮 ボタン設定（プロコン）", () => { if(window.AREPadMap) AREPadMap.open(); });
     const fb = mk("🔄 がめんの むき：" + FLIP[cfg.flip || "none"] + "（絵がさかさまなら押す）", () => { fb.textContent = "🔄 がめんの むき：" + nextFlip() + "（絵がさかさまなら押す）"; });
     mk("🗝️ ひみつのコード", () => codeBox());
-    mk("🗡️ ARE QUEST（1）へ", () => { location.href = "../../game/index.html"; });
-    mk("🎡 ドリームフロンティアへ", () => { location.href = "../../dream-frontier/index.html"; });
+    mk("🎮 他のゲームへ", () => { if(window.AREGameNav && AREGameNav.canShow()) AREGameNav.open({before: () => { try{ if(typeof autoSave === "function") autoSave(); }catch(_e){} }}); else location.href = "../../index.html"; });
     $("titleFoot").textContent = "移動 WASD/矢印　決定 Space/Enter　メニュー Fn　走る Shift　カメラ Q/E　オート V　／　Proコン・タッチ操作にも対応";
     window.__bootDone = true;
 }
