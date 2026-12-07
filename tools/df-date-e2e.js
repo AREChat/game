@@ -39,8 +39,8 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const ZD = (await import("/dream-frontier/js/df-data.js")).ZONES; o.base = ZD.center.fog.slice();
     for(const k of [1, 2, 3, 4]){ g._dfd = k; g.zone = "center"; o.env[k] = g.env().fog.map((x) => +x.toFixed(3)); await w(700); const c = document.getElementById("dfSeaFx"); if(!c){ o.px[k] = -1; continue; } const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i = 3; i < d.length; i += 4 * 7) if(d[i] > 20) n++; o.px[k] = n; o.disp = c.style.display; }
     g._dfd = 2; o.zoneRaw = ZD.center.fog.join(",") === o.base.join(","); o.now = ZD.center.fog.join(",") + " / " + o.base.join(",");
-    // のりもの（カルーセル）に のる：ひとこと・ひらひら
-    const a = window.__df.att.find((x) => x.id === "carousel"); g.sv.coins = 5000; g._noQueue = true; g._noBoard = true; g.mode = "walk"; g.ride = null; g.board(a); await w(2600);
+    // のりもの（かんらんしゃ）に のる：ひとこと・ひらひら
+    const a = window.__df.att.find((x) => x.id === "wheel"); g.sv.coins = 5000; g._noQueue = true; g._noBoard = true; g.mode = "walk"; g.ride = null; g.board(a); await w(2600);
     o.ride.mode = g.mode; o.ride.toast = (document.getElementById("toast") || {}).innerText || ""; const c2 = document.getElementById("dfSeaFx"); o.ride.disp = c2 && c2.style.display;
     g.endRide(false); await w(300);
     const ch = window.__df.att.find((x) => x.id === "cheese"); g._cheeseOwn = 1; g.sv.coins = 5000; g.mode = "walk"; g.ride = null; g.board(ch); await w(1500); const c3 = document.getElementById("dfSeaFx"); o.cheeseOff = !c3 || c3.style.display === "none"; g.endRide(false); await w(300);

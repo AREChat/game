@@ -9,7 +9,7 @@
 "use strict";
 const {chromium} = require("playwright");
 const BASE = process.env.BASE || "http://localhost:8098";
-const STATIONARY = ["drop", "shoot", "maze", "jump", "rhythm"];   // もともと その場から うごかない（上下だけ・立ち止まって あそぶ）
+const STATIONARY = [];   // その場から うごかない のりもの（ドロップ・ミラー・ジャンプ・リズムは さくじょ ずみ）
 const STILL_MAX = +(process.env.STILL_MAX || 3.5);
 let ok = 0, ng = 0, cur = "";
 function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " + m); } }

@@ -38,7 +38,7 @@ const FAKE = () => {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; }); await page.waitForTimeout(300);
   const D = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-walkvoice-lines.js"); const f = m.PARADE.concat(Object.values(m.PUZZLE)); for(const L of f) window.__DUR[L.id] = L.d; return {K: m.PARADE_K, P: m.PARADE, Z: m.PUZZLE, files: f.map((L) => L.id), txt: Object.fromEntries(f.map((L) => [L.id, L.tx]))}; });
   cur = "ファイル";
-  check(D.files.length === 13 && D.files.every((f) => fs.existsSync(path.join(ROOT, "voice", f + ".mp3")) && fs.statSync(path.join(ROOT, "voice", f + ".mp3")).size > 3000), "声ファイルが たりない");
+  check(D.files.length === 6 && D.files.every((f) => fs.existsSync(path.join(ROOT, "voice", f + ".mp3")) && fs.statSync(path.join(ROOT, "voice", f + ".mp3")).size > 3000), "声ファイルが たりない");
   check(D.K.length === D.P.length && D.K.every((k, i) => i === 0 || k >= D.K[i - 1] + D.P[i - 1].d), "パレードの 出番が かさなる");
   check(D.K[D.K.length - 1] + D.P[D.P.length - 1].d < 70, "パレード（70びょう）より あとに おわる");
 
@@ -71,35 +71,13 @@ const FAKE = () => {
   cur = "パレード おわったあと";
   const e = await run({x: 0, z: 12, cycle: 3, startK: 72, steps: 400}); check(e.starts.length === 0, "パレードが おわった あとに 鳴った：" + e.starts);
 
-  // ミステリー
-  cur = "ミステリー";
-  const P = await page.evaluate(async () => {
-    const G = window.__df.game, VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset(); G.mode = "walk"; G.ride = null; G.sv.clues = {}; G.sv.safeOpen = false; G.sv.stamps.puzzle = false;
-    G.ui.keypad = (cb) => { G.__kp = cb; return false; }; G.ui.say = () => {}; G.ui.toast = () => {};
-    const I = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false}; const out = [];
-    const step = (n) => { for(let i = 0; i < n; i++){ G.update(.05, I); window.__simTick(G.t); } };
-    const act = (near, label) => { window.__started.length = 0; G.near = near; G.mode = "walk"; G.interact(); step(120); out.push([label, window.__started.map((x) => x.f)]); };
-    G.t = 35 + 150 * 20 + 75; window.__simT = G.t; G.x = 90; G.z = 40; window.__au.length = 0;   // パレードが とまっている じかん・ひろばから とおい ところ
-    act({kind: "safe"}, "need");
-    act({kind: "clue", id: "clock"}, "clock"); act({kind: "clue", id: "picture"}, "picture"); act({kind: "clue", id: "books"}, "books-all");
-    act({kind: "safe"}, "keypad"); const cb = G.__kp; window.__started.length = 0; cb("000"); step(100); out.push(["ng", window.__started.map((x) => x.f)]);
-    window.__started.length = 0; cb("427"); step(100); out.push(["open", window.__started.map((x) => x.f), G.sv.safeOpen]);
-    // おなじ てがかりを もういちど（「そろった」は 1かい だけ）
-    act({kind: "clue", id: "clock"}, "clock-again");
-    return out;
-  });
-  const want = {need: ["ann_w_puzzle_need"], clock: ["ann_w_puzzle_clock"], picture: ["ann_w_puzzle_picture"], "books-all": ["ann_w_puzzle_all"], keypad: [], ng: ["ann_w_puzzle_ng"], open: ["ann_w_puzzle_open"]};
-  for(const [k, f] of P){ if(want[k]) check(JSON.stringify(f) === JSON.stringify(want[k]), k + "：" + JSON.stringify(f)); }
-  check(P.find((x) => x[0] === "open")[2] === true, "きんこが ひらいて いない（CODE が ちがう？）");
-  const again = P.find((x) => x[0] === "clock-again")[1]; check(again.length === 1 && again[0] !== "ann_w_puzzle_all", "おなじ てがかりで「そろった」が また 鳴った：" + again);
-
   // のりものに のると 止まる
   cur = "のりもの";
   const R = await page.evaluate(async () => {
     const G = window.__df.game, VM = await import("/dream-frontier/js/df-voice.js"); VM.voiceReset(); G.mode = "walk"; G.ride = null; G.x = 0; G.z = 12; G.t = 35 + 150 * 5 + 20; G.sv.coins = 999; G._noQueue = true; G._noBoard = true;
     const I = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false}; window.__started.length = 0;
     for(let i = 0; i < 60; i++){ G.update(.05, I); window.__simTick(G.t); }
-    const before = window.__started.length; G.board(window.__df.att.find((a) => a.id === "carousel")); const m1 = G.mode;
+    const before = window.__started.length; G.board(window.__df.att.find((a) => a.id === "wheel")); const m1 = G.mode;
     for(let i = 0; i < 80; i++){ G.update(.05, I); window.__simTick(G.t); }
     const wv = window.__started.filter((x) => /^ann_w_/.test(x.f)).length;
     return {before, m1, wv, playing: window.__playing().map((a) => a.__file)};

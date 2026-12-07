@@ -22,10 +22,9 @@ const CSS = `
 .xmap{position:fixed;right:10px;top:48px;border:2px solid rgba(255,255,255,.7);border-radius:10px;background:rgba(10,14,40,.55);pointer-events:none;z-index:6}
 .xbtn{position:fixed;pointer-events:auto;z-index:7;border:3px solid #fff;border-radius:16px;background:rgba(40,30,90,.72);color:#fff;font:900 clamp(18px,4vw,30px) sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
 .xbtn.on{background:rgba(255,122,184,.9);transform:scale(.96)}
-body.x-rhythm #stick,body.x-rhythm #bAct,body.x-rhythm #bRun,body.x-rhythm #bMenu{display:none!important}
 body.x-loop #stick,body.x-loop #bAct,body.x-loop #bRun,body.x-loop #bMenu{display:none!important}
-body.x-maze #bRun,body.x-maze #bMenu,body.x-cheese #bRun,body.x-cheese #bMenu,body.x-queue #bRun,body.x-queue #bMenu,body.x-jump #bRun,body.x-jump #bMenu,body.x-kart #bRun,body.x-kart #bMenu{display:none!important}
-#vehicle.veh-cheese,#vehicle.veh-queue,#vehicle.veh-rhythm,#vehicle.veh-maze,#vehicle.veh-jump,#vehicle.veh-kart,#vehicle.veh-loop{opacity:0!important;border:0!important;background:none!important}
+body.x-cheese #bRun,body.x-cheese #bMenu,body.x-queue #bRun,body.x-queue #bMenu{display:none!important}
+#vehicle.veh-cheese,#vehicle.veh-queue,#vehicle.veh-loop{opacity:0!important;border:0!important;background:none!important}
 #vehicle.veh-loop{opacity:1!important;height:100%!important;background:linear-gradient(to top,rgba(20,16,50,.92) 0,rgba(20,16,50,.92) 7vh,rgba(20,16,50,0) 15vh),linear-gradient(to right,rgba(20,16,50,.7) 0,rgba(20,16,50,0) 7vw) !important}
 `;
 let cssDone = false;

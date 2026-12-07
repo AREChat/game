@@ -18,11 +18,7 @@ export const ZONES = {
     jupiter: {fog: [.96, .78, .58], near: 110, far: 420, amb: [.82, .72, .64], light: [.4, .9, .4]},
     sweets: {fog: [1, .8, .92], near: 70, far: 300, amb: [.8, .68, .76], light: [.3, .9, .5]},
     aurora: {fog: [.2, .26, .5], near: 80, far: 380, amb: [.55, .6, .78], light: [.3, .8, .4]},
-    rhythm: {fog: [.05, .02, .14], near: 60, far: 210, amb: [.6, .52, .8], light: [.3, .8, .3]},
-    maze: {fog: [.22, .16, .4], near: 7, far: 46, amb: [.7, .64, .88], light: [.4, .8, .4]},
     loop: {fog: [.03, .05, .17], near: 100, far: 380, amb: [.52, .58, .84], light: [.3, .8, .4]},
-    jump: {fog: [.6, .84, 1], near: 120, far: 320, amb: [.74, .76, .86], light: [.4, .9, .4]},
-    kart: {fog: [.72, .87, 1], near: 110, far: 300, amb: [.68, .72, .82], light: [.4, .85, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     cheeseq: {fog: [.42, .3, .16], near: 30, far: 120, amb: [.86, .74, .56], light: [.3, .8, .4]},
     cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]},
@@ -44,21 +40,12 @@ export const SHIP_PTS = [[44, -18, 2], [48, -26, 12], [62, -34, 22], [72, -14, 2
 
 // kind: track（レールの上を すすむ）／orbit（ぐるぐる）／wheel（かんらんしゃ）／drop（タワー）／shoot（ミニゲーム）／show（パレード）
 export const ATTRACTIONS = [
-    {id: "carousel", n: "ドリーム・カルーセル", area: "center", kind: "orbit", mode: "horse", c: [-21, -21], r: 4.2, w: .9, h0: .9, bob: .35, dur: 34, board: {x: -21, z: -14.6, r: 3.4}, coin: 10, desc: "ゆめの どうぶつに のって ゆったり ひとまわり。", ref: "メリーゴーランド系"},
     {id: "wheel", n: "ムーンホイール", area: "center", kind: "wheel", c: [21, -21], R: 11.5, cy: 13.5, dur: 50, board: {x: 16.6, z: -16.6, r: 3.6}, coin: 10, desc: "ゆっくり まわる おおきな かんらんしゃ。パークが ぜんぶ みわたせる。", ref: "観覧車系"},
     {id: "parade", n: "ドリーム・パレード", area: "center", kind: "show", dur: 70, period: 150, first: 35, coin: 10, desc: "ひろばを ぐるっと まわる 光の パレード。ちかくで みよう。", ref: "パレード"},
-    {id: "balloon", n: "ふわふわバルーン", area: "grove", kind: "orbit", mode: "balloon", c: [-50, -32], r: 7, w: .28, h0: 2, h1: 14, dur: 50, board: {x: -50, z: -26.2, r: 3.4}, coin: 10, desc: "↑↓で たかさを かえられる ふうせんの のりもの。", ref: "空飛ぶゾウ系"},
     {id: "mine", n: "クリスタル・マインコースター", area: "grove", kind: "track", pts: MINE_PTS, closed: true, laps: 1, speed: {type: "energy", vmin: 6, g: 10, h0: 13.5, lift: 30}, eye: 1.0, style: "rails", color: "#7a5a3a", board: {x: -38, z: 18.6, r: 3.4}, coin: 10, desc: "ひかる水晶の ほら穴を ぬける トロッコ型 コースター。", ref: "鉱山トロッコ系"},
-    {id: "sky", n: "スカイ・ライナー", area: "sky", kind: "track", pts: SKY_PTS, closed: true, laps: 2, speed: {type: "energy", vmin: 7, g: 12, h0: 18.5, lift: 55}, eye: 1.1, style: "rails", color: "#ff6a4a", manual: true, board: {x: 0, z: -42.2, r: 5.5}, coin: 20, desc: "いちばん たかい ところから かけおりる ジェットコースター。↑かそく ↓ブレーキ。", ref: "ジェットコースター系"},
-    {id: "drop", n: "スカイ・ドロップ", area: "sky", kind: "drop", c: [30, -42], H: 48, y0: 2, board: {x: 30, z: -36.2, r: 3.4}, coin: 15, desc: "てっぺんまで ぐーんと のぼって、いっきに おちる タワー。", ref: "フリーフォール系"},
-    {id: "swing", n: "ウィンド・スイング", area: "sky", kind: "orbit", mode: "chair", c: [-32, -44], r: 4, r1: 9, w: 1.0, w1: 1.6, h0: 6, h1: 12, dur: 36, board: {x: -32, z: -38.4, r: 3.4}, coin: 10, desc: "ぐるぐる まわりながら ひろがる 空中ブランコ。", ref: "スペースシップ・チェア系"},
     {id: "ghost", n: "ゴースト・ギャラリー", area: "manor", kind: "track", pts: GHOST_PTS, closed: false, laps: 1, speed: {type: "const", v: 2.3}, eye: 1.35, style: "none", vehicle: "cart", env: "ghost", board: {x: 79, z: 15.4, r: 3.2}, coin: 15, desc: "くらい おやしきの 10の おへやを 5ふんかけて めぐる おばけ屋敷。おばけガイド モコの かいせつつき。ハロウィン・クリスマスは とくべつ バージョン。", ref: "ホーンテッド・ハウス系",
         scares: [{s: .16, ghost: [72, 27], text: "…ヒュウウ…"}, {s: .32, ghost: [70, 31], text: "うしろに だれか いる…？"}, {s: .5, ghost: [80, 33], text: "ガタガタ！"}, {s: .68, ghost: [88, 30], text: "ようこそ… わたしの おやしきへ…"}, {s: .86, ghost: [85, 23], text: "また おいで… ヒヒヒ"}]},
-    {id: "puzzle", n: "ミステリー・マナーの きんこ", area: "manor", kind: "quest", coin: 0, desc: "やかたの 3つの てがかりで きんこを あける。", ref: "なぞとき"},
-    {id: "boat", n: "ランタン・ボートクルーズ", area: "lagoon", kind: "track", pts: BOAT_PTS, closed: true, laps: 1, speed: {type: "const", v: 2.9}, eye: .95, style: "none", vehicle: "boat", board: {x: 0, z: 60.2, r: 3.5}, coin: 10, desc: "ランタンの うかぶ みずうみを ゆったり ひとまわり。", ref: "ボート・クルーズ系",
-        events: [{s: .1, text: "みずうみに ランタンが ゆらゆら うかんでいる…"}, {s: .4, text: "ほとりの はしらに ランタンが かかっているよ。"}, {s: .7, text: "たきの おとが きこえてきた。"}]},
     {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 420, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふんの ものがたり。ヒロと ユウが、チャットで にんきの フォロワーに なる ほうほうを アカリに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
-    {id: "shoot", n: "スターライト・シューティング", area: "lagoon", kind: "shoot", board: {x: 18, z: 57.2, r: 3.2}, dur: 45, coin: 0, desc: "みずうみに うかぶ まとを ねらう シューティング。（Eで はっしゃ）", ref: "シューティング系"},
     {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "track", pts: SAFARI_PTS, closed: true, laps: 1, speed: {type: "const", v: 3.4}, eye: 1.55, style: "none", vehicle: "jeep", board: {x: 40, z: 57.4, r: 3.4}, coin: 10, desc: "ジープで めぐる ふしぎな どうぶつの 国。", ref: "ジャングル・サファリ系",
         events: [{s: .12, text: "ながーい くびの ふしぎな どうぶつが いるよ！"}, {s: .4, text: "おおきな ぞうさんが みずあびを している。"}, {s: .65, text: "モコモコの どうぶつが ちかづいてきた！"}, {s: .85, text: "ライオンの こどもだ。あくびを している。"}]},
     {id: "fairy", n: "ひかりの もりの おとぎライド", area: "grove", kind: "track", pts: FAIRY_PTS, closed: false, laps: 1, speed: {type: "const", v: 1.9}, eye: 1.0, style: "none", vehicle: "cart", env: "dark", board: {x: -55, z: -2.4, r: 3.2}, coin: 10, desc: "ほしのこたちが うたう、ひかりの もりを めぐる おとぎ話の ダークライド。", ref: "おとぎ話のダークライド系",
@@ -74,7 +61,7 @@ export const ATTRACTIONS = [
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
     mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]},
-    rhythm: {at: [1300, 1300]}, maze: {at: [-1300, -1300]}, loop: {at: [1300, -1300]}, jump: {at: [-1300, 1300]}, kart: {at: [0, 2600]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}
+    loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}
 };
 
 // ---- ① ジェット・ワールドツアー（4分：火星 2分 ＋ 木星 2分 ／ ぎゃくそう つき）----
@@ -144,21 +131,9 @@ export const NEW_ATTRACTIONS = [
 // ============ さらに 新アトラクション5つ（ぜんぶ オリジナル。虫は ぜったい 出ない）============
 //  リズムゲーム／鏡の3D迷路／360度ループの コースター／空中ジャンプ（3Dアクション）／ランナー・レース
 export const NEW5_ATTRACTIONS = [
-    {id: "rhythm", n: "スターライト・リズムステージ", area: "center", kind: "rhythm", board: {x: 14, z: 42, r: 3.4}, coin: 10, dur: 70,
-        desc: "ひかる 4つの レーンを ながれてくる ノーツを、リズムに あわせて たたく 音ゲー！ キーは D F J K（スマホは がめんの 4つの ばしょを タップ）。60%で スタンプ。",
-        ref: "音楽リズムゲーム系（種類の説明のみ。名前・曲・絵は ぜんぶ オリジナル）"},
-    {id: "maze", n: "ミラー・ラビリンス", area: "grove", kind: "maze", board: {x: -88, z: -30, r: 3.4}, coin: 10, dur: 240,
-        desc: "ガラスの かべで できた 3Dの めいろ。ほしを 3こ あつめて ゲートから でよう！ ちずと ヒント（E）つき。ぜんぶで 3パターン。",
-        ref: "3D迷路・脱出系（種類の説明のみ。名前・絵・音は ぜんぶ オリジナル）"},
     {id: "loop", n: "ギャラクシー・ループ", area: "grove", kind: "loop", board: {x: -88, z: -70, r: 3.6}, coin: 25, dur: 100,
         desc: "ぐるーん！と 360度 まわる ループが ある 絶叫コースター。ヘアピン、コークスクリュー、ダブルループ…。ネオンの リングを ぬけて 星の かなたへ！（絶叫ちゅうい）",
         ref: "ループ・コースター系（種類の説明のみ。名前・絵・音は ぜんぶ オリジナル）"},
-    {id: "jump", n: "ふわふわ・スカイジャンプ", area: "grove", kind: "jump", board: {x: -86, z: 90, r: 3.4}, coin: 10, dur: 120,
-        desc: "空に うかぶ しまを ジャンプで わたって、ほしを あつめる 3Dアクション。Eキー（スマホは Eボタン）で ジャンプ、2だん ジャンプも できるよ！",
-        ref: "3Dジャンプ・アスレチック系（種類の説明のみ。名前・絵・音は ぜんぶ オリジナル）"},
-    {id: "kart", n: "ドリーム・ランナー・グランプリ", area: "sky", kind: "kart", board: {x: 88, z: -86, r: 3.6}, coin: 15, dur: 150,
-        desc: "ライバルの ランナーと 2しゅう きそう かけっこ レース！ ↑ダッシュ ↓ゆっくり ←→で ほうこう。ダッシュパネルを ふむと ビューン！ 3いまでに はいれば スタンプ。",
-        ref: "かけっこ・ランナー レース系（種類の説明のみ。名前・絵・音は ぜんぶ オリジナル）"},
     {id: "cheese", n: "チーズいせきの ドタバタ大ぼうけん", area: "grove", kind: "cheese", vehicle: "cheese", board: {x: -72, z: 56, r: 3.6}, coin: 20, dur: 677,
         desc: "ライバルだけど なかよしの ガクと ミミの ジープで、いたずらねこ モフゾーと ちゃっかりねずみ チュッピの ドタバタ おいかけっこへ！ まずは 6ふんの キューライン（まち時間 約25ふん）、そのあと 5ふんの ぐるぐる ライド。E で チーズを なげて しかけを ねらえ！",
         ref: "ドタバタ ダークライド系（種類の説明のみ。名前・キャラ・絵・音は ぜんぶ オリジナル。BGM は 制作者が 用意した 曲）"}

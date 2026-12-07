@@ -9,22 +9,15 @@
 export const BOARD = {
     ghost:    {s: "move", ic: "🕯️", veh: "ゴンドラ", tail: "くらい おやしきへ ゆっくり すすむよ…"},
     fairy:    {s: "move", ic: "🧚", veh: "おとぎの のりもの", tail: "ひかりの もりへ しゅっぱつ！"},
-    boat:     {s: "move", ic: "🏮", veh: "ランタンの ボート", tail: "ゆらゆら、みなもを すべりだすよ"},
     splash:   {s: "move", ic: "🐦", veh: "ことりの ボート", tail: "みずしぶきに ちゅうい！ ピヨが あんない するよ"},
     safari:   {s: "move", ic: "🦒", veh: "サファリ・カー", tail: "ふしぎな いきものたちに あいに いこう"},
-    sky:      {s: "move", ic: "🚠", veh: "スカイ・ゴンドラ", tail: "そらの さんぽに しゅっぱつ！"},
     ship:     {s: "move", ic: "🚀", veh: "ムーンシップ", tail: "ふわっと ういて、つきの みちへ"},
     wheel:    {s: "move", ic: "🎡", veh: "ゴンドラ", tail: "ゆっくり ゆっくり、そらへ のぼるよ"},
-    carousel: {s: "stop", ic: "🎠", veh: "おうま", tail: "おんがくに あわせて まわりだすよ"},
-    balloon:  {s: "stop", ic: "🎈", veh: "バルーンの かご", tail: "ふわっと ういて いくよ"},
-    drop:     {s: "stop", ic: "🗼", veh: "ドロップの せき", tail: "ゆっくり うえへ…（まんなかで ドキドキ！）"},
-    swing:    {s: "stop", ic: "🪁", veh: "ブランコ", tail: "ゆるやかに まわりながら のぼるよ"},
     spinner:  {s: "stop", ic: "☕", veh: "カップ", tail: "ハンドルを まわして くるくる！"},
     mine:     {s: "stop", ic: "💎", veh: "トロッコ", tail: "クリスタルの どうくつへ ガタンゴトン！"},
     worldjet: {s: "stop", ic: "✈️", veh: "ジェット", tail: "せかいの そらへ テイクオフ！"},
     sweets:   {s: "stop", ic: "🍬", veh: "ブラスター・カー", tail: "あまい まちへ しゅっぱつ！"},
     aurora:   {s: "stop", ic: "🌌", veh: "ウイング", tail: "オーロラの そらを とぶよ"},
-    shoot:    {s: "stop", ic: "⭐", veh: "シューティング・カー", tail: "まとを ねらって、よーい…！"},
     cosmo:    {s: "move", ic: "🛰️", veh: "コスモ・シャトル", tail: "ワープの じゅんび、いいかな？"},
     loop:     {s: "stop", ic: "🌀", veh: "ループの せき", tail: "ぐるりと まわる じゅんび、いいかな？"}
 };
@@ -141,20 +134,15 @@ export class BoardScene{
 //   ・s:"move" ＝ うごく ゆかの のりば（ゆっくり すすみながら あしもとを みて おりる）／ s:"stop" ＝ ぴたっと とまって から おりる
 //   ・ライドの なかに じぶんの 降り場が ある もの（own:true）は、でぐちから そとへ でる みじかい 場面だけ。
 //   ・1・2回目は ぜんぶ、3回目から（と オートプレイ）は みじかい版。E / ⏩ で とばせる。
-// BOARD に ない アトラクション（チーズいせき・カート・ジャンプ・ミラー・リズム）の ぶん
+// BOARD に ない アトラクション（チーズいせき）の ぶん
 const DM_EXTRA = {
     cheese: {s: "stop", ic: "🧀", veh: "チーズ・ジープ", own: true, tail: "おたからの チーズ、また あいに きてね"},
-    kart:   {s: "stop", ic: "🏁", veh: "ランナー・カート", tail: "ピットに もどって きたよ"},
-    jump:   {s: "stop", ic: "☁️", veh: "ふわふわ ステージ", own: true, tail: "ゆっくり じめんに おりたよ"},
-    maze:   {s: "stop", ic: "🪞", veh: "ミラーの とびら", own: true, tail: "でぐちの ひかりが まぶしいね"},
-    rhythm: {s: "stop", ic: "🎵", veh: "ステージの エレベーター", own: true, tail: "ライブ、さいこうだったね！"}
 };
 // おりる ときの ひとこと（BOARD の tail は「しゅっぱつ」の ひとこと なので つかわない）／ステージから うごかない ゲームは「でぐち型」
-const DM_TAIL = {carousel: "たのしかったね！ おうまさん、ありがとう", wheel: "いい けしきだったね！", balloon: "ふわふわ、いい きもちだったね", mine: "キラキラの どうくつ、すごかったね！", sky: "そらの さんぽ、さいこう！", drop: "ドキドキしたね！ あしが ふわふわ…",
-    swing: "くるくる、たのしかった！", ghost: "こわかった？ また おいでね…ひひひ", boat: "ゆらゆら、いい きもちだったね", splash: "びしょぬれ？ かぜを ひかないでね！", shoot: "なんこ あたったかな？ ブースから おりるよ", safari: "どうぶつたち、またね！",
+const DM_TAIL = {wheel: "いい けしきだったね！", mine: "キラキラの どうくつ、すごかったね！", ghost: "こわかった？ また おいでね…ひひひ", splash: "びしょぬれ？ かぜを ひかないでね！", safari: "どうぶつたち、またね！",
     fairy: "ひかりの もりの おはなし、おしまい", ship: "つきの みち、ありがとう！", spinner: "めが まわった〜！", cosmo: "ワープの たび、おつかれさま！", worldjet: "せかい いっしゅう、おつかれさま！", sweets: "あまい まちを ありがとう！",
     aurora: "オーロラの そら、また とぼうね", loop: "ぐるぐる、すごかったね！"};
-const DM_OWN = {shoot: true, splash: true};
+const DM_OWN = {splash: true};
 export const dismountInfo = (a) => { const b = BOARD[a.id] || DM_EXTRA[a.id] || {}; const o = Object.assign({s: "stop", ic: "🎢", veh: "のりもの"}, b); o.tail = DM_TAIL[a.id] || (DM_EXTRA[a.id] && DM_EXTRA[a.id].tail) || "ありがとう！"; if(DM_OWN[a.id]) o.own = true; return o; };
 export const DM_IDS = Object.keys(BOARD).concat(Object.keys(DM_EXTRA));
 
