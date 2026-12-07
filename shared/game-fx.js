@@ -33,13 +33,13 @@
         ko: {on: "소리: 켜짐(눌러서 끄기)", off: "소리: 꺼짐(눌러서 켜기)", tap: "화면을 누르면 음악이 시작돼요"}
     };
     var tx = function(k){ return (TX[lang()] || TX.ja)[k]; };
-    var state = {on: ls(K.on) !== "0", vol: (function(){ var v = parseFloat(ls(K.vol)); return v >= 0 && v <= 1 ? v : 0.45; })(), started: false, audio: null, ac: null, master: null, hint: null};
+    var state = {on: ls(K.on) !== "0", vol: 1, started: false, audio: null, ac: null, master: null, hint: null};
     var bgmOn = ds.bgm !== "off", clickOn = ds.click !== "off", autoOn = ds.auto !== "off";
 
     // ---------- 効果音（WebAudio で その場で 作る）----------
     function ctx(){
         if(state.ac) return state.ac;
-        try{ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null; state.ac = new AC(); state.master = state.ac.createGain(); state.master.gain.value = 0.5 * (state.vol || 0.45) / 0.45 * 0.9; state.master.connect(state.ac.destination); }catch(_e){ state.ac = null; }
+        try{ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null; state.ac = new AC(); state.master = state.ac.createGain(); state.master.gain.value = 1.2; state.master.connect(state.ac.destination); }catch(_e){ state.ac = null; }
         return state.ac;
     }
     function tone(f, t0, d, type, v, slideTo){
@@ -67,7 +67,7 @@
 
     // ---------- BGM ----------
     function bgmUrl(){ try{ return new URL("bgm/" + T.file, SRC).href; }catch(_e){ return "../shared/bgm/" + T.file; } }
-    function applyVol(){ if(state.audio) state.audio.volume = state.on ? Math.max(0, Math.min(1, state.vol)) * 0.55 : 0; if(state.master) state.master.gain.value = state.on ? 0.9 * Math.max(0.2, state.vol / 0.45) : 0; }
+    function applyVol(){ if(state.audio) state.audio.volume = state.on ? 1 : 0; if(state.master) state.master.gain.value = state.on ? 1.2 : 0; }
     function startBgm(){
         if(!bgmOn || state.started || !state.on) return;
         state.started = true;
@@ -83,7 +83,7 @@
         state.on = !!v; ls(K.on, state.on ? "1" : "0"); applyVol(); paintBtn();
         if(state.on){ if(state.audio){ try{ state.audio.play(); }catch(_e){} } else startBgm(); } else if(state.audio){ try{ state.audio.pause(); }catch(_e){} }
     }
-    function setVol(v){ state.vol = Math.max(0, Math.min(1, +v || 0)); ls(K.vol, String(state.vol)); applyVol(); }
+    function setVol(v){ state.vol = 1; applyVol(); }
     document.addEventListener("visibilitychange", function(){ if(!state.audio) return; try{ if(document.hidden) state.audio.pause(); else if(state.on) state.audio.play().catch(function(){}); }catch(_e){} });
     function gesture(){
         removeHint(); if(state.on) startBgm();

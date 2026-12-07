@@ -29,7 +29,7 @@ const rnd = qs.get("seed") ? mulberry(+qs.get("seed")) : Math.random;
 const CFG_KEY = "areq3_cfg";
 const cfg = Object.assign({flip: "none", quality: "auto", touch: "auto", speed: 2, auto: false, sound: true, bgmVol: 1, seVol: 1}, (() => { try{ return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); }catch(_e){ return {}; } })());
 const saveCfg = () => { try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(_e){} };
-if(!cfg.vmax){ cfg.bgmVol = 1; cfg.seVol = 1; cfg.vmax = 1; saveCfg(); }   // 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに BGM も 効果音も 最大に
+cfg.bgmVol = 1; cfg.seVol = 1; cfg.vmax = 1; saveCfg();   // 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに BGM も 効果音も 最大に
 UI.textSpeed = cfg.speed;
 
 // ---------- 全体の状態 ----------
@@ -223,17 +223,15 @@ async function itemMenu(){
 async function settingsMenu(){
     const Q = {auto: "じどう", high: "たかい", mid: "ふつう", low: "ひくい"}, T = {auto: "じどう", on: "ひょうじ", off: "かくす"}, SP = {1: "ゆっくり", 2: "ふつう", 4: "はやい"};
     for(;;){
-        const r = await UI.menu("せってい", [{label: "かいぞうど（がぞうひんしつ）", meta: Q[cfg.quality]}, {label: "もじの はやさ", meta: SP[cfg.speed]}, {label: "かいわの オート", meta: UI.autoTalk ? "ON" : "OFF"}, {label: "タッチボタン", meta: T[cfg.touch]}, {label: "おと（BGM・こうかおん）", meta: cfg.sound ? "ON" : "OFF"}, {label: "BGMの おおきさ", meta: Math.round(cfg.bgmVol * 100) + "%"}, {label: "こうかおんの おおきさ", meta: Math.round(cfg.seVol * 100) + "%"}, {label: "そうさの せつめい"}, {label: "がめんの むき（絵が さかさま のとき）", meta: FLIP[cfg.flip || "none"]}].concat(EX.settingsItems()), {cancel: true}); if(r < 0) break;
+        const r = await UI.menu("せってい", [{label: "かいぞうど（がぞうひんしつ）", meta: Q[cfg.quality]}, {label: "もじの はやさ", meta: SP[cfg.speed]}, {label: "かいわの オート", meta: UI.autoTalk ? "ON" : "OFF"}, {label: "タッチボタン", meta: T[cfg.touch]}, {label: "おと（BGM・こうかおん）", meta: cfg.sound ? "ON" : "OFF"}, {label: "そうさの せつめい"}, {label: "がめんの むき（絵が さかさま のとき）", meta: FLIP[cfg.flip || "none"]}].concat(EX.settingsItems()), {cancel: true}); if(r < 0) break;
         if(r === 0){ const o = ["auto", "high", "mid", "low"]; cfg.quality = o[(o.indexOf(cfg.quality) + 1) % o.length]; scale = 0; }
         else if(r === 1){ const o = [1, 2, 4]; cfg.speed = o[(o.indexOf(cfg.speed) + 1) % o.length]; UI.textSpeed = cfg.speed; }
         else if(r === 2){ UI.toggleAuto(); cfg.auto = UI.autoTalk; }
         else if(r === 3){ const o = ["auto", "on", "off"]; cfg.touch = o[(o.indexOf(cfg.touch) + 1) % o.length]; applyTouch(); }
         else if(r === 4){ cfg.sound = !cfg.sound; ctx.A.on = cfg.sound; if(!cfg.sound) ctx.A.stopAll(); else ctx.A.sync(); }
-        else if(r === 5){ const o = [0, .25, .5, .75, 1]; cfg.bgmVol = o[(o.findIndex((v) => Math.abs(v - cfg.bgmVol) < .01) + 1) % o.length]; ctx.A.setVol(cfg.bgmVol); }
-        else if(r === 6){ const o = [0, .3, .6, .8, 1]; cfg.seVol = o[(o.findIndex((v) => Math.abs(v - cfg.seVol) < .01) + 1) % o.length]; ctx.A.seVol = cfg.seVol; ctx.A.se("ok"); }
-        else if(r === 7){ await showHelp(); }
-        else if(r === 8){ nextFlip(); }
-        else if(r >= 9) EX.settingsHandle(r - 9);
+        else if(r === 5){ await showHelp(); }
+        else if(r === 6){ nextFlip(); }
+        else if(r >= 7) EX.settingsHandle(r - 7);
         saveCfg();
     }
 }

@@ -37,7 +37,7 @@ async function route(ctx){
     return r.fulfill({status: 200, headers: h, body: "{}"});
   });
 }
-const initScript = (url, extra) => `window.ARE_BGM_URL = ${JSON.stringify(url)}; ${extra || ""}`;
+const initScript = (url, extra) => `window.ARE_BGM_URL = ${JSON.stringify(url)}; try{ if(!window.__noBgmUi) localStorage.setItem("are_bgm_ui", "1"); }catch(_e){} ${extra || ""}`;   // ふだんの 画面では パネルを 出さない（are_bgm_ui=1 の ときだけ 出る）。 テストは 出す
 async function st(page){ return page.evaluate(() => window.AREBgm ? window.AREBgm.state() : null); }
 async function waitTracks(page, n, ms){ try{ await page.waitForFunction((n) => window.AREBgm && window.AREBgm.state().tracks.length >= n, n, {timeout: ms || 15000}); }catch(_e){} }
 
@@ -234,6 +234,17 @@ async function waitTracks(page, n, ms){ try{ await page.waitForFunction((n) => w
   s = await st(pd); check(s && s.season === "summer" && s.tracks.join("|") === "N1|Alpha", "📅 なつ：N1|Alpha：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
   await pd.close();
   serverState.games = prevGames;
+
+  // ===== 11c. ふだんの 画面：ボタン・パネルは 出ない／音量は 最大／ドライブの 曲は つねに ON =====
+  serverState.games = {game6: [{id: "A".repeat(20) + "0001", title: "Alpha", v: "v1", size: A.length, mime: "audio/mpeg", parts: 1}]};
+  const pn = await ctx.newPage(); pn.on("pageerror", (e) => errs.push(String(e)));
+  await pn.addInitScript(() => { window.__noBgmUi = 1; try{ localStorage.removeItem("are_bgm_ui"); localStorage.removeItem("are_bgm_listat"); localStorage.setItem("are_bgm_vol", "0.2"); localStorage.setItem("are_bgm_on", "0"); }catch(_e){} });
+  await pn.goto(BASE + "/game6/index.html"); await waitTracks(pn, 1); await pn.waitForTimeout(800);
+  s = await st(pn);
+  check(s && s.tracks.length >= 1 && s.userOn === true, "ふだんの 画面：保存が OFF でも ドライブの 曲は ON：" + JSON.stringify(s && {t: s.tracks, on: s.userOn}));
+  check((await pn.locator("#areBgmBtn").count()) === 0 || !(await pn.locator("#areBgmBtn").isVisible()), "ふだんの 画面：BGM ボタンを 出さない");
+  check((await pn.locator("#areBgmPanel").count()) === 0, "ふだんの 画面：パネルを 出さない");
+  await pn.close();
 
   // ===== 12. スマホの はば（ボタン・パネルが はみださない）=====
   serverState.games = {game6: [{id: "A".repeat(20) + "0001", title: "Alpha", v: "v1", size: A.length, mime: "audio/mpeg", parts: 1}]};

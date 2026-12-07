@@ -6,8 +6,8 @@ const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 const prefs = (() => { try{ return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); }catch(_e){ return {}; } })();
 let ac = null, bgmBus = null, seBus = null, unlocked = false, on = prefs.on !== false;
 // 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに、 BGM も 効果音も 声も 最大に（あとで スライダーで さげられる）
-if(prefs.vmax !== 1){ prefs.vmax = 1; prefs.bgmVol = 1; prefs.seVol = 1; try{ localStorage.setItem(PREF_KEY, JSON.stringify({on: prefs.on !== false, bgmVol: 1, seVol: 1, vmax: 1})); }catch(_e){} }
-let bgmVol = clamp(prefs.bgmVol === undefined ? 1 : prefs.bgmVol), seVol = clamp(prefs.seVol === undefined ? 1 : prefs.seVol);
+if(true){ prefs.vmax = 1; prefs.bgmVol = 1; prefs.seVol = 1; try{ localStorage.setItem(PREF_KEY, JSON.stringify({on: prefs.on !== false, bgmVol: 1, seVol: 1, vmax: 1})); }catch(_e){} }
+let bgmVol = 1, seVol = 1;   // 音量は いつも 最大（2026-12-07）：スライダーは なし
 // ===== 歩きまわる ときの BGM（フリー素材：Musopen CC0 ショパン・米海軍バンド（パブリックドメイン）。2026-12-06）=====
 //  スタイル：おまかせ（きせつ）／クラシック／エントランス／はる／なつ／クリスマス／いままでの曲。 メニューで きりかえ。
 const BGM_STYLES = ["auto", "classic", "entrance", "spring", "summer", "xmas", "old"];
@@ -140,9 +140,9 @@ export const Snd = {
     resume(){ unlocked = true; if(ensure() && ac.state === "suspended") ac.resume(); syncBgm(); },
     setOn(value){ on = !!value; savePrefs(); if(!on){ fadeToken++; pendingAudio = null; Object.values(tracks).forEach((audio) => { audio.pause(); audio.volume = 0; }); activeAudio = null; activeKey = ""; stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; } else syncBgm(); },
     isOn: () => on,
-    setVol(value){ bgmVol = clamp(value); if(bgmBus) bgmBus.gain.value = bgmVol; if(activeAudio) activeAudio.volume = bgmVol; savePrefs(); },
+    setVol(value){ /* 音量は 最大に 固定 */ },
     getVol: () => bgmVol,
-    setSeVol(value){ seVol = clamp(value); if(seBus) seBus.gain.value = seVol; savePrefs(); },
+    setSeVol(value){ /* 音量は 最大に 固定 */ },
     getSeVol: () => seVol,
     sfx(name){
         const sounds = {

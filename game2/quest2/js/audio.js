@@ -53,7 +53,7 @@ export const Audio2 = {
     },
     _fadeIn(a){ if(a._fi) return; a._fi = true; const t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / 700); try{ a.volume = this.vol * k; }catch(_e){} if(k < 1 && !a.paused) requestAnimationFrame(f); else a._fi = false; }; f(); },
     _fadeOut(a){ const v0 = a.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / 500); try{ a.volume = v0 * (1 - k); }catch(_e){} if(k < 1) setTimeout(f, 40); else { try{ a.pause(); a._fi = false; }catch(_e){} } }; f(); },
-    setVol(v){ this.vol = v; const a = this.map[this.cur]; if(a) try{ a.volume = v; }catch(_e){} },
+    setVol(v){ v = 1; this.vol = v; const a = this.map[this.cur]; if(a) try{ a.volume = v; }catch(_e){} },
     // 1回だけ鳴る曲（セーブ音）：BGMは止めない。5秒で消える
     jingle(key){
         try{

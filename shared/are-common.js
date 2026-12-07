@@ -8,6 +8,8 @@
   const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(_e){} };
   let cfg = {big:false, calm:false, mute:false, hc:0, saver:false, vib:true, vol:2, brk:1, wake:true, ap:true, auto:true, mlook:false, dfd:0};
   try{ Object.assign(cfg, JSON.parse(lsGet(KEY, "{}"))); }catch(_e){}
+  // ★ 音量は 「最大」に 固定（2026-12-07）：保存されていた「しずか／ふつう」も ここで 最大にもどし、 せってい画面には 音量の ボタンを 出さない
+  cfg.vol = 2;
   // ★ 「個々の せっていは はじめから オン」：前から つかっている人にも 1回だけ、休けいのおしらせ・画面を つけたまま を オンにする（そのあと 自分で変えた分は そのまま）
   if(!cfg.dv){ cfg.dv = 1; if(!cfg.brk) cfg.brk = 1; cfg.wake = true; if(cfg.mlook == null) cfg.mlook = true; try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(_e){} }
   // ★ マウスを ドラッグしても 勝手に「みまわす」に ならない（2026-12-06）：「マウスで見渡す」は はじめから オフ。まえから つかっている人も 1回だけ オフに もどす（オンに したい人は ⚙ から）
@@ -271,7 +273,6 @@
         tg("big", cfg.big) + tg("calm", cfg.calm) + tg("mute", cfg.mute) +
         '<button type="button" data-k="hc">' + t("hc") + "：" + t("hcv")[cfg.hc || 0] + "</button>" +
         tg("saver", cfg.saver) + tg("vib", cfg.vib) +
-        '<button type="button" data-k="vol">' + t("vol") + "：" + t("volv")[cfg.vol == null ? 2 : cfg.vol] + "</button>" +
         '<button type="button" data-k="brk">' + t("brk") + "：" + t("brkv")[cfg.brk || 0] + "</button>" +
         (/dream-frontier/.test(location.pathname) ? '<button type="button" data-k="dfd">' + t("dfd") + "：" + t("dfdv")[cfg.dfd || 0] + "</button><small>" + t("dfdS") + "</small>" : "") +
         tg("wake", cfg.wake) + tg("mlook", cfg.mlook !== false) + tg("ap", cfg.ap) + tg("auto", cfg.auto) +
@@ -288,7 +289,6 @@
       const k = e.target && e.target.dataset && e.target.dataset.k; if(!k || !p || !p.contains(e.target)) return;
       if(k === "mlook"){ cfg.mlook = cfg.mlook === false; save(); apply(); paint(); if(cfg.mlook === false){ try{ if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }catch(_e){} } }
       else if(k === "big" || k === "calm" || k === "mute" || k === "saver" || k === "vib" || k === "wake" || k === "ap" || k === "auto"){ cfg[k] = !cfg[k]; save(); apply(); paint(); if(k === "wake") wakeSync(); }
-      else if(k === "vol"){ cfg.vol = (((cfg.vol == null ? 2 : cfg.vol) + 1) % 3); save(); apply(); paint(); }
       else if(k === "dfd"){ cfg.dfd = ((cfg.dfd || 0) + 1) % 5; save(); paint(); try{ window.dispatchEvent(new CustomEvent("are-dfdate")); }catch(_e){} }
       else if(k === "brk"){ cfg.brk = ((cfg.brk || 0) + 1) % 3; save(); brkReset(); paint(); }
       else if(k === "fs"){ fullscreen(); }

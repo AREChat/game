@@ -131,9 +131,12 @@
     }
 
     // ---------- じょうたい ----------
+    // ★ 2026-12-07：画面の ボタン・パネル（ながれている曲・音量・ON/OFF）は 出さない。 音量は つねに 最大、 ドライブの 曲は つねに ON。
+    //    （テスト・調べもの用に、 localStorage の are_bgm_ui = 1 の ときだけ 前の パネルを 出せる）
+    var UI = lsGet("are_bgm_ui") === "1";
     var S = {
-        userOn: lsGet(LSK.on) !== "0",
-        vol: (function(){ var v = parseFloat(lsGet(LSK.vol)); return v >= 0 && v <= 1 ? v : 0.7; })(),
+        userOn: UI ? lsGet(LSK.on) !== "0" : true,
+        vol: UI ? (function(){ var v = parseFloat(lsGet(LSK.vol)); return v >= 0 && v <= 1 ? v : 0.7; })() : 1,
         manifest: null,          // 一覧（GASの list の かえり）
         tracks: [],              // いま この ゲームで ながせる 曲（ほぞん ずみ）：{id, title, v, size}
         want: [],                // この ゲームの 曲（ほぞん まだ ふくむ）
@@ -195,7 +198,7 @@
         a.addEventListener("error", function(){ if(S.curId){ S.bad[S.curId] = 1; } nextTrack(true); });
         return a;
     }
-    function applyVol(){ if(S.a) S.a.volume = Math.max(0, Math.min(1, S.vol)); }
+    function applyVol(){ if(S.a) S.a.volume = UI ? Math.max(0, Math.min(1, S.vol)) : 1; }
     function revoke(){ if(S.curUrl){ try{ URL.revokeObjectURL(S.curUrl); }catch(_e){} S.curUrl = ""; } }
     function loadTrack(i, seek){
         var list = S.tracks; if(!list.length) return Promise.resolve(false);
@@ -388,7 +391,7 @@
         document.head.appendChild(s);
     }
     function paintBtn(){
-        var show = S.tracks.length > 0 || (S.want && S.want.length > 0);
+        var show = UI && (S.tracks.length > 0 || (S.want && S.want.length > 0));
         if(!show){ if(btn){ btn.style.display = "none"; } return; }
         if(!document.body) return;
         ensureCss();
@@ -491,7 +494,7 @@
         key: KEY,
         owns: function(){ return S.own; },
         on: function(){ S.userOn = true; lsSet(LSK.on, "1"); S.gesture = true; refreshOwner(); },
-        off: function(){ S.userOn = false; lsSet(LSK.on, "0"); refreshOwner(); },
+        off: function(){ if(!UI) return; S.userOn = false; lsSet(LSK.on, "0"); refreshOwner(); },
         next: function(){ S.gesture = true; nextTrack(); },
         prev: function(){ S.gesture = true; prevTrack(); },
         audio: function(){ return S.a; },
