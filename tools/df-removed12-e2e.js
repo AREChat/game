@@ -22,7 +22,7 @@ let ok = 0, ng = 0; const check = (n, c, note) => { if(c) ok++; else { ng++; con
   }, GONE);
   check("1 アトラクションは 17こ（パレード・スカイ・ドロップ ふくむ）", r.ids.length === 17, r.ids);
   check("2 さくじょ した id が のこって いない", r.gone.length === 0, r.gone);
-  check("3 スタンプは 16こ（パレードは かぞえない）", r.stamps.length === 16, r.stamps.length);
+  check("3 スタンプは 11こ（ランダムコースターは 1つ）（パレードは かぞえない）", r.stamps.length === 11, r.stamps.length);
   check("4 ZONES/STAGES に さくじょ ぶんが ない", !GONE.some((x) => r.zones.includes(x) || r.stages.includes(x)), [r.zones, r.stages]);
   // 15 ぜんぶ のってみる
   const res = {};
@@ -41,7 +41,7 @@ let ok = 0, ng = 0; const check = (n, c, note) => { if(c) ok++; else { ng++; con
   await page.evaluate(() => { for(const k of window.__keys){ try{ const j = JSON.parse(localStorage.getItem(k)); if(j && j.stamps){ j.stamps.carousel = true; j.stamps.kart = true; j.stamps.puzzle = true; j.clues = {a: 1}; localStorage.setItem(k, JSON.stringify(j)); } }catch(e){} } });
   await page.reload(); await page.click("#startBtn", {timeout: 60000}).catch(() => {}); await page.waitForFunction(() => window.__df && window.__df.game, null, {timeout: 60000}); await page.waitForTimeout(1200);
   const c = await page.evaluate(() => { const g = window.__df.game; return {n: g.count(), unl: g.unlimited()}; });
-  check("6 ふるい セーブでも ひらけて、スタンプ数が 15 をこえない", c.n <= 16, c);
+  check("6 ふるい セーブでも ひらけて、スタンプ数が 11 をこえない", c.n <= 11, c);
   const bad = miss.filter((m) => !/favicon|version\.json/.test(m));
   check("7 404 なし", bad.length === 0, bad.slice(0, 5));
   const real = errs.filter((e) => !/Failed to load resource/.test(e));

@@ -233,6 +233,22 @@
     try{ var A = window.AudioContext || window.webkitAudioContext; if(A){ var c = new A(); if(c.resume) c.resume(); var o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); setTimeout(function(){ try{ o.stop(); c.close(); }catch(_e){} }, 300); } }catch(_e){}
     try{ var a = window.AREAndroid; if(a){ if(a.canForceUnmute && a.canForceUnmute()) a.forceUnmuteNow(); else if(a.requestDndAccess) a.requestDndAccess(); } }catch(_e){}
   };
+  // パソコン：Shift+Ctrl+R ＝ 右上の「更新」ボタンと おなじ（たまった控えを ぜんぶ 消してから 読みこみなおす）。ぜんぶの アプリ・リポジトリ きょうつう
+  function hardRefresh(){
+    var go = function(){ try{ location.reload(); }catch(_e){} };
+    var p = Promise.resolve();
+    try{ if("caches" in window) p = p.then(function(){ return caches.keys(); }).then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }); }catch(_e){}
+    try{ if("serviceWorker" in navigator) p = p.then(function(){ return navigator.serviceWorker.getRegistrations(); }).then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }); }catch(_e){}
+    p.catch(function(){}).then(go);
+  }
+  try{
+    if(window.top === window && !window.__areHardKey){
+      window.__areHardKey = true;
+      window.addEventListener("keydown", function(e){
+        if(e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === "KeyR" || String(e.key).toLowerCase() === "r")){ e.preventDefault(); e.stopPropagation(); hardRefresh(); }
+      }, true);
+    }
+  }catch(_e){}
   function doUpdate(){
     try{ if(window.areSoundGrant) window.areSoundGrant(); }catch(_e){}
     var go = function(){ try{ location.reload(); }catch(_e){} };

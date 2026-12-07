@@ -95,7 +95,7 @@ export function buildWorld(){
         const g = model("gondola"); box(g.prims, 0, -1.7, 0, 1.8, 1.5, 2.2, "#ff6a8a"); box(g.prims, 0, -.2, 0, 1.9, .25, 2.3, "#ffd24a"); box(g.prims, 0, -.2, 0, .12, .8, .12, "#e8e8ff"); box(g.prims, 0, -1.5, 1.0, 1.7, .9, .12, "#bfe8ff"); }
 
     // --- ステーション（のりば）の かんばんを 全アトラクションに ---
-    for(const a of ATTRACTIONS){ if(!a.board) continue; const b = a.board; if(has("board_station")){ prop("board_station", b.x, b.z, 3.5); shadow(b.x, b.z, 1.3); } else { box(S, b.x, 0, b.z, .3, 3, .3, "#6a4a2a"); box(S, b.x, 2.3, b.z, 3.6, 1.3, .28, "#ffffff"); box(S, b.x, 2.3, b.z - .1, 3.4, 1.1, .1, "#ff6a8a"); } GLOW.push({t: "s", x: b.x, y: .35, z: b.z, r: b.r * .6, c: "#ffe9a0", sy: .12, seg: 12, rings: 3}); }
+    for(const a of ATTRACTIONS){ if(!a.board || a.hidden) continue; const b = a.board; if(has("board_station")){ prop("board_station", b.x, b.z, 3.5); shadow(b.x, b.z, 1.3); } else { box(S, b.x, 0, b.z, .3, 3, .3, "#6a4a2a"); box(S, b.x, 2.3, b.z, 3.6, 1.3, .28, "#ffffff"); box(S, b.x, 2.3, b.z - .1, 3.4, 1.1, .1, "#ff6a8a"); } GLOW.push({t: "s", x: b.x, y: .35, z: b.z, r: b.r * .6, c: "#ffe9a0", sy: .12, seg: 12, rings: 3}); }
 
     // --- 乗り場の ゲート（のりば の うしろに ならぶ たてもの）：ステージ型の ライドと ランダム・コースター ---
     //   みちから のりばへ むかう むき(dx,dz) の さきに、2ほんの はしらと まぐさ・やね・かんばん・ひかりを たてる。まんなかは とおれる
@@ -111,9 +111,6 @@ export function buildWorld(){
     };
     for(const p of queueProps(propReady)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
     gate("randcoaster", -1, -1, "#7a5ad8", "#ffd24a", "sign_randcoaster");
-    gate("loop", 0, -1, "#3a56c8", "#46e6ff", "sign_loop");
-    gate("aurora", 0, -1, "#3aa88a", "#c8a8ff", "sign_aurora");
-    gate("worldjet", 1, -1, "#c85a3a", "#ffb04a", "sign_worldjet");
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
     // --- レール（コースター系）---
     const rails = (a, P, opt) => { const pa = pathOf(a), n = Math.ceil(pa.total / 1.4); let last = -99;
@@ -135,7 +132,6 @@ export function buildWorld(){
             if(rnd() < .4){ const ck = (rnd() * 4) | 0, col = ["#8ad8ff", "#c88aff", "#8affc8", "#ff8ad0"][ck], h = 1 + rnd() * 2.2, x2 = x - c * side * 1.4, z2 = z + sn * side * 1.4; const cn = ["crystal_blue", "crystal_violet", "crystal_mint", "crystal_rose"][ck]; if(has(cn)) prop(cn, x2, z2, h * 1.5); else cyl(S, x2, 0, z2, 0, .5, h, col, 5); sph(GLOW, x2, h * .6, z2, has(cn) ? .9 : 1.7, col); } } } }
     rails(ATTRACTIONS.find((x) => x.id === "splash"), S, {style: "trough"});
     rails(ATTRACTIONS.find((x) => x.id === "sky"), S, {style: "rails", color: "#ff6a4a"});   // スカイ・ライナー（ふっかつ）
-    gate("sky", 1, 0, "#d8503a", "#ffd24a", "sign_sky");
     // スターゲイザー・スカイフォール：てんもんだいの とう（ふっかつ。ドームと ほしの ひかり つき）
     { const a = ATTRACTIONS.find((x) => x.id === "drop"), [cx, cz] = a.c, H = a.H;
         cyl(S, cx, 0, cz, 4.4, 4.8, 1.2, "#e8d8a8", 20); cyl(S, cx, 1.2, cz, 3.0, 3.6, 2.6, "#d8e0f4", 16);   // だい・ホール

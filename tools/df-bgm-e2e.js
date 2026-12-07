@@ -22,11 +22,11 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     return o;
   });
   const win = {1: "fm_spring", 2: "fm_summer", 3: null, 4: "fm_xmas"};
-  for(const m of [1, 2, 4]) for(const z of ["center", "grove", "sky", "lagoon"]) check(r.map[m][z] === win[m], "せってい " + m + " " + z + "：" + r.map[m][z]);
+  for(const m of [1, 2, 4]) for(const z of ["center", "grove", "sky", "lagoon"]) check(m === 4 ? /^xmas_\d\d$/.test(r.map[m][z]) : r.map[m][z] === win[m], "せってい " + m + " " + z + "：" + r.map[m][z]);
   check(r.map[3].center === "fm_entrance" && r.map[3].sky === "fm_entrance" && r.map[3].grove === "fm_classic" && r.map[3].lagoon === "fm_classic", "あき：" + JSON.stringify(r.map[3]));
   check(r.def === "auto", "はじめは おまかせ " + r.def);
   check(r.styles.length === 7, "7つの スタイル");
-  const exp = {auto: "fm_xmas|fm_spring|fm_summer|fm_entrance", classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas", old: "town"};
+  const exp = {auto: "xmas_\\d\\d|fm_spring|fm_summer|fm_entrance", classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "xmas_\\d\\d", old: "town"};
   for(const st of Object.keys(exp)) check(new RegExp("^(" + exp[st] + ")$").test(r.fixed[st]), "スタイル " + st + "：" + r.fixed[st]);
   check(r.after === "auto" && r.cycle.length === 7, "ひとまわりして もどる " + r.cycle);
   // 音源ファイルが すべて ひらけて、じゅうぶんな ながさ
@@ -45,6 +45,8 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const before = S.bgmStyle(); if(has) document.querySelector("[data-m='bgms']").click(); return {has, label, before, after: S.bgmStyle()};
   });
   if(!m2.skip){ check(m2.has && /BGM/.test(m2.label), "メニューに BGM ボタン " + JSON.stringify(m2)); check(m2.before !== m2.after, "ボタンで スタイルが かわる " + JSON.stringify(m2)); }
+  { const x = await page.evaluate(async () => { const o = {}; for(let i = 1; i <= 26; i++){ const n = String(i).padStart(2, "0"); const r = await fetch("/dream-frontier/bgm/xmas/" + n + ".mp3", {method: "HEAD"}); o[n] = r.status; } return o; });
+    check(Object.keys(x).length === 26 && Object.values(x).every((v) => v === 200), "クリスマスの 曲 26こ が ぜんぶ ある " + JSON.stringify(x)); }
   check(errs.length === 0, "ページエラー " + errs.join("|"));
   console.log("df-bgm-e2e: OK " + ok + " / NG " + ng); await browser.close(); process.exit(ng ? 1 : 0);
 })();

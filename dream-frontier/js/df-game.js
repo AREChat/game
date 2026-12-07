@@ -1,6 +1,6 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {DF} from "./config.js";
-import {ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS} from "./df-data.js";
+import {ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS} from "./df-data.js";
 import {dfNow} from "./df-date.js";
 const paradeNextText = (sec) => { const m = Math.ceil(sec / 60); return m >= 120 ? "あと " + Math.floor(m / 60) + "じかん " + (m % 60) + "ふんご" : m >= 60 ? "あと 1じかん " + (m % 60) + "ふんご" : "あと " + m + "ふんご"; };
 import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrver.js）：アトラクションを 更新すると ハッシュが かわる
@@ -102,7 +102,7 @@ export class Game{
     emit(ev, d){ try{ this.hooks.emit && this.hooks.emit(ev, d); }catch(e){} }
 
     // ---- 瞬間移動：すべてのアトラクションの 入口へ とぶ ----
-    tpList(){ return ATTRACTIONS.filter((a) => a.board); }   // パレードへは とべない（2026-12-07）
+    tpList(){ return SHOWN.filter((a) => a.board); }   // パレードへは とべない（2026-12-07）
     entranceYaw(a){
         const p = this.posOf(a);
         try{
@@ -132,7 +132,7 @@ export class Game{
         this.emit("auto", {on});
     }
     autoPick(){
-        const A = this.auto, ok = ATTRACTIONS.filter((a) => a.board && a.kind !== "quest" && a.kind !== "show");
+        const A = this.auto, ok = SHOWN.filter((a) => a.board && a.kind !== "quest" && a.kind !== "show");
         const tp = this._tp; this._tp = null;   // 瞬間移動の 直後（まだ その 入口の ちかく）なら、えらんだ アトラクションを さいしょに
         if(tp){ const t = ok.find((a) => a.id === tp); if(t && Math.hypot(t.board.x - this.x, t.board.z - this.z) < 12) return t; }
         if(A.certPending || (this.count() >= STAMPS.length && !this.sv.unl)) return {id: "__fountain", n: "ふんすい", fountain: true, board: {x: 0, z: 5.0, r: 1}};   // 全制覇：ふんすいで しょうめいしょ
@@ -206,7 +206,7 @@ export class Game{
 
     // ---- 目標（ナビ）----
     objective(){
-        const left = ATTRACTIONS.filter((a) => a.kind !== "show" && !this.sv.stamps[a.id]);   // パレードは カウントしない
+        const left = SHOWN.filter((a) => a.kind !== "show" && !this.sv.stamps[a.id]);   // パレードは カウントしない
         if(!left.length) return {text: "全制覇！ ふんすいの まえで 証明書を もらおう", at: [0, 0]};
         let best = null, bd = 1e9; for(const a of left){ const pos = this.posOf(a); const d = Math.hypot(pos[0] - this.x, pos[1] - this.z); if(d < bd){ bd = d; best = {text: AREA_NAMES[a.area] + "の「" + a.n + "」に のろう", at: pos}; } } return best;
     }
@@ -222,7 +222,7 @@ export class Game{
     // ---- 近くの もの ----
     scan(){
         let best = null, bd = 1e9; const cand = (id, label, x, z, r, kind, extra) => { const d = Math.hypot(x - this.x, z - this.z); if(d < r && d < bd){ bd = d; best = Object.assign({id, label, x, z, kind}, extra); } };
-        for(const a of ATTRACTIONS) if(a.board) cand(a.id, (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる" + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + (waitMinutes(a.id) || "0") + "ふん）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
+        for(const a of SHOWN) if(a.board) cand(a.id, (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる" + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + (waitMinutes(a.id) || "0") + "ふん）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
         for(const q of QUARTET){ const p = this.npcPos(q); cand(q.id, q.name + " と はなす", p[0], p[1], 2.6, "npc", {q}); }
         cand("info", "インフォメーション（スタンプちょう）", 0, -12, 5.2, "info");
         cand("fountain", "ふんすいに コインを なげる", 0, 0, 5.2, "fountain");
@@ -242,6 +242,7 @@ export class Game{
 
     // ---- スタンプ ----
     stamp(id){
+        { const a0 = byId(id); if(a0 && a0.hidden) return false; }   // ランダムコースターの なかまは スタンプを ださない（ランダムコースターで 1こ）
         if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; (this.sv.stampVer || (this.sv.stampVer = {}))[id] = ATTR_VER[id] || 1; (this.sv.stampHash || (this.sv.stampHash = {}))[id] = ATTR_HASH[id] || ""; const a = byId(id); const c = this.count(); const coin = NEW_COIN; this.sv.coins += coin;
         this.ui.toast("🏅 スタンプ ゲット！「" + (a ? a.n : id) + "」  (" + c + "/" + STAMPS.length + ")  +" + coin + "コイン"); this.sfx("stamp"); this.emit("stamp", {id, count: c, coins: this.sv.coins});
         try{ if(window.DfStats) window.DfStats.record({id, area: a ? a.area : "", coin, count: c}); }catch(_e){}
@@ -252,17 +253,17 @@ export class Game{
     }
 
     // ---- のりもの ----
-    // ランダム・ジェットコースター：4つの コースターの どれかに ランダムで のる（のるまで ひみつ。おなじ ものが つづけて 出ない）
+    // ランダムコースター：4つの コースターの どれかに ランダムで のる（のるまで ひみつ。おなじ ものが つづけて 出ない）
     boardRandom(a){
         const L = (a.pool || []).map((id) => byId(id)).filter(Boolean); if(!L.length) return;
         let pick = (this._randPick && L.find((q) => q.id === this._randPick)) || L[Math.floor(Math.random() * L.length)];
         if(!this._randPick && L.length > 1 && this._lastRand === pick.id) pick = L[(L.indexOf(pick) + 1) % L.length];
         this._lastRand = pick.id; this._via = a; this._noQueue = true;
-        this.ui.toast("🎲 ランダム・ジェットコースター → 「" + pick.n + "」に けってい！", 3200);
+        this.ui.toast("🎲 ランダムコースター → 「" + pick.n + "」に けってい！", 3200);
         return this.board(pick);
     }
     board(a){
-        if(a.kind === "random") return this.boardRandom(a);
+        if(a.kind === "random"){ if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; this._noQueue = false; return this.boardRandom(a); }
         if(a.kind === "show"){ const ps = this.paradeState(); return this.ui.say("ドリーム・パレード", [ps.on ? "いま パレードの まっさいちゅう！ ひろばの ふんすいの ちかくで みていよう。" : "つぎの パレードは " + paradeNextText(ps.next) + "（あさ10じ・ひる12じ・よる19じ）。 ひろばで まっていよう！", "（ひろばの ふんすいの まわりを パレードが とおるよ）"]); }
         if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; this._noQueue = false;   // まち時間（キューライン）：2026-11-26 から
         const free = !!this.auto.on;   // オートプレイ中は コインなしで のれる（おまかせ見物）
@@ -308,7 +309,7 @@ export class Game{
             }
             else if(a.kind === "shoot"){ this.sv.shoot = Math.max(this.sv.shoot, R.hits); if(R.hits >= 8){ this.ui.toast("ヒット " + R.hits + "こ！ すごい うで まえ！"); this.stamp(a.id); if(R.hits >= 14){ this.sv.coins += 50; this.ui.toast("ぜんぶ ちかく あてた！ ボーナス +50コイン"); } } else this.ui.toast("ヒット " + R.hits + "こ…（8こ いじょうで スタンプ）"); }
             else this.stamp(a.id);
-            if(R.via) this.stamp(R.via.id);   // ランダム・ジェットコースターで のれたら、そのスタンプも もらえる
+            if(R.via) this.stamp(R.via.id);   // ランダムコースターで のれたら、そのスタンプも もらえる
         } else if(!quiet) this.ui.toast("のりものから おりた。");
         this.save();
         // （のる／おりる シーンは 2026-12-07 に やめた：まち列を ゴージャスに）
@@ -451,10 +452,17 @@ export class Game{
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
     env(){ let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } const zz = ZONES[z] || ZONES.center; return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }
     stageName(){ return stageName(this); }
-    bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheeseride")) return r.A.music; if(r.a && r.a.id === "cheese") return (r.A && r.A.music) || "cheeseq"; return "rand:" + (r.a ? r.a.id : "x") + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7))); } return "walk:" + (this.zone || "center"); }
+    bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheeseride")) return r.A.music; if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
+        if(r.a && r.a.id === "cheese") return (r.A && r.A.music) || "cheeseq"; return "rand:" + (r.a ? r.a.id : "x") + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7))); } return "walk:" + (this.zone || "center"); }
 
     dyn(t){
         const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t;
+        // とおくの ステージで のっている あいだは、ひろばの ゲスト・どうぶつ・のりものを だす ひつようが ない（ラグたいさく：2026-12-07）
+        if(R && R.xm && this.mode === "ride" && this.stageName()){
+            if(R.a.kind === "coaster") stageDyn(this, D); if(R.xm.dyn) R.xm.dyn(this, R, D);
+            for(const d of D){ if(d.m && !d.p && SPRITE_MODELS[d.m] !== undefined && spriteReady(d.m)){ d.p = d.m; d.y = Math.max(0, (d.y || 0) + SPRITE_MODELS[d.m]); } }
+            return D;
+        }
         // 風車
         D.push({m: "windmill", x: -14 + 1.1, y: 9, z: -34, rx: T * 1.2});
         // ゲスト
@@ -490,9 +498,7 @@ export class Game{
         if(R && R.a.kind === "coaster") stageDyn(this, D);
         if(R && R.xm && R.xm.dyn) R.xm.dyn(this, R, D);
         // のりばに とまっている のりもの
-        if(!riding("worldjet")) D.push({m: "jetplane", x: 53, y: 0, z: -62.5, yaw: Math.PI / 2});
         if(!riding("sweets")) D.push({m: "blastercar", x: -43.6, y: .9 + Math.sin(T * 1.6) * .12, z: 68, yaw: Math.PI / 2 + Math.sin(T * .5) * .08});
-        if(!riding("aurora")) D.push({m: "skywing", x: 52.6, y: 2.4 + Math.sin(T * 1.2) * .25, z: -74, yaw: -Math.PI / 2 + Math.sin(T * .4) * .1, sx: 1.4, sy: 1.4, sz: 1.4});
         for(const d of D){ if(d.m && !d.p && SPRITE_MODELS[d.m] !== undefined && spriteReady(d.m)){ d.p = d.m; d.y = Math.max(0, (d.y || 0) + SPRITE_MODELS[d.m]); } }
         return D;
     }

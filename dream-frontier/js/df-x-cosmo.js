@@ -364,7 +364,12 @@ export const cosmo = {
         const roll = -R.pvx * .010 + C.roll;   // 横ゆれ（ワームホールの ゆらぎ・ふるえ）は やめた（2026-12-07）
         return {eye: [E[0] + C.dx, E[1] + C.dy + (Math.random() - .5) * sh2 * 1.6, E[2]], yaw: Math.atan2(dx, dz) + g.lookYaw + C.yaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch + C.pitch, roll, fov: R.fov + C.fov};
     },
-    dyn(g, R, D){ dynAll(g, R, D); picSwap(R, D); },
+    dyn(g, R, D){
+        const i0 = D.length; dynAll(g, R, D); picSwap(R, D);
+        // ラグたいさく（2026-12-07）：ひかりの つぶ（glow）が 1000こ ちかく でる ばめんが あった。つよい（おおきい・あかるい）ものを のこして 320こに へらす
+        const BUD = 320; let n = 0; for(let i = i0; i < D.length; i++) if(D[i].s === "glow") n++;
+        if(n > BUD){ const L = []; for(let i = i0; i < D.length; i++) if(D[i].s === "glow") L.push([D[i].w * D[i].a, i]); L.sort((x, y) => y[0] - x[0]); const drop = new Set(L.slice(BUD).map((q) => q[1])); let w = i0; for(let i = i0; i < D.length; i++) if(!drop.has(i)) D[w++] = D[i]; D.length = w; }
+    },
     hud(R){ return R && R.S ? (R.mode === "egg" ? "ほしのたまご  " : "コスモクルーズ  ") + "シーン " + (R.si + 1) + "/" + R.n : "コスモクルーズ"; },
     end(g, R){ stopVoices(R); capHide(); clearRoot(); bodyOn("cosmo", false); }
 };

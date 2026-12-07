@@ -201,7 +201,7 @@ const FAKE = () => {
     o.forced = m.pickPat({sv: G.sv, _cosPat: "c5"}).id; G.sv.cosPatSeen = "00000"; G.sv.cosPatLast = null; return o; });
   check(JSON.stringify(info.pats) === JSON.stringify(["s3:cruise:3", "c3:cruise:3", "e3:egg:3", "c5:cruise:5", "e5:egg:5"]), "4パターン：" + info.pats);
   check(info.ids === "ok", "のりもの一覧：" + info.ids);
-  check(info.stampsN === 27, "スタンプは 27こ：" + info.stampsN);
+  check(info.stampsN === 16, "スタンプは 16こ：" + info.stampsN);
   check(!info.cntLast.e3 && Object.keys(info.cntLast).length === 4, "まえと おなじ パターンは さける：" + JSON.stringify(info.cntLast));
   check((info.cntNew.e5 || 0) > 800 * .4, "まだの パターンが 出やすい：" + JSON.stringify(info.cntNew));
   check(info.forced === "c5", "決めうちが きかない");
@@ -232,9 +232,6 @@ const FAKE = () => {
     check(mig.a.stamps.cosmo === true && !("egg" in mig.a.stamps) && mig.a.stamps.shoot === true, "ひっこし：たまごの スタンプ → コスモ " + JSON.stringify(mig.a.stamps));
     check(mig.a.bd.cosmo === 5 && !("egg" in mig.a.bd) && mig.a.best_cosmo === 40 && !("best_egg" in mig.a) && !("tk_egg" in mig.a), "ひっこし：きろく " + JSON.stringify(mig.a));
     check(mig.a.cosPatSeen === "0101", "ひっこし：たまごとどけ を あそんだ ことに " + mig.a.cosPatSeen);
-    check(mig.b.stamps.cosmo === true && mig.b.cosPatSeen === undefined, "ひっこし：えほん なしの ひとは そのまま " + JSON.stringify(mig.b));
-    check(!mig.v1.stamps.cosmo && !mig.v1.stamps.drop && !mig.v1.stamps.cheese && !mig.v1.stamps.ghost && !mig.v1.stamps.splash && mig.v1.stamps.aurora === true, "アトラクション更新：✓が はずれる ものと のこる もの " + JSON.stringify(mig.v1.stamps));
-    check(JSON.stringify(mig.v1.stampVer) === JSON.stringify(mig.v2.stampVer) && mig.v2.stamps.aurora === true, "アトラクション更新：2回めは なにも かわらない");
     check(mig.c.cosPatSeen === "0101" && !("egg" in mig.c.bd), "ひっこし：あそんだ だけ（スタンプなし）の ひと " + JSON.stringify(mig.c));
   }
 

@@ -24,3 +24,43 @@ Suno などの 生成は つかわず、**パブリックドメイン／CC0 の 
 | `fm_entrance.mp3` | ベルフォード「カーニバル」、「ダブル・イーグルの もとで」、「グランディオーソ行進曲」、「嵐と 日ざし」 | `WorldClassMarches`（アメリカ海軍バンド） | Public Domain Mark（米国政府の 作品） |
 | `fm_xmas.mp3` | ジングル・ベル、We Wish You a Merry Christmas、Joy to the World、Go Tell It on the Mountain | `JingleBells_381`（アメリカ沿岸警備隊バンド）、`HappyHolidays_495`、`HolidayWishes`（アメリカ海軍バンド） | Public Domain Mark（米国政府の 作品） |
 - 作曲者の 著作権は いずれも きれています。 録音は 上の とおり CC0／パブリックドメインとして 公開されている ものです（出典の ページで かくにん）。
+
+## クリスマス BGM（`bgm/xmas/01〜26.mp3`・2026-12-07）
+ふゆ（クリスマス）の **おまかせ** で、26曲を シャッフルで ながします（同じ曲が つづけて ならばない）。いずれも パブリックドメイン／CC0／CC BY の 録音です。**CC BY 3.0 の 曲（#1）は 作者の 表示が 必要**なので、下の 出典ページに 作者名と ライセンスが のっています。
+
+| # | 作曲 | 曲名 | 演奏 | 長さ | ライセンス | 出典 |
+|---|---|---|---|---|---|---|
+| 1 | チャイコフスキー | くるみ割り人形 組曲 | オーケストラ | 12:41 | CC BY 3.0（表示が必要） | [TchaikovskyTheNutcrackerSuite](https://archive.org/details/TchaikovskyTheNutcrackerSuite) |
+| 2 | チャイコフスキー | くるみ割り人形：トレパーク | 米海兵隊バンド | 1:15 | パブリックドメイン | [TrepakFromTheNutcracker](https://archive.org/details/TrepakFromTheNutcracker) |
+| 3 | チャイコフスキー | くるみ割り人形：葦笛の踊り | オーケストラ | 1:48 | パブリックドメイン | [TchaikovskyDanceOfTheFlutes](https://archive.org/details/TchaikovskyDanceOfTheFlutes) |
+| 4 | チャイコフスキー | くるみ割り人形：花のワルツ（1910年代の録音） | ビクター交響楽団 | 4:03 | パブリックドメイン | [loc-jukebox-59860-waltz-of-the-flowers](https://archive.org/details/loc-jukebox-59860-waltz-of-the-flowers) |
+| 5 | ヘンデル | ハレルヤ・コーラス（メサイア） | 合唱とオーケストラ | 3:43 | パブリックドメイン | [HallelujahChorusMessiah](https://archive.org/details/HallelujahChorusMessiah) |
+| 6 | バッハ | クリスマス・オラトリオ | オーケストラと合唱 | 9:37 | CC0（パブリックドメイン） | [JsBach-ChristmasOratorio](https://archive.org/details/JsBach-ChristmasOratorio) |
+| 7 | バッハ | 主よ、人の望みの喜びよ | クリスマスの定番 | 2:53 | パブリックドメイン | [JesuJoyOfMansDesiring](https://archive.org/details/JesuJoyOfMansDesiring) |
+| 8 | ヴィヴァルディ | 四季「冬」 | 米空軍バンド | 3:18 | パブリックドメイン | [TheFourSeasonsWinter](https://archive.org/details/TheFourSeasonsWinter) |
+| 9 | グルーバー | きよしこの夜 | カナダ海軍ナデン・バンド | 3:17 | パブリックドメイン | [SilentNightByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy](https://archive.org/details/SilentNightByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy) |
+| 10 | アダン | 聖しこの夜（オー・ホーリー・ナイト） | カナダ海軍ナデン・バンド | 4:47 | パブリックドメイン | [OHolyNightByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy](https://archive.org/details/OHolyNightByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy) |
+| 11 | ピアポント | ジングル・ベル | 米海兵隊バンド | 1:43 | パブリックドメイン | [JingleBells_903](https://archive.org/details/JingleBells_903) |
+| 12 | ヘンデル（編） | もろびとこぞりて | 米海兵隊バンド | 1:14 | パブリックドメイン | [JoyToTheWorld](https://archive.org/details/JoyToTheWorld) |
+| 13 | イギリス民謡 | We Wish You a Merry Christmas | 米海兵隊バンド | 0:53 | パブリックドメイン | [WeWishYouAMerryChristmas_257](https://archive.org/details/WeWishYouAMerryChristmas_257) |
+| 14 | アメリカ民謡 | まきばのひつじ（Away in a Manger） | 米海兵隊バンド | 2:39 | パブリックドメイン | [AwayInAManger](https://archive.org/details/AwayInAManger) |
+| 15 | ドイツ民謡 | もみの木（O Tannenbaum） | 米海兵隊バンド | 1:17 | パブリックドメイン | [OChristmasTree_543](https://archive.org/details/OChristmasTree_543) |
+| 16 | イギリス民謡 | 御子はいずこ（グリーンスリーブス） | 米陸軍フィールドバンド | 4:12 | パブリックドメイン | [WhatChildIsThis_710](https://archive.org/details/WhatChildIsThis_710) |
+| 17 | ウェールズ民謡 | ひいらぎかざろう | 米空軍バンド | 2:31 | パブリックドメイン | [DeckTheHalls_163](https://archive.org/details/DeckTheHalls_163) |
+| 18 | イギリス民謡 | 世の人忘るな（God Rest Ye Merry Gentlemen） | 米空軍ミッドアメリカ・バンド | 3:31 | パブリックドメイン | [GodRestYeMerryGentlemenByTheUsafBandOfMid-america](https://archive.org/details/GodRestYeMerryGentlemenByTheUsafBandOfMid-america) |
+| 19 | レオントヴィチ | キャロル・オブ・ザ・ベルズ | 米空軍ミッドアメリカ・バンド | 1:23 | パブリックドメイン | [CarolOfBellsByTheUsafBandOfMid-america](https://archive.org/details/CarolOfBellsByTheUsafBandOfMid-america) |
+| 20 | ベートーヴェン | 歓喜の歌（ジョイフル・ジョイフル） | 米空軍ミッドアメリカ・バンド | 3:33 | パブリックドメイン | [JoyfulJoyfulByTheUsafBandOfMid-america](https://archive.org/details/JoyfulJoyfulByTheUsafBandOfMid-america) |
+| 21 | グノー | アヴェ・マリア | 古い録音 | 3:02 | パブリックドメイン | [GounodAveMaria](https://archive.org/details/GounodAveMaria) |
+| 22 | ホプキンス | スター・オブ・ワンダー | カナダ海軍ナデン・バンド | 3:11 | パブリックドメイン | [StarOfWonderByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy](https://archive.org/details/StarOfWonderByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy) |
+| 23 | 作曲者不詳 | メリー・スレイベルズ（1910年代の録音） | プリンス管弦楽団 | 2:36 | パブリックドメイン | [loc-jukebox-719211-merry-sleigh-bells](https://archive.org/details/loc-jukebox-719211-merry-sleigh-bells) |
+| 24 | ウンベハウン（編） | クリスマス幻想曲（1910年代の録音） | プリンス管弦楽団 | 3:22 | パブリックドメイン | [loc-jukebox-647545-christmas-fantasy](https://archive.org/details/loc-jukebox-647545-christmas-fantasy) |
+| 25 | カッペイ（編） | ユールタイド：クリスマス幻想曲（1910年代の録音） | アーサー・プライヤー楽団 | 3:56 | パブリックドメイン | [loc-jukebox-132080-yule-tide-a-christmas-fantasia](https://archive.org/details/loc-jukebox-132080-yule-tide-a-christmas-fantasia) |
+| 26 | シュヴァトル（編） | 楽しいそりすべりパーティー（1910年代の録音） | プリンス管弦楽団 | 3:34 | パブリックドメイン | [loc-jukebox-647668-a-jolly-sleigh-ride-party](https://archive.org/details/loc-jukebox-647668-a-jolly-sleigh-ride-party) |
+
+- #23 は 長さが たりなかった ため、プリンス管弦楽団「メリー・スレイベルズ」（1910年代の録音）に 差しかえました。
+
+## 季節の クラシックBGM（Google ドライブ・2026-12-07）
+`bgm/` には 入れていない 予備の 曲（はる・なつ・あき・通年 各20曲、ふゆ26曲、クラシック100曲）は、制作者の Google ドライブ（game_bgm）に あり、曲ごとの 出典は 各フォルダの `CREDITS.md` に まとめています（米国議会図書館 National Jukebox／Wikimedia Commons／Internet Archive の パブリックドメイン録音）。
+
+## ジェット・ワールドツアーの BGM
+`bgm/mars.mp3`・`bgm/jupiter.mp3` は **ランダムコースターの「ジェット・ワールドツアー」専用**です。ほかの アトラクション（チーズいせき を ふくむ）や、おまかせBGM では つかいません。

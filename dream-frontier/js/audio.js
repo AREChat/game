@@ -15,11 +15,26 @@ const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシッ�
 const WALK_OLD = {center: "town", grove: "cave", sky: "field", lagoon: "sea"};
 let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto", rawKey = "town";
 // アトラクションの BGM：チーズいせき（ならぶ間・ライド）だけ 固定の 曲。 ほかの ぜんぶは「乗るたびに ランダム」（チーズの曲は ここに 入れない）
-const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas", "mars", "jupiter"];
+const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas"];
 let randRaw = "", randPick = "", randLast = "";
-function resolveKey(name){
+// きせつに あう 曲だけ：クリスマスは ふゆ だけ／はるの 曲は はる だけ／なつの 曲は なつ だけ（はるに クリスマスが ながれない）
+const randPool = () => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
+    // きせつの 曲だけ：ふゆ＝クリスマス（26きょくから ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス
+    // 火星・木星の 曲は ジェット・ワールドツアー ぞくよう（ほかでは つかわない）
+    return s === "winter" ? ["fm_xmas"] : s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance"] : ["fm_classic", "fm_entrance"]; };
+// クリスマス（ふゆ）の曲：bgm/xmas/01.mp3〜（有名クリスマス曲 26きょく）を ランダムな じゅんで つぎつぎ ながす（1きょく おわったら つぎの きょくへ）
+export const XMAS_N = 26;
+let xmasCur = 0, xmasLast = 0;
+let xmasBag = [];
+const xmasName = () => {   // 26きょくを ぜんぶ 1まわり するまで おなじ 曲は 出ない（シャッフルの ふくろ）。まわりの つなぎ目でも 同じ 曲は つづけない
+    if(!xmasCur){
+        if(!xmasBag.length){ xmasBag = Array.from({length: XMAS_N}, (_, i) => i + 1); for(let i = xmasBag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [xmasBag[i], xmasBag[j]] = [xmasBag[j], xmasBag[i]]; } if(xmasBag.length > 1 && xmasBag[xmasBag.length - 1] === xmasLast){ xmasBag.unshift(xmasBag.pop()); } }
+        xmasCur = xmasBag.pop(); }
+    return "xmas_" + String(xmasCur).padStart(2, "0"); };
+function resolveKey(name){ const k = resolveKey0(name); return k === "fm_xmas" ? xmasName() : k; }
+function resolveKey0(name){
     if(typeof name === "string" && name.indexOf("rand:") === 0){
-        if(randRaw !== name){ randRaw = name; const pool = RAND_POOL.filter((k) => k !== randLast); randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
+        if(randRaw !== name){ randRaw = name; const all = randPool(); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas"){ xmasLast = xmasCur; xmasCur = 0; } try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
         return randPick;
     }
     if(typeof name !== "string" || name.indexOf("walk:") !== 0) return name;
@@ -90,9 +105,11 @@ function getTrack(name){
     if(failedTracks[name]) return null;
     if(tracks[name]) return tracks[name];
     try{
-        const rel = LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
+        const isX = /^xmas_\d\d$/.test(name);
+        const rel = isX ? ("../bgm/xmas/" + name.slice(5) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
-        audio.loop = true; audio.preload = "auto"; audio.volume = 0;
+        audio.loop = !isX;
+        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} xmasLast = xmasCur; xmasCur = 0; if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } }); audio.preload = "auto"; audio.volume = 0;
         audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
         tracks[name] = audio;
         return audio;

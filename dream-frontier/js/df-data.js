@@ -50,7 +50,7 @@ export const ROADS = [
 export const ROAD_LINKS = (() => { const L = [], n = 12, r = 18; const P = (i) => [Math.round(Math.cos(i / n * Math.PI * 2) * r * 10) / 10, Math.round(Math.sin(i / n * Math.PI * 2) * r * 10) / 10];
     for(let i = 0; i < n; i++){ const a = P(i), b = P((i + 1) % n); L.push([a[0], a[1], b[0], b[1]]); }
     L.push([0, -32, 0, -18], [0, 32, 0, 18], [-32, 0, -18, 0], [32, 0, 18, 0]);      // 4つの でぐちから ぐるっと
-    L.push([-12.7, -12.7, -24, -24]);        // ランダム・ジェットコースター
+    L.push([-12.7, -12.7, -24, -24]);        // ランダムコースター
     L.push([12.7, -12.7, 16.6, -16.6]);   // ムーンホイール
     L.push([-30, 20, -15.6, 9]);   // マイン・コースターへ                            // ムーンホイール
     L.push([-32, 0, -32, -32], [30, 0, 30, -32], [-18, 0, -18, 0.01]);   // ひろばの ふちを とおって きたの みちへ
@@ -74,7 +74,7 @@ export const ATTRACTIONS = [
     {id: "wheel", n: "ムーンホイール", area: "center", kind: "wheel", c: [21, -21], R: 11.5, cy: 13.5, dur: 50, board: {x: 16.6, z: -16.6, r: 3.6}, coin: 10, desc: "ゆっくり まわる おおきな かんらんしゃ。パークが ぜんぶ みわたせる。", ref: "観覧車系"},
     {id: "sky", n: "スカイ・ライナー", area: "sky", kind: "track", pts: SKY_PTS, closed: true, laps: 2, speed: {type: "energy", vmin: 7, g: 12, h0: 18.5, lift: 55}, eye: 1.1, style: "rails", color: "#ff6a4a", manual: true, board: {x: 86, z: -44.7, r: 5.5}, coin: 20, desc: "いちばん たかい ところから かけおりる ジェットコースター。↑かそく ↓ブレーキ。ランダム・ジェットコースターの なかまにも なる。", ref: "ジェットコースター系"},
     {id: "drop", n: "スターゲイザー・スカイフォール", area: "sky", kind: "drop", c: [70, -24], H: 48, y0: 2, board: {x: 70, z: -18.2, r: 3.4}, coin: 15, desc: "てんもんだいの かんそく エレベーターで 100かいの てっぺんへ。ほしぞらを ながめたら、ガクン… そして いっきに らっか！ きせつ・じかん・10パターンで えんしゅつが かわる 大にんきの タワー。ドロップの しゅんかんは しゃしんにも とれるよ。", ref: "フリーフォール系"},
-    {id: "randcoaster", n: "ランダム・ジェットコースター", area: "center", kind: "random", pool: ["mine", "loop", "aurora", "worldjet", "sky"], board: {x: -24, z: -24, r: 3.6}, coin: 20, desc: "どの コースターに のれるかは、のってからの おたのしみ！ クリスタル・マインコースター／ギャラクシー・ループ／オーロラ・スカイウィング／ジェット・ワールドツアー／スカイ・ライナーの どれかに ランダムで のれるよ。", ref: "ランダム乗りの コースター（4つの うち どれか）"},
+    {id: "randcoaster", n: "ランダムコースター", area: "center", kind: "random", pool: ["mine", "loop", "aurora", "worldjet", "sky"], board: {x: -24, z: -24, r: 3.6}, coin: 20, desc: "どの コースターに のれるかは、のってからの おたのしみ！ クリスタル・マインコースター／ギャラクシー・ループ／オーロラ・スカイウィング／ジェット・ワールドツアー／スカイ・ライナーの どれかに ランダムで のれるよ。", ref: "ランダム乗りの コースター（4つの うち どれか）"},
     {id: "parade", n: "ドリーム・パレード", area: "center", kind: "show", dur: 180, times: [[10, 0], [12, 0], [19, 0]], coin: 0, desc: "あさ10じ・ひる12じ・よる19じに、ひろばを ぐるっと まわる 光の パレード（3ぷん）。ちかくで みよう。のっても スタンプは ないよ。", ref: "パレード"},
     {id: "mine", n: "クリスタル・マインコースター", area: "grove", kind: "track", pts: MINE_PTS, closed: true, laps: 1, speed: {type: "energy", vmin: 6, g: 10, h0: 13.5, lift: 30}, eye: 1.0, style: "rails", color: "#7a5a3a", board: {x: -38, z: 18.6, r: 3.4}, coin: 10, desc: "ひかる水晶の ほら穴を ぬける トロッコ型 コースター。", ref: "鉱山トロッコ系"},
     {id: "ghost", n: "ゴースト・ギャラリー", area: "grove", kind: "track", pts: GHOST_PTS, closed: false, laps: 1, speed: {type: "const", v: 2.3}, eye: 1.35, style: "none", vehicle: "cart", env: "ghost", board: {x: 79 + GO[0], z: 15.4 + GO[1], r: 3.2}, coin: 15, desc: "くらい おやしきの 10の おへやを 5ふんかけて めぐる おばけ屋敷。おばけガイド モコの かいせつつき。ハロウィン・クリスマスは とくべつ バージョン。", ref: "ホーンテッド・ハウス系",
@@ -172,7 +172,10 @@ export const NEW5_ATTRACTIONS = [
         ref: "ドタバタ ダークライド系（種類の説明のみ。名前・キャラ・絵・音は ぜんぶ オリジナル。BGM は 制作者が 用意した 曲）"}
 ];
 ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
-export const STAMPS = ATTRACTIONS.filter((a) => a.kind !== "show").map((a) => a.id);   // パレードは スタンプ（☑）の かずに いれない（2026-12-07）
+export const POOL_IDS = ["mine", "loop", "aurora", "worldjet", "sky"];   // ランダムコースターの なかま（ひとつの アトラクションに とうごう：2026-12-07）
+for(const a of ATTRACTIONS) if(POOL_IDS.includes(a.id)) a.hidden = true;
+export const SHOWN = ATTRACTIONS.filter((a) => !a.hidden);   // パークに ならぶ アトラクション（ひょうじ・スタンプ・ナビ）
+export const STAMPS = SHOWN.filter((a) => a.kind !== "show").map((a) => a.id);   // パレードは スタンプ（☑）の かずに いれない（2026-12-07）
 // アトラクションの「かいていばん」。 つくりなおした・おおきく かえた アトラクションは ここを +1 する → あそんだ人の ✓（スタンプ）が はずれて、また のってもらえる
 //   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞら てんもんだい）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
 //   2026-12-06：コスモクルーズ（ものがたり フライト）／バードスプラッシュ（フェイントは のぼり→たいら）／ぜんぶの のりもの（きせつの えんしゅつ＋ひづけ せってい）→ ぜんぶ +1
@@ -182,7 +185,7 @@ export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
 
 export const QUARTET = [
     {id: "rihito", name: "理人（りひと）", look: {shirt: "#3b6fd8", hair: "#2a2a30", style: "short", accent: "#ffd24a"}, at: [-13, 17], yaw: 1.2,
-        lines: ["ワンコロランド、ネコネランド、ウサウサランド… ぼくたち 4人で ぜんぶ 全制覇してきたんだ。", "ここ ドリーム・フロンティアは " + ATTRACTIONS.length + "この スタンプが そろえば 全制覇だって。 のこりは メニューの『スタンプちょう』で かくにんできるよ。"]},
+        lines: ["ワンコロランド、ネコネランド、ウサウサランド… ぼくたち 4人で ぜんぶ 全制覇してきたんだ。", "ここ ドリーム・フロンティアは " + SHOWN.length + "この スタンプが そろえば 全制覇だって。 のこりは メニューの『スタンプちょう』で かくにんできるよ。"]},
     {id: "satoshi", name: "智司（さとし）", look: {shirt: "#e0793a", hair: "#3a2a20", style: "spiky", accent: "#ffffff"}, at: [-11.4, 18.4], yaw: 2.2,
         lines: ["高いところは にがてなんだけど… スカイ・ドロップは のらないと 全制覇に ならないんだよなあ。", "ウサウサランドの 脱出ゲームみたいに、ここの きんこも ばんごうを あわせるらしいよ。"]},
     {id: "akane", name: "赤音（あかね）", look: {shirt: "#d94a6a", hair: "#5a2a1a", style: "long", accent: "#ffe9a0"}, at: [-14.6, 18.6], yaw: .6,

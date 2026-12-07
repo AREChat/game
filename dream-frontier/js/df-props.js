@@ -2,7 +2,7 @@
 // ・木・花・岩・水晶・街灯・雲・山などを「1まいの絵」で たてる ための 共通部品（人の絵 = df-sprites.js と おなじ かんがえ）。
 // ・読みこめた 絵だけが「使える」。読めない ものは、世界を つくる ときに 今までの 箱・円すいの 形にもどる（なので 絵が なくても ゲームは 動く）。
 import {queuePropFiles} from "./df-qthemes.js";
-const SIGNS = ["wheel", "sky", "drop", "randcoaster", "parade", "mine", "ghost", "splash", "safari", "fairy", "ship", "cosmo", "worldjet", "sweets", "aurora", "loop", "cheese"].map((i) => "prop/sign_" + i);
+const SIGNS = ["wheel", "drop", "randcoaster", "parade", "ghost", "splash", "safari", "fairy", "ship", "cosmo", "sweets", "cheese"].map((i) => "prop/sign_" + i);
 export const PROP_FILES = [
     "prop/tree_round", "prop/tree_cone", "prop/tree_puff", "prop/tree_bloom", "prop/tree_slim", "prop/bush_round",
     "prop/tree_indigo", "prop/tree_teal", "prop/tree_glow", "prop/tree_fruit", "prop/mushroom_big", "prop/fern_glow",

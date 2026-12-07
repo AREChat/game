@@ -1,5 +1,6 @@
 // ===== 画面（HUD・会話・メニュー）。DOM だけ。エンジンには ふれない =====
-import {ATTRACTIONS, STAMPS, AREA_NAMES} from "./df-data.js";
+import {medalUrl, inkUrl, openAlbum} from "./df-album.js";
+import {ATTRACTIONS, SHOWN, STAMPS, AREA_NAMES} from "./df-data.js";
 import {waitMinutes, hasQueue, dayCurve, history, mood, fmtDate, jokeNote, started, daysSince, OPEN_H, LAUNCH} from "./df-wait.js";
 const $ = (id) => document.getElementById(id);
 export class UI{
@@ -38,14 +39,15 @@ export class UI{
     }
     showStamps(g){
         const STAMPIMG = {cheese: "cheese_stamp", cosmo: "cos_stamp"}, CARDIMG = {cheese: "cheese_card", cosmo: "cos_card"};
-        const rows = ATTRACTIONS.filter((a) => a.kind !== "show").map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (STAMPIMG[a.id] ? "<img src='img/prop/" + STAMPIMG[a.id] + ".webp' alt='' style='height:1.5em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.45)") + "'>" : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
-        this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p>");
+        const rows = SHOWN.filter((a) => a.kind !== "show").map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (medalUrl(a.id) ? "<img src='" + medalUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.4)") + "'>" + (g.sv.stamps[a.id] && inkUrl(a.id) ? "<img src='" + inkUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;margin-left:2px'>" : "") : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
+        this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p><p><button id='dfAlbumBtn' class='btn'>📖 ずかんを ひらく</button></p>");
+        { const bt = this.el.modal.querySelector("#dfAlbumBtn"); if(bt) bt.onclick = () => openAlbum(this, g); }
     }
     // まち時間ひょう：いまの まち時間・きょうの うごき・導入（2026-11-26）いらいの へいきん・あなたの きろく
     showWaits(g, sort){
         sort = sort || "wait"; const now = new Date(), ok = started(now), sv = g.sv.waits || {};
-        const rows = ATTRACTIONS.filter((a) => hasQueue(a.id)).map((a) => ({a, w: waitMinutes(a.id, now), h: history(a.id, now), c: dayCurve(a.id, now), my: sv[a.id]}));
-        if(sort === "name") rows.sort((x, y) => ATTRACTIONS.indexOf(x.a) - ATTRACTIONS.indexOf(y.a)); else if(sort === "me") rows.sort((x, y) => ((y.my && y.my.n) || 0) - ((x.my && x.my.n) || 0)); else rows.sort((x, y) => x.w - y.w);
+        const rows = SHOWN.filter((a) => hasQueue(a.id)).map((a) => ({a, w: waitMinutes(a.id, now), h: history(a.id, now), c: dayCurve(a.id, now), my: sv[a.id]}));
+        if(sort === "name") rows.sort((x, y) => SHOWN.indexOf(x.a) - SHOWN.indexOf(y.a)); else if(sort === "me") rows.sort((x, y) => ((y.my && y.my.n) || 0) - ((x.my && x.my.n) || 0)); else rows.sort((x, y) => x.w - y.w);
         const avg = (arr) => arr.length ? Math.round(arr.reduce((t, v) => t + v, 0) / arr.length) : 0, nowAvg = avg(rows.map((r) => r.w)), allAvg = avg(rows.map((r) => r.h.avg)), days = daysSince(now) + 1;
         let mn = 0, ms = 0; for(const k in sv){ mn += sv[k].n; ms += sv[k].sum; }
         const bar = (c) => { const ch = "▁▂▃▄▅▆▇█", cur = Math.min(c.length - 1, Math.max(0, now.getHours() - OPEN_H)); return c.map((v, i) => "<span style='" + (i === cur ? "color:#fff;text-decoration:underline" : "") + "'>" + ch[Math.min(7, Math.floor(v / 32 * 8))] + "</span>").join(""); };

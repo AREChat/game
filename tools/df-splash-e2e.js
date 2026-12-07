@@ -114,7 +114,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   });
   check(r.kind === "splash" && r.hasXm, "のりものの しゅるいが モジュール（splash）");
   check(r.errs.length === 0 && errs.length === 0, "ライドを さいごまで エラーなし（" + r.errs.concat(errs).slice(0, 3).join(" | ") + "）");
-  check(r.endMode === "dismount", "ゴールで「おりる 演出」へ（" + r.endMode + "）");
+  check(r.endMode === "walk", "ゴールで すぐ あるける（おりる 演出は なし："  + r.endMode + "）");
   check([-15 + 15 + 20, 10000 + 20, 10000 + 20 - 15].includes(r.coinDelta), "コイン −15 ＋ スタンプ +15 ＋ ゴール +20（" + r.coinDelta + "）");
   check(r.splashAt.length === 3 && r.splashAt.every((x, i) => x[0] === i + 1 && !x[2]), "ざっぱーん が 3かい（" + JSON.stringify(r.splashAt) + "）");
   check(r.photoShown === 1 && r.flashed === 1, "しゃしん：さいごの おちる しゅんかんに 1かいだけ（" + r.photoShown + "）");

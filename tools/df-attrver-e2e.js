@@ -6,7 +6,8 @@ let ok = 0, ng = 0; const check = (c, m) => { if(c) ok++; else{ ng++; console.lo
 (async () => {
   const browser = await chromium.launch({args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]});
   const hashes = await (async () => { const c = await browser.newContext({serviceWorkers: "block"}); const p = await c.newPage(); await p.goto(BASE + "/dream-frontier/js/df-attr-ver.js"); const t = await p.evaluate(() => document.body.innerText); await c.close(); return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); })();
-  const ids = Object.keys(hashes).filter((i) => i !== "parade");; check(ids.length >= 15, "ハッシュが 15こ いじょう " + ids.length);   // パレードは スタンプの かずに いれない
+  const HID = ["mine", "loop", "aurora", "worldjet", "sky"];   // ランダムコースターに 統合（スタンプなし）
+  const ids = Object.keys(hashes).filter((i) => i !== "parade" && !HID.includes(i)); check(ids.length >= 11, "ハッシュが 11こ いじょう " + ids.length);   // パレードと 統合ずみは スタンプの かずに いれない   // パレードは スタンプの かずに いれない
   const run = async (save) => {
     const ctx = await browser.newContext({viewport: {width: 800, height: 520}, serviceWorkers: "block"});
     await ctx.addInitScript((s) => { try{ localStorage.setItem("are_gtips_off", "1"); if(s) localStorage.setItem("dreamFrontier_v1", JSON.stringify(s)); }catch(_e){} }, save);

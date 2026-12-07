@@ -7,7 +7,7 @@ import {Game} from "./df-game.js";
 import {UI} from "./ui.js";
 import {Controls} from "./controls.js";
 import {Snd} from "./audio.js";
-import {ATTRACTIONS} from "./df-data.js";
+import {ATTRACTIONS, SHOWN} from "./df-data.js";
 import {STAGE_LAYERS} from "./df-stages.js";
 import {preloadTexImages} from "./textures.js";
 import {preloadProps} from "./df-props.js";
@@ -73,7 +73,7 @@ async function main(){
         acc += dt; if(acc > 1){ acc = 0; window.__dfFps = Math.round(1 / Math.max(dt, .001)); }
     }
     requestAnimationFrame(frame);
-    const btn = $("startBtn"); btn.style.display = "inline-block"; setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + ATTRACTIONS.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
+    const btn = $("startBtn"); btn.style.display = "inline-block"; setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + SHOWN.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
     const go = () => { if(started) return; started = true; Snd.resume(); Snd.startBgm(); Snd.setBgm(game.bgmKey()); $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); document.querySelector(".pill") && 0; if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", "パークには " + ATTRACTIONS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
     btn.onclick = go; addEventListener("keydown", (e) => { if(!started && (e.code === "Enter" || e.code === "Space")) go(); });
     if(params.get("auto") === "1") go();
