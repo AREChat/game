@@ -13,6 +13,8 @@ const CSS = `
 .xh{position:fixed;pointer-events:none;z-index:6;color:#fff;font-weight:900;text-shadow:0 2px 6px #000,0 0 12px rgba(0,0,0,.6);font-family:inherit}
 #xRoot{position:fixed;inset:0;pointer-events:none;z-index:6}
 #xRoot *{box-sizing:border-box}
+/* のりものの 見出し（いせきの もん 等）は「ボタン設定」の 上に 出す（日づけの ひょうじと かさならない）2026-12-07 */
+.xh.xtop:not(.xfol){top:8px!important}
 .xh .sc{font-size:clamp(18px,3.4vw,30px);letter-spacing:.04em}
 .xh small{font-size:clamp(10px,1.7vw,13px);font-weight:700;opacity:.9}
 .xpill{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(10,14,40,.62);border:2px solid rgba(255,255,255,.55);margin:2px}

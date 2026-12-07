@@ -185,11 +185,6 @@ export const cheese = {
             D.push({m, p: m, x: p.x + nx, y: Math.abs(Math.sin(T * 2.2 + i)) * (wave ? .12 : .02), z: p.z + nz, yaw: p.yaw + Math.PI + (((i * 37) % 7) - 3) * .035}); }   // 列は 入口（OUTQ の はじめ）へ むかって すすむので、入口の ほうを むく
         // いせきの ゲートの うえの ねこと、あなから のぞく ねずみ
         if(!propReady("prop/cheese_gate")) D.push(SPR({m: "ch_cat", x: -95, y: 11.6, z: 62.8, yaw: Math.PI / 2 + Math.sin(T * 1.2) * .5, sx: .75, sy: .75 + Math.sin(T * 3) * .02, sz: .75}, "ch_cat", 0));
-        if(propReady("prop/cheese_sign")){   // かんばんの パネルに 「いまの まち時間」を すうじで かさねる
-            const w = started() ? Math.min(199, Math.max(0, waitMinutes("cheese"))) : 25, ds = String(w).split(""), sc = ds.length > 2 ? .55 : .8, adv = .62 * sc * 1.45, nx = Math.sin(SIGN.yaw), nz = Math.cos(SIGN.yaw), rx = Math.cos(SIGN.yaw), rz = -Math.sin(SIGN.yaw), by = SIGN.py - (1.38 * sc) / 2;
-            ds.forEach((c, i) => { const o = (i - (ds.length - 1) / 2) * adv; D.push({m: "ch_d" + c, x: SIGN.x + rx * o + nx * .16, y: by, z: SIGN.z + rz * o + nz * .16, yaw: SIGN.yaw, sx: sc, sy: sc, sz: 1}); });
-            D.push({s: "glow", x: SIGN.x + nx * .3, y: SIGN.py + .4, z: SIGN.z + nz * .3, w: 2.8, h: 1.6, c: [1, .85, .3], a: .22});
-        }
         { const u = (Math.sin(T * 1.1) + 1) / 2; D.push(SPR({m: "ch_mouse", x: -93.5, y: 0, z: 66.2 - u * 1.2, yaw: -Math.PI / 4, sx: 1.2, sy: 1.2, sz: 1.2}, "ch_mouse", 0)); }
     }
 };
