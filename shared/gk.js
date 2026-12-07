@@ -106,6 +106,7 @@
     var SCALES = {calm: [0, 2, 4, 7, 9, 12], tense: [0, 3, 5, 6, 7, 10], epic: [0, 2, 3, 5, 7, 8, 10], fun: [0, 2, 4, 5, 7, 9, 11]};
     function bgmTick(){
         if(!bgmOn || muted){ return; }
+        if(window.AREBgm && AREBgm.owns && AREBgm.owns()){ return; }                       // ドライブの BGM（are-bgm.js）が ながれている あいだは 自動演奏を とめる
         var c = ctx(); if(!c) return;
         var sc = SCALES[bgmKind] || SCALES.calm, bpm = bgmKind === "tense" ? 140 : bgmKind === "epic" ? 120 : bgmKind === "fun" ? 128 : 92, sp = 60 / bpm / 2;
         while(bgmNext < c.currentTime + .3){

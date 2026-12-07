@@ -45,7 +45,7 @@ function ensure(){
     return ac;
 }
 
-const score = createScore({ac: () => (unlocked && on && ensure()) ? ac : null, bus: () => bgmBus});
+const score = createScore({ac: () => (unlocked && on && !(window.AREBgm && window.AREBgm.owns && window.AREBgm.owns()) && ensure()) ? ac : null, bus: () => bgmBus});
 let wind = null;
 function ensureWind(){
     if(wind || !unlocked || !on || !ensure()) return wind;
