@@ -75,7 +75,7 @@ export class Game{
         // オートプレイ（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
-    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(Object.assign(DEF(), j)); }catch(e){} return DEF(); }
+    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(Object.assign(DEF(), j)); }catch(e){} return migrate(DEF()); }   // はじめての ひとも「いまの かたち」の しるし（mig1〜5）を つける（つけないと、さいしょの リロードで コスモクルーズの ☑ などが きえる）
     save(){ this.sv.pos = [this.x, this.z]; this.sv.yaw = this.yaw; try{ localStorage.setItem(DF.saveKey, JSON.stringify(this.sv)); }catch(e){} }
     reset(){ this.sv = DEF(); this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.save(); }
     count(){ return STAMPS.filter((s) => this.sv.stamps[s]).length; }
@@ -463,7 +463,7 @@ export class Game{
         if(this.sv.done){ D.push({s: "are", x: 0, y: 6.6 + Math.sin(T) * .2, z: 0, w: 7, h: 2.6, c: [1, .95, .7], a: .95}); }
         // シューティング
         if(riding("shoot")) for(const tg of R.targets){ if(tg.hit) D.push({m: "star", x: tg.x, y: tg.y + tg.hit * 2, z: tg.z, sx: 1 + tg.hit * 4, sy: 1 + tg.hit * 4, sz: 1 + tg.hit * 4}); else D.push({m: "target", x: tg.x, y: tg.y + Math.sin(T * 2 + tg.a) * .2, z: tg.z, yaw: Math.PI}); }
-        else { const a = byId("shoot"); for(let i = 0; i < 3; i++) D.push({m: "target", x: a.board.x - 8 + i * 8 + Math.sin(T + i) * 3, y: 1.2 + i * .4, z: 76 + i * 4, yaw: Math.PI}); }
+        else { const a = byId("shoot"); for(let i = 0; i < 3; i++) D.push({m: "target", x: a.board.x - 8 + i * 8 + Math.sin(T + i) * 3, y: 2.8 + i * .4, z: 76 + i * 4, yaw: Math.PI}); }
         // おとぎライド：ほしのこ・かげの まじょ
         { const KID = [[-46.4, -14.6], [-47.6, -16.2], [-45.4, -17], [-48.6, -14.6], [-45.8, -13.6], [-61.4, -13.2], [-62.8, -14.8], [-60.2, -15.2]]; KID.forEach(([x, z], i) => D.push({m: "starkid", x, y: Math.abs(Math.sin(T * 2.2 + i)) * .35, z, yaw: Math.atan2((i < 5 ? -50 : -57) - x, -14 - z) + Math.sin(T + i) * .2}));
           D.push({m: "witch", x: -46.2, y: 0, z: -20.9, yaw: -2.2 + Math.sin(T * .8) * .25}); }

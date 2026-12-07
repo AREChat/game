@@ -183,11 +183,14 @@ export function buildStage(K){
         const yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2])), Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .08;
         const c = Math.cos(yaw), sn = Math.sin(yaw), look = lookAt(xl), open = look === "sea" || inPool(xl);
         const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2;
-        WT.push({t: "b", x: mx, y: my - .12, z: mz, w: open ? 4.2 : 3.5, h: .1, d: Ln, c: look === "snow" ? "#d8f4ff" : look === "cave" ? "#7ad8e8" : "#7ad0ff", ry: yaw, rx: -pit});
-        S.push({t: "b", x: mx, y: my - .62, z: mz, w: 3.9, h: .5, d: Ln, c: "#4a6ab0", ry: yaw, rx: -pit});
+        // きゅうな さかでも 床の いたの 上の面が みちの 高さに そろうよう、いたは「面の ほうせん」にそって さげる（水平なら もとと おなじ）
+        const nrm = (off) => [mx + Math.sin(pit) * Math.sin(yaw) * off, my - Math.cos(pit) * off, mz + Math.sin(pit) * Math.cos(yaw) * off];
+        const fW = nrm(.12), fF = nrm(.62);
+        WT.push({t: "b", x: fW[0], y: fW[1], z: fW[2], w: open ? 4.2 : 3.5, h: .1, d: Ln, c: look === "snow" ? "#d8f4ff" : look === "cave" ? "#7ad8e8" : "#7ad0ff", ry: yaw, rx: -pit});
+        S.push({t: "b", x: fF[0], y: fF[1], z: fF[2], w: 3.9, h: .5, d: Ln, c: "#4a6ab0", ry: yaw, rx: -pit});
         if(!open) for(const sd of [-1, 1]){ S.push({t: "b", x: mx - c * sd * 1.95, y: my - .55, z: mz + sn * sd * 1.95, w: .5, h: 1.15, d: Ln, c: i % 2 ? "#dfe8ff" : "#c8d8ff", ry: yaw, rx: -pit}); S.push({t: "b", x: mx - c * sd * 1.95, y: my + .56, z: mz + sn * sd * 1.95, w: .62, h: .1, d: Ln, c: "#c98a48", ry: yaw, rx: -pit}); }
         else if(i % 4 === 0) for(const sd of [-1, 1]){ const bxp = mx - c * sd * 2.4, bzp = mz + sn * sd * 2.4; cyl(S, bxp, my - .3, bzp, .3, .36, .8, i % 8 ? "#ffffff" : "#ff4a5a", 8); sph(GL, bxp, my + .62, bzp, .16, i % 8 ? "#ffe27a" : "#ff8a6a", 1, 5); }
-        if(my > 1.3 && i % 3 === 0){ for(const sd of [-1, 1]) cyl(S, mx - c * sd * 1.9, 0, mz + sn * sd * 1.9, .2, .26, my - .6, "#8aa0d8", 6); S.push({t: "b", x: mx, y: my - .98, z: mz, w: 4.4, h: .26, d: .5, c: "#4a6ab0", ry: yaw}); if(my > 5 && i % 6 === 0){ S.push({t: "b", x: mx - c * 1.9, y: my * .5, z: mz + sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: .5}); S.push({t: "b", x: mx + c * 1.9, y: my * .5, z: mz - sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: -.5}); } }
+        if(my > 1.3 && i % 3 === 0){ for(const sd of [-1, 1]) cyl(S, mx - c * sd * 1.9, 0, mz + sn * sd * 1.9, .2, .26, my - .6, "#8aa0d8", 6); if(Math.abs(pit) < .45) S.push({t: "b", x: mx, y: my - .98, z: mz, w: 4.4, h: .26, d: .5, c: "#4a6ab0", ry: yaw});   /* きゅうな さかでは よこぎりの ささえを おかない（目が かすめるため） */ if(my > 5 && i % 6 === 0){ S.push({t: "b", x: mx - c * 1.9, y: my * .5, z: mz + sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: .5}); S.push({t: "b", x: mx + c * 1.9, y: my * .5, z: mz - sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: -.5}); } }
     }
     // のぼり（チェーン リフト）：まんなかに くろい チェーン（ぶつぶつ）と 左右の 黄色い ガイド
     for(const n of ALLF){ const f = LF[n]; for(let x = f.xl0 + 1; x < f.xl1; x += 1.7){ const p = P_(x, 0); S.push({t: "b", x: p.x, y: hAt(x) - .08, z: p.z, w: .36, h: .12, d: .5, c: "#2a2a30", ry: yawX(x), rx: -Math.atan2(hAt(x + .3) - hAt(x - .3), .6)}); }
@@ -298,13 +301,13 @@ export function buildStage(K){
         for(let i = 0; i < 7; i++) doll(i % 2 ? "sp_bubbleR" : "sp_bubble", z.x0 + 6 + i * ((z.x1 - z.x0 - 12) / 6.4), (i % 2 ? 1 : -1) * R_(5.4, 8), "bob", 1.0, {y: 3 + (i % 3) * .8});
         for(let i = 0; i < 3; i++) doll(["sp_birdB", "sp_birdW", "sp_kidB"][i], z.x0 + 12 + i * 14, (i % 2 ? 1 : -1) * R_(6, 8), "wave", 1.1);
     }
-    // --- しょうこの ほらあな ---
+    // --- しょうこの ほらあな（てんじょうと 入口の かもいは、すべりだいの 目の 高さより 上に 置く：目が かすめないように）---
     { const z = zone("cave"), x0 = z.x0, x1 = z.x1, mid = (x0 + x1) / 2;
-        for(let k = 0; k < 4; k++){ box(S, SX + (x0 + x1) / 2, -.3, SZ + (k - 1.5) * 28, x1 - x0 + .4, .38, 28.4, "#3a3050"); box(S, SX + (x0 + x1) / 2, 9.4, SZ + (k - 1.5) * 28, x1 - x0 + 2, 1.4, 28.4, "#2a2240"); }
+        for(let k = 0; k < 4; k++){ box(S, SX + (x0 + x1) / 2, -.3, SZ + (k - 1.5) * 28, x1 - x0 + .4, .38, 28.4, "#3a3050"); box(S, SX + (x0 + x1) / 2, 12.4, SZ + (k - 1.5) * 28, x1 - x0 + 2, 1.4, 28.4, "#2a2240"); }
         const i2c = (x) => ["#4a3a64", "#3a2e54", "#54446e"][(Math.floor(x) % 3 + 3) % 3];
         for(const sd of [-1, 1]) for(let x = x0; x < x1; x += 4){ const p = P_(x, sd * 14); box(S, p.x, 0, p.z, 4.4, R_(7, 10), 2.6, i2c(x), 0); }
-        { const p = P_(x0 + 2, 0); for(const sd of [-1, 1]){ box(S, p.x, 0, p.z + sd * 8.2, 4, 11, 4.6, "#5a4a74"); box(S, p.x, 0, p.z + sd * 6.2, 3.2, 8.6, 3, "#4a3a64"); } box(S, p.x, 8.4, p.z, 4.4, 3, 20, "#5a4a74"); }
-        for(let x = x0 + 4; x < x1 - 1; x += 2.6){ const p = P_(x, R_(-9, 9)); cyl(S, p.x, 9.4 - R_(1.4, 3.4), p.z, .5, 0, R_(1.4, 3.4), "#6a5a88", 6); }
+        { const p = P_(x0 + 2, 0); for(const sd of [-1, 1]){ box(S, p.x, 0, p.z + sd * 8.2, 4, 11, 4.6, "#5a4a74"); box(S, p.x, 0, p.z + sd * 6.2, 3.2, 8.6, 3, "#4a3a64"); } box(S, p.x, 11.4, p.z, 4.4, 3, 20, "#5a4a74"); }
+        for(let x = x0 + 4; x < x1 - 1; x += 2.6){ const p = P_(x, R_(-9, 9)); cyl(S, p.x, 12.4 - R_(1.4, 3.4), p.z, .5, 0, R_(1.4, 3.4), "#6a5a88", 6); }
         for(let x = x0 + 3; x < x1; x += 3.4){ const sd = rnd() < .5 ? -1 : 1, p = P_(x, sd * R_(3.4, 9)), cc = pick(["#7affd8", "#ff8ad8", "#8ac8ff", "#c8ff8a"]), hh = R_(.8, 2.4); cyl(GL, p.x, 0, p.z, 0, .38, hh, cc, 5); sph(GL, p.x, hh * .5, p.z, .8, cc, 1, 6); }
         // マユミの へや：ひかる がめん（とうこうの きろく）が ならぶ
         { const x = len(z, .52); for(let k = 0; k < 5; k++){ bx(S, x - 3 + k * 1.7, 11.4, 0, 1.4, 1.9, .16, "#2a2a40"); bx(GL, x - 3 + k * 1.7, 11.3, .2, 1.18, 1.5, .1, ["#a8d8ff", "#ffd8e8", "#d8ffe8", "#fff4c0", "#e0d0ff"][k]); }
