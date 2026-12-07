@@ -30,7 +30,7 @@ let ok = 0, ng = 0; const check = (n, c, note) => { if(c) ok++; else { ng++; con
     // 6) マイグレーション
     const full = {}; ids.forEach((id) => { full[id] = true; });
     const VER = () => Object.assign({}, D.ATTR_VER);   // ふつうは ☑ を とった ときに バージョンも きろくされる
-    const m1 = G.__migrate({stamps: Object.assign({}, full), stampVer: VER(), done: true, coins: 1}); o.mig_unl = m1.unl;                           // ぜんぶ ☑・クリア済み → むせいげん
+    const m1 = G.__migrate({stamps: Object.assign({}, full), stampVer: VER(), stampHash: Object.assign({}, (await import("/dream-frontier/js/df-attr-ver.js")).ATTR_HASH), done: true, coins: 1}); o.mig_unl = m1.unl;                           // ぜんぶ ☑・クリア済み → むせいげん
     const part = Object.assign({}, full); delete part[ids[1]]; const m2 = G.__migrate({stamps: part, stampVer: VER(), done: true, unl: true, coins: 1}); o.mig_part = m2.unl;   // 1つ はずれ → おしまい
     const lowV = {stamps: Object.assign({}, full), done: true, unl: true, mig5: 1, stampVer: Object.fromEntries(ids.map((id) => [id, 1])), coins: 1};
     const m3 = G.__migrate(lowV); o.mig_ver_removed = Object.keys(m3.stamps).length; o.mig_ver_unl = m3.unl;                           // バージョンが ふるい → ☑ が はずれ むせいげん おしまい

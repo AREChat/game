@@ -18,12 +18,15 @@ export const KINDS = {
     jolt:  {d: .9, pitch: .16, dy: .5, shake: 1.0},                          // ガタンと はねる
     bank:  {d: 2.2, roll: -.9, dx: 1.2, yaw: .1, fov: 4, shake: .3}          // おおきく かたむく
 };
+// 横ゆれ（ぐらっと よこへ ふられる・ぐいっと ふりまわす・おおきく かたむく）は やめた（2026-12-07）：「バグ」と まちがえられたため
+export const SIDE = ["lurch", "whip", "bank"];
 const LOUD = Object.keys(KINDS).filter((k) => KINDS[k].loud);
 
 // t0〜t1 の あいだに、 gap びょうごとに 1つ（ゆらぎ つき）。 mix＝つかう しゅるいと おもみ。 loudMax＝ぐるぐる・おちる 系の さいだいかず
 export function plan(seed, t0, t1, gap, mix, loudMax){
     const r = rng((seed * 7919 + 13) >>> 0), keys = [], ev = []; let loud = 0;
-    for(const [k, w] of Object.entries(mix || {drop: 2, spin: 1, loop: 1, lurch: 3, whip: 2, jolt: 3, bank: 2})) for(let i = 0; i < w; i++) keys.push(k);
+    for(const [k, w] of Object.entries(mix || {drop: 2, spin: 1, loop: 1, jolt: 3})) { if(SIDE.indexOf(k) >= 0) continue; for(let i = 0; i < w; i++) keys.push(k); }
+    if(!keys.length) keys.push("jolt");
     let t = t0 + r() * gap * .6, last = "";
     while(t < t1){
         let k = keys[(r() * keys.length) | 0], g = 0; while((k === last || (KINDS[k].loud && loud >= (loudMax == null ? 3 : loudMax))) && g++ < 12) k = keys[(r() * keys.length) | 0];

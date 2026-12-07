@@ -67,7 +67,7 @@ async function main(){
         else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
-        const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg); }   // 新アトラクションの 舞台は のっている あいだだけ 見せる
+        const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg || sg === "qline"); }   // 新アトラクションの 舞台は のっている あいだだけ 見せる
         const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); }
         B.frame(game.camera(), game.env(), game.dyn(game.t), game.t);
         acc += dt; if(acc > 1){ acc = 0; window.__dfFps = Math.round(1 / Math.max(dt, .001)); }

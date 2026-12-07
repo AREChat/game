@@ -6,6 +6,7 @@
 //  のっている あいだだけ dyn() で 出す（そとからは 見えない）。 モデルは build() で つくる。
 import {TAU, clamp} from "./df-xlib.js";
 import {dfNow} from "./df-date.js";
+import {GO} from "./df-data.js";
 const sn = Math.sin, cs = Math.cos;
 const GT = "gh_";
 
@@ -116,7 +117,7 @@ export function ghostDyn(g, R, D, T){
     const tot = p.total, s0 = R.s || 0, cam = g.camPos(), eyeYaw = (q) => Math.atan2(cam[0] - q.x, cam[2] - q.z);
     const glow = (x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a}), wc = SE.ride ? SE.ride.c2 : [.4, 1, .85];
     // ひろまの まんなか：ワルツ・ピアノ・シャンデリア
-    const cx = 79, cz = 27.6, ctr = Math.hypot(cam[0] - cx, cam[2] - cz);
+    const cx = 79 + GO[0], cz = 27.6 + GO[1], ctr = Math.hypot(cam[0] - cx, cam[2] - cz);
     if(ctr < 17){
         for(let i = 0; i < 3; i++){ const a = T * .55 + i * TAU / 3, r = 2.5; for(let k = 0; k < 2; k++){ const aa = a + k * .42, rr = r + k * .15, ym = ["cute", "pink", "blue"][(i + k) % 3];
                 D.push({m: GT + ym, x: cx + cs(aa) * rr, y: .35 + sn(T * 2.4 + i + k * 2) * .22, z: cz + sn(aa) * rr, yaw: -aa + (k ? Math.PI : 0) + Math.PI, sx: 1.05, sy: 1.05, sz: 1.05, rx: sn(T * 2.4 + k) * .06}); } }

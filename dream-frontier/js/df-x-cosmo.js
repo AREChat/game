@@ -361,8 +361,8 @@ export const cosmo = {
         const S = R.S, sh = (R.shake || 0) + .002, u = R.u, E = eyeOf(R), warp = u > 55.6 && !S.last ? (u - 55.6) / 4.4 : 0;
         const tx = E[0] - R.pvx * .35, ty = E[1] + R.pvy * .22, tz = E[2] + 30, dx = tx - E[0], dy = ty - E[1], dz = tz - E[2];
         const C = R.ch || {roll: 0, pitch: 0, yaw: 0, dx: 0, dy: 0, fov: 0, shake: 0}, sh2 = sh + C.shake * .05;
-        const roll = -R.pvx * .010 + (S.kind === "wormhole" ? .22 * sn(g.t * .6) : 0) + (Math.random() - .5) * sh2 * .3 + warp * .1 * sn(g.t * 9) + C.roll + C.shake * .035 * sn(g.t * 33);
-        return {eye: [E[0] + C.dx + (Math.random() - .5) * sh2 * 2, E[1] + C.dy + (Math.random() - .5) * sh2 * 1.6, E[2]], yaw: Math.atan2(dx, dz) + g.lookYaw + C.yaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch + C.pitch, roll, fov: R.fov + C.fov};
+        const roll = -R.pvx * .010 + C.roll;   // 横ゆれ（ワームホールの ゆらぎ・ふるえ）は やめた（2026-12-07）
+        return {eye: [E[0] + C.dx, E[1] + C.dy + (Math.random() - .5) * sh2 * 1.6, E[2]], yaw: Math.atan2(dx, dz) + g.lookYaw + C.yaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch + C.pitch, roll, fov: R.fov + C.fov};
     },
     dyn(g, R, D){ dynAll(g, R, D); picSwap(R, D); },
     hud(R){ return R && R.S ? (R.mode === "egg" ? "ほしのたまご  " : "コスモクルーズ  ") + "シーン " + (R.si + 1) + "/" + R.n : "コスモクルーズ"; },

@@ -179,7 +179,7 @@
         try{ if(lsGet("gk_mute") === "1") return true; if(lsGet("gfx_on") === "0") return true; }catch(_e){}
         return false;
     }
-    function ownNow(){ return !!(S.userOn && S.tracks.length && !hostMuted() && !S.dead); }
+    function ownNow(){ return !!(S.userOn && S.tracks.length && !hostMuted() && !S.dead && !S.hold); }   // S.hold：ゲームが 固定の 曲を ながす あいだ（チーズいせき）は ドライブの 曲を とめる
     function refreshOwner(){
         var o = ownNow();
         if(o !== S.own){
@@ -497,6 +497,8 @@
         off: function(){ if(!UI) return; S.userOn = false; lsSet(LSK.on, "0"); refreshOwner(); },
         next: function(){ S.gesture = true; nextTrack(); },
         prev: function(){ S.gesture = true; prevTrack(); },
+        hold: function(v){ v = !!v; if(S.hold === v) return; S.hold = v; refreshOwner(); },
+        random: function(){ if(!S.tracks.length || S.tracks.length < 2) return; var j = S.idx; for(var n = 0; n < 6 && j === S.idx; n++) j = Math.floor(Math.random() * S.tracks.length); S.gesture = true; loadTrack(j, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); },
         audio: function(){ return S.a; },
         setSeason: function(x){ window.ARE_BGM_SEASON = x; return applySeason(); },
         saveAll: saveAll, clear: clearAll, refresh: function(){ return start(true); },

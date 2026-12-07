@@ -176,7 +176,7 @@ export const splash = {
         bodyOn("splash", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"),
             skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
-        { const tk = () => { if(!R.skipReq && g.useTicket()) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
+        { const tk = () => { if(!R.skipReq && g.useTicket(() => !R.fin && nextScene(R.t) > R.t && !(R.t >= ensure().A.holdStart.photo - .6 && R.t < ensure().A.holdEnd.photo + .6))) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         R.h.fol = el("div", "xh xtop xfol", "", "left:10px;top:138px;font-size:clamp(12px,2.6vw,17px)");
         R.h.like = el("div", "xbtn xlk", "❤ いいね！", "right:12px;top:182px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto;background:rgba(255,80,130,.82)");
         R.likes = 0; R.likeT = -9; R.hearts = []; R.fol = 0;
@@ -234,7 +234,7 @@ export const splash = {
         set(h.top, "<span class='xpill'>🐦 " + zn(R, sc.k) + "　<b>" + Math.round(R.vNow * 3.6) + "</b> km/h</span>");
         set(h.fol, "<span class='xpill'>👥 フォロワー <b>" + R.fol.toLocaleString("en-US") + "</b>　❤ " + R.likes + "　💓 " + (R.bpmShow || 72) + "</span>");
         set(h.hint, "<span class='xpill'>" + lookTip().replace(/^　/, "") + (lookTip() ? "　" : "") + "A／タップ：❤いいね　⏩：つぎの ばめんへ</span>");
-        h.like.style.display = R.fin ? "none" : ""; h.skip.style.display = (R.fin || (t >= Z.A.holdStart.photo - .6 && t < Z.A.holdEnd.photo + .6)) ? "none" : "";   // ゴール・しゃしんの ばめんは とばせない
+        h.like.style.display = R.fin ? "none" : ""; h.skip.style.display = (R.fin || nextScene(t) <= t || (t >= Z.A.holdStart.photo - .6 && t < Z.A.holdEnd.photo + .6)) ? "none" : "";   // ゴール・しゃしんの ばめんは とばせない
         h.wet.style.opacity = String(clamp(R.wet * 1.1, 0, .85));
         capShow(R, g);
     },

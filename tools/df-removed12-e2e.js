@@ -4,7 +4,7 @@
 //  ・まえの セーブ（さくじょ した id の スタンプ入り）でも ひらける
 const {chromium} = require("playwright");
 const BASE = process.env.BASE || "http://localhost:8098";
-const GONE = ["carousel", "balloon", "sky", "swing", "drop", "boat", "shoot", "rhythm", "maze", "jump", "kart", "puzzle"];
+const GONE = ["carousel", "balloon", "swing", "boat", "shoot", "rhythm", "maze", "jump", "kart", "puzzle"];
 let ok = 0, ng = 0; const check = (n, c, note) => { if(c) ok++; else { ng++; console.log("NG  " + n + " : " + JSON.stringify(note)); } };
 (async () => {
   const browser = await chromium.launch({args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]});
@@ -20,10 +20,10 @@ let ok = 0, ng = 0; const check = (n, c, note) => { if(c) ok++; else { ng++; con
     o.zones = Object.keys(D.ZONES || {}); o.stages = Object.keys(D.STAGES || {}); o.tp = g.tpList().map((a) => a.id);
     return o;
   }, GONE);
-  check("1 アトラクションは 15こ", r.ids.length === 15, r.ids);
+  check("1 アトラクションは 17こ（パレード・スカイ・ドロップ ふくむ）", r.ids.length === 17, r.ids);
   check("2 さくじょ した id が のこって いない", r.gone.length === 0, r.gone);
-  check("3 スタンプは 15こ", r.stamps.length === 15, r.stamps.length);
-  check("4 ZONES/STAGES に さくじょ ぶんが ない", !GONE.filter((x) => x !== "sky").some((x) => r.zones.includes(x) || r.stages.includes(x)) && !r.stages.includes("sky"), [r.zones, r.stages]);
+  check("3 スタンプは 16こ（パレードは かぞえない）", r.stamps.length === 16, r.stamps.length);
+  check("4 ZONES/STAGES に さくじょ ぶんが ない", !GONE.some((x) => r.zones.includes(x) || r.stages.includes(x)), [r.zones, r.stages]);
   // 15 ぜんぶ のってみる
   const res = {};
   for(const id of r.ids){
@@ -41,7 +41,7 @@ let ok = 0, ng = 0; const check = (n, c, note) => { if(c) ok++; else { ng++; con
   await page.evaluate(() => { for(const k of window.__keys){ try{ const j = JSON.parse(localStorage.getItem(k)); if(j && j.stamps){ j.stamps.carousel = true; j.stamps.kart = true; j.stamps.puzzle = true; j.clues = {a: 1}; localStorage.setItem(k, JSON.stringify(j)); } }catch(e){} } });
   await page.reload(); await page.click("#startBtn", {timeout: 60000}).catch(() => {}); await page.waitForFunction(() => window.__df && window.__df.game, null, {timeout: 60000}); await page.waitForTimeout(1200);
   const c = await page.evaluate(() => { const g = window.__df.game; return {n: g.count(), unl: g.unlimited()}; });
-  check("6 ふるい セーブでも ひらけて、スタンプ数が 15 をこえない", c.n <= 15, c);
+  check("6 ふるい セーブでも ひらけて、スタンプ数が 15 をこえない", c.n <= 16, c);
   const bad = miss.filter((m) => !/favicon|version\.json/.test(m));
   check("7 404 なし", bad.length === 0, bad.slice(0, 5));
   const real = errs.filter((e) => !/Failed to load resource/.test(e));

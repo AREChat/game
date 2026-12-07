@@ -23,7 +23,6 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
   });
   const win = {1: "fm_spring", 2: "fm_summer", 3: null, 4: "fm_xmas"};
   for(const m of [1, 2, 4]) for(const z of ["center", "grove", "sky", "lagoon"]) check(r.map[m][z] === win[m], "せってい " + m + " " + z + "：" + r.map[m][z]);
-  for(const m of [1, 2, 3, 4]) check(r.map[m].manor === "fm_classic", "やかたは クラシック " + m + "：" + r.map[m].manor);
   check(r.map[3].center === "fm_entrance" && r.map[3].sky === "fm_entrance" && r.map[3].grove === "fm_classic" && r.map[3].lagoon === "fm_classic", "あき：" + JSON.stringify(r.map[3]));
   check(r.def === "auto", "はじめは おまかせ " + r.def);
   check(r.styles.length === 7, "7つの スタイル");

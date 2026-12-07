@@ -2,7 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#bfe3ff,#e8f7ff)}
-#hud{position:fixed;left:0;right:0;top:0;padding:10px 14px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:5}
+#hud{position:fixed;left:0;right:0;top:0;padding:10px 14px;padding-right:92px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:5}
 .pill{background:rgba(32,24,80,.7);border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;backdrop-filter:blur(3px)}
 #hudObj{margin-left:auto;max-width:48%;text-align:right;font-size:13px;line-height:1.35;border-radius:14px;padding:6px 12px}
 #areaName{position:fixed;left:50%;top:14%;transform:translateX(-50%);font-size:clamp(20px,4vw,34px);font-weight:900;text-shadow:0 3px 0 #ff6a9a,0 0 18px #fff;opacity:0;pointer-events:none;z-index:6;white-space:nowrap}

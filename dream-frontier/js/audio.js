@@ -12,15 +12,21 @@ let bgmVol = 1, seVol = 1;   // 音量は いつも 最大（2026-12-07）：ス
 //  スタイル：おまかせ（きせつ）／クラシック／エントランス／はる／なつ／クリスマス／いままでの曲。 メニューで きりかえ。
 const BGM_STYLES = ["auto", "classic", "entrance", "spring", "summer", "xmas", "old"];
 const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", entrance: "エントランス", spring: "はる", summer: "なつ", xmas: "クリスマス", old: "いままでの曲"};
-const WALK_OLD = {center: "town", grove: "cave", sky: "field", manor: "demoncastle", lagoon: "sea"};
+const WALK_OLD = {center: "town", grove: "cave", sky: "field", lagoon: "sea"};
 let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto", rawKey = "town";
+// アトラクションの BGM：チーズいせき（ならぶ間・ライド）だけ 固定の 曲。 ほかの ぜんぶは「乗るたびに ランダム」（チーズの曲は ここに 入れない）
+const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas", "mars", "jupiter"];
+let randRaw = "", randPick = "", randLast = "";
 function resolveKey(name){
+    if(typeof name === "string" && name.indexOf("rand:") === 0){
+        if(randRaw !== name){ randRaw = name; const pool = RAND_POOL.filter((k) => k !== randLast); randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
+        return randPick;
+    }
     if(typeof name !== "string" || name.indexOf("walk:") !== 0) return name;
     const zone = name.slice(5) || "center";
     if(bgmStyle === "old") return WALK_OLD[zone] || "town";
     if(bgmStyle !== "auto") return {classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas"}[bgmStyle];
     let season = "autumn"; try{ season = dfSeason(window.__df && window.__df.game); }catch(_e){}
-    if(zone === "manor") return "fm_classic";
     if(season === "winter") return "fm_xmas";
     if(season === "spring") return "fm_spring";
     if(season === "summer") return "fm_summer";
@@ -194,7 +200,7 @@ export const Snd = {
     ride(o){ const w = ensureWind(); if(!w) return; const t = ac.currentTime, v = Math.max(0, Math.min(1, o.v || 0)); w.gn.gain.setTargetAtTime(Math.min(.45, v * v * .5 + .015), t, .15); w.fl.frequency.setTargetAtTime(340 + v * 2300, t, .2); score.setIntensity(o.music === undefined ? v : o.music); },
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
-    setBgm(name){ rawKey = name; key = resolveKey(name); syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride"); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
     bgmStyles: () => BGM_STYLES.slice(),

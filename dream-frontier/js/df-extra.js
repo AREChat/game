@@ -1,9 +1,9 @@
 // ===== 新アトラクション（ループ／チーズ／コスモ／スプラッシュ ほか）の 登録 =====
 //  Game から：X[kind] が あれば、のりこみ(init)・毎フレーム(update)・カメラ(camera)・うごくもの(dyn)・HUD(hud)・おわり(end) を その モジュールに まかせる。
 //  df-stages.js の buildStages の さいごで buildExtra(K) を よぶ（ステージと 入口の ぶたいを つくる）。
-import {cheese} from "./df-x-cheese.js"; import {queue} from "./df-x-queue.js"; import {loop} from "./df-x-loop.js"; import {cosmo} from "./df-x-cosmo.js"; import {splash} from "./df-x-splash.js"; import {ghostBuild} from "./df-ghost.js";
+import {cheese} from "./df-x-cheese.js"; import {queue} from "./df-x-queue.js"; import {loop} from "./df-x-loop.js"; import {cosmo} from "./df-x-cosmo.js"; import {splash} from "./df-x-splash.js"; import {ghostBuild} from "./df-ghost.js"; import {tower} from "./df-x-tower.js";
 
-export const X = {loop, cheese, queue, cosmo, splash};
+export const X = {loop, cheese, queue, cosmo, splash, drop: tower};
 export function buildExtra(K){ for(const k of Object.keys(X)) if(X[k].build) X[k].build(K); ghostBuild(K); buildEntrances(K); }
 
 // ---- のりばの まえの 入口（ゲート）：5つの アトラクションの めじるし。とおくからでも みつけやすい ----
