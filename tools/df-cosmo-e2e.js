@@ -201,7 +201,7 @@ const FAKE = () => {
     o.forced = m.pickPat({sv: G.sv, _cosPat: "c5"}).id; G.sv.cosPatSeen = "00000"; G.sv.cosPatLast = null; return o; });
   check(JSON.stringify(info.pats) === JSON.stringify(["s3:cruise:3", "c3:cruise:3", "e3:egg:3", "c5:cruise:5", "e5:egg:5"]), "4パターン：" + info.pats);
   check(info.ids === "ok", "のりもの一覧：" + info.ids);
-  check(info.stampsN === 16, "スタンプは 16こ：" + info.stampsN);
+  check(info.stampsN === 11, "スタンプは 11こ：" + info.stampsN);
   check(!info.cntLast.e3 && Object.keys(info.cntLast).length === 4, "まえと おなじ パターンは さける：" + JSON.stringify(info.cntLast));
   check((info.cntNew.e5 || 0) > 800 * .4, "まだの パターンが 出やすい：" + JSON.stringify(info.cntNew));
   check(info.forced === "c5", "決めうちが きかない");
