@@ -1,6 +1,7 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {DF} from "./config.js";
 import {ZONES, AREA_NAMES, zoneAt, ATTRACTIONS, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS} from "./df-data.js";
+import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrver.js）：アトラクションを 更新すると ハッシュが かわる
 import {waitMinutes, hasQueue, started as waitStarted} from "./df-wait.js";
 import {yawOf, pitchOf} from "./df-path.js";
 import {pathOf} from "./df-world.js";
@@ -46,6 +47,8 @@ export const __migrate = (sv) => migrate(sv);
 function migrate(sv){
     // アトラクションが 更新（ATTR_VER が ふえた）されたら、その ぶんの ✓（スタンプ）だけ はずす。あたらしく あそんでもらう ため
     { const SV = sv.stampVer || (sv.stampVer = {}); for(const id of Object.keys(ATTR_VER)){ if((SV[id] || 1) < ATTR_VER[id]){ if(sv.stamps && sv.stamps[id]) delete sv.stamps[id]; SV[id] = ATTR_VER[id]; } } }
+    // 2026-12-07：アトラクションを 更新して 出すたびに（定義・専用コードの ハッシュが かわる）、その ぶんの ✓が じどうで はずれる。 ✓が ひとつでも はずれたら むせいげん は おしまい（時短チケットは コインが いる）
+    { const SH = sv.stampHash || (sv.stampHash = {}); for(const id of Object.keys(ATTR_HASH)){ if(SH[id] !== ATTR_HASH[id]){ if(sv.stamps && sv.stamps[id]) delete sv.stamps[id]; SH[id] = ATTR_HASH[id]; } } }
     { const all = STAMPS.every((id) => sv.stamps && sv.stamps[id]); if(!all) sv.unl = false; else if(!sv.mig5 && sv.done) sv.unl = true; sv.mig5 = 1; if(sv.unl === undefined) sv.unl = false; }   // 2026-12-06：☑が ひとつでも はずれたら むせいげん は おしまい
     if(!sv.mig3){   // 2026-11-30：「ほしのたまご」は「コスモクルーズ」に まとめた（スタンプ・きろくは ひきつぐ）
         sv.mig3 = 1; const st = sv.stamps || (sv.stamps = {}), hadEgg = !!st.egg || (sv.bd && sv.bd.egg > 0);
@@ -221,7 +224,7 @@ export class Game{
 
     // ---- スタンプ ----
     stamp(id){
-        if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; (this.sv.stampVer || (this.sv.stampVer = {}))[id] = ATTR_VER[id] || 1; const a = byId(id); const c = this.count(); const coin = NEW_COIN; this.sv.coins += coin;
+        if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; (this.sv.stampVer || (this.sv.stampVer = {}))[id] = ATTR_VER[id] || 1; (this.sv.stampHash || (this.sv.stampHash = {}))[id] = ATTR_HASH[id] || ""; const a = byId(id); const c = this.count(); const coin = NEW_COIN; this.sv.coins += coin;
         this.ui.toast("🏅 スタンプ ゲット！「" + (a ? a.n : id) + "」  (" + c + "/" + STAMPS.length + ")  +" + coin + "コイン"); this.sfx("stamp"); this.emit("stamp", {id, count: c, coins: this.sv.coins});
         try{ if(window.DfStats) window.DfStats.record({id, area: a ? a.area : "", coin, count: c}); }catch(_e){}
         if(c >= STAMPS.length && !this.sv.unl){   // 全制覇：ふんすいへ いくと「むせいげん」に なる

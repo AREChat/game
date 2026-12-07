@@ -1,5 +1,6 @@
 // オフライン用の一覧（precache-manifest.js / precache.json）を作る。ファイルを足したり消したりしたら実行する:  node tools/gen-precache.js
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
+try{ require("child_process").execFileSync(process.execPath, [path.join(__dirname, "gen-attrver.js")], {stdio: "inherit"}); }catch(e){ console.error("gen-attrver 失敗:", e.message); process.exit(1); }   // ドリーム・フロンティアの アトラクションごとの ハッシュ（更新で ✓が はずれる）
 // csharp-achievements は .NET/Blazor WASM ランタイム一式（約14MB）を含むため、
 // オフライン事前キャッシュ（shell）からは除外する。使う画面（実績パネルを開いた時）
 // だけ そのとき 読みこむ（遅延ロード）ので、ふだんの ゲームの起動は 重くならない。
