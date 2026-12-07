@@ -3,6 +3,8 @@
 //  ⚙ せっていの「ひづけ」と おなじ 設定（AREsettings の dfd）。 えらぶと、 つぎに のる のりものから そのきせつの えんしゅつ・BGM に なる。
 import {dfNow, dfSeason, dfMode} from "./df-date.js";
 const S = () => window.AREsettings;
+// ドライブの BGM（are-bgm.js）に 「いまの きせつ」を 教える（フォルダ dream-frontier_spring／summer／autumn／winter の 曲を まぜる）。 ひづけを かえると are-dfdate で すぐ きりかわる
+try{ window.ARE_BGM_SEASON = () => dfSeason(null); }catch(_e){}
 const NAME = {spring: ["はる", "Spring", "春", "봄"], summer: ["なつ", "Summer", "夏", "여름"], autumn: ["あき", "Autumn", "秋", "가을"], winter: ["ふゆ", "Winter", "冬", "겨울"]};
 const LI = () => { try{ const l = localStorage.getItem("are_lang") || "ja"; const i = ["ja", "en", "zh", "ko"].indexOf(l); return i < 0 ? 0 : i; }catch(_e){ return 0; } };
 const ICON = {spring: "🌸", summer: "🌻", autumn: "🍁", winter: "⛄"};

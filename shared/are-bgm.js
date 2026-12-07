@@ -64,6 +64,7 @@
         prev: {ja: "まえの 曲", en: "Previous", zh: "上一首", ko: "이전 곡"},
         next: {ja: "つぎの 曲", en: "Next", zh: "下一首", ko: "다음 곡"},
         pp: {ja: "いちじ ていし／さいかい", en: "Pause / resume", zh: "暂停/继续", ko: "일시정지/재생"},
+        seasonN: {ja: {spring: "🌸 春の 曲", summer: "🌻 夏の 曲", autumn: "🍁 秋の 曲", winter: "⛄ 冬の 曲"}, en: {spring: "🌸 Spring", summer: "🌻 Summer", autumn: "🍁 Autumn", winter: "⛄ Winter"}, zh: {spring: "🌸 春季", summer: "🌻 夏季", autumn: "🍁 秋季", winter: "⛄ 冬季"}, ko: {spring: "🌸 봄", summer: "🌻 여름", autumn: "🍁 가을", winter: "⛄ 겨울"}},
         common: {ja: "（共通の 曲）", en: "(shared tracks)", zh: "（通用曲目）", ko: "(공통 곡)"}
     };
     function tx(k, a){ var s = (TX[k] && (TX[k][LANG] || TX[k].ja)) || k; if(a) for(var i = 0; i < a.length; i++) s = s.split("{" + i + "}").join(a[i]); return s; }
@@ -136,7 +137,7 @@
         manifest: null,          // 一覧（GASの list の かえり）
         tracks: [],              // いま この ゲームで ながせる 曲（ほぞん ずみ）：{id, title, v, size}
         want: [],                // この ゲームの 曲（ほぞん まだ ふくむ）
-        usingCommon: false,
+        usingCommon: false, season: "", seasonUsed: "",
         idx: 0, own: false, started: false, gesture: false, hidden: false,
         dl: null,                // {title, p}
         dlAll: null, dlMsg: "",
@@ -270,8 +271,17 @@
             }).catch(function(){ return null; });
         });
     }
+    // きせつ別の 曲（フォルダ名 ＝ 「ゲーム名_spring／summer／autumn／winter」）。その きせつの 曲と、ゲーム専用の 曲（通年）を ならべて まぜる
+    function mix(a, b){
+        var out = [], i = 0, j = 0, n = a.length + b.length;
+        for(var k = 0; k < n; k++){ if(i < a.length && (j >= b.length || (i + 0.5) / a.length <= (j + 0.5) / b.length)) out.push(a[i++]); else out.push(b[j++]); }
+        return out;
+    }
     function wantFor(man){
         var g = (man && man.games) || {};
+        var sea = S.season && g[KEY + "_" + S.season] && g[KEY + "_" + S.season].length ? g[KEY + "_" + S.season] : null;
+        S.seasonUsed = sea ? S.season : "";
+        if(sea) return {list: g[KEY] && g[KEY].length ? mix(sea, g[KEY]) : sea, common: false};
         if(g[KEY] && g[KEY].length) return {list: g[KEY], common: false};
         if(g._all && g._all.length) return {list: g._all, common: true};
         return {list: [], common: false};
@@ -396,7 +406,7 @@
         if(!panel) return;
         var saved = S.tracks.length, total = S.want.length || saved;
         var st = S.dlAll ? tx("dling", [S.dl ? S.dl.title : "", S.dl ? S.dl.p : 0]) + "（" + S.dlAll.n + "/" + S.dlAll.of + "）" : S.dl ? tx("dling", [S.dl.title, S.dl.p]) : tx("saved", [saved, total]);
-        var h = "<h3><span>" + tx("title") + (S.usingCommon ? " <span class=sm>" + tx("common") + "</span>" : "") + "</span><button class=x type=button data-a=close aria-label='" + tx("close") + "'>✕</button></h3>";
+        var h = "<h3><span>" + tx("title") + (S.usingCommon ? " <span class=sm>" + tx("common") + "</span>" : "") + (S.seasonUsed ? " <span class=sm>" + esc((TX.seasonN[LANG] || TX.seasonN.ja)[S.seasonUsed]) + "</span>" : "") + "</span><button class=x type=button data-a=close aria-label='" + tx("close") + "'>✕</button></h3>";
         h += "<div class=sm>" + tx("now") + "</div><div class=now>" + (S.own && S.a && !S.a.paused ? esc(trackTitle()) + " <span class=sm>(" + (S.idx + 1) + "/" + saved + ")</span>" : (S.own ? esc(trackTitle()) || tx("none") : "—")) + "</div>";
         h += "<div class=row><button type=button data-a=prev aria-label='" + tx("prev") + "' title='" + tx("prev") + "'>⏮</button><button type=button data-a=pp aria-label='" + tx("pp") + "' title='" + tx("pp") + "'>⏯</button><button type=button data-a=next aria-label='" + tx("next") + "' title='" + tx("next") + "'>⏭</button></div>";
         h += "<div class=row><label><input type=checkbox data-a=use" + (S.userOn ? " checked" : "") + "><span>" + tx("use") + "</span></label></div>";
@@ -440,8 +450,31 @@
 
     // ---------- はじまり ----------
     var inited = false;
+    // きせつ：ゲームが window.ARE_BGM_SEASON = () => "spring"|"summer"|"autumn"|"winter" を 用意 すると、その きせつの フォルダの 曲を まぜる
+    function curSeason(){ try{ var f = window.ARE_BGM_SEASON, v = typeof f === "function" ? f() : f; return /^(spring|summer|autumn|winter)$/.test(v) ? v : ""; }catch(_e){ return ""; } }
+    function applySeason(){
+        var s = curSeason(); if(s === S.season) return Promise.resolve();
+        S.season = s;
+        if(!inited || !S.manifest) return Promise.resolve();
+        var before = (S.seasonUsed || "") + "|" + S.want.map(function(t){ return t.id; }).join(",");
+        var w = wantFor(S.manifest), after = (S.seasonUsed || "") + "|" + w.list.map(function(t){ return t.id; }).join(",");
+        if(before === after) return Promise.resolve();
+        return syncGame().then(function(){
+            // いまの 曲が あたらしい 並びに ないときは、あたらしい 並びの さいしょから ながす
+            if(S.curId && !S.tracks.some(function(t){ return t.id === S.curId; })){
+                var playing = S.own && S.a && !S.a.paused && !S.paused;
+                S.curId = ""; ready = null; revoke();
+                if(S.a){ try{ S.a.pause(); S.a.removeAttribute("src"); S.a.load(); }catch(_e){} }
+                S.started = false; S.idx = 0;
+                if(playing && S.tracks.length) return loadTrack(0, 0).then(function(ok){ if(ok && S.own){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); S.started = true; } });
+            }
+        });
+    }
+    window.addEventListener("are-dfdate", function(){ applySeason(); });
+    setInterval(function(){ applySeason(); }, 60000);
+    window.addEventListener("load", function(){ setTimeout(applySeason, 1500); });
     function start(refetch){
-        inited = true;
+        inited = true; S.season = curSeason();
         return idbGet("meta", "manifest").then(function(m){
             if(m && !S.manifest) S.manifest = m;
             // まず ほぞん ずみの もので すぐ ながせる ように する（電波が なくても OK）
@@ -462,7 +495,8 @@
         next: function(){ S.gesture = true; nextTrack(); },
         prev: function(){ S.gesture = true; prevTrack(); },
         audio: function(){ return S.a; },
+        setSeason: function(x){ window.ARE_BGM_SEASON = x; return applySeason(); },
         saveAll: saveAll, clear: clearAll, refresh: function(){ return start(true); },
-        state: function(){ return {key: KEY, own: S.own, userOn: S.userOn, tracks: S.tracks.map(function(t){ return t.title; }), want: S.want.length, idx: S.idx, playing: !!(S.a && !S.a.paused), common: S.usingCommon, dl: S.dl, dlAll: S.dlAll, hostMuted: hostMuted(), vol: S.vol, time: S.a ? S.a.currentTime : 0}; }
+        state: function(){ return {key: KEY, own: S.own, userOn: S.userOn, tracks: S.tracks.map(function(t){ return t.title; }), want: S.want.length, idx: S.idx, playing: !!(S.a && !S.a.paused), common: S.usingCommon, season: S.seasonUsed, dl: S.dl, dlAll: S.dlAll, hostMuted: hostMuted(), vol: S.vol, time: S.a ? S.a.currentTime : 0}; }
     };
 })();

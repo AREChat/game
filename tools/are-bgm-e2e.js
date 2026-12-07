@@ -195,8 +195,50 @@ async function waitTracks(page, n, ms){ try{ await page.waitForFunction((n) => w
   } else { check(false, "game13 に GK が ない"); }
   await p9.close();
 
+  // ===== 11. きせつ別（ゲーム名_winter など）：きせつの 曲と ゲームの 曲を まぜる。ひづけを かえると すぐ きりかわる =====
+  const prevGames = serverState.games;
+  const mk = (c, n, t) => ({id: "C".repeat(20) + c, title: t, v: "v1", size: A.length, mime: "audio/mpeg", parts: 1});
+  serverState.games = {game6: [{id: "A".repeat(20) + "0001", title: "Alpha", v: "v1", size: A.length, mime: "audio/mpeg", parts: 1}], game6_winter: [mk("0010", 0, "W1"), mk("0011", 0, "W2")], game6_spring: [mk("0020", 0, "S1")]};
+  const p11 = await ctx.newPage(); p11.on("pageerror", (e) => errs.push(String(e)));
+  await p11.addInitScript(() => { try{ localStorage.removeItem("are_bgm_listat"); }catch(_e){} window.__sea = "winter"; window.ARE_BGM_SEASON = () => window.__sea; });
+  await p11.goto(BASE + "/game6/index.html"); await waitTracks(p11, 3);
+  s = await st(p11);
+  check(s && s.season === "winter", "冬：きせつが きまる：" + (s && s.season));
+  check(s && s.tracks.join("|") === "W1|Alpha|W2", "冬の 曲と 通年の 曲が まざる（W1|Alpha|W2）：" + (s && s.tracks));
+  await p11.evaluate(() => { window.__sea = "summer"; window.dispatchEvent(new CustomEvent("are-dfdate")); }); await p11.waitForTimeout(800);
+  s = await st(p11);
+  check(s && s.season === "" && s.tracks.join("|") === "Alpha", "夏（フォルダなし）は 通年の 曲だけ：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
+  await p11.evaluate(() => { window.__sea = "spring"; window.dispatchEvent(new CustomEvent("are-dfdate")); }); await waitTracks(p11, 2); await p11.waitForTimeout(800);
+  s = await st(p11);
+  check(s && s.season === "spring" && s.tracks.join("|") === "S1|Alpha", "春：S1|Alpha：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
+  await p11.evaluate(() => { window.__sea = "winter"; window.dispatchEvent(new CustomEvent("are-dfdate")); }); await p11.waitForTimeout(800);
+  s = await st(p11);
+  check(s && s.season === "winter" && s.tracks.join("|") === "W1|Alpha|W2", "冬に もどす（ほぞん ずみなので すぐ）：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
+  await p11.click("#areBgmBtn"); await p11.waitForTimeout(250);
+  const ptxt = await p11.locator("#areBgmPanel").innerText(); check(/冬|Winter/.test(ptxt), "パネルに「冬の 曲」が 出る：" + ptxt.slice(0, 30));
+  await p11.close();
+
+  // ===== 11b. ドリーム・フロンティア：📅 ひづけ（AREsettings の dfd）を かえると きせつの 曲に なる =====
+  serverState.games = {"dream-frontier": [{id: "A".repeat(20) + "0001", title: "Alpha", v: "v1", size: A.length, mime: "audio/mpeg", parts: 1}], "dream-frontier_winter": [mk("0010", 0, "W1")], "dream-frontier_summer": [mk("0030", 0, "N1")]};
+  const pd = await ctx.newPage(); pd.on("pageerror", (e) => errs.push(String(e)));
+  await pd.addInitScript(() => { try{ localStorage.removeItem("are_bgm_listat"); localStorage.setItem("are_gtips_off", "1"); }catch(_e){} });
+  await pd.goto(BASE + "/dream-frontier/index.html");
+  try{ await pd.waitForFunction(() => window.__dfBoot === "ready", null, {timeout: 90000}); }catch(_e){}
+  await pd.evaluate(() => window.AREsettings.setDfd(4)); await waitTracks(pd, 2, 20000); await pd.waitForTimeout(500);
+  s = await st(pd);
+  check(s && s.key === "dream-frontier", "dream-frontier の キー：" + (s && s.key));
+  check(s && s.season === "winter" && s.tracks.join("|") === "W1|Alpha", "📅 ふゆ：W1|Alpha：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
+  await pd.evaluate(() => window.AREsettings.setDfd(3)); await pd.waitForTimeout(1200);
+  s = await st(pd); check(s && s.season === "" && s.tracks.join("|") === "Alpha", "📅 あき（フォルダなし）：Alpha：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
+  await pd.evaluate(() => window.AREsettings.setDfd(2)); await waitTracks(pd, 2, 20000); await pd.waitForTimeout(500);
+  s = await st(pd); check(s && s.season === "summer" && s.tracks.join("|") === "N1|Alpha", "📅 なつ：N1|Alpha：" + JSON.stringify(s && {s: s.season, t: s.tracks}));
+  await pd.close();
+  serverState.games = prevGames;
+
   // ===== 12. スマホの はば（ボタン・パネルが はみださない）=====
+  serverState.games = {game6: [{id: "A".repeat(20) + "0001", title: "Alpha", v: "v1", size: A.length, mime: "audio/mpeg", parts: 1}]};
   const p8 = await ctx.newPage(); await p8.setViewportSize({width: 320, height: 640}); p8.on("pageerror", (e) => errs.push(String(e)));
+  await p8.addInitScript(() => { try{ localStorage.removeItem("are_bgm_listat"); }catch(_e){} });
   await p8.goto(BASE + "/game6/index.html"); await waitTracks(p8, 1);
   await p8.click("#areBgmBtn"); await p8.waitForTimeout(200);
   const box = await p8.locator("#areBgmPanel").boundingBox();
