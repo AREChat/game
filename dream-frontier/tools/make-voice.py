@@ -5,17 +5,27 @@ import pyopenjtalk
 from kokoro_onnx import Kokoro
 from voice_lines import L   # このフォルダの voice_lines.py
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/voice_new"
-FN = lambda i: i if i.startswith(("cosmo_", "ann_", "spl_", "cs3_")) else "cheese_" + i   # cosmo_ / ann_ で はじまる ものは そのまま ファイル名に する
+FN = lambda i: i if i.startswith(("cosmo_", "ann_", "spl_", "cs3_", "tw_", "gh_")) else "cheese_" + i   # cosmo_ / ann_ で はじまる ものは そのまま ファイル名に する
 os.makedirs(OUT, exist_ok=True)
 V = {"gf": ("jf_tebukuro", 1.0, 1.0), "gm": ("jm_kumo", 1.0, 1.0), "gaku": ("jm_kumo", 1.0, 1.14), "mimi": ("jf_alpha", 1.0, 1.10),
      "cat": ("jm_kumo", 0.98, 0.82), "mouse": ("jf_nezumi", 1.05, 1.38),
      "cmd": ("jm_kumo", 0.97, 0.80), "gov": ("jm_kumo", 0.80, 0.64), "pico": ("jf_nezumi", 1.02, 1.38), "bot": ("jf_nezumi", 1.0, 1.22), "pilot": ("jm_kumo", 1.04, 1.02),
      "pyon": ("jf_alpha", 1.08, 1.34), "fox": ("jm_kumo", 1.1, 1.02), "bear": ("jm_kumo", .8, .6), "doll": ("jf_tebukuro", 1.0, 1.2),
-     "po": ("jm_kumo", 1.04, 1.22), "do": ("jf_gongitsune", 1.1, .9),
+     "po": ("jf_alpha", 1.1, 1.3), "do": ("jf_gongitsune", 1.1, .9),
      "hiro": ("jm_kumo", 1.02, 1.08), "yuna": ("jf_alpha", 1.0, 1.12), "manami": ("jf_tebukuro", 1.04, 1.18), "mei": ("jf_gongitsune", 1.06, 1.04),
      "pri": ("jm_kumo", .86, .72), "piyo": ("jf_nezumi", 1.05, 1.42),
      "manami_s": ("jf_tebukuro", 1.14, 1.34), "manami_c": ("jf_tebukuro", .94, 1.3), "mei_s": ("jf_gongitsune", 1.18, 1.24), "mei_c": ("jf_gongitsune", .96, 1.26), "mei_a": ("jf_gongitsune", 1.12, 1.14),
-     "hiro_s": ("jm_kumo", 1.16, 1.2), "yuna_s": ("jf_alpha", 1.14, 1.28), "yuna_a": ("jf_alpha", 1.1, 1.2), "piyo_s": ("jf_nezumi", 1.12, 1.5)}   # バードスプラッシュ：ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨ
+     "hiro_s": ("jm_kumo", 1.16, 1.2), "yuna_s": ("jf_alpha", 1.14, 1.28), "yuna_a": ("jf_alpha", 1.1, 1.2), "piyo_s": ("jf_nezumi", 1.12, 1.5)}   # バードスプラッシュ：ヒロ・ユウ・アカリ・マユミ・こうちょうせんせい・ピヨ
+try:
+    from thrill_lines import EXTRA_VOICES as _TV, L as _TL
+    V.update(_TV); L.update(_TL)
+except ImportError:
+    pass
+try:
+    from ghost_tour import VOICES as _GV
+    V.update(_GV)   # おばけの こ
+except ImportError:
+    pass
 try:
     from ann_extra import VOICES as _AV
     V.update(_AV)   # ルル・ハカセ・ボン・ばあや・ジョー
@@ -42,7 +52,7 @@ def phon(text):
         s += {"、": ", ", "。": ". ", "！": "! ", "!": "! ", "？": "? ", "?": "? ", "": " "}[p]
     return s.strip()
 if __name__ == "__main__":
-    k = Kokoro("kokoro.onnx", "voices.bin"); man = {}
+    k = Kokoro(os.environ.get("KOKORO_MODEL", "kokoro.onnx"), os.environ.get("KOKORO_VOICES", "voices.bin")); man = {}
     only = set(sys.argv[2:]) if len(sys.argv) > 2 else None
     def want(i):   # 引数：id そのもの／"前方一致*"／"re:正規表現"
         if not only: return True

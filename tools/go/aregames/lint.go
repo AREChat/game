@@ -28,10 +28,12 @@ var (
 	// 虫は一切出さない（絵文字・文言）。語は 文字コードで書く（虫チェックの道具に 自分が ひっかからないように）
 	bugRe = regexp.MustCompile(`(?i)[\x{1F41B}-\x{1F41E}\x{1FAB0}-\x{1FAB3}\x{1F577}\x{1F578}\x{1F982}]|\x{866b}|\x{87f2}|\x{BC8C}\x{B808}|\x{ACE0}\x{CDA9}|\binsects?\b|\bbugs?\b`)
 	// gen-precache.js と同じ数え方
-	skipDir  = map[string]bool{".git": true, "node_modules": true, "docs": true, "tools": true, ".github": true, "sql": true, "edge-functions": true, "desktop": true, "3ds": true, "csharp-achievements": true}
-	shellRe  = regexp.MustCompile(`(?i)\.(html|js|css|json|webmanifest|txt|wasm)$`)
-	mediaRe  = regexp.MustCompile(`(?i)\.(webp|png|jpg|jpeg|gif|svg|ico)$`)
-	audioRe  = regexp.MustCompile(`(?i)\.(mp3|ogg|wav|m4a)$`)
+	skipDir = map[string]bool{".git": true, "node_modules": true, "docs": true, "tools": true, ".github": true, "sql": true, "edge-functions": true, "desktop": true, "3ds": true, "csharp-achievements": true}
+	shellRe = regexp.MustCompile(`(?i)\.(html|js|css|json|webmanifest|txt|wasm)$`)
+	mediaRe = regexp.MustCompile(`(?i)\.(webp|png|jpg|jpeg|gif|svg|ico)$`)
+	audioRe = regexp.MustCompile(`(?i)\.(mp3|ogg|wav|m4a)$`)
+	// 声（Kokoro）の 音声は 数が 多いので precache.json ではなく precache-voice.json に 入れる（tools/gen-precache.js と おなじ きまり）
+	voiceRe  = regexp.MustCompile(`^(game/voice|game2/quest\d/voice|shared/voice-mora)/`)
 	skipFile = regexp.MustCompile(`^(sw\.js|precache-manifest\.js|precache\.json|googlea.*\.html|robots\.txt|sitemap\.xml)$`)
 	linkRe   = regexp.MustCompile(`(?i)\b(?:href|src)\s*=\s*(["'])([^"'#?][^"']*)(["'])`)
 )
@@ -265,7 +267,7 @@ func lintPrecache(root string) []Issue {
 	if json.Unmarshal(b, &pc) != nil {
 		return []Issue{{"NG", "precache.json が読めない"}}
 	}
-	wantShell, wantImg, wantAud := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	wantShell, wantImg, wantAud, wantVoice := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -282,6 +284,8 @@ func lintPrecache(root string) []Issue {
 			return nil
 		}
 		switch {
+		case audioRe.MatchString(d.Name()) && voiceRe.MatchString(rel):
+			wantVoice[rel] = true
 		case audioRe.MatchString(d.Name()):
 			wantAud[rel] = true
 		case mediaRe.MatchString(d.Name()):
@@ -326,6 +330,18 @@ func lintPrecache(root string) []Issue {
 	cmp("shell", pc.Shell, wantShell)
 	cmp("image", pc.Image, wantImg)
 	cmp("audio", pc.Audio, wantAud)
+	if vb, err := os.ReadFile(filepath.Join(root, "precache-voice.json")); err == nil {
+		var pv struct {
+			Voice []string `json:"voice"`
+		}
+		if json.Unmarshal(vb, &pv) != nil {
+			is = append(is, Issue{"NG", "precache-voice.json が読めない"})
+		} else {
+			cmp("voice(precache-voice.json)", pv.Voice, wantVoice)
+		}
+	} else if len(wantVoice) > 0 {
+		is = append(is, Issue{"NG", "precache-voice.json がない（node tools/gen-precache.js）"})
+	}
 	return is
 }
 

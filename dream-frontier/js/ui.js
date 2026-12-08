@@ -1,5 +1,6 @@
 // ===== 画面（HUD・会話・メニュー）。DOM だけ。エンジンには ふれない =====
-import {ATTRACTIONS, STAMPS, AREA_NAMES} from "./df-data.js";
+import {medalUrl, inkUrl, openAlbum} from "./df-album.js";
+import {ATTRACTIONS, SHOWN, STAMPS, AREA_NAMES} from "./df-data.js";
 import {waitMinutes, hasQueue, dayCurve, history, mood, fmtDate, jokeNote, started, daysSince, OPEN_H, LAUNCH} from "./df-wait.js";
 const $ = (id) => document.getElementById(id);
 export class UI{
@@ -12,7 +13,7 @@ export class UI{
     toast(t, ms){ const e = this.el.toast; e.textContent = t; e.classList.add("on"); clearTimeout(this.toastT); this.toastT = setTimeout(() => e.classList.remove("on"), ms || 3400); }
     area(n){ const e = this.el.area; e.textContent = n; e.classList.remove("show"); void e.offsetWidth; e.classList.add("show"); }
     hud(g){
-        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins;
+        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + (g.unlimited() ? " ♾" : "");
         const o = g.objective(); this.el.obj.textContent = o ? "▶ " + o.text : "";
         const n = g.near; this.el.prompt.textContent = (!this.busy() && n && g.mode === "walk") ? "［E］ " + n.label : ""; this.el.prompt.classList.toggle("on", !!this.el.prompt.textContent);
         const ba = $("bAuto"); if(ba){ const on = !!g.auto.on; if(ba.dataset.on !== (on ? "1" : "0")){ ba.dataset.on = on ? "1" : "0"; ba.classList.toggle("on", on); ba.textContent = on ? "⏸ オートプレイ中" : "▶ オートプレイ"; } }
@@ -38,14 +39,15 @@ export class UI{
     }
     showStamps(g){
         const STAMPIMG = {cheese: "cheese_stamp", cosmo: "cos_stamp"}, CARDIMG = {cheese: "cheese_card", cosmo: "cos_card"};
-        const rows = ATTRACTIONS.map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (STAMPIMG[a.id] ? "<img src='img/prop/" + STAMPIMG[a.id] + ".webp' alt='' style='height:1.5em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.45)") + "'>" : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
-        this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p>");
+        const rows = SHOWN.filter((a) => a.kind !== "show").map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (medalUrl(a.id) ? "<img src='" + medalUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.4)") + "'>" + (g.sv.stamps[a.id] && inkUrl(a.id) ? "<img src='" + inkUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;margin-left:2px'>" : "") : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
+        this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p><p><button id='dfAlbumBtn' class='btn'>📖 ずかんを ひらく</button></p>");
+        { const bt = this.el.modal.querySelector("#dfAlbumBtn"); if(bt) bt.onclick = () => openAlbum(this, g); }
     }
     // まち時間ひょう：いまの まち時間・きょうの うごき・導入（2026-11-26）いらいの へいきん・あなたの きろく
     showWaits(g, sort){
         sort = sort || "wait"; const now = new Date(), ok = started(now), sv = g.sv.waits || {};
-        const rows = ATTRACTIONS.filter((a) => hasQueue(a.id)).map((a) => ({a, w: waitMinutes(a.id, now), h: history(a.id, now), c: dayCurve(a.id, now), my: sv[a.id]}));
-        if(sort === "name") rows.sort((x, y) => ATTRACTIONS.indexOf(x.a) - ATTRACTIONS.indexOf(y.a)); else if(sort === "me") rows.sort((x, y) => ((y.my && y.my.n) || 0) - ((x.my && x.my.n) || 0)); else rows.sort((x, y) => x.w - y.w);
+        const rows = SHOWN.filter((a) => hasQueue(a.id)).map((a) => ({a, w: waitMinutes(a.id, now), h: history(a.id, now), c: dayCurve(a.id, now), my: sv[a.id]}));
+        if(sort === "name") rows.sort((x, y) => SHOWN.indexOf(x.a) - SHOWN.indexOf(y.a)); else if(sort === "me") rows.sort((x, y) => ((y.my && y.my.n) || 0) - ((x.my && x.my.n) || 0)); else rows.sort((x, y) => x.w - y.w);
         const avg = (arr) => arr.length ? Math.round(arr.reduce((t, v) => t + v, 0) / arr.length) : 0, nowAvg = avg(rows.map((r) => r.w)), allAvg = avg(rows.map((r) => r.h.avg)), days = daysSince(now) + 1;
         let mn = 0, ms = 0; for(const k in sv){ mn += sv[k].n; ms += sv[k].sum; }
         const bar = (c) => { const ch = "▁▂▃▄▅▆▇█", cur = Math.min(c.length - 1, Math.max(0, now.getHours() - OPEN_H)); return c.map((v, i) => "<span style='" + (i === cur ? "color:#fff;text-decoration:underline" : "") + "'>" + ch[Math.min(7, Math.floor(v / 32 * 8))] + "</span>").join(""); };
@@ -57,7 +59,7 @@ export class UI{
             + "<p style='margin:4px 0'>いま いちばん すいている：" + best + "　／　あなたの きろく：ならんだ " + mn + "かい、へいきん " + (mn ? Math.round(ms / mn) : 0) + "ふん</p>"
             + "<div>" + btn("wait", "まち時間の みじかい じゅん") + btn("name", "アトラクション じゅん") + btn("me", "あなたの きろく じゅん") + "</div>"
             + "<div style='max-height:46vh;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:clamp(11px,2.3vw,14px);text-align:center'><thead><tr><th style='text-align:left'>アトラクション</th><th>いま</th><th>きょうの うごき<br><small>" + OPEN_H + "じ→23じ</small></th><th>導入いらい<br><small>へいきん</small></th><th>あなたの きろく</th></tr></thead><tbody>" + tr + "</tbody></table></div>"
-            + "<p class='hint'>アトラクションは 24時間 やっています。まち時間は 時計（じかん・曜日）で かわります：平日の 夜21じ〜朝9じは 0ふん、昼間（9〜18じ）は にんきの アトラクション 25ふん前後・ほか 10ふん前後、夕方（18〜21じ）は どれも 5〜10ふん。土日の 8〜20じは どれも 20ふんで、それ いがいは 0ふんです。キューラインでは「ファストパス」で とばせます。</p>");
+            + "<p class='hint'>アトラクションは 24時間 やっています。まち時間は 時計（じかん・曜日）で かわります：平日の 夜21じ〜朝9じは 0ふん、昼間（9〜18じ）は にんきの アトラクション 25ふん前後・ほか 10ふん前後、夕方（18〜21じ）は どれも 5〜10ふん。土日の 8〜20じは どれも 20ふんで、それ いがいは 0ふんです。キューラインでは「時短チケット」（1000コイン。ぜんぶ ☑で むせいげん）で とばせます。</p>");
         this.el.modal.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => this.showWaits(g, b.dataset.s));
     }
     cert(g){
@@ -70,10 +72,7 @@ export class UI{
         this.el.modal.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { const k = b.dataset.k; if(k === "←") v = v.slice(0, -1); else if(k === "OK"){ if(v.length === 3){ const ok = check(v); if(ok){ this.close(); return; } else { v = ""; } } } else if(v.length < 3) v += k; upd(); });
     }
     menu(g, cb){
-        const bgmValue = Math.round(cb.bgmVolume() * 100), seValue = Math.round(cb.seVolume() * 100);
-        this.open("<h2>メニュー</h2><div class='mn'><button data-m='stamps'>🏅 スタンプちょう</button><button data-m='waits'>⏱ まち時間ひょう</button><button data-m='pystats'>📊 らいえん分析（Python）</button><button data-m='help'>🎮 そうさ せつめい</button><button data-m='snd'>🔊 おと：" + (cb.sndOn() ? "ON" : "OFF") + "</button><button data-m='q'>🖼 がしつ：" + cb.quality() + "</button><button data-m='diag'>🛠 しんだん（おかしい時）</button><button data-m='save'>💾 セーブ</button><button data-m='reset'>🗑 はじめから</button>" + (cb.back ? "<button data-m='back'>↩ ARE QUEST 2 に もどる</button>" : "") + "</div><div class='soundSliders'><label for='bgmVolume'>BGM音量 <output id='bgmVolumeValue'>" + bgmValue + "%</output><input id='bgmVolume' type='range' min='0' max='100' step='5' value='" + bgmValue + "'></label><label for='seVolume'>効果音音量 <output id='seVolumeValue'>" + seValue + "%</output><input id='seVolume' type='range' min='0' max='100' step='5' value='" + seValue + "'></label></div><p class='hint'>ひょうじ中の えんじん：" + cb.engine() + "</p>");
-        const connectVolume = (inputId, outputId, update) => { const input = this.el.modal.querySelector("#" + inputId), output = this.el.modal.querySelector("#" + outputId); input.addEventListener("input", () => { const value = Number(input.value); output.value = value + "%"; output.textContent = value + "%"; update(value / 100); }); };
-        connectVolume("bgmVolume", "bgmVolumeValue", cb.setBgmVolume); connectVolume("seVolume", "seVolumeValue", cb.setSeVolume);
+        this.open("<h2>メニュー</h2><div class='mn'><button data-m='stamps'>🏅 スタンプちょう</button><button data-m='waits'>⏱ まち時間ひょう</button><button data-m='pystats'>📊 らいえん分析（Python）</button><button data-m='help'>🎮 そうさ せつめい</button><button data-m='snd'>🔊 おと：" + (cb.sndOn() ? "ON" : "OFF") + "</button><button data-m='bgms'>🎼 BGM：" + cb.bgmStyleLabel() + "</button><button data-m='q'>🖼 がしつ：" + cb.quality() + "</button><button data-m='diag'>🛠 しんだん（おかしい時）</button><button data-m='save'>💾 セーブ</button><button data-m='reset'>🗑 はじめから</button>" + (cb.back ? "<button data-m='back'>↩ ARE QUEST 2 に もどる</button>" : "") + "</div><p class='hint'>ひょうじ中の えんじん：" + cb.engine() + "</p>");
         this.el.modal.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { const m = b.dataset.m; this.close(); cb[m] && cb[m](); });
     }
     help(){ this.open("<h2>そうさ せつめい</h2><ul class='help'><li><b>T</b>（または 🌀ボタン）瞬間移動：行き先を えらぶと 入口まで とぶ／<b>P</b>（または ▶ボタン）オートプレイ：じどうで アトラクションに のってくれる</li><li>PC：<b>W A S D</b> いどう／<b>マウス</b> 視点（クリックで ロック）／<b>Shift</b> はしる</li><li><b>E</b>（または Space）しらべる・のる・はなす・はっしゃ</li><li>のりもの中：<b>Q</b> or <b>Fn</b> で おりる／<b>マウス</b> で まわりを みる</li><li>スカイ・ライナー：<b>W</b> かそく ／<b>S</b> ブレーキ。バルーン：<b>W S</b> で たかさ。</li><li><b>Fn / M</b> メニュー</li><li>スマホ：左の スティック いどう／画面ドラッグ 視点／右の ボタン</li></ul>"); }

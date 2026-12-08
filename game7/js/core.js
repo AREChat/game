@@ -32,6 +32,7 @@
   var SCALE = [0, 3, 7, 10, 12, 15, 19, 22];
   function bgmStep(){
     if(!AC || save.mute || document.hidden) return;
+    if(window.AREBgm && AREBgm.owns && AREBgm.owns()) return;                  // ドライブの BGM（are-bgm.js）が ながれている あいだは とめる
     var root = 196 * Math.pow(2, [0, 0, 5, 5, 3, 3, 7, 7][(step >> 3) & 7] / 12), n = step & 7;
     tone(root / 2, .22, "triangle", .12);                                      // ベース
     if(intensity >= 1) tone(root * Math.pow(2, SCALE[(n * 3 + (step >> 3)) % 8] / 12), .13, "square", .045);   // アルペジオ

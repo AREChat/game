@@ -260,7 +260,7 @@ function tqBgmAudio(key){
     }
     return a;
 }
-function tqBgmVol(){ return Math.max(0, Math.min(1, [0.25, 0.5, 0.8][G.set.bgmVol == null ? 1 : G.set.bgmVol] || 0.5)); }
+function tqBgmVol(){ return 1; }   // 音量は いつも 最大（2026-12-07）
 function tqBgmStop(){ Object.keys(tqBgm.audios).forEach((k) => { try{ tqBgm.audios[k].pause(); }catch(_e){} }); tqBgm.cur = ""; }
 function tqBgmSync(){
     try{

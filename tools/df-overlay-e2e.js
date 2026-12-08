@@ -9,8 +9,8 @@ const only = (process.argv[2] || "").split(",").filter(Boolean);
 let ok = 0, ng = 0;
 (async () => {
   const browser = await chromium.launch({args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]});
-  for(const vp of [{width: 900, height: 560, n: "PCよこ"}, {width: 390, height: 780, n: "スマホたて"}, {width: 740, height: 360, n: "スマホよこ"}]){
-    const ctx = await browser.newContext({viewport: {width: vp.width, height: vp.height}, serviceWorkers: "block"});
+  for(const vp of [{width: 900, height: 560, n: "PCよこ"}, {width: 390, height: 780, n: "スマホたて"}, {width: 740, height: 360, n: "スマホよこ"}, {width: 360, height: 640, n: "スマホたて小"}, {width: 667, height: 320, n: "スマホよこ小"}].filter((v) => !process.env.VPS || process.env.VPS.split(",").includes(v.n))){
+    const ctx = await browser.newContext({viewport: {width: vp.width, height: vp.height}, serviceWorkers: "block", hasTouch: vp.n !== "PCよこ", isMobile: vp.n !== "PCよこ"});
     await ctx.addInitScript(() => { window.Audio = class { constructor(){ this.volume = 1; this.paused = true; this.currentTime = 0; } load(){} play(){ return Promise.resolve(); } pause(){} addEventListener(){} removeEventListener(){} }; try{ localStorage.setItem("are_gtips_off", "1"); }catch(_e){} });
     const page = await ctx.newPage(); const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
     await page.goto(BASE + "/dream-frontier/index.html?auto=1");

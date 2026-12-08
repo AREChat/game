@@ -5,7 +5,7 @@
     var DEF = {
         speed: 1, size: 1, offset: 0, strict: 1, kd1: "f", kd2: "j", kk1: "d", kk2: "k", swap: false, mod: 0, hid: 0, noFail: false, clearAt: 70, rate: 1,
         theme: 0, donC: 0, kaC: 0, hitX: .2, laneY: .5, laneS: 1, sCombo: true, sScore: true, sJudge: true, sFast: true, sBeat: true, sGauge: true, sMascot: true, fx: 2, calm: false, bgAnim: true, skin: 0,
-        vMaster: .8, vMusic: .8, vSe: 1, sePack: 0, metro: false, music: true, vib: false, count: 3, name: ""
+        vMaster: 1, vMusic: 1, vSe: 1, sePack: 0, metro: false, music: true, vib: false, count: 3, name: ""
     };
     var NOTE_COLORS = [   // [赤の しるし, 青の しるし]
         {n: {ja: "ひょうじゅん（赤・青）", en: "Standard (red/blue)", zh: "标准（红·蓝）", ko: "표준(빨강·파랑)"}, d: ["#ee4b3a", "#37a2ee"]},
@@ -44,7 +44,7 @@
         cur.theme = Math.round(num(cur.theme, 0, THEMES.length - 1)); cur.donC = Math.round(num(cur.donC, 0, NOTE_COLORS.length - 1)); cur.kaC = Math.round(num(cur.kaC, 0, NOTE_COLORS.length - 1));
         cur.skin = Math.round(num(cur.skin, 0, SKINS.length - 1)); cur.sePack = Math.round(num(cur.sePack, 0, SE_PACKS.length - 1)); cur.fx = Math.round(num(cur.fx, 0, 2));
         cur.mod = Math.round(num(cur.mod, 0, 2)); cur.hid = Math.round(num(cur.hid, 0, 3)); cur.count = Math.round(num(cur.count, 0, 5));
-        cur.vMaster = num(cur.vMaster, 0, 1); cur.vMusic = num(cur.vMusic, 0, 1); cur.vSe = num(cur.vSe, 0, 1); cur.name = String(cur.name || "").slice(0, 12);
+        cur.vMaster = 1; cur.vMusic = 1; cur.vSe = 1;   /* 音量は いつも 最大（2026-12-07） */ cur.name = String(cur.name || "").slice(0, 12);
         ["kd1", "kd2", "kk1", "kk2"].forEach(function(x){ cur[x] = String(cur[x] || DEF[x]).slice(0, 12); });
     }
     function save(){ clamp(); try{ localStorage.setItem(KEY, JSON.stringify(cur)); }catch(_e){} listeners.forEach(function(f){ try{ f(cur); }catch(_e){} }); }
@@ -86,9 +86,6 @@
         {tab: 1, k: "sJudge", type: "tog", l: L("判定（良・可・不可）を 出す", "Show judgement text", "显示判定（良·可·不可）", "판정(좋음·보통·놓침) 표시")},
         {tab: 1, k: "sFast", type: "tog", l: L("はやい／おそいを 出す", "Show early/late", "显示偏早／偏晚", "빠름/느림 표시")},
         {tab: 1, k: "sBeat", type: "tog", l: L("拍の せんを 出す", "Show beat lines", "显示节拍线", "박자선 표시")},
-        {tab: 2, k: "vMaster", type: "range", min: 0, max: 1, step: .05, fmt: "%100", l: L("ぜんたいの 音量", "Master volume", "总音量", "전체 음량")},
-        {tab: 2, k: "vMusic", type: "range", min: 0, max: 1, step: .05, fmt: "%100", l: L("曲の 音量", "Music volume", "音乐音量", "곡 음량")},
-        {tab: 2, k: "vSe", type: "range", min: 0, max: 1, step: .05, fmt: "%100", l: L("たたく 音の 音量", "Hit sound volume", "敲击音音量", "두드리는 소리 음량")},
         {tab: 2, k: "sePack", type: "sel", opts: SE_PACKS, l: L("たたく 音の しゅるい", "Hit sound set", "敲击音种类", "두드리는 소리 종류"), test: true},
         {tab: 2, k: "music", type: "tog", l: L("曲を ならす（オフなら 譜面だけ）", "Play the music", "播放音乐（关闭则只显示谱面）", "곡 재생(끄면 악보만)")},
         {tab: 2, k: "metro", type: "tog", l: L("メトロノーム（拍の クリック）", "Metronome click", "节拍器（节拍点击声）", "메트로놈(박자 클릭)")},

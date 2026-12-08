@@ -13,7 +13,7 @@ for c in cands:
             if k.startswith("cs3_"): man[k] = v["d"]
 errs = check()
 if errs: print("\n".join(errs)); sys.exit(1)
-WM = {"po": "po", "do": "do", "pi": "pico", "cm": "cmd", "gf": "gf"}
+WM = {"po": "po", "do": "do", "pi": "pico", "cm": "cmd", "gf": "gf", "gv": "gov"}
 def dur(i, t): return man.get(i, round(0.15 * len(t) + 0.6, 2))
 miss = [("cs3_%03d_%d" % (i, j)) for i, s in enumerate(SCENES) for j in range(6) if ("cs3_%03d_%d" % (i, j)) not in man]
 miss += ["cs3_x_" + k for k in EXTRA if ("cs3_x_" + k) not in man]

@@ -197,20 +197,19 @@
   };
 
   G["dream"] = {
-    goal: T("ドリーム・フロンティア：歩いてまわる一人称の3Dテーマパーク。27のアトラクションにのってスタンプを集め、全制覇をめざします。", "Dream Frontier: a first-person 3D theme park you walk around. Ride all 27 attractions, collect stamps and aim for a full clear.", "梦想前线：可以步行游览的第一人称3D主题乐园。乘坐27个游乐设施集齐印章，目标是全制霸。", "드림 프런티어: 걸어서 둘러보는 1인칭 3D 테마파크예요. 27개의 어트랙션을 타며 스탬프를 모아 전부 정복해 봐요."),
+    goal: T("ドリーム・フロンティア：歩いてまわる一人称の3Dテーマパーク。15のアトラクションにのってスタンプを集め、全制覇をめざします。", "Dream Frontier: a first-person 3D theme park you walk around. Ride all 15 attractions, collect stamps and aim for a full clear.", "梦想前线：可以步行游览的第一人称3D主题乐园。乘坐15个游乐设施集齐印章，目标是全制霸。", "드림 프런티어: 걸어서 둘러보는 1인칭 3D 테마파크예요. 15개의 어트랙션을 타며 스탬프를 모아 전부 정복해 봐요."),
     ctl: [
       T("移動：W A S D（Shift ではしる）　視点：マウス／画面をドラッグ　しらべる・のる・はなす：E／Space／Enter", "Move: W A S D (Shift to run). Look: mouse / drag the screen. Interact, ride, talk: E / Space / Enter.", "移动：W A S D（按Shift奔跑）　视角：鼠标/拖动屏幕　调查・乘坐・对话：E/Space/Enter", "이동: W A S D(Shift로 달리기)　시점: 마우스/화면 드래그　조사·탑승·대화: E/Space/Enter"),
       T("のりものからおりる：Q または Fn　メニュー：Fn／M。スマホは左のスティックと右の「E」ボタン。", "Get off a ride: Q or Fn. Menu: Fn / M. On phones: left stick and the right “E” button.", "下车：Q或Fn　菜单：Fn/M。手机使用左侧摇杆和右侧“E”按钮。", "탑승 해제: Q 또는 Fn　메뉴: Fn/M. 스마트폰은 왼쪽 스틱과 오른쪽 ‘E’ 버튼.")
     ],
     tips: [
       T("ふわふわういている ⭐（ナビ）が次の目的地へ案内してくれます。まよったらついていきましょう。", "The floating ⭐ navigator guides you to the next destination. Follow it when lost.", "漂浮着的⭐（导航）会带你前往下一个目的地。迷路时跟着它走。", "둥둥 떠 있는 ⭐(내비)가 다음 목적지로 안내해요. 헤매면 따라가요."),
-      T("人気のアトラクションは待ち時間が長めです。ファストパスが使えるものもあるので、待ち時間の表示を見て選びましょう。", "Popular attractions have longer waits. Some accept a Fast Pass, so check the wait display when choosing.", "热门游乐设施等待时间较长。部分可使用快速通行证，选择时请看等待时间显示。", "인기 어트랙션은 대기 시간이 길어요. 패스트패스를 쓸 수 있는 것도 있으니 대기 시간 표시를 보고 골라요."),
-      T("「バードスプラッシュ」は7分間（420秒）の物語ライドです。3回の落下は、てすりをしっかりつかんで楽しみましょう。声と画面の字幕に注目すると物語がよくわかります。", "“Bird Splash” is a 7-minute (420 s) story ride with 3 drops. Enjoy the drops and follow the voices and subtitles to catch the story.", "“鸟儿飞溅”是时长7分钟（420秒）的故事型游乐设施，有3次落下。留意语音和字幕就能更好地了解故事。", "‘버드 스플래시’는 7분(420초)짜리 이야기 라이드로 낙하가 3번 있어요. 목소리와 자막에 주목하면 이야기를 잘 알 수 있어요."),
-      T("ミステリー・マナーの謎解きは、3つの手がかりを集めて、3けたの金庫のばんごうをさがします。", "In Mystery Manor, collect 3 clues to find the 3-digit safe code.", "神秘庄园的解谜需要集齐3条线索，找出3位数的保险箱密码。", "미스터리 매너의 수수께끼는 단서 3개를 모아 3자리 금고 번호를 찾아요.")
+      T("人気のアトラクションは待ち時間が長めです。ふつうに乗るのにコインはいりません。「時短チケット」（1000コイン）で、待ち時間やかいせつをとばせます。はじめは10000コイン、新しいアトラクションに乗るたびに+10000コイン。ぜんぶ制覇するとふんすいの前で証明書をもらい、そのあとは時短チケットがむせいげんになります。", "Popular attractions have longer waits. Riding normally costs no coins. A “Time-Saver Ticket” (1000 coins) skips the wait or the narration. You start with 10000 coins and get +10000 for every new attraction. Conquer them all, receive the certificate at the fountain, and tickets become unlimited.", "热门游乐设施等待时间较长。正常乘坐不需要金币。“省时券”（1000金币）可跳过等待或讲解。初始10000金币，每乘坐一个新设施+10000金币。全部制霸后在喷泉前领取证书，之后省时券无限使用。", "인기 어트랙션은 대기 시간이 길어요. 평소에 타는 데는 코인이 필요 없어요. ‘시간 단축 티켓’(1000코인)으로 대기나 해설을 건너뛸 수 있어요. 처음에 10000코인, 새 어트랙션을 탈 때마다 +10000코인. 모두 정복하면 분수 앞에서 증명서를 받고, 그 뒤로 티켓은 무제한이에요."),
+      T("「バードスプラッシュ」は7分間（420秒）の物語ライドです。3回の落下は、てすりをしっかりつかんで楽しみましょう。声と画面の字幕に注目すると物語がよくわかります。", "“Bird Splash” is a 7-minute (420 s) story ride with 3 drops. Enjoy the drops and follow the voices and subtitles to catch the story.", "“鸟儿飞溅”是时长7分钟（420秒）的故事型游乐设施，有3次落下。留意语音和字幕就能更好地了解故事。", "‘버드 스플래시’는 7분(420초)짜리 이야기 라이드로 낙하가 3번 있어요. 목소리와 자막에 주목하면 이야기를 잘 알 수 있어요.")
     ],
     ex: [
       T("うまく始まらないときは、8秒ほど待つと診断画面が出ます。オフラインで遊びたいときは「オフライン準備」を先に押しましょう。", "If it does not start properly, wait about 8 seconds for the diagnostic screen. To play offline, press “Offline prep” first.", "无法正常启动时，等待约8秒会出现诊断画面。想离线游玩，请先按“离线准备”。", "잘 시작되지 않으면 8초쯤 기다리면 진단 화면이 나와요. 오프라인으로 하려면 먼저 ‘오프라인 준비’를 눌러요."),
-      T("27この スタンプをすべて集めると「全制覇しょうめいしょ」がもらえます。", "Collect all 27 stamps to receive the Full-Clear Certificate.", "集齐全部27个印章，就能获得“全制霸证明书”。", "27개의 스탬프를 모두 모으면 ‘전체 정복 증명서’를 받을 수 있어요.")
+      T("15この スタンプをすべて集めると「全制覇しょうめいしょ」がもらえます。", "Collect all 15 stamps to receive the Full-Clear Certificate.", "集齐全部15个印章，就能获得“全制霸证明书”。", "15개의 스탬프를 모두 모으면 ‘전체 정복 증명서’를 받을 수 있어요.")
     ]
   };
 

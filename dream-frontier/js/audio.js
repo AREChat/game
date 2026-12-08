@@ -1,14 +1,56 @@
 import {createScore} from "./df-score.js";
+import {dfSeason} from "./df-date.js";
 const PREF_KEY = "dreamFrontierSound_v1";
 const SCALES = {town: [0, 2, 4, 7, 9, 12, 9, 7], cave: [0, 3, 7, 10, 12, 10, 7, 3], field: [0, 4, 7, 9, 12, 9, 7, 4], demoncastle: [0, 1, 4, 5, 7, 5, 4, 1], sea: [0, 2, 5, 7, 9, 7, 5, 2]};
 const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 const prefs = (() => { try{ return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); }catch(_e){ return {}; } })();
 let ac = null, bgmBus = null, seBus = null, unlocked = false, on = prefs.on !== false;
-let bgmVol = clamp(prefs.bgmVol === undefined ? .48 : prefs.bgmVol), seVol = clamp(prefs.seVol === undefined ? .58 : prefs.seVol);
+// 最大音量（2026-12-06）：はじめて この 版を ひらいた ときに、 BGM も 効果音も 声も 最大に（あとで スライダーで さげられる）
+if(true){ prefs.vmax = 1; prefs.bgmVol = 1; prefs.seVol = 1; try{ localStorage.setItem(PREF_KEY, JSON.stringify({on: prefs.on !== false, bgmVol: 1, seVol: 1, vmax: 1})); }catch(_e){} }
+let bgmVol = 1, seVol = 1;   // 音量は いつも 最大（2026-12-07）：スライダーは なし
+// ===== 歩きまわる ときの BGM（フリー素材：Musopen CC0 ショパン・米海軍バンド（パブリックドメイン）。2026-12-06）=====
+//  スタイル：おまかせ（きせつ）／クラシック／エントランス／はる／なつ／クリスマス／いままでの曲。 メニューで きりかえ。
+const BGM_STYLES = ["auto", "classic", "entrance", "spring", "summer", "xmas", "old"];
+const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", entrance: "エントランス", spring: "はる", summer: "なつ", xmas: "クリスマス", old: "いままでの曲"};
+const WALK_OLD = {center: "town", grove: "cave", sky: "field", lagoon: "sea"};
+let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto", rawKey = "town";
+// アトラクションの BGM：チーズいせき（ならぶ間・ライド）だけ 固定の 曲。 ほかの ぜんぶは「乗るたびに ランダム」（チーズの曲は ここに 入れない）
+const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas"];
+let randRaw = "", randPick = "", randLast = "";
+// きせつに あう 曲だけ：クリスマスは ふゆ だけ／はるの 曲は はる だけ／なつの 曲は なつ だけ（はるに クリスマスが ながれない）
+const randPool = () => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
+    // きせつの 曲だけ：ふゆ＝クリスマス（26きょくから ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス
+    // 火星・木星の 曲は ジェット・ワールドツアー ぞくよう（ほかでは つかわない）
+    return s === "winter" ? ["fm_xmas"] : s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance"] : ["fm_classic", "fm_entrance"]; };
+// クリスマス（ふゆ）の曲：bgm/xmas/01.mp3〜（有名クリスマス曲 26きょく）を ランダムな じゅんで つぎつぎ ながす（1きょく おわったら つぎの きょくへ）
+export const XMAS_N = 26;
+let xmasCur = 0, xmasLast = 0;
+let xmasBag = [];
+const xmasName = () => {   // 26きょくを ぜんぶ 1まわり するまで おなじ 曲は 出ない（シャッフルの ふくろ）。まわりの つなぎ目でも 同じ 曲は つづけない
+    if(!xmasCur){
+        if(!xmasBag.length){ xmasBag = Array.from({length: XMAS_N}, (_, i) => i + 1); for(let i = xmasBag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [xmasBag[i], xmasBag[j]] = [xmasBag[j], xmasBag[i]]; } if(xmasBag.length > 1 && xmasBag[xmasBag.length - 1] === xmasLast){ xmasBag.unshift(xmasBag.pop()); } }
+        xmasCur = xmasBag.pop(); }
+    return "xmas_" + String(xmasCur).padStart(2, "0"); };
+function resolveKey(name){ const k = resolveKey0(name); return k === "fm_xmas" ? xmasName() : k; }
+function resolveKey0(name){
+    if(typeof name === "string" && name.indexOf("rand:") === 0){
+        if(randRaw !== name){ randRaw = name; const all = randPool(); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas"){ xmasLast = xmasCur; xmasCur = 0; } try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
+        return randPick;
+    }
+    if(typeof name !== "string" || name.indexOf("walk:") !== 0) return name;
+    const zone = name.slice(5) || "center";
+    if(bgmStyle === "old") return WALK_OLD[zone] || "town";
+    if(bgmStyle !== "auto") return {classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas"}[bgmStyle];
+    let season = "autumn"; try{ season = dfSeason(window.__df && window.__df.game); }catch(_e){}
+    if(season === "winter") return "fm_xmas";
+    if(season === "spring") return "fm_spring";
+    if(season === "summer") return "fm_summer";
+    return (zone === "center" || zone === "sky") ? "fm_entrance" : "fm_classic";
+}
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
 const tracks = {}, failedTracks = {};
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
-const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
+const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_xmas: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride: 1};   // はじまるたびに あたまから
 const hz = (n) => 261.63 * Math.pow(2, n / 12);
 
@@ -24,7 +66,7 @@ function ensure(){
     return ac;
 }
 
-const score = createScore({ac: () => (unlocked && on && ensure()) ? ac : null, bus: () => bgmBus});
+const score = createScore({ac: () => (unlocked && on && !(window.AREBgm && window.AREBgm.owns && window.AREBgm.owns()) && ensure()) ? ac : null, bus: () => bgmBus});
 let wind = null;
 function ensureWind(){
     if(wind || !unlocked || !on || !ensure()) return wind;
@@ -36,7 +78,7 @@ function burst(freq, dur, vol, q){
     if(!unlocked || !on || !ensure()) return; const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const src = ac.createBufferSource(); src.buffer = buf; const fl = ac.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = freq; fl.Q.value = q || 1.2; const gn = ac.createGain(); gn.gain.value = vol; src.connect(fl); fl.connect(gn); gn.connect(seBus); src.start();
 }
-function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({on, bgmVol, seVol})); }catch(_e){} }
+function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({on, bgmVol, seVol, vmax: 1, bgmStyle})); }catch(_e){} }
 
 function tone(f, d, type, v, when, bus){
     if(!unlocked || !on || !ensure()) return;
@@ -63,9 +105,11 @@ function getTrack(name){
     if(failedTracks[name]) return null;
     if(tracks[name]) return tracks[name];
     try{
-        const rel = LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
+        const isX = /^xmas_\d\d$/.test(name);
+        const rel = isX ? ("../bgm/xmas/" + name.slice(5) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
-        audio.loop = true; audio.preload = "auto"; audio.volume = 0;
+        audio.loop = !isX;
+        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} xmasLast = xmasCur; xmasCur = 0; if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } }); audio.preload = "auto"; audio.volume = 0;
         audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
         tracks[name] = audio;
         return audio;
@@ -109,6 +153,7 @@ async function syncBgm(){
 
 export const Snd = {
     init(){
+        try{ window.addEventListener("are-dfdate", () => { const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } }); }catch(_e){}
         if(seBus){ bgmBus.gain.value = bgmVol; seBus.gain.value = seVol; }
         document.addEventListener("visibilitychange", () => {
             if(document.hidden){ fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; }
@@ -118,9 +163,9 @@ export const Snd = {
     resume(){ unlocked = true; if(ensure() && ac.state === "suspended") ac.resume(); syncBgm(); },
     setOn(value){ on = !!value; savePrefs(); if(!on){ fadeToken++; pendingAudio = null; Object.values(tracks).forEach((audio) => { audio.pause(); audio.volume = 0; }); activeAudio = null; activeKey = ""; stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; } else syncBgm(); },
     isOn: () => on,
-    setVol(value){ bgmVol = clamp(value); if(bgmBus) bgmBus.gain.value = bgmVol; if(activeAudio) activeAudio.volume = bgmVol; savePrefs(); },
+    setVol(value){ /* 音量は 最大に 固定 */ },
     getVol: () => bgmVol,
-    setSeVol(value){ seVol = clamp(value); if(seBus) seBus.gain.value = seVol; savePrefs(); },
+    setSeVol(value){ /* 音量は 最大に 固定 */ },
     getSeVol: () => seVol,
     sfx(name){
         const sounds = {
@@ -172,7 +217,13 @@ export const Snd = {
     ride(o){ const w = ensureWind(); if(!w) return; const t = ac.currentTime, v = Math.max(0, Math.min(1, o.v || 0)); w.gn.gain.setTargetAtTime(Math.min(.45, v * v * .5 + .015), t, .15); w.fl.frequency.setTargetAtTime(340 + v * 2300, t, .2); score.setIntensity(o.music === undefined ? v : o.music); },
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
-    setBgm(name){ key = name; syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride"); }catch(_e){} syncBgm(); },
+    bgmStyle: () => bgmStyle,
+    bgmStyleLabel: () => BGM_LABEL[bgmStyle],
+    bgmStyles: () => BGM_STYLES.slice(),
+    setBgmStyle(v){ if(BGM_STYLES.indexOf(v) < 0) return; bgmStyle = v; savePrefs(); const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } },
+    cycleBgmStyle(){ this.setBgmStyle(BGM_STYLES[(BGM_STYLES.indexOf(bgmStyle) + 1) % BGM_STYLES.length]); return BGM_LABEL[bgmStyle]; },
+    currentKey: () => key,
     startBgm(){ syncBgm(); },
     stopBgm(){ fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); },
     _score: score
