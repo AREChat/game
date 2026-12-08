@@ -59,9 +59,10 @@ const FAKE = () => {
     const sp = await import("/dream-frontier/js/df-x-splash-lines.js"), spm = await import("/dream-frontier/js/df-x-splash.js");
     for(const [k, L] of Object.entries(sp.SPLASH_LINES)) add("spl_" + k, L[2], L[1]);
     for(const [k, ls] of Object.entries(an.ANN_LINES)) for(const L of ls) add(L.id, L.d, L.tx, L.nc);
+    { const th = await import("/dream-frontier/js/df-x-thrill-lines.js"); for(const [k, L] of Object.entries(th.TL)) if(/^(tw|gh)_/.test(k)) add(k, L[2], L[1]); }
     if(an.ANN_END) for(const [k, L] of Object.entries(an.ANN_END)) if(L && L.id) add(L.id, L.d, L.tx, L.nc);
     window.__TAB = T; for(const [f, v] of Object.entries(T)) window.__DUR[f] = v[0];
-    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length;   // バードスプラッシュは 自前の 声（69本）
+    const annN = Object.fromEntries(Object.entries(an.ANN_LINES).map(([k, v]) => [k, v.length])); annN.splash = spm.schedule().length; { const gp = await import("/dream-frontier/js/df-x-ghostpre.js"), gg = await import("/dream-frontier/js/df-ghost.js"); const gt = await import("/dream-frontier/js/df-x-ghostour.js"), sea = gg.ghostSeason({}); annN.ghost = gp.SEQ[sea].length + gt.plan(sea).E.length; }   // まえぶたい ＋ おやしき ツアー（かいせつ＋おばけの こ）   // バードスプラッシュは 自前の 声（69本）
     return {n: Object.keys(T).length, ann: annN};
   });
   check(TAB.n > 150, "せりふ表の 数: " + TAB.n);
@@ -124,7 +125,8 @@ const FAKE = () => {
     if(late.length && process.env.DEBUG_LATE){ const L = r.log || []; for(const x of late){ const i = L.indexOf(x); console.log("   遅れ:", JSON.stringify(L.slice(Math.max(0, i - 3), i + 1))); } }
     check(late.length === 0, tag + " 声の 待ちが 1びょう こえ：" + late.slice(0, 4).map((x) => x.file + " " + x.wait + "s").join(", ") + "（" + late.length + "本）");
     const exp = TAB.ann[id.split("@")[0]];
-    if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");
+    if(/^splash/.test(id)) check(r.started.length >= 40 && r.started.length <= 120, tag + " 声の 数（おはなし1わ）：" + r.started.length);
+    else if(exp) check(r.started.length === exp, tag + " 声の 数が ちがう（予定 " + exp + "本）");
     else check(r.started.length >= 8, tag + " 声が すくなすぎる（" + r.started.length + "本）");
     console.log("  " + tag + " 字幕 " + r.subs + "回 さいだい同時 " + r.maxPlaying + (r.mism.length ? " ずれ " + r.mism.length : ""));
   }

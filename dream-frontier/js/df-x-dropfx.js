@@ -9,6 +9,7 @@ function css(){
         "@keyframes dfspd{0%{transform:rotate(0deg) scale(1.12)}100%{transform:rotate(7deg) scale(1.12)}}" +
         "@keyframes dfwave{0%{transform:translateY(105%);opacity:.95}22%{transform:translateY(8%);opacity:.95}58%{transform:translateY(0%);opacity:.8}100%{transform:translateY(-6%);opacity:0}}" +
         "@keyframes dfvf{0%{transform:scale(1.5);opacity:0}25%{opacity:1}100%{transform:scale(1);opacity:0}}" +
+        "@keyframes dfpopbig{0%{transform:translate(-50%,-50%) scale(.1) rotate(160deg);opacity:0}55%{transform:translate(-50%,-50%) scale(1.22) rotate(-7deg);opacity:1}80%{transform:translate(-50%,-50%) scale(.97) rotate(2deg)}100%{transform:translate(-50%,-50%) scale(1.04) rotate(-3deg);opacity:1}}" +
         "@keyframes dfpop{0%{transform:translateY(40px) rotate(14deg) scale(.2);opacity:0}60%{transform:translateY(-6px) rotate(-5deg) scale(1.08);opacity:1}100%{transform:translateY(0) rotate(-3deg) scale(1);opacity:1}}" +
         "@keyframes dffall{0%{transform:translate(0,-12vh) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx,0px),108vh) rotate(var(--rot,360deg));opacity:1}}" +
         "@keyframes dfburst{0%{transform:translate(0,0) scale(.3) rotate(0deg);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(1.1) rotate(var(--rot,200deg));opacity:0}}" +
@@ -22,17 +23,23 @@ function css(){
         "background:linear-gradient(#fff,#fff) left top/34px 5px no-repeat,linear-gradient(#fff,#fff) left top/5px 34px no-repeat,linear-gradient(#fff,#fff) right top/34px 5px no-repeat,linear-gradient(#fff,#fff) right top/5px 34px no-repeat," +
         "linear-gradient(#fff,#fff) left bottom/34px 5px no-repeat,linear-gradient(#fff,#fff) left bottom/5px 34px no-repeat,linear-gradient(#fff,#fff) right bottom/34px 5px no-repeat,linear-gradient(#fff,#fff) right bottom/5px 34px no-repeat;filter:drop-shadow(0 0 6px #000)}" +
         ".dfhb{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,40,70,0) 42%,rgba(255,30,60,.55) 78%,rgba(120,0,20,.85) 100%)}" +
-        ".dfdp{position:absolute;right:3%;top:max(30%,236px);width:min(34vw,190px);padding:7px 7px 5px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:4;text-align:center}" +
+        ".dfdp{position:absolute;left:50%;top:46%;width:min(56vw,330px);padding:10px 10px 7px;background:#fff;border-radius:6px;box-shadow:0 14px 44px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.55);opacity:0;display:none;pointer-events:none;z-index:7;text-align:center;transform:translate(-50%,-50%) scale(.1) rotate(30deg)}" +
+        "@keyframes dfstar{0%{transform:translate(-50%,-50%) scale(.2) rotate(0deg);opacity:1}60%{opacity:.9}100%{transform:translate(-50%,-50%) scale(3.2) rotate(40deg);opacity:0}}" +
+        "@keyframes dfiris{0%{transform:scaleY(0)}35%{transform:scaleY(1)}100%{transform:scaleY(0)}}" +
+        "@keyframes dfstrobe{0%{opacity:1}12%{opacity:.15}24%{opacity:1}40%{opacity:.25}56%{opacity:.95}100%{opacity:0}}" +
+        ".dfsb{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;background:#fff}" +
+        ".dfst{position:absolute;left:50%;top:48%;width:min(120vw,900px);aspect-ratio:1;pointer-events:none;z-index:6;opacity:0;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.92) 7%,rgba(255,236,160,.5) 22%,transparent 62%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.9) 0deg 1.4deg,transparent 1.6deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 0,#000 40%,transparent 72%);mask-image:radial-gradient(circle,#000 0,#000 40%,transparent 72%)}" +
+        ".dfir{position:absolute;left:0;right:0;height:50.5%;background:#000;pointer-events:none;z-index:8;transform:scaleY(0)}.dfir.t{top:0;transform-origin:top}.dfir.b{bottom:0;transform-origin:bottom}" +
         ".dfpc{position:absolute;pointer-events:none;z-index:4;will-change:transform}" +
         ".dfrg{position:absolute;left:50%;top:56%;width:min(60vw,420px);aspect-ratio:1;border-radius:50%;border:6px solid rgba(255,255,255,.85);pointer-events:none;z-index:3;opacity:0}" +
-        "@media (max-height:480px){.dfdp{top:max(34%,130px);width:min(24vw,150px)}}";
+        "@media (max-height:480px){.dfdp{width:min(34vw,210px)}}";
     document.head.appendChild(st);
 }
 // ライドの root に 4つの そうち（スピード線・みずのカベ・ファインダー・しゃしんカード）を つける。R.h.dfx に 入れる。
 export function dropInit(r, R){
     try{
         css(); const mk = (c) => { const d = document.createElement("div"); d.className = c; r.appendChild(d); return d; };
-        R.h = R.h || {}; R.h.dfx = {r, hb: mk("dfhb"), beat: 0, pulse: 0, sl: mk("dfsl"), wv: mk("dfwv"), vf: mk("dfvf"), dp: mk("dfdp"), rg: mk("dfrg"), kind: ""};
+        R.h = R.h || {}; R.h.dfx = {r, hb: mk("dfhb"), beat: 0, pulse: 0, sl: mk("dfsl"), wv: mk("dfwv"), vf: mk("dfvf"), sb: mk("dfsb"), st: mk("dfst"), ir1: mk("dfir t"), ir2: mk("dfir b"), dp: mk("dfdp"), rg: mk("dfrg"), kind: ""};
     }catch(_e){ /* なにも しない */ }
 }
 // スピード線：a＝0〜1（つよさ）、tint＝せんの いろ
@@ -64,20 +71,34 @@ const BGS = ["#ffe9a8", "#cfeaff", "#ffd3e2", "#d9ffd0", "#e6d8ff"];
 //   opt：{title, sub, seed, hold, flash(color)}  flashFn は よびだしがわの fxFlash を わたす（なくても ok）
 export function dropPhoto(R, opt){
     const d = R && R.h && R.h.dfx; if(!d) return; opt = opt || {};
-    const seed = opt.seed | 0, f = FACES[seed % FACES.length], bg = BGS[seed % BGS.length];
-    d.vf.style.animation = "none"; void d.vf.offsetWidth; d.vf.style.animation = "dfvf .6s ease-out both";
-    if(opt.flashFn) opt.flashFn(.9, "#ffffff");
-    const fs = "font-size:clamp(30px,8vw,54px);line-height:1;display:inline-block;margin:0 .05em;";
-    d.dp.innerHTML = "<div style='background:" + bg + ";border-radius:4px;padding:9px 3px 5px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)'>" +
+    const seed = opt.seed | 0, f = opt.faces || FACES[seed % FACES.length], bg = opt.bg || BGS[seed % BGS.length];
+    // 1) しゃったーの まくが しまって、2) ストロボが ちかちかっと ひかり、3) ほしの ひかりが ひろがる、4) しゃしんが どーんと まんなかに でて、すみへ とぶ
+    for(const e of [d.ir1, d.ir2]){ e.style.animation = "none"; void e.offsetWidth; e.style.animation = "dfiris .5s ease-in-out both"; }
+    d.vf.style.animation = "none"; void d.vf.offsetWidth; d.vf.style.animation = "dfvf .9s ease-out both";
+    d.sb.style.animation = "none"; void d.sb.offsetWidth; d.sb.style.animation = "dfstrobe .9s linear both"; d.sb.style.opacity = "1";
+    d.st.style.animation = "none"; void d.st.offsetWidth; d.st.style.animation = "dfstar 1.1s ease-out both";
+    d.rg.style.animation = "none"; void d.rg.offsetWidth; d.rg.style.animation = "dfring 1.0s ease-out both"; d.rg.style.opacity = "1";
+    if(opt.flashFn){ opt.flashFn(1, "#ffffff"); setTimeout(() => { try{ opt.flashFn(.9, "#fffbe0"); }catch(_e){} }, 170); setTimeout(() => { try{ opt.flashFn(.8, "#ffffff"); }catch(_e){} }, 360); }
+    if(opt.sfx){ opt.sfx(); setTimeout(() => { try{ opt.sfx(); }catch(_e){} }, 190); }
+    const fs = "font-size:clamp(40px,12vw,76px);line-height:1;display:inline-block;margin:0 .05em;";
+    d.dp.innerHTML = "<div style='background:" + bg + ";border-radius:4px;padding:12px 3px 7px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)'>" +
         "<span style='" + fs + "transform:rotate(-9deg)'>" + f[0] + "</span><span style='" + fs + "transform:rotate(8deg)'>" + f[1] + "</span></div>" +
-        "<div style='margin-top:4px;font-weight:900;color:#222;font-size:clamp(10px,2.6vw,14px);line-height:1.3'>📸 " + String(opt.title || "") + "</div>" +
-        (opt.sub ? "<div style='font-weight:800;color:#c0392b;font-size:clamp(10px,2.4vw,13px)'>" + String(opt.sub) + "</div>" : "");
-    clearTimeout(d.dpT1); clearTimeout(d.dpT2);
-    d.dpT1 = setTimeout(() => { d.dp.style.display = "block"; d.dp.style.transition = "none"; d.dp.style.animation = "none"; void d.dp.offsetWidth; d.dp.style.animation = "dfpop .55s cubic-bezier(.2,1.3,.4,1) both"; d.dp.style.opacity = "1"; }, 280);
-    d.dpT2 = setTimeout(() => { d.dp.style.animation = "none"; d.dp.style.transition = "opacity .5s"; d.dp.style.opacity = "0"; setTimeout(() => { d.dp.style.display = "none"; }, 560); }, 280 + (opt.hold || 4200));
+        "<div style='margin-top:5px;font-weight:900;color:#222;font-size:clamp(12px,3.2vw,18px);line-height:1.3'>📸 " + String(opt.title || "") + "</div>" +
+        (opt.sub ? "<div style='font-weight:800;color:#c0392b;font-size:clamp(11px,2.8vw,15px)'>" + String(opt.sub) + "</div>" : "");
+    clearTimeout(d.dpT1); clearTimeout(d.dpT2); clearTimeout(d.dpT3);
+    d.dpT1 = setTimeout(() => {   // どーんと まんなか（ぐるっと まわりながら ふくらむ）
+        d.dp.style.display = "block"; d.dp.style.transition = "none"; d.dp.style.animation = "none"; void d.dp.offsetWidth;
+        d.dp.style.left = "50%"; d.dp.style.top = "46%"; d.dp.style.transform = ""; d.dp.style.animation = "dfpopbig .75s cubic-bezier(.2,1.25,.4,1) both"; d.dp.style.opacity = "1";
+    }, 360);
+    d.dpT3 = setTimeout(() => {   // すみっこへ ちいさく とんでいく
+        d.dp.style.animation = "none"; d.dp.style.transform = "translate(-50%,-50%) scale(1.04) rotate(-3deg)"; void d.dp.offsetWidth;
+        d.dp.style.transition = "left .7s cubic-bezier(.5,0,.2,1),top .7s cubic-bezier(.5,0,.2,1),transform .7s cubic-bezier(.5,0,.2,1)";
+        d.dp.style.left = "80%"; d.dp.style.top = "34%"; d.dp.style.transform = "translate(-50%,-50%) scale(.6) rotate(-4deg)";
+    }, 360 + 2300);
+    d.dpT2 = setTimeout(() => { d.dp.style.animation = "none"; d.dp.style.transition = "opacity .5s"; d.dp.style.opacity = "0"; setTimeout(() => { d.dp.style.display = "none"; }, 560); }, 360 + (opt.hold || 5600));
 }
 export function dropReset(R){
-    const d = R && R.h && R.h.dfx; if(!d) return; clearTimeout(d.dpT1); clearTimeout(d.dpT2);
+    const d = R && R.h && R.h.dfx; if(!d) return; clearTimeout(d.dpT1); clearTimeout(d.dpT2); clearTimeout(d.dpT3);
     d.sl.style.opacity = "0"; d.dp.style.display = "none"; d.dp.style.opacity = "0";
 }
 

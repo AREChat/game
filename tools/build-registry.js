@@ -52,7 +52,7 @@ for(const gn of data.genres){
   os.forEach((o, i) => { if(o !== i + 1) errs.push("genre " + gn.id + ": order が 1,2,3… の連番でない"); });
 }
 if(errs.length){ console.error("NG（" + errs.length + "件）\n" + errs.join("\n")); process.exit(1); }
-const out = "// 自動で作られるファイル（直接は直さない）。元は shared/games-registry.json → node tools/build-registry.js\nwindow.AREGamesData = " + JSON.stringify(data) + ";\n";
+const out = "/*\n * ⚠ 消さないでください（DO NOT DELETE）\n * このファイルは GitHub から削除・移動・名前変更をしないでください。\n * 理由：全ゲームが読みこむ共通ファイルです。\n * 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- shared/games-data.js）。作りなおすなら node tools/build-registry.js\n */\n// 自動で作られるファイル（直接は直さない）。元は shared/games-registry.json → node tools/build-registry.js\nwindow.AREGamesData = " + JSON.stringify(data) + ";\n";
 if(process.argv.includes("--check")){
   let cur = ""; try{ cur = fs.readFileSync(outPath, "utf8"); }catch(_e){}
   if(cur !== out){ console.error("NG: shared/games-data.js が古い。node tools/build-registry.js を実行してください"); process.exit(1); }

@@ -73,7 +73,7 @@
         return JSON.parse(analyzeFn(JSON.stringify(log)));
     }
 
-    const AREA_JA = {sky: "そら", lagoon: "みずうみ", grove: "もり", manor: "やしき", center: "ちゅうおう"};
+    const AREA_JA = {sky: "そら", lagoon: "みずうみ", grove: "もり", center: "ちゅうおう"};
     function areaName(k){ return AREA_JA[k] || k; }
 
     function ensurePanel(){

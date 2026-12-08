@@ -112,7 +112,7 @@ function beep(freq, dur, type, vol){
     try{
         if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
         const o = actx.createOscillator(), g = actx.createGain();
-        o.type = type || "sine"; o.frequency.value = freq; g.gain.value = (vol == null ? 1 : vol) * ((opts && opts.settings.se) || .8);
+        o.type = type || "sine"; o.frequency.value = freq; g.gain.value = (vol == null ? 1 : vol) * 1;
         o.connect(g); g.connect(actx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur); o.stop(actx.currentTime + dur);
     }catch(_e){}
 }
@@ -636,7 +636,7 @@ function showResult(){
     }catch(_e){}
     try{ if(document.exitPointerLock) document.exitPointerLock(); }catch(_e){}
 }
-function playBgm(){ stopBgm(); try{ const n = 1 + Math.floor(rnd() * 13); bgmEl = new Audio("bgm/" + (n < 10 ? "0" : "") + n + "-" + ["hall-of-mountain-king", "toreador", "bolero", "gymnopedie", "winter", "nutcracker", "fate", "eine-kleine-nachtmusik", "dance-of-the-sugar-plum-fairy", "can-can", "william-tell", "sabre-dance", "pomp-and-circumstance"][n - 1] + ".mp3"); bgmEl.loop = true; bgmEl.volume = (opts.settings.bgm || .6) * .7; bgmEl.play().catch(() => {}); }catch(_e){} }
+function playBgm(){ stopBgm(); try{ const n = 1 + Math.floor(rnd() * 13); bgmEl = new Audio("bgm/" + (n < 10 ? "0" : "") + n + "-" + ["hall-of-mountain-king", "toreador", "bolero", "gymnopedie", "winter", "nutcracker", "fate", "eine-kleine-nachtmusik", "dance-of-the-sugar-plum-fairy", "can-can", "william-tell", "sabre-dance", "pomp-and-circumstance"][n - 1] + ".mp3"); bgmEl.loop = true; bgmEl.volume = 1; bgmEl.play().catch(() => {}); }catch(_e){} }
 function stopBgm(){ if(bgmEl){ try{ bgmEl.pause(); }catch(_e){} bgmEl = null; } }
 function disposeScene(){
     if(!scene) return;
@@ -707,7 +707,7 @@ function initInput(){
     });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
     const cv = $("cvb");
-    cv.addEventListener("pointerdown", (e) => { if(e.pointerType !== "mouse" || !active) return; try{ if(document.pointerLockElement !== cv) cv.requestPointerLock && cv.requestPointerLock(); }catch(_e){} Inp.fire = true; cv.dataset.md = "1"; });
+    cv.addEventListener("pointerdown", (e) => { if(e.pointerType !== "mouse" || !active) return; try{ if(document.pointerLockElement !== cv && !(window.AREsettings && window.AREsettings.get().mlook === false)) cv.requestPointerLock && cv.requestPointerLock(); }catch(_e){} Inp.fire = true; cv.dataset.md = "1"; });
     window.addEventListener("pointerup", (e) => { if(e.pointerType === "mouse"){ Inp.fire = false; cv.dataset.md = ""; } });
     window.addEventListener("mousemove", (e) => { if(!active) return; if(document.pointerLockElement !== cv && !cv.dataset.md) return; Inp.yaw -= (e.movementX || 0) * .0026 * ((opts && opts.settings.sens) || 1.1); });
     window.addEventListener("resize", resize);

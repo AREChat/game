@@ -8,9 +8,9 @@ export const BGM = {
 };
 const ONESHOT = {ending: 1, save: 1};
 export const Audio2 = {
-    mode: (() => { try{ return localStorage.getItem("areq3_amode") === "mp3" ? "mp3" : "synth"; }catch(_e){ return "synth"; } })(), vol: 0.5, seVol: 0.6, on: true, cur: "", map: {}, one: null, fade: null, ac: null, unlocked: false, bad: {},
+    mode: (() => { try{ return localStorage.getItem("areq3_amode") === "mp3" ? "mp3" : "synth"; }catch(_e){ return "synth"; } })(), vol: 1, seVol: 1, on: true, cur: "", map: {}, one: null, fade: null, ac: null, unlocked: false, bad: {},
     init(cfg){
-        this.on = cfg.sound !== false; this.vol = cfg.bgmVol == null ? .5 : cfg.bgmVol; this.seVol = cfg.seVol == null ? .6 : cfg.seVol;
+        this.on = cfg.sound !== false; this.vol = cfg.bgmVol == null ? 1 : cfg.bgmVol; this.seVol = cfg.seVol == null ? 1 : cfg.seVol;
         const unlock = () => { this.unlocked = true; try{ const A = window.AudioContext || window.webkitAudioContext; if(A && !this.ac) this.ac = new A(); if(this.ac && this.ac.state === "suspended") this.ac.resume(); }catch(_e){} this.sync(); };
         ["pointerdown", "keydown", "touchend"].forEach((ev) => addEventListener(ev, unlock, {passive: true}));
         document.addEventListener("visibilitychange", () => this.sync());
@@ -51,7 +51,7 @@ export const Audio2 = {
     },
     _fadeIn(a){ if(a._fi) return; a._fi = true; const t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / 700); try{ a.volume = this.vol * k; }catch(_e){} if(k < 1 && !a.paused) requestAnimationFrame(f); else a._fi = false; }; f(); },
     _fadeOut(a){ const v0 = a.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / 500); try{ a.volume = v0 * (1 - k); }catch(_e){} if(k < 1) setTimeout(f, 40); else { try{ a.pause(); a._fi = false; }catch(_e){} } }; f(); },
-    setVol(v){ this.vol = v; if(this.mode === "synth") Synth.setVol(v); const a = this.map[this.cur]; if(a) try{ a.volume = v; }catch(_e){} },
+    setVol(v){ v = 1; this.vol = v; if(this.mode === "synth") Synth.setVol(v); const a = this.map[this.cur]; if(a) try{ a.volume = v; }catch(_e){} },
     // 1回だけ鳴る曲（セーブ音）：BGMは止めない。5秒で消える
     jingle(key){
         try{

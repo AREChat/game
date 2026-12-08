@@ -57,14 +57,14 @@ L = {
  "s8a": ("mimi", "みて！ おたからの チーズが、あんなに たくさん！"),
  "s8b": ("gaku", "いっしょに わけよう、ミミ！"),
  "s8k": ("cat", "おいわいの クラッカーだにゃー！ どかーん！"),
- "s8p": ("cat", "しゃしんの じかんだにゃ！ カメラを みてにゃ！"),
- "s8q": ("mouse", "さん、にー、いち、チーズ！"),
- "pr0": ("gaku", "うわっ、ぼく へんな かお！ あははは！"),
- "pr1": ("mimi", "ガク、その かお、おもしろーい！"),
- "pr2": ("mimi", "えーっ！ わたし、めを とじてる！"),
- "pr3": ("gaku", "ミミこそ、へんな かおー！"),
- "pr4": ("cat", "ばっちり とれたにゃ！ たからものに するにゃ！"),
- "pr5": ("mouse", "ちゅっちゅ！ もういちまい とるちゅ？"),
+ "s8p": ("cat", "ゴールの じかんだにゃ！ みんな おつかれさまだにゃ！"),
+ "s8q": ("mouse", "さん、にー、いち、ばんざーい！"),
+ "pr0": ("gaku", "うわっ、ぼく さけびすぎて ほっぺが いたい！ あははは！"),
+ "pr1": ("mimi", "ガク、いまの かお、おもしろーい！"),
+ "pr2": ("mimi", "えーっ！ わたし、ずっと めを とじてた！"),
+ "pr3": ("gaku", "ミミこそ、すごい ひめいだったよー！"),
+ "pr4": ("cat", "ドタバタ だいせいこうだにゃ！ たからものに するにゃ！"),
+ "pr5": ("mouse", "ちゅっちゅ！ もういっかい のるちゅ？"),
  "s8c": ("mimi", "ええ！ ライバルで、だいじな ともだち だもんね！"),
  "s8d": ("gaku", "やったー！ ゴールだー！"),
  "s8e": ("mimi", "たのしかったー！ また のろうね！"),
@@ -166,7 +166,7 @@ L = {
 # ---- コスモクルーズ／ほしのたまご 100シーン（cs3_<シーン3けた>_<せりふ0-5>）----
 try:
     from cosmo_scenes import SCENES as _CS3
-    _WM = {"po": "po", "do": "do", "pi": "pico", "cm": "cmd"}
+    _WM = {"po": "po", "do": "do", "pi": "pico", "cm": "cmd", "gv": "gov"}
     for _i, (_nm, _pal, _pl, _ls) in enumerate(_CS3):
         for _j, (_w, _t) in enumerate(_ls):
             L["cs3_%03d_%d" % (_i, _j)] = (_WM[_w], _t)
@@ -191,5 +191,34 @@ except ImportError:
 try:
     from bird_lines import BIRD   # バードスプラッシュ（7ふん）
     L.update(BIRD)
+except ImportError:
+    pass
+try:
+    from cheese_extra import L as _CX   # チーズいせき：せきぞう10パターン・フィナーレ・はんのう（2026-12-06）
+    L.update(_CX)
+except ImportError:
+    pass
+try:
+    from ghost_tour import L as _GT   # ゴースト・ギャラリー おやしき ツアー（2026-12-06）
+    L.update(_GT)
+except ImportError:
+    pass
+try:
+    from cheese_season import L as _CS   # チーズいせき：きせつの ひとこと（2026-12-06）
+    L.update(_CS)
+except ImportError:
+    pass
+
+# ---- コスモクルーズ ものがたり フライト（9まく × 6せりふ。 cs3_<101〜135>_<0-5>）----
+try:
+    from cosmo_story import L as _STL
+    L.update(_STL)
+except ImportError:
+    pass
+
+# ---- バードスプラッシュ 20わの おはなし（spl_s<NN>_…）----
+try:
+    from bird_story_voice import L as _BSL
+    L.update(_BSL)
 except ImportError:
     pass

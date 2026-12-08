@@ -104,6 +104,11 @@ export function buildModels(K){
     { const P = M("ch_hammer"); box(P, 0, 0, 0, .3, 3.2, .3, "#9a6a3a"); box(P, 0, -1.7, 0, 1.4, 1.0, 1.0, "#ff7a4a"); }
     { const P = M("ch_crate"); box(P, 0, 0, 0, .9, .7, .9, "#c8944a"); box(P, 0, .1, 0, .95, .12, .95, "#a8742a"); sph(P, 0, .45, 0, .2, "#ffd23a", .6, 5); }
     { const P = M("ch_pan"); cyl(P, 0, 0, 0, .8, .7, .12, "#444450", 12); box(P, 0, .02, 1.5, .18, .1, 1.5, "#5a3a2a"); }
+    { const P = M("ch_wslab"); box(P, 0, 0, .6, 3.9, 6, 1.2, "#ffd23a"); sph(P, -.9, 3.2, .02, .8, "#8a5a10", .9, 6); sph(P, .8, 1.6, .02, .55, "#8a5a10", .9, 6); box(P, 0, 5.8, .6, 3.95, .3, 1.3, "#e8b82a"); }   // くずれる かべ：げんてんは みちがわの した はしの まんなか（x が ながい ほう）
+    { const P = M("ch_brick"); box(P, 0, 0, 0, 1.0, .7, .7, "#ffd23a", .3); box(P, 0, .5, 0, .96, .12, .66, "#e8b82a"); sph(P, .2, .3, .36, .14, "#8a5a10", .8, 5); }
+    { const P = M("ch_spike"); box(P, 0, 0, 0, .9, .12, .9, "#6a6a7a"); cyl(P, 0, .1, 0, 0, .36, 1.7, "#e8e8f4", 6); cyl(P, 0, .1, 0, 0, .2, .5, "#ff7a6a", 6); }
+    { const P = M("ch_pit"); box(P, 0, 0, 0, 6.2, .34, 3.8, "#140a06"); box(P, 0, .34, 1.95, 6.6, .12, .4, "#9a6a3a"); box(P, 0, .34, -1.95, 6.6, .12, .4, "#9a6a3a"); box(P, -1.4, .34, 1.3, .9, .1, .3, "#7a5028", .4); box(P, 1.8, .34, -1.2, .8, .1, .3, "#7a5028", -.3); }
+    { const P = M("ch_icicle"); cyl(P, 0, 0, 0, .45, 0, 2.6, "#bfe8ff", 6); cyl(P, 0, .3, 0, .22, 0, 2.0, "#f2fbff", 6); }
     { const P = M("ch_chunk"); box(P, 0, 0, 0, .6, .5, .6, "#ffd23a", .4); sph(P, .15, .25, .2, .1, "#c98a1a", .4, 5); }
     { const P = M("ch_merry"); cyl(P, 0, 0, 0, 3.4, 3.8, .7, "#ffd23a", 18); cyl(P, 0, .7, 0, 2.6, 2.8, 2.6, "#ffec7a", 18); cyl(P, 0, 3.3, 0, 0, 2.7, 1.8, "#ff7a8a", 18);
         for(let i = 0; i < 8; i++){ const a = i / 8 * TAU; sph(P, Math.cos(a) * 2.7, 1.8, Math.sin(a) * 2.7, .45, "#c98a1a", .5, 6); } sph(P, 0, 5.4, 0, .3, "#ffe94a", 1, 6); }
@@ -129,7 +134,7 @@ export function buildModels(K){
 }
 
 // ---- ステージ（キュー会場 ＋ 8つの へや ＋ みち）----
-export function buildStage(K, P){
+export function buildStage(K, P, X){
     const {box, cyl, sph, pln} = K.h, L = K.mk("cheese", {tex: "tile", cloudA: .8, glowTint: [.7, .7, .7, .7]}), S = L.solid, G = L.ground, GL = L.glow;
     const b = (Q, x, y, z, w, h, d, c, ry) => box(Q, SX + x, y, SZ + z, w, h, d, c, ry || 0);
     const y_ = (Q, x, y, z, rt, rb, h, c, sg) => cyl(Q, SX + x, y, SZ + z, rt, rb, h, c, sg || 8);
@@ -231,7 +236,7 @@ export function buildStage(K, P){
             for(const sz of [-1, 1]){ s(S, -49, 0, sz * 7.5, 1, 4, 3, "#26262e"); s(S, -49.2, 3, sz * 7.5, .5, .4, 2.6, "#ffe27a"); }
             for(let i = 0; i < 6; i++) cy(S, -34 + i * 11, 0, 20 + (i % 2) * 6, 2.4 - i * .1, 3, 4 + i % 3, "#9a8a60", 6);
         } else if(k === 1){   // チーズの かべの めいろ：あなだらけの かべ（かべは レールの みちに そって まがる）
-            { let n = 0; along(3.6, (lx, lz, yw) => { n++; for(const sd of [-1, 1]){ const [wx, wz] = side(lx, lz, yw, sd * 7.4); s(S, wx, 0, wz, 1.2, 6, 4.4, "#ffd23a", yw);
+            { let n = 0; along(3.6, (lx, lz, yw, q) => { n++; for(const sd of [-1, 1]){ if(X && X.k === 1 && sd === X.sd && q >= X.s0 && q <= X.s1) continue; const [wx, wz] = side(lx, lz, yw, sd * 7.4); s(S, wx, 0, wz, 1.2, 6, 4.4, "#ffd23a", yw);
                     if(n % 2) for(let h = 0; h < 2; h++){ const [hx, hz] = side(lx, lz, yw, sd * 6.7); sp(S, hx + Math.sin(yw) * (h - .5) * 2.4, 3, hz + Math.cos(yw) * (h - .5) * 2.4, .9 + ((n + h) % 3) * .2, "#8a5a10", .9, 6); } }
                 if(n % 3 === 0){ const [lx2, lz2] = side(lx, lz, yw, (n % 2 ? 1 : -1) * 6.5); sp(GL, lx2, 5.5, lz2, .5, "#ffe94a", 1, 6); } }, 40, -37); }
             s(S, -42, 0, 0, 6, 8, 3, "#ffd23a"); sp(S, -40, 4, 0, 4, "#26262e", 1, 8); sp(GL, -40, 4, 0, 4.4, "#ff9a5a", .2, 8);

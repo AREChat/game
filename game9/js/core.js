@@ -48,13 +48,11 @@ function saveProgress(idx){
     unlocked = Math.max(unlocked, idx);
     try{ localStorage.setItem(PKEY, String(unlocked)); }catch(_e){}
 }
-const settings = {bgm: 0.6, se: 0.8, sens: 1.1};
+const settings = {bgm: 1, se: 1, sens: 1.1};   // 音量は いつも 最大（2026-12-07）
 (function loadSettings(){
     try{
         const o = JSON.parse(localStorage.getItem(SKEY) || "null");
         if(o && typeof o === "object"){
-            if(typeof o.bgm === "number") settings.bgm = o.bgm;
-            if(typeof o.se === "number") settings.se = o.se;
             if(typeof o.sens === "number") settings.sens = o.sens;
         }
     }catch(_e){}
@@ -142,7 +140,7 @@ function keyboardMove(){
 let mouseDown = false;
 canvas.addEventListener("pointerdown", (e) => {
     if(e.pointerType === "mouse"){
-        if(document.pointerLockElement !== canvas){ try{ canvas.requestPointerLock && canvas.requestPointerLock(); }catch(_e){} }
+        if(document.pointerLockElement !== canvas && !(window.AREsettings && window.AREsettings.get().mlook === false)){ try{ canvas.requestPointerLock && canvas.requestPointerLock(); }catch(_e){} }
         Input.firing = true; mouseDown = true;
     }
 });
@@ -701,12 +699,10 @@ function paintStageSelect(){
 $("bHow").addEventListener("click", () => showScreen("s-how"));
 $("bHowBack").addEventListener("click", () => showScreen("s-title"));
 $("bSet").addEventListener("click", () => {
-    $("volBgm").value = settings.bgm; $("volSe").value = settings.se; $("volSens").value = settings.sens;
+    $("volSens").value = settings.sens;
     showScreen("s-set");
 });
 $("bSetBack").addEventListener("click", () => showScreen("s-title"));
-$("volBgm").addEventListener("input", (event) => { settings.bgm = Number(event.target.value); if(bgmEl) bgmEl.volume = settings.bgm; saveSettings(); });
-$("volSe").addEventListener("input", (event) => { settings.se = Number(event.target.value); saveSettings(); });
 $("volSens").addEventListener("input", (event) => { settings.sens = Number(event.target.value); saveSettings(); });
 $("stageSelect").addEventListener("click", (event) => {
     const b = event.target.closest("[data-i]"); if(!b || b.disabled) return;

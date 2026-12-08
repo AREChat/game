@@ -1,4 +1,4 @@
-// チーズいせき：きゅうこうか（場面3 つりばし／場面5 ずどーん）の しゃしん・スピード線・しぶきを しらべる。
+// チーズいせき：きゅうこうか（場面3 つりばし／場面5 ずどーん）の スピード線・しぶき・しゃしんを しらべる。 しゃしんは ライドで 1回だけ（場面5 の ずどーん の しゅんかん）。
 //   BASE=http://localhost:8098 NODE_PATH=$(npm root -g) node tools/df-cheese-drop-e2e.js
 "use strict";
 const {chromium} = require("playwright");
@@ -49,19 +49,27 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
           const ph = R.h.photo; if(ph && ph.style.display === "block" && ph.style.opacity === "1" && hit(A, rect(ph))) o.ovl.push("photo"); }
         return o; });
       r[k] = Object.assign(A, B);
-      await page.waitForTimeout(5200);
+      if(B.vis){ await page.waitForTimeout(2900); r[k].late = await page.evaluate(() => {   // すみへ とんだ あとで ほかの UI と かさならない
+        const R = window.__cdR, d = R.h.dfx, rect = (e) => { const b = e.getBoundingClientRect(); return {l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height}; };
+        const hit = (A, B) => A.l < B.r - 1 && A.r > B.l + 1 && A.t < B.b - 1 && A.b > B.t + 1, A = rect(d.dp), o = {rect: A, ovl: []};
+        const others = [...document.querySelectorAll("button, .xbtn, .xpill, .xh, #lgBtn, #sndBtn, #padBtn, #exitBtn, #homeBtn, .dock *")].filter((e) => e.offsetParent !== null && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).opacity !== "0" && !e.closest("#dfCap") && e.id !== "startBtn");
+        for(const e of others){ const Bq = rect(e); if(Bq.w > 0 && hit(A, Bq)) o.ovl.push((e.id || e.className || e.tagName) + ":" + (e.textContent || "").slice(0, 10)); } return o; }); }
+      await page.waitForTimeout(B.vis ? 2600 : 5200);
       r[k].gone = await page.evaluate(() => { const d = window.__cdR.h.dfx.dp; return d.style.display === "none" || d.style.opacity === "0"; });
     }
     r.after = await page.evaluate(() => { const G = window.__df.game; G.endRide && G.endRide(false, false); return document.querySelectorAll(".dfdp,.dfsl").length; });
     for(const k of [3, 5]){
       const o = r[k]; if(!o){ check(false, "場面" + k + " なし"); continue; }
       check(o.slMax > .5, "場面" + k + "：スピード線が でる（" + o.slMax.toFixed(2) + "）");
-      check(o.vis, "場面" + k + "：しゃしんカードが でる");
+      if(k === 3){ check(!o.vis && !o.shot, "場面3：しゃしんは ない（ライドで 1回だけ）"); } else check(o.vis && o.shot, "場面" + k + "：しゃしんカードが でる");
       check(o.wv, "場面" + k + "：しぶき（みずの カベ）");
       check(o.conf > 5, "場面" + k + "：チーズの バースト（" + o.conf + "）");
-      check(o.gone, "場面" + k + "：しばらくして きえる");
-      check(o.ovl.length === 0, "場面" + k + "：ほかの UI と かさならない（" + o.ovl.join(" ") + "）");
-      check(o.rect && o.rect.l >= 0 && o.rect.r <= vp.width && o.rect.t >= 0 && o.rect.b <= vp.height, "場面" + k + "：がめんに おさまる（" + JSON.stringify(o.rect) + "）");
+      if(k === 5){
+        check(o.gone, "場面" + k + "：しばらくして きえる");
+        check(o.late && o.late.ovl.length === 0, "場面" + k + "：すみに とんだ あと ほかの UI と かさならない（" + (o.late && o.late.ovl.join(" ")) + "）");
+        check(o.rect && o.rect.l >= 0 && o.rect.r <= vp.width && o.rect.t >= 0 && o.rect.b <= vp.height, "場面" + k + "：どーんと でた ときも がめんに おさまる（" + JSON.stringify(o.rect) + "）");
+        check(o.late && o.late.rect.l >= 0 && o.late.rect.r <= vp.width && o.late.rect.t >= 0 && o.late.rect.b <= vp.height, "場面" + k + "：すみでも がめんに おさまる（" + JSON.stringify(o.late && o.late.rect) + "）");
+      }
     }
     check(r.after === 0, "おわったら そうちが のこらない（" + r.after + "）");
     check(errs.length === 0, "JSエラーなし（" + errs.join(" | ").slice(0, 200) + "）");

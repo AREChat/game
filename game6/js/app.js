@@ -48,7 +48,7 @@
   var bgm = null, bgmName = "", unlocked = false;
   // スマホ・タブレットでは「ゆびが さわった しゅんかん（pointerdown）」では 音の許可が出ない。ゆびを はなした時／click／keydown で play() を呼ぶ。
   function ensureBgm(){
-    if(!bgm){ bgm = new Audio(); bgm.loop = true; bgm.volume = .35; bgm.preload = "auto"; try{ bgm.setAttribute("playsinline", ""); }catch(_e){} }
+    if(!bgm){ bgm = new Audio(); bgm.loop = true; bgm.volume = 1; bgm.preload = "auto"; try{ bgm.setAttribute("playsinline", ""); }catch(_e){} }
     return bgm;
   }
   function startBgm(){
