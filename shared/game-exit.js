@@ -34,8 +34,8 @@
         var go = function(f){ return function(){ try{ if(opts.before) opts.before(); }catch(_e){} f(); }; };
         if(isWeb()) add("💬 チャットにもどる", "#2e7d4f", go(quit));
         else add("✖ ゲームをおわる", "#a33", go(quit));
-        if(isWeb() && window.AREGameNav){ add("🎮 ほかのゲームへ", "#243064", function(){ close(); window.AREGameNav.open({before: opts.before}); }); }
-        else if(!isWeb()){ add("🎮 ほかのゲームへ（一覧）", "#243064", go(function(){ location.href = M().listUrl; })); }
+        if(isWeb() && window.AREGameNav){ add("🎮 他のゲームへ", "#243064", function(){ close(); window.AREGameNav.open({before: opts.before}); }); }
+        else if(!isWeb()){ add("🎮 他のゲームへ（一覧）", "#243064", go(function(){ location.href = M().listUrl; })); }
         add("とじる", "#555", close);
         box.appendChild(win);
         box.addEventListener("click", function(e){ if(e.target === box) close(); });

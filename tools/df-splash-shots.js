@@ -27,8 +27,9 @@ const AT = arg("at", "board:5,gate:6,meadow:14,snow:12,desert:10,sea:12,story:10
       document.querySelectorAll("body > div").forEach((e) => { const c = e.style.cssText; if(/position:\s*fixed/.test(c) && /z-index:\s*[56]/.test(c)) e.style.opacity = "0"; });
       const fd = document.getElementById("fade"); if(fd){ fd.classList.remove("go"); fd.style.opacity = "0"; fd.style.display = "none"; }
       B.frame(G.camera(), G.env(), G.dyn(G.t), G.t);
-      return {t: +R.t.toFixed(1), sec: R.sec, fol: R.fol, cap: R.cap && R.cap.who + ": " + R.cap.text.slice(0, 28)};
-    }, {name, off: +off});
+      try{ const d = R.h && R.h.dfx; if(d) for(const k of ["ir1","ir2","vf","sb","st","rg","dp"]) if(d[k] && o.hideFx) d[k].style.display = "none"; }catch(_e){}
+      return {t: +R.t.toFixed(1), pho: R.h && R.h.photo && R.h.photo.style.opacity + "/" + R.h.photo.style.display, fall: JSON.stringify(R.fallShot || null), sec: R.sec, fol: R.fol, cap: R.cap && R.cap.who + ": " + R.cap.text.slice(0, 28)};
+    }, {name, off: +off, hideFx: !!process.env.HIDEFX});
     const f = out + "/spl_" + name + ".png"; await page.screenshot({path: f}); console.log(f, JSON.stringify(info));
   }
   if(errs.length) console.log("ERR", errs.slice(0, 3));

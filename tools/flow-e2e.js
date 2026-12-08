@@ -100,7 +100,7 @@ async function flow(browser, name, g, lang){
   if(MOBILE){ const f = await t.page.evaluate(FIT); check(f.length === 0, "タイトルが はみ出す " + f.join(" / ")); }
   const reach = [];
   for(let i = 0; i < s0.btns.length; i++){
-    const bi = s0.btns[i]; if(/ほかのゲーム|ホーム|home|exit|へ もどる/i.test(bi.t) && !bi.id) continue; if(g.skip && g.skip.test(bi.t)) continue; if(process.env.ONLY && bi.id !== process.env.ONLY) continue;
+    const bi = s0.btns[i]; if(/ほかのゲーム|他のゲーム|ホーム|home|exit|へ もどる/i.test(bi.t) && !bi.id) continue; if(g.skip && g.skip.test(bi.t)) continue; if(process.env.ONLY && bi.id !== process.env.ONLY) continue;
     await reload(t.page, g, 600);
     const a = await t.page.evaluate(STATE, sel);
     if(!await tapFl(t.page, i)){ check(false, "ボタン「" + bi.t + "」(" + bi.id + ") が おせない"); continue; }
@@ -115,7 +115,7 @@ async function flow(browser, name, g, lang){
     // 2かいめ：行った先の ボタンを ぜんぶ おす（.scr の ゲームだけ）
     if(!g.sel && b.sid !== titleId){
       for(let j = 0; j < Math.min(b.btns.length, 14); j++){
-        const bj = b.btns[j]; if(/ほかのゲーム|ホーム|home|exit|へ もどる/i.test(bj.t) && !bj.id) continue;
+        const bj = b.btns[j]; if(/ほかのゲーム|他のゲーム|ホーム|home|exit|へ もどる/i.test(bj.t) && !bj.id) continue;
         await reload(t.page, g, 450);
         await t.page.evaluate(STATE, sel);
         if(!await tapFl(t.page, i)) break; await sleep(550);

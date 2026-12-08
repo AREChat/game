@@ -1,4 +1,4 @@
-/* アプリにする（ホーム画面に追加）: 設定ファイルをつなぎ、「📲 アプリにする」ボタンを出す。
+/* アプリ化する（ホーム画面に追加）: 設定ファイルをつなぎ、「📲 アプリ化する」ボタンを出す。
    すでにアプリとして開いているときは、何も出さない。 */
 (function(){
   "use strict";
@@ -24,7 +24,7 @@
   function show(){
     if(btn || !document.body) return;
     btn = document.createElement("button"); btn.type = "button"; btn.id = "areInstallBtn";
-    btn.textContent = "📲 アプリにする"; btn.setAttribute("aria-label", "このサイトをアプリとしてホーム画面に追加する");
+    btn.textContent = "📲 アプリ化する"; btn.setAttribute("aria-label", "このサイトをアプリとしてホーム画面に追加する");
     btn.style.cssText = "position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147482000;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:#2563eb;color:#fff;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer";
     btn.addEventListener("click", function(){
       if(!evt) return;

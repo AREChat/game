@@ -7,10 +7,11 @@ import {Game} from "./df-game.js";
 import {UI} from "./ui.js";
 import {Controls} from "./controls.js";
 import {Snd} from "./audio.js";
-import {ATTRACTIONS} from "./df-data.js";
+import {ATTRACTIONS, SHOWN} from "./df-data.js";
 import {STAGE_LAYERS} from "./df-stages.js";
 import {preloadTexImages} from "./textures.js";
 import {preloadProps} from "./df-props.js";
+import {seasonFxInit} from "./df-x-seasonfx.js";
 
 const $ = (id) => document.getElementById(id);
 const info = window.__dfInfo = {backend: null, threeStatus: "未確認", tried: []};
@@ -48,7 +49,7 @@ async function main(){
     const game = new Game(world, ui, {emit: (ev, d) => { if(inEmbed){ try{ parent.postMessage({source: "dream-frontier", ev, data: d}, "*"); }catch(e){} } }, sfx: (n) => Snd.sfx(n), zone: () => Snd.setBgm(game.bgmKey()), ride: (o) => Snd.ride(o), clack: (v, c) => Snd.clack(v, c), rideEnd: () => Snd.rideStop()});
     $("engineTag").textContent = "描画: " + info.backend + "　v" + DF.version;
     window.__df = {game, B, ui, controls, info, world, att: ATTRACTIONS};
-    const menuCb = {stamps: () => ui.showStamps(game), waits: () => ui.showWaits(game), pystats: () => { if(window.DfStats) window.DfStats.showPanel(); }, help: () => ui.help(), snd: () => { Snd.setOn(!Snd.isOn()); ui.toast("おと：" + (Snd.isOn() ? "ON" : "OFF")); }, sndOn: () => Snd.isOn(), bgmVolume: () => Snd.getVol(), seVolume: () => Snd.getSeVol(), setBgmVolume: (v) => Snd.setVol(v), setSeVolume: (v) => Snd.setSeVol(v), q: () => { q.i = (q.i + 1) % 3; resize(); ui.toast("がしつ：" + q.levels[q.i][0]); }, quality: () => q.levels[q.i][0], diag: () => window.__showDiag && window.__showDiag(), save: () => { game.save(); ui.toast("セーブしました"); }, reset: () => { if(confirm("ほんとうに はじめから やりなおしますか？")){ game.reset(); location.reload(); } }, engine: () => info.backend, back: inEmbed ? () => parent.postMessage({source: "dream-frontier", ev: "exit"}, "*") : null};
+    const menuCb = {stamps: () => ui.showStamps(game), waits: () => ui.showWaits(game), pystats: () => { if(window.DfStats) window.DfStats.showPanel(); }, help: () => ui.help(), snd: () => { Snd.setOn(!Snd.isOn()); ui.toast("おと：" + (Snd.isOn() ? "ON" : "OFF")); }, sndOn: () => Snd.isOn(), bgmStyleLabel: () => Snd.bgmStyleLabel(), bgms: () => { ui.toast("BGM：" + Snd.cycleBgmStyle()); }, bgmVolume: () => Snd.getVol(), seVolume: () => Snd.getSeVol(), setBgmVolume: (v) => Snd.setVol(v), setSeVolume: (v) => Snd.setSeVol(v), q: () => { q.i = (q.i + 1) % 3; resize(); ui.toast("がしつ：" + q.levels[q.i][0]); }, quality: () => q.levels[q.i][0], diag: () => window.__showDiag && window.__showDiag(), save: () => { game.save(); ui.toast("セーブしました"); }, reset: () => { if(confirm("ほんとうに はじめから やりなおしますか？")){ game.reset(); location.reload(); } }, engine: () => info.backend, back: inEmbed ? () => parent.postMessage({source: "dream-frontier", ev: "exit"}, "*") : null};
     // 瞬間移動（🌀／Tキー）・オートプレイ（▶／Pキー）
     const openTp = () => { if(!started) return; if(game.mode !== "walk"){ ui.toast("のりものを おりてから つかってね"); return; } if(ui.busy()) return; ui.showTeleport(game, (id) => game.teleport(id)); };
     const toggleAuto = () => { if(!started) return; if(ui.modal || ui.dlg) return; game.setAuto(!game.auto.on); };
@@ -57,6 +58,7 @@ async function main(){
     if(bAuto) bAuto.addEventListener("click", toggleAuto);
     addEventListener("keydown", (e) => { if(e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if(e.code === "KeyT") openTp(); else if(e.code === "KeyP") toggleAuto(); });
     window.__dfTp = openTp;
+    seasonFxInit(game);
     let last = performance.now(), started = false, acc = 0, curStage = null, lastBgm = null;
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
@@ -65,13 +67,13 @@ async function main(){
         else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
-        const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg); }   // 新アトラクションの 舞台は のっている あいだだけ 見せる
+        const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg || sg === "qline"); }   // 新アトラクションの 舞台は のっている あいだだけ 見せる
         const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); }
         B.frame(game.camera(), game.env(), game.dyn(game.t), game.t);
         acc += dt; if(acc > 1){ acc = 0; window.__dfFps = Math.round(1 / Math.max(dt, .001)); }
     }
     requestAnimationFrame(frame);
-    const btn = $("startBtn"); btn.style.display = "inline-block"; setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + ATTRACTIONS.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
+    const btn = $("startBtn"); btn.style.display = "inline-block"; setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + SHOWN.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
     const go = () => { if(started) return; started = true; Snd.resume(); Snd.startBgm(); Snd.setBgm(game.bgmKey()); $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); document.querySelector(".pill") && 0; if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", "パークには " + ATTRACTIONS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
     btn.onclick = go; addEventListener("keydown", (e) => { if(!started && (e.code === "Enter" || e.code === "Space")) go(); });
     if(params.get("auto") === "1") go();

@@ -343,7 +343,6 @@ async function boot(){
         resize(); addEventListener("resize", resize); buildMeshes(); back = buildBackdrop(R, "field");
         buildMenu(); showRec(); Snd.init(); Snd.play("title");
         $("level").value = String(level); $("level").onchange = () => { level = +$("level").value; };
-        const vs = $("sndVol"); if(vs){ vs.value = Math.round(Snd.vol * 100); vs.oninput = () => { Snd.vol = vs.value / 100; Snd.save(); Snd.sync(); }; }
         const sp = $("animSpeed"); if(sp){ sp.value = String(animSpeed); sp.onchange = () => { animSpeed = Number(sp.value) || 1; try{ localStorage.setItem("areq4_speed", String(animSpeed)); }catch(_e){} }; }
         if($("btnLog")) $("btnLog").onclick = showLog;
         if($("btnAuto")){ syncAutoBtn(); $("btnAuto").onclick = () => { autoOn = !autoOn; try{ localStorage.setItem("areq4_auto", autoOn ? "1" : "0"); }catch(_e){} syncAutoBtn(); Snd.se("ok"); if(autoOn) checkAutoEnd(); else { clearTimeout(autoTimer); updateGuide(); } }; }

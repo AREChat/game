@@ -75,7 +75,7 @@
         }
         return ctx ? ctx.resume().catch(function(){}) : Promise.resolve();
     }
-    function applyVolumes(){ if(!ctx) return; master.gain.value = cfg.vMaster * 0.9; busM.gain.value = cfg.vMusic; busS.gain.value = cfg.vSe; }
+    function applyVolumes(){ if(!ctx) return; master.gain.value = 1; busM.gain.value = 1; busS.gain.value = 1; }
     // ---- 音（ぜんぶ その場で作る） ----
     function tone(type, f, at, dur, vol, f2, bus){
         if(!useCtx) return; var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); if(f2) o.frequency.exponentialRampToValueAtTime(Math.max(1, f2), at + dur);

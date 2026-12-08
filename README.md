@@ -40,6 +40,7 @@ AREChat のゲーム置き場です。チャットアプリは `AREChat/ARE`、�
 アプリの中身は `desktop/build-app.js` が `game/`・`shared/`・`protect.js` を `desktop/app/` にコピーして作るので、ゲームを直したら、exe を作り直すだけで反映されます。
 
 ## 軽量化メモ（2026-11-08）
+- BGM・効果音・演出の 共通モジュール：`shared/game-fx.js`（フリー素材の BGM `shared/bgm/gb_*.mp3`、WebAudio の 効果音、入場の タイトルカード、タップの 波、クリアの 紙ふぶき、🎵 ON/OFF）。BGM の なかった 星紡ぎの旅人・GAME8・ループ・ラボ・ARE 前代未聞ラボ・AREUSO・20歳の冒険・人気者になろう に 入れて います（出典は `shared/bgm/THIRD_PARTY_NOTICES.md`）。確かめ：`node tools/gfx-e2e.js`
 - BGM(mp3)は すべて 96kbps に圧縮（137MB → 約72MB。長さ・ループはそのまま）。
 - 大きかった画像（game/img/title.webp、game2/quest2/img/icon.webp・thumb.webp、game5/play/img/title_bg.jpg）を縮小。
 - Three.js は 同じ版(0.160.0)の公式 `three.module.min.js` に差しかえ（1.27MB → 0.67MB）。

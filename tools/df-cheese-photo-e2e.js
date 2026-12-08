@@ -1,4 +1,4 @@
-// チーズいせき：フィナーレの「フラッシュ しゃしん（変顔100パターン）」を しらべる テスト。
+// チーズいせき：「しゃしん（変顔100パターン）」を しらべる テスト。 2026-12-05 から しゃしんは ライドで 1回だけ（場面5 の ずどーん の しゅんかん）。
 //   cd game && python3 -m http.server 8098 &     BASE=http://localhost:8098 NODE_PATH=$(npm root -g) node tools/df-cheese-photo-e2e.js
 // しらべる点：
 //   1. 100パターン（変顔10 × わく10）が ぜんぶ ちがう／まだ 見ていない ものから えらぶ → 100回で ぜんぶ そろう → 100まいめ以降も えらべる
@@ -37,49 +37,32 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
       check(r.after, "そろったあとも えらべる");
       check(!r.badChar, "むしの 絵文字が ない");
     }
-    // ---- ライドで しゃしん ----
+    // ---- ライドで しゃしん：1回だけ（場面5 の おちる しゅんかん）----
     const r = await page.evaluate(async () => {
-      const m = await import("/dream-frontier/js/df-x-cheese.js"), RP = m.__rp(), P = m.__photo, G = window.__df.game, a = window.__df.att.find((x) => x.id === "cheese");
+      const m = await import("/dream-frontier/js/df-x-cheese.js"), RP = m.__rp(), G = window.__df.game, a = window.__df.att.find((x) => x.id === "cheese");
       G.sv.coins = 99999; G.sv.chPhotos = []; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto && G.setAuto(false);
       const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
-      G.board(a); const R = G.ride; const o = {mode: G.mode, pho: R.pho};
-      const t7 = m.QT + m.BT + RP.tS[7], f8 = P.flashAt(); R.t = t7 + 19;
-      const rect = (e) => { const b = e.getBoundingClientRect(); return {l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height}; };
-      const hit = (A, B) => A.l < B.r - 1 && A.r > B.l + 1 && A.t < B.b - 1 && A.b > B.t + 1;
-      o.pos = []; o.shown0 = null; let step = 0, shownAt = null, hideAt = null, ovl = [], sv0 = null;
-      while(step < 1600 && G.mode === "ride"){
-        const u = R.t - t7; G.update(.05, INP); step++;
-        if(!R.V || R.V.k !== 7) continue;
-        const uu = R.V.u;
-        if(uu > f8 - 3 && uu < f8 + 4) o.pos.push([+uu.toFixed(2), +R.V.s.toFixed(2)]);
-        const ph = R.h.photo, vis = ph && ph.style.display === "block" && ph.style.opacity === "1";
-        if(vis && shownAt === null){ shownAt = uu; o.html = ph.innerHTML; o.saved = G.sv.chPhotos.slice(); }
-        if(vis){   // ほかの ボタン・字幕と かさなる？
-          const A = rect(ph), others = [...document.querySelectorAll("button, .xbtn, .xpill, .xh, #lgBtn, #sndBtn, #padBtn, #exitBtn, #homeBtn, .dock *")].filter((e) => e !== ph && !ph.contains(e) && e.offsetParent !== null && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).opacity !== "0" && e.getBoundingClientRect().width > 4);
-          for(const e of others){ const B = rect(e); if(B.w > 0 && hit(A, B)) ovl.push((e.id || e.className || e.tagName) + ":" + (e.textContent || "").slice(0, 12) + "@" + uu.toFixed(1)); }
-          o.rect = A;
-        }
-        if(shownAt !== null && !vis && hideAt === null && ph.style.opacity === "0") hideAt = uu;
-        if(uu > f8 + 7) break;
+      G.board(a); const R = G.ride; const o = {mode: G.mode, pho: R.pho, shutter: 0, cards: 0, k5: 0, kOther: 0, finale: 0, html: "", saved: []};
+      const sfx0 = G.sfx.bind(G); G.sfx = (n) => { if(n === "shutter") o.shutter++; return sfx0(n); };
+      const rect = (e) => { const b = e.getBoundingClientRect(); return {l: b.left, t: b.top, r: b.right, b: b.bottom}; };
+      let prevShown = false; R.t = m.QT + 1;
+      for(let step = 0; step < 9000 && G.mode === "ride"; step++){
+        G.update(.05, INP); const V = R.V; if(!V) continue; const d = R.h.dfx, shown = d.dp.innerHTML !== "";   // カードの なかみが かきこまれた しゅんかん ＝ しゃしんを とった
+        if(shown && !prevShown){ o.cards++; if(V.k === 5) o.k5++; else o.kOther++; o.html = d.dp.textContent; o.saved = G.sv.chPhotos.slice(); }
+        prevShown = shown;
+        if(V.k === 7 && R.h.photo && R.h.photo.style.display === "block") o.finale++;
+        if(R.fin) break;
       }
-      o.shownAt = shownAt; o.hideAt = hideAt; o.f8 = f8; o.ovl = [...new Set(ovl)].slice(0, 6); o.saved2 = G.sv.chPhotos.slice(); o.err = G.mode;
-      o.ev = R.ev.filter((e) => /^(s8p|s8q|pr\d)$/.test(e[1])).map((e) => [+(e[0] - t7).toFixed(2), e[1]]);
-      G.endRide && G.endRide(false, false); return o;
+      window.__cdR = R; return o;
     });
     check(r.mode === "ride", "のれた");
-    check(r.shownAt !== null && r.shownAt >= r.f8 - .01 && r.shownAt < r.f8 + 1, "フラッシュの あとで ポラロイドが 出る（" + r.shownAt + " / f8=" + (+r.f8).toFixed(2) + "）");
-    check(r.html && r.html.indexOf("NEW!") >= 0 && r.html.indexOf("1/100") >= 0, "1まいめは NEW! と 1/100");
+    check(r.shutter === 1, "シャッターの おとは ライドで 1回だけ（" + r.shutter + "）");
+    check(r.cards === 1 && r.k5 === 1 && r.kOther === 0, "しゃしんカードは 場面5 の 1回だけ（" + r.cards + " / 場面5 " + r.k5 + " / ほか " + r.kOther + "）");
+    check(r.finale > 0, "フィナーレでは おちた しゅんかんに とれた しゃしんを みせる（あたらしく とらない）");
+    check(/1\/100/.test(r.html) && r.html.indexOf("🆕") >= 0, "1まいめは 🆕 と 1/100（" + r.html + "）");
     check(r.saved && r.saved.length === 1 && r.saved[0] === r.pho, "セーブに きろく（" + JSON.stringify(r.saved) + "）");
-    check(r.hideAt !== null && r.hideAt > r.shownAt + 3, "しばらくして 消える（" + r.hideAt + "）");
-    check(r.ovl.length === 0, "ほかの ボタン・字幕と かさならない（" + r.ovl.join(" ") + "）");
-    check(r.rect && r.rect.l >= 0 && r.rect.r <= vp.width && r.rect.t >= 0 && r.rect.b <= vp.height, "がめんの なかに おさまる（" + JSON.stringify(r.rect) + "）");
-    // しゃしんの あいだ ジープは 止まっている（ひと休み）
-    const pa = r.pos.filter((p) => p[0] >= r.f8 - 1.2 && p[0] <= r.f8 + .6).map((p) => p[1]);
-    check(pa.length > 5 && Math.max(...pa) - Math.min(...pa) < .8, "フラッシュの ころ ジープは ほぼ 止まっている（いどう " + (pa.length ? (Math.max(...pa) - Math.min(...pa)).toFixed(2) : "?") + "）");
-    const ids = r.ev.map((e) => e[1]); check(ids[0] === "s8p" && ids[1] === "s8q" && /^pr/.test(ids[2] || "") && /^pr/.test(ids[3] || ""), "声の じゅんばん（" + ids.join(",") + "）");
-    check(r.ev.length === 4 && r.ev[2][0] > r.f8 - .1 && r.ev[1][0] < r.f8, "「チーズ！」の あとに フラッシュ・リアクション（" + JSON.stringify(r.ev) + "）");
     check(errs.length === 0, "エラー（" + errs.slice(0, 2).join(" / ") + "）");
-    console.log("  " + vp.name + "：しゃしん #" + r.pho + " ／ 出た " + r.shownAt + "s → 消えた " + r.hideAt + "s ／ かさなり " + r.ovl.length);
+    console.log("  " + vp.name + "：しゃしん #" + r.pho + " ／ 1回だけ（場面5）");
     await ctx.close();
   }
   await browser.close();

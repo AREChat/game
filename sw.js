@@ -1,10 +1,16 @@
+/*
+ * ⚠ 消さないでください（DO NOT DELETE）
+ * このファイルは GitHub から削除・移動・名前変更をしないでください。
+ * 理由：アプリ（PWA）のサービスワーカーです。オフライン動作がこれで動きます。
+ * 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
+ */
 "use strict";
 // ===== ARE QUEST 置き場（game）の サービスワーカー =====
 // ・ページの本体（html/js/css/json）は 最初に まとめて保存（オフラインでも あそべる）。画像・音楽は「オフライン準備」ボタンで are-media に保存（sw-core.js）。
 // ・html は ネット優先（つながるときは 常に最新）／js・css などは 控え先・裏で更新。
 // ・ARE QUEST 本体（game/）は game/sw.js が 先に担当する。GET 以外・ほかのサイトには さわらない。
 importScripts("precache-manifest.js", "sw-core.js");
-const CACHE = "game-v147-20261205";
+const CACHE = "game-v182-20261207";
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4|wasm)$/i;
 

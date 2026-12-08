@@ -4,8 +4,8 @@
 //  ぜんぶ 計算で きまるので、むかしの 日の まち時間も おなじ けっかが でる（「導入いらいの へいきん」に つかう）。うそ・じっさいの お店の データは つかっていません。
 export const LAUNCH = new Date(2026, 10, 26, 0, 0, 0);
 export const OPEN_H = 0, CLOSE_H = 24;   // 24じかん えいぎょう
-const NOQ = {parade: 1, puzzle: 1};   // パレード・やかたの なぞは キューなし
-const POP = {cosmo: .99, worldjet: .95, aurora: .9, sweets: .85, loop: .95, cheese: .95, drop: .85, sky: .8, mine: .75, splash: .97, kart: .75, jump: .6, maze: .55, rhythm: .6, ghost: .8, safari: .65, shoot: .6, boat: .45, carousel: .5, wheel: .6, balloon: .5, swing: .55, fairy: .4, ship: .5, spinner: .5};
+const NOQ = {parade: 1, mine: 1, sky: 1, worldjet: 1, aurora: 1, loop: 1};   // ランダムコースターの なかまは、ランダムコースターの キューで まつ   // パレードは キューなし
+const POP = {randcoaster: .96, cosmo: .99, drop: .98, worldjet: .95, aurora: .9, sweets: .85, loop: .95, cheese: .95, sky: .8, mine: .75, splash: .97, ghost: .8, safari: .65, wheel: .6, fairy: .4, ship: .5};
 const hash = (s) => { let h = 2166136261; for(let i = 0; i < s.length; i++){ h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; } return h; };
 const r01 = (s) => hash(s) / 4294967296;
 const CURVE = [[0, .1], [8, .12], [9, .3], [10, .5], [11, .8], [12, 1], [13, 1], [14, .95], [15, .85], [16, .75], [17, .6], [18, .5], [19, .4], [20, .3], [21, .2], [24, .1]];
@@ -34,9 +34,21 @@ export function patterns(id){
     BASE[pop ? "pop" : "nor"].forEach((v, i) => { if(i === jp){ day.push(joke); return; } v += Math.floor(r01("v" + id + i) * 3) - 1; while(used.has(v)) v++; used.add(v); day.push(v); });   // アトラクションごとに ちょっとずつ ちがう 5つ
     return PATS[id] = {day, eve: BASE.eve.slice(), joke};
 }
+// ★ とくに にんきの アトラクション（2026-12-06）：日中（10じ〜17じ）の まち時間が ふつうに この じかんに なる
+//   チーズいせき・バードスプラッシュ＝2じかん（120ふん）／おばけやしき・スカイ・ドロップ（タワーオブテラー）・コスモクルーズ＝1じかん（60ふん）
+export const PEAK = {cheese: 120, splash: 120, drop: 90, ghost: 60, cosmo: 60};
+const PK_F = (h) => h < 9 ? 0 : h < 10 ? .5 : h < 11 ? .8 : h < 17 ? 1 : h < 18 ? .85 : h < 21 ? .5 : 0;   // じかんたい ごとの わりあい
+const PK_J = [-10, -5, 0, 5, 10];                                                                        // 20分ごとの ゆれ
+function peakWait(id, d, h, wd){
+    const pk = PEAK[id], we = wd === 0 || wd === 6, f = we ? (h >= 8 && h < 20 ? Math.max(PK_F(h), h < 9 ? .5 : 0) : 0) : PK_F(h);
+    if(f <= 0) return 0;
+    const k = Math.floor(r01("w" + ymd(d) + Math.floor(h * 3) + id) * 5), v = pk * f * (we ? 1.05 : 1) + PK_J[k] * (pk / 60) * (f >= .99 ? 1 : f);
+    return Math.max(5, Math.round(v / 5) * 5);
+}
 export function waitMinutes(id, d){
     d = d || new Date(); if(NOQ[id] || d < LAUNCH) return 0;
     const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay();
+    if(PEAK[id]) return peakWait(id, d, h, wd);
     if(wd === 0 || wd === 6) return h >= 8 && h < 20 ? 20 : 0;
     if(h < 9 || h >= 21) return 0;
     const P = patterns(id), k = Math.floor(r01("w" + ymd(d) + Math.floor(h * 3) + id) * 5);   // 20分ごとに 5パターンの どれかに かわる

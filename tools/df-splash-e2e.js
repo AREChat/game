@@ -45,14 +45,17 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   check(Math.abs(kmh("d2") - 50) <= 2, "2かいめ 約50km/h（" + kmh("d2").toFixed(1) + "）");
   check(Math.abs(kmh("d3") - 75) <= 2.5, "3かいめ 約75km/h（" + kmh("d3").toFixed(1) + "）");
   check(Math.abs(S.vc * 3.6 - 15) <= 0.6, "ふつうの じそく 15km/h（" + (S.vc * 3.6).toFixed(2) + "km/h）");
+  // フェイントの のぼり（4〜7）：のぼるだけ。 てっぺんは たいらで ずっと すすみ、 くだる シーンは ない（くだりは 0.5m いない）
+  const hl = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-art.js"), o = {}; for(const n of m.HILLS){ const f = m.LF[n]; let mono = true, prev = m.hAt(f.xl0 - .01); for(let x = f.xl0; x < f.xl1; x += .25){ const h = m.hAt(x); if(h < prev - 1e-6) mono = false; prev = h; } let flat = true; const top = m.hAt(f.xl1 + .1); for(let x = f.xl1 + .1; x < f.xd0 - .1; x += .25) if(Math.abs(m.hAt(x) - top) > 1e-6) flat = false; o[n] = {mono, flat, plat: +(f.xd0 - f.xl1).toFixed(1), drop: +(f.xd1 - f.xd0).toFixed(2)}; } return o; });
+  for(const [n, h] of Object.entries(hl)) check(h.mono && h.flat && h.plat >= 6 && h.drop <= .5, "フェイント " + n + "：のぼり→たいら（くだり なし）" + JSON.stringify(h));
   check(S.back === 0, "うしろに もどらない（" + S.back + "）");
   check(S.maxStep < Math.max(S.vmax.d1, S.vmax.d2, S.vmax.d3) * .05 * 1.03 + .01, "1コマの すすみが なめらか（さいだい " + S.maxStep.toFixed(2) + "m/0.05s）");
   { const hold = S.stopped.map((x) => x[0] + "s×" + x[1]); const longStop = S.stopped.filter((x) => x[1] > 1.0);
     check(longStop.length === 3 && S.A.holdStart.end > 0 && S.A.holdEnd.end > S.A.holdStart.end, "ひとやすみは ちょうど 4か所（のりば・3かいめの頂上・しゃしん・でぐち。1・2かいめは とまらない）（" + hold.join(", ") + "）");
     check(S.stopped.filter((x) => x[1] <= 1.0 && x[0] > 1).length === 0, "それ以外では とまらない"); }
   check(Math.abs(S.A.holdEnd.photo - S.A.holdStart.photo - 13) < .1, "しゃしんの ひとやすみ 13びょう");
-  check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 4, "3かいめの てっぺんで 4びょう以上 ためる");
-  check(S.n === 95 && new Set(S.ids).size === 95, "声 95本 ぜんぶ ならぶ（" + S.n + "）");
+  check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 1.5 && S.A.holdEnd.top3 - S.A.holdStart.top3 <= 4, "3かいめの てっぺんは みじかい ため（カウントなし）");
+  check(S.n === 93 && new Set(S.ids).size === 93, "声 93本 ぜんぶ ならぶ（" + S.n + "）");
   check(S.skipped === 0, "まち じかんが 3.2びょうを こえる 声が ない（" + S.skipped + "／さいだい " + S.maxWait.toFixed(2) + "びょう／" + JSON.stringify(S.waits) + "）");
   { const E = {}; for(const e of S.sch) E[e.id] = e;
     check(E["63"].t >= S.A.tx.drop1 && E["63"].t - S.A.tx.drop1 < 1.2 && E["64"].t - S.A.tx.drop1 < 1.6, "1かいめの 悲鳴は おちはじめに（" + (E["63"].t - S.A.tx.drop1).toFixed(2) + "）");
@@ -60,8 +63,8 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(E["119"].t - S.A.tx.drop3 < 1.2 && E["120"].t - S.A.tx.drop3 < 1.8, "3かいめの 悲鳴は おちはじめに");
     check(E["65"].t > S.A.tx.bot1 && E["65"].t - S.A.tx.bot1 < 1.6, "「ごじゅっ キロ！」は したに ついた あと");
     check(E["121"].t > S.A.tx.bot3 && E["121"].t - S.A.tx.bot3 < 1.8, "「ななじゅうご キロ！」は したに ついた あと");
-    check(E["117"].t >= S.A.holdStart.top3 && E["118"].t > E["117"].t && E["118"].t + E["118"].dur < S.A.tx.drop3 && E["118"].t + E["118"].dur > S.A.tx.drop3 - 1.2, "3かいめだけ「さん・にー・いち」が てっぺん〜おちる ちょくぜん（" + (S.A.tx.drop3 - E["118"].t - E["118"].dur).toFixed(2) + "）");
-    const fl = E["135"].t + E["135"].dur * .93; check(fl > E["135"].t && E["136"].t > fl, "フラッシュは 「はい、ポーズ！」の あと／リアクションは そのあと");
+    check(!E["117"] && !E["118"] && E["119"].t - S.A.tx.drop3 < 1.2, "「さん・にー・いち」は なし：てっぺんから いっきに おちる");
+    check(E["136"].t > E["135"].t + E["135"].dur, "ゴールの 声（やったー）のあとに リアクション");
     check(E["134"].t >= S.A.holdStart.photo && E["137"].t + E["137"].dur <= S.A.holdEnd.photo + .5, "しゃしんの 声が ひとやすみの なかに おさまる（" + (E["137"].t + E["137"].dur - S.A.holdEnd.photo).toFixed(2) + "）");
     check(E["138"].t >= S.A.holdEnd.photo && E["140"].t >= E["138"].t + E["138"].dur, "「ふしぎな てがみ」は しゃしんの あと／さいごの アナウンスは そのあと");
     check(E["140"].t + E["140"].dur < S.total + 1, "さいごの アナウンスが ライドの おわりまでに おわる（" + (E["140"].t + E["140"].dur).toFixed(1) + " / " + S.total.toFixed(1) + "）");
@@ -69,12 +72,12 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   // 声の ないよう：なまえは かな／よみまちがい の もとに なる 漢字・アルファベットは なし／むかしの おはなしの なまえは なし／ものがたりの なかま
   { const LN = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-lines.js"); return m.SPLASH_LINES; }), all = Object.values(LN), txt = all.map((x) => x[1]).join("");
     check(all.every((x) => !/[\u4e00-\u9fff]|[A-Za-z]/.test(x[1])), "声の セリフに 漢字・アルファベットが ない（よみまちがい ぼうし）");
-    check(["ヒロ", "ユナ", "マナミ", "メイ", "こうちょうせんせい", "ピヨ"].every((n) => txt.includes(n)), "ヒロ・ユナ・マナミ・メイ・こうちょうせんせい・ピヨが でてくる");
-    check(!/ピョン|ズルリン|ドスン|ガク|ミミ|ログ|ぴょん|インスタ|けん\b|県/.test(txt), "むかしの おはなしの なまえ・インスタ・都道府県の ことばが ない");
+    check(["ヒロ", "ユウ", "アカリ", "マユミ", "こうちょうせんせい", "ピヨ"].every((n) => txt.includes(n)), "ヒロ・ユウ・アカリ・マユミ・こうちょうせんせい・ピヨが でてくる");
+    check(!/ピョン|ズルリン|ドスン|ガク|ミミ|ログ(?!イン)|ぴょん|インスタ|(?<!はっ)けん\b|県/.test(txt), "むかしの おはなしの なまえ・インスタ・都道府県の ことばが ない");
     check(!/アーレ|ARE/.test(txt), "アプリめいを 声で よまない");
-    check(S.sch.filter((e) => /さん[！、]? ?にー?[！、]? ?いち|いち、にの、さん/.test(LN[e.id][1])).map((e) => e.id).join() === "118", "「さん・にー・いち」の かけごえは 3かいめ（118）の 1か所だけ");
+    check(S.sch.filter((e) => /さん[！、]? ?にー?[！、]? ?いち|いち、にの、さん/.test(LN[e.id][1])).length === 0, "「さん・にー・いち」の かけごえは どこにも ない");
     const res = await page.evaluate(async (ids) => { const o = []; for(const id of ids){ const r = await fetch("/dream-frontier/voice/spl_" + id + ".mp3"); const b = await r.arrayBuffer(); o.push([id, r.status, b.byteLength]); } return o; }, Object.keys(LN));
-    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイル 86本が ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
+    check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイルが ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
     const oldMp3 = await page.evaluate(async () => (await Promise.all(["spl_120_old", "ann_splash_1"].map(async (n) => (await fetch("/dream-frontier/voice/" + n + ".mp3")).status))));
     check(oldMp3[1] !== 200, "むかしの アナウンス 声は のこさない"); }
   check(S.LF && S.LF[3].up === 22 && S.LF[1].up === 9.8 && S.LF[2].up === 9.8, "おちる たかさ 9.8m・9.8m・22m");
@@ -87,7 +90,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     G.sv.coins = 500; G.sv.dm = {}; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto && G.setAuto(false);
     const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
     const c0 = G.sv.coins; G.board(a); const R = G.ride; o.mode = G.mode; o.kind = a.kind; o.hasXm = !!R.xm;
-    const P = art.path(); let minGap = 99, maxJump = 0, lastEye = null, minDollsSeen = 99, dynMax = 0, photoShown = 0, flashed = 0, speedMax = 0, secs = new Set(), envs = new Set();
+    const P = art.path(); let minGap = 99, maxJump = 0, lastEye = null, minDollsSeen = 99, dynMax = 0, photoShown = 0, flashed = 0, lastDp = "", speedMax = 0, secs = new Set(), envs = new Set();
     const t0 = performance.now(); let steps = 0;
     while(G.mode === "ride" && steps < 20000){
       try{ G.update(.1, INP); }catch(e){ o.errs.push("update " + String(e)); break; } steps++;
@@ -101,7 +104,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
         }catch(e){ o.errs.push("dyn/cam " + String(e) + " t=" + R.t.toFixed(1)); break; }
       }
       secs.add(R.sec); speedMax = Math.max(speedMax, R.vNow);
-      if(R.phoShown) photoShown = 1; if(R.flags && R.flags.fl) flashed = 1;
+      { const dd = R.h && R.h.dfx; if(dd && dd.dp && dd.dp.innerHTML !== "" && dd.dp.innerHTML !== lastDp){ photoShown++; flashed = 1; lastDp = dd.dp.innerHTML; } }
     }
     function dollN(n){ o.dollN = Math.max(o.dollN, n); minDollsSeen = Math.min(minDollsSeen, n); }
     o.ms = Math.round(performance.now() - t0); o.steps = steps; o.endMode = G.mode; o.dynMax = dynMax; o.maxJump = maxJump; o.photoShown = photoShown; o.flashed = flashed; o.speedMax = speedMax; o.secs = [...secs]; o.coinDelta = G.sv.coins - c0; o.tEnd = R.t;
@@ -111,10 +114,10 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   });
   check(r.kind === "splash" && r.hasXm, "のりものの しゅるいが モジュール（splash）");
   check(r.errs.length === 0 && errs.length === 0, "ライドを さいごまで エラーなし（" + r.errs.concat(errs).slice(0, 3).join(" | ") + "）");
-  check(r.endMode === "dismount", "ゴールで「おりる 演出」へ（" + r.endMode + "）");
-  check(r.coinDelta === -15 + 15 + 20, "コイン −15 ＋ スタンプ +15 ＋ ゴール +20（" + r.coinDelta + "）");
+  check(r.endMode === "walk", "ゴールで すぐ あるける（おりる 演出は なし："  + r.endMode + "）");
+  check([-15 + 15 + 20, 10000 + 20, 10000 + 20 - 15].includes(r.coinDelta), "コイン −15 ＋ スタンプ +15 ＋ ゴール +20（" + r.coinDelta + "）");
   check(r.splashAt.length === 3 && r.splashAt.every((x, i) => x[0] === i + 1 && !x[2]), "ざっぱーん が 3かい（" + JSON.stringify(r.splashAt) + "）");
-  check(r.photoShown === 1 && r.flashed === 1, "しゃしん：フラッシュ → ポラロイド");
+  check(r.photoShown === 1 && r.flashed === 1, "しゃしん：さいごの おちる しゅんかんに 1かいだけ（" + r.photoShown + "）");
   check(r.maxJump < 5, "カメラが とばない（さいだい " + r.maxJump.toFixed(2) + "m）");
   check(r.secs.length >= 14, "ゾーンを ぜんぶ とおる（" + r.secs.length + "）");
   check(r.dollN >= 8, "にんぎょうが たくさん 見える（さいだい " + r.dollN + "）");

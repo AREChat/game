@@ -2006,7 +2006,7 @@ function pkRhNew(did, si, token){
 function pkRhBegin(){
     const g = G.pk.game; if(!g || g.id !== "CAS004" || g.phase !== "ready") return;
     g.phase = "play"; g.t0 = performance.now(); G.pkQuiet = true; try{ if(window.tqBgmSync) tqBgmSync(); }catch(_e){}
-    try{ const f = PK_BGM_FILES[g.si % PK_BGM_FILES.length]; const a = new Audio("./bgm/" + f + ".mp3"); a.volume = 0.8; a.loop = false; g.audio = a; const pr = a.play(); if(pr && pr.catch) pr.catch(() => { g.audio = null; }); }catch(_e){ g.audio = null; }
+    try{ const f = PK_BGM_FILES[g.si % PK_BGM_FILES.length]; const a = new Audio("./bgm/" + f + ".mp3"); a.volume = 1; a.loop = false; g.audio = a; const pr = a.play(); if(pr && pr.catch) pr.catch(() => { g.audio = null; }); }catch(_e){ g.audio = null; }
     G.pk.raf = requestAnimationFrame(pkRhLoop); render();
 }
 function pkRhNow(g){ return g.clock != null ? g.clock : (performance.now() - g.t0) / 1000; }

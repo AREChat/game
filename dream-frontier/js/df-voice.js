@@ -3,8 +3,9 @@
 //  コスモ・クルーズ・全アトラクションの アナウンスで つかう。声は すべて この ゲームの オリジナル（音声合成）。
 import {Snd} from "./audio.js";
 const BASE = new URL("../voice/", import.meta.url).href;
-export const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", cmd: "キャプテン・ポッド", gov: "ゼルバ そうとく", pico: "ピコ", bot: "ロボクルー", pilot: "パイロット", nav: "ナビ", po: "ポンコ", do: "ドスコ", lulu: "ルル", hakase: "ハカセ", bon: "ボン", baaya: "ばあや", joe: "ジョー", hiro: "ヒロ", yuna: "ユナ", manami: "マナミ", mei: "メイ", pri: "こうちょうせんせい", piyo: "ピヨ"};
-export const WCOL = {gaku: "#6ab8ff", mimi: "#ff8ac0", gf: "#ffe27a", gm: "#9affc0", cat: "#ffb060", mouse: "#d8c0ff", cmd: "#ffd24a", gov: "#ff6a5a", pico: "#7affd8", bot: "#7affd8", pilot: "#9ad8ff", nav: "#ffffff", po: "#ffc83a", do: "#b8a8ff", lulu: "#ff9ad0", hakase: "#b8d8a0", bon: "#9ad0ff", baaya: "#f0c8a0", joe: "#ffb050", hiro: "#6ab8ff", yuna: "#ff9ad0", manami: "#ffb0e8", mei: "#c8a8ff", pri: "#d8d8e8", piyo: "#7ad8ff"};
+export const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", cmd: "キャプテン・ポッド", gov: "ゼルバ そうとく", pico: "ピコ", bot: "ロボクルー", pilot: "パイロット", nav: "ナビ", bell: "かんそくいん", nar: "ナレーター", ghost: "ガイドの モコ", guest: "おきゃくさん", po: "ポンコ", do: "ドスコ", lulu: "ルル", hakase: "ハカセ", bon: "ボン", baaya: "ばあや", joe: "ジョー", hiro: "ヒロ", yuna: "ユウ", manami: "アカリ", mei: "マユミ", pri: "こうちょうせんせい", piyo: "ピヨ", obake: "おばけの こ"};
+export const WHO_OVR = {};   // のりものごとに なまえを かえたい とき（バードスプラッシュの おはなし：アカリ→ほかの なまえ など）
+export const WCOL = {gaku: "#6ab8ff", mimi: "#ff8ac0", gf: "#ffe27a", gm: "#9affc0", cat: "#ffb060", mouse: "#d8c0ff", cmd: "#ffd24a", gov: "#ff6a5a", pico: "#7affd8", bot: "#7affd8", pilot: "#9ad8ff", nav: "#ffffff", bell: "#ffd86a", nar: "#c8b8ff", ghost: "#b8f0e0", guest: "#ff9ac0", po: "#ffc83a", do: "#b8a8ff", lulu: "#ff9ad0", hakase: "#b8d8a0", bon: "#9ad0ff", baaya: "#f0c8a0", joe: "#ffb050", hiro: "#6ab8ff", yuna: "#ff9ad0", manami: "#ffb0e8", mei: "#c8a8ff", pri: "#d8d8e8", piyo: "#7ad8ff", obake: "#d8f0ff"};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ===== 声の「1本道」（2026-11-29）=====
@@ -15,7 +16,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 //  ・ライドの はじめに ぜんぶの 声を 先読みして おく（preloadVoices）→ 鳴りはじめが おそくならない
 const MAX_WAIT = 3.5;                 // 待ち時間の 上限（ゲーム内の びょう）
 const CH = {cur: null, q: [], cache: new Map(), log: []};
-const vol = () => clamp(.5 + Snd.getSeVol() * .6, 0, 1);
+const vol = () => clamp(.7 + Snd.getSeVol() * .6, 0, 1);   // 声は いつも 大きく（さいだい 1.0）
 const urlOf = (file) => BASE + file + ".mp3";
 
 // 声の ファイルを 先に 読みこんで おく（files は "cosmo_b1" のような 名前の 並び）
@@ -105,7 +106,7 @@ export function capShow(R, g){
         document.body.appendChild(capEl);
     }
     const c = R && R.cap, on = c && g.t < c.until;
-    const html = on ? "<span style='display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(20,14,40,.72);border:2px solid " + (WCOL[c.who] || "#fff") + "'><b style='color:" + (WCOL[c.who] || "#fff") + "'>" + (WHO[c.who] || "") + "</b>　" + c.text + "</span>" : "";
+    const html = on ? "<span style='display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(20,14,40,.72);border:2px solid " + (WCOL[c.who] || "#fff") + "'><b style='color:" + (WCOL[c.who] || "#fff") + "'>" + (WHO_OVR[c.who] || WHO[c.who] || "") + "</b>　" + c.text + "</span>" : "";
     if(capEl._h !== html){ capEl._h = html; capEl.innerHTML = html; }
 }
 export function capHide(){ if(capEl && capEl.parentNode) capEl.parentNode.removeChild(capEl); capEl = null; fxClear(); }

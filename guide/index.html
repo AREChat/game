@@ -11,49 +11,93 @@
 <meta name="description" content="AREのゲーム全部の攻略ガイド。操作・コツ・やりこみを日本語・English・中文・한국어でまとめました。">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
-:root{color-scheme:dark;--bg:#080d24;--panel:#121a3d;--line:#2b3868;--text:#eef1ff;--muted:#a9b4e0;--accent:#7aa2ff;--gold:#ffd24a}
+:root{color-scheme:dark;--bg:#080d24;--panel:#121a3d;--panel2:#18224f;--line:#2b3868;--text:#eef1ff;--muted:#a9b4e0;--accent:#7aa2ff;--gold:#ffd24a;--ok:#7be0a0}
 *{box-sizing:border-box}
+html{scroll-padding-top:64px}
 body{margin:0;color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Meiryo",system-ui,sans-serif;line-height:1.8;
-  background:radial-gradient(900px 500px at 15% -10%,#26357f 0%,transparent 60%),radial-gradient(800px 500px at 95% 0%,#4a2a86 0%,transparent 55%),var(--bg);min-height:100vh}
+  background:radial-gradient(900px 500px at 15% -10%,#26357f 0%,transparent 60%),radial-gradient(800px 500px at 95% 0%,#4a2a86 0%,transparent 55%),var(--bg);min-height:100vh;overflow-wrap:anywhere}
 a{color:var(--accent)}
-.wrap{max-width:860px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 60px}
+.wrap{max-width:1040px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 60px}
 .toprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
-.back{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.back{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;display:inline-block}
 .langsw{display:flex;gap:6px;flex-wrap:wrap}
 .lb{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
 .lb[aria-pressed="true"]{background:var(--accent);color:#06102e;border-color:var(--accent)}
-.back:focus-visible,.lb:focus-visible,.chip:focus-visible,.card:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px}
+.back:focus-visible,.lb:focus-visible,.chip:focus-visible,.card:focus-visible,.btn:focus-visible,input:focus-visible,.toc a:focus-visible,.gl a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px;line-height:1.35}
 .lead{color:var(--muted);margin:0 0 14px;font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .tools input{flex:1 1 200px;min-width:0;font:inherit;color:var(--text);background:#0c1330;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .chip{font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--gold);color:#241a00;border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(135deg,var(--c1,#2a3a80),var(--c2,#4a2a86));position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;background:rgba(6,10,36,.62)}
 .card>*{position:relative}
 .card b{font-size:17px;display:block}
 .card .em{font-size:28px;display:block}
 .card small{color:#d9defa;display:block;font-size:12.5px;margin-top:2px}
+.card .why{display:block;color:#e6eaff;font-size:12.5px;margin-top:6px;line-height:1.6}
+.card .age{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;background:#ff6b8a;color:#2a0010;border-radius:999px;padding:0 7px;line-height:1.7}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
-.sec h2{font-size:17px;margin:0 0 8px;color:var(--gold)}
+.sec h2{font-size:18px;margin:0 0 8px;color:var(--gold);line-height:1.4}
+.sec h3{font-size:15px;margin:14px 0 6px;color:#fff}
 .sec ul,.sec ol{margin:0;padding-left:1.4em}
 .sec li{margin:6px 0}
+.sec .mut{color:var(--muted);font-size:13.5px;margin:0 0 8px}
 .hero{display:flex;gap:12px;align-items:center;margin:10px 0}
 .hero .em{font-size:44px}
 .hero h1{margin:0}
 .hero .sub{color:var(--muted);font-size:14px}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px 4px 0 0;color:var(--muted)}
+.tag.age{border-color:#ff6b8a;color:#ffb3c4}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:14px;padding:11px 20px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .btn.main{background:var(--gold);color:#241a00;border-color:var(--gold)}
-.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
 .empty{color:var(--muted)}
 .foot{margin-top:24px;display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
 .note{color:var(--muted);font-size:12.5px;margin-top:14px}
-@media (max-width:480px){.grid{grid-template-columns:1fr 1fr}.card b{font-size:15px}.card .em{font-size:24px}.card small{font-size:11.5px}.hero .em{font-size:36px}}
-@media (prefers-reduced-motion:no-preference){.card{transition:transform .12s}.card:hover{transform:translateY(-2px)}}
+/* 目次（スマホ＝上に ついてくる横ならび ／ 広い画面の ゲームページ＝左に ついてくる たて ならび） */
+.toc{position:sticky;top:0;z-index:20;margin:8px -16px 6px;padding:8px 16px;background:rgba(8,13,36,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.toc a{flex:0 0 auto;text-decoration:none;color:var(--text);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700}
+.toc a[aria-current="true"]{background:var(--accent);color:#06102e;border-color:var(--accent)}
+.sec,.blk{scroll-margin-top:64px}
+.layout{display:block}
+.reveal{display:none}
+.steps{counter-reset:s;list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.steps li{counter-increment:s;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 46px;position:relative;margin:0}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:25px;height:25px;border-radius:50%;background:var(--gold);color:#241a00;font-weight:800;text-align:center;line-height:25px;font-size:14px}
+.steps b{display:block;color:#fff}
+.steps span{font-size:13.5px;color:var(--muted);line-height:1.65;display:block}
+.pick{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.pick:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.pick h3{margin:0 0 2px}
+.pick p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+.gl{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gl li{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0}
+.gl b{display:block;color:var(--gold)}
+.gl span{display:block;font-size:13.5px;line-height:1.65}
+.gl .gg{margin-top:4px}
+.gl .gg a{display:inline-block;font-size:12px;margin:2px 8px 0 0}
+mark{background:#ffd24a;color:#241a00;border-radius:3px;padding:0 2px}
+.hit{margin:8px 0 0;padding:0;list-style:none}
+.hit li{font-size:12.5px;line-height:1.6;margin:3px 0;color:#e6eaff}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
+.info dt{color:var(--muted)}
+.info dd{margin:0}
+.dlbox{background:#0c1330;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.dlbox .lv{margin-bottom:8px}
+.cnt{color:var(--muted);font-size:13px;margin:4px 0 8px}
+@media (min-width:920px){
+  .layout.two{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start}
+  .layout.two .toc{position:sticky;top:16px;margin:12px 0 0;padding:10px;flex-direction:column;overflow:visible;white-space:normal;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+  .layout.two .toc a{border-radius:10px;border-color:transparent;background:transparent;padding:7px 10px}
+  .layout.two .toc a[aria-current="true"]{background:var(--accent)}
+  .layout.two .sec,.layout.two .blk{scroll-margin-top:16px}
+}
+@media (max-width:480px){.grid{grid-template-columns:1fr 1fr}.card b{font-size:15px}.card .em{font-size:24px}.card small{font-size:11.5px}.hero .em{font-size:36px}.gl{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.card{transition:transform .12s}.card:hover{transform:translateY(-2px)}}
 </style>
 </head>
 <body>
@@ -72,24 +116,62 @@ h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px}
 <script src="../shared/games-data.js"></script>
 <script src="../shared/games-registry.js"></script>
 <script src="./guide-data.js"></script>
+<script src="./guide-extra.js"></script>
+<script src="../shared/are-offline.js" data-only="net"></script>
 <script>
 (function(){
   "use strict";
-  var G = window.AREGames, GD = window.AREGuide || {}, $ = function(id){ return document.getElementById(id); };
+  var G = window.AREGames, GD = window.AREGuide || {}, EX = window.AREGuideExtra || {PICKS: [], FIRST: [], STEPS: [], GLOSS: []};
+  var $ = function(id){ return document.getElementById(id); };
   if(!G){ document.body.textContent = "games-data.js ?"; return; }
   var tgt = G.chatTarget(), back = tgt.back, chat = tgt.chat;
   var UI = {
     title:   {ja: "ARE ゲーム 攻略ガイド", en: "ARE GAMES Strategy Guide", zh: "ARE 游戏攻略指南", ko: "ARE 게임 공략 가이드"},
-    lead:    {ja: "全ゲームの操作・コツ・やりこみをまとめました。ゲームをえらんでください。", en: "Controls, tips and extras for every game. Pick a game.", zh: "汇总了所有游戏的操作、窍门和进阶玩法。请选择游戏。", ko: "모든 게임의 조작·요령·도전 요소를 모았어요. 게임을 골라 보세요."},
-    search:  {ja: "ゲームを さがす", en: "Search games", zh: "搜索游戏", ko: "게임 검색"},
+    lead:    {ja: "全ゲームの操作・コツ・やりこみ・用語をまとめました。さがす・えらぶ・読む、のどれからでもどうぞ。", en: "Controls, tips, extras and terms for every game. Search, pick or read, whichever you like.", zh: "汇总了所有游戏的操作、窍门、进阶玩法和术语。可以搜索、挑选或阅读。", ko: "모든 게임의 조작, 요령, 도전 요소, 용어를 모았어요. 검색하거나 고르거나 읽어 보세요."},
+    search:  {ja: "ゲーム名・ことば・コツで さがす", en: "Search games, terms and tips", zh: "按游戏名、术语、窍门搜索", ko: "게임·용어·요령으로 검색"},
+    found:   {ja: "{n}件 見つかりました", en: "{n} found", zh: "找到 {n} 条", ko: "{n}건 찾았어요"},
+    fGames:  {ja: "ゲーム", en: "Games", zh: "游戏", ko: "게임"},
+    fTerms:  {ja: "用語", en: "Terms", zh: "术语", ko: "용어"},
     all:     {ja: "ぜんぶ", en: "All", zh: "全部", ko: "전체"},
-    none:    {ja: "このしぼりこみに合うゲームはありません。", en: "No games match.", zh: "没有符合条件的游戏。", ko: "조건에 맞는 게임이 없어요."},
+    none:    {ja: "合うものはありません。ことばを かえてみてください。", en: "Nothing matched. Try other words.", zh: "没有符合的内容，请换个词试试。", ko: "맞는 것이 없어요. 다른 말로 찾아보세요."},
+    nStart:  {ja: "🔰 はじめての人へ", en: "🔰 New here?", zh: "🔰 新手入口", ko: "🔰 처음이라면"},
+    nPicks:  {ja: "⭐ おすすめ", en: "⭐ Picks", zh: "⭐ 推荐", ko: "⭐ 추천"},
+    nGenre:  {ja: "🗂 ジャンル", en: "🗂 Genres", zh: "🗂 类型", ko: "🗂 장르"},
+    nGloss:  {ja: "📘 用語集", en: "📘 Glossary", zh: "📘 术语表", ko: "📘 용어집"},
+    nDl:     {ja: "⬇ ダウンロード", en: "⬇ Download", zh: "⬇ 下载", ko: "⬇ 다운로드"},
+    firstH:  {ja: "さいしょの1本", en: "A good first game", zh: "第一款推荐", ko: "첫 게임 추천"},
+    picksH:  {ja: "気分でえらぶ おすすめ", en: "Picks by mood", zh: "按心情挑选的推荐", ko: "기분에 맞춘 추천"},
+    genreH:  {ja: "ジャンルでえらぶ", en: "Browse by genre", zh: "按类型挑选", ko: "장르로 고르기"},
+    glossH:  {ja: "用語集", en: "Glossary", zh: "术语表", ko: "용어집"},
+    glossS:  {ja: "ゲームの中の案内に出てくることばを、ゲームごとにまとめました。", en: "Words used in the games' own guides, with the game each belongs to.", zh: "整理了各游戏内说明里出现的词语，并标明所属游戏。", ko: "게임 안내에 나오는 말을 게임별로 모았어요."},
+    dlH:     {ja: "オフライン用ダウンロード", en: "Download for offline", zh: "离线下载", ko: "오프라인용 다운로드"},
+    dlAll:   {ja: "すべてのゲームの画像や音を、まとめて端末に保存できます。電波がないときでも遊びやすくなります。", en: "Save the images and sounds of every game to your device at once, so play is easier without a signal.", zh: "可以把所有游戏的图片和声音一次保存到设备，没有信号时也更容易游玩。", ko: "모든 게임의 이미지와 소리를 한꺼번에 기기에 저장할 수 있어요. 신호가 없어도 즐기기 쉬워져요."},
+    dlOne:   {ja: "このゲームの画像や音を端末に保存すると、電波がないときでも遊びやすくなります。", en: "Save this game's images and sounds to your device so it is easier to play without a signal.", zh: "把这个游戏的图片和声音保存到设备后，没有信号时也更容易游玩。", ko: "이 게임의 이미지와 소리를 기기에 저장하면 신호가 없어도 즐기기 쉬워져요."},
     hub:     {ja: "← ゲーム一覧へ", en: "← All games", zh: "← 游戏列表", ko: "← 게임 목록"},
     list:    {ja: "← 攻略ガイドの一覧", en: "← Guide index", zh: "← 攻略目录", ko: "← 공략 목록"},
+    info:    {ja: "📋 基本情報", en: "📋 Basics", zh: "📋 基本信息", ko: "📋 기본 정보"},
     goal:    {ja: "🎯 どんなゲーム？", en: "🎯 What is it?", zh: "🎯 这是什么游戏？", ko: "🎯 어떤 게임?"},
     ctl:     {ja: "🎮 そうさ", en: "🎮 Controls", zh: "🎮 操作", ko: "🎮 조작"},
     tips:    {ja: "💡 こうりゃくのコツ", en: "💡 Tips", zh: "💡 攻略窍门", ko: "💡 공략 요령"},
     ex:      {ja: "⭐ やりこみ・くふう", en: "⭐ Extras", zh: "⭐ 进阶・小技巧", ko: "⭐ 도전·팁"},
+    terms:   {ja: "📘 このゲームのことば", en: "📘 Terms in this game", zh: "📘 本游戏的术语", ko: "📘 이 게임의 용어"},
+    rel:     {ja: "🗂 おなじジャンルのゲーム", en: "🗂 Same genre", zh: "🗂 同类型游戏", ko: "🗂 같은 장르 게임"},
+    tGoal:   {ja: "めあて", en: "Goal", zh: "目标", ko: "목표"},
+    tCtl:    {ja: "そうさ", en: "Controls", zh: "操作", ko: "조작"},
+    tTips:   {ja: "コツ", en: "Tips", zh: "窍门", ko: "요령"},
+    tEx:     {ja: "やりこみ", en: "Extras", zh: "进阶", ko: "도전"},
+    tTerms:  {ja: "ことば", en: "Terms", zh: "术语", ko: "용어"},
+    tInfo:   {ja: "基本情報", en: "Basics", zh: "基本信息", ko: "기본 정보"},
+    tDl:     {ja: "ダウンロード", en: "Download", zh: "下载", ko: "다운로드"},
+    tRel:    {ja: "同ジャンル", en: "Same genre", zh: "同类型", ko: "같은 장르"},
+    iGenre:  {ja: "ジャンル", en: "Genre", zh: "类型", ko: "장르"},
+    iLang:   {ja: "ゲーム内の言語", en: "In-game languages", zh: "游戏内语言", ko: "게임 내 언어"},
+    iPad:    {ja: "ゲームパッド", en: "Gamepad", zh: "手柄", ko: "게임패드"},
+    iAge:    {ja: "対象", en: "Audience", zh: "适合年龄", ko: "대상"},
+    padY:    {ja: "対応", en: "Supported", zh: "支持", ko: "지원"},
+    padN:    {ja: "操作はありません（キーボードとタッチ）", en: "Not used (keyboard and touch)", zh: "不使用（键盘和触屏）", ko: "사용 안 함(키보드와 터치)"},
+    ageA:    {ja: "20歳以上向けの場面があります", en: "Includes scenes for ages 20+", zh: "含有面向20岁以上的场景", ko: "20세 이상 대상 장면이 있어요"},
+    ageB:    {ja: "どなたでも", en: "Everyone", zh: "所有人", ko: "누구나"},
     play:    {ja: "▶ このゲームで遊ぶ", en: "▶ Play this game", zh: "▶ 玩这个游戏", ko: "▶ 이 게임 하기"},
     again:   {ja: "📖 はじめての案内をもういちど見る", en: "📖 Show the first-time guide again", zh: "📖 再看一次首次玩法说明", ko: "📖 처음 안내 다시 보기"},
     prev:    {ja: "← まえのゲーム", en: "← Previous", zh: "← 上一个", ko: "← 이전 게임"},
@@ -97,15 +179,17 @@ h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px}
     help:    {ja: "❓ あそびかた", en: "❓ How to play", zh: "❓ 玩法", ko: "❓ 플레이 방법"},
     chat:    {ja: "💬 チャットへもどる", en: "💬 Back to chat", zh: "💬 返回聊天", ko: "💬 채팅으로 돌아가기"},
     nf:      {ja: "そのゲームは見つかりませんでした。一覧にもどります…", en: "Game not found. Going back to the index…", zh: "找不到该游戏，正在返回目录…", ko: "게임을 찾을 수 없어요. 목록으로 돌아가요…"},
-    note:    {ja: "文章は、ゲームの中の案内と説明にあることだけを書いています。", en: "This guide only describes what is stated in each game's own guide and notes.", zh: "本指南只记载各游戏内说明中已有的内容。", ko: "이 가이드는 각 게임의 안내와 설명에 있는 내용만 적었어요."},
-    age:     {ja: "🔞 20歳以上向け", en: "🔞 20+ only", zh: "🔞 仅限20岁以上", ko: "🔞 20세 이상"}
+    note:    {ja: "文章は、ゲームの中の案内と説明にあることだけを書いています。", en: "This guide only describes what is stated in each game's own guide and notes.", zh: "本指南只记载各游戏内说明中已有的内容。", ko: "이 안내는 각 게임 안의 설명에 있는 내용만 적었어요."},
+    age:     {ja: "20歳以上向け", en: "20+", zh: "20岁以上", ko: "20세 이상"},
+    top:     {ja: "↑ 上へ", en: "↑ Top", zh: "↑ 回到顶部", ko: "↑ 맨 위로"}
   };
-  function u(k, l){ return UI[k][l] || UI[k].ja; }
+  function u(k, l){ return (UI[k] && (UI[k][l] || UI[k].ja)) || k; }
   function bq(){ return back ? "?back=" + encodeURIComponent(back) : ""; }
   var gid = ""; try{ gid = new URLSearchParams(location.search).get("g") || ""; }catch(_e){}
   var state = {q: "", genre: ""};
   function esc(s){ return G.esc(s); }
   function gameLink(g){ return "./index.html?g=" + encodeURIComponent(g.id) + (back ? "&back=" + encodeURIComponent(back) : ""); }
+  function byOrder(a, b){ return a.order - b.order; }
   function head(l){
     $("langsw").innerHTML = G.langSwitchHTML(l);
     document.documentElement.lang = l;
@@ -114,47 +198,175 @@ h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px}
     $("helpLink").textContent = u("help", l); $("helpLink").href = "../help.html";
     $("note").textContent = u("note", l);
   }
-  function renderList(l){
-    document.title = u("title", l);
-    var gs = G.games.slice().sort(function(a, b){ return (a.genre === b.genre ? 0 : G.genres.findIndex(function(x){ return x.id === a.genre; }) - G.genres.findIndex(function(x){ return x.id === b.genre; })) || a.order - b.order; });
-    var q = state.q.trim().toLowerCase();
+  /* 本文の ことばを 目立たせる（先にエスケープしてから <mark> をつける） */
+  function hl(text, q){
+    var s = String(text || ""), n = q ? q.toLowerCase() : "";
+    if(!n) return esc(s);
+    var low = s.toLowerCase(), out = "", i = 0, j;
+    while((j = low.indexOf(n, i)) >= 0){ out += esc(s.slice(i, j)) + "<mark>" + esc(s.slice(j, j + n.length)) + "</mark>"; i = j + n.length; }
+    return out + esc(s.slice(i));
+  }
+  function miniCard(g, l, why, q){
+    return '<a class="card" style="--c1:' + esc(g.c1) + ';--c2:' + esc(g.c2) + '" href="' + esc(gameLink(g)) + '">' + (g.adult ? '<span class="age" title="' + esc(u("age", l)) + '">20+</span>' : '') +
+      '<span class="em" aria-hidden="true">' + esc(g.emoji) + '</span><b>' + hl(G.t(g.name, l), q) + '</b><small>' + hl(G.t(g.sub, l), q) + '</small>' + (why || "") + '</a>';
+  }
+  function glossLinks(it, l){
+    return (it.games || []).map(function(id){ var g = G.byId(id); return g ? '<a href="' + esc(gameLink(g)) + '">' + esc(g.emoji + " " + G.t(g.name, l)) + '</a>' : ""; }).join("");
+  }
+  function glossHTML(items, l, q){
+    return '<ul class="gl">' + items.map(function(it){
+      return '<li><b>' + hl(G.t(it.k, l), q) + '</b><span>' + hl(G.t(it.d, l), q) + '</span><div class="gg">' + glossLinks(it, l) + '</div></li>';
+    }).join("") + '</ul>';
+  }
+  function gameLines(g, l){
+    var d = GD[g.id] || {}, out = [];
+    ["goal"].forEach(function(k){ if(d[k]) out.push(G.t(d[k], l)); });
+    ["ctl", "tips", "ex"].forEach(function(k){ (d[k] || []).forEach(function(x){ out.push(G.t(x, l)); }); });
+    return out;
+  }
+  /* ---- 検索 ---- */
+  function searchHTML(l, q){
+    var n = q.toLowerCase(), games = [], gl;
+    G.games.slice().sort(byOrder).forEach(function(g){
+      var gn = G.genre(g.genre), tg = (g.tags && (g.tags[l] || g.tags.ja) || []).join(" ");
+      var head = (G.t(g.name, l) + " " + G.t(g.sub, l) + " " + G.t(g.desc, l) + " " + g.id + " " + G.t(g.name, "ja") + " " + tg + " " + (gn ? G.t(gn.name, l) : "")).toLowerCase();
+      var hits = gameLines(g, l).filter(function(t){ return t.toLowerCase().indexOf(n) >= 0; });
+      if(head.indexOf(n) >= 0 || hits.length) games.push({g: g, hits: hits});
+    });
+    gl = EX.GLOSS.filter(function(it){ return (G.t(it.k, l) + " " + G.t(it.d, l)).toLowerCase().indexOf(n) >= 0; });
+    var cnt = games.length + gl.length;
+    if(!cnt) return '<p class="empty">' + esc(u("none", l)) + '</p>';
+    var s = '<p class="cnt" role="status">' + esc(u("found", l).replace("{n}", cnt)) + '</p>';
+    if(games.length){
+      s += '<section class="blk"><h2 style="font-size:17px;color:#ffd24a;margin:6px 0">' + esc(u("fGames", l)) + '</h2><div class="grid">' + games.map(function(x){
+        var li = x.hits.slice(0, 2).map(function(t){ return '<li>' + hl(t.length > 90 ? t.slice(0, 90) + "…" : t, q) + '</li>'; }).join("");
+        return miniCard(x.g, l, li ? '<ul class="hit">' + li + '</ul>' : "", q);
+      }).join("") + '</div></section>';
+    }
+    if(gl.length) s += '<section class="blk"><h2 style="font-size:17px;color:#ffd24a;margin:14px 0 6px">' + esc(u("fTerms", l)) + '</h2>' + glossHTML(gl, l, q) + '</section>';
+    return s;
+  }
+  /* ---- トップページ ---- */
+  function genreHTML(l){
+    var gs = G.games.slice().sort(byOrder);
     var chips = '<button type="button" class="chip" data-genre="" aria-pressed="' + (state.genre === "" ? "true" : "false") + '">' + esc(u("all", l)) + '</button>' + G.genres.map(function(gn){
       return '<button type="button" class="chip" data-genre="' + gn.id + '" aria-pressed="' + (state.genre === gn.id ? "true" : "false") + '">' + esc((gn.emoji || "") + " " + G.t(gn.name, l)) + '</button>';
     }).join("");
-    var list = gs.filter(function(g){
-      if(state.genre && g.genre !== state.genre) return false;
-      if(!q) return true;
-      return (G.t(g.name, l) + " " + G.t(g.sub, l) + " " + G.t(g.desc, l) + " " + g.id + " " + G.t(g.name, "ja")).toLowerCase().indexOf(q) >= 0;
+    var out = '<div class="tools" role="group">' + chips + '</div>';
+    G.genres.forEach(function(gn){
+      if(state.genre && state.genre !== gn.id) return;
+      var list = gs.filter(function(g){ return g.genre === gn.id; });
+      if(!list.length) return;
+      out += '<h3>' + esc((gn.emoji || "") + " " + G.t(gn.name, l)) + '</h3>' + (gn.blurb ? '<p class="mut">' + esc(G.t(gn.blurb, l)) + '</p>' : "") +
+        '<div class="grid">' + list.map(function(g){ return miniCard(g, l); }).join("") + '</div>';
     });
-    var cards = list.map(function(g){
-      return '<a class="card" style="--c1:' + esc(g.c1) + ';--c2:' + esc(g.c2) + '" href="' + esc(gameLink(g)) + '"><span class="em" aria-hidden="true">' + esc(g.emoji) + '</span><b>' + esc(G.t(g.name, l)) + '</b><small>' + esc(G.t(g.sub, l)) + '</small></a>';
+    return out;
+  }
+  function toc(items, l){
+    return '<nav class="toc" aria-label="' + esc(u("title", l)) + '">' + items.map(function(it){ return '<a href="#' + it[0] + '" data-t="' + it[0] + '">' + esc(it[1]) + '</a>'; }).join("") + '</nav>';
+  }
+  function renderList(l){
+    document.title = u("title", l);
+    var steps = EX.STEPS.map(function(s){ return '<li><b>' + esc(G.t(s.t, l)) + '</b><span>' + esc(G.t(s.d, l)) + '</span></li>'; }).join("");
+    var first = EX.FIRST.map(function(f){ var g = G.byId(f.game); return g ? miniCard(g, l, '<span class="why">' + esc(G.t(f.why, l)) + '</span>') : ""; }).join("");
+    var picks = EX.PICKS.map(function(p){
+      var cards = p.games.map(function(id){ var g = G.byId(id); return g ? miniCard(g, l) : ""; }).join("");
+      return '<div class="pick"><h3>' + esc(p.emoji + " " + G.t(p.name, l)) + '</h3><p>' + esc(G.t(p.why, l)) + '</p><div class="grid">' + cards + '</div></div>';
     }).join("");
     var keep = document.activeElement && document.activeElement.id === "q";
     $("main").innerHTML = '<h1>' + esc(u("title", l)) + '</h1><p class="lead">' + esc(u("lead", l)) + '</p>' +
       '<div class="tools"><input id="q" type="search" autocomplete="off" placeholder="' + esc(u("search", l)) + '" value="' + esc(state.q) + '" aria-label="' + esc(u("search", l)) + '"></div>' +
-      '<div class="tools" role="group">' + chips + '</div>' +
-      (cards ? '<div class="grid">' + cards + '</div>' : '<p class="empty">' + esc(u("none", l)) + '</p>');
+      '<div id="results" aria-live="polite"></div>' +
+      '<div id="sections">' +
+      toc([["start", u("nStart", l)], ["picks", u("nPicks", l)], ["genres", u("nGenre", l)], ["gloss", u("nGloss", l)], ["dl", u("nDl", l)]], l) +
+      '<section class="sec" id="start"><h2>' + esc(u("nStart", l)) + '</h2><ol class="steps">' + steps + '</ol><h3>' + esc(u("firstH", l)) + '</h3><div class="grid">' + first + '</div></section>' +
+      '<section class="sec" id="picks"><h2>' + esc(u("picksH", l)) + '</h2>' + picks + '</section>' +
+      '<section class="sec" id="genres"><h2>' + esc(u("genreH", l)) + '</h2><div id="genreArea">' + genreHTML(l) + '</div></section>' +
+      '<section class="sec" id="gloss"><h2>' + esc(u("glossH", l)) + '</h2><p class="mut">' + esc(u("glossS", l)) + '</p>' + glossHTML(EX.GLOSS, l, "") + '</section>' +
+      '<section class="sec" id="dl"><h2>' + esc(u("dlH", l)) + '</h2><p class="mut">' + esc(u("dlAll", l)) + '</p><div class="dlbox"><div class="lv" id="dlLv"></div><div id="dlHost"></div></div></section>' +
+      '</div>';
+    applySearch(l);
+    mountDl($("dlHost"), $("dlLv"), "all", null);
+    watchToc();
     if(keep){ var qi = $("q"); qi.focus(); try{ qi.setSelectionRange(qi.value.length, qi.value.length); }catch(_e){} }
   }
+  function applySearch(l){
+    var q = state.q.trim(), r = $("results"), s = $("sections");
+    if(!r || !s) return;
+    if(q){ r.innerHTML = searchHTML(l, q); s.style.display = "none"; }
+    else { r.innerHTML = ""; s.style.display = ""; }
+  }
+  /* ---- ダウンロード欄（are-offline.js の widget をつかう） ---- */
+  function mountDl(host, lvHost, group, section){
+    function go(){
+      var O = window.AREOffline;
+      if(!O || !host || !host.isConnected) return false;
+      O.status(group, "img").then(function(s){
+        if(group !== "all" && !(s && s.total)){ if(section) section.style.display = "none"; var t = document.querySelector('.toc a[data-t="dl"]'); if(t) t.style.display = "none"; return; }
+        if(section) section.style.display = "";
+        O.widget(host, group);
+        if(lvHost){ lvHost.textContent = ""; lvHost.appendChild(O.levelPicker(function(){ if(host.__refresh) host.__refresh(); })); }
+      }).catch(function(){});
+      return true;
+    }
+    if(!go()) window.addEventListener("load", function(){ go(); });
+  }
+  /* ---- 目次の 今いる場所 ---- */
+  var io = null;
+  function watchToc(){
+    if(io){ try{ io.disconnect(); }catch(_e){} io = null; }
+    var links = [].slice.call(document.querySelectorAll(".toc a[data-t]"));
+    if(!links.length || !("IntersectionObserver" in window)) return;
+    var secs = links.map(function(a){ return document.getElementById(a.dataset.t); }).filter(Boolean), cur = "";
+    function mark(id){ if(id === cur) return; cur = id; links.forEach(function(a){ if(a.dataset.t === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
+    io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting) mark(e.target.id); });
+    }, {rootMargin: "-20% 0px -65% 0px"});
+    secs.forEach(function(s){ io.observe(s); });
+    mark(secs[0].id);
+  }
+  /* ---- ゲームのページ ---- */
   function lines(a, l){ return a.map(function(x){ return "<li>" + esc(G.t(x, l)) + "</li>"; }).join(""); }
   function renderGame(g, l){
     var d = GD[g.id] || {goal: g.desc, ctl: [], tips: [], ex: []};
-    var nm = G.t(g.name, l);
+    var nm = G.t(g.name, l), names = {ja: "日本語", en: "English", zh: "中文", ko: "한국어"};
     document.title = nm + " ｜ " + u("title", l);
-    var i = G.games.indexOf(g), order = G.games.slice().sort(function(a, b){ return a.order - b.order; });
-    var idx = order.indexOf(g), pv = order[(idx + order.length - 1) % order.length], nx = order[(idx + 1) % order.length];
+    var order = G.games.slice().sort(byOrder), idx = order.indexOf(g), pv = order[(idx + order.length - 1) % order.length], nx = order[(idx + 1) % order.length];
     var gn = G.genre(g.genre);
-    var tags = (g.tags && g.tags[l] || g.tags && g.tags.ja || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("");
+    var tags = (g.tags && (g.tags[l] || g.tags.ja) || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("");
     var url = G.gameUrl(g, back, "../");
     var tipsUrl = url + (url.indexOf("?") >= 0 ? "&" : "?") + "tips=1";
-    function sec(key, arr, ol){ return arr && arr.length ? '<section class="sec"><h2>' + esc(u(key, l)) + '</h2><' + (ol ? "ol" : "ul") + '>' + lines(arr, l) + '</' + (ol ? "ol" : "ul") + '></section>' : ""; }
+    var terms = EX.GLOSS.filter(function(it){ return (it.games || []).indexOf(g.id) >= 0; });
+    var rel = order.filter(function(x){ return x.genre === g.genre && x !== g; });
+    function sec(id, key, arr, ol){ return arr && arr.length ? '<section class="sec" id="' + id + '"><h2>' + esc(u(key, l)) + '</h2><' + (ol ? "ol" : "ul") + '>' + lines(arr, l) + '</' + (ol ? "ol" : "ul") + '></section>' : ""; }
+    var tl = [["info", u("tInfo", l)], ["goal", u("tGoal", l)]];
+    if(d.ctl && d.ctl.length) tl.push(["ctl", u("tCtl", l)]);
+    if(d.tips && d.tips.length) tl.push(["tips", u("tTips", l)]);
+    if(d.ex && d.ex.length) tl.push(["ex", u("tEx", l)]);
+    if(terms.length) tl.push(["terms", u("tTerms", l)]);
+    tl.push(["dl", u("tDl", l)]);
+    if(rel.length) tl.push(["rel", u("tRel", l)]);
+    var langs = (g.inGameLangs || ["ja"]).map(function(x){ return names[x] || x; }).join(" / ");
     $("main").innerHTML =
       '<p><a class="back" href="./index.html' + bq() + '">' + esc(u("list", l)) + '</a></p>' +
-      '<div class="hero"><span class="em" aria-hidden="true">' + esc(g.emoji) + '</span><div><h1>' + esc(nm) + '</h1><div class="sub">' + esc(G.t(g.sub, l)) + '</div><div>' + (gn ? '<span class="tag">' + esc((gn.emoji || "") + " " + G.t(gn.name, l)) + '</span>' : "") + tags + (g.genre === "sim" ? '<span class="tag">' + esc(u("age", l)) + '</span>' : "") + '</div></div></div>' +
+      '<div class="hero"><span class="em" aria-hidden="true">' + esc(g.emoji) + '</span><div><h1>' + esc(nm) + '</h1><div class="sub">' + esc(G.t(g.sub, l)) + '</div><div>' + (gn ? '<span class="tag">' + esc((gn.emoji || "") + " " + G.t(gn.name, l)) + '</span>' : "") + tags + (g.adult ? '<span class="tag age">🔞 ' + esc(u("age", l)) + '</span>' : "") + '</div></div></div>' +
       '<div class="acts"><a class="btn main" href="' + esc(url) + '">' + esc(u("play", l)) + '</a><a class="btn" href="' + esc(tipsUrl) + '">' + esc(u("again", l)) + '</a></div>' +
-      '<section class="sec"><h2>' + esc(u("goal", l)) + '</h2><p style="margin:0">' + esc(G.t(d.goal, l)) + '</p></section>' +
-      sec("ctl", d.ctl, false) + sec("tips", d.tips, true) + sec("ex", d.ex, false) +
-      '<div class="pn"><a class="btn" href="' + esc(gameLink(pv)) + '">' + esc(u("prev", l)) + ' ' + esc(G.t(pv.name, l)) + '</a><a class="btn" href="' + esc(gameLink(nx)) + '">' + esc(G.t(nx.name, l)) + ' ' + esc(u("next", l)) + '</a></div>';
+      '<div class="layout two">' + toc(tl, l) + '<div class="body">' +
+      '<section class="sec" id="info"><h2>' + esc(u("info", l)) + '</h2><dl class="info">' +
+        '<dt>' + esc(u("iGenre", l)) + '</dt><dd>' + esc(gn ? (gn.emoji || "") + " " + G.t(gn.name, l) : "") + '</dd>' +
+        '<dt>' + esc(u("iLang", l)) + '</dt><dd>' + esc(langs) + '</dd>' +
+        '<dt>' + esc(u("iPad", l)) + '</dt><dd>' + esc(g.gamepad ? u("padY", l) : u("padN", l)) + '</dd>' +
+        '<dt>' + esc(u("iAge", l)) + '</dt><dd>' + esc(g.adult ? u("ageA", l) : u("ageB", l)) + '</dd></dl></section>' +
+      '<section class="sec" id="goal"><h2>' + esc(u("goal", l)) + '</h2><p style="margin:0">' + esc(G.t(d.goal, l)) + '</p></section>' +
+      sec("ctl", "ctl", d.ctl, false) + sec("tips", "tips", d.tips, true) + sec("ex", "ex", d.ex, false) +
+      (terms.length ? '<section class="sec" id="terms"><h2>' + esc(u("terms", l)) + '</h2>' + glossHTML(terms, l, "") + '</section>' : "") +
+      '<section class="sec" id="dl"><h2>' + esc(u("dlH", l)) + '</h2><p class="mut">' + esc(u("dlOne", l)) + '</p><div class="dlbox"><div class="lv" id="dlLv"></div><div id="dlHost"></div></div></section>' +
+      (rel.length ? '<section class="sec" id="rel"><h2>' + esc(u("rel", l)) + '</h2><div class="grid">' + rel.map(function(x){ return miniCard(x, l); }).join("") + '</div></section>' : "") +
+      '<div class="pn"><a class="btn" href="' + esc(gameLink(pv)) + '">' + esc(u("prev", l)) + ' ' + esc(G.t(pv.name, l)) + '</a><a class="btn" href="' + esc(gameLink(nx)) + '">' + esc(G.t(nx.name, l)) + ' ' + esc(u("next", l)) + '</a></div>' +
+      '</div></div>';
+    if(g.folder){ mountDl($("dlHost"), $("dlLv"), g.id, $("dl")); }
+    else { $("dl").style.display = "none"; var dt = document.querySelector('.toc a[data-t="dl"]'); if(dt) dt.style.display = "none"; }
+    watchToc();
   }
   function render(){
     var l = G.lang(); head(l);
@@ -170,12 +382,13 @@ h1{font-size:clamp(22px,5vw,32px);margin:14px 0 4px}
     var b = e.target.closest && e.target.closest(".lb");
     if(b){ G.setLang(b.dataset.lang); render(); var nb = document.querySelector('.lb[aria-pressed="true"]'); if(nb) nb.focus(); return; }
     var c = e.target.closest && e.target.closest(".chip");
-    if(c && c.dataset.genre !== undefined){ state.genre = c.dataset.genre; render(); }
+    if(c && c.dataset.genre !== undefined){ state.genre = c.dataset.genre; var ga = $("genreArea"); if(ga){ ga.innerHTML = genreHTML(G.lang()); var cc = ga.querySelector('.chip[aria-pressed="true"]'); if(cc) cc.focus(); } }
   });
-  document.addEventListener("input", function(e){ if(e.target && e.target.id === "q"){ state.q = e.target.value; render(); } });
+  document.addEventListener("input", function(e){ if(e.target && e.target.id === "q"){ state.q = e.target.value; applySearch(G.lang()); } });
   render();
+  if(location.hash){ setTimeout(function(){ var el = document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView(); }, 60); }
 })();
 </script>
-<script src="../shared/are-offline.js" data-only="net" defer></script>
+<script src="../shared/are-pad.js"></script>
 </body>
 </html>

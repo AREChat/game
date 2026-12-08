@@ -368,7 +368,7 @@ function drawNext(list){
 /* ---------- BGM（casino.mp3 を ずっと ループ）---------- */
 var bgm=$("bgm"), bgmOn=true;
 try{ if(localStorage.getItem("are7_bgm")==="0")bgmOn=false; }catch(e){}
-bgm.loop=true; bgm.volume=.55;
+bgm.loop=true; bgm.volume=1;
 bgm.addEventListener("ended",function(){ if(bgmOn){bgm.currentTime=0;var p=bgm.play();if(p&&p.catch)p.catch(function(){});} });
 function bgmApply(){ $("bgmBtn").textContent=bgmOn?"♪ BGM ON":"♪ BGM OFF"; if(bgmOn){ var p=bgm.play(); if(p&&p.catch)p.catch(function(){}); } else bgm.pause(); }
 function bgmStartOnce(){ if(bgmOn&&bgm.paused){var p=bgm.play();if(p&&p.catch)p.catch(function(){});} }

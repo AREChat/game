@@ -25,6 +25,10 @@
   // しゃべることば（ja / en / zh / ko）。{0} {1} は あとで 数字や名前に かわる
   var TX = {
     upd: {ja: "🔄 新しい版があります", en: "🔄 A new version is available", zh: "🔄 有新版本", ko: "🔄 새 버전이 있어요"},
+    updBtn: {ja: "🔄 更新", en: "🔄 Update", zh: "🔄 更新", ko: "🔄 업데이트"},
+    updBtnHave: {ja: "🔄 更新あり", en: "🔄 Update ready", zh: "🔄 有更新", ko: "🔄 업데이트 있음"},
+    updChk: {ja: "🔄 確認中…", en: "🔄 Checking…", zh: "🔄 检查中…", ko: "🔄 확인 중…"},
+    updLatest: {ja: "✓ 最新です", en: "✓ Up to date", zh: "✓ 已是最新", ko: "✓ 최신이에요"},
     updNew: {ja: "🔄 新しい版が 入りました", en: "🔄 A new version was installed", zh: "🔄 已安装新版本", ko: "🔄 새 버전이 설치됐어요"},
     go: {ja: "更新する", en: "Update", zh: "更新", ko: "업데이트"},
     later: {ja: "あとで", en: "Later", zh: "稍后", ko: "나중에"},
@@ -148,7 +152,71 @@
     b.appendChild(row);
   }
 
+  // ---------- 右上の 更新ボタン（ゲーム・学習アプリの ぜんぶの ページ。チャットの 右上の 更新ボタンと おなじ 考え方）----------
+  //  ・いつも 右上に「🔄 更新」。新しい版が 入っていたら「🔄 更新あり」に かわって 光る。自動では 読みこみなおさない（かならず ボタンを 押してもらう）
+  //  ・ボタンを 押すと：更新ありなら その場で 新しい版に 入れかえる／なければ「新しい版が あるか」を 聞きにいって、なければ「✓ 最新です」
+  //  ・場所は CSS 変数 --are-upd-top / --are-upd-right で ゲームごとに ずらせる。<html data-upd="off"> で そのページは 出さない
+  var UPD_OK = false;
+  try{ UPD_OK = (APP === "game" || APP === "learn") && DS.noupd !== "1" && window.top === window && document.documentElement.getAttribute("data-upd") !== "off"; }catch(_e){}
+  var updBtn = null, updHave = false, updBusy = false;
+  function paintUpd(label){
+    if(!updBtn) return;
+    updBtn.textContent = label || (updHave ? tx("updBtnHave") : tx("updBtn"));
+    updBtn.className = "are-upd-btn" + (updHave ? " have" : "");
+    updBtn.setAttribute("aria-label", updHave ? tx("updBtnHave") : tx("updBtn"));
+  }
+  function updHint(){
+    if(!document.body) return;
+    var b = bar("arePwaUpd");
+    b.style.cssText += "top:calc(var(--are-upd-top,max(6px,env(safe-area-inset-top))) + 38px);left:auto;right:max(6px,env(safe-area-inset-right));transform:none;background:#10162e;color:#fff;border:1px solid #ffd54a;padding:8px 12px;max-width:min(80vw,320px);text-align:center;line-height:1.5;font:700 12px system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;cursor:pointer;";
+    b.textContent = T.updHint;
+    b.addEventListener("click", function(){ b.remove(); });
+    setTimeout(function(){ try{ b.remove(); }catch(_e){} }, 12000);
+  }
+  function updFlag(hint){
+    if(!UPD_OK) return;
+    updHave = true;
+    ready(function(){ mkUpd(); paintUpd(); if(hint) updHint(); });
+  }
+  function updClick(){
+    if(updBusy) return;
+    if(updHave){ doUpdate(); return; }
+    updBusy = true; paintUpd(tx("updChk"));
+    var p = Promise.resolve();
+    try{ if("serviceWorker" in navigator) p = navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update() : null; }); }catch(_e){}
+    p.catch(function(){}).then(function(){ return notice(true).then(checkVersion).catch(function(){}); })
+     .then(function(){ return new Promise(function(res){ setTimeout(res, 1600); }); })
+     .then(function(){
+       if(updHave){ updBusy = false; paintUpd(); updHint(); return; }
+       paintUpd(tx("updLatest")); setTimeout(function(){ updBusy = false; paintUpd(); }, 1800);
+     });
+  }
+  function mkUpd(){
+    if(updBtn || !UPD_OK || !document.body) return;
+    if(!document.getElementById("arePwaUpdCss")){
+      var st = document.createElement("style"); st.id = "arePwaUpdCss";
+      st.textContent = ".are-upd-btn{position:fixed;top:var(--are-upd-top,max(6px,env(safe-area-inset-top)));right:var(--are-upd-right,max(6px,env(safe-area-inset-right)));z-index:2147482500;min-height:30px;padding:4px 10px;border-radius:999px;border:1px solid rgba(107,124,255,.8);background:rgba(16,22,46,.82);color:#fff;font:700 12px/1.2 system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.are-upd-btn:hover{background:rgba(40,52,110,.95)}.are-upd-btn.have{border-color:#ffd54a;background:#2a2200;color:#ffe9a0;animation:areUpdGlow 1.4s ease-in-out infinite}@keyframes areUpdGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,213,74,.9)}50%{box-shadow:0 0 0 7px rgba(255,213,74,0)}}@media (prefers-reduced-motion:reduce){.are-upd-btn.have{animation:none}}@media print{.are-upd-btn{display:none}}";
+      document.head.appendChild(st);
+    }
+    updBtn = document.createElement("button"); updBtn.type = "button"; updBtn.id = "arePwaUpdBtn";
+    updBtn.addEventListener("click", updClick);
+    document.body.appendChild(updBtn); paintUpd();
+  }
+  if(UPD_OK){
+    ready(mkUpd);
+    // 新しい版が あるか、ひらいたとき・もどってきたとき・5分ごとに 自分から 聞きにいく（見つかったら ボタンが 光る。自動では 入れかえない）
+    try{
+      if("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(function(r){
+        if(!r) return;
+        var chk = function(){ try{ r.update().catch(function(){}); }catch(_e){} };
+        if(r.waiting) updFlag(true);
+        document.addEventListener("visibilitychange", function(){ if(!document.hidden) chk(); });
+        setInterval(chk, 5 * 60 * 1000);
+      }).catch(function(){});
+    }catch(_e){}
+  }
   function updatePill(msg){
+    if(UPD_OK){ updFlag(true); return; }     // ゲーム・学習：帯の「更新する／あとで」は 出さず、右上の 更新ボタンを 押してもらう（2026-12-07）
     if(!SHOW || !document.body) return;
     var b = bar("arePwaUpd");
     b.style.cssText += "top:max(10px,env(safe-area-inset-top));background:#10162e;color:#fff;border:1px solid #6b7cff;padding:8px 10px;display:flex;align-items:center;gap:4px;";
@@ -156,7 +224,33 @@
     b.appendChild(mkbtn(T.updGo, doUpdate));
     b.appendChild(mkbtn(T.later, function(){ b.remove(); }, "#37405f"));
   }
+  // 「更新する」を押した瞬間（＝利用者の操作）に、音が マナーモード・消音でも 鳴るように 準備する（2026-12-06）
+  //  ・iPhone／iPad（Safari）：音を「再生」あつかいに（navigator.audioSession）→ 消音スイッチでも アプリの音が 出る（OSの設定そのものは かえられません）
+  //  ・パソコン／スマホ：音の出口を ひらく（操作のあとでないと 鳴らせないため）
+  //  ・Android アプリ：「おやすみモード」の許可が あれば、鳴る間だけ マナーモードを 解除して 最大音量に／許可が まだなら 許可の画面を ひらく
+  window.areSoundGrant = function(){
+    try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(_e){}
+    try{ var A = window.AudioContext || window.webkitAudioContext; if(A){ var c = new A(); if(c.resume) c.resume(); var o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); setTimeout(function(){ try{ o.stop(); c.close(); }catch(_e){} }, 300); } }catch(_e){}
+    try{ var a = window.AREAndroid; if(a){ if(a.canForceUnmute && a.canForceUnmute()) a.forceUnmuteNow(); else if(a.requestDndAccess) a.requestDndAccess(); } }catch(_e){}
+  };
+  // パソコン：Shift+Ctrl+R ＝ 右上の「更新」ボタンと おなじ（たまった控えを ぜんぶ 消してから 読みこみなおす）。ぜんぶの アプリ・リポジトリ きょうつう
+  function hardRefresh(){
+    var go = function(){ try{ location.reload(); }catch(_e){} };
+    var p = Promise.resolve();
+    try{ if("caches" in window) p = p.then(function(){ return caches.keys(); }).then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }); }catch(_e){}
+    try{ if("serviceWorker" in navigator) p = p.then(function(){ return navigator.serviceWorker.getRegistrations(); }).then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }); }catch(_e){}
+    p.catch(function(){}).then(go);
+  }
+  try{
+    if(window.top === window && !window.__areHardKey){
+      window.__areHardKey = true;
+      window.addEventListener("keydown", function(e){
+        if(e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && (e.code === "KeyR" || String(e.key).toLowerCase() === "r")){ e.preventDefault(); e.stopPropagation(); hardRefresh(); }
+      }, true);
+    }
+  }catch(_e){}
   function doUpdate(){
+    try{ if(window.areSoundGrant) window.areSoundGrant(); }catch(_e){}
     var go = function(){ try{ location.reload(); }catch(_e){} };
     try{
       if("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update() : null; }).catch(function(){}).then(function(){ setTimeout(go, 600); });
