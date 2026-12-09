@@ -11,13 +11,14 @@ import {addPrim} from "./backend-gl2.js";
 export async function create(canvas, opts){
     const o = opts || {};
     T.ColorManagement.enabled = true;
-    const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: "high-performance"});
+    const coarse = (() => { try{ return matchMedia("(pointer:coarse)").matches; }catch(_e){ return false; } })();   // スマホ・タブレット
+    const renderer = new T.WebGLRenderer({canvas, antialias: !coarse, alpha: false, powerPreference: "high-performance"});   // スマホは 縁のギザギザ消し（MSAA）を やめる（重さの 大きな 原因・2026-12-09）
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.setPixelRatio(window.devicePixelRatio || 1);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.type = coarse ? T.PCFShadowMap : T.PCFSoftShadowMap;   // スマホは かるい 影
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(70, 1, .1, 500);
     camera.rotation.order = "YXZ";
     const hemi = new T.HemisphereLight(0xeaf3ff, 0x514337, .8), amb = new T.AmbientLight(0xffffff, .42), sun = new T.DirectionalLight(0xfff1d6, 1.45);
@@ -43,13 +44,17 @@ export async function create(canvas, opts){
         const water = L.id === "water";
         return new T.MeshStandardMaterial({vertexColors: true, map: L.tex ? tex(L.tex) : null, transparent: bl, opacity: a, depthWrite: !bl, roughness: water ? .24 : .76, metalness: water ? .14 : .035, envMap, envMapIntensity: water ? .42 : .24});
     };
+    let shadowNo = 0;
     const B = {name: "three", info: "Three.js r" + source.revision + "（" + source.used + "）", layers: [], protos: {}, pools: {}, sprites: [], used: 0};
     const root = new T.Group(); scene.add(root);
     B.props = []; B.propMat = {}; B.propsOn = true; B.pGeoB = new T.PlaneGeometry(1, 1).translate(0, .5, 0);
     const pmat = (d) => { const key = d.img + (d.two ? "*" : ""); if(B.propMat[key]) return B.propMat[key]; const tx = new T.Texture(propImg(d.img)); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); tx.needsUpdate = true; return B.propMat[key] = new T.MeshBasicMaterial({map: tx, transparent: false, alphaTest: .42, side: d.two ? T.DoubleSide : T.FrontSide}); };
     B.showProps = (on) => { B.propsOn = !!on; for(const p of B.props) if(!on) p.m.visible = false; };
     B.pMats = {}; B.pSprites = []; B.pGeo = new T.PlaneGeometry(1, 1); B.sGeo = new T.CircleGeometry(1, 20); B.sMat = new T.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .25, depthWrite: false});
-    B.resize = (w, h, scale) => { const s = scale || 1; renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(Math.max(2, Math.floor(w * s)), Math.max(2, Math.floor(h * s)), false); camera.aspect = w / h; camera.updateProjectionMatrix(); B.w = renderer.domElement.width; B.h = renderer.domElement.height; };
+    B.resize = (w, h, scale) => {
+        // 描く 画素の 数に 上限（2026-12-09）：スマホ（画面倍率3）で「ひくい」でも 1.65倍の 大きさで 描いていた → 倍率は 2 まで・画素の 合計に 上限
+        const s = scale || 1, dpr = Math.min(window.devicePixelRatio || 1, 2); let k = s * dpr; const budget = coarse ? 1.15e6 : 3.2e6, px = w * h * k * k; if(px > budget) k *= Math.sqrt(budget / px);
+        renderer.setPixelRatio(1); renderer.setSize(Math.max(2, Math.floor(w * k)), Math.max(2, Math.floor(h * k)), false); camera.aspect = w / h; camera.updateProjectionMatrix(); B.w = renderer.domElement.width; B.h = renderer.domElement.height; };
     B.getSize = () => [B.w || canvas.clientWidth, B.h || canvas.clientHeight];
     B.setScene = (sc) => {
         for(const p of B.props) root.remove(p.m); B.props = [];
@@ -80,13 +85,15 @@ export async function create(canvas, opts){
                 const pv = pickView(cam.eye, d.x, d.z, d.yaw), im = spriteImage(d.p, pv.view), H = (SPRITE_H[d.p] || 2.2) * (d.ss || 1) * im.img.naturalHeight / 256, W = H * im.img.naturalWidth / im.img.naturalHeight;
                 const key = d.p + "_" + pv.view; let mt = B.pMats[key]; if(!mt){ const tx = new T.Texture(im.img); tx.colorSpace = T.SRGBColorSpace; tx.needsUpdate = true; mt = B.pMats[key] = new T.MeshBasicMaterial({map: tx, transparent: true, alphaTest: .05, side: T.DoubleSide}); }
                 let pm = B.pSprites[ps]; if(!pm){ pm = {body: new T.Mesh(B.pGeo, mt), shadow: new T.Mesh(B.sGeo, B.sMat)}; pm.body.frustumCulled = false; pm.body.renderOrder = 3; pm.shadow.rotation.x = -Math.PI / 2; root.add(pm.body); root.add(pm.shadow); B.pSprites.push(pm); } ps++;
-                pm.body.material = mt; pm.body.visible = true; pm.shadow.visible = !d.ns; pm.body.position.set(d.x, (d.y || 0) + H / 2, d.z); pm.body.rotation.set(0, pv.face, 0); pm.body.scale.set(W, H, 1); pm.shadow.position.set(d.x, (d.y || 0) + .03, d.z); pm.shadow.scale.set(H * .22, H * .22, 1);
+                pm.body.material = mt; pm.body.visible = true; pm.shadow.visible = !d.ns; pm.body.position.set(d.x, (d.y || 0) + H / 2, d.z); pm.body.rotation.set(0, d.fixed ? d.yaw : pv.face, 0); pm.body.scale.set(W, H, 1); pm.shadow.position.set(d.x, (d.y || 0) + .03, d.z); pm.shadow.scale.set(H * .22, H * .22, 1);
                 continue;
             }
             if(d.m){ const P = B.protos[d.m]; if(!P) continue; const pool = B.pools[d.m] || (B.pools[d.m] = []); const k = used[d.m] = (used[d.m] || 0) + 1; let m = pool[k - 1]; if(!m){ m = new T.Mesh(P.geo, P.mat); m.rotation.order = "YXZ"; m.frustumCulled = false; if(P.mat.transparent) m.renderOrder = 3; root.add(m); pool.push(m); }
                 m.visible = true; m.position.set(d.x, d.y || 0, d.z); m.rotation.set(d.rx || 0, d.yaw || 0, 0, "YXZ"); m.scale.set(d.sx || 1, d.sy || 1, d.sz || 1); m.castShadow = !P.mat.transparent; m.receiveShadow = !P.mat.transparent; }
             else if(d.s){ let s = B.sprites[si++]; const key = d.s + (d.add !== false); if(!s){ s = new T.Sprite(smat(d.s, d.add !== false)); s.userData.key = key; root.add(s); B.sprites.push(s); } else if(s.userData.key !== key){ s.material.dispose(); s.material = smat(d.s, d.add !== false); s.userData.key = key; } const c2 = d.c || [1, 1, 1]; s.visible = true; s.position.set(d.x, d.y, d.z); s.scale.set(d.w || d.size || 1, d.h || d.size || 1, 1); s.renderOrder = 4; s.material.opacity = d.a === undefined ? .8 : d.a; s.material.color.setRGB(c2[0], c2[1], c2[2]); }
         }
+        // 影の 描きなおしは 2〜3フレームに 1回（世界ぜんたいを 影用に もう1回 描く ため、スマホで いちばん 重い 処理。2026-12-09）
+        renderer.shadowMap.autoUpdate = false; if((shadowNo++ % (coarse ? 3 : 2)) === 0) renderer.shadowMap.needsUpdate = true;
         renderer.render(scene, camera);
     };
     B.renderer = renderer; return B;
