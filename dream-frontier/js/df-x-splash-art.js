@@ -8,13 +8,13 @@ export const BASE = .55, GRAV = 9.8;       // すいろの みずの たかさ�
 // ---------- ならび（ゾーン）----------
 //  ["ゾーン名", ながさ]  ／  ["lift", ばんごう, {up: のぼる たかさ, Ll: のぼりの ながさ, Lp: てっぺんの ながさ, Ld: おちる ながさ, Lo: プールの ながさ}]
 const ZK = 1.5;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
-const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 2.4, Ll: 15, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 2.4, Ll: 16, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
-    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 2.4, Ll: 18, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
-    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 2.4, Ll: 17, Lp: 6.6, Ld: .4, Lo: 0}],
+const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 0, Ll: 50, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 0, Ll: 53, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
+    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 0, Ll: 58, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
+    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 0, Ll: 55, Lp: 6.6, Ld: .4, Lo: 0}],
     ["lift", 3, {up: 22, Ll: 46, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
 const ZKZ = {gate: 1.1, meadow: 1.15, snow: 1.2, thorn: 1.75};   // ゾーンごとの ばいりつ（声の ながさに あわせる：おはなしの ながい ところは ながく、けしきだけの ところは みじかく）
 const SEQ = SEQ0.map((e) => (e[0] === "lift" || e[0] === "fin" || e[0] === "exit") ? e : [e[0], Math.round(e[1] * (ZKZ[e[0]] || ZK))]);   // 「のぼり」と おまつり・でぐちは そのまま
-export const HILLS = [4, 5, 6, 7];   // 「おちない のぼり」（フェイント）
+export const HILLS = [4, 5, 6, 7];   // むかしの「フェイント」の ばしょ（いまは ぜんぶ たいらな みち。のぼらない。2026-12-10）
 export const DROPS = [1, 2, 3];      // 「おちる のぼり」
 export const ALLF = [1, 2, 3, 4, 5, 6, 7];
 export const XS = -16;
@@ -198,7 +198,7 @@ export function buildStage(K){
         if(my > 1.3 && i % 3 === 0){ for(const sd of [-1, 1]) cyl(S, mx - c * sd * 1.9, 0, mz + sn * sd * 1.9, .2, .26, my - .6, "#8aa0d8", 6); if(Math.abs(pit) < .45) S.push({t: "b", x: mx, y: my - .98, z: mz, w: 4.4, h: .26, d: .5, c: "#4a6ab0", ry: yaw});   /* きゅうな さかでは よこぎりの ささえを おかない（目が かすめるため） */ if(my > 5 && i % 6 === 0){ S.push({t: "b", x: mx - c * 1.9, y: my * .5, z: mz + sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: .5}); S.push({t: "b", x: mx + c * 1.9, y: my * .5, z: mz - sn * 1.9, w: .12, h: my, d: .12, c: "#8aa0d8", ry: yaw, rz: -.5}); } }
     }
     // のぼり（チェーン リフト）：まんなかに くろい チェーン（ぶつぶつ）と 左右の 黄色い ガイド
-    for(const n of ALLF){ const f = LF[n]; for(let x = f.xl0 + 1; x < f.xl1; x += 1.7){ const p = P_(x, 0); S.push({t: "b", x: p.x, y: hAt(x) - .08, z: p.z, w: .36, h: .12, d: .5, c: "#2a2a30", ry: yawX(x), rx: -Math.atan2(hAt(x + .3) - hAt(x - .3), .6)}); }
+    for(const n of DROPS){ const f = LF[n]; for(let x = f.xl0 + 1; x < f.xl1; x += 1.7){ const p = P_(x, 0); S.push({t: "b", x: p.x, y: hAt(x) - .08, z: p.z, w: .36, h: .12, d: .5, c: "#2a2a30", ry: yawX(x), rx: -Math.atan2(hAt(x + .3) - hAt(x - .3), .6)}); }
         // てっぺんの はた・やぐら
         for(const sd of [-1, 1]){ const p = P_(f.xd0 - 2, sd * 3.0), h0 = hAt(f.xd0 - 2); cyl(S, p.x, h0, p.z, .08, .1, 3.2, "#f4f4ff", 6); box(S, p.x + .6, h0 + 2.5, p.z, 1.2, .7, .06, sd > 0 ? "#ff5a7a" : "#3a8ae8"); }
         for(let x = f.xl0 + 2; x < f.xl1; x += 8){ const p = P_(x, 0), h0 = hAt(x); for(const sd of [-1, 1]) lantern(x, sd * 2.4, h0 + 1.7, "#ffd27a"); }
