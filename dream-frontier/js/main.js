@@ -78,7 +78,7 @@ async function main(){
     }
     requestAnimationFrame(frame);
     const btn = $("startBtn"); btn.style.display = "inline-block"; setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + STAMPS.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
-    const go = () => { if(started) return; started = true; Snd.resume(); Snd.startBgm(); Snd.setBgm(game.bgmKey()); $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); document.querySelector(".pill") && 0; if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", "パークには " + ATTRACTIONS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
+    const go = () => { if(started) return; started = true; Snd.resume(); Snd.startBgm(); Snd.setBgm(game.bgmKey()); $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); document.querySelector(".pill") && 0; if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", ...(game.entry ? ["ここは パークの 入口。 まっすぐ すすんで「荷物検査」→「入園ゲート」の じゅんに とおろう。 ちかくに くると 出る ボタン（Eキー／タップ）で すすめるよ。"] : []), "パークには " + STAMPS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
     btn.onclick = go; addEventListener("keydown", (e) => { if(!started && (e.code === "Enter" || e.code === "Space")) go(); });
     if(params.get("auto") === "1") go();
     // ゲームパッド：Aボタン（下・右）か＋で「あそぶ！」

@@ -45,9 +45,9 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
   check(Math.abs(kmh("d2") - 50) <= 2, "2かいめ 約50km/h（" + kmh("d2").toFixed(1) + "）");
   check(Math.abs(kmh("d3") - 75) <= 2.5, "3かいめ 約75km/h（" + kmh("d3").toFixed(1) + "）");
   check(Math.abs(S.vc * 3.6 - 15) <= 0.6, "ふつうの じそく 15km/h（" + (S.vc * 3.6).toFixed(2) + "km/h）");
-  // フェイントの のぼり（4〜7）：のぼるだけ。 てっぺんは たいらで ずっと すすみ、 くだる シーンは ない（くだりは 0.5m いない）
-  const hl = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-art.js"), o = {}; for(const n of m.HILLS){ const f = m.LF[n]; let mono = true, prev = m.hAt(f.xl0 - .01); for(let x = f.xl0; x < f.xl1; x += .25){ const h = m.hAt(x); if(h < prev - 1e-6) mono = false; prev = h; } let flat = true; const top = m.hAt(f.xl1 + .1); for(let x = f.xl1 + .1; x < f.xd0 - .1; x += .25) if(Math.abs(m.hAt(x) - top) > 1e-6) flat = false; o[n] = {mono, flat, plat: +(f.xd0 - f.xl1).toFixed(1), drop: +(f.xd1 - f.xd0).toFixed(2)}; } return o; });
-  for(const [n, h] of Object.entries(hl)) check(h.mono && h.flat && h.plat >= 6 && h.drop <= .5, "フェイント " + n + "：のぼり→たいら（くだり なし）" + JSON.stringify(h));
+  // フェイント（4〜7）は ぜんぶ なくした：その ばしょは ずっと たいらな みち（のぼらない・くだらない）。2026-12-10
+  const hl = await page.evaluate(async () => { const m = await import("/dream-frontier/js/df-x-splash-art.js"), o = {}; for(const n of m.HILLS){ const f = m.LF[n]; const h0 = m.hAt(f.xl0 - .01); let dev = 0; for(let x = f.xl0; x < f.xp1; x += .25) dev = Math.max(dev, Math.abs(m.hAt(x) - h0)); o[n] = {dev: +dev.toFixed(4), up: f.up}; } return o; });
+  for(const [n, h] of Object.entries(hl)) check(h.dev < 1e-6 && h.up === 0, "フェイントの あと " + n + "：ぜんぶ たいらな みち（" + JSON.stringify(h) + "）");
   check(S.back === 0, "うしろに もどらない（" + S.back + "）");
   check(S.maxStep < Math.max(S.vmax.d1, S.vmax.d2, S.vmax.d3) * .05 * 1.03 + .01, "1コマの すすみが なめらか（さいだい " + S.maxStep.toFixed(2) + "m/0.05s）");
   { const hold = S.stopped.map((x) => x[0] + "s×" + x[1]); const longStop = S.stopped.filter((x) => x[1] > 1.0);
@@ -55,7 +55,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(S.stopped.filter((x) => x[1] <= 1.0 && x[0] > 1).length === 0, "それ以外では とまらない"); }
   check(Math.abs(S.A.holdEnd.photo - S.A.holdStart.photo - 13) < .1, "しゃしんの ひとやすみ 13びょう");
   check(S.A.holdEnd.top3 - S.A.holdStart.top3 >= 1.5 && S.A.holdEnd.top3 - S.A.holdStart.top3 <= 4, "3かいめの てっぺんは みじかい ため（カウントなし）");
-  check(S.n === 93 && new Set(S.ids).size === 93, "声 93本 ぜんぶ ならぶ（" + S.n + "）");
+  check(S.n === 77 && new Set(S.ids).size === 77, "声 77本 ぜんぶ ならぶ（" + S.n + "）");
   check(S.skipped === 0, "まち じかんが 3.2びょうを こえる 声が ない（" + S.skipped + "／さいだい " + S.maxWait.toFixed(2) + "びょう／" + JSON.stringify(S.waits) + "）");
   { const E = {}; for(const e of S.sch) E[e.id] = e;
     check(E["63"].t >= S.A.tx.drop1 && E["63"].t - S.A.tx.drop1 < 1.2 && E["64"].t - S.A.tx.drop1 < 1.6, "1かいめの 悲鳴は おちはじめに（" + (E["63"].t - S.A.tx.drop1).toFixed(2) + "）");
