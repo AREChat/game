@@ -13,6 +13,7 @@ import {BSTORY, BSTORY_N} from "./df-x-splash-story.js";
 import {ZONES} from "./df-data.js";
 import {SX, SZ, BASE, GRAV, XS, XE, SEC, LF, HILLS, DROPS, ALLF, NAMES, sec, secAt, lookAt, hAt, path, sOfX, xOfS, posAt, yawX, buildModels, buildStage} from "./df-x-splash-art.js";
 import {pitchOf} from "./df-path.js";
+import {aheadDyn} from "./df-ahead.js";
 import {dropInit, speedLines, waveWall, confetti, dropPhoto, heartbeat} from "./df-x-dropfx.js";
 
 export const TOTAL_T = 420;            // ライドの ながさ（びょう）＝7ふん
@@ -253,6 +254,8 @@ export const splash = {
           for(const [m, lat, ph] of [["ch_boy", .5, 0], ["ch_girl", -.5, 1.7]]){
               const sx = p.x - Math.cos(p.yaw) * lat + f[0] * .35, sz = p.z + Math.sin(p.yaw) * lat + f[2] * .35, sy = p.y + .22 + f[1] * .35 + (hap ? Math.abs(Math.sin(T * 8 + ph)) * .12 : Math.sin(T * 2 + ph) * .01);
               D.push({m, x: sx, y: sy, z: sz, yaw: p.yaw + (hap ? Math.sin(T * 6 + ph) * .5 : (q.v > 9 ? 0 : Math.sin(T * 1.1 + ph) * .12)), rx: -pit, sx: .66, sy: .66, sz: .66}); } }
+        // ---- ほかの おきゃくさんの ボート（まち時間 5ふん いじょう。30m まえ・60m まえ…）----
+        aheadDyn(g, R, D, (off) => { const P0 = path(); if(q.s + off > (P0.total || 1e9) - 3) return null; const p2 = pose(q.s + off + 1.25, 0); return {x: p2.x, y: p2.y, z: p2.z, yaw: p2.yaw, pit: p2.pit}; }, {model: "sp_log", up: -.04});
         // ---- ピヨ（ボートの あたまに のって ガイド）----
         { const p = pose(q.s + 3.35, 0), sp = R.cap && R.cap.who === "piyo" && T < R.cap.until;
           D.push({m: "sp_piyo", x: p.x, y: p.y + 1.28 + (sp ? Math.abs(Math.sin(T * 9)) * .16 : Math.sin(T * 2) * .02), z: p.z, yaw: p.yaw + (sp ? Math.sin(T * 5) * .35 : Math.sin(T * 1.2) * .15), rx: -p.pit * .6, sx: .5, sy: .5, sz: .5}); }
