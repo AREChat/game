@@ -10,7 +10,7 @@ let ok = 0, ng = 0; const check = (c, m) => { if(c) ok++; else{ ng++; console.lo
   await page.clock.setFixedTime(new Date(2026, 11, 8, 12, 0, 0));   // へいじつ ひる：まち時間が ある
   await page.goto(BASE + "/dream-frontier/index.html"); await page.waitForFunction(() => window.__dfBoot === "ready", null, {timeout: 90000});
   await page.click("#startBtn", {timeout: 20000}).catch(() => {}); await page.waitForTimeout(2000);
-  const HALLS = ["wheel", "drop", "randcoaster", "ghost", "splash", "safari", "fairy", "ship", "cosmo", "sweets"];
+  const HALLS = ["wheel", "drop", "randcoaster", "ghost", "splash", "safari", "ship", "cosmo", "sweets"];
   for(const id of HALLS){
     const r = await page.evaluate(async (id) => {
       const g = window.__df.game, o = {modes: []}; g.ui.dlg = null; g.sv.coins = 5000; if(g.mode === "ride") g.endRide(false, true);

@@ -80,7 +80,7 @@ function check(c, m){ if(c) ok++; else{ ng++; console.log("NG: [" + cur + "] " +
     check(res.every((x) => x[1] === 200 && x[2] > 3000), "声の ファイルが ぜんぶ ある（" + res.filter((x) => x[1] !== 200 || x[2] <= 3000).map((x) => x[0]).join(",") + "）");
     const oldMp3 = await page.evaluate(async () => (await Promise.all(["spl_120_old", "ann_splash_1"].map(async (n) => (await fetch("/dream-frontier/voice/" + n + ".mp3")).status))));
     check(oldMp3[1] !== 200, "むかしの アナウンス 声は のこさない"); }
-  check(S.LF && S.LF[3].up === 22 && S.LF[1].up === 9.8 && S.LF[2].up === 9.8, "おちる たかさ 9.8m・9.8m・22m");
+  check(S.LF && Math.abs(S.LF[3].o0 + S.LF[3].up - 22) < .01 && Math.abs(S.LF[1].o0 + S.LF[1].up - 9.8) < .01 && Math.abs(S.LF[2].o0 + S.LF[2].up - 9.8) < .01, "おちる たかさ 9.8m・9.8m・22m");
 
   // ---- ライドを さいごまで すすめる ----
   cur = "ライド";

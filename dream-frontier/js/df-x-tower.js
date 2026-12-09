@@ -54,11 +54,32 @@ export const PAT = [
     {n: "ひみつの レベル42", f1: 42, d1: 9, d2: 18, bn: 9},
     {n: "ラッキー レベル77", f1: 77, d1: 14, d2: 8, bn: 13}
 ];
+// ---- パターンごとの「かみなり・あらし」の えんしゅつ（PAT と おなじ ならび。2026-12-09）----
+//  nb＝てっぺんで ひかる かみなりの かず ／ nf＝らっかの あいだの かず ／ col＝いなずまの いろ ／ q＝ゆれの つよさ ／ dk＝あかりが きえる つよさ
+//  bo＝ふいうちの まっくら（びょう）／ aur＝オーロラ ／ conf＝らっかの しゃしんの あとに かみふぶき ／ big＝さいごの 1ぱつが とびきり おおきい
+export const FX = [
+    {s: "ちらちら らいうん", nb: 3, nf: 2, col: "#dfe8ff", q: .25, dk: .5, bo: 0},
+    {s: "はんぶんの いなずま", nb: 5, nf: 3, col: "#cfe0ff", q: .35, dk: .25, bo: 0},
+    {s: "ゆれゆれ いなずま", nb: 4, nf: 4, col: "#ffe9b0", q: .8, dk: .3, bo: 0},
+    {s: "しずかな ひとつの いなずま", nb: 1, nf: 1, col: "#ffffff", q: .05, dk: 0, bo: 0, big: 1},
+    {s: "まっくら ふいうち", nb: 2, nf: 5, col: "#e8d8ff", q: .45, dk: .9, bo: 1.1},
+    {s: "オーロラと いなずま", nb: 4, nf: 2, col: "#b8ffe8", q: .2, dk: .2, bo: 0, aur: 1},
+    {s: "ふわふわ ひかりの あめ", nb: 3, nf: 3, col: "#ffd8f0", q: .1, dk: .1, bo: 0, conf: 1},
+    {s: "ぜんりょく あらし", nb: 9, nf: 7, col: "#ffffff", q: 1, dk: .65, bo: .9, big: 1},
+    {s: "ひみつの あおい いなずま", nb: 6, nf: 3, col: "#9ad0ff", q: .45, dk: .4, bo: 1.0, aur: 1},
+    {s: "ラッキー ゴールドの いなずま", nb: 5, nf: 5, col: "#ffe27a", q: .5, dk: .2, bo: 0, conf: 1, big: 1}
+];
 export const floorOf = (y, a) => clamp(Math.round((y - a.y0) / (a.H - a.y0) * 99 + 1), 1, 100);   // 1〜100かい
 export function pickPat(g){ const sv = g.sv || {}, last = sv.twPat; let k = Math.floor(Math.random() * PAT.length); if(k === last) k = (k + 1 + Math.floor(Math.random() * (PAT.length - 1))) % PAT.length; if(g._twPat != null) k = g._twPat | 0; sv.twPat = k; return k; }
 
 // ---- エレベーターの じかんわり（E＝のりこんでからの びょう）----
 export const TM = {rise1: 1.6, stop1: 6.6, go2: 9.4, top: 15.4, open: 16.2, view: 17.3, warn: 22.2, close: 23.2, d1: 25.6, d2: 27.8, shout: 28.4, fall: 30.4, photo: 31.3, land: 33.3, bounce: 34.6, rest: 35.8, open2: 36.3, bye: 36.8, again: 41.5, end: 43.6};
+// ---- ドア：しまるのは「のりこみ」「レベルの ちらちら」「らっかの まえの ガクン」の みじかい 3かい だけ（それぞれ 2〜3びょう）。ほかは ずっと あいている（しゃしんも あいた まま）----
+export const DOOR_SHUT = [[-1, 2.4], [6.5, 8.7], [TM.close, TM.close + 2.2]];
+export function doorOpen(E){
+    let c = 0; for(const [s0, e0] of DOOR_SHUT){ c = Math.max(c, clamp((E - s0) / .45, 0, 1) - clamp((E - e0) / .45, 0, 1)); }
+    return clamp(1 - c, 0, 1);
+}
 const rs = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
 // ===================================================================================
@@ -150,11 +171,13 @@ export const tower = {
     init(g, R, a){
         const slot = R.slot = slotNow(g); R.sea = dfSeason(g); R.pat = pickPat(g); R.P = PAT[R.pat]; R.tw = {slot, sea: R.sea, pat: R.pat, y: a.y0, ph: "lobby", turns: 0, photo: 0, E: -1};
         R.ph = "lobby"; R.turns = 0; R.canTurn = false; R.canT = 0; R.gA = 0; R.gTgt = 0; R.gV = 0; R.vq = []; R.said = []; R.F = {}; R.pa = true; R.tl = 0; R.rings = []; R.tw0 = -1; R.e0 = -1; R.fw = []; R.done = false;
-        R.A.env = "tower_lobby"; R.A.music = "tower"; R.flick = 0; R.shk = 0; R.fov = 74; R.hand = 0; R.light = 0;
+        R.A.env = "tower_lobby"; R.A.music = "tower"; R.skipReq = false; R.bolt = null; R.thq = []; R.flick = 0; R.shk = 0; R.fov = 74; R.hand = 0; R.light = 0;
         stopVoices(R); preloadVoices(ALL.filter((k) => !/^tw_2/.test(k) || k === SLOTS[slot].voice));
         bodyOn("tower", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh xfl", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
-        r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl);
+        R.h.skip = el("div", "xbtn xsk", "⏩ ナレーションを とばす（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
+        { const tk = () => { if(!R.skipReq && g.useTicket(() => (R.ph === "lobby" || R.ph === "walk") && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
+        r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
         dropInit(r, R);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 55%,rgba(30,10,0,.55) 100%)"; r.appendChild(vg);
@@ -205,6 +228,8 @@ function turnGear(g, R){
 function lobbyStep(g, R, a, dt, T, press){
     // ---- はぐるまの かいてん（ばねで ぐるっと）----
     R.gV += (R.gTgt - R.gA) * 26 * dt; R.gV *= Math.pow(.0009, dt); R.gA += R.gV * dt;
+    // ---- ナレーションを とばす（時短チケット）：声を とめて、そのまま エレベーターへ ----
+    if(R.skipReq && R.ph !== "car"){ R.skipReq = false; stopVoices(R); capHide(); R.turns = 2; R.tw.turns = 2; g.sfx("door"); fxFlash(.5, "#ffe9a0"); startCar(g, R, a); return; }
     // ---- ナレーション ----
     if(!R.F.s0 && T >= 1.2){ R.F.s0 = 1; say(g, R, "tw_00"); }
     if(R.F.s0 && !R.F.s1 && T > R.tl + .4 && laneIdle()){ R.F.s1 = 1; say(g, R, "tw_01"); R.canTurn = true; R.canT = T; g.sfx("bell"); }
@@ -224,7 +249,25 @@ function lobbyStep(g, R, a, dt, T, press){
     const b = w >= 5.0 ? clamp((w - 5.0) / .7, 0, 1) : T < 1.4 ? 1 - T / 1.4 : Math.max(0, R.flick * .5);
     R.h.blk.style.opacity = String(b);
 }
+// かみなりの よてい：てっぺんの けしき（あいだ）と らっかの あいだ。パターンごとに かず・いろ・つよさが ちがう
+function planBolts(R){
+    const F = FX[R.pat] || FX[0], r = rs(R.pat * 977 + 13), out = [];
+    const mk = (t, big) => out.push({t, az: (r() - .5) * 2.2, el: .35 + r() * .35, big: !!big, k: .75 + r() * .25});
+    const w1 = [TM.open + .9, TM.warn + 1.2], w2 = [TM.fall - .5, TM.fall + 1.9];
+    for(let i = 0; i < F.nb; i++) mk(w1[0] + (w1[1] - w1[0]) * ((i + .2 + r() * .6) / F.nb), false);
+    for(let i = 0; i < F.nf; i++) mk(w2[0] + (w2[1] - w2[0]) * ((i + .2 + r() * .6) / F.nf), false);
+    if(F.big) out.push({t: TM.fall + .3, az: 0, el: .5, big: true, k: 1});
+    out.sort((x, y) => x.t - y.t); return out;
+}
+function doBolt(g, R, b, F){
+    R.bolt = {t: g.t, az: b.az, el: b.el, col: F.col, big: b.big, seed: Math.floor(b.t * 100) + R.pat};
+    const col = F.col; fxFlash(b.big ? .95 : .5 + .3 * b.k, col); g.sfx("crash"); R.shk = Math.max(R.shk, (b.big ? .9 : .45) * (.6 + F.q * .6)); R.light = 1;
+    if(Math.random() < .6) fxBoom(b.big ? "ピカッ！！ ドーン！！" : "ピカッ！", b.big ? 1.6 : 1.0);
+    R.thq.push(g.t + (b.big ? .15 : .35));
+    if(F.dk > 0 && Math.random() < F.dk) R.flick = Math.max(R.flick, .35 + F.dk * .6);
+}
 function startCar(g, R, a){
+    R.bq = planBolts(R); R.bi = 0; R.thq = []; R.bolt = null; if(R.h && R.h.skip) R.h.skip.style.display = "none";
     R.ph = "car"; R.tw.ph = "car"; R.e0 = R.t; R.E = 0; R.A.env = "tower_cur"; setSlotEnv(R); R.F = {}; R.vq = []; R.pa = true; g.lookYaw = 0; g.lookPitch = 0; R.shk = .6;
     preloadVoices([]); g.ui.toast("🛗 ほしぞら てんもんだい ごじょうしゃ ありがとう ございます", 2600);
 }
@@ -247,6 +290,15 @@ function carStep(g, R, a, dt, T){
     at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞら てんもんだい！", 1.8); });
     at(TM.warn, "v12", () => { say(g, R, "tw_12"); g.sfx("alarm"); R.flick = 1; });
     at(TM.close, "cl", () => { g.sfx("door"); g.sfx("alarm"); R.shk = .6; });
+    at(TM.close + 2.2, "cl2", () => { g.sfx("door"); fxFlash(.5, "#ffffff"); R.shk = .5; });   // ドアは すぐ あく（ここから しゃしんまで ずっと あいている）
+    at(TM.stop1 + 2.2, "cl3", () => { g.sfx("door"); fxFlash(.3, "#ffe9a0"); });
+    { const FXc = FX[R.pat] || FX[0];
+      at(TM.open + .3, "fxn", () => { g.ui.toast("⚡ " + FXc.s, 2400); });
+      if(FXc.bo) at(TM.warn - 1.7, "bo", () => { R.blackUntil = E + FXc.bo; g.sfx("alarm"); });
+      if(FXc.conf) at(TM.photo + .3, "cf", () => confetti(R, ["✨", "⭐", "💫", "🌟"], 46));
+      while(R.bi < R.bq.length && E >= R.bq[R.bi].t){ doBolt(g, R, R.bq[R.bi++], FXc); }
+      while(R.thq.length && g.t >= R.thq[0]){ R.thq.shift(); g.sfx("rumble"); if(Math.random() < .5) fxBoom("ゴロゴロ…！", 1.2); }
+      if(FXc.q > .3 && E > TM.open && E < TM.warn && Math.random() < dt * FXc.q * 1.1){ R.shk = Math.max(R.shk, .3 + FXc.q * .25); } }
     for(const [t, k] of [[TM.d1, "d1"], [TM.d2, "d2"]]) at(t, k, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(k === "d1" ? "ガクン！" : "ガクン！！", 1.0); });
     at(TM.shout, "v30", () => { say(g, R, "tw_30"); });
     at(TM.fall - .6, "wk", () => { g.sfx("alarm"); R.flick = 1; });
@@ -271,6 +323,7 @@ function carStep(g, R, a, dt, T){
     const fk = (E > TM.stop1 + .2 && E < TM.go2 + .2) ? .8 : (E > TM.warn && E < TM.close + 1.2) ? .75 : (E > TM.fall - .7 && E < TM.fall) ? 1 : 0;
     if(fk > 0) b = Math.max(b, Math.abs(sn(E * 19 + sn(E * 7) * 3)) > .62 ? fk : 0);
     if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .8 : 0);
+    if(R.blackUntil && E < R.blackUntil) b = 1;   // ふいうちの まっくら
     if(E >= TM.end - .8) b = Math.max(b, clamp((E - (TM.end - .8)) / .7, 0, 1));
     R.h.blk.style.opacity = String(b);
     if(E >= TM.end){ R.done = true; R.doneT = T; dropReset(R); }
@@ -374,14 +427,27 @@ function lobbyScene(g, R, D){
 function carScene(g, R, D){
     const a = R.a, T = g.t, E = R.E, y = yAt(E, a, R.P), S = SLOTS[R.slot], eye = [a.c[0], y + 1.38, a.c[1] + 4.4];
     const top = clamp((E - TM.open) / 1.6, 0, 1) * (1 - clamp((E - TM.close) / 1.4, 0, 1)), mid = clamp((E - (TM.stop1 + .3)) / 1.2, 0, 1) * (1 - clamp((E - (TM.go2 - .4)) / 1.2, 0, 1));
-    const endOpen = clamp((E - TM.open2) / 1.4, 0, 1), open = Math.max(top, mid * .8, endOpen);
+    void top; void mid; const open = doorOpen(E);   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）
     carDyn(D, eye[0], y, eye[2], 0, open, S, R.flick > .3, g);
     sky(g, R, D, eye, S, T, E); seaOutside(D, eye, R, T);
+    stormFx(g, R, D, eye, T, E);
     if(R.slot === "night" || R.slot === "evening") townLights(D, eye, S, T, R.slot === "night" ? 1 : .55);
     for(const f of R.fw){ const age = T - f.t; if(age > 2.4) continue; const c0 = dirP(eye, f.az, f.el, f.rad), nn = 36, fade = age < .12 ? 1 : Math.max(0, 1 - (age - .12) / 2.2); if(age < .25) glow(D, c0, 40, [1, 1, 1], .9 * (1 - age * 3), 40);
         for(let i = 0; i < nn; i++){ const th = i / nn * TAU, ph2 = ((i * 7) % 5) / 5 * PI * .9 + .1, sp = 52 * (.7 + .3 * ((i * 13) % 7) / 7), sgn = i % 2 ? 1 : -1; const dx = cs(th) * sn(ph2), dy = cs(ph2), dz = sn(th) * sn(ph2); const q = [c0[0] + dx * sp * age * sgn, c0[1] + dy * sp * age * sgn - age * age * 5, c0[2] + dz * sp * age * sgn]; glow(D, q, 5.5 * (1 - age * .25), i % 3 ? f.c : [1, 1, 1], (R.slot === "day" || R.slot === "morning" ? .7 : .95) * fade, 5.5); } }
 }
 
+// ---- あらし（くも・オーロラ・いなずま）----
+function stormFx(g, R, D, eye, T, E){
+    const F = FX[R.pat] || FX[0], k = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - (TM.warn + 3)) / 1.5, 0, 1)) + clamp((E - (TM.fall - 1)) / 1, 0, 1) * (1 - clamp((E - (TM.fall + 2.4)) / 1, 0, 1));
+    if(k > 0 && F.nb + F.nf >= 4) cloudsFx(D, eye, T, [.55, .62, .9], .5 * clamp(k, 0, 1), 24, null);   // あらしぐも
+    if(F.aur && k > 0){ for(let i = 0; i < 34; i++){ const q = i / 33, az = -1.3 + q * 2.6, el = .3 + .16 * sn(q * 6 + T * .6); glow(D, dirP(eye, az, el, 410), 120 + 40 * sn(i * 1.3 + T), mix3([.3, 1, .7], [.7, .4, 1], q), .2 * clamp(k, 0, 1) * (.7 + .3 * sn(T * 1.4 + i)), 90); } }
+    const B = R.bolt; if(!B) return; const age = g.t - B.t, life = B.big ? .8 : .5; if(age > life) { R.bolt = null; return; }
+    const fl = age < .1 ? 1 : age < .17 ? .25 : age < .26 ? .9 : Math.max(0, 1 - (age - .26) / (life - .26)), c = (() => { const h = B.col.replace("#", ""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; })();
+    const r = rs(B.seed), n = B.big ? 20 : 14; let az = B.az, el = .98; const pts = [];
+    for(let i = 0; i < n; i++){ az += (r() - .5) * .08; el -= (B.big ? .052 : .058); pts.push([az, el]); const sz = B.big ? 17 : 11; glow(D, dirP(eye, az, el, 330), sz, [1, 1, 1], .95 * fl, sz); glow(D, dirP(eye, az, el, 330), sz * 3, c, .45 * fl, sz * 3); }
+    for(let b = 0; b < (B.big ? 3 : 1); b++){ const i0 = 4 + Math.floor(r() * (n - 8)); let a2 = pts[i0][0], e2 = pts[i0][1]; const dir = r() < .5 ? -1 : 1; for(let j = 0; j < 6; j++){ a2 += dir * (.03 + r() * .03); e2 -= .045; glow(D, dirP(eye, a2, e2, 330), 6, c, .6 * fl, 6); } }
+    glow(D, dirP(eye, B.az, .9, 330), B.big ? 520 : 280, c, (B.big ? .5 : .32) * fl, 200); glow(D, dirP(eye, B.az, .45, 360), B.big ? 900 : 600, c, .2 * fl, 300);
+}
 function sky(g, R, D, eye, S, T, E){
     const slot = R.slot, r = rs(41), W = [1, 1, 1];
     if(slot === "night"){

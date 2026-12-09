@@ -176,7 +176,7 @@ export class Game{
         if(!A.tgt){
             A.tgt = this.autoPick(); A.walkT = 0; A.stuck = 0; A.side = 0; A.lastChk = 0; A.lastPos = [this.x, this.z];
             if(!A.tgt){ this.setAuto(false); return inp; }
-            A.route = navRoute(this.x, this.z, A.tgt.board.x, A.tgt.board.z); A.ri = 0;   // みちに そって あるく（かべや 絵を すりぬけない）
+            A.route = navRoute(this.x, this.z, A.tgt.board.x, A.tgt.board.z, this.world && this.world.solids); A.ri = 0;   // みちに そって あるく（かべや 絵を すりぬけない）
             this.ui.toast("🚶 つぎは「" + A.tgt.n + "」へ いくよ", 2600); return still;
         }
         const a = A.tgt, b = a.board, dx = b.x - this.x, dz = b.z - this.z, d = Math.hypot(dx, dz);
@@ -369,7 +369,10 @@ export class Game{
                 this._dfwSolidsLoaded = true;
             }
             const ptr = DFW.move(this.x, this.z, dx, dz), F = DFW.mod.HEAPF32, idx = ptr / 4;
-            this.x = F[idx]; this.z = F[idx + 1];
+            let x = F[idx], z = F[idx + 1];
+            // wasm の しょうがいぶつは 64こ まで（それ いじょうは おぼえられない）。ワールドには 300こ いじょう あるので、のこりを ここで 判定する（かべの すりぬけ たいさく 2026-12-09）
+            { const S = this.world.solids, r = .38; if(S.length > 64){ for(let k = 0; k < 2; k++) for(let i = 64; i < S.length; i++){ const s = S[i], ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } } }
+            this.x = x; this.z = z;
             return;
         }
         const W = this.world, r = .38; let x = this.x + dx, z = this.z + dz;
@@ -488,9 +491,6 @@ export class Game{
         for(let i = 0; i < 10; i++){ const u = (T * .8 + i / 10) % 1; D.push({s: "glow", x: Math.cos(i * 2.4) * u * 2.4, y: 1 + Math.sin(u * 3.14) * 3.4, z: Math.sin(i * 2.4) * u * 2.4, w: .5, h: .5, c: [.6, .85, 1], a: .8}); }
         for(const f of this.fx){ const k = f.t / 2.5; const letters = [["A", -1.4], ["R", 0], ["E", 1.4]]; for(let i = 0; i < 6; i++) D.push({s: "star", x: Math.cos(i + f.t * 3) * (.4 + k * 2), y: 1.5 + k * 4, z: Math.sin(i + f.t * 3) * (.4 + k * 2), w: .5, h: .5, c: [1, .9, .4], a: 1 - k}); }
         if(this.sv.done){ D.push({s: "are", x: 0, y: 6.6 + Math.sin(T) * .2, z: 0, w: 7, h: 2.6, c: [1, .95, .7], a: .95}); }
-        // おとぎライド：ほしのこ・かげの まじょ
-        { const KID = [[-46.4, -14.6], [-47.6, -16.2], [-45.4, -17], [-48.6, -14.6], [-45.8, -13.6], [-61.4, -13.2], [-62.8, -14.8], [-60.2, -15.2]]; KID.forEach(([x, z], i) => D.push({m: "starkid", x, y: Math.abs(Math.sin(T * 2.2 + i)) * .35, z, yaw: Math.atan2((i < 5 ? -50 : -57) - x, -14 - z) + Math.sin(T + i) * .2}));
-          D.push({m: "witch", x: -46.2, y: 0, z: -20.9, yaw: -2.2 + Math.sin(T * .8) * .25}); }
         // ムーンシップ（のりば）と 夜空の ほし
         { const rs = riding("ship"); if(!rs) D.push({m: "skyship", x: 44, y: 1.2 + Math.sin(T * 1.2) * .25, z: -19.2, yaw: Math.PI / 2 + Math.sin(T * .5) * .08}); else { for(let i = 0; i < 70; i++){ const a = i * 2.399, r = 40 + (i * 37 % 90); D.push({s: "star", x: Math.cos(a) * r, y: 55 + (i * 53 % 70), z: Math.sin(a) * r * .9, w: 1.1 + Math.sin(T * 3 + i) * .35, h: 1.1 + Math.sin(T * 3 + i) * .35, c: [1, .95, .7], a: .85}); } } }
         // ポップタウン・スピナー
