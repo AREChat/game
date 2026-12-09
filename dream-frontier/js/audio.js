@@ -24,14 +24,24 @@ const randPool = () => { let s = "autumn"; try{ s = dfSeason(window.__df && wind
     return s === "winter" ? ["fm_xmas"] : s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance"] : ["fm_classic", "fm_entrance"]; };
 // クリスマス（ふゆ）の曲：bgm/xmas/01.mp3〜（有名クリスマス曲 26きょく）を ランダムな じゅんで つぎつぎ ながす（1きょく おわったら つぎの きょくへ）
 export const XMAS_N = 26;
+// 歌・合唱の 入った 曲は ながさない（メロディーだけの 曲に する・2026-12-09）：5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌）
+const XMAS_SKIP = {5: 1, 6: 1, 21: 1};
 let xmasCur = 0, xmasLast = 0;
 let xmasBag = [];
 const xmasName = () => {   // 26きょくを ぜんぶ 1まわり するまで おなじ 曲は 出ない（シャッフルの ふくろ）。まわりの つなぎ目でも 同じ 曲は つづけない
     if(!xmasCur){
-        if(!xmasBag.length){ xmasBag = Array.from({length: XMAS_N}, (_, i) => i + 1); for(let i = xmasBag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [xmasBag[i], xmasBag[j]] = [xmasBag[j], xmasBag[i]]; } if(xmasBag.length > 1 && xmasBag[xmasBag.length - 1] === xmasLast){ xmasBag.unshift(xmasBag.pop()); } }
+        if(!xmasBag.length){ xmasBag = Array.from({length: XMAS_N}, (_, i) => i + 1).filter((n) => !XMAS_SKIP[n]); for(let i = xmasBag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [xmasBag[i], xmasBag[j]] = [xmasBag[j], xmasBag[i]]; } if(xmasBag.length > 1 && xmasBag[xmasBag.length - 1] === xmasLast){ xmasBag.unshift(xmasBag.pop()); } }
         xmasCur = xmasBag.pop(); }
     return "xmas_" + String(xmasCur).padStart(2, "0"); };
-function resolveKey(name){ const k = resolveKey0(name); return k === "fm_xmas" ? xmasName() : k; }
+// 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
+//   cheeseq／cheeseride … チーズいせきだけ ／ mars／jupiter … ジェット・ワールドツアー（ランダムコースターの中に出る 火星・木星のコースター）だけ
+const OWN_BGM = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet"};
+function ownerNow(){ try{ const g = window.__df && window.__df.game; return g && g.mode === "ride" && g.ride && g.ride.a ? g.ride.a.id : ""; }catch(_e){ return ""; } }
+function resolveKey(name){
+    let k = resolveKey0(name);
+    if(OWN_BGM[k] && OWN_BGM[k] !== ownerNow()) k = resolveKey0("walk:center");
+    return k === "fm_xmas" ? xmasName() : k;
+}
 function resolveKey0(name){
     if(typeof name === "string" && name.indexOf("rand:") === 0){
         if(randRaw !== name){ randRaw = name; const all = randPool(); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas"){ xmasLast = xmasCur; xmasCur = 0; } try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
@@ -108,8 +118,9 @@ function getTrack(name){
         const isX = /^xmas_\d\d$/.test(name);
         const rel = isX ? ("../bgm/xmas/" + name.slice(5) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
-        audio.loop = !isX;
+        audio.loop = !isX; audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
         if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} xmasLast = xmasCur; xmasCur = 0; if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } }); audio.preload = "auto"; audio.volume = 0;
+        if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）
         audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
         tracks[name] = audio;
         return audio;
@@ -131,6 +142,7 @@ async function syncBgm(){
     if(!next){ startSynthBgm(); return; }
     if(next === activeAudio && !next.paused){ silenceOthers(next, null); next.volume = bgmVol; stopSynthBgm(); return; }
     if(next === pendingAudio) return;
+    lastSwitchAt = performance.now();
     const token = ++fadeToken, previous = activeAudio, previousVolume = previous ? previous.volume : 0, prevKey = activeKey;
     silenceOthers(next, previous);                                  // 前の前の曲が のこっていたら、ここで 止める
     const fadeMs = (RESTART[requestKey] || RESTART[prevKey]) ? 300 : 800;      // チーズいせきの 曲と ほかの曲は、ほとんど 重ねない
@@ -151,6 +163,17 @@ async function syncBgm(){
     fade(startedAt);
 }
 
+// ===== 見はり（2026-12-09）：曲は かならず 1きょくだけ =====
+//  ・うすれていく 前の曲は 切りかえの 1.5びょう いない だけ ゆるす。それ いがいで 2つ以上 鳴っていたら、いま 選ばれている 1つ いがいを 止める
+//  ・ドライブの BGM（are-bgm.js）が 鳴らしている あいだは、ゲームの 曲は ぜんぶ 止める
+let lastSwitchAt = 0;
+setInterval(() => {
+    try{
+        if(performance.now() - lastSwitchAt < 1600) return;
+        const owns = !!(window.AREBgm && window.AREBgm.owns && window.AREBgm.owns());
+        for(const name of Object.keys(tracks)){ const a = tracks[name]; if(!a.paused && (owns || (a !== activeAudio && a !== pendingAudio))){ a.pause(); a.volume = 0; } }
+    }catch(_e){}
+}, 1000);
 export const Snd = {
     init(){
         try{ window.addEventListener("are-dfdate", () => { const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } }); }catch(_e){}
