@@ -72,7 +72,7 @@ let ok = 0, ng = 0; const t = (n, c, note) => { if(c) ok++; else { ng++; console
   // ---- 新しい版
   notice.ver.game = "20261206-0900"; await page.evaluate(() => localStorage.removeItem("arepwa.notice"));
   await page.reload(); await page.waitForSelector("#grid .card"); await page.waitForTimeout(1800);
-  t("新しい版の ボタン", /新しい版があります/.test(await page.evaluate(() => (document.getElementById("arePwaUpd") || {}).innerText || "")));
+  t("新しい版の しらせ（右上の「更新あり」ボタンが光り、ふきだしで 知らせる）", /更新/.test(await page.evaluate(() => (document.getElementById("arePwaUpd") || {}).innerText || "")) && await page.evaluate(() => !!document.querySelector(".are-upd-btn.have")), await page.evaluate(() => ({bar: (document.getElementById("arePwaUpd") || {}).innerText, btn: (document.getElementById("arePwaUpdBtn") || {}).className})));
   t("エラーなし", errs.length === 0, errs);
   console.log("OK", ok, "NG", ng); await b.close(); process.exit(ng ? 1 : 0);
 })();
