@@ -37,18 +37,18 @@ export function plan(seed, t0, t1, gap, mix, loudMax){
     return ev;
 }
 // いまの ゆれ（足しあわせ）。 events が なければ ぜんぶ 0
-export function at(events, u){
+export function at(events, u, calm){   // calm＝true：うえしたの ゆれ（ガタン）・ふるえ・よこゆれを カメラに ださない（チーズいせき・コスモクルーズ。2026-12-09）
     const o = {roll: 0, pitch: 0, yaw: 0, dx: 0, dy: 0, fov: 0, shake: 0, on: null, ph: 0};
     if(!events) return o;
     for(const e of events){
         const k = (u - e.t) / e.d; if(k < 0 || k > 1) continue; const K = KINDS[e.k], a = e.amp, s = sn(k * PI), q = ease(k);
         if(K.roll) o.roll += K.roll * e.dir * (e.k === "spin" ? q : s) * (e.k === "spin" ? 1 : a);
-        if(K.pitch) o.pitch += K.pitch * (e.k === "loop" ? q : s) * (e.k === "loop" ? 1 : a);
+        if(K.pitch && !(calm && e.k === "jolt")) o.pitch += K.pitch * (e.k === "loop" ? q : s) * (e.k === "loop" ? 1 : a);
         if(K.yaw) o.yaw += K.yaw * e.dir * s * a;
-        if(K.dx) o.dx += K.dx * e.dir * s * a;
-        if(K.dy) o.dy += K.dy * s * a;
+        if(K.dx && !calm) o.dx += K.dx * e.dir * s * a;
+        if(K.dy && !(calm && e.k === "jolt")) o.dy += K.dy * s * a;
         if(K.fov) o.fov += K.fov * s * a;
-        if(K.shake) o.shake += K.shake * s * a;
+        if(K.shake && !calm) o.shake += K.shake * s * a;
         o.on = e; o.ph = k;
     }
     o.shake = Math.min(1.6, o.shake); return o;

@@ -13,6 +13,7 @@ import {STORIES} from "./df-x-cosmo-story.js";   // ものがたり フライト
 import {spriteReady, spriteImage} from "./df-sprites.js";
 import {buildCosmo, COLS, GAG_NAMES, ROCK_COLS, rng2} from "./df-x-cosmo-art.js";
 import {ZONES} from "./df-data.js";
+import {impactFx} from "./df-x-impactfx.js";
 import {TL, plan, at as chaosAt, fire as chaosFire, shout, isLoud, COSMO_SHOUT, KINDS} from "./df-x-thrill.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 const SP = [4000, 8400];            // 宇宙の 場面の げんてん（モデルは ぜんぶ dyn で 出す）
@@ -317,7 +318,7 @@ export const cosmo = {
         // ---- ふねの うごき ----
         let mx = inp.mx || 0, my = inp.my || 0; if(R.auto) { const c = autopilot(R, S, u); mx = c[0]; my = c[1]; }
         // パイロットが てきとうに ハンドルを きる（じぶんで うごかしても ぐらぐら ゆれる）
-        { const C = R.ch = chaosAt(S.evs, u); mx += .35 * sn(g.t * 2.7 + S.id) + C.dx * .12; my += .25 * sn(g.t * 2.1 + S.id * 2) + C.dy * .08; mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
+        { const C = R.ch = chaosAt(S.evs, u, true); mx += C.dx * .12; my += C.dy * .08;   // パイロットの ふらふら ハンドル（ゆっくりした 横ゆれ）は やめた（2026-12-09） mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
           chaosFire(S.evs, u, (e) => thrillStart(g, R, S, e));
           if(R.pend){ if(u > R.pend.until || u > 55) R.pend = null; else if(shoutTry(g, R, S, R.pend.k)) R.pend = null; } }
         const boostNow = (inp.act && R.boostCd <= 0 && !R.auto) || (R.auto && R.boostCd <= 0 && ((u * 3) | 0) % 25 === 0 && u > 8);
@@ -331,7 +332,7 @@ export const cosmo = {
         for(const o of S.o){
             if(o.got || o.hit && o.t === "hz" && u - o.hitU < 1.2) continue; const p = posOf(o, u), dz = p[2] - z; if(Math.abs(dz) > 6) continue;
             if(o.t === "ring" || o.t === "gate"){ if(Math.abs(dz) < 1.6){ const ok = o.t === "ring" ? Math.hypot(p[0] - R.px, p[1] - R.py) < o.r - .3 + (mag > 1 ? 1.4 : 0) : (Math.abs(p[0] - R.px) < 2.1 && Math.abs(p[1] - R.py) < 2.6); if(ok){ o.got = 1; g.sfx("sparkle"); fxAdd(R, g.t, R.px, R.py, 7, o.t === "ring" ? S.pal.c1 : S.pal.c2, 30, 1.25); fxFlash(.1, hex(S.pal.c1)); } } }
-            else if(o.t === "hz"){ const rr = o.r + .85, near = o.vert ? Math.abs(p[0] - R.px) < rr && Math.abs(dz) < 1.4 : (Math.hypot(p[0] - R.px, p[1] - R.py) < rr && Math.abs(dz) < Math.min(rr, 2.4)); if(near){ o.hit = 1; o.hitU = u; R.hits++; R.shake = .06; R.fanT = .5; R.hitSw = .5; g.sfx(R.hits % 2 ? "hit" : "crash"); fxFlash(.22, "#ff9a5a"); fxAdd(R, g.t, R.px, R.py, 5, [1, .62, .3], 26, 1); react(g, R, S, u, Math.random); } }
+            else if(o.t === "hz"){ const rr = o.r + .85, near = o.vert ? Math.abs(p[0] - R.px) < rr && Math.abs(dz) < 1.4 : (Math.hypot(p[0] - R.px, p[1] - R.py) < rr && Math.abs(dz) < Math.min(rr, 2.4)); if(near){ o.hit = 1; o.hitU = u; R.hits++; R.shake = 0; R.fanT = .5; R.hitSw = .5; g.sfx(R.hits % 2 ? "hit" : "crash"); impactFx(g, "cosmo", "hit", {s: 1}); fxFlash(.22, "#ff9a5a"); fxAdd(R, g.t, R.px, R.py, 5, [1, .62, .3], 26, 1); react(g, R, S, u, Math.random); } }
         }
         // ---- こえ・ギャグ・こうか ----
         while(S.si < S.sched.length && u >= S.sched[S.si].t){ const q = S.sched[S.si++]; if(q.warp && u > 57) continue; speak(g, R, q.file, q.who, q.text, q.dur, false, {keep: true}); }
@@ -362,7 +363,8 @@ export const cosmo = {
         const tx = E[0] - R.pvx * .35, ty = E[1] + R.pvy * .22, tz = E[2] + 30, dx = tx - E[0], dy = ty - E[1], dz = tz - E[2];
         const C = R.ch || {roll: 0, pitch: 0, yaw: 0, dx: 0, dy: 0, fov: 0, shake: 0}, sh2 = sh + C.shake * .05;
         const roll = -R.pvx * .010 + C.roll;   // 横ゆれ（ワームホールの ゆらぎ・ふるえ）は やめた（2026-12-07）
-        return {eye: [E[0] + C.dx, E[1] + C.dy + (Math.random() - .5) * sh2 * 1.6, E[2]], yaw: Math.atan2(dx, dz) + g.lookYaw + C.yaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch + C.pitch, roll, fov: R.fov + C.fov};
+        void sh2; return {eye: [E[0], E[1], E[2]],   // うえしたの ふるえ・よこゆれは なし（かわりに 演出：df-x-impactfx.js）
+         yaw: Math.atan2(dx, dz) + g.lookYaw + C.yaw, pitch: Math.atan2(dy, Math.hypot(dx, dz)) + g.lookPitch + C.pitch, roll, fov: R.fov + C.fov};
     },
     dyn(g, R, D){
         const i0 = D.length; dynAll(g, R, D); picSwap(R, D);
@@ -377,11 +379,11 @@ export const cosmo = {
 // ぐるぐる・ストン・ぐらっ…が はじまった しゅんかん：ふねを ふっとばし、こうかおんと フラッシュ、そして パイロットの ひめい
 function thrillStart(g, R, S, e){
     const K = e.k, dir = e.dir;
-    if(K === "lurch" || K === "whip" || K === "bank"){ R.pvx += dir * (K === "whip" ? 22 : 16); g.sfx("whoosh"); }
-    else if(K === "drop"){ R.pvy -= 14; g.sfx("whoosh"); g.sfx("drop"); fxFlash(.28, "#cfe6ff"); }
-    else if(K === "spin" || K === "loop"){ R.pvx += dir * 10; g.sfx("warp"); g.sfx("whoosh"); fxFlash(.22, hex(mix3(S.pal.c1, [1, 1, 1], .6))); }
-    else { R.pvy += (dir > 0 ? 9 : -9); g.sfx("hit"); }
-    R.shake = Math.max(R.shake, .05 + .03 * KINDS[K].shake);
+    if(K === "lurch" || K === "whip" || K === "bank"){ R.pvx += dir * (K === "whip" ? 8 : 6); g.sfx("whoosh"); }
+    else if(K === "drop"){ R.pvy -= 6; g.sfx("whoosh"); g.sfx("drop"); fxFlash(.28, "#cfe6ff"); }
+    else if(K === "spin" || K === "loop"){ R.pvx += dir * 5; g.sfx("warp"); g.sfx("whoosh"); fxFlash(.22, hex(mix3(S.pal.c1, [1, 1, 1], .6))); }
+    else { R.pvy += (dir > 0 ? 3 : -3); g.sfx("hit"); }
+    R.shake = 0; impactFx(g, "cosmo", K, {s: isLoud(K) ? 1.2 : .9});   // カメラは ゆらさず、リング・ほしの はじけ・効果音で あらわす
     // しゃべっている さいちゅう・つぎの せりふが ちかい ときは ひめいを がまん（声が かさならない／待たせない）。 がまんした ときは 3びょうだけ あきを まって もういちど ためす
     if(e.t < 4 || e.t > 55) return; if(!shoutTry(g, R, S, K)) R.pend = {k: K, until: R.u + 3.2};
 }
