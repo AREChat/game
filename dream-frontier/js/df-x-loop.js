@@ -3,6 +3,7 @@
 //  カメラは レールに ぴったり ついて、さかさまの ときも ちゃんと さかさまに なる。ネオンの リングを くぐろう！
 //  E（スマホは 🙌ボタン）で ばんざい！ 3かい いじょうで ボーナス。さいごまで のると スタンプ。ゆっくり おりる ときは Q / Fn。
 import {TAU, clamp, lerp, wrapPi, root, clearRoot, el, bodyOn} from "./df-xlib.js";
+import {aheadDyn} from "./df-ahead.js";
 import {buildCourse, simulate, sampleAt, frame, sAtTime, speedAt, gAt} from "./df-x-loop-track.js";
 
 export const CX = 1300, CZ = -1300, OX = CX + 60, OZ = CZ - 140;
@@ -80,6 +81,7 @@ export const loop = {
     },
     dyn(g, R, D){
         const T = R.T, t = g.t;
+        if(R.T) aheadDyn(g, R, D, (off) => { const s2 = R.s + off; if(s2 < 2 || s2 > R.T.total - 3) return null; const st = sampleAt(R.T, s2); return {x: st.x + OX, y: st.y - .05, z: st.z + OZ, yaw: st.psi, pit: st.th}; });
         RING_S.forEach((s, i) => { if(R.ringGot[i] && R.s - s < 1.2 && R.s >= s){ const st = sampleAt(T, s), k = (R.s - s) / 1.2; for(let q = 0; q < 8; q++){ const a = q / 8 * TAU, fr = frame(st); D.push({s: "star", x: st.x + OX + fr.Rt[0] * Math.cos(a) * 3.7 * (1 + k), y: st.y + fr.Rt[1] * Math.cos(a) * 3.7 * (1 + k) + fr.U[1] * Math.sin(a) * 3.7 * (1 + k), z: st.z + OZ + fr.Rt[2] * Math.cos(a) * 3.7 * (1 + k), w: .9, h: .9, c: [1, .9, .4], a: 1 - k}); } } });
     },
     hud(R){ return "スピード " + Math.round(R.v * 3.6) + "km/h　リング " + R.rings + "/" + RING_S.length + (R.up < -.25 ? "　さかさま！" : ""); },
