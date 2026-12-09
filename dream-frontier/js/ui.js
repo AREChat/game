@@ -1,6 +1,6 @@
 // ===== 画面（HUD・会話・メニュー）。DOM だけ。エンジンには ふれない =====
 import {medalUrl, inkUrl, openAlbum} from "./df-album.js";
-import {ATTRACTIONS, SHOWN, STAMPS, AREA_NAMES} from "./df-data.js";
+import {ATTRACTIONS, SHOWN, STAMPS, AREA_NAMES, closedOf} from "./df-data.js";
 import {waitMinutes, hasQueue, dayCurve, history, mood, fmtDate, jokeNote, started, daysSince, OPEN_H, LAUNCH} from "./df-wait.js";
 const $ = (id) => document.getElementById(id);
 export class UI{
@@ -32,14 +32,14 @@ export class UI{
         let h = "<h2>🌀 瞬間移動</h2><p class='hint'>行き先を えらぶと、そのアトラクションの 入口まで 一しゅんで とぶよ。（✓＝スタンプ ずみ）</p><div class='tp'>";
         Object.keys(AREA_NAMES).forEach((k) => {
             if(!groups[k]) return;
-            h += "<h3>" + AREA_NAMES[k] + "</h3><div class='tpg'>" + groups[k].map((a) => "<button type='button' data-tp='" + a.id + "'>" + (g.sv.stamps[a.id] ? "✓ " : "") + a.n + "</button>").join("") + "</div>";
+            h += "<h3>" + AREA_NAMES[k] + "</h3><div class='tpg'>" + groups[k].map((a) => "<button type='button' data-tp='" + a.id + "'>" + (closedOf(a) ? "🚧 " : (g.sv.stamps[a.id] ? "✓ " : "")) + a.n + (closedOf(a) ? "（" + closedOf(a).kind + "）" : "") + "</button>").join("") + "</div>";
         });
         this.open(h + "</div>");
         this.el.modal.querySelectorAll("[data-tp]").forEach((b) => b.onclick = () => { const id = b.dataset.tp; this.close(); go(id); });
     }
     showStamps(g){
         const STAMPIMG = {cheese: "cheese_stamp", cosmo: "cos_stamp"}, CARDIMG = {cheese: "cheese_card", cosmo: "cos_card"};
-        const rows = SHOWN.filter((a) => a.kind !== "show").map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (medalUrl(a.id) ? "<img src='" + medalUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.4)") + "'>" + (g.sv.stamps[a.id] && inkUrl(a.id) ? "<img src='" + inkUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;margin-left:2px'>" : "") : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
+        const rows = SHOWN.filter((a) => a.kind !== "show").map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (medalUrl(a.id) ? "<img src='" + medalUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.4)") + "'>" + (g.sv.stamps[a.id] && inkUrl(a.id) ? "<img src='" + inkUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;margin-left:2px'>" : "") : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + (closedOf(a) ? " 🚧 " + closedOf(a).text : "") + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
         this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p><p><button id='dfAlbumBtn' class='btn'>📖 ずかんを ひらく</button></p>");
         { const bt = this.el.modal.querySelector("#dfAlbumBtn"); if(bt) bt.onclick = () => openAlbum(this, g); }
     }
