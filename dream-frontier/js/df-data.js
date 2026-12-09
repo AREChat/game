@@ -177,9 +177,21 @@ export const STAMPS = SHOWN.filter((a) => a.kind !== "show").map((a) => a.id);  
 //   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞら てんもんだい）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
 //   2026-12-06：コスモクルーズ（ものがたり フライト）／バードスプラッシュ（フェイントは のぼり→たいら）／ぜんぶの のりもの（きせつの えんしゅつ＋ひづけ せってい）→ ぜんぶ +1
 //   2026-12-09：チーズいせき（ゆれを やめて えんしゅつ・おとへ／びっくりばこの だまし絵）／コスモクルーズ（ゆれを やめて えんしゅつ・おとへ）／バードスプラッシュ（フェイントの てっぺんで カメラを 下に むけない）→ この3つを +1（☑が はずれ、また ぜんぶ そろえるまで「むせいげん」は きえる）
-const ATTR_VER0 = {cosmo: 4, cheese: 3, drop: 4, ghost: 4, splash: 3};   // 2026-12-09：drop（ドアは みじかく・かみなり・10パターン・はじめの ナレーションを とばす）と ghost（まえぶたいを とばす）を +1
+const ATTR_VER0 = {cosmo: 4, cheese: 3, drop: 4, ghost: 4, splash: 4};   // 2026-12-09：drop（ドアは みじかく・かみなり・10パターン・はじめの ナレーションを とばす）と ghost（まえぶたいを とばす）を +1
 export const ATTR_VER = Object.fromEntries(STAMPS.map((id) => [id, (ATTR_VER0[id] || 1) + 1]));
 export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
+// ---- 改装中・点検中（2026-12-10）：ほんとうに 動かせない アトラクションだけを ここに 書く。期限は 12/30 まで。
+//   ・早く なおったら、その行を けすだけで あく。「たぶん 動く」では あけない（テストで たしかめた ものだけ）。
+//   ・いりぐちで かんばんが 出る／のれない／オートプレイと ランダムコースターの 対象から はずれる。
+//   ・書きかた： id: {kind: "改装中" か "点検中", note: "ひとこと（任意）"}
+export const CLOSED_UNTIL = "2026-12-30";   // この日の おわり（日本時間）まで
+export const CLOSED = {};
+export function closedOf(a, now){
+    const id = typeof a === "string" ? a : a && a.id, c = id && CLOSED[id]; if(!c) return null;
+    const end = new Date(CLOSED_UNTIL + "T23:59:59+09:00").getTime(); if((now ? +now : Date.now()) > end) return null;
+    return {kind: c.kind || "改装中", note: c.note || "", until: CLOSED_UNTIL, text: "2026年12月30日まで " + (c.kind || "改装中")};
+}
+
 
 export const QUARTET = [
     {id: "rihito", name: "理人（りひと）", look: {shirt: "#3b6fd8", hair: "#2a2a30", style: "short", accent: "#ffd24a"}, at: [-13, 17], yaw: 1.2,
