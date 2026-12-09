@@ -7,6 +7,7 @@ import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip} fr
 import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
+import {aheadDyn} from "./df-ahead.js";
 import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark} from "./df-x-cheese-art.js";
@@ -135,6 +136,7 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
+        if(t >= QT && R.V && R.V.k !== 0) aheadDyn(g, R, D, (off) => { const s2 = R.V.s + off, P0 = RP.P; if(s2 < 2 || s2 > P0.total - 3) return null; const c = P0.at(s2); return {x: c[0], y: c[1] + .05, z: c[2], yaw: hdg(P0, s2, .7), pit: 0}; }, {model: "ch_jeep"});
         const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y + .05 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };

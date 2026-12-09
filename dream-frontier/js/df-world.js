@@ -194,6 +194,8 @@ export function buildWorld(){
     for(const q of QUARTET) person("npc_" + q.id, q.look);
     const cols = ["#e85a6a", "#4a8ad8", "#4aa84a", "#e0a030", "#9a5ad8", "#e07a3a"], hairs = ["#2a2a30", "#5a3a20", "#caa070", "#222", "#8a4a2a"];
     for(let i = 0; i < 6; i++) person("guest" + i, {shirt: cols[i], hair: hairs[i % 5], style: ["short", "long", "spiky", "bun", "short", "long"][i], accent: "#ffffff"});
+    // 前を走る ほかの おきゃくさんの のりもの（df-ahead.js）：3いろ
+    for(let i = 0; i < 3; i++){ const c = ["#ff6a8a", "#4aa8ff", "#ffc84a"][i], m = model("ahcar" + i); box(m.prims, 0, 0, 0, 1.7, .34, 3.1, "#3a3f5c"); box(m.prims, 0, .34, 0, 1.8, .42, 3.0, c); box(m.prims, 0, .76, -1.5, 1.8, .6, .18, c); box(m.prims, 0, .76, 1.45, 1.6, .22, .2, "#fff6e0"); box(m.prims, -.97, .76, 0, .1, .22, 2.8, "#fff6e0"); box(m.prims, .97, .76, 0, .1, .22, 2.8, "#fff6e0"); box(m.prims, -.9, .5, -1.0, .2, .5, .2, "#c8c8d8"); box(m.prims, .9, .5, -1.0, .2, .5, .2, "#c8c8d8"); sph(m.prims, 0, .5, 1.62, .13, "#ffe27a", 1, 6); }
     // ナビ（ふわふわ ほし）
     const P2 = (P, x, y, z, a) => P.push({t: "c", x, y, z, rt: 0, rb: .07, h: .3, seg: 4, c: "#ff8ac0", rz: 1.5708, ry: -a});
     { const n = model("navi"); sph(n.prims, 0, 0, 0, .2, "#ffd24a", 1, 8); for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283; P2(n.prims, Math.cos(a) * .3, -.04, Math.sin(a) * .3, a); } }
@@ -251,6 +253,22 @@ export function buildWorld(){
     if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -69.5, h: 11, w: 20, yaw: 0, two: true}); sol(86, -69.5, 7); }   // コスモクルーズの 基地（のりばの うしろ）
     if(propReady("chara/cos_egg_a_f")){ PR.push({img: "chara/cos_egg_a_f", x: 76, y: 0, z: -85, h: 9, w: 7.4, yaw: 0, two: true}); sol(76, -85, 3.4); if(propReady("chara/cos_egg_b_f")) PR.push({img: "chara/cos_egg_b_f", x: 70.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); if(propReady("chara/cos_egg_c_f")) PR.push({img: "chara/cos_egg_c_f", x: 81.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); }
     shift(MC2, CO[0], CO[1]);   // ほしのたまご の のりばの めじるし（おおきな たまごの 絵）
+    // --- 入園の 動線（2026-12-10）：ゲートの そと ─ 荷物検査（z=50）→ 入園ゲート（z=41）→ ゲートの 門（z=30）。まんなかの レーンは あけてある ---
+    { const staff = (x, z, c) => { box(S, x, 0, z, .7, 1.2, .45, c); sph(S, x, 1.65, z, .3, "#f6d2b0"); box(S, x, 1.85, z, .7, .22, .6, c); sol(x, z, .5); };
+      for(const sx of [-1, 1]){
+        box(S, sx * 9, 0, 50, 5.4, .12, 6, "#d8d8e2");                                              // 検査テントの ゆか
+        for(const [px, pz] of [[-2.5, -2.7], [2.5, -2.7], [-2.5, 2.7], [2.5, 2.7]]) box(S, sx * 9 + px, 0, 50 + pz, .26, 3.4, .26, "#8a6a44");
+        box(S, sx * 9, 3.4, 50, 6, .4, 6.6, sx > 0 ? "#ff6a6a" : "#4aa8ff"); box(S, sx * 9, 3.05, 50, 6, .2, 6.6, "#fff6e8");
+        box(S, sx * 4.3, .5, 50, 1.6, .5, 6, "#5a6070"); box(S, sx * 4.3, .78, 50, 1.2, .08, 5.6, "#262a34"); for(let k = -2; k <= 2; k++) box(S, sx * 4.3, .84, 50 + k * 1.1, 1.0, .06, .12, "#ffd24a");   // コンベア
+        sol(sx * 9, 50, 2.9); sol(sx * 4.3, 48.2, 1.0); sol(sx * 4.3, 51.8, 1.0);
+        staff(sx * 6.3, 47.2, sx > 0 ? "#e04a4a" : "#3a78d8");
+        // 入園ゲート：ゲートの ブース と 自動ひらき の はしら
+        box(S, sx * 9, 0, 41, 3.2, 2.8, 3, "#fff0c8"); box(S, sx * 9, 2.8, 41, 3.8, .4, 3.6, sx > 0 ? "#ffb04a" : "#5ad0a8"); box(S, sx * 9, 1.3, 39.4, 2.2, .9, .12, "#7ad8ff"); sol(sx * 9, 41, 2.3);
+        cyl(S, sx * 2.7, 0, 41, .35, .35, 1.3, "#e8e8f0", 10); sph(S, sx * 2.7, 1.45, 41, .3, "#46e6ff"); sph(GLOW, sx * 2.7, 1.45, 41, .8, "#bfe8ff"); sol(sx * 2.7, 41, .6);
+        staff(sx * 5.4, 41.8, sx > 0 ? "#ff9a3a" : "#2fa88a");
+      }
+      box(S, 0, 3.8, 41, 8.4, .07, .07, "#fff6e8"); for(let k = 0; k < 5; k++){ const x = -4 + k * 2; sph(S, x, 3.8, 41, .22, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff"][k]); }   // ゲートの まえの かざり
+    }
     if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [36, 43, 50]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
     if(has("trashcan")) for(const [x, z] of [[-21, 1.5], [21, 1.5], [-3.5, 20], [3.5, 20]]){ prop("trashcan", x, z, 1.4); shadow(x, z, .7); sol(x, z, .5); }
     if(has("balloons")) for(const [x, z] of [[-6.5, -9.5], [6.5, -9.5], [-3.2, 29], [3.2, 29]]){ prop("balloons", x, z, 3.3); }
