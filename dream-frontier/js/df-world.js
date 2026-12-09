@@ -194,6 +194,8 @@ export function buildWorld(){
     for(const q of QUARTET) person("npc_" + q.id, q.look);
     const cols = ["#e85a6a", "#4a8ad8", "#4aa84a", "#e0a030", "#9a5ad8", "#e07a3a"], hairs = ["#2a2a30", "#5a3a20", "#caa070", "#222", "#8a4a2a"];
     for(let i = 0; i < 6; i++) person("guest" + i, {shirt: cols[i], hair: hairs[i % 5], style: ["short", "long", "spiky", "bun", "short", "long"][i], accent: "#ffffff"});
+    // 前を走る ほかの おきゃくさんの のりもの（df-ahead.js）：3いろ
+    for(let i = 0; i < 3; i++){ const c = ["#ff6a8a", "#4aa8ff", "#ffc84a"][i], m = model("ahcar" + i); box(m.prims, 0, 0, 0, 1.7, .34, 3.1, "#3a3f5c"); box(m.prims, 0, .34, 0, 1.8, .42, 3.0, c); box(m.prims, 0, .76, -1.5, 1.8, .6, .18, c); box(m.prims, 0, .76, 1.45, 1.6, .22, .2, "#fff6e0"); box(m.prims, -.97, .76, 0, .1, .22, 2.8, "#fff6e0"); box(m.prims, .97, .76, 0, .1, .22, 2.8, "#fff6e0"); box(m.prims, -.9, .5, -1.0, .2, .5, .2, "#c8c8d8"); box(m.prims, .9, .5, -1.0, .2, .5, .2, "#c8c8d8"); sph(m.prims, 0, .5, 1.62, .13, "#ffe27a", 1, 6); }
     // ナビ（ふわふわ ほし）
     const P2 = (P, x, y, z, a) => P.push({t: "c", x, y, z, rt: 0, rb: .07, h: .3, seg: 4, c: "#ff8ac0", rz: 1.5708, ry: -a});
     { const n = model("navi"); sph(n.prims, 0, 0, 0, .2, "#ffd24a", 1, 8); for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283; P2(n.prims, Math.cos(a) * .3, -.04, Math.sin(a) * .3, a); } }
