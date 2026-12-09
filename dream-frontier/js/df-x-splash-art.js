@@ -30,7 +30,7 @@ export const SEC = [], LF = {};
 }
 export const XE = SEC[SEC.length - 1].x1;
 export const sec = (k) => SEC.find((s) => s.k === k);
-export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "ドキドキ ガコン ガコン…（のぼりみち）", lift5: "ドキドキ ガコン ガコン…（のぼりみち）", lift6: "くらやみの のぼりみち…", lift7: "さいごの おかの ふもと…"};
+export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "ドキドキ… ひろびろ たいらな みち", lift5: "ドキドキ… ひろびろ たいらな みち", lift6: "くらやみの たいらな みち…", lift7: "さいごの たいらな みち…"};
 export function secAt(x){ for(const s of SEC) if(x < s.x1) return s; return SEC[SEC.length - 1]; }
 // ふつうの ゾーンの なかで「どの ゾーンの なかま」か（空・霧の いろの もと）
 export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk", lift4: "day", lift5: "desert", lift6: "night", lift7: "hall"};
