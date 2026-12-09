@@ -152,7 +152,7 @@
     var wanted = [];            // とめた（または ながそうと した）要素
     var ownPausing = false;
     var proto = window.HTMLMediaElement && HTMLMediaElement.prototype, origPlay = proto && proto.play, origPause = proto && proto.pause;
-    function isHostBgm(el){ try{ return el !== S.a && el.loop === true && (el.tagName === "AUDIO" || !el.videoWidth) && !el.hasAttribute("data-are-sfx") && el.tagName !== "VIDEO"; }catch(_e){ return false; } }
+    function isHostBgm(el){ try{ if(el === S.a || el.hasAttribute("data-are-sfx") || el.tagName === "VIDEO") return false; if(el.hasAttribute("data-df-bgm")) return true; return el.loop === true && (el.tagName === "AUDIO" || !el.videoWidth); }catch(_e){ return false; } }
     if(proto && origPlay){
         proto.play = function(){
             if(S.own && isHostBgm(this)){ if(wanted.indexOf(this) < 0) wanted.push(this); try{ origPause.call(this); }catch(_e){} return Promise.resolve(); }
@@ -214,11 +214,25 @@
             return true;
         });
     }
+    // ---------- ランダム再生（2026-12-09）：名前の じゅんに ならべず、シャッフルの「ふくろ」から 1きょくずつ 出す ----------
+    //  ・ふくろの 曲を ぜんぶ ながすまで 同じ 曲は でない／ふくろが からに なって つめなおす ときも、いま ながれている 曲は ふくろに 入れない（つづけて 同じ 曲が ながれない）
+    //  ・はじめの 1きょくも ランダム（いつも 1きょくめから ではない）
+    S.bag = []; S.hist = [];
+    function pickIdx(){
+        var n = S.tracks.length; if(n < 2) return 0;
+        var ok = function(i){ var t = S.tracks[i]; return !!t && !S.bad[t.id]; };
+        var bag = S.bag.filter(function(i){ return i < n && i !== S.idx && ok(i); });
+        if(!bag.length){
+            for(var i = 0; i < n; i++) if(i !== S.idx && ok(i)) bag.push(i);
+            for(var k = bag.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)), t = bag[k]; bag[k] = bag[j]; bag[j] = t; }
+        }
+        var pick = bag.shift(); S.bag = bag; return pick === undefined ? S.idx : pick;
+    }
     var ready = null;          // さいしょの 曲の じゅんび（ゆびを さわった しゅんかんに すぐ play できるように）
     function prepare(){
         if(ready || !S.tracks.length) return ready;
         var st = null; try{ st = JSON.parse(ssGet(LSK.st) || "null"); }catch(_e){}
-        var i = 0, seek = 0; if(st && S.tracks[st.i] && S.tracks[st.i].id === st.id){ i = st.i; seek = st.t || 0; }
+        var i = S.tracks.length > 1 ? Math.floor(Math.random() * S.tracks.length) : 0, seek = 0; if(st && S.tracks[st.i] && S.tracks[st.i].id === st.id){ i = st.i; seek = st.t || 0; }
         ready = loadTrack(i, seek);
         return ready;
     }
@@ -232,9 +246,10 @@
     function nextTrack(failed){
         if(!S.tracks.length) return;
         if(S.tracks.length === 1 && !failed){ try{ S.a.currentTime = 0; S.a.play(); }catch(_e){} return; }
-        loadTrack(S.idx + 1, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } });
+        S.hist.push(S.idx); if(S.hist.length > 50) S.hist.shift();
+        loadTrack(pickIdx(), 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } });
     }
-    function prevTrack(){ if(!S.tracks.length) return; loadTrack(S.idx - 1, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); }
+    function prevTrack(){ if(!S.tracks.length) return; loadTrack(S.hist.length ? S.hist.pop() : S.idx - 1, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); }
     setInterval(function(){ try{ if(S.a && !S.a.paused && S.curId) sessionStorage.setItem(LSK.st, JSON.stringify({id: S.curId, i: S.idx, t: S.a.currentTime})); }catch(_e){} }, 4000);
     document.addEventListener("visibilitychange", function(){
         S.hidden = document.hidden;
@@ -498,7 +513,7 @@
         next: function(){ S.gesture = true; nextTrack(); },
         prev: function(){ S.gesture = true; prevTrack(); },
         hold: function(v){ v = !!v; if(S.hold === v) return; S.hold = v; refreshOwner(); },
-        random: function(){ if(!S.tracks.length || S.tracks.length < 2) return; var j = S.idx; for(var n = 0; n < 6 && j === S.idx; n++) j = Math.floor(Math.random() * S.tracks.length); S.gesture = true; loadTrack(j, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); },
+        random: function(){ if(!S.tracks.length || S.tracks.length < 2) return; S.hist.push(S.idx); var j = pickIdx(); S.gesture = true; loadTrack(j, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); },
         audio: function(){ return S.a; },
         setSeason: function(x){ window.ARE_BGM_SEASON = x; return applySeason(); },
         saveAll: saveAll, clear: clearAll, refresh: function(){ return start(true); },
