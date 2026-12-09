@@ -19,7 +19,7 @@ const AT = arg("at", "board:5,gate:6,meadow:14,snow:12,desert:10,sea:12,story:10
   for(const [name, off] of AT){
     const info = await page.evaluate(async (o) => {
       const G = window.__df.game, B = window.__df.B, a = window.__df.att.find((x) => x.id === "splash"), m = await import("/dream-frontier/js/df-x-splash.js"), Z = m.sim();
-      const T0 = {board: 0, gate: Z.secT.gate, meadow: Z.secT.meadow, snow: Z.secT.snow, desert: Z.secT.desert, sea: Z.secT.sea, story: Z.secT.story, ramp1: Z.A.tx.ramp1, drop1: Z.A.tx.drop1, chase: Z.secT.chase, cave: Z.secT.cave, thorn: Z.secT.thorn, ramp3: Z.A.tx.ramp3, top3: Z.A.holdStart.top3, fin: Z.secT.fin, photo: Z.A.holdStart.photo, exit: Z.secT.exit}[o.name];
+      const T0 = {board: 0, gate: Z.secT.gate, meadow: Z.secT.meadow, snow: Z.secT.snow, desert: Z.secT.desert, sea: Z.secT.sea, story: Z.secT.story, ramp1: Z.A.tx.ramp1, drop1: Z.A.tx.drop1, chase: Z.secT.chase, cave: Z.secT.cave, thorn: Z.secT.thorn, ramp3: Z.A.tx.ramp3, top3: Z.A.holdStart.top3, fin: Z.secT.fin, photo: Z.A.holdStart.photo, exit: Z.secT.exit}[o.name] ?? Z.A.tx[o.name];   // hr4／hp4／hd4（フェイントの のぼり：はじまり／てっぺん／おちる ばしょ）も 指定できる
       G.sv.coins = 1000; G.mode = "walk"; G.ride = null; G._noQueue = true; G._noBoard = true; G.setAuto && G.setAuto(false);
       const INP = {mx: 0, my: 0, lx: 0, ly: 0, act: false, act2: false, esc: false, run: false};
       G.board(a); const R = G.ride; const target = T0 + o.off; let n = 0; while(G.mode === "ride" && R.t < target && n++ < 30000) G.update(.05, INP);

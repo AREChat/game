@@ -24,6 +24,9 @@ function holds(){
     const f = sec("fin");
     return [{x: X_BOAT0, dur: BOARD_HOLD, name: "board"}, {x: LF[3].xt, dur: 2.2, name: "top3"}, {x: f.x0 + 60, dur: 13, name: "photo"}, {x: X_END, dur: 1.4, name: "end"}];
 }
+// フェイントの のぼり（HILLS）の てっぺん〜「おちる ところ」：カメラと ボートを 下向きに させない（のぼったら たいらな みちを すすむ ように みせる。2026-12-09）
+//  ・まえは 7メートル さきを 見て カメラが かたむくので、てっぺんの おわりに 近づくと 水面を のぞきこむ ように ななめに おちて みえた
+const inHillTop = (x) => HILLS.some((n) => x >= LF[n].xl1 - 1 && x < LF[n].xd1 + 4);
 const inRamp = (x) => ALLF.some((n) => x >= LF[n].xl0 && x < LF[n].xd0);
 const inDrop = (x) => DROPS.some((n) => x >= LF[n].xd0 && x < LF[n].xd1);
 const inPool = (x) => DROPS.some((n) => x >= LF[n].xd1 && x < LF[n].xd1 + 14);
@@ -240,7 +243,9 @@ export const splash = {
     },
     camera(g, R){
         const Z = ensure(), q = R.sNow !== undefined ? {s: R.sNow, v: R.vNow} : simAt(R.t), P = path(), c = P.at(q.s), a = P.at(q.s + 2.4), b = P.at(q.s + 7), z = P.at(Math.max(0, q.s - 1.2));
-        const yaw = Math.atan2(a[0] - z[0], a[2] - z[2]), pit = Math.atan2(b[1] - c[1], Math.hypot(b[0] - c[0], b[2] - c[2])) * .86, T = g.t, sh = R.shake || 0, v = q.v;
+        const yaw = Math.atan2(a[0] - z[0], a[2] - z[2]), T = g.t;
+        let pit = Math.atan2(b[1] - c[1], Math.hypot(b[0] - c[0], b[2] - c[2])) * .86; if(inHillTop(xOfS(q.s))) pit = Math.max(pit, 0);
+        const sh = R.shake || 0, v = q.v;
         const bob = Math.sin(T * 1.7) * .035 + Math.sin(T * 2.9) * .015, rock = Math.sin(T * 1.3) * .012 + (v > 9 ? Math.sin(T * 33) * .006 * (v / 20) : 0);
         const jx = sh * (Math.random() - .5) * .5, jy = sh * (Math.random() - .5) * .4;
         return {eye: [c[0] + jx * .3, c[1] + 1.28 + bob + jy * .3, c[2] + jx * .3], yaw: yaw + g.lookYaw, pitch: pit - .05 + g.lookPitch + sh * Math.sin(T * 38) * .03, fov: 72 + clamp(v / 20, 0, 1) * 13 + sh * 5 + (R.slA || 0) * 16, roll: rock + sh * .05 * Math.sin(T * 27) + (R.slA || 0) * .035 * Math.sin(T * 11)};
@@ -248,7 +253,7 @@ export const splash = {
     dyn(g, R, D){
         const Z = ensure(), T = g.t, t = R.t, q = R.sNow !== undefined ? {s: R.sNow, v: R.vNow} : simAt(t), xB = xOfS(q.s), cam = splash.camera(g, R).eye;
         // ---- ボート と ヒロ・ユウ ----
-        { const p = pose(q.s + 1.25, 0), pit = p.pit, bob = Math.sin(T * 1.7) * .02;
+        { const p = pose(q.s + 1.25, 0), pit = inHillTop(xB) ? Math.max(p.pit, 0) : p.pit, bob = Math.sin(T * 1.7) * .02;
           D.push({m: "sp_log", x: p.x, y: p.y - .04 + bob, z: p.z, yaw: p.yaw, rx: -pit});
           const f = [Math.sin(p.yaw) * Math.cos(pit), Math.sin(pit), Math.cos(p.yaw) * Math.cos(pit)], hap = R.flashT !== undefined && t > R.flashT && t < R.flashT + 9;
           for(const [m, lat, ph] of [["ch_boy", .5, 0], ["ch_girl", -.5, 1.7]]){

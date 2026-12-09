@@ -1,4 +1,5 @@
 // ===== アトラクションごとの キューラインの かざり（2026-12-07）=====
+import {BOARDS} from "./df-boards.js";   // 画面に ならんで いなかった えを あつめた「コレクション ボード」（tools/make-boards.py）
 //  のりばの ひとつひとつに、テーマの いろ・おおきな かんばん・その アトラクションの キャラや ものの たちえ（img/pk/）を ならべた 専用の ホール。
 //  ホールは x=2600 から 100 ずつ よこに ならぶ（HALLS の じゅん）。
 export const QX0 = 2600, HALL_DX = 100, QZ0 = 0;
@@ -18,9 +19,11 @@ export function queueProps(has){
             const nm = S[(k++) % n]; if(!nm || !has(nm)) continue;
             out.push({img: nm, x: ox + sx * (r ? 28.2 : 23.6), y: 0, z: -8.5 + i * 5.7 + r * 2.5, h: 2.3 + (i % 3) * .3});
         }
+        // コレクション ボード：よこの かべに（1ホール 1〜2まい）。 ならんで いなかった えを ぜんぶ ここへ あつめた
+        (BOARDS[id] || []).forEach((nm, i) => { if(!has(nm)) return; const sx = i % 2 ? -1 : 1, z = cz + (i >> 1 ? 11 : -11); out.push({img: nm, x: ox + sx * 30.1, y: 2.9, z, h: 3.4, w: 3.4 * 16 / 9, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, two: true}); });   // うちがわ（ホールの なか）に 文字が まっすぐ むく
         // かべの ポスター（ぬりつぶしの 絵）：おくの かべに ならべる
         const P = th.poster || []; P.forEach((nm, i) => { if(!has(nm)) return; if(i >= 6) return; out.push({img: nm, x: ox - 22 + i * 9, y: 1.5, z: cz + 17.0, h: 3.4, yaw: Math.PI, two: true}); });
     });
     return out;
 }
-export const queuePropFiles = () => { const s = new Set(); HALLS.forEach((id) => { s.add("prop/sign_" + id); THEMES[id].stand.forEach((n) => s.add(n)); (THEMES[id].poster || []).forEach((n) => s.add(n)); }); return [...s]; };
+export const queuePropFiles = () => { const s = new Set(); Object.keys(BOARDS).forEach((k) => BOARDS[k].forEach((n) => s.add(n))); HALLS.forEach((id) => { s.add("prop/sign_" + id); THEMES[id].stand.forEach((n) => s.add(n)); (THEMES[id].poster || []).forEach((n) => s.add(n)); }); return [...s]; };

@@ -24,7 +24,7 @@ let ok = 0, ng = 0; const t = (n, c, note) => { if(c) ok++; else { ng++; console
   await page.goto(BASE + "/index.html"); await page.waitForSelector("#grid .card"); await page.waitForTimeout(1500);
   t("入口に バックアップのボタン", await page.$("#arePwaBk"));
   t("入口に ダウンロードのボタン", await page.$("#arePwaDl"));
-  t("おしらせの帯", /新ゲーム/.test(await page.evaluate(() => (document.getElementById("arePwaNotice") || {}).innerText || "")));
+  t("おしらせの帯は 廃止（出ない）", !/新ゲーム/.test(await page.evaluate(() => (document.getElementById("arePwaNotice") || {}).innerText || "")));
   // パッド接続
   await page.evaluate(() => { const e = new Event("gamepadconnected"); e.gamepad = {id: "Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)"}; window.dispatchEvent(e); });
   t("パッド接続の表示", /パッド接続/.test(await page.evaluate(() => (document.getElementById("arePwaPad") || {}).innerText || "")) && /Pro Controller/.test(await page.evaluate(() => (document.getElementById("arePwaPad") || {}).innerText || "")));

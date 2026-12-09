@@ -138,20 +138,8 @@
   function bar(id){ var o = document.getElementById(id); if(o) o.remove(); var b = el("div", BASE); b.id = id; b.setAttribute("role", "status"); document.body.appendChild(b); return b; }
   function mkbtn(t, fn, bg){ var b = el("button", "border:0;border-radius:999px;padding:6px 12px;margin-left:6px;font:700 12px system-ui,sans-serif;cursor:pointer;color:#fff;background:" + (bg || "#3d5afe"), t); b.type = "button"; b.addEventListener("click", fn); return b; }
 
-  function showNotice(n){
-    if(!SHOW || !n || !document.body) return;
-    var seen = jget("arepwa.seen", []), list = (n.items || []).filter(function(x){ return (x.app === "all" || x.app === APP) && seen.indexOf(x.id) < 0; });
-    if(!list.length) return;
-    var x = list[0], b = bar("arePwaNotice");
-    b.style.cssText += "bottom:max(14px,env(safe-area-inset-bottom));background:#fff8e1;color:#3b2a00;border:1px solid #ffc107;padding:10px 12px;";
-    var t = el("div", "font-weight:800;margin-bottom:2px", "📢 " + (x.title || tx("notice"))); b.appendChild(t);
-    if(x.body) b.appendChild(el("div", "font-weight:500;white-space:pre-wrap;word-break:break-word", x.body));
-    var row = el("div", "text-align:right;margin-top:6px");
-    function done(){ seen.push(x.id); ls("arepwa.seen", JSON.stringify(seen.slice(-100))); b.remove(); }
-    if(x.url) row.appendChild(mkbtn(T.open, function(){ try{ window.open(x.url, "_blank", "noopener"); }catch(_e){} done(); }));
-    row.appendChild(mkbtn(tx("close"), done, "#6d4c41"));
-    b.appendChild(row);
-  }
+  // おしらせ帯（📢）は 廃止（2026-12-09）：画面には出しません。関数だけ 残す（呼ばれても 何もしない）
+  function showNotice(n){ return; }
 
   // ---------- 右上の 更新ボタン（ゲーム・学習アプリの ぜんぶの ページ。チャットの 右上の 更新ボタンと おなじ 考え方）----------
   //  ・いつも 右上に「🔄 更新」。新しい版が 入っていたら「🔄 更新あり」に かわって 光る。自動では 読みこみなおさない（かならず ボタンを 押してもらう）
@@ -464,6 +452,6 @@
 
   ready(function(){
     if(APP === "game" && (HUBPAGE || document.getElementById("recBtn"))) hubTools();
-    if(SHOW){ notice(false).then(function(n){ showNotice(n); checkVersion(n); }).catch(function(){}); }
+    if(SHOW){ notice(false).then(function(n){ checkVersion(n); }).catch(function(){}); }
   });
 })();
