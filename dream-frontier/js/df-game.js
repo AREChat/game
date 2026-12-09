@@ -5,6 +5,7 @@ import {dfNow} from "./df-date.js";
 const paradeNextText = (sec) => { const m = Math.ceil(sec / 60); return m >= 120 ? "あと " + Math.floor(m / 60) + "じかん " + (m % 60) + "ふんご" : m >= 60 ? "あと 1じかん " + (m % 60) + "ふんご" : "あと " + m + "ふんご"; };
 import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrver.js）：アトラクションを 更新すると ハッシュが かわる
 import {waitMinutes, hasQueue, started as waitStarted} from "./df-wait.js";
+import {aheadDyn, pathPose} from "./df-ahead.js";
 import {yawOf, pitchOf} from "./df-path.js";
 import {navRoute} from "./df-nav.js";
 import {pathOf} from "./df-world.js";
@@ -522,6 +523,11 @@ export class Game{
         // 自分のりもの
         if(R && R.a.kind === "coaster") stageDyn(this, D);
         if(R && R.xm && R.xm.dyn) R.xm.dyn(this, R, D);
+        // 前を走る ほかの おきゃくさん（まち時間 5ふん いじょう。2026-12-10。かんらんしゃ・コスモ・タワーは のぞく）
+        if(R && this.mode === "ride"){
+            if(R.a.kind === "track" && this.paths[R.a.id] && !R.preshow){ const pa = this.paths[R.a.id]; aheadDyn(this, R, D, (off) => pathPose(pa, R.s + off, 1)); }
+            else if(R.a.kind === "coaster" && R.D && R.S){ const ss = R.S.s; if(R._ps !== undefined && Math.abs(ss - R._ps) > 1e-4) R._pd = ss > R._ps ? 1 : -1; R._ps = ss; const d2 = R._pd || 1, pa = R.D.path; aheadDyn(this, R, D, (off) => pathPose(pa, ss + off * d2, d2)); }
+        }
         // のりばに とまっている のりもの
         if(!riding("sweets")) D.push({m: "blastercar", x: -43.6, y: .9 + Math.sin(T * 1.6) * .12, z: 68, yaw: Math.PI / 2 + Math.sin(T * .5) * .08});
         for(const d of D){ if(d.m && !d.p && SPRITE_MODELS[d.m] !== undefined && spriteReady(d.m)){ d.p = d.m; d.y = Math.max(0, (d.y || 0) + SPRITE_MODELS[d.m]); } }
