@@ -33,7 +33,15 @@ const xmasName = () => {   // 26きょくを ぜんぶ 1まわり するまで �
         if(!xmasBag.length){ xmasBag = Array.from({length: XMAS_N}, (_, i) => i + 1).filter((n) => !XMAS_SKIP[n]); for(let i = xmasBag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [xmasBag[i], xmasBag[j]] = [xmasBag[j], xmasBag[i]]; } if(xmasBag.length > 1 && xmasBag[xmasBag.length - 1] === xmasLast){ xmasBag.unshift(xmasBag.pop()); } }
         xmasCur = xmasBag.pop(); }
     return "xmas_" + String(xmasCur).padStart(2, "0"); };
-function resolveKey(name){ const k = resolveKey0(name); return k === "fm_xmas" ? xmasName() : k; }
+// 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
+//   cheeseq／cheeseride … チーズいせきだけ ／ mars／jupiter … ジェット・ワールドツアー（ランダムコースターの中に出る 火星・木星のコースター）だけ
+const OWN_BGM = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet"};
+function ownerNow(){ try{ const g = window.__df && window.__df.game; return g && g.mode === "ride" && g.ride && g.ride.a ? g.ride.a.id : ""; }catch(_e){ return ""; } }
+function resolveKey(name){
+    let k = resolveKey0(name);
+    if(OWN_BGM[k] && OWN_BGM[k] !== ownerNow()) k = resolveKey0("walk:center");
+    return k === "fm_xmas" ? xmasName() : k;
+}
 function resolveKey0(name){
     if(typeof name === "string" && name.indexOf("rand:") === 0){
         if(randRaw !== name){ randRaw = name; const all = randPool(); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas"){ xmasLast = xmasCur; xmasCur = 0; } try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
