@@ -16,7 +16,7 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     g.zone = "center"; S.setBgm(g.bgmKey());
     for(const st of S.bgmStyles()){ S.setBgmStyle(st); o.fixed[st] = S.currentKey(); }
     S.setBgmStyle("auto");
-    o.cycle = []; for(let i = 0; i < 7; i++) o.cycle.push(S.cycleBgmStyle());
+    o.cycle = []; for(let i = 0; i < 8; i++) o.cycle.push(S.cycleBgmStyle());
     o.after = S.bgmStyle();
     // ライド中の きーは かわらない
     return o;
@@ -25,12 +25,12 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
   for(const m of [1, 2, 4]) for(const z of ["center", "grove", "sky", "lagoon"]) check(m === 4 ? /^xmas_\d\d$/.test(r.map[m][z]) : r.map[m][z] === win[m], "せってい " + m + " " + z + "：" + r.map[m][z]);
   check(r.map[3].center === "fm_entrance" && r.map[3].sky === "fm_entrance" && r.map[3].grove === "fm_classic" && r.map[3].lagoon === "fm_classic", "あき：" + JSON.stringify(r.map[3]));
   check(r.def === "auto", "はじめは おまかせ " + r.def);
-  check(r.styles.length === 7, "7つの スタイル");
-  const exp = {auto: "xmas_\\d\\d|fm_spring|fm_summer|fm_entrance", classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "xmas_\\d\\d", old: "town"};
+  check(r.styles.length === 8, "8つの スタイル（オーケストラを ついか）");
+  const exp = {auto: "xmas_\\d\\d|fm_spring|fm_summer|fm_entrance", classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "xmas_\\d\\d", orch: "orch_\\d\\d", old: "town"};
   for(const st of Object.keys(exp)) check(new RegExp("^(" + exp[st] + ")$").test(r.fixed[st]), "スタイル " + st + "：" + r.fixed[st]);
-  check(r.after === "auto" && r.cycle.length === 7, "ひとまわりして もどる " + r.cycle);
+  check(r.after === "auto" && r.cycle.length === 8, "ひとまわりして もどる " + r.cycle);
   // 音源ファイルが すべて ひらけて、じゅうぶんな ながさ
-  const files = await page.evaluate(async () => { const out = {}; for(const n of ["fm_classic", "fm_entrance", "fm_xmas", "fm_spring", "fm_summer"]){ out[n] = await new Promise((res) => { const a = new Audio("/dream-frontier/bgm/" + n + ".mp3"); a.preload = "metadata"; a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(-1); setTimeout(() => res(-2), 15000); }); } return out; });
+  const files = await page.evaluate(async () => { const out = {}; for(const n of ["fm_classic", "fm_entrance", "fm_spring", "fm_summer"]){ out[n] = await new Promise((res) => { const a = new Audio("/dream-frontier/bgm/" + n + ".mp3"); a.preload = "metadata"; a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(-1); setTimeout(() => res(-2), 15000); }); } return out; });
   for(const n of Object.keys(files)) check(files[n] > 500, n + " ながさ " + files[n]);
   // メニューの ボタン
   await page.evaluate(() => { const G = window.__df.game; G.mode = "walk"; });
@@ -45,8 +45,30 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const before = S.bgmStyle(); if(has) document.querySelector("[data-m='bgms']").click(); return {has, label, before, after: S.bgmStyle()};
   });
   if(!m2.skip){ check(m2.has && /BGM/.test(m2.label), "メニューに BGM ボタン " + JSON.stringify(m2)); check(m2.before !== m2.after, "ボタンで スタイルが かわる " + JSON.stringify(m2)); }
-  { const x = await page.evaluate(async () => { const o = {}; for(let i = 1; i <= 26; i++){ const n = String(i).padStart(2, "0"); const r = await fetch("/dream-frontier/bgm/xmas/" + n + ".mp3", {method: "HEAD"}); o[n] = r.status; } return o; });
-    check(Object.keys(x).length === 26 && Object.values(x).every((v) => v === 200), "クリスマスの 曲 26こ が ぜんぶ ある " + JSON.stringify(x)); }
+  { const x = await page.evaluate(async () => { const o = {}; for(let i = 1; i <= 30; i++){ const n = String(i).padStart(2, "0"); const r = await fetch("/dream-frontier/bgm/xmas/" + n + ".mp3", {method: "HEAD"}); o[n] = r.status; } return o; });
+    const miss = Object.keys(x).filter((k) => x[k] !== 200);
+    check(miss.length === 1 && miss[0] === "19", "クリスマスの 曲：19（小鳥の さえずりに きこえる曲）だけ けして、のこりは ぜんぶ ある " + JSON.stringify(miss)); }
+  { const x = await page.evaluate(async () => { const o = {}; for(let i = 1; i <= 6; i++){ const n = String(i).padStart(2, "0"); o[n] = await new Promise((res) => { const a = new Audio("/dream-frontier/bgm/orch/" + n + ".mp3"); a.preload = "metadata"; a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(-1); setTimeout(() => res(-2), 15000); }); } return o; });
+    check(Object.values(x).every((v) => v > 200), "オーケストラの 曲 6こ が ひらけて ながい " + JSON.stringify(x)); }
+  // おばけやしきの BGM（ふゆ＝クリスマス・チャイコフスキーだけ／ふゆ いがい＝有名な クラシックだけ）と、ふゆの 曲の ふくろ
+  { const o = await page.evaluate(async () => {
+      const A = await import("/dream-frontier/js/audio.js"), g = window.__df.game, S = A.Snd, res = {};
+      g.mode = "walk";
+      for(const m of [0, 1, 2, 3, 4]){ g._dfd = m; res[m] = {ghost: [], other: []};
+        for(let i = 0; i < 40; i++){ S.setBgm("rand:ghost:t" + m + "_" + i); res[m].ghost.push(S.currentKey()); }
+        for(let i = 0; i < 40; i++){ S.setBgm("rand:ride:t" + m + "_" + i); res[m].other.push(S.currentKey()); } }
+      g._dfd = 0; return res; });
+    const keys = (a) => [...new Set(a)];
+    for(const m of [1, 2, 3]) check(keys(o[m].ghost).every((k) => /^(orch_0[1-6]|fm_classic)$/.test(k)), "おばけやしき（ふゆ いがい " + m + "）は 有名クラシックだけ：" + keys(o[m].ghost));
+    for(const m of [1, 2, 3]) check(keys(o[m].ghost).every((k) => k !== "fm_entrance" && k !== "fm_summer" && k !== "fm_spring"), "おばけやしきに マーチ・なつ・はるの 曲が ない " + m);
+    const okX = (k) => { const n = +k.slice(5); return /^xmas_\d\d$/.test(k) && n >= 1 && n <= 30 && ![5, 6, 8, 19, 20, 21].includes(n); };
+    check(keys(o[4].ghost).every(okX), "ふゆの おばけやしきは クリスマス・チャイコフスキーだけ（ヴィヴァルディ・歓喜の歌・合唱・19 は ない）：" + keys(o[4].ghost));
+    check(keys(o[4].ghost).length >= 8, "ふゆの おばけやしきの 曲が いろいろ 出る " + keys(o[4].ghost).length);
+    check(keys(o[4].other).every((k) => /^xmas_\d\d$/.test(k) && ![5, 6, 19, 21].includes(+k.slice(5))), "ふゆの ほかの のりもの：19・合唱曲は ながれない");
+    check(keys(o[4].other).some((k) => [27, 28, 29, 30].includes(+k.slice(5))) || keys(o[4].other).length > 10, "ふゆの 曲に チャイコフスキー（27〜30）も はいる ");
+    for(const m of [1, 2, 3]) check(keys(o[m].other).every((k) => /^(fm_classic|fm_entrance|fm_spring|fm_summer|orch_0[1-6])$/.test(k)), "ふゆ いがいの のりもの " + m + "：" + keys(o[m].other));
+    for(const m of [1, 2, 3]) check(keys(o[m].other).some((k) => /^orch_/.test(k)), "ふゆ いがいの のりものに オーケストラが 入る " + m);
+  }
   check(errs.length === 0, "ページエラー " + errs.join("|"));
   console.log("df-bgm-e2e: OK " + ok + " / NG " + ng); await browser.close(); process.exit(ng ? 1 : 0);
 })();
