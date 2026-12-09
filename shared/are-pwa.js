@@ -29,6 +29,7 @@
     updBtnHave: {ja: "🔄 更新あり", en: "🔄 Update ready", zh: "🔄 有更新", ko: "🔄 업데이트 있음"},
     updChk: {ja: "🔄 確認中…", en: "🔄 Checking…", zh: "🔄 检查中…", ko: "🔄 확인 중…"},
     updLatest: {ja: "✓ 最新です", en: "✓ Up to date", zh: "✓ 已是最新", ko: "✓ 최신이에요"},
+    updHint: {ja: "🔄 更新データがあります。右上の「更新」ボタンを押してください", en: "🔄 An update is ready. Please press the \"Update\" button at the top right.", zh: "🔄 有可用更新。请点击右上角的「更新」按钮", ko: "🔄 업데이트가 있어요. 오른쪽 위의 「업데이트」 버튼을 눌러 주세요"},
     updNew: {ja: "🔄 新しい版が 入りました", en: "🔄 A new version was installed", zh: "🔄 已安装新版本", ko: "🔄 새 버전이 설치됐어요"},
     go: {ja: "更新する", en: "Update", zh: "更新", ko: "업데이트"},
     later: {ja: "あとで", en: "Later", zh: "稍后", ko: "나중에"},
@@ -93,7 +94,7 @@
   }
   var T = {
     get upd(){ return tx("upd"); }, get updGo(){ return tx("go"); }, get open(){ return tx("open"); }, get later(){ return tx("later"); },
-    get pad(){ return tx("pad"); }, get padOff(){ return tx("padOff"); }
+    get pad(){ return tx("pad"); }, get padOff(){ return tx("padOff"); }, get updHint(){ return tx("updHint"); }
   };
 
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(_e){} return null; }
@@ -154,7 +155,7 @@
 
   // ---------- 右上の 更新ボタン（ゲーム・学習アプリの ぜんぶの ページ。チャットの 右上の 更新ボタンと おなじ 考え方）----------
   //  ・いつも 右上に「🔄 更新」。新しい版が 入っていたら「🔄 更新あり」に かわって 光る。自動では 読みこみなおさない（かならず ボタンを 押してもらう）
-  //  ・ボタンを 押すと：更新ありなら その場で 新しい版に 入れかえる／なければ「新しい版が あるか」を 聞きにいって、なければ「✓ 最新です」
+  //  ・ボタンを 押すと：いつも Shift+Ctrl+R と おなじ（控え・ブラウザの保管分を ぜんぶ 取り直して 読みこみなおす）。更新が あるときは ボタンが 光って しらせる
   //  ・場所は CSS 変数 --are-upd-top / --are-upd-right で ゲームごとに ずらせる。<html data-upd="off"> で そのページは 出さない
   var UPD_OK = false;
   try{ UPD_OK = (APP === "game" || APP === "learn") && DS.noupd !== "1" && window.top === window && document.documentElement.getAttribute("data-upd") !== "off"; }catch(_e){}
@@ -180,16 +181,8 @@
   }
   function updClick(){
     if(updBusy) return;
-    if(updHave){ doUpdate(); return; }
-    updBusy = true; paintUpd(tx("updChk"));
-    var p = Promise.resolve();
-    try{ if("serviceWorker" in navigator) p = navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update() : null; }); }catch(_e){}
-    p.catch(function(){}).then(function(){ return notice(true).then(checkVersion).catch(function(){}); })
-     .then(function(){ return new Promise(function(res){ setTimeout(res, 1600); }); })
-     .then(function(){
-       if(updHave){ updBusy = false; paintUpd(); updHint(); return; }
-       paintUpd(tx("updLatest")); setTimeout(function(){ updBusy = false; paintUpd(); }, 1800);
-     });
+    updBusy = true; paintUpd(tx("updChk"));      // 押したら いつも Shift+Ctrl+R と おなじ（新しい版が あっても なくても、ぜんぶ 取り直して 読みこみなおす）
+    doUpdate();
   }
   function mkUpd(){
     if(updBtn || !UPD_OK || !document.body) return;
@@ -234,13 +227,28 @@
     try{ var a = window.AREAndroid; if(a){ if(a.canForceUnmute && a.canForceUnmute()) a.forceUnmuteNow(); else if(a.requestDndAccess) a.requestDndAccess(); } }catch(_e){}
   };
   // パソコン：Shift+Ctrl+R ＝ 右上の「更新」ボタンと おなじ（たまった控えを ぜんぶ 消してから 読みこみなおす）。ぜんぶの アプリ・リポジトリ きょうつう
-  function hardRefresh(){
-    var go = function(){ try{ location.reload(); }catch(_e){} };
-    var p = Promise.resolve();
-    try{ if("caches" in window) p = p.then(function(){ return caches.keys(); }).then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }); }catch(_e){}
-    try{ if("serviceWorker" in navigator) p = p.then(function(){ return navigator.serviceWorker.getRegistrations(); }).then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }); }catch(_e){}
-    p.catch(function(){}).then(go);
-  }
+  // 更新ボタン＝パソコンの Shift+Ctrl+R と同じ（2026-12-09）
+  //  ① 控え（キャッシュ）を ぜんぶ消す　② サービスワーカーを やめる　③ ブラウザの保管分（HTTPキャッシュ）も 使わず、ページと 固定名の JS・CSS を 取り直す　④ 読みこみなおす
+  //  ※ ?v=（ハッシュ）つきの ファイルは 中身が かわれば 名前が かわるので、取り直さなくても 古いものは 使われない
+  window.areHardReload = function(){
+    if(window.__areHardGo) return window.__areHardGo;
+    var done = false, finish = function(){ if(done) return; done = true; try{ location.reload(); }catch(_e){} };
+    window.__areHardGo = (async function(){
+      try{ if(window.caches){ var ks = await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); } }catch(_e){}
+      try{ if(navigator.serviceWorker){ var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){ return r.unregister(); })); } }catch(_e){}
+      try{
+        var urls = [location.href];
+        document.querySelectorAll('script[src],link[rel="stylesheet"][href]').forEach(function(n){
+          var u = n.src || n.href; try{ var x = new URL(u, location.href); if(x.origin === location.origin && !/[?&]v=/.test(x.search) && urls.indexOf(x.href) < 0) urls.push(x.href); }catch(_e){}
+        });
+        await Promise.race([Promise.all(urls.map(function(u){ return fetch(u, {cache: "reload"}).catch(function(){ return 0; }); })), new Promise(function(r){ setTimeout(r, 8000); })]);
+      }catch(_e){}
+      finish();
+    })();
+    setTimeout(finish, 12000);
+    return window.__areHardGo;
+  };
+  function hardRefresh(){ window.areHardReload(); }
   try{
     if(window.top === window && !window.__areHardKey){
       window.__areHardKey = true;
@@ -251,12 +259,9 @@
   }catch(_e){}
   function doUpdate(){
     try{ if(window.areSoundGrant) window.areSoundGrant(); }catch(_e){}
-    var go = function(){ try{ location.reload(); }catch(_e){} };
-    try{
-      if("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update() : null; }).catch(function(){}).then(function(){ setTimeout(go, 600); });
-      else go();
-    }catch(_e){ go(); }
-    notice(true).then(function(n){ if(n && n.ver) ls("arepwa.ver." + APP, String(n.ver[APP] || "")); }).catch(function(){});
+    // いまの版の番号をおぼえてから（最大1.5秒）、強制の読みこみなおし（Shift+Ctrl+R と同じ）
+    var mem = notice(true).then(function(n){ if(n && n.ver) ls("arepwa.ver." + APP, String(n.ver[APP] || "")); }).catch(function(){});
+    Promise.race([mem, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ window.areHardReload(); });
   }
   function checkVersion(n){
     if(!n || !n.ver) return;
