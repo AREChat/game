@@ -1,8 +1,8 @@
 // ===== ずかん（2026-12-07）：つくった えを ぜんぶ ここで みられる =====
 //  img/pk/ の えは ぜんぶ ここに ならぶ（スタンプちょうの メダル・スタンプ・かんばん・パレード・キャラ・アトラクションの なかま・しゃしんわく ほか）。
 import {ATTRACTIONS} from "./df-data.js";
-export const MEDAL = {wheel: 2, sky: 5, drop: 6, randcoaster: 1, parade: 20, mine: 4, ghost: 8, splash: 10, safari: 12, fairy: 13, ship: 14, cosmo: 16, worldjet: 17, sweets: 18, aurora: 19, loop: 22, cheese: 25};   // P2（まるい メダル）
-export const INK = {wheel: 2, sky: 6, drop: 7, randcoaster: 1, parade: 3, mine: 5, ghost: 9, splash: 12, safari: 14, fairy: 15, ship: 16, cosmo: 18, worldjet: 19, sweets: 20, aurora: 21, loop: 24, cheese: 27};   // P3（インクの スタンプ）
+export const MEDAL = {wheel: 2, sky: 5, drop: 6, randcoaster: 1, parade: 20, mine: 4, ghost: 8, splash: 10, safari: 12, ship: 14, cosmo: 16, worldjet: 17, sweets: 18, aurora: 19, loop: 22, cheese: 25};   // P2（まるい メダル）
+export const INK = {wheel: 2, sky: 6, drop: 7, randcoaster: 1, parade: 3, mine: 5, ghost: 9, splash: 12, safari: 14, ship: 16, cosmo: 18, worldjet: 19, sweets: 20, aurora: 21, loop: 24, cheese: 27};   // P3（インクの スタンプ）
 const nn = (n) => String(n).padStart(2, "0");
 export const medalUrl = (id) => MEDAL[id] ? "img/pk/P2/" + nn(MEDAL[id]) + ".webp" : "";
 export const inkUrl = (id) => INK[id] ? "img/pk/P3/" + nn(INK[id]) + ".webp" : "";

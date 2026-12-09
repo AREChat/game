@@ -9,7 +9,7 @@ let ok = 0, ng = 0; const check = (c, m) => { if(c) ok++; else{ ng++; console.lo
   const page = await ctx.newPage(); const errs = []; page.on("pageerror", (e) => errs.push(String(e)));
   await page.goto(BASE + "/dream-frontier/index.html"); await page.waitForFunction(() => window.__dfBoot === "ready", null, {timeout: 90000});
   await page.click("#startBtn", {timeout: 20000}).catch(() => {}); await page.waitForTimeout(2000);
-  const ids = (process.argv[2] || "wheel,sky,drop,mine,ghost,splash,safari,fairy,ship,cosmo,worldjet,sweets,aurora,loop,cheese").split(",");
+  const ids = (process.argv[2] || "wheel,sky,drop,mine,ghost,splash,safari,ship,cosmo,worldjet,sweets,aurora,loop,cheese").split(",");
   for(const id of ids){
     const r = await page.evaluate(async (id) => {
       const g = window.__df.game; g.ui.dlg = null; g.sv.coins = 99999; if(g.mode === "ride") g.endRide(false, true);
