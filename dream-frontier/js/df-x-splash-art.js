@@ -7,10 +7,10 @@ export const SX = 0, SZ = -2600;           // ステージの げんてん（STA
 export const BASE = .55, GRAV = 9.8;       // すいろの みずの たかさ／じゅうりょく（おちる はやさは ここから きまる）
 // ---------- ならび（ゾーン）----------
 //  ["ゾーン名", ながさ]  ／  ["lift", ばんごう, {up: のぼる たかさ, Ll: のぼりの ながさ, Lp: てっぺんの ながさ, Ld: おちる ながさ, Lo: プールの ながさ}]
-const ZK = 1.42;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
-const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 6.5, Ll: 15, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 8, Ll: 16, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
-    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 7, Ll: 18, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
-    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 8.5, Ll: 17, Lp: 6.6, Ld: .4, Lo: 0}],
+const ZK = 1.5;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
+const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 2.4, Ll: 15, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 2.4, Ll: 16, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
+    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 2.4, Ll: 18, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
+    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 2.4, Ll: 17, Lp: 6.6, Ld: .4, Lo: 0}],
     ["lift", 3, {up: 22, Ll: 46, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
 const ZKZ = {gate: 1.1, meadow: 1.15, snow: 1.2, thorn: 1.75};   // ゾーンごとの ばいりつ（声の ながさに あわせる：おはなしの ながい ところは ながく、けしきだけの ところは みじかく）
 const SEQ = SEQ0.map((e) => (e[0] === "lift" || e[0] === "fin" || e[0] === "exit") ? e : [e[0], Math.round(e[1] * (ZKZ[e[0]] || ZK))]);   // 「のぼり」と おまつり・でぐちは そのまま
@@ -19,10 +19,11 @@ export const DROPS = [1, 2, 3];      // 「おちる のぼり」
 export const ALLF = [1, 2, 3, 4, 5, 6, 7];
 export const XS = -16;
 export const SEC = [], LF = {};
-{ let x = XS;
+{ let x = XS, cur = 0;   // cur ＝ いまの みちの たかさ（フェイントの のぼりは「のぼったら たいらな まま」。くだらない。2026-12-09）
     for(const e of SEQ){
-        if(e[0] === "lift"){ const n = e[1], o = e[2], xl0 = x, xl1 = x + o.Ll, xd0 = xl1 + o.Lp, xd1 = xd0 + o.Ld, xp1 = xd1 + o.Lo;
-            LF[n] = {n, up: o.up, xl0, xl1, xd0, xd1, xp1, xt: xd0 - 1.2, hill: n > 3, ...o};
+        if(e[0] === "lift"){ const n = e[1], hill = n > 3, o0 = cur, o = hill ? e[2] : Object.assign({}, e[2], {up: e[2].up - o0}), xl0 = x, xl1 = x + o.Ll, xd0 = xl1 + o.Lp, xd1 = xd0 + o.Ld, xp1 = xd1 + o.Lo;
+            cur = hill ? o0 + o.up : 0;
+            LF[n] = {n, up: o.up, xl0, xl1, xd0, xd1, xp1, xt: xd0 - 1.2, hill, o0, ...o};
             SEC.push({k: "lift" + n, x0: xl0, x1: xp1}); x = xp1;
         } else { SEC.push({k: e[0], x0: x, x1: x + e[1]}); x += e[1]; }
     }
@@ -40,13 +41,17 @@ function LOF(s, x){   // ほらあなの でいりぐちで すこし はやめ�
 }
 // ---------- みちの かたち ----------
 const smooth = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+const ORD = () => ALLF.slice().sort((a, b) => LF[a].xl0 - LF[b].xl0);
+let _ORD = null;
 export function hAt(x){
-    let h = BASE;
-    for(const n of ALLF){ const f = LF[n];
-        if(x >= f.xl0 && x < f.xl1) h = BASE + f.up * smooth((x - f.xl0) / f.Ll);
-        else if(x >= f.xl1 && x < f.xd0) h = BASE + f.up;
-        else if(x >= f.xd0 && x < f.xd1) h = BASE + f.up * (1 - smooth((x - f.xd0) / f.Ld)); }
-    return h;
+    const O = _ORD || (_ORD = ORD()); let lvl = 0;
+    for(const n of O){ const f = LF[n]; if(x < f.xl0) break;
+        if(x < f.xl1) return BASE + f.o0 + f.up * smooth((x - f.xl0) / f.Ll);
+        if(x < f.xd0) return BASE + f.o0 + f.up;
+        if(f.hill){ lvl = f.o0 + f.up; continue; }        // フェイント：のぼったら そのまま たいら（くだらない）
+        if(x < f.xd1) return BASE + (f.o0 + f.up) * (1 - smooth((x - f.xd0) / f.Ld));
+        lvl = 0; }
+    return BASE + lvl;
 }
 const STRAIGHT = () => { const a = [[XS, XS + 34]]; for(const n of ALLF){ const f = LF[n]; a.push([f.xl0 - 8, f.xp1 + 6]); } const e = sec("exit"), p = sec("fin"); a.push([e.x0 - 4, XE + 6], [p.x0 + 30, p.x0 + 62]); return a; };
 const STR = STRAIGHT();
