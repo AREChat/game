@@ -89,11 +89,11 @@ function events(R){
     const tx = (x) => { const s = sOfX(x), n = Z.S.length; let lo = 0, hi = n - 1; while(lo < hi - 1){ const m = (lo + hi) >> 1; if(Z.S[m] <= s) lo = m; else hi = m; } return Z.T[hi]; };
     const m0 = sec("meadow"), sn = sec("snow"), de = sec("desert"), se = sec("sea"), st = sec("story"), ch = sec("chase"), cv = sec("cave"), th = sec("thorn"), fi = sec("fin"), g = sec("gate");
     grp(.8, ["01", "02"]);
-    grp(A.holdEnd.board + .3, ["03", "04", "05"]);
+    grp(A.holdEnd.board + .3, ST ? ST.A.concat(["05"]) : ["03", "04", "05"]);   // 4わめいがいは、その日の おはなしの テーマを ヒロが つたえる（「フォロワーを ふやす」では なく）
     grp(tx(g.x0 + 8), ["06"]);
     grp(tx(m0.x0 + 3), ST ? ST.G : ["10", "11", "12"]);
     grp(tx(sn.x0 + 2), ["20", "21", "22"]);
-    grp(tx(de.x0 + 2), ["30", "31", "32", "33"]);
+    grp(tx(de.x0 + 2), ST ? ["30", "31", "g32", "33"] : ["30", "31", "32", "33"]);   // 32＝「この ほうほうは」は フォロワーの はなし。 ほかの おはなしでは ネットぜんぱんの やくそくに
     grp(tx(se.x0 + 2), ["40", "41", "43"]);
     grp(tx(st.x0 + 2), ST ? ST.B : ["50", "51", "52", "53"]);
     // のぼり①：アカリの とうこうが ひろがる → てっぺん → おちる（カウントなし）

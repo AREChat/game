@@ -14,12 +14,13 @@ let ok = 0, ng = 0; const check = (c, m) => { if(c) ok++; else { ng++; console.l
       const sch = m.scheduleFor(n); let t = 0, maxWait = 0, overl = 0, bad = 0, ends = 0, sumDur = 0;
       for(const e of sch){ if(!(e.dur > 0.3)) bad++; const st0 = Math.max(e.t, t); maxWait = Math.max(maxWait, st0 - e.t); t = st0 + e.dur + 0.15; sumDur += e.dur; }
       const files = []; for(const e of sch){ const r = await fetch("/dream-frontier/voice/spl_" + e.id + ".mp3"); files.push(r.status === 200); }
-      out.st[n] = {k: sch.length, maxWait: +maxWait.toFixed(2), end: +t.toFixed(1), bad, files: files.filter((x) => !x).length, sumDur: +sumDur.toFixed(0), names: n === 4 ? "" : (st.BSTORY[n] || {}).names};
+      out.st[n] = {hasA: sch.some((e) => e.id === "s" + String(n).padStart(2, "0") + "_A0"), has03: sch.some((e) => e.id === "03" || e.id === "04"), has32: sch.some((e) => e.id === "32"), k: sch.length, maxWait: +maxWait.toFixed(2), end: +t.toFixed(1), bad, files: files.filter((x) => !x).length, sumDur: +sumDur.toFixed(0), names: n === 4 ? "" : (st.BSTORY[n] || {}).names};
     }
     return out;
   });
   check(R.n === 20, "20わ");
   for(let n = 1; n <= 20; n++){ const s = R.st[n]; if(!s){ check(false, "はなし" + n); continue; }
+    if(n !== 4){ check(s.hasA, "はなし" + n + " はじまりの かいわ（A）が ない"); check(!s.has03 && !s.has32, "はなし" + n + " フォロワーの せりふが のこっている"); } else check(s.has03, "はなし4 は これまでの 03");
     check(s.k >= 40, "はなし" + n + " せりふ " + s.k); check(s.files === 0, "はなし" + n + " 声ファイル ない " + s.files); check(s.bad === 0, "はなし" + n + " ながさ 0");
     check(s.maxWait <= 3.5, "はなし" + n + " 声の まち " + s.maxWait + "s"); check(s.end <= R.total + 1, "はなし" + n + " ライドの おわりを こえる " + s.end + "/" + R.total);
   }
