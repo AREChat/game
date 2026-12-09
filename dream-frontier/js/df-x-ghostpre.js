@@ -38,7 +38,9 @@ export const ghostPre = {
         stopVoices(R); preloadVoices(R.seq);
         bodyOn("ghostpre", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
-        r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl);
+        R.h.skip = el("div", "xbtn xsk", "⏩ ナレーションを とばす（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
+        { const tk = () => { if(!R.skipReq && g.useTicket(() => R.preshow && !R.xmEnd && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
+        r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 50%,rgba(10,0,20,.6) 100%)"; r.appendChild(vg);
         g.lookYaw = 0; g.lookPitch = 0;
@@ -46,6 +48,8 @@ export const ghostPre = {
     },
     update(g, R, dt, inp){
         const T = R.t, P = R.pre;
+        // ---- ナレーションを とばす（時短チケット）：声を とめて、そのまま 10の おへやの ツアーへ ----
+        if(R.skipReq && !R.xmEnd){ R.skipReq = false; R.xmEnd = true; stopVoices(R); capHide(); g.sfx("door"); fxFlash(.5, "#cfe4ff"); endPre(g, R); return; }
         if(!laneIdle()) R.tl = T;
         // ---- 声を じゅんばんに ----
         if(T > 1.0 && R.si < R.seq.length && T > R.tl + .4 && laneIdle()){
