@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {queueProps} from "./df-qthemes.js";
-import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, FAIRY_PTS, SHIP_PTS, ATTRACTIONS, QUARTET} from "./df-data.js";
+import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
 import {propReady, propAspect} from "./df-props.js";
@@ -204,24 +204,6 @@ export function buildWorld(){
 
 
     // ===== 追加ライド4つ =====
-    // (1) ひかりの もりの おとぎライド（やかた型の ダークライド）
-    { const x0 = -66, x1 = -44, z0 = -24, z1 = -6, h = 7.5, c = "#6a4a9a";
-        box(S, (x0 + -57) / 2, 0, z1 - .4, -57 - x0, h, .8, c); box(S, (x1 + -53) / 2, 0, z1 - .4, x1 + 53, h, .8, c); box(S, -55, h - 2.2, z1 - .4, 4, 2.2, .8, "#ffd24a");
-        box(S, (x0 + x1) / 2, 0, z0 + .4, x1 - x0, h, .8, c); box(S, x0 + .4, 0, (z0 + z1) / 2, .8, h, z1 - z0, c); box(S, x1 - .4, 0, (z0 + z1) / 2, .8, h, z1 - z0, c);
-        box(S, (x0 + x1) / 2, h, (z0 + z1) / 2, x1 - x0 + 1.4, .6, z1 - z0 + 1.4, "#4a2e78"); for(const [tx, tz, th] of [[x0, z1, 12], [x1, z1, 10], [-55, z0, 14]]){ if(tz === z1 && hasB("fairy_front")) continue; cyl(S, tx, 0, tz, 1.4, 1.7, th, "#9a7ad0", 8); cyl(S, tx, th, tz, 0, 2.1, 4.2, "#ff6aa8", 8); sph(GLOW, tx, th + 1.6, tz, 1.8, "#ffd2f0"); }
-        for(const sx of [-1, 1]) for(let k = 0; k < 4; k++) sph(S, -55 + sx * (3.2 + k * .5), 5.6 - k * .15, z1 - .2, .22, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff"][k]);
-        pln(S, -55, .04, -15, x1 - x0 - 2, z1 - z0 - 2, "#1c1430");
-        for(let x = x0; x <= x1; x += 1.6){ if(x > -57.5 && x < -52.5) continue; sol(x, z1 - .4, 1); sol(x, z0 + .4, 1); } for(let z = z0; z <= z1; z += 1.6){ sol(x0 + .4, z, 1); sol(x1 - .4, z, 1); }
-        // 光る木
-        const gt = (x, z, hh, col) => { cyl(S, x, 0, z, .25, .35, hh, "#4a3a5a", 6); sph(S, x, hh + .5, z, 1.0, col, 1.0); sph(GLOW, x, hh + .5, z, 1.7, col); };
-        for(const [x, z, col] of [[-52.5, -12, "#6affb8"], [-48.5, -14.5, "#8ad8ff"], [-45.5, -15.6, "#6affb8"], [-50.4, -18.7, "#c88aff"], [-54, -22.6, "#8ad8ff"], [-60, -22.6, "#6affb8"], [-64, -19.5, "#ff9ad8"], [-63.5, -12, "#8ad8ff"], [-60.6, -9.2, "#c88aff"]]) gt(x, z, 2.4, col);
-        // ガラスの おしろ（おくの かべ）
-        box(S, -55, 0, -22.8, 6, 3.4, 1.4, "#cfe8ff"); cyl(S, -57.6, 0, -22.8, .9, .9, 5.4, "#bfe0ff", 8); cyl(S, -52.4, 0, -22.8, .9, .9, 5.4, "#bfe0ff", 8); cyl(S, -57.6, 5.4, -22.8, 0, 1.2, 1.8, "#ff8ac0", 8); cyl(S, -52.4, 5.4, -22.8, 0, 1.2, 1.8, "#ff8ac0", 8); cyl(S, -55, 3.4, -22.8, 0, 2.2, 3, "#ffd24a", 8); sph(GLOW, -55, 3.2, -22.2, 3.6, "#cfe8ff");
-        // ランプ
-        for(const [x, z] of [[-57.2, -9.6], [-53, -10.2], [-47.5, -12.5], [-47.2, -21.5], [-62.5, -21.5], [-63.8, -15.8]]){ box(S, x, 0, z, .12, 2.2, .12, "#8a6a3a"); sph(S, x, 2.4, z, .28, "#fff0b0"); sph(GLOW, x, 2.4, z, 1.1, "#ffe9a0"); }
-        const sk = model("starkid"); sph(sk.prims, 0, .85, 0, .4, "#ffe34a", 1.05); sph(sk.prims, -.12, .95, .34, .06, "#2a2a40"); sph(sk.prims, .12, .95, .34, .06, "#2a2a40"); for(let i = 0; i < 5; i++){ const a = i / 5 * 6.283; cyl(sk.prims, Math.cos(a) * .45, .85 + Math.sin(a) * .45, 0, 0, .12, .3, "#ffe34a", 4); sk.prims[sk.prims.length - 1].rz = a - 1.5708; } box(sk.prims, 0, 0, 0, .4, .5, .3, "#ffb14a");
-        const wt = model("witch"); cyl(wt.prims, 0, 0, 0, .3, .9, 3.2, "#1c0f2e", 8); sph(wt.prims, 0, 3.4, 0, .45, "#2b1a40"); cyl(wt.prims, 0, 3.7, 0, 0, .65, 1.2, "#150a24", 8); box(wt.prims, 0, 3.6, 0, 1.4, .08, 1.4, "#150a24"); sph(wt.prims, -.16, 3.45, .38, .07, "#ff4aa8"); sph(wt.prims, .16, 3.45, .38, .07, "#ff4aa8"); for(const sx of [-1, 1]) box(wt.prims, sx * .95, 1.2, .1, .14, 1.6, .14, "#1c0f2e", 0, 0, sx * .5);
-    }
     // (2) ムーンシップ・フライト（乗り場と ふね）
     { box(S, 44, 0, -17, 7, .6, 6, "#8a6a4a"); for(const sx of [-1, 1]){ cyl(S, 44 + sx * 3.2, 0, -17, .15, .15, 4.4, "#c8c0b8", 6); sph(GLOW, 44 + sx * 3.2, 4.6, -17, 1.1, "#cfe8ff"); } box(S, 44, 4.4, -17, 6.8, .4, .4, "#5a8ad8"); sol(44, -18.6, 3.4);
         const m = model("skyship"); box(m.prims, 0, 0, 0, 2.4, .9, 6, "#8a5a32"); box(m.prims, 0, .9, 0, 2.7, .3, 6.3, "#ffd24a"); cyl(m.prims, 0, 1.1, 0, .14, .16, 5.4, "#6a4a2a", 6); box(m.prims, 0, 2.4, 0, .1, 3.2, 2.8, "#fff6e0"); box(m.prims, 0, 3, 0, .06, 2, 2.2, "#ffd2e8", 0, 0, 0); sph(m.prims, 0, 6.6, 0, .35, "#ffe34a"); sph(m.prims, 0, .6, 3.3, .45, "#5ac8ff"); sph(m.prims, 0, .6, -3.3, .3, "#ff6a8a"); }
@@ -262,7 +244,6 @@ export function buildWorld(){
     if(has("bench")) for(const [x, z] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]){ prop("bench", x, z, 1.5); shadow(x, z, 1.4); sol(x, z, .9); }
     // 大きな やかたの 正面の 絵（向きは 入口の 方で 固定・りょうめんに 絵）。入口の すきまは 通れるまま
     if(hasB("manor_front")) PR.push({img: "bld/manor_front", x: 79 + GO[0], y: 0, z: 12.9 + GO[1], h: 15.9, w: 40, yaw: Math.PI, two: true});   // ミステリー・マナー（入口は 北がわ）
-    if(hasB("fairy_front")) PR.push({img: "bld/fairy_front", x: -55, y: 0, z: -4.7, h: 17.4, w: 24, yaw: 0, two: true});   // ひかりの もりの おとぎ館
     if(has("cheese_gate")) PR.push({img: "prop/cheese_gate", x: GATE.x, y: 0, z: GATE.z, h: GATE.h, w: GATE.w, yaw: GATE.yaw, two: true});   // チーズいせきの もん（絵）
     if(has("cheese_sign")) PR.push({img: "prop/cheese_sign", x: SIGN.x, y: 0, z: SIGN.z, h: SIGN.h, w: SIGN.w, yaw: SIGN.yaw, two: true});   // チーズいせきの まち時間かんばん（すうじは ゲーム中に かさねる）
     if(hasB("dome_front")) PR.push({img: "bld/dome_front", x: 62 + CO[0], y: 0, z: -49.4 + CO[1], h: 12, w: 22, yaw: 0, two: true});   // コスモ・ドーム

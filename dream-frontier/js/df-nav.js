@@ -42,7 +42,26 @@ function snap(g, x, z){
 }
 
 // (sx,sz) から (tx,tz) へ：みちの うえの とおりみち（[x,z] の ならび）。みちが なければ null
-export function navRoute(sx, sz, tx, tz){
+export function navRoute(sx, sz, tx, tz, solids){
+    const R0 = navRoute0(sx, sz, tx, tz); return R0 && solids ? avoid(R0, solids) : R0;
+}
+// ルートが たてもの・かべ（円の しょうがいぶつ）の なかを とおる ところは、まわりこむ ちゅうけいてんを たす（2026-12-09：スカイ・コースト あたりで かべに ぶつかって ちかみちに なっていた）
+function avoid(R, solids){
+    const PAD = 1.25, big = solids.filter((o) => o.r >= .75);
+    for(let pass = 0; pass < 6; pass++){
+        let changed = false; const out = [R[0]];
+        for(let i = 0; i + 1 < R.length; i++){
+            const [x0, z0] = R[i], [x1, z1] = R[i + 1], dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; let hit = null, hd = 1e9;
+            if(L2 > .01) for(const o of big){ let t = ((o.x - x0) * dx + (o.z - z0) * dz) / L2; t = Math.max(0, Math.min(1, t)); const px = x0 + dx * t, pz = z0 + dz * t, d = Math.hypot(o.x - px, o.z - pz), m = o.r + PAD - .2;
+                if(d < m && t > .02 && t < .98 && d < hd){ hd = d; hit = {o, t, px, pz, d}; } }
+            if(hit){ const {o, px, pz} = hit; let nx = px - o.x, nz = pz - o.z, nl = Math.hypot(nx, nz); if(nl < .01){ nx = -dz; nz = dx; nl = Math.hypot(nx, nz) || 1; } const k = (o.r + PAD) / nl; out.push([o.x + nx * k, o.z + nz * k]); changed = true; }
+            out.push([x1, z1]);
+        }
+        R = out; if(!changed) break;
+    }
+    return R;
+}
+function navRoute0(sx, sz, tx, tz){
     if(!G) G = build();
     const g = G, S = snap(g, sx, sz), T = snap(g, tx, tz); if(!S || !T) return null;
     const N = g.nodes.length, vs = N, vt = N + 1;   // ばしょ の かりの てん（スタートと ゴール）
