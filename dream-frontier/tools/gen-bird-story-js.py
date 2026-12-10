@@ -12,7 +12,7 @@ for d in sys.argv[1:] + [HERE]:
     f = os.path.join(d, "voice_manifest.json")
     if os.path.exists(f):
         for k, v in json.load(open(f, encoding="utf-8")).items():
-            if k.startswith("spl_s") or k in ("spl_g65", "spl_g95", "spl_g116"): man[k] = v["d"]
+            if k.startswith("spl_s") or k in ("spl_g32", "spl_g65", "spl_g95", "spl_g116"): man[k] = v["d"]
 miss = 0
 def dur(k, t):
     global miss
@@ -27,7 +27,7 @@ for n, s in sorted(STORIES.items()):
             w, t, fe = parse(line); k = "s%02d_%s%d" % (n, g, i)
             lines[k] = [SUB[w], t, dur("spl_" + k, t)]; ids[g].append(k)
     meta[n] = {"title": s["title"], "names": s["names"], "ids": ids}
-for k, (v, t) in GEN.items(): lines[k] = [SUB[{"gf": "g"}[v]], t, dur("spl_" + k, t)]
+for k, (v, t) in GEN.items(): lines[k] = [SUB[{"gf": "g", "hiro": "h"}[v]], t, dur("spl_" + k, t)]
 out = ["// バードスプラッシュ 20わの おはなし（tools/bird_stories.py を tools/gen-bird-story-js.py で じどう せいせい）。 4わめ は これまでの「アカリと マユミ」（df-x-splash-lines.js）",
        "import {SPLASH_LINES} from \"./df-x-splash-lines.js\";",
        "export const BSTORY = " + json.dumps(meta, ensure_ascii=False) + ";",

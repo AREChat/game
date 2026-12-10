@@ -12,7 +12,7 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const OWN = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet"}, bad = [], good = [];
     const list = Array.isArray(atts) ? atts : Object.values(atts);
     const ids = list.map((a) => a.id);
-    for(const style of ["auto", "classic", "entrance", "spring", "summer", "xmas", "old"]){
+    for(const style of ["auto", "classic", "orch", "entrance", "spring", "summer", "xmas", "old"]){
       S.setBgmStyle(style);
       // ① 園内を あるいているとき：どの 曲名を 直接 指定しても、専用曲は 流れない
       g.mode = "walk"; g.ride = null;

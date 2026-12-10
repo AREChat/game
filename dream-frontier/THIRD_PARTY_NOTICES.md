@@ -22,11 +22,10 @@ Suno などの 生成は つかわず、**パブリックドメイン／CC0 の 
 | `fm_spring.mp3` | ショパン：「春（Wiosna）」、ワルツ Op.70-1、マズルカ Op.7-4、ワルツ Op.34-3、即興曲 Op.29 | `musopen-chopin` | CC0 1.0（Musopen） |
 | `fm_summer.mp3` | ドヴォルザーク：スラヴ舞曲 第8番、ドリーブ「バッカスの行進」、ショパン：タランテラ Op.43 | `SlavonicDanceNo.8Op.46`、`MarchAndProcessionOfBacchusFromsilvia`（アメリカ海軍バンド）／ `musopen-chopin` | Public Domain Mark（米国政府の 作品）／ CC0 1.0 |
 | `fm_entrance.mp3` | ベルフォード「カーニバル」、「ダブル・イーグルの もとで」、「グランディオーソ行進曲」、「嵐と 日ざし」 | `WorldClassMarches`（アメリカ海軍バンド） | Public Domain Mark（米国政府の 作品） |
-| `fm_xmas.mp3` | ジングル・ベル、We Wish You a Merry Christmas、Joy to the World、Go Tell It on the Mountain | `JingleBells_381`（アメリカ沿岸警備隊バンド）、`HappyHolidays_495`、`HolidayWishes`（アメリカ海軍バンド） | Public Domain Mark（米国政府の 作品） |
 - 作曲者の 著作権は いずれも きれています。 録音は 上の とおり CC0／パブリックドメインとして 公開されている ものです（出典の ページで かくにん）。
 
 ## クリスマス BGM（`bgm/xmas/01〜26.mp3`・2026-12-07）
-ふゆ（クリスマス）の **おまかせ** で、26曲を シャッフルで ながします（同じ曲が つづけて ならばない）。いずれも パブリックドメイン／CC0／CC BY の 録音です。**CC BY 3.0 の 曲（#1）は 作者の 表示が 必要**なので、下の 出典ページに 作者名と ライセンスが のっています。
+ふゆ（クリスマス）の **おまかせ** で、（19を のぞく）29曲を シャッフルで ながします（同じ曲が つづけて ならばない）。いずれも パブリックドメイン／CC0／CC BY の 録音です。**CC BY 3.0 の 曲（#1）は 作者の 表示が 必要**なので、下の 出典ページに 作者名と ライセンスが のっています。
 
 | # | 作曲 | 曲名 | 演奏 | 長さ | ライセンス | 出典 |
 |---|---|---|---|---|---|---|
@@ -57,6 +56,7 @@ Suno などの 生成は つかわず、**パブリックドメイン／CC0 の 
 | 25 | カッペイ（編） | ユールタイド：クリスマス幻想曲（1910年代の録音） | アーサー・プライヤー楽団 | 3:56 | パブリックドメイン | [loc-jukebox-132080-yule-tide-a-christmas-fantasia](https://archive.org/details/loc-jukebox-132080-yule-tide-a-christmas-fantasia) |
 | 26 | シュヴァトル（編） | 楽しいそりすべりパーティー（1910年代の録音） | プリンス管弦楽団 | 3:34 | パブリックドメイン | [loc-jukebox-647668-a-jolly-sleigh-ride-party](https://archive.org/details/loc-jukebox-647668-a-jolly-sleigh-ride-party) |
 
+- #19（キャロル・オブ・ザ・ベルズ）は 小鳥の さえずりの ように 聞こえる ため、2026-12-10 に けしました（`bgm/xmas/19.mp3` は ありません）。古い `fm_xmas.mp3` も けしました。
 - #23 は 長さが たりなかった ため、プリンス管弦楽団「メリー・スレイベルズ」（1910年代の録音）に 差しかえました。
 
 ## 季節の クラシックBGM（Google ドライブ・2026-12-07）
@@ -64,3 +64,19 @@ Suno などの 生成は つかわず、**パブリックドメイン／CC0 の 
 
 ## ジェット・ワールドツアーの BGM
 `bgm/mars.mp3`・`bgm/jupiter.mp3` は **ランダムコースターの「ジェット・ワールドツアー」専用**です。ほかの アトラクション（チーズいせき を ふくむ）や、おまかせBGM では つかいません。
+
+## チャイコフスキー・オーケストラ BGM（2026-12-10）
+`bgm/xmas/27〜30.mp3`（チャイコフスキー）と `bgm/orch/01〜06.mp3`（有名なクラシック）。いずれも 作曲者の 著作権は きれていて、録音は 1930年より まえに 出された ものか、CC0／パブリックドメインとして 公開されている ものです（Internet Archive の 出典ページで かくにん）。音量を そろえ（−19 LUFS）、`orch/04` は ながいので さいしょの 約8分だけ（さいごは フェードアウト）にしています。
+
+| ファイル | 作曲 | 曲名 | 演奏・録音 | ライセンス | 出典 |
+|---|---|---|---|---|---|
+| `orch/01.mp3` | ドヴォルザーク | 交響曲第9番「新世界より」第1楽章 | ストコフスキー指揮 フィラデルフィア管弦楽団（1927年） | CC0 | [DvorakSymphonyNo.9](https://archive.org/details/DvorakSymphonyNo.9) |
+| `orch/02.mp3` | ドヴォルザーク | 交響曲第9番「新世界より」第4楽章 | 同上 | CC0 | 同上 |
+| `orch/03.mp3` | サン＝サーンス | 死の舞踏 | フィラデルフィア交響楽団（1925年） | CC0 | [PhiladelphiaSymphonyOrchestra-DanseMacabre](https://archive.org/details/PhiladelphiaSymphonyOrchestra-DanseMacabre) |
+| `orch/04.mp3` | ベートーヴェン | 交響曲第5番「運命」（さいしょの 約8分） | ワインガルトナー指揮 ロイヤル・フィル（1927年） | CC0 | [1927-symphony-5-beethoven-weingartner…](https://archive.org/details/1927-symphony-5-beethoven-weingartner-royal-phil-orch-col-m-48-8-sides) |
+| `orch/05.mp3` | ロッシーニ | ウィリアム・テル序曲 | エジソン社の 録音（パブリックドメイン） | Public Domain | [WilliamTellOverture_414](https://archive.org/details/WilliamTellOverture_414) |
+| `orch/06.mp3` | ヨハン・シュトラウス2世 | 美しく青きドナウ | ビクター管弦楽団（1906年） | Public Domain Mark | [loc-jukebox-119426-blue-danube-waltz](https://archive.org/details/loc-jukebox-119426-blue-danube-waltz) |
+| `xmas/27.mp3` | チャイコフスキー | 眠れる森の美女：ワルツ | ロシア交響楽団（1911年） | Public Domain Mark | [loc-jukebox-762958-sleeping-beauty-waltz](https://archive.org/details/loc-jukebox-762958-sleeping-beauty-waltz) |
+| `xmas/28.mp3` | チャイコフスキー | 行進曲（ミニアチュア） | ボストン交響楽団 ムック指揮（1917年） | Public Domain Mark | [loc-jukebox-26041-march-miniature](https://archive.org/details/loc-jukebox-26041-march-miniature) |
+| `xmas/29.mp3` | チャイコフスキー | 1812年 序曲 | ビクター交響楽団（1923年） | Public Domain Mark | [loc-jukebox-62613-1812-overture](https://archive.org/details/loc-jukebox-62613-1812-overture) |
+| `xmas/30.mp3` | チャイコフスキー | 1812年 序曲（べつの 録音） | ビクター交響楽団（1923年） | Public Domain Mark | [loc-jukebox-62599-1812-overture](https://archive.org/details/loc-jukebox-62599-1812-overture) |

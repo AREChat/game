@@ -10,29 +10,38 @@ if(true){ prefs.vmax = 1; prefs.bgmVol = 1; prefs.seVol = 1; try{ localStorage.s
 let bgmVol = 1, seVol = 1;   // 音量は いつも 最大（2026-12-07）：スライダーは なし
 // ===== 歩きまわる ときの BGM（フリー素材：Musopen CC0 ショパン・米海軍バンド（パブリックドメイン）。2026-12-06）=====
 //  スタイル：おまかせ（きせつ）／クラシック／エントランス／はる／なつ／クリスマス／いままでの曲。 メニューで きりかえ。
-const BGM_STYLES = ["auto", "classic", "entrance", "spring", "summer", "xmas", "old"];
-const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", entrance: "エントランス", spring: "はる", summer: "なつ", xmas: "クリスマス", old: "いままでの曲"};
+const BGM_STYLES = ["auto", "classic", "orch", "entrance", "spring", "summer", "xmas", "old"];
+const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", orch: "オーケストラ", entrance: "エントランス", spring: "はる", summer: "なつ", xmas: "クリスマス", old: "いままでの曲"};
 const WALK_OLD = {center: "town", grove: "cave", sky: "field", lagoon: "sea"};
 let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto", rawKey = "town";
 // アトラクションの BGM：チーズいせき（ならぶ間・ライド）だけ 固定の 曲。 ほかの ぜんぶは「乗るたびに ランダム」（チーズの曲は ここに 入れない）
-const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas"];
+const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas", "fm_orch"];
 let randRaw = "", randPick = "", randLast = "";
+// おばけやしき（id: ghost）の BGM：ふゆ＝クリスマスの 曲か チャイコフスキーだけ／ふゆ いがい＝有名な クラシック（オーケストラ・ショパン）だけ（2026-12-10）
+const isGhost = (raw) => typeof raw === "string" && raw.indexOf("rand:ghost:") === 0;
 // きせつに あう 曲だけ：クリスマスは ふゆ だけ／はるの 曲は はる だけ／なつの 曲は なつ だけ（はるに クリスマスが ながれない）
-const randPool = () => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
-    // きせつの 曲だけ：ふゆ＝クリスマス（26きょくから ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス
+const randPool = (ghost) => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
+    // きせつの 曲だけ：ふゆ＝クリスマス・チャイコフスキー（ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス・オーケストラ
     // 火星・木星の 曲は ジェット・ワールドツアー ぞくよう（ほかでは つかわない）
-    return s === "winter" ? ["fm_xmas"] : s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance"] : ["fm_classic", "fm_entrance"]; };
-// クリスマス（ふゆ）の曲：bgm/xmas/01.mp3〜（有名クリスマス曲 26きょく）を ランダムな じゅんで つぎつぎ ながす（1きょく おわったら つぎの きょくへ）
-export const XMAS_N = 26;
-// 歌・合唱の 入った 曲は ながさない（メロディーだけの 曲に する・2026-12-09）：5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌）
-const XMAS_SKIP = {5: 1, 6: 1, 21: 1};
-let xmasCur = 0, xmasLast = 0;
-let xmasBag = [];
-const xmasName = () => {   // 26きょくを ぜんぶ 1まわり するまで おなじ 曲は 出ない（シャッフルの ふくろ）。まわりの つなぎ目でも 同じ 曲は つづけない
-    if(!xmasCur){
-        if(!xmasBag.length){ xmasBag = Array.from({length: XMAS_N}, (_, i) => i + 1).filter((n) => !XMAS_SKIP[n]); for(let i = xmasBag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [xmasBag[i], xmasBag[j]] = [xmasBag[j], xmasBag[i]]; } if(xmasBag.length > 1 && xmasBag[xmasBag.length - 1] === xmasLast){ xmasBag.unshift(xmasBag.pop()); } }
-        xmasCur = xmasBag.pop(); }
-    return "xmas_" + String(xmasCur).padStart(2, "0"); };
+    if(s === "winter") return ["fm_xmas"];
+    if(ghost) return ["fm_orch", "fm_classic"];
+    return s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"] : ["fm_classic", "fm_entrance", "fm_orch"]; };
+// 1きょくずつ ながす 曲リスト（シャッフルの ふくろ：ぜんぶ 1まわり するまで おなじ 曲は 出ない。1きょく おわったら つぎの きょくへ）
+//  xmas：bgm/xmas/01〜30.mp3 ＝ 有名クリスマス曲 ＋ チャイコフスキー（01〜04・27〜30）／orch：bgm/orch/01〜06.mp3 ＝ 有名な オーケストラの クラシック
+//  歌・合唱の 入った 曲は ながさない（5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌））。 19＝キャロル・オブ・ザ・ベルズは 小鳥の さえずりの ように 聞こえる ため けした（2026-12-10）
+//  xmasg（冬の おばけやしき）：クリスマス・チャイコフスキーだけ → 8＝ヴィヴァルディ「冬」・20＝ベートーヴェン「歓喜の歌」も ぬく
+export const XMAS_N = 30, ORCH_N = 6;
+const PL = {
+    xmas: {pre: "xmas", n: XMAS_N, skip: {5: 1, 6: 1, 19: 1, 21: 1}, cur: 0, last: 0, bag: []},
+    xmasg: {pre: "xmas", n: XMAS_N, skip: {5: 1, 6: 1, 8: 1, 19: 1, 20: 1, 21: 1}, cur: 0, last: 0, bag: []},
+    orch: {pre: "orch", n: ORCH_N, skip: {}, cur: 0, last: 0, bag: []}};
+const plOf = (pre, raw) => pre === "orch" ? PL.orch : (isGhost(raw) ? PL.xmasg : PL.xmas);
+const plName = (L) => {
+    if(!L.cur){
+        if(!L.bag.length){ L.bag = Array.from({length: L.n}, (_, i) => i + 1).filter((n) => !L.skip[n]); for(let i = L.bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [L.bag[i], L.bag[j]] = [L.bag[j], L.bag[i]]; } if(L.bag.length > 1 && L.bag[L.bag.length - 1] === L.last){ L.bag.unshift(L.bag.pop()); } }
+        L.cur = L.bag.pop(); }
+    return L.pre + "_" + String(L.cur).padStart(2, "0"); };
+const plReset = (L) => { L.last = L.cur; L.cur = 0; };
 // 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
 //   cheeseq／cheeseride … チーズいせきだけ ／ mars／jupiter … ジェット・ワールドツアー（ランダムコースターの中に出る 火星・木星のコースター）だけ
 const OWN_BGM = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet"};
@@ -40,17 +49,17 @@ function ownerNow(){ try{ const g = window.__df && window.__df.game; return g &&
 function resolveKey(name){
     let k = resolveKey0(name);
     if(OWN_BGM[k] && OWN_BGM[k] !== ownerNow()) k = resolveKey0("walk:center");
-    return k === "fm_xmas" ? xmasName() : k;
+    return k === "fm_xmas" ? plName(plOf("xmas", name)) : k === "fm_orch" ? plName(PL.orch) : k;
 }
 function resolveKey0(name){
     if(typeof name === "string" && name.indexOf("rand:") === 0){
-        if(randRaw !== name){ randRaw = name; const all = randPool(); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas"){ xmasLast = xmasCur; xmasCur = 0; } try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
+        if(randRaw !== name){ randRaw = name; const all = randPool(isGhost(name)); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas") plReset(plOf("xmas", name)); else if(randPick === "fm_orch") plReset(PL.orch); try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
         return randPick;
     }
     if(typeof name !== "string" || name.indexOf("walk:") !== 0) return name;
     const zone = name.slice(5) || "center";
     if(bgmStyle === "old") return WALK_OLD[zone] || "town";
-    if(bgmStyle !== "auto") return {classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas"}[bgmStyle];
+    if(bgmStyle !== "auto") return {classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas", orch: "fm_orch"}[bgmStyle];
     let season = "autumn"; try{ season = dfSeason(window.__df && window.__df.game); }catch(_e){}
     if(season === "winter") return "fm_xmas";
     if(season === "spring") return "fm_spring";
@@ -60,7 +69,7 @@ function resolveKey0(name){
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
 const tracks = {}, failedTracks = {};
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
-const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_xmas: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
+const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride: 1};   // はじまるたびに あたまから
 const hz = (n) => 261.63 * Math.pow(2, n / 12);
 
@@ -115,11 +124,11 @@ function getTrack(name){
     if(failedTracks[name]) return null;
     if(tracks[name]) return tracks[name];
     try{
-        const isX = /^xmas_\d\d$/.test(name);
-        const rel = isX ? ("../bgm/xmas/" + name.slice(5) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
+        const isX = /^(xmas|orch)_\d\d$/.test(name);
+        const rel = isX ? ("../bgm/" + name.slice(0, 4) + "/" + name.slice(5) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
         audio.loop = !isX; audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
-        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} xmasLast = xmasCur; xmasCur = 0; if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } }); audio.preload = "auto"; audio.volume = 0;
+        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.slice(0, 4) === "orch" ? "orch" : "xmas", rawKey)); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } }); audio.preload = "auto"; audio.volume = 0;
         if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）
         audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
         tracks[name] = audio;
