@@ -38,8 +38,12 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     for(let i = 0; i < 80; i++){ const cur = window.__fa.filter((a) => !a.paused); cur.forEach((a) => a._end()); await wait(120); S.setBgm("walk:center"); o.bag.push(S.currentKey()); }
     // 4) ランダム（のりもの）：なんども
     o.rnd = {}; for(const m of [0, 1, 2, 3]){ g._dfd = m; const L = []; for(let i = 0; i < 60; i++){ S.setBgm("rand:ride:" + (1000 * m + i)); L.push(S.currentKey()); } o.rnd[m] = L; }
-    // あるく（きせつごと）
-    o.walk = {}; for(const m of [0, 1, 2, 3, 4]){ g._dfd = m; const s = new Set(); for(const z of ["center", "grove", "sky", "manor", "lagoon"]){ g.zone = z; S.setBgm(g.bgmKey()); s.add(S.currentKey().replace(/_\d+$/, "")); } o.walk[m] = [...s]; }
+    // あるく：はる(1)・なつ(2)・あき(3)＝ふくろ。曲が おわるたびに つぎへ。ゾーンが かわっても 曲は かわらない
+    o.walk = {}; o.zoneKeep = true;
+    for(const m of [1, 2, 3]){ g._dfd = m; g.mode = "walk"; g.zone = "center"; S.setBgm("walk:center"); await wait(300); const L = [S.currentKey()];
+        for(let i = 0; i < 60; i++){ for(const z of ["grove", "sky", "lagoon"]){ const before = S.currentKey(); S.setBgm("walk:" + z); if(S.currentKey() !== before) o.zoneKeep = false; }
+            window.__fa.filter((a) => !a.paused).forEach((a) => a._end()); await wait(60); S.setBgm("walk:center"); L.push(S.currentKey()); await wait(60); }
+        o.walk[m] = {L, playing: playing().length}; }
     return o;
   });
   console.log("同時に 鳴っていた さいだい数:", R.maxPlay); R.samples.forEach((s) => { if(s[2].length !== 1) console.log("  ", JSON.stringify(s)); });
@@ -51,7 +55,12 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
   for(const m of [0, 1, 2, 3]){ const L = R.rnd[m]; let r2 = 0; for(let i = 1; i < L.length; i++) if(L[i] === L[i - 1]) r2++; const kinds = new Set(L.map((x) => x.replace(/_\d+$/, "_"))).size;
     console.log("  のりもの(きせつ" + m + ")：" + [...new Set(L)].join(",") + "／つづけて おなじ " + r2 + "回");
     check(r2 === 0 || new Set(L).size === 1, "のりもの きせつ" + m + "：つづけて おなじ曲 " + r2 + "回"); }
-  console.log("  あるく（きせつごと・曲のしゅるい）:", JSON.stringify(R.walk));
+  const POOL = {1: 4, 2: 4, 3: 3}, NAME = {1: "はる", 2: "なつ", 3: "あき"};
+  check(R.zoneKeep, "あるく：ゾーンが かわっても 曲は かわらない");
+  for(const m of [1, 2, 3]){ const w = R.walk[m], kinds = (x) => x.replace(/^orch_\d+$/, "fm_orch"); const K = w.L.map(kinds); let r3 = 0; for(let i = 1; i < K.length; i++) if(K[i] === K[i - 1]) r3++;
+    const n = POOL[m]; let bad2 = 0; for(let i = 0; i + n <= K.length; i += n) if(new Set(K.slice(i, i + n)).size !== n) bad2++;
+    console.log("  あるく(" + NAME[m] + ")：" + [...new Set(K)].join(",") + "／つづけて おなじ " + r3 + "回／ふくろ くずれ " + bad2 + "／同時 " + w.playing);
+    check(r3 === 0, NAME[m] + "：歩く曲が つづけて おなじ（" + r3 + "回）"); check(bad2 === 0 && new Set(K).size === n, NAME[m] + "：ふくろ（" + n + "しゅるい）が 1まわり するまで おなじ曲が 出ない（くずれ " + bad2 + "）"); check(w.playing <= 1, NAME[m] + "：同時に " + w.playing + "曲"); }
   check(errs.length === 0, "ページエラー " + errs.join("|"));
   console.log((ng ? "NG " + ng + " ／ " : "") + "OK " + ok); await browser.close(); process.exit(ng ? 1 : 0);
 })();
