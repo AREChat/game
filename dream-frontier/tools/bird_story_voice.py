@@ -2,13 +2,14 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bird_stories import STORIES
-GROUPS = "GBCDEF"
+GROUPS = "AGBCDEF"
 # はなす人 → こえの なまえ（make-voice.py の V）／かお（じまくの なまえ：df-voice.js の WHO）
 VOICE = {"h": "hiro", "y": "yuna", "k": "piyo", "g": "gf", "a": "manami", "b": "mei", "p": "pri"}
 SUB = {"h": "hiro", "y": "yuna", "k": "piyo", "g": "gf", "a": "manami", "b": "mei", "p": "pri"}
 FEEL = {("h", "s"): "hiro_s", ("y", "s"): "yuna_s", ("y", "a"): "yuna_a", ("k", "s"): "piyo_s", ("a", "s"): "manami_s", ("a", "c"): "manami_c", ("b", "s"): "mei_s", ("b", "c"): "mei_c", ("b", "a"): "mei_a"}
 # きょうつうの ガイド（ストーリー4・のぼり・ビッグドロップ の ところで つかう）
-GEN = {"g65": ("gf", "いまの じそく、ごじゅっ キロ！ ここから、おはなしが うごきだします！"),
+GEN = {"g32": ("hiro", "でも、ひとつだけ やくそく。 ネットの ことは、ぜったいに わるい ことに つかっては いけないよ。"),
+       "g65": ("gf", "いまの じそく、ごじゅっ キロ！ ここから、おはなしが うごきだします！"),
        "g95": ("gf", "いまの じそく、ごじゅっ キロ！ ここから、たねあかしの じかんです！"),
        "g116": ("gf", "おはなしも クライマックス！ さいごは いちばん たかい ところから、ビッグ・ドロップです！")}
 def parse(line):
@@ -25,7 +26,7 @@ def check():
     errs = []
     import re
     for n, s in STORIES.items():
-        for g, c in zip(GROUPS, (3, 4, 5, 5, 4, 3)):
+        for g, c in zip(GROUPS, (2, 3, 4, 5, 5, 4, 3)):
             if len(s[g]) != c: errs.append("%d%s: かず %d" % (n, g, len(s[g])))
             for line in s[g]:
                 w, t, fe = parse(line)
