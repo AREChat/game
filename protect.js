@@ -66,6 +66,7 @@
         window.addEventListener("beforeinput", function (e) { if (e.data) rcFeed(e.data); }, true);
         window.addEventListener("input", function (e) { if (e.data) rcFeed(e.data); }, true);
         function exempt() { try { if (phraseOk() && (rcPending || sessionStorage.getItem("are_dev_rc") === "1")) return true; return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        window.__areRcOk = function () { try { return phraseOk() && (rcPending || sessionStorage.getItem("are_dev_rc") === "1"); } catch (_e) { return false; } };   // 画面サイズによる覆いも、同じ条件でゆるめる（2026-12-10 管理者の了承）
         function go(why) {
             if (exempt()) return;
             if (/virus-dev\.html$/.test(location.pathname)) return;
