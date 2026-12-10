@@ -175,6 +175,7 @@
             // そろって大きいときは、拡大（プロジェクターに映すときなど）とみなして、画面を隠さない。
             var side = w > 260 && h < 175, below = h > 300 && w < 100;
             var open = (side || below) && window.outerWidth > 0 && window.outerHeight > 0;
+            try { if (open && typeof window.__areRcOk === "function" && window.__areRcOk()) open = false; } catch (_e) { /* 何もしない */ }   // 管理者の リモート操作（合言葉）のタブは 覆わない・飛ばさない
             if (open && !veil && document.body) {
                 veil = document.createElement("div");
                 veil.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:#0b1020;color:#fff;display:flex;align-items:center;justify-content:center;font:16px system-ui,sans-serif;text-align:center;padding:24px";
