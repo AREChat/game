@@ -208,7 +208,8 @@ export function buildStage(K){
     const zone = (k) => sec(k), len = (z, u) => z.x0 + (z.x1 - z.x0) * u;
     const HC = ["#ff4a7a", "#ffb02e", "#5ac8ff", "#7affb0", "#c88aff", "#ff8a4a"];
     const pframe = (x, lat, y, c) => { bx(S, x, lat, y, .96, .76, .09, "#ffffff"); bx(S, x, lat + (lat > 0 ? -.05 : .05), y, .78, .58, .1, c); };   // しゃしんの わく（みちの ほうを むく）
-    const hlamp = (x, lat, y, c) => { const p = P_(x, lat); sph(GL, p.x, y, p.z - .13, .2, c, 1, 6); sph(GL, p.x, y, p.z + .13, .2, c, 1, 6); box(GL, p.x, y - .16, p.z, .26, .26, .4, c, 0, 0, 0); };
+    const hlamp = (x, lat, y, c, pole) => { const p = P_(x, lat); if(pole) cy_(S, x, lat, 0, .06, .1, Math.max(.4, y - .2), "#8aa0d8", 6);   // pole＝ささえの はしら（ないと あかりだけが ういて 見える。2026-12-11）
+        sph(GL, p.x, y, p.z - .13, .2, c, 1, 6); sph(GL, p.x, y, p.z + .13, .2, c, 1, 6); box(GL, p.x, y - .16, p.z, .26, .26, .4, c, 0, 0, 0); };
     const notes = (x, lat, y, c) => { const p = P_(x, lat); sph(GL, p.x, y, p.z, .16, c, 1, 5); box(GL, p.x, y + .4, p.z + .1, .06, .8, .06, c); };
     const bunting = (x0, x1, lat, y) => { for(let x = x0; x < x1; x += 2.4){ const k = Math.round(x / 2.4); bx(S, x, lat, y - Math.sin((x - x0) / 2.4 * 1.4) * .12, 1.0, .6, .05, HC[k % HC.length], 0, 0, .7854); } };
     // --- のりば（ステーション）と もん ---
@@ -233,7 +234,7 @@ export function buildStage(K){
     { const z = zone("meadow"); floor(z.x0, z.x1, "#9be07a", true);
         hill(len(z, .3), 22, 14, "#8ad468"); hill(len(z, .8), -24, 18, "#7ac85a"); hill(len(z, .55), 30, 12, "#a4e280"); hill(len(z, .12), -26, 12, "#92dc70"); hill(len(z, .95), 26, 12, "#92dc70");
         for(let x = z.x0 + 3; x < z.x1 - 2; x += 5.2){ const sd = rnd() < .5 ? -1 : 1, lat = sd * R_(7.4, 15), h = R_(3.6, 6); tree(x + R_(0, 2), lat, h, pick(["#4cc05a", "#6ad068", "#3aa84a", "#7edc6a"]), "#9be07a");
-            if(rnd() < .6) pframe(x, lat + (lat > 0 ? -1.6 : 1.6), R_(2.0, 3.2), pick(["#ff8aa8", "#8ad0ff", "#ffd24a", "#a8f0a0", "#d8a8ff"])); if(rnd() < .5) hlamp(x + 1.2, lat + (lat > 0 ? -1.4 : 1.4), R_(3.4, 4.6), pick(HC)); }
+            if(rnd() < .6) pframe(x, lat + (lat > 0 ? -1.6 : 1.6), R_(2.0, 3.2), pick(["#ff8aa8", "#8ad0ff", "#ffd24a", "#a8f0a0", "#d8a8ff"])); if(rnd() < .5) hlamp(x + 1.2, lat + (lat > 0 ? -1.4 : 1.4), R_(3.4, 4.6), pick(HC), true); }
         for(let x = z.x0 + 3; x < z.x1; x += 3.4) flowers(x, (rnd() < .5 ? -1 : 1) * R_(3.4, 9), 5, ["#ff7aa8", "#ffd24a", "#ffffff", "#c88aff", "#ff9a5a"]);
         // しゅみの コーナー：おえかき・サッカー・おりょうり・おんがく
         { const x = len(z, .12); bx(S, x, 6.4, 0, .1, 2.2, .1, "#8a5a2a", 0, 0, .25); bx(S, x, 7.2, 0, .1, 2.2, .1, "#8a5a2a", 0, 0, -.25); bx(S, x, 6.8, 1.4, 1.5, 1.1, .1, "#ffffff"); bx(S, x, 6.8, 1.4, 1.2, .8, .12, "#ffb0c8"); sp_(S, x, 6.6, 1.5, .2, "#5ac8ff", 1, 5); sp_(S, x + .3, 7.0, 1.3, .2, "#ffd24a", 1, 5); doll("sp_kidA", x + 3, 6.4, "wave", 1.1); }
@@ -294,13 +295,13 @@ export function buildStage(K){
         for(let x = f.xl0 + 2; x < f.xp1 - 2; x += 7){ const sd = rnd() < .5 ? -1 : 1; if(x > f.xl0 + 3 && x < f.xd1){ const hh = n === 3 ? R_(5, 9) : R_(3.5, 5.5); n === 3 ? pine(x, sd * R_(9, 15), hh, "#3a9a68", true) : tree(x, sd * R_(9, 15), hh, "#4cc05a"); } }
         if(f.Lo > 0){ const px = (f.xd1 + f.xp1) / 2 - 2, p = P_(px, 0); box(WT, p.x, BASE - .15, p.z, f.Lo * .9, .1, 15, "#8ae0ff"); box(S, p.x, -.3, p.z, f.Lo * .92, BASE + .05, 16, "#4a6ab0"); for(let k = 0; k < 12; k++) sph(GL, p.x + R_(-f.Lo * .4, f.Lo * .4), BASE + .3, p.z + R_(-6, 6), .2, "#c8f4ff", 1, 5); }
         for(const sd of [-1, 1]) for(let q = 0; q < 3; q++){ const x = f.xd0 + 2 + q * (f.Ld / 3.4); cy_(S, x, sd * 4.0, 0, .12, .16, hAt(x) + 1.4, "#8aa0d8", 6); hlamp(x, sd * 4.0, hAt(x) + 1.9, q % 2 ? hc : "#ffffff"); }
-        for(let x = f.xl0 + 4; x < f.xl1; x += 6) for(const sd of [-1, 1]) hlamp(x, sd * 3.4, hAt(x) + 2.4, HC[(Math.round(x / 6) + n) % HC.length]);
+        for(let x = f.xl0 + 4; x < f.xl1; x += 6) for(const sd of [-1, 1]) hlamp(x, sd * 3.4, hAt(x) + 2.4, HC[(Math.round(x / 6) + n) % HC.length], true);
     }
     // --- よるの まち（じけん）---
     { const z = zone("chase"); floor(z.x0, z.x1, "#2a3256", true);
         for(const sd of [-1, 1]) for(let x = z.x0 + 1; x < z.x1 - 1; x += 5.2){ const w = R_(3.6, 5), h = R_(7, 15), lat = sd * R_(10.5, 14); bx(S, x, lat, 0, w, h, w, pick(["#3a4272", "#46508a", "#34406a", "#4a4478"]));
             for(let k = 0; k < 4; k++) if(rnd() < .7) bx(GL, x, lat - sd * (w / 2 + .02), 2 + k * 2.4, w * .5, 1.0, .1, pick(["#ffe27a", "#ffd0a0", "#a8d8ff", "#ff9ac8"])); }
-        for(let x = z.x0 + 3; x < z.x1; x += 8) for(const sd of [-1, 1]){ cy_(S, x, sd * 6.2, 0, .1, .14, 4.2, "#6a7aa8", 6); sp_(GL, x, sd * 6.2, 4.4, .42, "#ffe8a0", 1, 6); }
+        for(let x = z.x0 + 3; x < z.x1; x += 8) for(const sd of [-1, 1]){ cy_(S, x, sd * 6.2, 0, .12, .18, 4.2, "#6a7aa8", 6); cy_(GL, x, sd * 6.2, 0, .07, .1, 4.2, "#8c9ac8", 6); sp_(GL, x, sd * 6.2, 4.4, .42, "#ffe8a0", 1, 6); }   // 街灯：よるでも ささえの はしらが 見える（はしらが 見えないと あかりだけが ういて 見える。2026-12-11）
         for(let k = 0; k < 26; k++){ const p = P_(z.x0 + k * ((z.x1 - z.x0) / 26) + R_(0, 2), R_(-14, 14)); sph(GL, p.x, R_(14, 24), p.z, .22, "#ffffff", 1, 4); }
         { const p = P_(len(z, .55), -9.4); box(S, p.x, 0, p.z, .3, 5.6, 6.4, "#2a2a40"); box(GL, p.x + .2, 1.0, p.z, .1, 4.0, 5.6, "#ff6a6a"); box(GL, p.x + .3, 3.4, p.z, .1, 1.6, .5, "#ffffff"); sph(GL, p.x + .3, 1.5, p.z, .3, "#ffffff", 1, 5); }   // にせの とうこう（まっかな かんばん）
         for(let i = 0; i < 7; i++) doll(i % 2 ? "sp_bubbleR" : "sp_bubble", z.x0 + 6 + i * ((z.x1 - z.x0 - 12) / 6.4), (i % 2 ? 1 : -1) * R_(5.4, 8), "bob", 1.0, {y: 3 + (i % 3) * .8});
