@@ -19,6 +19,7 @@ function css(){
         "-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 24%,#000 78%);mask-image:radial-gradient(circle at 50% 50%,transparent 24%,#000 78%)}" +
         ".dfwv{position:absolute;left:-5%;right:-5%;bottom:-5%;height:112%;pointer-events:none;z-index:3;opacity:0;" +
         "background:radial-gradient(ellipse 60% 22% at 20% 8%,rgba(255,255,255,.95),transparent 70%),radial-gradient(ellipse 52% 20% at 74% 14%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.88) 0%,var(--wvc,rgba(120,200,255,.75)) 26%,var(--wvc,rgba(60,150,230,.7)) 100%)}" +
+        ".dfwv.soft{background:linear-gradient(180deg,rgba(150,210,255,.0) 0%,var(--wvc,rgba(90,170,235,.5)) 34%,var(--wvc,rgba(50,130,215,.55)) 100%)}" +
         ".dfvf{position:absolute;inset:7%;pointer-events:none;z-index:5;opacity:0;border:0;" +
         "background:linear-gradient(#fff,#fff) left top/34px 5px no-repeat,linear-gradient(#fff,#fff) left top/5px 34px no-repeat,linear-gradient(#fff,#fff) right top/34px 5px no-repeat,linear-gradient(#fff,#fff) right top/5px 34px no-repeat," +
         "linear-gradient(#fff,#fff) left bottom/34px 5px no-repeat,linear-gradient(#fff,#fff) left bottom/5px 34px no-repeat,linear-gradient(#fff,#fff) right bottom/34px 5px no-repeat,linear-gradient(#fff,#fff) right bottom/5px 34px no-repeat;filter:drop-shadow(0 0 6px #000)}" +
@@ -48,8 +49,9 @@ export function speedLines(R, a, tint){
     d.sl.style.opacity = String(a < .02 ? 0 : a); if(tint) d.sl.style.setProperty("--slc", tint);
 }
 // みずの カベ（ドーン！と たかい しぶきが がめんを おおって ながれ おちる）
-export function waveWall(R, color){
+export function waveWall(R, color, soft){
     const d = R && R.h && R.h.dfx; if(!d) return;
+    d.wv.classList.toggle("soft", !!soft);   // soft＝まっしろ・まっくろに ならない やさしい みずのカベ（バードスプラッシュ用）
     if(color) d.wv.style.setProperty("--wvc", color);
     d.wv.style.animation = "none"; void d.wv.offsetWidth; d.wv.style.animation = "dfwave 1.9s cubic-bezier(.2,.8,.3,1) both";
     d.rg.style.animation = "none"; void d.rg.offsetWidth; d.rg.style.animation = "dfring 1.1s ease-out both"; d.rg.style.opacity = "1";
@@ -73,12 +75,15 @@ export function dropPhoto(R, opt){
     const d = R && R.h && R.h.dfx; if(!d) return; opt = opt || {};
     const seed = opt.seed | 0, f = opt.faces || FACES[seed % FACES.length], bg = opt.bg || BGS[seed % BGS.length];
     // 1) しゃったーの まくが しまって、2) ストロボが ちかちかっと ひかり、3) ほしの ひかりが ひろがる、4) しゃしんが どーんと まんなかに でて、すみへ とぶ
-    for(const e of [d.ir1, d.ir2]){ e.style.animation = "none"; void e.offsetWidth; e.style.animation = "dfiris .5s ease-in-out both"; }
+    const soft = !!opt.soft;   // soft＝まっくろ（シャッター）・まっしろ（ストロボ）の ぜんめんを 出さない（バードスプラッシュ用。2026-12-11）
+    if(!soft) for(const e of [d.ir1, d.ir2]){ e.style.animation = "none"; void e.offsetWidth; e.style.animation = "dfiris .5s ease-in-out both"; }
     d.vf.style.animation = "none"; void d.vf.offsetWidth; d.vf.style.animation = "dfvf .9s ease-out both";
-    d.sb.style.animation = "none"; void d.sb.offsetWidth; d.sb.style.animation = "dfstrobe .9s linear both"; d.sb.style.opacity = "1";
-    d.st.style.animation = "none"; void d.st.offsetWidth; d.st.style.animation = "dfstar 1.1s ease-out both";
+    if(!soft){
+        d.sb.style.animation = "none"; void d.sb.offsetWidth; d.sb.style.animation = "dfstrobe .9s linear both"; d.sb.style.opacity = "1";
+        d.st.style.animation = "none"; void d.st.offsetWidth; d.st.style.animation = "dfstar 1.1s ease-out both";
+    }
     d.rg.style.animation = "none"; void d.rg.offsetWidth; d.rg.style.animation = "dfring 1.0s ease-out both"; d.rg.style.opacity = "1";
-    if(opt.flashFn){ opt.flashFn(1, "#ffffff"); setTimeout(() => { try{ opt.flashFn(.9, "#fffbe0"); }catch(_e){} }, 170); setTimeout(() => { try{ opt.flashFn(.8, "#ffffff"); }catch(_e){} }, 360); }
+    if(opt.flashFn && !soft){ opt.flashFn(1, "#ffffff"); setTimeout(() => { try{ opt.flashFn(.9, "#fffbe0"); }catch(_e){} }, 170); setTimeout(() => { try{ opt.flashFn(.8, "#ffffff"); }catch(_e){} }, 360); }
     if(opt.sfx){ opt.sfx(); setTimeout(() => { try{ opt.sfx(); }catch(_e){} }, 190); }
     const fs = "font-size:clamp(40px,12vw,76px);line-height:1;display:inline-block;margin:0 .05em;";
     d.dp.innerHTML = "<div style='background:" + bg + ";border-radius:4px;padding:12px 3px 7px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)'>" +
