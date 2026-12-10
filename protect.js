@@ -31,7 +31,38 @@
     //  ログインしていない・区分が わからない人は「それ以外」として あつかいます。
     (function () {
         var KEY = "are_dev_exempt", gone = 0, me = document.currentScript && document.currentScript.src;
-        function exempt() { try { return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        // 管理者が指示した「リモート操作」（Claude の ブラウザ操作）用：URL の ?rc=合言葉 が 合っていれば、その タブ だけ 対策を ゆるめる（合言葉は 暗号化した形でしか 持たない）
+        var RC_HASH = "062ad9f5ff43282d8a213e1ee5b0f97dd96e77a4b0fd9d707374885adc941d33", rcPending = false;
+        try {
+            var rc = new URLSearchParams(location.search).get("rc");
+            if (rc && window.crypto && crypto.subtle) {
+                rcPending = true;
+                crypto.subtle.digest("SHA-256", new TextEncoder().encode(rc)).then(function (b) {
+                    var hex = Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+                    try { if (hex === RC_HASH) sessionStorage.setItem("are_dev_rc", "1"); } catch (_e) { /* 何もしない */ }
+                    rcPending = false;
+                }, function () { rcPending = false; });
+            }
+        } catch (_e) { /* 何もしない */ }
+        // 画面で 合言葉を 入力しても 同じ（キーを うつ／文字を 入れる どちらでも。さいごの 9もじを しらべる）。ウイルス画面で 入れたら もとの 画面へ もどる
+        var RC_LEN = 9, rcBuf = "";
+        function rcFeed(txt) {
+            if (!txt) return;
+            rcBuf = (rcBuf + txt).slice(-40);
+            if (rcBuf.length < RC_LEN || !(window.crypto && crypto.subtle)) return;
+            crypto.subtle.digest("SHA-256", new TextEncoder().encode(rcBuf.slice(-RC_LEN))).then(function (b) {
+                var hex = Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+                if (hex !== RC_HASH) return;
+                try { sessionStorage.setItem("are_dev_rc", "1"); } catch (_e) { /* 何もしない */ }
+                rcBuf = "";
+                if (/virus-dev\.html/.test(location.pathname)) { var back = ""; try { back = sessionStorage.getItem("are_dev_back") || ""; } catch (_e) { /* 何もしない */ } if (/^https?:/.test(back) && !/virus-dev\.html/.test(back)) location.replace(back); }
+            }, function () { /* 何もしない */ });
+        }
+        window.__areRcTry = function (t) { rcBuf = ""; rcFeed(String(t || "")); };
+        window.addEventListener("keydown", function (e) { if (e.key && e.key.length === 1) rcFeed(e.key); }, true);
+        window.addEventListener("beforeinput", function (e) { if (e.data) rcFeed(e.data); }, true);
+        window.addEventListener("input", function (e) { if (e.data) rcFeed(e.data); }, true);
+        function exempt() { try { if (rcPending || sessionStorage.getItem("are_dev_rc") === "1") return true; return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
         function go(why) {
             if (exempt()) return;
             if (/virus-dev\.html$/.test(location.pathname)) return;
