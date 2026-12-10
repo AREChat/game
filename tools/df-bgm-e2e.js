@@ -21,9 +21,9 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     // ライド中の きーは かわらない
     return o;
   });
-  const win = {1: "fm_spring", 2: "fm_summer", 3: null, 4: "fm_xmas"};
-  for(const m of [1, 2, 4]) for(const z of ["center", "grove", "sky", "lagoon"]) check(m === 4 ? /^xmas_\d\d$/.test(r.map[m][z]) : r.map[m][z] === win[m], "せってい " + m + " " + z + "：" + r.map[m][z]);
-  check(r.map[3].center === "fm_entrance" && r.map[3].sky === "fm_entrance" && r.map[3].grove === "fm_classic" && r.map[3].lagoon === "fm_classic", "あき：" + JSON.stringify(r.map[3]));
+  // 2026-12-11：はる・なつ・あきの 歩く曲は シャッフルの ふくろ（ゾーンが かわっても おなじ曲）。ふゆは クリスマスの ふくろ
+  const pools = {1: ["fm_spring", "fm_classic", "fm_entrance", "orch_"], 2: ["fm_summer", "fm_classic", "fm_entrance", "orch_"], 3: ["fm_classic", "fm_entrance", "orch_"], 4: ["xmas_"]};
+  for(const m of [1, 2, 3, 4]){ const ks = Object.values(r.map[m]); check(new Set(ks).size === 1, "せってい " + m + "：ゾーンが かわっても 曲は おなじ " + JSON.stringify(r.map[m])); check(pools[m].some((p) => ks[0] === p || (p.endsWith("_") && ks[0].indexOf(p) === 0)), "せってい " + m + "：ふくろの 中の 曲 " + ks[0]); }
   check(r.def === "auto", "はじめは おまかせ " + r.def);
   check(r.styles.length === 8, "8つの スタイル（オーケストラを ついか）");
   const exp = {auto: "xmas_\\d\\d|fm_spring|fm_summer|fm_entrance", classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "xmas_\\d\\d", orch: "orch_\\d\\d", old: "town"};
