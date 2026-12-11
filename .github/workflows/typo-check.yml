@@ -19,3 +19,13 @@ jobs:
         run: node tools/build-registry.js --check
       - name: ことばクラフトのステージ検査
         run: node tools/g11-wc-test.js
+  cheese-bgm:
+    # チーズいせきの 専用曲（ならぶ間・のっている間の 2曲）が ほかの のりもの・園内・エントランスで ながれない ことを しらべる
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: チーズいせきの 専用曲は チーズいせき だけ
+        run: node tools/df-bgm-cheese-only.js
