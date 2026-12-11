@@ -88,8 +88,15 @@ export function buildModels(K){
         box(P, 0, .62, -.55, 1.6, .3, .7, "#7a3a2a"); box(P, 0, 1.0, -.88, 1.6, .55, .12, "#7a3a2a");
         for(const s of [-1, 1]){ box(P, s * .5, .62, .85, .62, .3, .6, "#7a3a2a"); box(P, s * .5, 1.0, .56, .62, .6, .12, "#7a3a2a");
             box(P, s * .95, 1.25, 1.05, .08, .9, .08, "#fff2d0"); sph(P, s * .6, .88, 2.15, .17, "#fff6b0", 1, 6);
-            for(const z of [-1.2, 1.2]) box(P, s * 1.02, .36, z, .3, .72, .72, "#26262e"); }
-        box(P, 0, 1.68, 1.05, 1.9, .07, .08, "#fff2d0"); cyl(P, 0, 1.0, 2.3, 0, .32, .5, "#ffd83a", 4); box(P, 0, 1.1, -2.0, .8, .8, .12, "#26262e");
+            for(const z of [-1.2, 1.2]){   // タイヤ：まるい タイヤ ＋ ホイール（よこむきの えんちゅう）。しゃたいに すこし めりこませて、レールの うえに のせる
+                P.push({t: "c", x: s * 1.02 + .19, y: .5, z, rt: .4, rb: .4, h: .38, c: "#26262e", seg: 12, rz: Math.PI / 2});
+                P.push({t: "c", x: s * 1.05 + .23, y: .5, z, rt: .21, rb: .21, h: .26, c: "#ffd83a", seg: 8, rz: Math.PI / 2}); }
+            box(P, s * .92, .62, 0, .2, .12, 3.0, "#7a3a2a"); }   // フェンダーの うえの ステップ（タイヤと しゃたいを つなぐ）
+        for(const z of [-1.2, 1.2]) box(P, 0, .5, z, 2.0, .12, .12, "#26262e");   // じく
+        box(P, 0, 1.68, 1.05, 1.9, .07, .08, "#fff2d0"); cyl(P, 0, 1.0, 2.3, 0, .32, .5, "#ffd83a", 4);
+        // うしろの スペアタイヤ：かべに ぴたっと くっつけた まるい タイヤ
+        P.push({t: "c", x: 0, y: 1.0, z: -2.12, rt: .42, rb: .42, h: .3, c: "#26262e", seg: 12, rx: Math.PI / 2});
+        P.push({t: "c", x: 0, y: 1.0, z: -2.15, rt: .2, rb: .2, h: .34, c: "#ffd83a", seg: 8, rx: Math.PI / 2});
         box(P, 0, .96, 1.0, .5, .05, .5, "#26262e", 0, -.4); }
     // しかけ：ころがる チーズ、ねこの て、なげる チーズ、ばくだん、アヒル、ふうせん、いた、はぐるま、はこ
     { const P = M("ch_wheel"); for(const a of [0, Math.PI / 4]) box(P, 0, 0, 0, 1.5, 4.6, 4.6, "#ffd23a", 0, a);
@@ -311,8 +318,8 @@ export function buildStage(K, P, X){
     { const step = 2.4, n = Math.floor(P.total / step), cx6 = SCN[6].cx;
         for(let i = 0; i < n; i++){ const s0 = i * step, A = P.at(s0), B = P.at(s0 + step), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), c = Math.cos(yaw), sn = Math.sin(yaw), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .05, pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2]));
             { const lx6 = mx - SX - cx6; if(lx6 < 34 && lx6 > -36 && Math.abs(mz - SZ - HALL.zb) < 40) continue; }   // フォンデュの かわの なかは レールが ない（チーズの ながれに のって すべる）
-            for(const sd of [-.8, .8]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
-            if(i % 1 === 0) box(S, mx, my + .02, mz, 2.2, .1, .3, "#6a4a2a", yaw); } }
+            for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
+            if(i % 1 === 0) box(S, mx, my + .02, mz, 2.6, .1, .3, "#6a4a2a", yaw); } }
 }
 
 // ---- 公園の ならび場（入口）：いせきの ゲート、さく、かんばん、のりば ----
