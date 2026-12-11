@@ -39,3 +39,15 @@ jobs:
           node-version: 22
       - name: 火星・木星の 専用曲は その コースター だけ
         run: node tools/df-bgm-jet-only.js
+  ghost-tour:
+    # おばけやしき（おやしき ツアー）：カメラが かべ・かぐを すりぬけない こと／かべの だまし絵の 目が のっている 人を おいかける こと を しらべる
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: おやしき ツアーの すりぬけ チェック
+        run: node tools/df-ghostour-clip-test.js
+      - name: かべの だまし絵（どこから 見ても こっちを 見る）
+        run: node tools/df-ghostour-portrait-test.js

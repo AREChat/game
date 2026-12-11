@@ -8,6 +8,7 @@ import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash} from "./df-
 import {ZONES} from "./df-data.js";
 import {ghostSeason, SEASONS} from "./df-ghost.js";
 import {GHOUR_LINES as LINES} from "./df-x-ghostour-lines.js";
+import {spriteReady} from "./df-sprites.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const GT0 = [6000, 5200];         // ツアーの ばしょ（とおい ところ）
 const SP = 34, RL = 24, RWH = 8, GM = "gh_", NR = 10, LEAD0 = 2.0, TRANS = 3.4;
@@ -84,13 +85,38 @@ export function route(sea, t){
 }
 const gaze = (n, u, T) => [0, .5 * sn(u * TAU * 1.5), .55 * sn(u * TAU * 1.2 + 1), .42 * sn(u * TAU * 1.6), -.4 * sn(u * TAU * 1.4), .38 * sn(u * TAU * 1.7), .5 * sn(u * TAU * 1.5 + 2), .4 * sn(u * TAU * 1.3), .35 * sn(u * TAU * 1.6), .32 * sn(u * TAU * 1.4)][n] + .02 * sn(T * .6);
 
+// ---------- だまし絵「おやしきの あるじ」（2026-12-11）----------
+//  ごせんぞの かいろう（へや1）の かべの まんなかに かざる、 どこから 見ても こっちを 見る 肖像画。
+//  絵（img/chara/gh_portrait_f.webp）の 目は まっすぐ 前を 見て いる（モナリザの だまし絵）。 さらに 白目（gh_eyew）を かさねて
+//  えがいた 黒目を かくし、 黒目（gh_eyep）だけを のっている 人の ほうへ うごかす ので、 よこから 見ても 目が おいかけて くる。
+//  絵は tools/ghost_portrait.py で 作る（480x600px = 2.4m x 3.0m、 1px = 5mm）。 虫は いっさい 入れない。
+export const PORTRAIT = {room: 1, i: 2, sd: -1, lx: 11.8, lr: 7.74, y0: 1.05, w: 2.4, h: 3.0, px: .005,
+    eyes: [[-45, -42], [45, -42]],   // 目の 中心（絵の まんなか から px：みぎ・した が プラス）
+    mx: 12, my: 19, gain: 1.5, dw: .015, dp: .03};   // 黒目が うごける はば（px）・きき（大きいほど はやく はしに よる）・かべから うかせる きょり（白目・黒目）
+//  b：へやの はじまりの x。 cam：のっている 人の め。 かえす もの：D に いれる 絵（fixed：かべに そって うごかない）と、 黒目の ずれ（テスト用）
+export function portraitParts(b, cam){
+    const Q = PORTRAIT, sd = Q.sd, yaw = sd > 0 ? 0 : PI, nx = sn(yaw), nz = cs(yaw), rx = cs(yaw), rz = -sn(yaw);
+    const cx = b + Q.lx, cz = GT0[1] - sd * Q.lr, cy = Q.y0 + Q.h / 2, out = [], offs = [];
+    out.push({p: "gh_portrait", x: cx, y: Q.y0, z: cz, yaw, fixed: true, ns: true});
+    for(const [ex, ey] of Q.eyes){
+        const wx = cx + rx * ex * Q.px, wy = cy - ey * Q.px, wz = cz + rz * ex * Q.px;
+        const vx = cam[0] - wx, vy = cam[1] - wy, vz = cam[2] - wz, dist = Math.hypot(vx, vy, vz) || 1;
+        let ux = Q.gain * (vx * rx + vz * rz) / dist, uy = Q.gain * vy / dist; const l = Math.hypot(ux, uy); if(l > 1){ ux /= l; uy /= l; }
+        const ox = ux * Q.mx * Q.px, oy = uy * Q.my * Q.px; offs.push([ox, oy, (vx * nx + vz * nz)]);
+        out.push({p: "gh_eyew", x: wx + nx * Q.dw, y: wy - 53 * Q.px, z: wz + nz * Q.dw, yaw, fixed: true, ns: true});
+        out.push({p: "gh_eyep", x: wx + rx * ox + nx * Q.dp, y: wy + oy - 27 * Q.px, z: wz + rz * ox + nz * Q.dp, yaw, fixed: true, ns: true});
+    }
+    return {D: out, offs};
+}
+const canImg = (n) => typeof Image !== "undefined" && spriteReady(n);
+
 // ---------- モジュール ----------
 export const ghostTour = {
     init(g, R, a){
         const sea = R.sea || ghostSeason(g); R.sea = sea; R.pl = plan(sea); R.ev = R.pl.E.slice().sort((p, q) => p[0] - q[0]); R.evi = 0; R.F = {}; R.tour = true; R.preshow = false; R.fin = 0; R.pop = null; R.flicker = 0;
         const th = ROOMS[0]; ZONES[ZKEY] = {fog: th.fog.slice(), near: 7, far: 38, amb: th.amb.slice(), light: [.2, .7, .2]};
         R.A = {env: ZKEY, xm: true, tour: true}; R.cap = null; g.lookYaw = 0; g.lookPitch = 0; R.sc = 0;
-        stopVoices(R); preloadVoices(Object.keys(LINES));
+        stopVoices(R); preloadVoices(Object.keys(LINES)); for(const k of ["gh_portrait", "gh_eyew", "gh_eyep"]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"),
             skip: el("div", "xbtn xsk", "⏩ つぎの おへやへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
@@ -217,8 +243,10 @@ const ROOMFN = [
     (c) => { const {P, GH, G, T, fl, near, rt, halloween, xmas} = c;
         P("stairs", STAIR.dn, 0, 0, {yaw: PI / 2});
         for(const sd of [-1, 1]) for(let i = 0; i < 5; i++){ const lx = 2.6 + i * 4.6, s = i * 2 + (sd > 0 ? 1 : 0), k = clamp(1 - Math.abs(c.lxc - lx - 1.2) / 4.5, 0, 1);
-            P("frame", lx, 1.5, sd * 7.62, {sc: 1.45, yaw: sd > 0 ? 0 : PI});
-            const kx = sn(T * .9 + s) * .26; for(const e of [-1, 1]) G(lx + (sd > 0 ? 1 : -1) * 0 + e * .2 * 1 + kx * .0, 2.55, sd * 7.45 + (e * .2 + kx) * (sd > 0 ? 1 : -1), .3, [1, .98, .7], .95);
+            const art = i === PORTRAIT.i && sd === PORTRAIT.sd && canImg("gh_portrait");   // ここは だまし絵（絵が よめない あいだは いつもの がくぶち）
+            if(art){ const pp = portraitParts(c.b, c.cam).D; c.D.push(pp[0]); if(canImg("gh_eyew") && canImg("gh_eyep")) for(const d of pp.slice(1)) c.D.push(d); G(lx, 4.3, sd * 7.2, 3.2, [1, .85, .55], .16); }
+            else P("frame", lx, 1.5, sd * 7.62, {sc: 1.45, yaw: sd > 0 ? 0 : PI});
+            const kx = sn(T * .9 + s) * .26; if(!art) for(const e of [-1, 1]) G(lx + (sd > 0 ? 1 : -1) * 0 + e * .2 * 1 + kx * .0, 2.55, sd * 7.45 + (e * .2 + kx) * (sd > 0 ? 1 : -1), .3, [1, .98, .7], .95);
             if(k > .1 && i % 2 === (sd > 0 ? 0 : 1)){ const up = ease(k); GH(["cute", "pink", "blue"][i % 3], lx + 1.1 - up * .3, 1.0 + up * .1, sd * (7.1 - up * 1.4), {sc: 1.1 * up, sy: 1.1 * up}); G(lx, 1.8, sd * 6.5, 2.4 * up, [.8, .95, 1], .18 * up); }
             if(halloween) P("pump", lx + 1.6, 0, sd * 6.9, {sc: 1.1}); if(xmas) P("gift", lx + 1.6, 0, sd * 6.9, {sc: .9});
             if(i < 4){ P("cand", lx + 2.3, 0, sd * 7.3, {sc: 1.1, yaw: sd > 0 ? 0 : PI}); for(let q = -2; q <= 2; q++) G(lx + 2.3, 1.55, sd * 7.3 + q * .24, .5 * fl(lx + q), [1, .75, .3], .9); } }
