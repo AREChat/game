@@ -189,3 +189,5 @@ section.hero:not(.stage)>*:not(.spark){position:relative;z-index:1}
 @keyframes starin{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
 .btn small.rl{display:block;font-weight:400;font-size:11px;opacity:.8}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+/* 右上の「更新」ボタン（shared/are-pwa.js）が、せまい画面で 上の ボタン列と かさならないように 下げる（2026-12-09） */
+@media (max-width:420px){:root{--are-upd-top:calc(max(6px,env(safe-area-inset-top)) + 100px)}}
