@@ -159,7 +159,7 @@
     try{ if(/(^|\.)github\.io$/.test(location.hostname) && /^\/game\/(game\d*|dream-frontier)\//.test(location.pathname)) return "https://arechat.github.io/ARE/"; }catch(_e){}
     return location.pathname.replace(/\/(game\d*|dream-frontier)\/.*$/, "/");
   };
-  let VER = ""; try{ fetch(base() + "version.json", {cache:"no-cache"}).then((r) => r.ok ? r.json() : null).then((v) => { if(v) VER = v.version; }).catch(() => {}); }catch(_e){}
+  let VER = ""; try{ if(/^https:/.test(base())) fetch(base() + "version.json", {cache:"no-cache"}).then((r) => r.ok ? r.json() : null).then((v) => { if(v) VER = v.version; }).catch(() => {}); }catch(_e){}
   // ---- きょうの あそび時間（この端末の中だけ・見えている あいだだけ かぞえる）----
   const PKEY = "are_playmin";
   function playMin(){ try{ const o = JSON.parse(lsGet(PKEY, "{}")); return Math.floor((o.d === today() ? o.s : 0) / 60); }catch(_e){ return 0; } }
