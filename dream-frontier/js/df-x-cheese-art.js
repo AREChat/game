@@ -148,12 +148,24 @@ export function buildModels(K){
     { const P = M("ch_ladle"); box(P, 0, 0, 0, .22, .22, 4.6, "#9a6a3a"); cyl(P, 0, -.25, 2.5, 1.0, .8, .6, "#b8b8c8", 10); }
 }
 
+// ---- 置いても いい ばしょか しらべる（きせつの かざりが かべ・はしら・ケーキに めりこまない ように）----
+const FOOT = [];   // ステージの かたい ものの 足あと [x0, x1, z0, z1]（ゆかから 3m までに ある もの）
+let ZONES_X = [];
+export function propFree(x, z, r){
+    const lz = z - SZ - HALL.zb; if(Math.abs(lz) > 33) return false;   // かべの そと・かべぎわ
+    let inRoom = false; for(const sc of SCN){ const lx = x - SX - sc.cx; if(Math.abs(lx) <= 50){ inRoom = true; if(Math.abs(lx) > 45) return false; break; } }
+    if(!inRoom) return false;
+    for(const [a, b2] of ZONES_X) if(x > a && x < b2) return false;   // 谷（ゆかが ひくい へや）などは かざりを おかない
+    for(const f of FOOT){ const dx = Math.max(f[0] - x, 0, x - f[1]), dz = Math.max(f[2] - z, 0, z - f[3]); if(Math.hypot(dx, dz) < r) return false; }
+    return true;
+}
 // ---- ステージ（キュー会場 ＋ 8つの へや ＋ みち）----
 export function buildStage(K, P, X){
     const {box, cyl, sph, pln} = K.h, L = K.mk("cheese", {tex: "tile", cloudA: .8, glowTint: [.7, .7, .7, .7]}), S = L.solid, G = L.ground, GL = L.glow;
-    const b = (Q, x, y, z, w, h, d, c, ry) => box(Q, SX + x, y, SZ + z, w, h, d, c, ry || 0);
-    const y_ = (Q, x, y, z, rt, rb, h, c, sg) => cyl(Q, SX + x, y, SZ + z, rt, rb, h, c, sg || 8);
-    const o_ = (Q, x, y, z, r, c, sy, sg) => sph(Q, SX + x, y, SZ + z, r, c, sy || 1, sg || 6);
+    FOOT.length = 0; ZONES_X = [];
+    const b = (Q, x, y, z, w, h, d, c, ry) => { if(Q === S && h >= .3 && y <= 3 && y + h >= .3){ const a = ry || 0, hx = (Math.abs(w * Math.cos(a)) + Math.abs(d * Math.sin(a))) / 2, hz = (Math.abs(w * Math.sin(a)) + Math.abs(d * Math.cos(a))) / 2; FOOT.push([SX + x - hx, SX + x + hx, SZ + z - hz, SZ + z + hz]); } return box(Q, SX + x, y, SZ + z, w, h, d, c, ry || 0); };
+    const y_ = (Q, x, y, z, rt, rb, h, c, sg) => { if(Q === S && h >= .3 && y <= 3 && y + h >= .3){ const r = Math.max(rt, rb); FOOT.push([SX + x - r, SX + x + r, SZ + z - r, SZ + z + r]); } return cyl(Q, SX + x, y, SZ + z, rt, rb, h, c, sg || 8); };
+    const o_ = (Q, x, y, z, r, c, sy, sg) => { const e = r * (sy || 1); if(Q === S && y - e <= 3 && y + e >= .3) FOOT.push([SX + x - r, SX + x + r, SZ + z - r, SZ + z + r]); return sph(Q, SX + x, y, SZ + z, r, c, sy || 1, sg || 6); };
     const fl = (x, z, w, d, c, y) => pln(G, SX + x, y || 0, SZ + z, w, d, c, w / 6, d / 6);
     // === キュー会場（ならぶ へや）===
     { const z0 = HALL.z0, zN = HALL.zb, cz = (z0 + zN) / 2, W = 56, D = zN - z0 + 16;
@@ -223,6 +235,8 @@ export function buildStage(K, P, X){
             b(S, 0, 6.3, z0 - 7.6, 22, 2.0, .3, "#5a2a14"); b(S, 0, 6.3, z0 - 7.45, 22.6, 2.4, .1, GOLD); b(GL, 0, 6.5, z0 - 7.4, 20, 1.5, .06, "#ffe9a0");
             for(let i = 0; i < 5; i++) o_(S, -8 + i * 4, 6.5, z0 - 7.3, .55, DGOLD, .7, 6); }
     }
+    ZONES_X.push([SX + SCN[3].cx - 50, SX + SCN[3].cx + 50]);   // つりばしの 谷（ゆかが -14）
+    { const cxm = SX + SCN[2].cx, czm = SZ + HALL.zb + 14; FOOT.push([cxm - 13, cxm + 13, czm - 13, czm + 13]); }   // ターンテーブルの ケーキ ＋ まわる コーヒーカップ
     // === ライドの 8つの へや ===
     const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ["#ffe27a", "#ff5a8a"]], WHS = (q) => q === 5 ? 26 : 11;   // へやごとの かべの いろ・たかさ
     SCN.forEach((sc, k) => {
