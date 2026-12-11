@@ -270,7 +270,8 @@ export const Snd = {
     ride(o){ const w = ensureWind(); if(!w) return; const t = ac.currentTime, v = Math.max(0, Math.min(1, o.v || 0)); w.gn.gain.setTargetAtTime(Math.min(.45, v * v * .5 + .015), t, .15); w.fl.frequency.setTargetAtTime(340 + v * 2300, t, .2); score.setIntensity(o.music === undefined ? v : o.music); },
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
-    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride"); }catch(_e){} syncBgm(); },
+    // バードスプラッシュの 専用曲も、ドライブの 曲より ゆうせん（のっている あいだだけ）
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride" || /^spl_\d\d$/.test(key)); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
     bgmStyles: () => BGM_STYLES.slice(),
