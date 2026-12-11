@@ -387,7 +387,9 @@ function boulderDraw(D, V, T){
     D.push({s: "glow", x: w.x, y: w.y + 1.2, z: w.z, w: 8, h: 8, c: [1, .85, .3], a: .24 * b.vis});
     for(let i = 0; i < 9; i++){ const back = pp(s - 2.4 - i * 1.5, Math.sin(i * 2.3 + T * 5) * 1.6 + b.lat, .4 + ((T * 2.2 + i * .37) % 1) * 1.8), fd = 1 - i / 9; D.push({s: "glow", x: back.x, y: back.y, z: back.z, w: 1.8 + i * .4, h: 1.4 + i * .3, c: [.9, .78, .55], a: .42 * fd * b.vis}); }
 }
-function flash(R, a, c){ const f = R.h && R.h.flash; if(!f) return; f.style.transition = "none"; f.style.background = c || "#fff8d8"; f.style.opacity = String(a); setTimeout(() => { f.style.transition = "opacity .8s ease-out"; f.style.opacity = "0"; }, 60); }
+// 画面ぜんたいの フラッシュ：まっしろは NG（2026-12-11）。つよさは さいだい .32、白っぽい 色は あたたかい 黄色に。
+const SOFT_MAX = .32, whitish = (c) => { const m = String(c || "#fff8d8").replace("#", ""); const v = m.length === 3 ? m.split("").map((x) => parseInt(x + x, 16)) : [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); return (v[0] + v[1] + v[2]) / 3 > 215; };
+function flash(R, a, c){ const f = R.h && R.h.flash; if(!f) return; a = Math.min(+a || 0, SOFT_MAX); if(whitish(c)) c = "#ffd890"; f.style.transition = "none"; f.style.background = c || "#ffd890"; f.style.opacity = String(a); setTimeout(() => { f.style.transition = "opacity .8s ease-out"; f.style.opacity = "0"; }, 60); }
 function boom(R, text){ const b = R.h && R.h.boom; if(!b) return; (b._t || []).forEach(clearTimeout); b.textContent = text; b.style.transition = "none"; b.style.opacity = "1"; b.style.transform = "translate(-50%,-50%) scale(.4) rotate(-8deg)";
     b._t = [setTimeout(() => { b.style.transition = "transform .28s cubic-bezier(.2,1.6,.4,1)"; b.style.transform = "translate(-50%,-50%) scale(1.15) rotate(3deg)"; }, 40), setTimeout(() => { b.style.transition = "opacity .5s"; b.style.opacity = "0"; }, text.length <= 2 ? 520 : 1300)]; }
 function scene0fx(g, R, V){
@@ -416,7 +418,7 @@ function dropFx(g, R, V, u, once){
     if(!w) return;
     // しゃしんは ライドで 1回だけ：さいごの おおきな 「ずどーん」の おちる しゅんかん（場面5）。 へんがお 100パターンの どれかが でる
     if(V.k === 5) once("shot", w[0] + 1.0, () => { const p = R.pho | 0, seen = (g.sv.chPhotos = (g.sv.chPhotos || []).filter((x) => x >= 0 && x < 100)), first = seen.indexOf(p) < 0; if(first) seen.push(p); g.save(); R.fallShot = {n: seen.length, first};   // ゴールで もういちど みせる
-        dropPhoto(R, {title: "ずどーん！ へんがお ショット", sub: "🧀 へんがお " + seen.length + "/100" + (first ? "　🆕" : ""), faces: FACES[p % 10], bg: FRAMES[(p / 10) | 0][0], hold: 5600, flashFn: (a, c) => flash(R, a, c), sfx: () => g.sfx("shutter")}); });
+        dropPhoto(R, {title: "ずどーん！ へんがお ショット", sub: "🧀 へんがお " + seen.length + "/100" + (first ? "　🆕" : ""), faces: FACES[p % 10], bg: FRAMES[(p / 10) | 0][0], hold: 5600, soft: true, flashFn: (a, c) => flash(R, a, c), sfx: () => g.sfx("shutter")}); });
     once("wv", w[1], () => { confetti(R, ["🧀", "✨", "🧀", "⭐"], 22, "burst"); });   // ほらあなの なか：みずの しぶきは ださない（バードスプラッシュの さいごの おちる ところだけ）
 }
 // 場面2（ターンテーブル）：ねずみが ハンドルを ガチャガチャ まわす → ジープが くるくる
