@@ -224,16 +224,19 @@ export function buildStage(K, P, X){
             for(let i = 0; i < 5; i++) o_(S, -8 + i * 4, 6.5, z0 - 7.3, .55, DGOLD, .7, 6); }
     }
     // === ライドの 8つの へや ===
+    const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ["#ffe27a", "#ff5a8a"]], WHS = (q) => q === 5 ? 26 : 11;   // へやごとの かべの いろ・たかさ
     SCN.forEach((sc, k) => {
-        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 7), WH = k === 5 ? 26 : outdoor ? 14 : 11, pal = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ["#ffe27a", "#ff5a8a"]][k];
+        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 7), WH = k === 5 ? 26 : outdoor ? 14 : 11, pal = PALS[k];
         if(k !== 3) fl(cx, zb + 0, W, D, pal[0]); else { fl(cx, zb, W, D, "#241a3a", -14); }
         for(const sz of [-1, 1]) b(S, cx, k === 3 ? -14 : 0, zb + sz * (D / 2 + .5), W, WH, 1, pal[1]);
         if(!outdoor) b(S, cx, 11, zb, W, .6, D + 2, "#3a2a1a");
         for(const sx of [-1, 1]){ for(const sz of [-1, 1]){
-            const wz = zb + sz * (D / 2 - 14), wh = k === 5 ? 26 : 11;
+            if(sx === -1 && k < SCN.length - 1) continue;   // となりの へやと の さかいの かべは、あとの へやが 1まいだけ つくる（2まい かさねると おなじ ばしょで ちらちら する）
+            const wz = zb + sz * (D / 2 - 14), wh = WHS(k);
             if(k === 0 && sx === 1 && sz === -1){   // 行列の ろうか（z0）が この かべを つきぬける：とびらの あなを あける（上は まぐさ）
                 const dz = HALL.z0, hw = 3.8, a = wz - 14, c = wz + 14; b(S, cx + sx * (W / 2), 0, (a + dz - hw) / 2, 1, wh, dz - hw - a, pal[1]); b(S, cx + sx * (W / 2), 0, (dz + hw + c) / 2, 1, wh, c - dz - hw, pal[1]); b(S, cx + sx * (W / 2), 7.4, dz, 1, wh - 7.4, hw * 2, pal[1]);
-            } else b(S, cx + sx * (W / 2), 0, wz, 1, wh, 28, pal[1]);
+            } else { const nb = sx === 1 && k >= 1 ? k - 1 : k, ow = WHS(nb) > wh ? nb : k;   // さかいは となりと くらべて たかい ほうの たかさ・いろ
+                b(S, cx + sx * (W / 2), 0, wz, 1, Math.max(wh, WHS(nb)), 28, PALS[ow][1]); }
         } }
         for(let i = -4; i <= 4; i++){ const x = cx + i * 11; for(const sz of [-1, 1]){ if(k === 3) continue; y_(S, x, 0, zb + sz * 30, .6, .8, 7, pal[1]); o_(GL, x, 7.5, zb + sz * 30, .45, "#ffd27a", 1, 6); } }
         // 入口・出口の あかり
