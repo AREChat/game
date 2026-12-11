@@ -252,7 +252,7 @@ export function buildStage(K){
         for(let x = z.x0 + 5; x < z.x1; x += 6){ const sd = rnd() < .5 ? -1 : 1, p = P_(x, sd * R_(4.2, 8)); sph(S, p.x, 0, p.z, R_(.8, 1.6), "#ffffff", .5, 7); }
         // スケートリンク（みぎ）・スキーの ジャンプだい（ひだり）・かまくら
         { const x = len(z, .3); bx(S, x, 9.6, 0, 20, .12, 7, "#bff0ff"); bx(S, x, 9.6, .12, 20.4, .1, 7.4, "#8ad8f8"); for(let i = 0; i < 3; i++) doll(["sp_peng", "sp_kidA", "sp_peng"][i], x - 6 + i * 6, 9.6, "slide", 1.1); }
-        { const x = len(z, .62); bx(S, x, -8.4, 1.4, 9, .4, 3.6, "#ffffff", 0, 0, .35); bx(S, x + 4, -8.4, 2.2, 1.2, 2.2, 3.8, "#8a5a2a"); for(let i = 0; i < 3; i++) hlamp(x - 3 + i * 3, -6.6, 2.2 + i * .6, HC[i]); doll("sp_kidB", x - 3, -8.4, "wave", 1.1, {y: 1.8}); }
+        { const x = len(z, .62); bx(S, x, -8.4, 1.4, 9, .4, 3.6, "#ffffff", 0, 0, .35); bx(S, x + 4, -8.4, 2.2, 1.2, 2.2, 3.8, "#8a5a2a"); for(let i = 0; i < 3; i++) hlamp(x - 3 + i * 3, -6.6, 2.2 + i * .6, HC[i], true); doll("sp_kidB", x - 3, -8.4, "wave", 1.1, {y: 1.8}); }
         { const p = P_(len(z, .86), 10.6); sph(S, p.x, 0, p.z, 3.4, "#eaf6ff", .7, 12); box(S, p.x - 3.2, 0, p.z, 1.4, 1.5, 1.6, "#cfe8ff"); doll("sp_snow", len(z, .86) - 5, 7, "bob", 1.2); }
         for(let i = 0; i < 4; i++){ const x = len(z, .1 + i * .24); bx(S, x, (i % 2 ? 1 : -1) * 6.2, 0, .12, 3.0, .12, "#8a5a2a"); bx(S, x, (i % 2 ? 1 : -1) * 6.2, 2.6, 1.7, .9, .08, "#8ad8ff"); sp_(GL, x, (i % 2 ? 1 : -1) * 6.2, 3.3, .2, "#ffd24a", 1, 5); }
         for(let i = 0; i < 4; i++){ const p = P_(z.x0 + 10 + i * ((z.x1 - z.x0) / 4.4), 0); for(let k = 0; k < 9; k++){ const a = (k / 8 - .5) * 2.4; box(GL, p.x - 4 - k * .7, 22 + Math.sin(k * .8 + i) * 2.4, p.z + a * 14, 1.6, 2.6, .4, ["#6affc8", "#6ac8ff", "#c88aff"][(k + i) % 3], 0, 0, 0); } }
@@ -294,7 +294,7 @@ export function buildStage(K){
         floor(f.xl0, f.xp1, n === 3 ? "#cfe8ff" : n === 2 ? "#a8d070" : "#9be07a", n !== 3);
         for(let x = f.xl0 + 2; x < f.xp1 - 2; x += 7){ const sd = rnd() < .5 ? -1 : 1; if(x > f.xl0 + 3 && x < f.xd1){ const hh = n === 3 ? R_(5, 9) : R_(3.5, 5.5); n === 3 ? pine(x, sd * R_(9, 15), hh, "#3a9a68", true) : tree(x, sd * R_(9, 15), hh, "#4cc05a"); } }
         if(f.Lo > 0){ const px = (f.xd1 + f.xp1) / 2 - 2, p = P_(px, 0); box(WT, p.x, BASE - .15, p.z, f.Lo * .9, .1, 15, "#8ae0ff"); box(S, p.x, -.3, p.z, f.Lo * .92, BASE + .05, 16, "#4a6ab0"); for(let k = 0; k < 12; k++) sph(GL, p.x + R_(-f.Lo * .4, f.Lo * .4), BASE + .3, p.z + R_(-6, 6), .2, "#c8f4ff", 1, 5); }
-        for(const sd of [-1, 1]) for(let q = 0; q < 3; q++){ const x = f.xd0 + 2 + q * (f.Ld / 3.4); cy_(S, x, sd * 4.0, 0, .12, .16, hAt(x) + 1.4, "#8aa0d8", 6); hlamp(x, sd * 4.0, hAt(x) + 1.9, q % 2 ? hc : "#ffffff"); }
+        for(const sd of [-1, 1]) for(let q = 0; q < 3; q++){ const x = f.xd0 + 2 + q * (f.Ld / 3.4); cy_(S, x, sd * 4.0, 0, .12, .16, hAt(x) + 1.7, "#8aa0d8", 6); hlamp(x, sd * 4.0, hAt(x) + 1.9, q % 2 ? hc : "#ffffff"); }
         for(let x = f.xl0 + 4; x < f.xl1; x += 6) for(const sd of [-1, 1]) hlamp(x, sd * 3.4, hAt(x) + 2.4, HC[(Math.round(x / 6) + n) % HC.length], true);
     }
     // --- よるの まち（じけん）---
