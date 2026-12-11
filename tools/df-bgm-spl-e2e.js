@@ -32,6 +32,10 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const holds = []; window.AREBgm = window.AREBgm || {}; window.AREBgm.hold = (v) => holds.push(v);
     g.mode = "walk"; g.ride = null; S.setBgm("walk:center"); o.holdWalk = holds[holds.length - 1];
     g.mode = "ride"; g.ride = {a: list.find((a) => a.id === "wheel"), A: {}, startId: "w"}; S.setBgm(g.bgmKey()); o.holdOther = holds[holds.length - 1];
+    const wj = list.find((a) => a.id === "worldjet");
+    g.mode = "ride"; g.ride = {a: wj, A: {music: "mars"}, startId: "m"}; S.setBgm(g.bgmKey()); o.holdMars = holds[holds.length - 1] && S.currentKey() === "mars";
+    g.ride = {a: wj, A: {music: "jupiter"}, startId: "j"}; S.setBgm(g.bgmKey()); o.holdJup = holds[holds.length - 1] && S.currentKey() === "jupiter";
+    g.mode = "walk"; g.ride = null; S.setBgm("mars"); o.holdMarsWalk = holds[holds.length - 1];
     // ② バードスプラッシュ：5きょくが 1まわり（ふくろ）
     g.mode = "ride"; g.ride = {a: spl, A: {music: "splash"}, startId: "s0"};
     const key = g.bgmKey(); o.key = key;
@@ -61,6 +65,7 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
   check(r.seqs.every((k) => /^spl_0[1-5]$/.test(k)), "のりなおしでも spl の 曲 " + r.seqs.join(","));
   check(new Set(r.seqs).size >= 3, "のるたびに ちがう 曲から はじまる（10かいで 3しゅるい いじょう） " + r.seqs.join(","));
   check(r.holdSpl === true && r.holdWalk === false && r.holdOther === false, "ドライブの 曲を とめるのは スプラッシュの ときだけ " + [r.holdWalk, r.holdOther, r.holdSpl].join(","));
+  check(r.holdMars === true && r.holdJup === true && r.holdMarsWalk === false, "火星・木星の 曲も ジェット・ワールドツアーの ときだけ ドライブの 曲を とめる " + [r.holdMars, r.holdJup, r.holdMarsWalk].join(","));
   check(!/^spl_/.test(r.after), "おりたら あるきの 曲 " + r.after);
   for(let i = 1; i <= 5; i++){ const f = String(i).padStart(2, "0"); const st = await page.evaluate(async (n) => { const x = await fetch("/dream-frontier/bgm/spl/" + n + ".mp3"); return x.status + ":" + (await x.arrayBuffer()).byteLength; }, f); const [s, n] = st.split(":").map(Number); check(s === 200 && n > 400000, "spl/" + f + ".mp3 が ある " + st); }
   check(errs.length === 0, "ページエラー " + errs.join("|"));

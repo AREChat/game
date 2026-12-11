@@ -271,7 +271,7 @@ export const Snd = {
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
     // バードスプラッシュの 専用曲も、ドライブの 曲より ゆうせん（のっている あいだだけ）
-    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride" || /^spl_\d\d$/.test(key)); }catch(_e){} syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
     bgmStyles: () => BGM_STYLES.slice(),
