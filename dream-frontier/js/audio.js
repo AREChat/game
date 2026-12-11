@@ -30,12 +30,13 @@ const randPool = (ghost) => { let s = "autumn"; try{ s = dfSeason(window.__df &&
 //  xmas：bgm/xmas/01〜30.mp3 ＝ 有名クリスマス曲 ＋ チャイコフスキー（01〜04・27〜30）／orch：bgm/orch/01〜06.mp3 ＝ 有名な オーケストラの クラシック
 //  歌・合唱の 入った 曲は ながさない（5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌））。 19＝キャロル・オブ・ザ・ベルズは 小鳥の さえずりの ように 聞こえる ため けした（2026-12-10）
 //  xmasg（冬の おばけやしき）：クリスマス・チャイコフスキーだけ → 8＝ヴィヴァルディ「冬」・20＝ベートーヴェン「歓喜の歌」も ぬく
-export const XMAS_N = 30, ORCH_N = 6;
+export const XMAS_N = 30, ORCH_N = 6, SPL_N = 5;
 const PL = {
     xmas: {pre: "xmas", n: XMAS_N, skip: {5: 1, 6: 1, 19: 1, 21: 1}, cur: 0, last: 0, bag: []},
     xmasg: {pre: "xmas", n: XMAS_N, skip: {5: 1, 6: 1, 8: 1, 19: 1, 20: 1, 21: 1}, cur: 0, last: 0, bag: []},
-    orch: {pre: "orch", n: ORCH_N, skip: {}, cur: 0, last: 0, bag: []}};
-const plOf = (pre, raw) => pre === "orch" ? PL.orch : (isGhost(raw) ? PL.xmasg : PL.xmas);
+    orch: {pre: "orch", n: ORCH_N, skip: {}, cur: 0, last: 0, bag: []},
+    spl: {pre: "spl", n: SPL_N, skip: {}, cur: 0, last: 0, bag: []}};   // バードスプラッシュ ぞくよう：bgm/spl/01〜05.mp3（メロディだけ・歌なし。ほかの アトラクション・歩く曲では ぜったいに ながさない）
+const plOf = (pre, raw) => pre === "orch" ? PL.orch : pre === "spl" ? PL.spl : (isGhost(raw) ? PL.xmasg : PL.xmas);
 const plName = (L) => {
     if(!L.cur){
         if(!L.bag.length){ L.bag = Array.from({length: L.n}, (_, i) => i + 1).filter((n) => !L.skip[n]); for(let i = L.bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [L.bag[i], L.bag[j]] = [L.bag[j], L.bag[i]]; } if(L.bag.length > 1 && L.bag[L.bag.length - 1] === L.last){ L.bag.unshift(L.bag.pop()); } }
@@ -63,9 +64,15 @@ function ownerNow(){ try{ const g = window.__df && window.__df.game; return g &&
 function resolveKey(name){
     let k = resolveKey0(name);
     if(OWN_BGM[k] && OWN_BGM[k] !== ownerNow()) k = resolveKey0("walk:center");
+    if(/^spl_\d\d$/.test(k) && ownerNow() !== "splash") k = "spl_bag";   // 曲名を 直接 指定しても、バードスプラッシュいがいでは ながさない
+    if(k === "spl_bag") return ownerNow() === "splash" ? plName(PL.spl) : resolveKey(resolveKey0("walk:center"));   // バードスプラッシュに のって いる あいだだけ
     return k === "fm_xmas" ? plName(plOf("xmas", name)) : k === "fm_orch" ? plName(PL.orch) : k;
 }
 function resolveKey0(name){
+    if(typeof name === "string" && name.indexOf("rand:splash:") === 0){
+        if(randRaw !== name){ randRaw = name; plReset(PL.spl); try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
+        return "spl_bag";
+    }
     if(typeof name === "string" && name.indexOf("rand:") === 0){
         if(randRaw !== name){ randRaw = name; const all = randPool(isGhost(name)); let pool = all.filter((k) => k !== randLast); if(!pool.length) pool = all; randPick = pool[Math.floor(Math.random() * pool.length)]; randLast = randPick; if(randPick === "fm_xmas") plReset(plOf("xmas", name)); else if(randPick === "fm_orch") plReset(PL.orch); try{ if(window.AREBgm && window.AREBgm.random) window.AREBgm.random(); }catch(_e){} }
         return randPick;
@@ -136,11 +143,11 @@ function getTrack(name){
     if(failedTracks[name]) return null;
     if(tracks[name]) return tracks[name];
     try{
-        const isX = /^(xmas|orch)_\d\d$/.test(name);
-        const rel = isX ? ("../bgm/" + name.slice(0, 4) + "/" + name.slice(5) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
+        const isX = /^(xmas|orch|spl)_\d\d$/.test(name);
+        const rel = isX ? ("../bgm/" + name.split("_")[0] + "/" + name.slice(name.indexOf("_") + 1) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
         audio.loop = !isX; audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
-        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.slice(0, 4) === "orch" ? "orch" : "xmas", rawKey)); if(name.slice(0, 4) === "orch" && walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
+        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.split("_")[0] === "orch" ? "orch" : name.split("_")[0] === "spl" ? "spl" : "xmas", rawKey)); if(name.slice(0, 4) === "orch" && walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
         else if(/^fm_/.test(name)) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} if(key === name && walkShuffleOn(rawKey)){ walkReset(); const k = resolveKey(rawKey); key = k; syncBgm(); } });   // 歩く曲：おわったら つぎの 曲へ（ふだんの 長い曲は ループ） audio.preload = "auto"; audio.volume = 0;
         if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）
         audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
