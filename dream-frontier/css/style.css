@@ -66,6 +66,8 @@ body.touch #touch{display:block}
 body.touch #dlg{bottom:auto;top:11%;width:min(560px,92vw)}
 body.touch #prompt{bottom:auto;top:30%}
 #bExit{display:none}body.riding #bExit{display:flex}
+/* スマホで 左上に 出ていた 共通の「← もどる」（game-back.js）は 出さない（2026-12-11）。のりものは「おりる」、あるいている ときは「🏠 ホームへ」で 出られる。端末の「戻る」は 今までどおり うごく */
+#areGameBackBtn{display:none!important}
 body.touch #toast{top:26%}
 #dlg{cursor:pointer}
 #vehicle.veh-sim{opacity:1;height:100%;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 56%,rgba(10,14,40,.9) 100%);border:0;box-shadow:inset 0 -9vh 0 rgba(20,24,56,.95),inset 0 6vh 0 rgba(20,24,56,.85)}
