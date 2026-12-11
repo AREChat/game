@@ -58,12 +58,15 @@ const walkPick = (season) => {
     return WB.cur; };
 const walkReset = () => { WB.last = WB.cur; WB.cur = ""; };
 // 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
-//   cheeseq／cheeseride … チーズいせきだけ ／ mars／jupiter … ジェット・ワールドツアー（ランダムコースターの中に出る 火星・木星のコースター）だけ
+//   cheeseq／cheeseride … チーズいせきだけ ／ mars … ジェット・ワールドツアーの 火星の コースターだけ ／ jupiter … 木星の コースターだけ（ランダムコースターの中に出る）
 const OWN_BGM = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet"};
 function ownerNow(){ try{ const g = window.__df && window.__df.game; return g && g.mode === "ride" && g.ride && g.ride.a ? g.ride.a.id : ""; }catch(_e){ return ""; } }
+// 火星の 曲は 火星の コースター（第1幕）だけ・木星の 曲は 木星の コースター（第2幕）だけ（2026-12-11）：ジェット・ワールドツアーの 中でも 入れかわらない
+function jetActNow(){ try{ const A = window.__df.game.ride.A; return A && (A.id === "jupiter" || A.music === "jupiter") ? "jupiter" : "mars"; }catch(_e){ return "mars"; } }
 function resolveKey(name){
     let k = resolveKey0(name);
     if(OWN_BGM[k] && OWN_BGM[k] !== ownerNow()) k = resolveKey0("walk:center");
+    if((k === "mars" || k === "jupiter") && ownerNow() === "worldjet") k = jetActNow();
     if(/^spl_\d\d$/.test(k) && ownerNow() !== "splash") k = "spl_bag";   // 曲名を 直接 指定しても、バードスプラッシュいがいでは ながさない
     if(k === "spl_bag") return ownerNow() === "splash" ? plName(PL.spl) : resolveKey(resolveKey0("walk:center"));   // バードスプラッシュに のって いる あいだだけ
     return k === "fm_xmas" ? plName(plOf("xmas", name)) : k === "fm_orch" ? plName(PL.orch) : k;

@@ -29,3 +29,13 @@ jobs:
           node-version: 22
       - name: チーズいせきの 専用曲は チーズいせき だけ
         run: node tools/df-bgm-cheese-only.js
+  jet-bgm:
+    # ジェット・ワールドツアーの 火星・木星の 専用曲が ほかの のりもの・園内・エントランスで ながれない ことを しらべる
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 火星・木星の 専用曲は その コースター だけ
+        run: node tools/df-bgm-jet-only.js
