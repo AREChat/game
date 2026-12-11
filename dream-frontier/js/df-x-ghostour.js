@@ -47,15 +47,40 @@ export function plan(sea){
 export const tourTotal = (sea) => plan(sea).total;
 export const roomAt = (sea, t) => { const P = plan(sea); for(const r of P.rooms) if(t < r.t1) return r; return P.rooms[NR - 1]; };
 
+// ---------- げんかんホールの だいかいだん（2026-12-11）----------
+//  いままでは めの たかさが いつも 1.42m で、 かいだんの だんの なかや 下を とおりぬけていた。
+//  → だんを ひとつずつ のぼって、 2かいの ろうか（おどりば）を とおり、 ごせんぞの かいろうの いりぐちの くだりかいだんで おりる。
+export const STAIR = {rise: .28, run: .42, up: 20.4, top: 8 * .28, dn: 3.4, hall: 23.4, wide: 3.6};   // 1だんの たかさ・おくゆき／のぼり だん0の まんなか（へや1）／くだり だん0の まんなか（へや2）
+//  ゆかの たかさ（そのへやの lx で）。 だんの まんなかを むすぶ 線なので、 だんの うえから め は 1.28〜1.56m。
+export function floorY(n, lx){
+    const S = STAIR;
+    if(n > 0 && lx < 0) return floorY(n - 1, lx + SP);   // まえの へやの ろうか
+    if(n === 0){ if(lx >= SP) return floorY(1, lx - SP); return clamp(((lx - S.up) / S.run + 1) * S.rise, 0, S.top); }
+    if(n === 1) return clamp(((S.dn - lx) / S.run + 1) * S.rise, 0, S.top);
+    return 0;
+}
+// ---------- よこの ゆれ（とびら・ろうかでは ちいさく、 しょくどうは テーブルの よこを とおる）----------
+//  とびらの はしら（よこ 1.85m）や ろうかの しょくだい（よこ 1.7m）に、 め や からだが ふれない ように。
+const sstep = (a, b, x) => ease((x - a) / (b - a));
+function sideOf(m, lxp){
+    const d = Math.min(lxp, RL - lxp), k = sstep(.2, 1.6, d);   // へやの なか（かべから 1.6m いじょう）で 1
+    const amp = lerp(1.0, m === 4 ? .5 : 1.7, k);
+    const off = m === 4 ? -3.8 * sstep(.4, 2.6, lxp) * (1 - sstep(21.4, 24.2, lxp)) : 0;   // しょくどう：ながい テーブルの よこを あるく
+    return {amp, off};
+}
+
 // ---------- カメラの みち（へやの なかは ゆっくり、 へやと へやの あいだの ろうかは すこし はやく）----------
+const inEndOf = (n) => n === 0 ? STAIR.hall : 22.4;   // げんかんホールは かいだんの うえ（とびらの まえ）まで のぼる
 export function route(sea, t){
     const P = plan(sea), r = roomAt(sea, t), n = r.n, b = GT0[0] + n * SP, tl = t - r.t0, len = r.t1 - r.t0;
-    const inEnd = 22.4, inStart = 1.6;
+    const inEnd = inEndOf(n), inStart = 1.6;
     let lx, lr = 0;
-    if(n > 0 && tl < TRANS){ const u = ease(tl / TRANS); lx = lerp(-SP + RL - 1.6, inStart, u); }
+    if(n > 0 && tl < TRANS){ const u = ease(tl / TRANS); lx = lerp(inEndOf(n - 1) - SP, inStart, u); }
     else { const u = clamp((tl - (n > 0 ? TRANS : 0)) / (len - (n > 0 ? TRANS : 0) - 2.2), 0, 1); lx = lerp(inStart, inEnd, u); }
-    lr = 1.7 * sn(t * .31) + (n === 8 ? 1.2 * sn(t * .17) * Math.sin(Math.PI * clamp(tl / len, 0, 1)) : 0);   // へやの さかいで カメラが とばない よう、 ゆれは つながるように
-    return {n, b, lx, lr, x: b + lx, z: GT0[1] - lr, tl, u: clamp((tl - (n > 0 ? TRANS : 0)) / Math.max(1, len - (n > 0 ? TRANS : 0)), 0, 1), r};
+    const ru = clamp((tl - (n > 0 ? TRANS : 0)) / Math.max(1, len - (n > 0 ? TRANS : 0)), 0, 1);
+    const m = lx < 0 ? n - 1 : n, sd = sideOf(m, lx < 0 ? lx + SP : lx);
+    lr = sd.amp * sn(t * .31) + sd.off + (n === 8 ? 1.2 * sn(t * .17) * Math.sin(Math.PI * ru) : 0);   // へやの さかいで カメラが とばない よう、 ゆれは つながるように
+    return {n, b, lx, lr, x: b + lx, z: GT0[1] - lr, fy: floorY(n, lx), tl, u: ru, r};
 }
 const gaze = (n, u, T) => [0, .5 * sn(u * TAU * 1.5), .55 * sn(u * TAU * 1.2 + 1), .42 * sn(u * TAU * 1.6), -.4 * sn(u * TAU * 1.4), .38 * sn(u * TAU * 1.7), .5 * sn(u * TAU * 1.5 + 2), .4 * sn(u * TAU * 1.3), .35 * sn(u * TAU * 1.6), .32 * sn(u * TAU * 1.4)][n] + .02 * sn(T * .6);
 
@@ -111,7 +136,7 @@ export const ghostTour = {
     camera(g, R){
         const T = g.t, t = Math.min(R.t, R.pl.total), rt = route(R.sea, t), n = rt.n, sh = (R.flicker || 0) * .02;
         const jr = () => (Math.random() - .5) * sh;
-        return {eye: [rt.x + jr(), 1.42 + .025 * sn(T * 1.1) + jr(), rt.z + jr()], yaw: PI / 2 + gaze(n, rt.u, T) + g.lookYaw, pitch: g.lookPitch + .01 * sn(T * .8), roll: .012 * sn(T * .7), fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
+        return {eye: [rt.x + jr(), 1.42 + rt.fy + .025 * sn(T * 1.1) + jr(), rt.z + jr()], yaw: PI / 2 + gaze(n, rt.u, T) + g.lookYaw, pitch: g.lookPitch + .01 * sn(T * .8), roll: .012 * sn(T * .7), fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
     },
     dyn(g, R, D){ tourDyn(g, R, D); },
     hud(R){ return "ゴースト・ギャラリー  おやしき ツアー"; },
@@ -120,7 +145,7 @@ export const ghostTour = {
 
 // ---------- えがく ----------
 function tourDyn(g, R, D){
-    const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42, rt.z], halloween = sea === "halloween", xmas = sea === "christmas";
+    const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", xmas = sea === "christmas";
     const map = SE.map || {}, gn = (m) => GM + (map[m] || m), CZ = GT0[1];
     const nowN = rt.n;
     for(let n = Math.max(0, nowN - 1); n <= Math.min(NR - 1, nowN + 1); n++){
@@ -135,10 +160,12 @@ function tourDyn(g, R, D){
             P(th.f, 12, -.3, 0, {sx: 24.2, sy: .3, sz: 16.2}); P(th.w, 12, H, 0, {sx: 24.2, sy: .4, sz: 16.2});
             for(const sd of [-1, 1]){ P(th.w, 12, 0, sd * 8.1, {sx: 24.2, sy: H, sz: .5}); P("slabg", 12, .9, sd * 7.8, {sx: 24, sy: .1, sz: .1}); P("slabg", 12, H - .6, sd * 7.8, {sx: 24, sy: .16, sz: .1}); }
             for(const lx of [0, RL]){ for(const sd of [-1, 1]) P(th.w, lx, 0, sd * 4.95, {sx: .5, sy: H, sz: 6.2}); P(th.w, lx, 4.3, 0, {sx: .5, sy: H - 4.3, sz: 3.8}); P("slabg", lx, 4.2, 0, {sx: .56, sy: .14, sz: 3.9}); }
-            if(n < NR - 1){   // ろうか
-                P(th.f, 29, -.3, 0, {sx: 10.2, sy: .3, sz: 4.6}); P(th.w, 29, 4.2, 0, {sx: 10.2, sy: .3, sz: 4.6});
-                for(const sd of [-1, 1]){ P(th.w, 29, 0, sd * 2.3, {sx: 10.2, sy: 4.2, sz: .4}); P("cand", 27, 0, sd * 1.7, {sc: .9, yaw: sd > 0 ? PI : 0}); P("cand", 31.5, 0, sd * 1.7, {sc: .9, yaw: sd > 0 ? PI : 0}); for(const lx of [27, 31.5]) for(let q = -2; q <= 2; q++) G(lx + .01, 1.3, sd * 1.7 + q * .2, .4 * fl(lx + q), [1, .75, .3], .9); }
-                G(29, 3.4, 0, 6, [1, .8, .5], .1);
+            if(n < NR - 1){   // ろうか（げんかんホールの つぎは かいだんを のぼった 2かいの ろうか：ゆかが たかく、 てんじょうも たかい）
+                const cf = n === 0 ? STAIR.top : 0, ch = n === 0 ? 5.2 : 4.2;
+                P(th.f, 29, -.3, 0, {sx: 10.2, sy: .3, sz: 4.6}); P(th.w, 29, ch, 0, {sx: 10.2, sy: .3, sz: 4.6});
+                if(cf) P(th.f, 29.25, 0, 0, {sx: 10, sy: cf, sz: 4.2});
+                for(const sd of [-1, 1]){ P(th.w, 29, 0, sd * 2.3, {sx: 10.2, sy: ch, sz: .4}); P("cand", 27, cf, sd * 1.7, {sc: .9, yaw: sd > 0 ? PI : 0}); P("cand", 31.5, cf, sd * 1.7, {sc: .9, yaw: sd > 0 ? PI : 0}); for(const lx of [27, 31.5]) for(let q = -2; q <= 2; q++) G(lx + .01, 1.3 + cf, sd * 1.7 + q * .2, .4 * fl(lx + q), [1, .75, .3], .9); }
+                G(29, 3.4 + cf, 0, 6, [1, .8, .5], .1);
             }
             G(.2, 1.8, 0, 3, [1, .85, .6], .12 * fl(n)); G(RL - .2, 1.8, 0, 3, [1, .85, .6], .12);
         } else {   // おにわ：てんじょうの ない そと
@@ -176,7 +203,8 @@ const ROOMFN = [
     // 0 げんかんホール
     (c) => { const {P, GH, G, T, fl, halloween, xmas} = c;
         for(const lx of [5, 15]) for(const sd of [-1, 1]) P("pillar", lx, 0, sd * 6.4);
-        P("stairs", 20.4, 0, 0, {yaw: -PI / 2, sx: 1, sy: 1, sz: 1}); G(21, 3.2, 0, 5, [1, .8, .5], .15);
+        P("stairs", STAIR.up, 0, 0, {yaw: -PI / 2, sx: 1, sy: 1, sz: 1}); G(21, 3.2, 0, 5, [1, .8, .5], .15);
+        { const x0 = STAIR.up + 7.5 * STAIR.run; P("slabr", (x0 + 24.25) / 2, 0, 0, {sx: 24.25 - x0, sy: STAIR.top, sz: STAIR.wide}); }   // かいだんの うえの おどりば（とびらを くぐって 2かいの ろうかへ）
         P("chand", 12, c.H - 2.3, 0, {sc: 1.8, rx: sn(T * .7) * .04}); for(let i = 0; i < 10; i++){ const a = i / 10 * TAU; G(12 + cs(a) * 2.3, c.H - 2.0, sn(a) * 2.3, 1.0 * fl(i), [1, .8, .4], .9); } G(12, c.H - 2.2, 0, 11, [1, .85, .5], .12);
         for(const sd of [-1, 1]) for(const lx of [3, 9.5, 17.5]){ P("cand", lx, 0, sd * 7.3, {sc: 1.1, yaw: sd > 0 ? 0 : PI}); for(let q = -2; q <= 2; q++) G(lx + .01 + q * .24 * (sd > 0 ? 1 : -1) * 0, 1.55, sd * 7.3 + q * .24, .5 * fl(lx + q), [1, .75, .3], .9); }
         for(const lx of [7, 17]) for(const sd of [-1, 1]) P("frame", lx, 1.6, sd * 7.55, {sc: 1.3, yaw: sd > 0 ? 0 : PI});
@@ -185,8 +213,9 @@ const ROOMFN = [
         if(halloween){ for(let i = 0; i < 8; i++){ const lx = 2 + i * 2.8, sd = i % 2 ? 1 : -1; P("pump", lx, 0, sd * 6.0, {sc: 1.3}); G(lx, .7, sd * 6.0, 1.9 * (.85 + .15 * sn(T * 5 + i)), i % 2 ? [1, .55, .15] : [.8, .4, 1], .6); } }
         if(xmas){ for(const [lx, sd] of [[2.2, 1], [2.2, -1], [22, 1], [22, -1]]){ P("xtree", lx, 0, sd * 6.3, {sc: 1.5}); G(lx, 4.4, sd * 6.3, 1.6, [1, .9, .4], .9); for(let q = 0; q < 5; q++){ const a = q / 5 * TAU + T * .5; G(lx + cs(a) * .8, 1.2 + q * .65, sd * 6.3 + sn(a) * .8, .42, q % 2 ? [1, .3, .3] : [.3, 1, .5], .9); } } for(let i = 0; i < 5; i++) P("gift", 4 + i * 3.6, 0, (i % 2 ? 1 : -1) * 6.5, {sc: 1.2}); }
     },
-    // 1 ごせんぞの かいろう
+    // 1 ごせんぞの かいろう（いりぐちに 2かいの ろうかから おりる かいだん）
     (c) => { const {P, GH, G, T, fl, near, rt, halloween, xmas} = c;
+        P("stairs", STAIR.dn, 0, 0, {yaw: PI / 2});
         for(const sd of [-1, 1]) for(let i = 0; i < 5; i++){ const lx = 2.6 + i * 4.6, s = i * 2 + (sd > 0 ? 1 : 0), k = clamp(1 - Math.abs(c.lxc - lx - 1.2) / 4.5, 0, 1);
             P("frame", lx, 1.5, sd * 7.62, {sc: 1.45, yaw: sd > 0 ? 0 : PI});
             const kx = sn(T * .9 + s) * .26; for(const e of [-1, 1]) G(lx + (sd > 0 ? 1 : -1) * 0 + e * .2 * 1 + kx * .0, 2.55, sd * 7.45 + (e * .2 + kx) * (sd > 0 ? 1 : -1), .3, [1, .98, .7], .95);
@@ -203,7 +232,7 @@ const ROOMFN = [
             P("book", lx, y, lr, {sc: .85, rx: sn(T * 9 + i) * .35, yaw: a + PI / 2}); if(i % 4 === 0) G(lx, y + .2, lr, .5, [1, .9, .6], .4); }
         for(let i = 0; i < 10; i++){ const u = ((T * .12 + i / 10 + c.rt.u * 1.5) % 1), lx = lerp(24, 0, u), y = 2.4 + sn(i * 3 + T) * .8, lr = sn(i * 5 + T * .4) * 5; P("book", lx, y, lr, {sc: .8, rx: sn(T * 11 + i) * .4, yaw: PI / 2 + sn(i) * .5}); }
         GH("blue", 17.5, .3 + sn(T * 1.5) * .1, -5.6, {sc: 1.3}); P("book", 17.5, 1.4, -5.1, {sc: .9, rx: .3, yaw: PI});
-        for(const lx of [6, 18]) { P("table", lx, 0, 0, {sc: 1.2}); for(let q = 0; q < 3; q++) G(lx, 1.1 + q * .08, q * .2 - .2, .4 * fl(q + lx), [1, .8, .4], .8); }
+        for(const [lx, lr] of [[6, 3.4], [18.6, -3.4]]) { P("table", lx, 0, lr, {sc: 1.2}); for(let q = 0; q < 3; q++) G(lx, 1.1 + q * .08, lr + q * .2 - .2, .4 * fl(q + lx), [1, .8, .4], .8); }   // よむ つくえは みちの よこ（まんなかに あると つくえを すりぬける）
         P("chand", 12, c.H - 2, 0, {sc: 1.2}); G(12, c.H - 2, 0, 8, [1, .85, .5], .14);
         if(halloween) for(let i = 0; i < 4; i++){ P("pump", 5 + i * 5, 0, (i % 2 ? 1 : -1) * 5.6, {sc: 1.1}); G(5 + i * 5, .6, (i % 2 ? 1 : -1) * 5.6, 1.6, [1, .55, .15], .55); }
         if(xmas) for(let i = 0; i < 3; i++){ P("xtree", 6 + i * 6, 0, (i % 2 ? 1 : -1) * 5.5, {sc: 1.2}); G(6 + i * 6, 3.6, (i % 2 ? 1 : -1) * 5.5, 1.3, [1, .9, .4], .9); }
@@ -227,7 +256,8 @@ const ROOMFN = [
         for(const lx of [5, 11, 17]){ P("cand", lx, .86, 0, {sc: .9}); for(let q = -2; q <= 2; q++) G(lx, 1.8, q * .22, .45 * fl(lx + q), [1, .75, .3], .9); }
         for(let i = 0; i < 8; i++){ const lx = 3 + i * 2.5, sd = i % 2 ? 1 : -1; GH(["cute", "pink", "blue"][i % 3], lx, .35 + sn(T * 2 + i) * .12, sd * 2.2, {sc: 1.05, yaw: sd > 0 ? PI : 0}); }
         for(let i = 0; i < 9; i++){ const u = ((T * .18 + i / 9) % 1), lx = 3 + u * 18, y = 1.4 + sn(u * PI) * 1.4 + .3 * sn(T * 2 + i), lr = (i % 2 ? 1 : -1) * (2.2 + sn(T + i) * 1.2); P(i % 3 ? "plate" : "cup", lx, y, lr, {sc: 1.3, rx: sn(T * 3 + i) * .3}); G(lx, y + .2, lr, .5, [1, .95, .8], .3); }
-        P("cake", 21.5, .86, 0, {sc: 1.5}); P("ltable", 21.5, 0, 0, {sx: 3.4, sy: 1, sz: 3.2}); const out = clamp((c.rt.tl - 12) / 4, 0, 1) * (c.rt.n === 4 ? 1 : 0); for(let i = 0; i < 5; i++){ const a = i / 5 * TAU; if(out < 1) G(21.5 + cs(a) * .3, 2.55, sn(a) * .3, .38 * fl(i) * (1 - out), [1, .8, .3], .95); else G(21.5, 2.7 + (c.rt.tl - 16) * .3, sn(a) * .3, .5, [.85, .85, .9], .12); }
+        const KX = 21, KR = 3.7;   // ケーキの テーブルは でぐちの まえ から テーブルの むこうがわへ（でぐちを ふさいで いて、 ケーキを すりぬけていた）
+        P("cake", KX, .86, KR, {sc: 1.5}); P("ltable", KX, 0, KR, {sx: 3.0, sy: 1, sz: 2.4}); const out = clamp((c.rt.tl - 12) / 4, 0, 1) * (c.rt.n === 4 ? 1 : 0); for(let i = 0; i < 5; i++){ const a = i / 5 * TAU; if(out < 1) G(KX + cs(a) * .3, 2.55, KR + sn(a) * .3, .38 * fl(i) * (1 - out), [1, .8, .3], .95); else G(KX, 2.7 + (c.rt.tl - 16) * .3, KR + sn(a) * .3, .5, [.85, .85, .9], .12); }
         for(const sd of [-1, 1]){ P("chand", 7 + (sd > 0 ? 0 : 10), c.H - 2, 0, {sc: 1.1}); } G(12, c.H - 1.8, 0, 12, [1, .85, .5], .12);
         if(halloween) for(let i = 0; i < 5; i++){ P("pump", 4 + i * 4.2, .86, (i % 2 ? 1 : -1) * .9, {sc: .7}); G(4 + i * 4.2, 1.3, (i % 2 ? 1 : -1) * .9, 1.2, [1, .55, .15], .6); }
         if(xmas){ for(let i = 0; i < 4; i++){ P("xtree", 3 + i * 6, 0, (i % 2 ? 1 : -1) * 6, {sc: 1.2}); } for(let i = 0; i < 6; i++) P("gift", 3 + i * 3.8, .86, (i % 2 ? 1 : -1) * .3, {sc: .45}); }
@@ -258,9 +288,10 @@ const ROOMFN = [
     // 7 とけいの ま
     (c) => { const {P, GH, G, T, fl, halloween, xmas} = c;
         for(const sd of [-1, 1]) for(let i = 0; i < 4; i++){ const lx = 3 + i * 5.6; P("clock", lx, 0, sd * 7.5, {sc: 1.6, yaw: sd > 0 ? 0 : PI}); const sw = sn(T * 2.2 + i + (sd > 0 ? 1 : 0)) * .22; G(lx + sw * .5, 1.5, sd * 7.1, .4, [1, .85, .4], .9); G(lx, 4.1, sd * 7.05, .8, [1, .95, .8], .6); }
-        for(const r of [PI / 2, -PI / 2]) P("bigclockface", 23.3, 3.4, 0, {yaw: -PI / 2, rx: r, sc: 1.9});
-        { const ph = T * .35, hh = T * .03; for(let k = 1; k <= 9; k++) G(23.1, 3.4 + cs(ph) * k * .3, sn(ph) * k * .3, .24, [.15, .08, .08], .95); for(let k = 1; k <= 6; k++) G(23.1, 3.4 + cs(hh) * k * .3, sn(hh) * k * .3, .3, [.15, .08, .08], .95); }
-        for(let i = 0; i < 12; i++){ const a = i / 12 * TAU; G(23.2, 3.4 + cs(a) * 2.9, sn(a) * 2.9, .4, [1, .85, .4], .95); }
+        const CY = 5.55, CK = .68 / 1.9;   // おおきな とけいの かおは でぐちの とびらの うえ（とびらを ふさいで いて、 とけいを すりぬけていた）
+        for(const r of [PI / 2, -PI / 2]) P("bigclockface", 23.3, CY, 0, {yaw: -PI / 2, rx: r, sc: 1.9 * CK});
+        { const ph = T * .35, hh = T * .03; for(let k = 1; k <= 9; k++) G(23.1, CY + cs(ph) * k * .3 * CK, sn(ph) * k * .3 * CK, .14, [.15, .08, .08], .95); for(let k = 1; k <= 6; k++) G(23.1, CY + cs(hh) * k * .3 * CK, sn(hh) * k * .3 * CK, .17, [.15, .08, .08], .95); }
+        for(let i = 0; i < 12; i++){ const a = i / 12 * TAU; G(23.2, CY + cs(a) * 2.9 * CK, sn(a) * 2.9 * CK, .24, [1, .85, .4], .95); }
         const mid = clamp((c.rt.tl - 14) / 3, 0, 1) * (c.rt.n === 7 ? 1 : 0);
         for(let i = 0; i < 8; i++){ const lx = 4 + i * 2.4, rise = clamp(mid * 1.6 - i * .12, 0, 1); if(rise > .05) GH(["cute", "pink", "blue"][i % 3], lx, .3 + rise * 2.4 + sn(T * 2 + i) * .15, (i % 2 ? 1 : -1) * (3.2 + sn(i) * 1.4), {sc: 1.0}); }
         for(let k = 0; k < 24; k++){ const r = sg(k * 31), a = r * TAU + T * .2 * (k % 2 ? 1 : -1); G(12 + cs(a) * 4 * r * 2, .12, sn(a) * 4 * r * 2, 3.2, [.7, .6, .45], .1); }
