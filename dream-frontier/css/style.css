@@ -24,8 +24,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;fon
 #vehicle.veh-cart,#vehicle.veh-rails,#vehicle.veh-log,#vehicle.veh-boat,#vehicle.veh-jeep,#vehicle.veh-track,#vehicle[class*=veh-]{opacity:1;background:linear-gradient(to top,rgba(30,20,50,.75),rgba(30,20,50,0));border-bottom:10px solid rgba(90,60,40,.9)}
 #vehicle.veh-boat,#vehicle.veh-log{border-bottom-color:#8a5a32}
 #vehicle.veh-shoot,#vehicle.veh-drop,#vehicle.veh-wheel,#vehicle.veh-orbit{border-bottom:0;background:none}
-#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
-#fade.go{animation:fd .9s ease}
+/* ライド・ワープの つなぎ：まっしろな 画面は NG（2026-12-11）。こい 紺色から ふわっと きえる */
+#fade{position:fixed;inset:0;background:#0e1632;opacity:0;pointer-events:none;z-index:7}
+#fade.go{animation:fd .8s ease}
 @keyframes fd{0%{opacity:1}100%{opacity:0}}
 #modal{position:fixed;inset:0;background:rgba(10,8,40,.65);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
 #modal.on{display:flex}
