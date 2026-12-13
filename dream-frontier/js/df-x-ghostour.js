@@ -85,26 +85,43 @@ export function route(sea, t){
 }
 const gaze = (n, u, T) => [0, .5 * sn(u * TAU * 1.5), .55 * sn(u * TAU * 1.2 + 1), .42 * sn(u * TAU * 1.6), -.4 * sn(u * TAU * 1.4), .38 * sn(u * TAU * 1.7), .5 * sn(u * TAU * 1.5 + 2), .4 * sn(u * TAU * 1.3), .35 * sn(u * TAU * 1.6), .32 * sn(u * TAU * 1.4)][n] + .02 * sn(T * .6);
 
-// ---------- だまし絵「おやしきの あるじ」（2026-12-11）----------
-//  ごせんぞの かいろう（へや1）の かべの まんなかに かざる、 どこから 見ても こっちを 見る 肖像画。
-//  絵（img/chara/gh_portrait_f.webp）の 目は まっすぐ 前を 見て いる（モナリザの だまし絵）。 さらに 白目（gh_eyew）を かさねて
-//  えがいた 黒目を かくし、 黒目（gh_eyep）だけを のっている 人の ほうへ うごかす ので、 よこから 見ても 目が おいかけて くる。
-//  絵は tools/ghost_portrait.py で 作る（480x600px = 2.4m x 3.0m、 1px = 5mm）。 虫は いっさい 入れない。
-export const PORTRAIT = {room: 1, i: 2, sd: -1, lx: 11.8, lr: 7.74, y0: 1.05, w: 2.4, h: 3.0, px: .005,
-    eyes: [[-45, -42], [45, -42]],   // 目の 中心（絵の まんなか から px：みぎ・した が プラス）
-    mx: 12, my: 19, gain: 1.5, dw: .015, dp: .03};   // 黒目が うごける はば（px）・きき（大きいほど はやく はしに よる）・かべから うかせる きょり（白目・黒目）
-//  b：へやの はじまりの x。 cam：のっている 人の め。 かえす もの：D に いれる 絵（fixed：かべに そって うごかない）と、 黒目の ずれ（テスト用）
-export function portraitParts(b, cam){
-    const Q = PORTRAIT, sd = Q.sd, yaw = sd > 0 ? 0 : PI, nx = sn(yaw), nz = cs(yaw), rx = cs(yaw), rz = -sn(yaw);
+// ---------- だまし絵の 肖像画（2026-12-11 「おやしきの あるじ」、 2026-12-13 かいろうの 10まい ぜんぶ）----------
+//  ごせんぞの かいろう（へや1）の かべの がくぶちは ぜんぶ、 どこから 見ても こっちを 見る 肖像画。
+//  絵（img/chara/<key>_f.webp）の 目は まっすぐ 前を 見て いる（モナリザの だまし絵）。 さらに 白目（ew）を かさねて
+//  えがいた 黒目を かくし、 黒目（ep）だけを のっている 人の ほうへ うごかす ので、 よこから 見ても 目が おいかけて くる。
+//  絵は tools/ghost_portrait.py（あるじ）と tools/ghost_gallery.py（ほかの 9まい）で 作る（480x600px = 2.4m x 3.0m、 1px = 5mm）。 虫は いっさい 入れない。
+//  i：がくぶちの ならびの なんばんめ（lx = 2.6 + i * 4.6）、 sd：かべ（-1 / 1）、 eyes：目の 中心（絵の まんなか から px：みぎ・した が プラス）、
+//  e：白目の 半径（よこ・たて・ふち px）、 ir：黒目の 半径（よこ・たて px）。 数字は 絵を 作る py と おなじ に する
+export const PORTRAIT_BASE = {room: 1, lr: 7.74, y0: 1.05, w: 2.4, h: 3.0, px: .005, gain: 1.5, dw: .015, dp: .03};   // かべから の きょり・ゆかから の たかさ・大きさ・きき・かべから うかせる きょり（白目・黒目）
+export const PORTRAITS = [
+    {key: "gh_portrait", ew: "gh_eyew", ep: "gh_eyep", name: "おやしきの あるじ", i: 2, sd: -1, eyes: [[-45, -42], [45, -42]], e: [40, 47, 4], ir: [25, 25]},
+    {key: "gh_pt1", ew: "gh_ew1", ep: "gh_ep1", name: "きしの ごせんぞ", i: 0, sd: -1, eyes: [[-40, -32], [40, -32]], e: [30, 34, 4], ir: [17, 17]},
+    {key: "gh_pt2", ew: "gh_ew2", ep: "gh_ep2", name: "ひいおじいさま", i: 1, sd: -1, eyes: [[-44, -54], [44, -54]], e: [28, 31, 4], ir: [16, 16]},
+    {key: "gh_pt3", ew: "gh_ew3", ep: "gh_ep3", name: "コックの ごせんぞ", i: 3, sd: -1, eyes: [[-42, -28], [42, -28]], e: [32, 37, 4], ir: [19, 19]},
+    {key: "gh_pt4", ew: "gh_ew4", ep: "gh_ep4", name: "せんちょうの ごせんぞ", i: 4, sd: -1, eyes: [[-42, -38], [42, -38]], e: [32, 37, 4], ir: [19, 19]},
+    {key: "gh_pt5", ew: "gh_ew5", ep: "gh_ep5", name: "ゆうれいの おひめさま", i: 0, sd: 1, eyes: [[-44, -26], [44, -26]], e: [38, 46, 4], ir: [24, 26]},
+    {key: "gh_pt6", ew: "gh_ew6", ep: "gh_ep6", name: "おやしきの おくさま", i: 1, sd: 1, eyes: [[-40, -20], [40, -20]], e: [32, 38, 4], ir: [19, 20]},
+    {key: "gh_pt7", ew: "gh_ew7", ep: "gh_ep7", name: "ちいさな ぼっちゃん", i: 2, sd: 1, eyes: [[-42, -4], [42, -4]], e: [38, 44, 4], ir: [24, 24]},
+    {key: "gh_pt8", ew: "gh_ew8", ep: "gh_ep8", name: "まほうの おばあさま", i: 3, sd: 1, eyes: [[-40, -28], [40, -28]], e: [29, 32, 4], ir: [17, 17]},
+    {key: "gh_pt9", ew: "gh_ew9", ep: "gh_ep9", name: "おやしきの ねこ", i: 4, sd: 1, eyes: [[-46, -38], [46, -38]], e: [36, 40, 4], ir: [8, 26], m: [22, 10]},   // ねこの 目は たての ほそい ひとみ（ななめに はみださない よう すこし せまく）
+].map((q) => Object.assign({}, PORTRAIT_BASE, q, {lx: 2.6 + q.i * 4.6,
+    mx: q.m ? q.m[0] : q.e[0] - q.ir[0] - 3, my: q.m ? q.m[1] : q.e[1] - q.ir[1] - 3,   // 黒目が うごける はば（px）：白目の 中に おさまる
+    hw: Math.ceil(q.e[1] + q.e[2] + 2), hp: Math.ceil(q.ir[1] + 2)}));          // 白目・黒目の 絵の 半分の たかさ（px。 絵の 下はし が y）
+export const PORTRAIT = PORTRAITS[0];   // むかしの 名前（おやしきの あるじ）
+export const portraitAt = (i, sd) => PORTRAITS.find((q) => q.i === i && q.sd === sd);
+//  b：へやの はじまりの x。 cam：のっている 人の め。 Q：PORTRAITS の 1まい（なければ あるじ）。
+//  かえす もの：D に いれる 絵（fixed：かべに そって うごかない）と、 黒目の ずれ（テスト用）
+export function portraitParts(b, cam, Q = PORTRAIT){
+    const sd = Q.sd, yaw = sd > 0 ? 0 : PI, nx = sn(yaw), nz = cs(yaw), rx = cs(yaw), rz = -sn(yaw);
     const cx = b + Q.lx, cz = GT0[1] - sd * Q.lr, cy = Q.y0 + Q.h / 2, out = [], offs = [];
-    out.push({p: "gh_portrait", x: cx, y: Q.y0, z: cz, yaw, fixed: true, ns: true});
+    out.push({p: Q.key, x: cx, y: Q.y0, z: cz, yaw, fixed: true, ns: true});
     for(const [ex, ey] of Q.eyes){
         const wx = cx + rx * ex * Q.px, wy = cy - ey * Q.px, wz = cz + rz * ex * Q.px;
         const vx = cam[0] - wx, vy = cam[1] - wy, vz = cam[2] - wz, dist = Math.hypot(vx, vy, vz) || 1;
         let ux = Q.gain * (vx * rx + vz * rz) / dist, uy = Q.gain * vy / dist; const l = Math.hypot(ux, uy); if(l > 1){ ux /= l; uy /= l; }
         const ox = ux * Q.mx * Q.px, oy = uy * Q.my * Q.px; offs.push([ox, oy, (vx * nx + vz * nz)]);
-        out.push({p: "gh_eyew", x: wx + nx * Q.dw, y: wy - 53 * Q.px, z: wz + nz * Q.dw, yaw, fixed: true, ns: true});
-        out.push({p: "gh_eyep", x: wx + rx * ox + nx * Q.dp, y: wy + oy - 27 * Q.px, z: wz + rz * ox + nz * Q.dp, yaw, fixed: true, ns: true});
+        out.push({p: Q.ew, x: wx + nx * Q.dw, y: wy - Q.hw * Q.px, z: wz + nz * Q.dw, yaw, fixed: true, ns: true});
+        out.push({p: Q.ep, x: wx + rx * ox + nx * Q.dp, y: wy + oy - Q.hp * Q.px, z: wz + rz * ox + nz * Q.dp, yaw, fixed: true, ns: true});
     }
     return {D: out, offs};
 }
@@ -116,7 +133,7 @@ export const ghostTour = {
         const sea = R.sea || ghostSeason(g); R.sea = sea; R.pl = plan(sea); R.ev = R.pl.E.slice().sort((p, q) => p[0] - q[0]); R.evi = 0; R.F = {}; R.tour = true; R.preshow = false; R.fin = 0; R.pop = null; R.flicker = 0;
         const th = ROOMS[0]; ZONES[ZKEY] = {fog: th.fog.slice(), near: 7, far: 38, amb: th.amb.slice(), light: [.2, .7, .2]};
         R.A = {env: ZKEY, xm: true, tour: true}; R.cap = null; g.lookYaw = 0; g.lookPitch = 0; R.sc = 0;
-        stopVoices(R); preloadVoices(Object.keys(LINES)); for(const k of ["gh_portrait", "gh_eyew", "gh_eyep"]) canImg(k);   // だまし絵を はやめに よみはじめる
+        stopVoices(R); preloadVoices(Object.keys(LINES)); for(const Q of PORTRAITS) for(const k of [Q.key, Q.ew, Q.ep]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"),
             skip: el("div", "xbtn xsk", "⏩ つぎの おへやへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
@@ -243,8 +260,8 @@ const ROOMFN = [
     (c) => { const {P, GH, G, T, fl, near, rt, halloween, xmas} = c;
         P("stairs", STAIR.dn, 0, 0, {yaw: PI / 2});
         for(const sd of [-1, 1]) for(let i = 0; i < 5; i++){ const lx = 2.6 + i * 4.6, s = i * 2 + (sd > 0 ? 1 : 0), k = clamp(1 - Math.abs(c.lxc - lx - 1.2) / 4.5, 0, 1);
-            const art = i === PORTRAIT.i && sd === PORTRAIT.sd && canImg("gh_portrait");   // ここは だまし絵（絵が よめない あいだは いつもの がくぶち）
-            if(art){ const pp = portraitParts(c.b, c.cam).D; c.D.push(pp[0]); if(canImg("gh_eyew") && canImg("gh_eyep")) for(const d of pp.slice(1)) c.D.push(d); G(lx, 4.3, sd * 7.2, 3.2, [1, .85, .55], .16); }
+            const Q = portraitAt(i, sd), art = !!Q && canImg(Q.key);   // ここは だまし絵（絵が よめない あいだは いつもの がくぶち）
+            if(art){ const pp = portraitParts(c.b, c.cam, Q).D; c.D.push(pp[0]); if(canImg(Q.ew) && canImg(Q.ep)) for(const d of pp.slice(1)) c.D.push(d); G(lx, 4.3, sd * 7.2, 3.2, [1, .85, .55], .16); }
             else P("frame", lx, 1.5, sd * 7.62, {sc: 1.45, yaw: sd > 0 ? 0 : PI});
             const kx = sn(T * .9 + s) * .26; if(!art) for(const e of [-1, 1]) G(lx + (sd > 0 ? 1 : -1) * 0 + e * .2 * 1 + kx * .0, 2.55, sd * 7.45 + (e * .2 + kx) * (sd > 0 ? 1 : -1), .3, [1, .98, .7], .95);
             if(k > .1 && i % 2 === (sd > 0 ? 0 : 1)){ const up = ease(k); GH(["cute", "pink", "blue"][i % 3], lx + 1.1 - up * .3, 1.0 + up * .1, sd * (7.1 - up * 1.4), {sc: 1.1 * up, sy: 1.1 * up}); G(lx, 1.8, sd * 6.5, 2.4 * up, [.8, .95, 1], .18 * up); }
