@@ -197,9 +197,9 @@
   };
 
   G["dream"] = {
-    goal: T("ドリーム・フロンティア：歩いてまわる一人称の3Dテーマパーク。15のアトラクションにのってスタンプを集め、全制覇をめざします。", "Dream Frontier: a first-person 3D theme park you walk around. Ride all 15 attractions, collect stamps and aim for a full clear.", "梦想前线：可以步行游览的第一人称3D主题乐园。乘坐15个游乐设施集齐印章，目标是全制霸。", "드림 프런티어: 걸어서 둘러보는 1인칭 3D 테마파크예요. 15개의 어트랙션을 타며 스탬프를 모아 전부 정복해 봐요."),
+    goal: T("ドリーム・フロンティア：歩いてまわる一人称の3Dテーマパーク。10のアトラクションにのってスタンプを集め、全制覇をめざします。", "Dream Frontier: a first-person 3D theme park you walk around. Ride all 10 attractions, collect stamps and aim for a full clear.", "梦想前线：可以步行游览的第一人称3D主题乐园。乘坐10个游乐设施集齐印章，目标是全制霸。", "드림 프런티어: 걸어서 둘러보는 1인칭 3D 테마파크예요. 10개의 어트랙션을 타며 스탬프를 모아 전부 정복해 봐요."),
     ctl: [
-      T("移動：W A S D（Shift ではしる）　視点：マウス／画面をドラッグ　しらべる・のる・はなす：E／Space／Enter", "Move: W A S D (Shift to run). Look: mouse / drag the screen. Interact, ride, talk: E / Space / Enter.", "移动：W A S D（按Shift奔跑）　视角：鼠标/拖动屏幕　调查・乘坐・对话：E/Space/Enter", "이동: W A S D(Shift로 달리기)　시점: 마우스/화면 드래그　조사·탑승·대화: E/Space/Enter"),
+      T("移動：W A S D（Shift ではしる）　視点：スマホは画面をドラッグ（マウスは ⚙「マウスで見渡す」をオンにするとドラッグで見渡せます）　しらべる・のる・はなす：E／Space／Enter", "Move: W A S D (Shift to run). Look: drag the screen on phones (with a mouse, turn on ⚙ “Look around with mouse” first). Interact, ride, talk: E / Space / Enter.", "移动：W A S D（按Shift奔跑）　视角：手机拖动屏幕（鼠标需先在⚙中开启“用鼠标环视”）　调查・乘坐・对话：E/Space/Enter", "이동: W A S D(Shift로 달리기)　시점: 스마트폰은 화면 드래그(마우스는 ⚙에서 ‘마우스로 둘러보기’를 켜면 돼요)　조사·탑승·대화: E/Space/Enter"),
       T("のりものからおりる：Q または Fn　メニュー：Fn／M。スマホは左のスティックと右の「E」ボタン。", "Get off a ride: Q or Fn. Menu: Fn / M. On phones: left stick and the right “E” button.", "下车：Q或Fn　菜单：Fn/M。手机使用左侧摇杆和右侧“E”按钮。", "탑승 해제: Q 또는 Fn　메뉴: Fn/M. 스마트폰은 왼쪽 스틱과 오른쪽 ‘E’ 버튼.")
     ],
     tips: [
@@ -209,7 +209,7 @@
     ],
     ex: [
       T("うまく始まらないときは、8秒ほど待つと診断画面が出ます。オフラインで遊びたいときは「オフライン準備」を先に押しましょう。", "If it does not start properly, wait about 8 seconds for the diagnostic screen. To play offline, press “Offline prep” first.", "无法正常启动时，等待约8秒会出现诊断画面。想离线游玩，请先按“离线准备”。", "잘 시작되지 않으면 8초쯤 기다리면 진단 화면이 나와요. 오프라인으로 하려면 먼저 ‘오프라인 준비’를 눌러요."),
-      T("15この スタンプをすべて集めると「全制覇しょうめいしょ」がもらえます。", "Collect all 15 stamps to receive the Full-Clear Certificate.", "集齐全部15个印章，就能获得“全制霸证明书”。", "15개의 스탬프를 모두 모으면 ‘전체 정복 증명서’를 받을 수 있어요.")
+      T("10この スタンプをすべて集めると「全制覇しょうめいしょ」がもらえます。", "Collect all 10 stamps to receive the Full-Clear Certificate.", "集齐全部10个印章，就能获得“全制霸证明书”。", "10개의 스탬프를 모두 모으면 ‘전체 정복 증명서’를 받을 수 있어요.")
     ]
   };
 
