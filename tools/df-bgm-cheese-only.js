@@ -22,7 +22,8 @@ const ALLOW = new Set([
     "dream-frontier/index.html",               // data-bgm-skip（ドライブの BGM から はずす）
     "dream-frontier/README.md", "dream-frontier/THIRD_PARTY_NOTICES.md",
     "precache.json", "precache-manifest.js",   // オフライン用の 一覧（自動で 作られる）
-    "tools/df-bgm-own-e2e.js", "tools/df-bgm-cheese-only.js"
+    "tools/df-bgm-own-e2e.js", "tools/df-bgm-cheese-only.js",
+    "tools/df-bgm-abort-test.js"               // 曲の さいせいが とめられても ならなく ならない ことを しらべる（チーズいせきの 2曲で ためす）
 ]);
 let files = [];
 try{ files = cp.execFileSync("git", ["ls-files", "-z"], {cwd: ROOT, maxBuffer: 1 << 28}).toString("utf8").split("\0").filter(Boolean); }catch(_e){}
