@@ -181,7 +181,8 @@ async function syncBgm(){
     const fadeMs = (RESTART[requestKey] || RESTART[prevKey]) ? 300 : 800;      // チーズいせきの 曲と ほかの曲は、ほとんど 重ねない
     pendingAudio = next; next.volume = 0; if(RESTART[requestKey]){ try{ next.currentTime = 0; }catch(_e){} }
     try{ await next.play(); }
-    catch(error){ if(pendingAudio === next) pendingAudio = null; if(error && error.name === "NotAllowedError") return; failedTracks[requestKey] = true; startSynthBgm(); return; }
+    // AbortError＝さいせいが はじまる 前に 別の曲へ かわった だけ（曲は こわれて いない）。こわれた あつかいに すると、ページを ひらきなおすまで その曲が 二度と ならなかった（チーズいせき・2026-12-13）
+    catch(error){ if(pendingAudio === next) pendingAudio = null; if(error && (error.name === "NotAllowedError" || error.name === "AbortError")) return; failedTracks[requestKey] = true; startSynthBgm(); return; }
     if(token !== fadeToken){ next.pause(); next.volume = 0; if(pendingAudio === next) pendingAudio = null; return; }
     pendingAudio = null; activeAudio = next; activeKey = key; stopSynthBgm();
     const startedAt = performance.now();
