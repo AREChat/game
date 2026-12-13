@@ -127,6 +127,22 @@
         }
         return out;
     }
+    // ページが「この ボタンは これらの ひょうじも よける」を 足せる しくみ（2026-12-13）
+    //   例：window.AREFloatAvoid = {areNetBadge: "#toast,.xh"}（ドリーム・フロンティアの 電波バッジだけ、季節の おしらせ・のりものの 見出しなどを よける）
+    //   ふつうの ページでは 何も かわらない。もじの ある ひょうじ だけを よける（もじの ない かざりは 気にしない）
+    function extraObs(id){
+        var sel = "", out = []; try{ sel = (window.AREFloatAvoid || {})[id] || ""; }catch(_e){}
+        if(!sel) return out;
+        var list; try{ list = document.querySelectorAll(sel); }catch(_e){ return out; }
+        for(var i = 0; i < list.length; i++){
+            var e = list[i]; if(!vis(e) || !String(e.textContent || "").trim()) continue;
+            var r = rectOf(e);
+            if(e.classList && e.classList.contains("xbig")){ try{ var rg = document.createRange(); rg.selectNodeContents(e); var q = rg.getBoundingClientRect(); r = {l: q.left, t: q.top, r: q.right, b: q.bottom}; }catch(_e){} }   // よこいっぱいの はこ → もじの ところだけ
+            if(r.r - r.l > innerWidth * .9 && r.b - r.t > innerHeight * .45) continue;
+            out.push(r);
+        }
+        return out;
+    }
     function settle(){
         if(running || !document.body) return; running = true;
         try{
@@ -137,7 +153,7 @@
             // いまの かたち（ようす）が まえと 同じなら、うごかさない（ちらつき防止）… まずは 全部 もとの かたちに もどして はかる
             els.forEach(function(x){ clearPlace(x.e); });
             els.forEach(function(x){
-                var done = false;
+                var done = false, ex = extraObs(x.f.id);
                 for(var lv = 0; lv < LEVELS.length && !done; lv++){
                     if(x.f.hide && lv > 0){ x.e.classList.add("are-fl-h"); placed.push({l: -9, t: -9, r: -9, b: -9}); x.e.setAttribute("data-fl", "hidden"); done = true; break; }
                     setLevel(x.e, lv);
@@ -147,6 +163,7 @@
                         if(r.l < -.5 || r.t < -.5 || r.r > innerWidth + .5 || r.b > innerHeight + .5) continue;
                         var bad = false;
                         for(var i = 0; i < obs.length && !bad; i++) if(hit(r, obs[i], 1)) bad = true;
+                        for(var m = 0; m < ex.length && !bad; m++) if(hit(r, ex[m], 0)) bad = true;
                         for(var j = 0; j < placed.length && !bad; j++) if(hit(r, placed[j], 0)) bad = true;
                         if(!bad){ placed.push(r); done = true; x.e.setAttribute("data-fl", x.f.slots[k] + "/" + lv); }
                     }

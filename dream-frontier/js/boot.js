@@ -6,6 +6,9 @@
     var q = location.search, host = location.hostname;
     var dev = /[?&]dev=1/.test(q) || host === "localhost" || host === "127.0.0.1" || host === "";
     window.__dfDev = dev;
+    // 電波バッジ（📶 5G など）は、ドリーム・フロンティアでは 季節の おしらせ・のりものの 見出しや 上の バー・ライド名などの もじと かさならない ばしょへ よける（2026-12-13）
+    //   ほかの ボタン（ホームへ など）の うごきは かえない。しくみは ../shared/are-dock.js の AREFloatAvoid
+    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,.xh,.xbig,.xpill,.xmap"};
     if(!dev){
         addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
         addEventListener("keydown", function(e){ var k = e.key, c = e.ctrlKey || e.metaKey; if(k === "F12" || (c && e.shiftKey && /^[ijcIJC]$/.test(k)) || (c && /^[uU]$/.test(k))){ e.preventDefault(); e.stopPropagation(); } }, true);

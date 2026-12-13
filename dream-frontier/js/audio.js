@@ -27,13 +27,17 @@ const randPool = (ghost) => { let s = "autumn"; try{ s = dfSeason(window.__df &&
     if(ghost) return ["fm_orch", "fm_classic"];
     return s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"] : ["fm_classic", "fm_entrance", "fm_orch"]; };
 // 1きょくずつ ながす 曲リスト（シャッフルの ふくろ：ぜんぶ 1まわり するまで おなじ 曲は 出ない。1きょく おわったら つぎの きょくへ）
-//  xmas：bgm/xmas/01〜30.mp3 ＝ 有名クリスマス曲 ＋ チャイコフスキー（01〜04・27〜30）／orch：bgm/orch/01〜06.mp3 ＝ 有名な オーケストラの クラシック
+//  xmas：bgm/xmas/01〜30.mp3 ＝ 有名クリスマス曲 ＋ チャイコフスキー（01〜03）／orch：bgm/orch/01〜05.mp3 ＝ 有名な オーケストラの クラシック
 //  歌・合唱の 入った 曲は ながさない（5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌））。 19＝キャロル・オブ・ザ・ベルズは 小鳥の さえずりの ように 聞こえる ため けした（2026-12-10）
+//  2026-12-13：歌・合唱の 曲（5・6・16・21）と、ノイズ（古い 録音の シャー・パチパチ）が 大きい 曲（4・23〜30）を けした。ファイルも ない（NG_XMAS）。15は さいごの 1びょうに 声の ような 音が あったので、そこを きった
+//  2026-12-13：けした 曲の かわりに、31〜39＝有名な クリスマス曲を シンセで えんそうした 新しい 曲（tools/df_xmas_synth.py で 作成。歌・ノイズ・小鳥の 声なし）
 //  xmasg（冬の おばけやしき）：クリスマス・チャイコフスキーだけ → 8＝ヴィヴァルディ「冬」・20＝ベートーヴェン「歓喜の歌」も ぬく
-export const XMAS_N = 30, ORCH_N = 6, SPL_N = 5;
+export const XMAS_N = 39, ORCH_N = 5, SPL_N = 5;   // orch/06（1906年の 録音で ノイズが 大きい）は けした（2026-12-13）
+export const NG_XMAS = [4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30];   // ながさない（ファイルも ない）クリスマスの 曲：歌・合唱／ノイズが 大きい／小鳥の さえずりに きこえる
+const ngSkip = (more) => Object.fromEntries(NG_XMAS.concat(more || []).map((n) => [n, 1]));
 const PL = {
-    xmas: {pre: "xmas", n: XMAS_N, skip: {5: 1, 6: 1, 19: 1, 21: 1}, cur: 0, last: 0, bag: []},
-    xmasg: {pre: "xmas", n: XMAS_N, skip: {5: 1, 6: 1, 8: 1, 19: 1, 20: 1, 21: 1}, cur: 0, last: 0, bag: []},
+    xmas: {pre: "xmas", n: XMAS_N, skip: ngSkip(), cur: 0, last: 0, bag: []},
+    xmasg: {pre: "xmas", n: XMAS_N, skip: ngSkip([8, 20]), cur: 0, last: 0, bag: []},
     orch: {pre: "orch", n: ORCH_N, skip: {}, cur: 0, last: 0, bag: []},
     spl: {pre: "spl", n: SPL_N, skip: {}, cur: 0, last: 0, bag: []}};   // バードスプラッシュ ぞくよう：bgm/spl/01〜05.mp3（メロディだけ・歌なし。ほかの アトラクション・歩く曲では ぜったいに ながさない）
 const plOf = (pre, raw) => pre === "orch" ? PL.orch : pre === "spl" ? PL.spl : (isGhost(raw) ? PL.xmasg : PL.xmas);
