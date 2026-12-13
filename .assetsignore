@@ -1,0 +1,4 @@
+# Cloudflare Workers の公開ファイルに ふくめないもの（1ファイル 25MiB まで。.git の中に 400MiB の pack があり、プレビューのビルドが失敗していた）
+.git
+.github
+node_modules

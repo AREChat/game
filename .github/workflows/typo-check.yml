@@ -29,6 +29,8 @@ jobs:
           node-version: 22
       - name: チーズいせきの 専用曲は チーズいせき だけ
         run: node tools/df-bgm-cheese-only.js
+      - name: 曲の さいせいが とちゅうで とめられても その曲が ならなく ならない
+        run: node tools/df-bgm-abort-test.js
   jet-bgm:
     # ジェット・ワールドツアーの 火星・木星の 専用曲が ほかの のりもの・園内・エントランスで ながれない ことを しらべる
     runs-on: ubuntu-latest
