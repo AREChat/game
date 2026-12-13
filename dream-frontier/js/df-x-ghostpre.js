@@ -111,6 +111,7 @@ function preDyn(g, R, D){
     }
     D.push({m: GH("slab"), x: X, y: H, z: Z, yaw: 0, sx: RAD * 2.2, sy: .5, sz: RAD * 2.2});
     D.push({m: GH("slab"), x: X, y: -.3, z: Z, yaw: 0, sx: RAD * 2.4, sy: .3, sz: RAD * 2.4}); D.push({m: GH("slabr"), x: X, y: 0, z: Z, yaw: 0, sx: RAD * 1.5, sy: .04, sz: RAD * 1.5});
+    D.push({m: GH("slab"), x: X, y: -.3, z: Z + RAD + 1.4, yaw: 0, sx: 2.6, sy: .3, sz: 3.0});   // とびらの そとの ゆか（でていく とき ゆかの ない ところを すすまない）
     // とびら（ひらく と なかから あやしい ひかり）
     { const ox = X + sn(0) * (RAD - .1), oz = Z + cs(0) * (RAD - .1), open = P.door; for(const sd of [-1, 1]) D.push({m: GH("pdoor"), x: ox + sd * (1.1 + open * 1.2), y: 0, z: oz, yaw: PI, sx: 1, sy: 1.05, sz: 1}); glow(D, ox, 1.7, oz + .9, 6, [.6, 1, .85], .15 + open * .45, 7); for(let k = 0; k < 8; k++) glow(D, ox + sn(T + k) * .6, 1 + ((T * .3 + k * .13) % 1) * 2, oz + .4 + k * .3, .5, [.7, 1, .9], .5 * open); }
     // ---- シャンデリア（のびると とおくなる）・あかり ----

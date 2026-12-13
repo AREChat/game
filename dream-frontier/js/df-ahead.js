@@ -26,9 +26,24 @@ export function pushCar(D, g, p, k, opt){
         D.push({m: "guest" + ((k * 2 + i) % 6), x: p.x + f[0] * a + r[0] * -l, y: p.y + up + .38 * sc + Math.sin(pit) * a + (hands ? .04 : 0), z: p.z + f[1] * a + r[1] * -l, yaw: p.yaw + (i % 2 ? .1 : -.1) * Math.sin(T * .9 + k), rx: -pit, sx: .62 * sc, sy: .62 * sc, sz: .62 * sc});
     }
 }
+// 2026-12-11：のりもの どうしが ぶつからない（ぜったい）。ターンテーブルの ように みちが 自分の みちと かさなる ばしょ（わの いりぐち）で、
+//  まえの のりものが 自分や ほかの のりものと かさなる とき、まえの のりものを みちに そって すこし さきへ ずらす（ふんわり うごく。きゅうに とばない）
+export const AHEAD_CLEAR = 9;          // この きょり（メートル）いないに ならない（くるまの ながさ＋よゆう）
+const near = (p, q) => Math.hypot(p.x - q.x, p.z - q.z) < AHEAD_CLEAR && Math.abs(p.y - q.y) < 3.2;
 export function aheadDyn(g, R, D, poseAt, opt){
     const n = aheadCount(R); if(!n || !poseAt) return;
-    for(let k = 1; k <= n; k++){ const p = poseAt(AHEAD_GAP * k, k); if(p) pushCar(D, g, p, k, opt); }
+    const me = poseAt(0, 0), T = g.t, E = R._ahE || (R._ahE = []), dt = Math.max(0, Math.min(.1, T - (R._ahT === undefined ? T : R._ahT))); R._ahT = T;
+    const placed = me ? [me] : [];
+    for(let k = 1; k <= n; k++){
+        const base = AHEAD_GAP * k, clear = (e) => { const p = poseAt(base + e, k); if(!p) return null; for(const q of placed) if(near(p, q)) return false; return true; };
+        let want = 0; if(clear(0) === false){ for(want = .5; want <= 40; want += .5) if(clear(want) !== false) break; }
+        let e = E[k] || 0;
+        if(e < want) e = Math.min(want, e + 20 * dt);                                  // よける：はやめに
+        else if(e > want){ const ne = Math.max(want, e - 4 * dt); if(clear(ne) !== false) e = ne; }   // もどる：ゆっくり（もどる さきが かさなるなら そのまま）
+        E[k] = e;
+        const p = poseAt(base + e, k); if(!p) continue;
+        placed.push(p); pushCar(D, g, p, k, opt);
+    }
 }
 // ---- みちのり s で みちを たどる のりもの（makePath の path.at(s) → [x, y, z]）----
 export function pathPose(path, s, dir, opt){
@@ -36,4 +51,23 @@ export function pathPose(path, s, dir, opt){
     if(!path.closed && (s < 1.5 || s > L - 2.5)) return null;
     const c = path.at(s), a = path.at(s - d * 1.2), b = path.at(s + d * 1.2);
     return {x: c[0], y: c[1] + (o.yOff || 0), z: c[2], yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), pit: Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2]))};
+}
+// ---- 「じかん」で ずらす ばん（2026-12-11）：ほかの おきゃくさんは「すこし さきの じかんの じぶん」と まったく おなじ うごき ----
+//  チーズいせきの ように、くるっと まわる・つりばしから おちる・クラッカーで まわる…を じぶんの ジープと そろえたい とき。
+//  stateAt(びょう) → {x, y, z, yaw, pit} か null。 びょう＝いまから なんびょう さきの じかんか。かさなる ときは じかんを すこし さきへ ずらす（ふんわり）
+export const AHEAD_DT = 11;
+export function aheadDynTimed(g, R, D, stateAt, opt){
+    const n = aheadCount(R); if(!n || !stateAt) return;
+    const o = opt || {}, dt0 = o.dt || AHEAD_DT, me = stateAt(0, 0), T = g.t, E = R._ahE2 || (R._ahE2 = []), dt = Math.max(0, Math.min(.1, T - (R._ahT2 === undefined ? T : R._ahT2))); R._ahT2 = T;
+    const placed = me ? [me] : [];
+    for(let k = 1; k <= n; k++){
+        const base = dt0 * k, clear = (e) => { const p = stateAt(base + e, k); if(!p) return null; for(const q of placed) if(near(p, q)) return false; return true; };
+        let want = 0; if(clear(0) === false){ for(want = .25; want <= 25; want += .25) if(clear(want) !== false) break; }
+        let e = E[k] || 0;
+        if(e < want) e = Math.min(want, e + 8 * dt);
+        else if(e > want){ const ne = Math.max(want, e - 3 * dt); if(clear(ne) !== false) e = ne; }
+        E[k] = e;
+        const p = stateAt(base + e, k); if(!p) continue;
+        placed.push(p); pushCar(D, g, p, k, o);
+    }
 }
