@@ -295,7 +295,22 @@
         for(var k = 0; k < n; k++){ if(i < a.length && (j >= b.length || (i + 0.5) / a.length <= (j + 0.5) / b.length)) out.push(a[i++]); else out.push(b[j++]); }
         return out;
     }
+    // そのアトラクション せんようの 曲（2026-12-11）：ページの <html data-bgm-skip="曲名,曲名">（れい：ドリームフロンティアの index.html） に 書いた 名前の 曲は、
+    //  ドライブの フォルダに 入って いても この ページでは ぜったいに ながさない（ゲームが じぶんで そのアトラクションの あいだだけ ながす）
+    function skipWords(){
+        var w = []; try{ w = String(document.documentElement.getAttribute("data-bgm-skip") || "").split(","); }catch(_e){}
+        try{ if(window.ARE_BGM_SKIP) w = w.concat(window.ARE_BGM_SKIP); }catch(_e){}
+        return w.map(function(x){ return String(x || "").trim().toLowerCase(); }).filter(function(x){ return !!x; });
+    }
+    function allowed(t){
+        var ws = skipWords(); if(!ws.length) return true;
+        var n = String((t && t.title) || "").toLowerCase();   // 「曲名.mp3」「02_曲名.mp3」「曲名 (1).mp3」も はずす（ほかの ことばの 一部は はずさない）
+        return !ws.some(function(x){ var i = n.indexOf(x); while(i >= 0){ var a = n.charAt(i - 1), b = n.charAt(i + x.length); if(!/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b)) return true; i = n.indexOf(x, i + 1); } return false; });
+    }
     function wantFor(man){
+        var r = wantFor0(man); r.list = r.list.filter(allowed); return r;
+    }
+    function wantFor0(man){
         var g = (man && man.games) || {};
         var sea = S.season && g[KEY + "_" + S.season] && g[KEY + "_" + S.season].length ? g[KEY + "_" + S.season] : null;
         S.seasonUsed = sea ? S.season : "";
@@ -349,11 +364,12 @@
         });
     }
     function setTracks(list){
-        var curId = S.curId; S.tracks = list.slice(); S.dead = false; ready = null;
+        var curId = S.curId; S.tracks = list.filter(allowed); S.dead = false; ready = null;
         if(curId){ var k = S.tracks.map(function(t){ return t.id; }).indexOf(curId); if(k >= 0) S.idx = k; }
         refreshOwner(); paintBtn(); paintPanel();
     }
     function addTrack(t){
+        if(!allowed(t)) return;
         if(S.tracks.some(function(x){ return x.id === t.id; })) return;
         // 元の 並びの じゅんに いれる
         var order = S.want.map(function(x){ return x.id; }), at = order.indexOf(t.id), pos = S.tracks.length;
@@ -515,6 +531,7 @@
         hold: function(v){ v = !!v; if(S.hold === v) return; S.hold = v; refreshOwner(); },
         random: function(){ if(!S.tracks.length || S.tracks.length < 2) return; S.hist.push(S.idx); var j = pickIdx(); S.gesture = true; loadTrack(j, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); },
         audio: function(){ return S.a; },
+        _want: function(man){ return wantFor(man).list.map(function(t){ return t.title; }); },   // しらべる用（tools/df-bgm-cheese-only.js）
         setSeason: function(x){ window.ARE_BGM_SEASON = x; return applySeason(); },
         saveAll: saveAll, clear: clearAll, refresh: function(){ return start(true); },
         state: function(){ return {key: KEY, own: S.own, userOn: S.userOn, tracks: S.tracks.map(function(t){ return t.title; }), want: S.want.length, idx: S.idx, playing: !!(S.a && !S.a.paused), common: S.usingCommon, season: S.seasonUsed, dl: S.dl, dlAll: S.dlAll, hostMuted: hostMuted(), vol: S.vol, time: S.a ? S.a.currentTime : 0}; }

@@ -202,14 +202,25 @@
     }catch(_e){}
   }
   let mctx = null;
+  // BGM（ゲームの 曲・ドライブの 曲）だけは、もとの ファイルが ちいさい（へいきん -22dB くらい）ので、さらに おおきく する（2026-12-11）。
+  //  ぜんぶで 4ばい（+12dB）に なるように 上乗せして、コンプレッサーで 音われを ふせぐ。 iPhone／iPad でも BGM だけは おおきく する
+  //  目印（data-df-bgm／data-are-bgm）の ある 曲に くわえて、ほかの ゲームの BGM も（ループする／45びょうより ながい 音声で、ボタン（controls）の ない <audio>）
+  const isBgmEl = (el) => { try{ if(el.hasAttribute && (el.hasAttribute("data-df-bgm") || el.hasAttribute("data-are-bgm"))) return true; return el.tagName === "AUDIO" && !el.controls && (el.loop || el.duration > 45); }catch(_e){ return false; } };
   function mediaHook(el){
-    if(IOS || el.__areB || cfg.vol === 0) return;
+    const bgm = isBgmEl(el);
+    if(el.__areB || (!bgm && (IOS || cfg.vol === 0))) return;
     try{
       const u = new URL(el.currentSrc || el.src || "", location.href); if(u.origin !== location.origin && u.protocol !== "blob:" && u.protocol !== "data:") return;
       const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
       if(!mctx) mctx = new AC();
       if(mctx.state !== "running"){ try{ mctx.resume(); }catch(_e){} if(mctx.state !== "running") return; }   // まだ 動いて いない あいだは ふつうの 道（あとで 動いたら つぎから）
-      const src = mctx.createMediaElementSource(el); src.connect(mctx.destination); el.__areB = 1;
+      const src = mctx.createMediaElementSource(el);
+      if(bgm){
+        const x = mctx.createGain(); x.gain.value = 4 / (IOS ? 1 : (boostK() || 1));
+        const k = mctx.createDynamicsCompressor(); k.threshold.value = -10; k.knee.value = 6; k.ratio.value = 8; k.attack.value = .003; k.release.value = .2;
+        src.connect(x); x.connect(k); k.connect(mctx.destination);
+      }else src.connect(mctx.destination);
+      el.__areB = 1;
     }catch(_e){ el.__areB = 1; }
   }
   // ---- ほかの 画面に いる あいだは 音を とめる（AudioContext と メディア）----

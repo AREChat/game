@@ -88,8 +88,15 @@ export function buildModels(K){
         box(P, 0, .62, -.55, 1.6, .3, .7, "#7a3a2a"); box(P, 0, 1.0, -.88, 1.6, .55, .12, "#7a3a2a");
         for(const s of [-1, 1]){ box(P, s * .5, .62, .85, .62, .3, .6, "#7a3a2a"); box(P, s * .5, 1.0, .56, .62, .6, .12, "#7a3a2a");
             box(P, s * .95, 1.25, 1.05, .08, .9, .08, "#fff2d0"); sph(P, s * .6, .88, 2.15, .17, "#fff6b0", 1, 6);
-            for(const z of [-1.2, 1.2]) box(P, s * 1.02, .36, z, .3, .72, .72, "#26262e"); }
-        box(P, 0, 1.68, 1.05, 1.9, .07, .08, "#fff2d0"); cyl(P, 0, 1.0, 2.3, 0, .32, .5, "#ffd83a", 4); box(P, 0, 1.1, -2.0, .8, .8, .12, "#26262e");
+            for(const z of [-1.2, 1.2]){   // タイヤ：まるい タイヤ ＋ ホイール（よこむきの えんちゅう）。しゃたいに すこし めりこませて、レールの うえに のせる
+                P.push({t: "c", x: s * 1.02 + .19, y: .5, z, rt: .4, rb: .4, h: .38, c: "#26262e", seg: 12, rz: Math.PI / 2});
+                P.push({t: "c", x: s * 1.05 + .23, y: .5, z, rt: .21, rb: .21, h: .26, c: "#ffd83a", seg: 8, rz: Math.PI / 2}); }
+            box(P, s * .92, .62, 0, .2, .12, 3.0, "#7a3a2a"); }   // フェンダーの うえの ステップ（タイヤと しゃたいを つなぐ）
+        for(const z of [-1.2, 1.2]) box(P, 0, .5, z, 2.0, .12, .12, "#26262e");   // じく
+        box(P, 0, 1.68, 1.05, 1.9, .07, .08, "#fff2d0"); cyl(P, 0, 1.0, 2.3, 0, .32, .5, "#ffd83a", 4);
+        // うしろの スペアタイヤ：かべに ぴたっと くっつけた まるい タイヤ
+        P.push({t: "c", x: 0, y: 1.0, z: -2.12, rt: .42, rb: .42, h: .3, c: "#26262e", seg: 12, rx: Math.PI / 2});
+        P.push({t: "c", x: 0, y: 1.0, z: -2.15, rt: .2, rb: .2, h: .34, c: "#ffd83a", seg: 8, rx: Math.PI / 2});
         box(P, 0, .96, 1.0, .5, .05, .5, "#26262e", 0, -.4); }
     // しかけ：ころがる チーズ、ねこの て、なげる チーズ、ばくだん、アヒル、ふうせん、いた、はぐるま、はこ
     { const P = M("ch_wheel"); for(const a of [0, Math.PI / 4]) box(P, 0, 0, 0, 1.5, 4.6, 4.6, "#ffd23a", 0, a);
@@ -141,12 +148,24 @@ export function buildModels(K){
     { const P = M("ch_ladle"); box(P, 0, 0, 0, .22, .22, 4.6, "#9a6a3a"); cyl(P, 0, -.25, 2.5, 1.0, .8, .6, "#b8b8c8", 10); }
 }
 
+// ---- 置いても いい ばしょか しらべる（きせつの かざりが かべ・はしら・ケーキに めりこまない ように）----
+const FOOT = [];   // ステージの かたい ものの 足あと [x0, x1, z0, z1]（ゆかから 3m までに ある もの）
+let ZONES_X = [];
+export function propFree(x, z, r){
+    const lz = z - SZ - HALL.zb; if(Math.abs(lz) > 33) return false;   // かべの そと・かべぎわ
+    let inRoom = false; for(const sc of SCN){ const lx = x - SX - sc.cx; if(Math.abs(lx) <= 50){ inRoom = true; if(Math.abs(lx) > 45) return false; break; } }
+    if(!inRoom) return false;
+    for(const [a, b2] of ZONES_X) if(x > a && x < b2) return false;   // 谷（ゆかが ひくい へや）などは かざりを おかない
+    for(const f of FOOT){ const dx = Math.max(f[0] - x, 0, x - f[1]), dz = Math.max(f[2] - z, 0, z - f[3]); if(Math.hypot(dx, dz) < r) return false; }
+    return true;
+}
 // ---- ステージ（キュー会場 ＋ 8つの へや ＋ みち）----
 export function buildStage(K, P, X){
     const {box, cyl, sph, pln} = K.h, L = K.mk("cheese", {tex: "tile", cloudA: .8, glowTint: [.7, .7, .7, .7]}), S = L.solid, G = L.ground, GL = L.glow;
-    const b = (Q, x, y, z, w, h, d, c, ry) => box(Q, SX + x, y, SZ + z, w, h, d, c, ry || 0);
-    const y_ = (Q, x, y, z, rt, rb, h, c, sg) => cyl(Q, SX + x, y, SZ + z, rt, rb, h, c, sg || 8);
-    const o_ = (Q, x, y, z, r, c, sy, sg) => sph(Q, SX + x, y, SZ + z, r, c, sy || 1, sg || 6);
+    FOOT.length = 0; ZONES_X = [];
+    const b = (Q, x, y, z, w, h, d, c, ry) => { if(Q === S && h >= .3 && y <= 3 && y + h >= .3){ const a = ry || 0, hx = (Math.abs(w * Math.cos(a)) + Math.abs(d * Math.sin(a))) / 2, hz = (Math.abs(w * Math.sin(a)) + Math.abs(d * Math.cos(a))) / 2; FOOT.push([SX + x - hx, SX + x + hx, SZ + z - hz, SZ + z + hz]); } return box(Q, SX + x, y, SZ + z, w, h, d, c, ry || 0); };
+    const y_ = (Q, x, y, z, rt, rb, h, c, sg) => { if(Q === S && h >= .3 && y <= 3 && y + h >= .3){ const r = Math.max(rt, rb); FOOT.push([SX + x - r, SX + x + r, SZ + z - r, SZ + z + r]); } return cyl(Q, SX + x, y, SZ + z, rt, rb, h, c, sg || 8); };
+    const o_ = (Q, x, y, z, r, c, sy, sg) => { const e = r * (sy || 1); if(Q === S && y - e <= 3 && y + e >= .3) FOOT.push([SX + x - r, SX + x + r, SZ + z - r, SZ + z + r]); return sph(Q, SX + x, y, SZ + z, r, c, sy || 1, sg || 6); };
     const fl = (x, z, w, d, c, y) => pln(G, SX + x, y || 0, SZ + z, w, d, c, w / 6, d / 6);
     // === キュー会場（ならぶ へや）===
     { const z0 = HALL.z0, zN = HALL.zb, cz = (z0 + zN) / 2, W = 56, D = zN - z0 + 16;
@@ -216,17 +235,22 @@ export function buildStage(K, P, X){
             b(S, 0, 6.3, z0 - 7.6, 22, 2.0, .3, "#5a2a14"); b(S, 0, 6.3, z0 - 7.45, 22.6, 2.4, .1, GOLD); b(GL, 0, 6.5, z0 - 7.4, 20, 1.5, .06, "#ffe9a0");
             for(let i = 0; i < 5; i++) o_(S, -8 + i * 4, 6.5, z0 - 7.3, .55, DGOLD, .7, 6); }
     }
+    ZONES_X.push([SX + SCN[3].cx - 50, SX + SCN[3].cx + 50]);   // つりばしの 谷（ゆかが -14）
+    { const cxm = SX + SCN[2].cx, czm = SZ + HALL.zb + 14; FOOT.push([cxm - 13, cxm + 13, czm - 13, czm + 13]); }   // ターンテーブルの ケーキ ＋ まわる コーヒーカップ
     // === ライドの 8つの へや ===
+    const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ["#ffe27a", "#ff5a8a"]], WHS = (q) => q === 5 ? 26 : 11;   // へやごとの かべの いろ・たかさ
     SCN.forEach((sc, k) => {
-        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 7), WH = k === 5 ? 26 : outdoor ? 14 : 11, pal = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ["#ffe27a", "#ff5a8a"]][k];
+        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 7), WH = k === 5 ? 26 : outdoor ? 14 : 11, pal = PALS[k];
         if(k !== 3) fl(cx, zb + 0, W, D, pal[0]); else { fl(cx, zb, W, D, "#241a3a", -14); }
         for(const sz of [-1, 1]) b(S, cx, k === 3 ? -14 : 0, zb + sz * (D / 2 + .5), W, WH, 1, pal[1]);
         if(!outdoor) b(S, cx, 11, zb, W, .6, D + 2, "#3a2a1a");
         for(const sx of [-1, 1]){ for(const sz of [-1, 1]){
-            const wz = zb + sz * (D / 2 - 14), wh = k === 5 ? 26 : 11;
+            if(sx === -1 && k < SCN.length - 1) continue;   // となりの へやと の さかいの かべは、あとの へやが 1まいだけ つくる（2まい かさねると おなじ ばしょで ちらちら する）
+            const wz = zb + sz * (D / 2 - 14), wh = WHS(k);
             if(k === 0 && sx === 1 && sz === -1){   // 行列の ろうか（z0）が この かべを つきぬける：とびらの あなを あける（上は まぐさ）
                 const dz = HALL.z0, hw = 3.8, a = wz - 14, c = wz + 14; b(S, cx + sx * (W / 2), 0, (a + dz - hw) / 2, 1, wh, dz - hw - a, pal[1]); b(S, cx + sx * (W / 2), 0, (dz + hw + c) / 2, 1, wh, c - dz - hw, pal[1]); b(S, cx + sx * (W / 2), 7.4, dz, 1, wh - 7.4, hw * 2, pal[1]);
-            } else b(S, cx + sx * (W / 2), 0, wz, 1, wh, 28, pal[1]);
+            } else { const nb = sx === 1 && k >= 1 ? k - 1 : k, ow = WHS(nb) > wh ? nb : k;   // さかいは となりと くらべて たかい ほうの たかさ・いろ
+                b(S, cx + sx * (W / 2), 0, wz, 1, Math.max(wh, WHS(nb)), 28, PALS[ow][1]); }
         } }
         for(let i = -4; i <= 4; i++){ const x = cx + i * 11; for(const sz of [-1, 1]){ if(k === 3) continue; y_(S, x, 0, zb + sz * 30, .6, .8, 7, pal[1]); o_(GL, x, 7.5, zb + sz * 30, .45, "#ffd27a", 1, 6); } }
         // 入口・出口の あかり
@@ -311,8 +335,8 @@ export function buildStage(K, P, X){
     { const step = 2.4, n = Math.floor(P.total / step), cx6 = SCN[6].cx;
         for(let i = 0; i < n; i++){ const s0 = i * step, A = P.at(s0), B = P.at(s0 + step), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), c = Math.cos(yaw), sn = Math.sin(yaw), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .05, pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2]));
             { const lx6 = mx - SX - cx6; if(lx6 < 34 && lx6 > -36 && Math.abs(mz - SZ - HALL.zb) < 40) continue; }   // フォンデュの かわの なかは レールが ない（チーズの ながれに のって すべる）
-            for(const sd of [-.8, .8]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
-            if(i % 1 === 0) box(S, mx, my + .02, mz, 2.2, .1, .3, "#6a4a2a", yaw); } }
+            for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
+            if(i % 1 === 0) box(S, mx, my + .02, mz, 2.6, .1, .3, "#6a4a2a", yaw); } }
 }
 
 // ---- 公園の ならび場（入口）：いせきの ゲート、さく、かんばん、のりば ----

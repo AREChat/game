@@ -48,7 +48,7 @@ export async function create(canvas, opts){
             if(d.p && spriteReady(d.p)){   // 1枚絵の人（画像が そろっていれば）
                 const pv = pickView(eye, d.x, d.z, d.yaw), im = spriteImage(d.p, pv.view), H = (SPRITE_H[d.p] || 2.2) * (d.ss || 1) * im.img.naturalHeight / 256, W = H * im.img.naturalWidth / im.img.naturalHeight;
                 const key = d.p + "_" + pv.view; const t = pTex[key] || (pTex[key] = R.tex(im.img));
-                R.draw(spr, {m: M4.mul(M4.T(d.x, d.y || 0, d.z), M4.mul(M4.RY(pv.face), M4.S(W, H, 1))), tex: t, mode: 2, blend: true, cut: .05});
+                R.draw(spr, {m: M4.mul(M4.T(d.x, d.y || 0, d.z), M4.mul(M4.RY(d.fixed ? d.yaw : pv.face), M4.S(W, H, 1))), tex: t, mode: 2, blend: true, cut: .05});   // fixed：かべの 絵など、 カメラの ほうを むかない
                 continue;
             }
             if(d.m){ const M = B.models[d.m]; if(!M) continue; let m = M4.T(d.x, d.y || 0, d.z); if(d.yaw) m = M4.mul(m, M4.RY(d.yaw)); if(d.rx) m = M4.mul(m, M4.RX(d.rx)); if(d.sx || d.sy || d.sz) m = M4.mul(m, M4.S(d.sx || 1, d.sy || 1, d.sz || 1)); R.draw(M.mesh, Object.assign({}, M.opt, {m})); }

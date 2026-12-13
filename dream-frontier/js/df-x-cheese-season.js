@@ -6,6 +6,7 @@ import {dfSeason} from "./df-date.js";
 import {TAU, clamp, ease} from "./df-xlib.js";
 import {ZONES} from "./df-data.js";
 import {confetti} from "./df-x-dropfx.js";
+import {propFree} from "./df-x-cheese-art.js";
 const sn = Math.sin, cs = Math.cos;
 export const SEA = {
     spring: {jp: "はる", ic: "🌸", fog: [.56, .42, .32], amb: [.90, .78, .66], ids: ["sp1", "sp2", "sp3", "sp4"]},
@@ -35,9 +36,15 @@ export function seasonInit(g, R){
     for(const k of ["cheese", "cheeseq"]){ const z = ZONES[k]; if(!z) continue; if(!BASE[k]) BASE[k] = {fog: z.fog.slice(), amb: z.amb.slice()}; z.fog = S.fog.slice(); z.amb = S.amb.slice(); }
 }
 // みちぞいの き・かざり（ライドの みちの まわり）
+const RAD = {ch_s_pine: 1.3, ch_s_snow: .8, ch_s_cherry: 1.4, ch_s_maple: 1.4, ch_s_pump: 1, ch_s_sun: .8, ch_s_palm: .9, ch_s_melon: 1};
 function props(R, P, hdg){
     const sea = R.csea, L = []; let i = 0; const ms = PROPS[sea];
-    for(let s = 16; s < P.total - 8; s += 6.5, i++){ const c = P.at(s), yaw = hdg(P, s, .7), sd = i % 2 ? 1 : -1, lat = sd * (16 + ((i * 37) % 9)); L.push({m: ms[i % ms.length], x: c[0] - cs(yaw) * lat, z: c[2] + sn(yaw) * lat, yaw: (i * 1.7) % TAU, sc: sea === "summer" && ms[i % ms.length] === "ch_s_melon" ? 1.3 : 1.1 + ((i * 13) % 7) * .09}); }
+    const path = []; for(let q = 0; q < P.total; q += 2){ const c = P.at(q); path.push(c[0], c[2]); }   // ライドの みち（かざりが みちの うえや すぐ よこに ならない ように）
+    for(let s = 16; s < P.total - 8; s += 6.5, i++){ const c = P.at(s), yaw = hdg(P, s, .7), sd = i % 2 ? 1 : -1, lat0 = 16 + ((i * 37) % 9), m = ms[i % ms.length], sc = sea === "summer" && m === "ch_s_melon" ? 1.3 : 1.1 + ((i * 13) % 7) * .09, rad = (RAD[m] || 1.2) * sc;
+        // おけない ばしょ（かべ・はしら・ケーキ・みち）なら、すこし ずらして さがす。どこも だめなら おかない
+        for(const dl of [0, 5, -4, 10]){ const lat = sd * Math.max(12, lat0 + dl), x = c[0] - cs(yaw) * lat, z = c[2] + sn(yaw) * lat;
+            if(!propFree(x, z, rad + .5)) continue; let near = false; for(let q = 0; q < path.length; q += 2) if(Math.hypot(path[q] - x, path[q + 1] - z) < 9){ near = true; break; } if(near) continue;
+            L.push({m, x, z, yaw: (i * 1.7) % TAU, sc}); break; } }
     return L;
 }
 export function seasonDyn(g, R, D, V, P, hdg){
