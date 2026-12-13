@@ -136,6 +136,7 @@ body.x-mod #toast.on{transform:none}            /* うえの まんなか（ホ�
 /* ===== 横向きの スマホ（ひくい がめん）の タッチ そうさ：ボタン・字幕・ヒントが かさならない ように ならべなおす（2026-11-30）=====
    みぎ：うえから オフライン／メニュー／（つぎのばめんへ・いいね）／おりる・はしる・E は したの よこ一列
    ひだり：ジョイスティック　まんなか：字幕とヒント（ひだり ひだり 160px〜みぎ 250px の あいだ） */
+body.touch{--are-upd-right:72px}   /* 右上の「🔄 更新」は「メニュー」ボタンの 左となりに よける（2026-12-14：かさなっていた） */
 @media(orientation:landscape) and (max-height:520px){
  body.touch #bAct{right:14px;bottom:14px;width:76px;height:76px}
  body.touch #bRun{right:100px;bottom:16px;width:56px;height:56px}
