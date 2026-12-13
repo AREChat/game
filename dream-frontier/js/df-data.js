@@ -75,7 +75,7 @@ export const ATTRACTIONS = [
     {id: "drop", n: "スターゲイザー・スカイフォール", area: "center", kind: "drop", c: [70, -24], H: 48, y0: 2, board: {x: 70, z: -18.2, r: 3.4}, coin: 15, desc: "てんもんだいの かんそく エレベーターで 100かいの てっぺんへ。ほしぞらを ながめたら、ガクン… そして いっきに らっか！ きせつ・じかん・10パターンで えんしゅつが かわる 大にんきの タワー。ドロップの しゅんかんは しゃしんにも とれるよ。", ref: "フリーフォール系"},
     {id: "randcoaster", n: "ランダムコースター", area: "center", kind: "random", pool: ["mine", "loop", "aurora", "worldjet", "sky"], board: {x: -24, z: -24, r: 3.6}, coin: 20, desc: "どの コースターに のれるかは、のってからの おたのしみ！ クリスタル・マインコースター／ギャラクシー・ループ／オーロラ・スカイウィング／ジェット・ワールドツアー／スカイ・ライナーの どれかに ランダムで のれるよ。", ref: "ランダム乗りの コースター（4つの うち どれか）"},
     {id: "parade", n: "ドリーム・パレード", area: "center", kind: "show", dur: 180, times: [[10, 0], [12, 0], [19, 0]], coin: 0, desc: "あさ10じ・ひる12じ・よる19じに、ひろばを ぐるっと まわる 光の パレード（3ぷん）。ちかくで みよう。のっても スタンプは ないよ。", ref: "パレード"},
-    {id: "mine", n: "クリスタル・マインコースター", area: "grove", kind: "track", pts: MINE_PTS, closed: true, laps: 1, speed: {type: "energy", vmin: 6, g: 10, h0: 13.5, lift: 30}, eye: 1.0, style: "rails", color: "#7a5a3a", board: {x: -38, z: 18.6, r: 3.4}, coin: 10, desc: "ひかる水晶の ほら穴を ぬける トロッコ型 コースター。", ref: "鉱山トロッコ系"},
+    {id: "mine", n: "クリスタル・マインコースター", area: "grove", kind: "track", pts: MINE_PTS, closed: true, laps: 3, speed: {type: "energy", vmin: 6, g: 10, h0: 13.5, lift: 30}, eye: 1.0, style: "rails", color: "#7a5a3a", board: {x: -38, z: 18.6, r: 3.4}, coin: 10, desc: "ひかる水晶の ほら穴を ぬける トロッコ型 コースター。", ref: "鉱山トロッコ系"},
     {id: "ghost", n: "ゴースト・ギャラリー", area: "grove", kind: "track", pts: GHOST_PTS, closed: false, laps: 1, speed: {type: "const", v: 2.3}, eye: 1.35, style: "none", vehicle: "cart", env: "ghost", board: {x: 79 + GO[0], z: 15.4 + GO[1], r: 3.2}, coin: 15, desc: "くらい おやしきの 10の おへやを 5ふんかけて めぐる おばけ屋敷。おばけガイド モコの かいせつつき。ハロウィン・クリスマスは とくべつ バージョン。", ref: "ホーンテッド・ハウス系",
         scares: [{s: .16, ghost: [72 + GO[0], 27 + GO[1]], text: "…ヒュウウ…"}, {s: .32, ghost: [70 + GO[0], 31 + GO[1]], text: "うしろに だれか いる…？"}, {s: .5, ghost: [80 + GO[0], 33 + GO[1]], text: "ガタガタ！"}, {s: .68, ghost: [88 + GO[0], 30 + GO[1]], text: "ようこそ… わたしの おやしきへ…"}, {s: .86, ghost: [85 + GO[0], 23 + GO[1]], text: "また おいで… ヒヒヒ"}]},
     {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 420, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふんの ものがたり。ヒロと ユウが、チャットで にんきの フォロワーに なる ほうほうを アカリに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
@@ -179,7 +179,8 @@ export const STAMPS = SHOWN.filter((a) => a.kind !== "show").map((a) => a.id);  
 //   2026-12-09：チーズいせき（ゆれを やめて えんしゅつ・おとへ／びっくりばこの だまし絵）／コスモクルーズ（ゆれを やめて えんしゅつ・おとへ）／バードスプラッシュ（フェイントの てっぺんで カメラを 下に むけない）→ この3つを +1（☑が はずれ、また ぜんぶ そろえるまで「むせいげん」は きえる）
 //   2026-12-10：ゴースト・ギャラリー（BGMを「ふゆ＝クリスマス・チャイコフスキーだけ／ふゆ いがい＝有名クラシックだけ」に）を +1 ／バードスプラッシュ（のぼりみちの ひょうじ・はじまりの かいわを おはなしに あわせる）は ハッシュで じどうで はずれる
 const ATTR_VER0 = {cosmo: 4, cheese: 3, drop: 4, ghost: 5, splash: 4};   // 2026-12-09：drop（ドアは みじかく・かみなり・10パターン・はじめの ナレーションを とばす）と ghost（まえぶたいを とばす）を +1
-export const ATTR_VER = Object.fromEntries(STAMPS.map((id) => [id, (ATTR_VER0[id] || 1) + 1]));
+const ATTR_ALL = 1;   // 2026-12-14：全アトラクションの ✓ を いっせいに はずす（クリスタル・マインコースターを 15びょう→約45びょうに のばした ついでに、通しプレイの かくにんを おえた ぜんぶを あたらしく あそんでもらう）。つぎに 全部 はずしたい ときは +1
+export const ATTR_VER = Object.fromEntries(STAMPS.map((id) => [id, (ATTR_VER0[id] || 1) + 1 + ATTR_ALL]));
 export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
 // ---- 改装中・点検中（2026-12-10）：ほんとうに 動かせない アトラクションだけを ここに 書く。期限は 12/30 まで。
 //   ・早く なおったら、その行を けすだけで あく。「たぶん 動く」では あけない（テストで たしかめた ものだけ）。
