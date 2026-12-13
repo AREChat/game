@@ -45,7 +45,7 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const before = S.bgmStyle(); if(has) document.querySelector("[data-m='bgms']").click(); return {has, label, before, after: S.bgmStyle()};
   });
   if(!m2.skip){ check(m2.has && /BGM/.test(m2.label), "メニューに BGM ボタン " + JSON.stringify(m2)); check(m2.before !== m2.after, "ボタンで スタイルが かわる " + JSON.stringify(m2)); }
-  { const x = await page.evaluate(async () => { const o = {}; for(let i = 1; i <= 30; i++){ const n = String(i).padStart(2, "0"); const r = await fetch("/dream-frontier/bgm/xmas/" + n + ".mp3", {method: "HEAD"}); o[n] = r.status; } return o; });
+  { const x = await page.evaluate(async () => { const o = {}; for(let i = 1; i <= 39; i++){ const n = String(i).padStart(2, "0"); const r = await fetch("/dream-frontier/bgm/xmas/" + n + ".mp3", {method: "HEAD"}); o[n] = r.status; } return o; });
     const miss = Object.keys(x).filter((k) => x[k] !== 200);
     const NG = [4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30].map((n) => String(n).padStart(2, "0"));
     check(miss.join() === NG.join(), "クリスマスの 曲：歌・合唱／ノイズが 大きい／小鳥の さえずりの 曲だけ けして、のこりは ぜんぶ ある " + JSON.stringify(miss)); }
@@ -62,7 +62,7 @@ let ng = 0, ok = 0; const check = (c, m) => { if(c){ ok++; } else { ng++; consol
     const keys = (a) => [...new Set(a)];
     for(const m of [1, 2, 3]) check(keys(o[m].ghost).every((k) => /^(orch_0[1-5]|fm_classic)$/.test(k)), "おばけやしき（ふゆ いがい " + m + "）は 有名クラシックだけ：" + keys(o[m].ghost));
     for(const m of [1, 2, 3]) check(keys(o[m].ghost).every((k) => k !== "fm_entrance" && k !== "fm_summer" && k !== "fm_spring"), "おばけやしきに マーチ・なつ・はるの 曲が ない " + m);
-    const okX = (k) => { const n = +k.slice(5); return /^xmas_\d\d$/.test(k) && n >= 1 && n <= 30 && ![4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30].concat([8, 20]).includes(n); };
+    const okX = (k) => { const n = +k.slice(5); return /^xmas_\d\d$/.test(k) && n >= 1 && n <= 39 && ![4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30].concat([8, 20]).includes(n); };
     check(keys(o[4].ghost).every(okX), "ふゆの おばけやしきは クリスマス・チャイコフスキーだけ（ヴィヴァルディ・歓喜の歌・合唱・ノイズの 曲・19 は ない）：" + keys(o[4].ghost));
     check(keys(o[4].ghost).length >= 8, "ふゆの おばけやしきの 曲が いろいろ 出る " + keys(o[4].ghost).length);
     check(keys(o[4].other).every((k) => /^xmas_\d\d$/.test(k) && ![4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30].includes(+k.slice(5))), "ふゆの ほかの のりもの：19・歌・合唱・ノイズの 曲は ながれない");
