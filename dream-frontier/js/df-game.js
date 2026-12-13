@@ -215,7 +215,11 @@ export class Game{
     // ---- 目標（ナビ）----
     objective(){
         const left = SHOWN.filter((a) => a.kind !== "show" && !this.sv.stamps[a.id]);   // パレードは カウントしない
-        if(!left.length) return {text: "全制覇！ ふんすいの まえで 証明書を もらおう", at: [0, 0]};
+        if(!left.length){
+            // 証明書を もらった あと（むせいげん）は「もらおう」を 出しつづけない。前から もっている セーブも 同じ（2026-12-11）
+            if(this.sv.unl) return {text: "全制覇 おめでとう！ すきな のりものを たのしもう", at: null};
+            return {text: "全制覇！ ふんすいの まえで 証明書を もらおう", at: [0, 0]};
+        }
         let best = null, bd = 1e9; for(const a of left){ const pos = this.posOf(a); const d = Math.hypot(pos[0] - this.x, pos[1] - this.z); if(d < bd){ bd = d; best = {text: AREA_NAMES[a.area] + "の「" + a.n + "」に のろう", at: pos}; } } return best;
     }
     posOf(a){ if(a.board) return [a.board.x, a.board.z]; if(a.id === "parade") return [0, 17]; return [0, 0]; }
@@ -501,7 +505,7 @@ export class Game{
         // 4人
         for(const q of QUARTET) D.push({m: "npc_" + q.id, p: q.id, x: q.at[0], y: 0, z: q.at[1], yaw: Math.atan2(this.x - q.at[0], this.z - q.at[1]) });
         // ナビ
-        const ob = this.objective(); if(ob && this.mode === "walk"){ const dx = ob.at[0] - this.x, dz = ob.at[1] - this.z, d = Math.hypot(dx, dz) || 1; const nx = this.x + dx / d * 2.4, nz = this.z + dz / d * 2.4; D.push({m: "navi", x: nx, y: 1.9 + Math.sin(T * 3) * .12, z: nz, yaw: T * 2}); }
+        const ob = this.objective(); if(ob && ob.at && this.mode === "walk"){ const dx = ob.at[0] - this.x, dz = ob.at[1] - this.z, d = Math.hypot(dx, dz) || 1; const nx = this.x + dx / d * 2.4, nz = this.z + dz / d * 2.4; D.push({m: "navi", x: nx, y: 1.9 + Math.sin(T * 3) * .12, z: nz, yaw: T * 2}); }
         // かんらんしゃ
         { const a = byId("wheel"); const t0 = riding("wheel") ? R.t : T; const ang = Math.PI + t0 / a.dur * TAU; D.push({m: "wheel", x: a.c[0], y: a.cy, z: a.c[1], rx: ang}); for(let i = 0; i < 12; i++){ const g = ang + i / 12 * TAU; D.push({m: "gondola", x: a.c[0], y: a.cy + Math.cos(g) * a.R, z: a.c[1] + Math.sin(g) * a.R}); } if(riding("wheel")) D.splice(D.length - 12, 1); }
         // スターゲイザー・スカイフォール（とうの なかを うごく ゴンドラ）

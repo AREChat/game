@@ -17,6 +17,7 @@ const BASE = process.env.BASE || "http://localhost:8098";
         try{ if(G.ride) G.endRide(true, true); }catch(_e){}
         G.mode = "walk"; G._noQueue = true; G._via = null; G.board(a); const R = G.ride; if(!R) return {err: "のれない " + G.mode};
         R.aw = aw; let max = 0, n = 0;
+        if(id === "cheese"){ const m = await import("/dream-frontier/js/df-x-cheese.js"); R.t = m.QT + m.BT + 50; }   // チーズいせき：ならぶ 行列と さいしょの 場面は とばして、ライドの とちゅうから みる
         for(let i = 0; i < ticks && G.mode === "ride"; i++){ G.update(.05, INP); if(i % 10 === 0){ const Dn = G.dyn(G.t); let c = 0; for(const d of Dn){ if(d && d.m && /^ahcar|^ahead_/.test(d.m)) c++; else if(d && (d.m === "ch_jeep" || d.m === "sp_log")) c++; } n++; max = Math.max(max, (id === "cheese" || id === "splash") ? Math.max(0, c - 1) : c); } }
         const ends = G.mode; try{ if(G.ride) G.endRide(true, true); }catch(_e){} return {max, n, ends};
       }, [id, aw, id === "ghost" ? 2400 : 700]);

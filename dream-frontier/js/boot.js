@@ -17,7 +17,7 @@
     window.__dfDiagFiles = FILES;
     function show(extra){
         if(window.__dfStarted && !extra) return; var old = document.getElementById("bootDiag"); if(old) old.remove();
-        var d = document.createElement("div"); d.id = "bootDiag";
+        var d = document.createElement("div"); d.id = "bootDiag"; if(!extra) d.setAttribute("data-auto", "1");   // 8びょうで じどうで 出た ものの しるし
         d.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(5,8,40,.97);color:#fff;font:14px/1.6 sans-serif;padding:16px;overflow:auto";
         var gl2 = false; try{ gl2 = !!document.createElement("canvas").getContext("webgl2"); }catch(_e){}
         d.innerHTML = "<h2 style='margin:0 0 8px'>診断（ドリーム・フロンティア）</h2><p>この画面を スクショ または 「コピー」で 送ってください。</p><pre id='bootLog' style='white-space:pre-wrap;background:#000;padding:10px;border-radius:8px'></pre><button id='bootCopy' style='font:inherit;padding:6px 14px'>診断をコピー</button> <button onclick='location.reload()' style='font:inherit;padding:6px 14px'>再読み込み</button> <button id='bootClose' style='font:inherit;padding:6px 14px'>とじる</button>";
@@ -33,6 +33,9 @@
     }
     // 「あそぶ！」を まだ 押していないだけの人（じゅんび かんりょう の タイトル画面）には 出さない。読みこみが おわっていない／失敗した ときだけ 出す
     setTimeout(function(){ if(window.__dfBoot === "ready") return; show(false); }, 8000);
+    // よみこみが 8びょうより おそくても、じゅんび できたら じどうで 出た 診断画面は けす（2026-12-11）。
+    //   「しんだん」ボタン・?diag=1・起動エラーで 出した ものは のこす
+    window.__dfBootReady = function(){ window.__dfBoot = "ready"; var d = document.getElementById("bootDiag"); if(d && d.getAttribute("data-auto") === "1") d.remove(); };
     window.__showDiag = function(){ show(true); };
     if(/[?&]diag=1/.test(q)) addEventListener("load", function(){ setTimeout(function(){ show(true); }, 600); });
 })();

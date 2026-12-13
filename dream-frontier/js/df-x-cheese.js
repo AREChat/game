@@ -7,7 +7,7 @@ import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip} fr
 import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
-import {aheadDyn} from "./df-ahead.js";
+import {aheadDynTimed} from "./df-ahead.js";
 import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark} from "./df-x-cheese-art.js";
@@ -136,7 +136,7 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
-        if(t >= QT && R.V && R.V.k !== 0) aheadDyn(g, R, D, (off) => { const s2 = R.V.s + off, P0 = RP.P; if(s2 < 2 || s2 > P0.total - 3) return null; const c = P0.at(s2); return {x: c[0], y: c[1] + .05, z: c[2], yaw: hdg(P0, s2, .7), pit: 0}; }, {model: "ch_jeep"});
+        if(t >= QT && R.V && R.V.k !== 0) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k <= 0) return null; return {x: V2.x, y: V2.y + .05, z: V2.z, yaw: V2.yaw + V2.psi, pit: 0}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
         const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y + .05 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
@@ -387,7 +387,9 @@ function boulderDraw(D, V, T){
     D.push({s: "glow", x: w.x, y: w.y + 1.2, z: w.z, w: 8, h: 8, c: [1, .85, .3], a: .24 * b.vis});
     for(let i = 0; i < 9; i++){ const back = pp(s - 2.4 - i * 1.5, Math.sin(i * 2.3 + T * 5) * 1.6 + b.lat, .4 + ((T * 2.2 + i * .37) % 1) * 1.8), fd = 1 - i / 9; D.push({s: "glow", x: back.x, y: back.y, z: back.z, w: 1.8 + i * .4, h: 1.4 + i * .3, c: [.9, .78, .55], a: .42 * fd * b.vis}); }
 }
-function flash(R, a, c){ const f = R.h && R.h.flash; if(!f) return; f.style.transition = "none"; f.style.background = c || "#fff8d8"; f.style.opacity = String(a); setTimeout(() => { f.style.transition = "opacity .8s ease-out"; f.style.opacity = "0"; }, 60); }
+// 画面ぜんたいの フラッシュ：まっしろは NG（2026-12-11）。つよさは さいだい .32、白っぽい 色は あたたかい 黄色に。
+const SOFT_MAX = .32, whitish = (c) => { const m = String(c || "#fff8d8").replace("#", ""); const v = m.length === 3 ? m.split("").map((x) => parseInt(x + x, 16)) : [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); return (v[0] + v[1] + v[2]) / 3 > 215; };
+function flash(R, a, c){ const f = R.h && R.h.flash; if(!f) return; a = Math.min(+a || 0, SOFT_MAX); if(whitish(c)) c = "#ffd890"; f.style.transition = "none"; f.style.background = c || "#ffd890"; f.style.opacity = String(a); setTimeout(() => { f.style.transition = "opacity .8s ease-out"; f.style.opacity = "0"; }, 60); }
 function boom(R, text){ const b = R.h && R.h.boom; if(!b) return; (b._t || []).forEach(clearTimeout); b.textContent = text; b.style.transition = "none"; b.style.opacity = "1"; b.style.transform = "translate(-50%,-50%) scale(.4) rotate(-8deg)";
     b._t = [setTimeout(() => { b.style.transition = "transform .28s cubic-bezier(.2,1.6,.4,1)"; b.style.transform = "translate(-50%,-50%) scale(1.15) rotate(3deg)"; }, 40), setTimeout(() => { b.style.transition = "opacity .5s"; b.style.opacity = "0"; }, text.length <= 2 ? 520 : 1300)]; }
 function scene0fx(g, R, V){
@@ -416,7 +418,7 @@ function dropFx(g, R, V, u, once){
     if(!w) return;
     // しゃしんは ライドで 1回だけ：さいごの おおきな 「ずどーん」の おちる しゅんかん（場面5）。 へんがお 100パターンの どれかが でる
     if(V.k === 5) once("shot", w[0] + 1.0, () => { const p = R.pho | 0, seen = (g.sv.chPhotos = (g.sv.chPhotos || []).filter((x) => x >= 0 && x < 100)), first = seen.indexOf(p) < 0; if(first) seen.push(p); g.save(); R.fallShot = {n: seen.length, first};   // ゴールで もういちど みせる
-        dropPhoto(R, {title: "ずどーん！ へんがお ショット", sub: "🧀 へんがお " + seen.length + "/100" + (first ? "　🆕" : ""), faces: FACES[p % 10], bg: FRAMES[(p / 10) | 0][0], hold: 5600, flashFn: (a, c) => flash(R, a, c), sfx: () => g.sfx("shutter")}); });
+        dropPhoto(R, {title: "ずどーん！ へんがお ショット", sub: "🧀 へんがお " + seen.length + "/100" + (first ? "　🆕" : ""), faces: FACES[p % 10], bg: FRAMES[(p / 10) | 0][0], hold: 5600, soft: true, flashFn: (a, c) => flash(R, a, c), sfx: () => g.sfx("shutter")}); });
     once("wv", w[1], () => { confetti(R, ["🧀", "✨", "🧀", "⭐"], 22, "burst"); });   // ほらあなの なか：みずの しぶきは ださない（バードスプラッシュの さいごの おちる ところだけ）
 }
 // 場面2（ターンテーブル）：ねずみが ハンドルを ガチャガチャ まわす → ジープが くるくる

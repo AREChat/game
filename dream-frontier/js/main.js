@@ -84,6 +84,6 @@ async function main(){
     // ゲームパッド：Aボタン（下・右）か＋で「あそぶ！」
     const padStart = () => { if(started) return; try{ for(const gp of (navigator.getGamepads && navigator.getGamepads()) || []){ if(gp && gp.connected && ((gp.buttons[0] && gp.buttons[0].pressed) || (gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[9] && gp.buttons[9].pressed))){ go(); return; } } }catch(_e){} requestAnimationFrame(padStart); };
     padStart();
-    window.__dfBoot = "ready";
+    if(window.__dfBootReady) window.__dfBootReady(); else window.__dfBoot = "ready";   // 8びょう すぎて 出ていた 診断画面も ここで けす
 }
 main().catch((e) => { console.error(e); window.__bootErrors && window.__bootErrors.push("起動エラー: " + (e && e.message)); setLoad("起動に しっぱいしました：" + ((e && e.message) || e)); const l = $("loadEngine"); if(l) l.textContent = "→ 画面の 「しんだん」ボタンで げんいんを しらべられます"; const b = $("diagBtn"); if(b) b.style.display = "inline-block"; setTimeout(() => window.__showDiag && window.__showDiag(), 400); });
