@@ -318,22 +318,36 @@
             try{ sessionStorage.setItem("are_gs_rl", String(Date.now())); }catch(_e){}
             location.reload(); return;
         }
-        toast("ほかの端末の「つづき」を 受け取りました。");
+        toast(SYNC_TX.got);
     }
+    // 「読み込み直す」ボタンは やめた（2026-12-13）：更新と おなじ あつかい。右上の「更新」ボタンを 押してもらう（ボタンが ない ページだけ、「🔄 更新」を この帯に 出す）
+    var SYNC_LANG = "ja"; try{ var sl = localStorage.getItem("are_lang"); if(/^(ja|en|zh|ko)$/.test(sl)) SYNC_LANG = sl; }catch(_e){}
+    var SYNC_T = {
+        got: {ja: "ほかの端末の「つづき」を 受け取りました。右上の「更新」ボタンを 押してください。", en: "Progress from your other device was received. Please press the \"Update\" button at the top right.", zh: "已收到其他设备的进度。请点击右上角的「更新」按钮。", ko: "다른 기기의 이어하기 데이터를 받았어요. 오른쪽 위의 「업데이트」 버튼을 눌러 주세요."},
+        gotNoBtn: {ja: "ほかの端末の「つづき」を 受け取りました。", en: "Progress from your other device was received.", zh: "已收到其他设备的进度。", ko: "다른 기기의 이어하기 데이터를 받았어요."},
+        upd: {ja: "🔄 更新", en: "🔄 Update", zh: "🔄 更新", ko: "🔄 업데이트"}
+    };
+    var SYNC_TX = {}; Object.keys(SYNC_T).forEach(function(k){ SYNC_TX[k] = SYNC_T[k][SYNC_LANG] || SYNC_T[k].ja; });
     function toast(msg){
         try{
             if(!document.body){ document.addEventListener("DOMContentLoaded", function(){ toast(msg); }, {once: true}); return; }
             var old = document.getElementById("areSyncToast"); if(old) old.remove();
             var d = document.createElement("div"); d.id = "areSyncToast"; d.setAttribute("role", "status");
             d.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483600;max-width:92vw;background:#13204f;color:#fff;border:1px solid #8fb4ff;border-radius:12px;padding:10px 14px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center";
-            var t = document.createElement("span"); t.textContent = msg;
-            var b = document.createElement("button"); b.type = "button"; b.textContent = "読み込み直す";
-            b.style.cssText = "background:#8fb4ff;color:#0b1330;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer";
-            b.addEventListener("click", function(){ location.reload(); });
+            var ub = document.getElementById("arePwaUpdBtn");            // 右上の「更新」ボタン（are-pwa.js）
+            var t = document.createElement("span"); t.textContent = ub ? (msg || SYNC_TX.got) : SYNC_TX.gotNoBtn;
+            d.appendChild(t);
+            if(ub){ if(ub.className.indexOf(" have") < 0) ub.className += " have"; }      // 光らせて、どこを 押すか しらせる（自動では 読みこみなおさない）
+            else{                                                                          // 更新ボタンの ない ページだけ：おなじ「更新」を 帯に 出す
+                var b = document.createElement("button"); b.type = "button"; b.textContent = SYNC_TX.upd;
+                b.style.cssText = "background:#8fb4ff;color:#0b1330;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer";
+                b.addEventListener("click", function(){ location.reload(); });
+                d.appendChild(b);
+            }
             var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "とじる");
             x.style.cssText = "background:none;color:#fff;border:0;font:inherit;font-size:18px;cursor:pointer";
             x.addEventListener("click", function(){ d.remove(); });
-            d.appendChild(t); d.appendChild(b); d.appendChild(x); document.body.appendChild(d);
+            d.appendChild(x); document.body.appendChild(d);
             setTimeout(function(){ if(d.parentNode) d.remove(); }, 25000);
         }catch(_e){}
     }
@@ -377,7 +391,7 @@
     window.addEventListener("pagehide", function(){ if(S.on) flush(true).catch(function(){}); });
 
     window.AREDataSync = {
-        start: start, pull: pull, flush: function(){ return flush(false); },
+        start: start, pull: pull, flush: function(){ return flush(false); }, toast: toast,
         inScope: inScope, idOf: idOf,
         state: function(){ return {on: S.on, synced: S.synced, uid: S.uid, app: APP, dirty: Object.keys(S.dirty), keys: Object.keys(S.meta.keys).length, applied: S.applied.slice(), err: S.lastErr}; }
     };
