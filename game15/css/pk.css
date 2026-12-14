@@ -69,7 +69,7 @@ h2{margin:0;font-size:1.5em;color:var(--gold)}h3{margin:0}
 .dBest{font-size:.9em;opacity:.9;min-height:2.6em}
 .dPrac{display:none;font-size:.85em;gap:8px;flex-wrap:wrap;align-items:center}.dPrac.on{display:flex}
 .dPrac input[type=number]{width:4.2em;background:#0006;border:1px solid #fff4;color:#fff;border-radius:8px;padding:4px}
-@media (max-width:760px){.selBody{flex-direction:column}.songs{flex:1 1 40%}.detail{flex:0 0 auto}}
+@media (max-width:760px){.selBody{flex-direction:column}.songs{flex:1 1 40%;min-height:132px}.detail{flex:0 1 auto}}   /* 曲一覧が つぶれないように：一覧は 2曲ぶん のこし、くわしい欄の ほうを ちぢめて スクロール（2026-12-14） */
 /* あそぶ */
 #s-play{padding:0;gap:0;justify-content:flex-start;overflow:hidden}
 #stage{position:absolute;inset:0;overflow:hidden}
