@@ -186,7 +186,7 @@ export class Game{
             if(!A.tgt){ this.setAuto(false); return inp; }
             // 自動：あるかず、瞬間移動で つぎの アトラクションの いりぐちへ（2026-12-14）
             if(A.tgt.fountain){ this.x = A.tgt.board.x; this.z = A.tgt.board.z; this.yaw = Math.atan2(-this.x, -this.z); this.ui.fade(); this.sfx("fan"); this.ui.toast("🌀 瞬間移動：ふんすいへ", 2200); A.wait = .8; return still; }
-            { const id = A.tgt.id, nm = A.tgt.n; if(this.teleport(id)){ A.last = null; return still; } A.tgt = null; A.wait = 1.5; return still; }
+            { const att = A.tgt; if(this.teleport(att.id)){ A.tgt = null; A.last = att; this.board(att); if(this.mode !== "ride") A.wait = 1.5; return still; } A.tgt = null; A.wait = 1.5; return still; }   // 瞬間移動したら、そのまま のる（のらずに また 瞬間移動する ループを ふせぐ）
             A.route = navRoute(this.x, this.z, A.tgt.board.x, A.tgt.board.z, this.world && this.world.solids); A.ri = 0;   // みちに そって あるく（かべや 絵を すりぬけない）
             this.ui.toast("🚶 つぎは「" + A.tgt.n + "」へ いくよ", 2600); return still;
         }
