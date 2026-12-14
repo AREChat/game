@@ -214,6 +214,9 @@ setInterval(() => {
 }, 1000);
 // いま ながれている きょくの いち・ながさ（スカイフォールが「きょくに あわせて おちる」ために よむ）
 try{ window.__dfMusicClock = () => (activeAudio && !activeAudio.paused && isFinite(activeAudio.duration) && activeAudio.duration > 30) ? {pos: activeAudio.currentTime, dur: activeAudio.duration} : null; }catch(_e){}
+// 声（ナレーション）が 鳴っている あいだ、BGM を さげる（声が BGM に うもれないように。2026-12-15）
+window.__dfMusicEl = () => activeAudio || null;
+window.__dfDuckBus = (f) => { try{ if(bgmBus) bgmBus.gain.value = bgmVol * f; }catch(_e){} };
 export const Snd = {
     init(){
         try{ window.addEventListener("are-dfdate", () => { const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } }); }catch(_e){}
