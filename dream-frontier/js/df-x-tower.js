@@ -163,9 +163,9 @@ export const tower = {
             return {eye: [LB[0] + x + jr() * 3, 1.55 + bob + jr() * 2, LB[2] + z], yaw: yaw + sway + g.lookYaw, pitch: g.lookPitch + (R.turns === 0 && w < 0 ? -.02 : 0), roll: jr() * .5, fov: (74 + R.light * 4) * pf};
         }
         TM = R.TM || TM; const E = T - R.e0, y = yAt(E, a, R.P), vy = (yAt(E + .04, a, R.P) - yAt(E - .04, a, R.P)) / .08, k = clamp(-vy / (fallSpeed(a, R.P) * .85), 0, 1);
-        const top = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - TM.close) / 1.2, 0, 1)), pan = top > 0 ? sn((E - TM.open) * .21) * .72 * top : 0;
+        const top = clamp((E - TM.open) / 1.2, 0, 1) * (1 - clamp((E - TM.lkEnd) / 1.0, 0, 1)), pan = top > 0 ? sn((E - TM.open) * .5) * .8 * top : 0;
         const shk = R.shk * .09 + k * .07 + (E > TM.warn && E < TM.close ? .02 : 0) + .002;
-        return {eye: [a.c[0] + (Math.random() - .5) * shk, y + 1.38 + (Math.random() - .5) * shk * .8, a.c[1] + 4.4], yaw: pan + g.lookYaw + (Math.random() - .5) * shk * .5, pitch: g.lookPitch - .1 * top - k * .08, roll: (Math.random() - .5) * shk * 1.2 + k * .04 * sn(E * 33), fov: (74 + k * 26 + (E > TM.fall - .8 && E < TM.fall ? -3 : 0)) * pf};
+        return {eye: [a.c[0] + (Math.random() - .5) * shk, y + 1.38 + (Math.random() - .5) * shk * .8, a.c[1] + 4.4], yaw: pan + g.lookYaw + (Math.random() - .5) * shk * .5, pitch: g.lookPitch - .1 * top - k * .08, roll: (Math.random() - .5) * shk * 1.2 + k * .04 * sn(E * 33), fov: (74 + k * 26 + clamp(vy / 14, 0, 1) * 9 + (E > TM.fall - .8 && E < TM.fall ? -3 : 0)) * pf};
     },
     dyn(g, R, D){ towerDyn(g, R, D); },
     hud(R){ return TW_NAME + "  ほしぞら てんもんだい" + (R && R.slot ? "（" + SEA[R.sea].jp + "・" + SLOTS[R.slot].jp + "）" : ""); },
@@ -221,12 +221,26 @@ function runCue(g, R, c, E){
     if(k === "bolt"){ doBolt(g, R, c); return; }
     if(k === "dark"){ R.blackUntil = E + (c.dur || 1.4); g.sfx("alarm"); return; }
     if(k === "gold"){ confetti(R, ["🎊", "✨", "⭐", "🎉"], 44); g.sfx("cheer"); return; }
-    if(k === "salvo"){ R.act.push({k, t: E, dur: c.dur || 6, seed: c.seed, n: -1}); if(E < TM.warn - 2 || E > TM.open2) g.ui.toast(say1, 1600); return; }
+    if(k === "salvo"){ R.act.push({k, t: E, dur: c.dur || 6, seed: c.seed, n: -1}); if(E > TM.open2 || (E < TM.warn - 2 && E - (R.lastToast || -9) > 4.5)){ R.lastToast = E; g.ui.toast(say1, 1400); } return; }
     R.act.push({k, t: E, dur: c.dur || 8, seed: c.seed});
-    if(say1 && E < TM.warn - 2) g.ui.toast(say1, 2200);
+    if(say1 && E < TM.warn - 2 && E - (R.lastToast || -9) > 4.5){ R.lastToast = E; g.ui.toast(say1, 1800); }
     if(k === "bells"){ g.sfx("bell"); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 420); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 880); }
     if(k === "star" || k === "sleigh" || k === "garland") g.sfx("sparkle");
     if(k === "gifts") g.sfx("pop");
+}
+// ---- うごきの ばめん（のぼる・おちる・カチッ・ガクン）の こうか ----
+const BOOM_UP = ["ぐんぐん のぼる！", "ビューン！", "ロケット はっしゃ！", "うえへ うえへ！", "ぐいーん！"];
+const BOOM_DN = ["ストーン！", "おちる おちる！", "ヒュルルル！", "ふわっ…ストン！", "すとーん！"];
+function evStart(g, R, q, i){
+    const span = Math.abs(q.b - q.a), big = span >= 35, pk = (a) => a[(i * 7 + (R.pat | 0)) % a.length];
+    if(q.k === "rush"){ g.sfx("whoosh"); R.shk = Math.max(R.shk, big ? .55 : .3); if(big){ fxFlash(.18, "#fff6d0"); fxBoom(pk(BOOM_UP), .9); } R.light = Math.max(R.light, .6); }
+    else if(q.k === "dive"){ g.sfx("drop"); if(big) g.sfx("whoosh"); R.shk = Math.max(R.shk, big ? .9 : .5); fxFlash(big ? .3 : .15, "#ffffff"); if(big) fxBoom(pk(BOOM_DN), 1.0); }
+    else if(q.k === "step"){ g.sfx("clack"); R.shk = Math.max(R.shk, .2); }
+    else if(q.k === "jolt"){ g.sfx("crash"); R.shk = Math.max(R.shk, 1); fxFlash(.4, "#ffffff"); fxBoom("ガクン！", .9); R.flick = Math.max(R.flick, .5); }
+}
+function evArrive(g, R, q){
+    g.sfx("bell"); g.sfx("sparkle"); R.shk = Math.max(R.shk, .45);
+    if(q.b - q.a >= 60) confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : ["✨", "⭐", "🎊", "🌟"], 16, "burst");
 }
 function startCar(g, R, a){
     R.xmas = isXmasDate(dfNow(g));
@@ -260,7 +274,10 @@ function carStep(g, R, a, dt, T){
     if(TM.stops.length) at(TM.stops[0].t0 + .4, "v11", () => say(g, R, "tw_11"));
     else at(8, "v11", () => say(g, R, "tw_11"));
     // 10かいごとに チン（のぼっている あいだ）
-    { const fl = floorOf(R.tw.y, a); if(E > TM.rise1 && E < TM.top && fl % 10 === 0 && F.lf !== fl){ F.lf = fl; g.sfx("clack"); } }
+    TM.ev.forEach((q, i) => {
+        at(q.t, "e" + i, () => evStart(g, R, q, i));
+        if(q.k === "rush" && Math.abs(q.b - q.a) >= 35) at(q.t1 - .05, "ea" + i, () => evArrive(g, R, q, i));
+    });
     at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100かい！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
     at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞら てんもんだい！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : "⚡ ") + P.n, 3000); });
@@ -274,7 +291,7 @@ function carStep(g, R, a, dt, T){
     for(const e of R.act){ if(e.k === "salvo"){ const n = Math.floor((E - e.t) / .7); if(n !== e.n && E < e.t + e.dur - .6){ e.n = n; const r = rs(n * 97 + e.seed % 997 + 5), az = (r() - .5) * 1.8, el = .1 + r() * .4, c = [[1, .8, .3], [1, .4, .7], [.4, .9, 1], [.7, .6, 1], [.6, 1, .6], [1, .3, .3]][Math.floor(r() * 6)]; R.fw.push({t: g.t, az, el, c, rad: 120 + r() * 60}); g.sfx(n % 2 ? "pop" : "sparkle"); } } }
     if(R.fw.length > 9) R.fw.shift();
     R.act = R.act.filter((e) => E < e.t + e.dur + 1);
-    if(E > TM.open && E < TM.warn && Math.random() < dt * .35){ R.shk = Math.max(R.shk, .3); }
+    if(E > TM.rise1 && E < TM.warn && Math.random() < dt * .5){ R.shk = Math.max(R.shk, .3); }
     TM.drops.forEach((dd, i) => at(dd.t, "d" + i, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(i % 2 ? "ガクン！！" : "ガクン！", 1.0); }));
     at(TM.shout, "v30", () => { say(g, R, "tw_30"); });
     at(TM.fall - .6, "wk", () => { g.sfx("alarm"); R.flick = 1; });
@@ -294,9 +311,9 @@ function carStep(g, R, a, dt, T){
     at(TM.bye, "v15", () => say(g, R, "tw_15"));
     at(TM.again, "v31", () => say(g, R, "tw_31"));
     // ---- スピードせん・しんぞう ----
-    const vy = (yAt(E + .04, a, P) - yAt(E - .04, a, P)) / .08, k = clamp(-vy / (fallSpeed(a, P) * .85), 0, 1), kup = clamp(vy / 9, 0, 1);
-    speedLines(R, Math.max(k, kup * .35), k > .1 ? "rgba(255,255,255,.75)" : "rgba(255,226,150,.6)");
-    if(E > TM.rise1 && E < TM.top && (E * 2 | 0) !== F.rb){ F.rb = E * 2 | 0; if((E * 2 | 0) % 6 === 0) g.sfx("rumble"); }
+    const vy = (yAt(E + .04, a, P) - yAt(E - .04, a, P)) / .08, k = clamp(-vy / (fallSpeed(a, P) * .85), 0, 1), kup = clamp(vy / 9, 0, 1), kdn = clamp(-vy / 14, 0, 1);
+    speedLines(R, Math.max(k, kup * .6, kdn * .8), k > .1 || kdn > .2 ? "rgba(255,255,255,.75)" : "rgba(255,226,150,.6)");
+    if(E > TM.rise1 && E < TM.warn && (E * 2 | 0) !== F.rb){ F.rb = E * 2 | 0; if((E * 2 | 0) % 8 === 0) g.sfx("rumble"); }
     // ---- まくの ふぇーど・ちらつき ----
     let b = E < .9 ? 1 - E / .9 : 0;
     const inStop = TM.stops.some((q) => E > q.t0 + .2 && E < q.t0 + 2.8);
@@ -314,9 +331,9 @@ function hudTick(g, R, a){
     R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 ほしぞら てんもんだい　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + (R.xmas ? " 🎄" : "") + "</span>";
     if(R.ph === "car"){
         const E = R.E, y = yAt(E, a, R.P), fl = floorOf(y, a), left = Math.max(0, Math.ceil(TM.end - E)), mm = Math.floor(left / 60), ss = ("0" + (left % 60)).slice(-2);
-        const falling = E >= TM.fall - .1 && E < TM.landStart + 1;
-        R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "かい／100" + (fl >= 100 ? " ★てっぺん" : falling ? " ↓" : "") + "　⏱ " + mm + ":" + ss + "</span>";
-        R.h.hint.innerHTML = E > TM.drops[0].t - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.warn ? "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>" : "";
+        const falling = E >= TM.fall - .1 && E < TM.landStart + 1, vyH = (yAt(E + .06, a, R.P) - yAt(E - .06, a, R.P)) / .12 / ((a.H - a.y0) / 99);
+        R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "かい／100" + (fl >= 100 && E >= TM.top && E < TM.lkEnd ? " ★てっぺん" : falling || vyH < -6 ? " ↓" : vyH > 6 ? " ↑" : "") + "　⏱ " + mm + ":" + ss + "</span>";
+        R.h.hint.innerHTML = E > TM.drops[0].t - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.lkEnd ? "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>" : "";
     } else {
         R.h.fl.innerHTML = "<span class='xpill'>" + (R.turns >= 2 ? "⚙️⚙️" : R.turns === 1 ? "⚙️▫️" : "▫️▫️") + "</span>";
         R.h.hint.innerHTML = R.canTurn ? "<span class='xpill' style='border-color:#ffd86a;animation:none'>⚙️ A ボタン：はぐるまを まわす！（" + (R.turns + 1) + "/2）</span>" : R.turns >= 2 ? "" : "<span class='xpill'>…ナレーションを きこう</span>";
@@ -425,7 +442,7 @@ function carScene(g, R, D){
 
 // ---- あらし（くも・オーロラ・いなずま）----
 function stormFx(g, R, D, eye, T, E){
-    const k = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - (TM.warn + 3)) / 1.5, 0, 1)) + clamp((E - (TM.fall - 1)) / 1, 0, 1) * (1 - clamp((E - (TM.fall + 2.4)) / 1, 0, 1));
+    const k = clamp((E - TM.rise1) / 2, 0, 1) * (1 - clamp((E - (TM.fall + 2.4)) / 1.5, 0, 1));
     const stormy = R.P.th === "storm" || R.P.th === "blackout" || R.P.th === "gold";
     if(k > 0 && (stormy || R.bolt)) cloudsFx(D, eye, T, [.55, .62, .9], (stormy ? .5 : .3) * clamp(k, 0, 1), 24, null);   // あらしぐも
     const B = R.bolt; if(!B) return; const age = g.t - B.t, life = B.big ? .8 : .5; if(age > life) { R.bolt = null; return; }
