@@ -16,13 +16,13 @@ button.big{font-size:18px;font-weight:800;padding:14px 22px;background:linear-gr
 .hint{margin:0;color:#8fa6d8;font-size:12.5px}
 h2{margin:0;font-size:22px}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.panel{width:min(94vw,520px);text-align:left;background:#12214a;border:1px solid #3d5fb0;border-radius:14px;padding:12px 18px}
+.panel{width:min(100%,520px);text-align:left;background:#12214a;border:1px solid #3d5fb0;border-radius:14px;padding:12px 18px}
 .panel p{margin:8px 0;font-size:14px;line-height:1.75;color:#e3ecff}
 #padBtn{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));z-index:40;width:var(--tb);height:var(--tb);padding:0;display:grid;place-items:center;font-size:17px;border-radius:999px}
 button:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}
 @media (pointer:coarse){button{min-height:44px}}
 #exitBtn{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:40;padding:6px 12px;font-size:13px;border-radius:999px}
-.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(94vw,560px)}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(100%,560px)}
 .lv{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:14px;background:#17306a}
 .lv b{font-size:22px}
 .lv small{font-size:10px;color:#bcd0ff;min-height:24px;line-height:1.2}
