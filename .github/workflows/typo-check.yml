@@ -17,3 +17,5 @@ jobs:
         run: node tools/check-bugs.js .
       - name: ゲーム一覧が最新か
         run: node tools/build-registry.js --check
+      - name: ドリーム・フロンティアの絵（つかっていない絵が0か）
+        run: node tools/check-art-usage.js

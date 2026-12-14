@@ -1,2 +1,2 @@
-// ★ tools/make-boards.py が つくる ファイル（てで なおさない）。ならぶ へやの かべの「コレクション ボード」
-export const BOARDS = {"wheel": ["pk/board/wheel_1", "pk/board/wheel_2"], "drop": ["pk/board/drop_1"], "randcoaster": ["pk/board/randcoaster_1", "pk/board/randcoaster_2"], "ghost": ["pk/board/ghost_1", "pk/board/ghost_2"], "splash": ["pk/board/splash_1"], "safari": ["pk/board/safari_1"], "ship": ["pk/board/ship_1", "pk/board/ship_2"], "cosmo": ["pk/board/cosmo_1", "pk/board/cosmo_2"], "sweets": ["pk/board/sweets_1"]};
+// コレクション ボード（まとめて 1まいに した 絵）は やめた（2026-12-15）。ぜんぶの 絵を ホールに 1まいずつ かざる ようにした（df-art.js）。
+export const BOARDS = {};
