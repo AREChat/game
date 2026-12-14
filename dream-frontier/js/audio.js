@@ -212,6 +212,8 @@ setInterval(() => {
         for(const name of Object.keys(tracks)){ const a = tracks[name]; if(!a.paused && (owns || (a !== activeAudio && a !== pendingAudio))){ a.pause(); a.volume = 0; } }
     }catch(_e){}
 }, 1000);
+// いま ながれている きょくの いち・ながさ（スカイフォールが「きょくに あわせて おちる」ために よむ）
+try{ window.__dfMusicClock = () => (activeAudio && !activeAudio.paused && isFinite(activeAudio.duration) && activeAudio.duration > 30) ? {pos: activeAudio.currentTime, dur: activeAudio.duration} : null; }catch(_e){}
 export const Snd = {
     init(){
         try{ window.addEventListener("are-dfdate", () => { const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } }); }catch(_e){}

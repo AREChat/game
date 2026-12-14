@@ -84,7 +84,7 @@ export class Game{
         this.cut = null; this.entry = null;
         // 毎日さいしょは ゲートの そと から：荷物検査 → 入園ゲート → パークへ（2026-12-10）。きょう もう 入園ずみなら、ぜんかいの ばしょから つづき
         if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = 60; this.yaw = Math.PI; this.entry = {st: 0}; }
-        // オートプレイ（じどうで アトラクションに のって、それを ながめる）の じょうたい
+        // 自動（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
     load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(Object.assign(DEF(), j)); }catch(e){} return migrate(DEF()); }   // はじめての ひとも「いまの かたち」の しるし（mig1〜5）を つける（つけないと、さいしょの リロードで コスモクルーズの ☑ などが きえる）
@@ -133,10 +133,10 @@ export class Game{
     // ---- オートプレイ：じどうで アトラクションに のってくれる。ながめて たのしもう ----
     setAuto(on){
         const A = this.auto; on = !!on; if(A.on === on) return;
-        if(on && this.entry){ this.finishEntry(true); this.x = 0; this.z = 36; this.yaw = Math.PI; this.ui.toast("🎫 オートプレイ：入園ずみに したよ", 2600); }
+        if(on && this.entry){ this.finishEntry(true); this.x = 0; this.z = 36; this.yaw = Math.PI; this.ui.toast("🎫 自動：入園ずみに したよ", 2600); }
         A.on = on; A.tgt = null; A.wait = 1.0; A.t = 0; A.side = 0; A.stuck = 0; if(!on && this.ride && this.ride.xm) this.ride.auto = false;
         if(!on && A.certPending){ A.certPending = false; setTimeout(() => { this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()}); }, 1200); }   // とちゅうで とめたら、その場で しょうめいしょ
-        this.ui.toast(on ? "▶ オートプレイ：じどうで アトラクションに のるよ。 うごかすと とまるよ（コインは いらないよ）" : "■ オートプレイを とめたよ", 3600);
+        this.ui.toast(on ? "▶ 自動：瞬間移動で つぎつぎ アトラクションに のるよ。 うごかすと とまるよ（コインは いらないよ）" : "■ 自動を とめたよ", 3600);
         this.emit("auto", {on});
     }
     autoPick(){
@@ -155,7 +155,7 @@ export class Game{
         const A = this.auto; A.certPending = false; A.tgt = null; A.last = null; A.wait = 9999; const hold = A.t;
         this.yaw = Math.atan2(-this.x, -this.z); this.ui.toast("🎉 ぜんぶ 制覇！ ふんすいの まえで しょうめいしょを もらったよ", 3200); this.sfx("stamp");
         this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()});
-        setTimeout(() => { if(this.ui.modal) this.ui.close(); A.wait = 1.5; if(A.on) this.ui.toast("▶ オートプレイを つづけるよ", 2400); }, 7000);
+        setTimeout(() => { if(this.ui.modal) this.ui.close(); A.wait = 1.5; if(A.on) this.ui.toast("▶ 自動を つづけるよ", 2400); }, 7000);
     }
     // 射撃の じどうエイム（シューティング・アトラクション用）。うてる むきに なったら true
     autoShoot(dt, R){
@@ -184,6 +184,9 @@ export class Game{
         if(!A.tgt){
             A.tgt = this.autoPick(); A.walkT = 0; A.stuck = 0; A.side = 0; A.lastChk = 0; A.lastPos = [this.x, this.z];
             if(!A.tgt){ this.setAuto(false); return inp; }
+            // 自動：あるかず、瞬間移動で つぎの アトラクションの いりぐちへ（2026-12-14）
+            if(A.tgt.fountain){ this.x = A.tgt.board.x; this.z = A.tgt.board.z; this.yaw = Math.atan2(-this.x, -this.z); this.ui.fade(); this.sfx("fan"); this.ui.toast("🌀 瞬間移動：ふんすいへ", 2200); A.wait = .8; return still; }
+            { const id = A.tgt.id, nm = A.tgt.n; if(this.teleport(id)){ A.last = null; return still; } A.tgt = null; A.wait = 1.5; return still; }
             A.route = navRoute(this.x, this.z, A.tgt.board.x, A.tgt.board.z, this.world && this.world.solids); A.ri = 0;   // みちに そって あるく（かべや 絵を すりぬけない）
             this.ui.toast("🚶 つぎは「" + A.tgt.n + "」へ いくよ", 2600); return still;
         }
@@ -291,7 +294,7 @@ export class Game{
         if(a.kind === "random"){ if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; this._noQueue = false; return this.boardRandom(a); }
         if(a.kind === "show"){ const ps = this.paradeState(); return this.ui.say("ドリーム・パレード", [ps.on ? "いま パレードの まっさいちゅう！ ひろばの ふんすいの ちかくで みていよう。" : "つぎの パレードは " + paradeNextText(ps.next) + "（あさ10じ・ひる12じ・よる19じ）。 ひろばで まっていよう！", "（ひろばの ふんすいの まわりを パレードが とおるよ）"]); }
         if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; this._noQueue = false;   // まち時間（キューライン）：2026-11-26 から
-        const free = !!this.auto.on;   // オートプレイ中は コインなしで のれる（おまかせ見物）
+        const free = !!this.auto.on;   // 自動中は コインなしで のれる（おまかせ見物）
         // のりこみの 演出（動く床／1台ずつ停止）：2026-11-27 から。オートプレイ中・まち列から出たあとの 2回目は、ここで一度だけ 見せる
         if(false && !free && !this._noBoard && this.mode === "walk"){ const bi = boardInfo(a); if(bi){ this._noQueue = false; return this.startBoarding(a, bi); } }
         this._noBoard = false;

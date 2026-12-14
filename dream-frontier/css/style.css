@@ -107,7 +107,7 @@ html,body{font-family:"Cinzel","Noto Serif JP",serif;color:#fff7e4;text-shadow:0
 #vehicle.veh-wing{opacity:1;height:100%;border:0;background:linear-gradient(115deg,rgba(74,255,216,.55) 0,rgba(74,255,216,.0) 22%) left bottom/46% 40% no-repeat,linear-gradient(245deg,rgba(154,138,255,.55) 0,rgba(154,138,255,0) 22%) right bottom/46% 40% no-repeat,linear-gradient(to top,rgba(10,16,40,.8) 0,rgba(10,16,40,0) 8vh)}
 
 
-/* 瞬間移動・オートプレイ のボタン */
+/* 瞬間移動・自動 のボタン */
 #dfTools{position:fixed;right:12px;top:44px;z-index:11;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 body.touch #dfTools{top:112px;right:10px}
 body:not(.touch) #dfTools{top:92px}   /* パソコン：右上の「更新」ボタン（top 50px・高さ30px）と かさならない よう、その下に ずらす（2026-12-13） */
@@ -115,6 +115,9 @@ body:not(.touch) #dfTools{top:92px}   /* パソコン：右上の「更新」ボ
 #dfTools button:active{filter:brightness(1.25)}
 #dfTools button.on{background:linear-gradient(180deg,#e0734a,#a8402a);border-color:#ffd9a0}
 body.riding #bTp{display:none}
+/* PC：のりもの中は 右上に 階数・スキップ・速度などが ならぶので、「自動」は 右下に ずらす（2026-12-14：階数と かさなっていた） */
+body:not(.touch).riding #dfTools{top:auto;bottom:6px;right:12px;flex-direction:row}
+body:not(.touch).riding #dfTools button{min-height:32px;padding:5px 12px}
 #loading:not(.off) ~ #dfTools,body:has(#loading:not(.off)) #dfTools{display:none}
 .tp{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .tp h3{margin:10px 0 4px;font-size:13px;color:#ffd9a0}
