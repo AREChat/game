@@ -261,7 +261,7 @@
       '<img class="portrait" id="por" alt="" style="opacity:0"><div id="below"></div></section>';
     var por = app.querySelector("#por"), below = app.querySelector("#below");
     por.onerror = function(){ por.style.display = "none"; };
-    var auto = false, fast = false, timer = 0, tw = 0, typing = false, alive = true, fullText = "";
+    var auto = false, fast = false, timer = 0, tw = 0, typing = false, alive = true, fullText = "", picked = null;   // picked：もう答えた選択（スキップで同じ質問に もどらないように）
     function setPortrait(who){
       var f = null;
       if(who && CAST[who]) f = CAST[who].img;
@@ -303,6 +303,7 @@
     }
     function pick(k){
       var r = k === "yes" ? q.yes : k === "no" ? q.no : S.UNK;
+      picked = {k: k, r: r};
       var tag = k === "unk" ? "…" : (r.d > 0 ? "（状況がややこしくなった…）" : r.d < 0 ? "（手がかりが集まりやすくなった！）" : "");
       setPortrait(ME);
       below.innerHTML = '<div class="msgbox"><span class="who">' + ME + '</span><p>' + esc(r.r + tag) + '</p><span class="next">▼</span></div>';
@@ -311,7 +312,7 @@
     function ctl(){ var a = document.getElementById("autoBtn"), f = document.getElementById("fastBtn"); a.classList.toggle("on", auto); f.classList.toggle("on", fast); a.textContent = auto ? "⏸ オート中" : "▶ オート"; f.textContent = fast ? "⏩ 早送り中" : "⏩ 早送り"; }
     document.getElementById("autoBtn").onclick = function(){ auto = !auto; if(auto) fast = false; ctl(); sched(); };
     document.getElementById("fastBtn").onclick = function(){ fast = !fast; if(fast) auto = false; ctl(); sched(); };
-    document.getElementById("skipBtn").onclick = function(){ alive = false; clearTimeout(timer); i = lines.length; choose(); };
+    document.getElementById("skipBtn").onclick = function(){ alive = false; clearTimeout(timer); i = lines.length; if(picked){ startPuzzle(c, e, picked.k, picked.r); return; } choose(); };   // 答えたあとの スキップは パズルへ
     show();
   }
 
