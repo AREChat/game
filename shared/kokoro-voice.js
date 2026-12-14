@@ -89,7 +89,8 @@
   };
   A.has = (f) => !!(A._have && A._have.has(f));
   A.speaking = () => A._on;
-  A.stop = function(){ A._gen++; A._on = false; A._els.forEach((e) => { try{ e.onended = e.onerror = null; e.pause(); }catch(_e){} }); A._els = []; };
+  const duck = (on) => { try{ if(root.AREDuck){ if(on && !A._dk){ A._dk = 1; root.AREDuck.on(); } else if(!on && A._dk){ A._dk = 0; root.AREDuck.off(); } } }catch(_e){} };   // ナレーション 7：BGM 3
+  A.stop = function(){ A._gen++; A._on = false; duck(false); A._els.forEach((e) => { try{ e.onended = e.onerror = null; e.pause(); }catch(_e){} }); A._els = []; };
   // 声を だす。音声ファイルが 1つも なければ false（だまる）。
   A.speak = function(text, who, o){
     try{
@@ -105,8 +106,8 @@
       A.stats.hit += hit; A.stats.miss += miss;
       if(!urls.length) return false;
       const rate = (o.rate > 0 && o.rate !== 1) ? o.rate : 1;   // 声の高さ（せってい）：高さと 速さが いっしょに かわる
-      const els = urls.map((u) => { const e = new Audio(u); e.preload = "auto"; if(rate !== 1){ try{ e.preservesPitch = false; e.mozPreservesPitch = false; e.webkitPreservesPitch = false; e.playbackRate = rate; }catch(_e){} } return e; }); A._els = els; A._on = true;
-      let i = 0; const next = () => { if(gen !== A._gen) return; const e = els[i++]; if(!e){ A._on = false; return; } e.onended = next; e.onerror = next; const pr = e.play(); if(pr && pr.catch) pr.catch(next); };
+      const els = urls.map((u) => { const e = new Audio(u); e.__voice = true; e.volume = 1; e.preload = "auto"; if(rate !== 1){ try{ e.preservesPitch = false; e.mozPreservesPitch = false; e.webkitPreservesPitch = false; e.playbackRate = rate; }catch(_e){} } return e; }); A._els = els; A._on = true; duck(true);
+      let i = 0; const next = () => { if(gen !== A._gen) return; const e = els[i++]; if(!e){ A._on = false; duck(false); return; } e.onended = next; e.onerror = next; const pr = e.play(); if(pr && pr.catch) pr.catch(next); };
       next(); return true;
     }catch(_e){ return false; }
   };
