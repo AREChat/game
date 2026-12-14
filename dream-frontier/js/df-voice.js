@@ -52,7 +52,7 @@ function begin(it){
     }catch(_e){ it.failed = true; }
 }
 // 声が 鳴っている あいだ BGM を 4わりに さげる（ドライブの 曲・ゲームの 曲・シンセの どれも）。声が おわったら もとに もどす
-const DUCK = .4;
+const DUCK = 3 / 7;   // ナレーション 7：BGM 3（声が あるとき）。声が ないときは BGM 10（最大）
 function duckSet(on){
     const els = [];
     try{ if(window.AREBgm && window.AREBgm.audio){ const e = window.AREBgm.audio(); if(e) els.push(e); } }catch(_e){}
