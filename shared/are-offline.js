@@ -43,7 +43,7 @@
     ko: {5: "신호: 좋음 (Wi-Fi·고속)", 4: "신호: 보통", 3: "신호: 약함 (로딩이 느릴 수 있어요)"}
   };
   var SIGWIFI = {ja: "Wi-Fi必須", en: "Wi-Fi required", zh: "需要 Wi-Fi", ko: "Wi-Fi 필수"};
-  function sigLang(){ var l = ls("are_lang"); if(!/^(ja|en|zh|ko)$/.test(l || "")){ l = (navigator.language || "ja").slice(0, 2); } return SIGTX[l] ? l : "ja"; }
+  function sigLang(){ var l = ls("are_lang"); if(!/^(ja|en|zh|ko)$/.test(l || "")) l = "ja"; return SIGTX[l] ? l : "ja"; }   // ことばを えらんでいないときは 日本語（ほかの 共通部品と おなじ。ブラウザの 言語で 英語が まざらないように）
   function sigCalc(speed, rtt, kind){   // speed: Mbps（0=不明） / rtt: ms（0=不明） / kind: "wifi" など
     // Wi-Fi（有線）と わかるとき：3G には ぜったい しない（よほど 遅い ときだけ 4G）
     if(kind === "wifi" || kind === "ethernet") return (rtt >= 800 || (speed > 0 && speed < .5)) ? 4 : 5;

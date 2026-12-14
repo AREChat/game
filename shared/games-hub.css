@@ -60,6 +60,7 @@ header.top{position:relative}
 .lb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 header.top .toprow .back{position:static;margin:0}
+@media (max-width:1180px){header.top .toprow{padding-right:96px}}   /* 右上の「🔄 更新」（are-pwa.js・position:fixed）と ことばの切りかえが かさならないように、その ぶん あける（2026-12-14） */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:12px;margin:8px 0 6px}
 .tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:104px;border-radius:16px;overflow:hidden;text-decoration:none;border:1px solid var(--line);background:linear-gradient(135deg,var(--c1),var(--c2));padding:10px 12px;transition:transform .18s,border-color .18s}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}

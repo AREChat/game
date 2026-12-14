@@ -488,7 +488,7 @@
     window.addEventListener("storage", function(e){ if(e.key === "are_lang") labels(); });
     // 言語ボタン（タイトルの すみ）
     (function(){
-        var b = document.createElement("button"); b.type = "button"; b.id = "langBtn"; b.style.cssText = "position:fixed;right:8px;top:calc(48px + env(safe-area-inset-top));z-index:40;padding:5px 10px;font-size:12px;border-radius:999px";
+        var b = document.createElement("button"); b.type = "button"; b.id = "langBtn"; b.style.cssText = "position:fixed;right:8px;top:calc(88px + env(safe-area-inset-top));z-index:40;padding:5px 10px;font-size:12px;border-radius:999px";
         function lbl(){ b.textContent = "🌐 " + ({ja: "日本語", en: "English", zh: "中文", ko: "한국어"})[GK.lang()]; }
         b.onclick = function(){ var order = ["ja", "en", "zh", "ko"], n = order[(order.indexOf(GK.lang()) + 1) % 4]; GK.LS.set("are_lang", n); lbl(); labels(); GK.sfx("tap"); };
         lbl(); document.body.appendChild(b);
