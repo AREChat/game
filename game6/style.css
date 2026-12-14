@@ -191,3 +191,6 @@ section.hero:not(.stage)>*:not(.spark){position:relative;z-index:1}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 /* 右上の「更新」ボタン（shared/are-pwa.js）が、せまい画面で 上の ボタン列と かさならないように 下げる（2026-12-09） */
 @media (max-width:420px){:root{--are-upd-top:calc(max(6px,env(safe-area-inset-top)) + 100px)}}
+/* 421px 以上では 右上の「更新」ボタン（上から 44px、高さ 30px）が 会話の「⏭ スキップ」たちの 列（上から 約66px）に かぶる。
+   ボタンを 下げずに、列のほうを「更新」ボタンの 左へ よせる（「🔄 確認中…」の はばも 入る 110px）。画面が 広くて 会話の 枠が 中央に よるときは 少しずつ 元の 8px に もどす（2026-12-14） */
+@media (min-width:421px){.scctl{right:max(8px,calc(110px + env(safe-area-inset-right,0px) - max(12px,(100vw - 1100px) / 2 + 12px)))}}
