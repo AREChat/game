@@ -20,6 +20,6 @@ export const Save = {
     label(d){
         if(!d) return "（からっぽ）";
         const t = new Date(d.ts || 0); const p = (n) => String(n).padStart(2, "0");
-        return (d.chapter > 130 ? "サブ第" + (d.chapter - 130) + "話" : "第" + d.chapter + "話") + "　" + (d.name || "") + "　Lv" + ((d.party && d.party[0] && d.party[0].lv) || 1) + "　" + p(t.getMonth() + 1) + "/" + p(t.getDate()) + " " + p(t.getHours()) + ":" + p(t.getMinutes());
+        return (this.chapLabel ? String(this.chapLabel(d.chapter)).replace(/（.*）$/, "") : (d.chapter > 130 ? "サブ第" + (d.chapter - 130) + "話" : "第" + d.chapter + "話")) + "　" + (d.name || "") + "　Lv" + ((d.party && d.party[0] && d.party[0].lv) || 1) + "　" + p(t.getMonth() + 1) + "/" + p(t.getDate()) + " " + p(t.getHours()) + ":" + p(t.getMinutes());
     }
 };
