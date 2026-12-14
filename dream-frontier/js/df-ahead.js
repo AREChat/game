@@ -12,7 +12,8 @@ export function aheadWaitId(R){ return R && R.via ? R.via.id : (R && R.a ? R.a.i
 export function aheadCount(R){
     if(!R || R.noAhead || window.__dfNoAhead) return 0;
     let w = R.aw; if(w === undefined){ w = started() ? waitMinutes(aheadWaitId(R)) : 0; R.aw = w; }   // のりはじめの まち時間で きめる（のっている あいだは かわらない）
-    return w >= 30 ? 3 : w >= 15 ? 2 : w >= AHEAD_MIN ? 1 : 0;
+    R.ahEmpty = w < AHEAD_MIN;       // 0ふん まち：ひとは のせず、のりものだけ 1だい はしらせる（さみしく ならない ように）
+    return w >= 30 ? 3 : w >= 15 ? 2 : 1;
 }
 const SEATS = [[-.42, .15], [.42, .15], [-.42, -.85], [.42, -.85]];   // よこ・まえうしろ（クルマの なか）
 const FWD = (yaw) => [Math.sin(yaw), Math.cos(yaw)], RGT = (yaw) => [-Math.cos(yaw), Math.sin(yaw)];
@@ -32,6 +33,7 @@ export const AHEAD_CLEAR = 9;          // この きょり（メートル）い�
 const near = (p, q) => Math.hypot(p.x - q.x, p.z - q.z) < AHEAD_CLEAR && Math.abs(p.y - q.y) < 3.2;
 export function aheadDyn(g, R, D, poseAt, opt){
     const n = aheadCount(R); if(!n || !poseAt) return;
+    if(R.ahEmpty) opt = Object.assign({}, opt, {noRiders: true});
     const me = poseAt(0, 0), T = g.t, E = R._ahE || (R._ahE = []), dt = Math.max(0, Math.min(.1, T - (R._ahT === undefined ? T : R._ahT))); R._ahT = T;
     const placed = me ? [me] : [];
     for(let k = 1; k <= n; k++){
@@ -58,7 +60,7 @@ export function pathPose(path, s, dir, opt){
 export const AHEAD_DT = 11;
 export function aheadDynTimed(g, R, D, stateAt, opt){
     const n = aheadCount(R); if(!n || !stateAt) return;
-    const o = opt || {}, dt0 = o.dt || AHEAD_DT, me = stateAt(0, 0), T = g.t, E = R._ahE2 || (R._ahE2 = []), dt = Math.max(0, Math.min(.1, T - (R._ahT2 === undefined ? T : R._ahT2))); R._ahT2 = T;
+    const o = R.ahEmpty ? Object.assign({}, opt, {noRiders: true}) : (opt || {}), dt0 = o.dt || AHEAD_DT, me = stateAt(0, 0), T = g.t, E = R._ahE2 || (R._ahE2 = []), dt = Math.max(0, Math.min(.1, T - (R._ahT2 === undefined ? T : R._ahT2))); R._ahT2 = T;
     const placed = me ? [me] : [];
     for(let k = 1; k <= n; k++){
         const base = dt0 * k, clear = (e) => { const p = stateAt(base + e, k); if(!p) return null; for(const q of placed) if(near(p, q)) return false; return true; };

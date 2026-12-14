@@ -11,7 +11,9 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
 import {dropInit, dropPhoto, dropReset, speedLines, confetti} from "./df-x-dropfx.js";
-import {dfSeason} from "./df-date.js";
+import {dfSeason, dfNow} from "./df-date.js";
+import {PAT, buildTM, yAtPlan, floorOfY, fallVmax, doorOpenAt, musicDropTime, planShow, CUE_TEXT, isXmasDate, pickPatIndex, RIDE_END} from "./df-x-tower-plan.js";
+import {drawFx} from "./df-x-tower-fx.js";
 import {ZONES, ATTRACTIONS} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
@@ -41,44 +43,21 @@ export const SEA = {
     autumn: {jp: "あき", ic: "🍁", tint: [1.06, .88, .7], k: .22, c1: [1, .55, .2], c2: [.9, .3, .15], fall: "leaf", bg: "#ffe9a8", ban: "あきの おつきみ"},
     winter: {jp: "ふゆ", ic: "❄️", tint: [.86, .94, 1.08], k: .22, c1: [.9, .97, 1], c2: [.7, .85, 1], fall: "snow", bg: "#e6d8ff", ban: "ふゆの イルミネーション"}
 };
-// ---- パターン（10しゅるい・のるたびに ランダム）：f1＝ちゅうかんで とまる かい（1〜100）／d1・d2＝ガクンの ふかさ（m）／bn＝さいごの バウンドの たかさ（m）----
-export const PAT = [
-    {n: "レベル13で ちらちら", f1: 13, d1: 8, d2: 14, bn: 9},
-    {n: "ちょうど はんぶんで ストップ", f1: 50, d1: 6, d2: 12, bn: 9},
-    {n: "ガクン ガクンと にかい", f1: 33, d1: 12, d2: 22, bn: 11},
-    {n: "そうっと ちいさな ガクン", f1: 7, d1: 3, d2: 5, bn: 6},
-    {n: "ふいうちの おおきな ガクン", f1: 66, d1: 20, d2: 6, bn: 10},
-    {n: "レベル88の ふしぎな ひかり", f1: 88, d1: 10, d2: 16, bn: 8},
-    {n: "ふわふわ バウンド", f1: 21, d1: 5, d2: 9, bn: 16},
-    {n: "ぜんりょく ドロップ", f1: 40, d1: 16, d2: 26, bn: 12},
-    {n: "ひみつの レベル42", f1: 42, d1: 9, d2: 18, bn: 9},
-    {n: "ラッキー レベル77", f1: 77, d1: 14, d2: 8, bn: 13}
-];
-// ---- パターンごとの「かみなり・あらし」の えんしゅつ（PAT と おなじ ならび。2026-12-09）----
-//  nb＝てっぺんで ひかる かみなりの かず ／ nf＝らっかの あいだの かず ／ col＝いなずまの いろ ／ q＝ゆれの つよさ ／ dk＝あかりが きえる つよさ
-//  bo＝ふいうちの まっくら（びょう）／ aur＝オーロラ ／ conf＝らっかの しゃしんの あとに かみふぶき ／ big＝さいごの 1ぱつが とびきり おおきい
-export const FX = [
-    {s: "ちらちら らいうん", nb: 3, nf: 2, col: "#dfe8ff", q: .25, dk: .5, bo: 0},
-    {s: "はんぶんの いなずま", nb: 5, nf: 3, col: "#cfe0ff", q: .35, dk: .25, bo: 0},
-    {s: "ゆれゆれ いなずま", nb: 4, nf: 4, col: "#ffe9b0", q: .8, dk: .3, bo: 0},
-    {s: "しずかな ひとつの いなずま", nb: 1, nf: 1, col: "#ffffff", q: .05, dk: 0, bo: 0, big: 1},
-    {s: "まっくら ふいうち", nb: 2, nf: 5, col: "#e8d8ff", q: .45, dk: .9, bo: 1.1},
-    {s: "オーロラと いなずま", nb: 4, nf: 2, col: "#b8ffe8", q: .2, dk: .2, bo: 0, aur: 1},
-    {s: "ふわふわ ひかりの あめ", nb: 3, nf: 3, col: "#ffd8f0", q: .1, dk: .1, bo: 0, conf: 1},
-    {s: "ぜんりょく あらし", nb: 9, nf: 7, col: "#ffffff", q: 1, dk: .65, bo: .9, big: 1},
-    {s: "ひみつの あおい いなずま", nb: 6, nf: 3, col: "#9ad0ff", q: .45, dk: .4, bo: 1.0, aur: 1},
-    {s: "ラッキー ゴールドの いなずま", nb: 5, nf: 5, col: "#ffe27a", q: .5, dk: .2, bo: 0, conf: 1, big: 1}
-];
-export const floorOf = (y, a) => clamp(Math.round((y - a.y0) / (a.H - a.y0) * 99 + 1), 1, 100);   // 1〜100かい
-export function pickPat(g){ const sv = g.sv || {}, last = sv.twPat; let k = Math.floor(Math.random() * PAT.length); if(k === last) k = (k + 1 + Math.floor(Math.random() * (PAT.length - 1))) % PAT.length; if(g._twPat != null) k = g._twPat | 0; sv.twPat = k; return k; }
-
-// ---- エレベーターの じかんわり（E＝のりこんでからの びょう）----
-export const TM = {rise1: 1.6, stop1: 6.6, go2: 9.4, top: 15.4, open: 16.2, view: 17.3, warn: 22.2, close: 23.2, d1: 25.6, d2: 27.8, shout: 28.4, fall: 30.4, photo: 31.3, land: 33.3, bounce: 34.6, rest: 35.8, open2: 36.3, bye: 36.8, again: 41.5, end: 43.6};
-// ---- ドア：しまるのは「のりこみ」「レベルの ちらちら」「らっかの まえの ガクン」の みじかい 3かい だけ（それぞれ 2〜3びょう）。ほかは ずっと あいている（しゃしんも あいた まま）----
-export const DOOR_SHUT = [[-1, 2.4], [6.5, 8.7], [TM.close, TM.close + 2.2]];
-export function doorOpen(E){
-    let c = 0; for(const [s0, e0] of DOOR_SHUT){ c = Math.max(c, clamp((E - s0) / .45, 0, 1) - clamp((E - e0) / .45, 0, 1)); }
-    return clamp(1 - c, 0, 1);
+// ---- パターン（20しゅ＋クリスマス せんよう6しゅ・のるたびに ランダム）と 3分の じかんわりは df-x-tower-plan.js ----
+//   ・エレベーターの なかの のりじかんは 3分。 1かい → 100かい（てっぺん）→ ガクン → 100かいから 1かいへ らっか → フィナーレ。
+export {PAT};
+export const FX = PAT;   // （むかしの なまえ。いまは PAT の th が えんしゅつの テーマ）
+let TM = buildTM(PAT[0], null);   // のるたびに R.TM に さしかえる（のりものは ひとつずつ）
+const yAt = (E, a, P) => yAtPlan(E, a, P, TM);
+export const floorOf = (y, a) => floorOfY(y, a);                   // 1〜100かい（てっぺんは 100かい）
+const doorOpen = (E) => doorOpenAt(E, TM);
+const fallSpeed = (a, P) => fallVmax(a, P || PAT[0], TM);          // さいごの らっかの さいだい そくど（m/s）
+export function pickPat(g){ const sv = g.sv || {}, last = sv.twPat; const k = pickPatIndex(last, isXmasDate(dfNow(g)), g._twPat != null ? g._twPat | 0 : null); sv.twPat = k; return k; }
+// いま ながれている きょくの いち（ドライブの BGM／ゲームの きょく）。なければ null
+function musicClock(){
+    try{ const B = window.AREBgm; if(B && B.owns && B.owns()){ const au = B.audio && B.audio(); if(au && !au.paused && isFinite(au.duration) && au.duration > 30) return {pos: au.currentTime, dur: au.duration}; } }catch(_e){}
+    try{ const m = window.__dfMusicClock && window.__dfMusicClock(); if(m && isFinite(m.dur) && m.dur > 30) return m; }catch(_e){}
+    return null;
 }
 const rs = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -128,33 +107,11 @@ export function buildTower(K){
         B(P, W - .12, 1.2, D - .6, .12, .9, .3, "#c8a030"); for(let i = 0; i < 4; i++) sph(P, W - .2, .9 + i * .2, D - .6, .05, i === 3 ? "#ff6a6a" : "#fff0a0", 1, 5);
         for(const s of [-1, 1]){ B(P, s * (W + .1), Ht / 2, D, .5, Ht, .4, "#e8c050"); } B(P, 0, Ht + .02, D, W * 2 + .6, .3, .4, "#e8c050"); }
     { const P = M("door"); B(P, 0, 1.4, 0, 1.75, 2.8, .12, "#3a2218"); B(P, 0, 1.4, .07, 1.5, 2.55, .04, "#5a3424"); B(P, 0, 1.4, .1, 1.2, 2.2, .03, "#c8a030"); B(P, 0, 1.4, .115, 1.1, 2.1, .03, "#3a2218"); B(P, 0, 2.2, .135, .5, .5, .03, "#e8c050"); for(const s of [-1, 1]) B(P, s * .8, 1.4, .1, .06, 2.7, .08, "#e8c050"); }
+    // クリスマス：プレゼント（3いろ）・ツリー（ロビーと そらの ショーで つかう）
+    for(const [i, c] of [["0", ["#d8202a", "#f0cc50"]], ["1", ["#1f9a48", "#d8202a"]], ["2", ["#2a64d0", "#e8ecf4"]]]){ const P = M("gift" + i); B(P, 0, 0, 0, 1, 1, 1, c[0]); B(P, 0, .56, 0, 1.1, .2, 1.1, c[0]); B(P, 0, 0, 0, .22, 1.02, 1.02, c[1]); B(P, 0, 0, 0, 1.02, 1.02, .22, c[1]); B(P, 0, .67, 0, .22, .06, 1.12, c[1]); B(P, 0, .67, 0, 1.12, .06, .22, c[1]); sph(P, -.2, .8, 0, .17, c[1], 1, 6); sph(P, .2, .8, 0, .17, c[1], 1, 6); }
+    { const P = M("tree"); cyl(P, 0, 0, 0, .28, .28, .7, "#6a4020", 8); for(let j = 0; j < 5; j++) cyl(P, 0, .6 + j * .95, 0, 2.0 - j * .38, 2.0 - j * .38, .95, j % 2 ? "#1f7a3a" : "#26904a", 12); sph(P, 0, 5.6, 0, .3, "#ffe27a", 1, 8); }
 }
 
-// ===================================================================================
-//  じかん・たかさ
-// ===================================================================================
-export function yAt(E, a, P){
-    P = P || PAT[0];
-    const H = a.H - .5, y0 = a.y0, Hm = y0 + (H - y0) * (P.f1 - 1) / 99;
-    if(E < TM.rise1) return y0;
-    if(E < TM.stop1) return lerp(y0, Hm, ease((E - TM.rise1) / (TM.stop1 - TM.rise1)));
-    if(E < TM.go2) return Hm + .06 * sn(E * 21);
-    if(E < TM.top) return lerp(Hm, H, ease((E - TM.go2) / (TM.top - TM.go2)));
-    const shape = (u, depth) => u < .55 ? depth * Math.pow(u / .55, 2) : depth * (1 - ease((u - .55) / .45));
-    if(E < TM.d1) return H + .05 * sn(E * 3.3) * (E > TM.warn ? 1.6 : .6);
-    if(E < TM.d1 + 1.6) return H - shape((E - TM.d1) / 1.6, P.d1);
-    if(E < TM.d2) return H;
-    if(E < TM.d2 + 1.8) return H - shape((E - TM.d2) / 1.8, P.d2);
-    if(E < TM.fall - .8) return H;
-    if(E < TM.fall) return H + .9 * ease((E - (TM.fall - .8)) / .8);   // ちょっと のぼる（ためる）
-    const Hf = H + .9, F = 1.7, hF = Hf - 6 - y0, g = 2 * hF / (F * F);
-    if(E < TM.fall + F){ const u = E - TM.fall; return Hf - .5 * g * u * u; }
-    if(E < TM.land) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (E - TM.fall - F) / (TM.land - TM.fall - F), 2));
-    if(E < TM.bounce) return lerp(y0, y0 + P.bn, 1 - Math.pow(1 - (E - TM.land) / (TM.bounce - TM.land), 2));
-    if(E < TM.rest){ const u = (E - TM.bounce) / (TM.rest - TM.bounce); return lerp(y0 + P.bn, y0, u * u); }
-    return y0 + Math.max(0, .35 * Math.exp(-(E - TM.rest) * 5)) * Math.abs(sn((E - TM.rest) * 20));
-}
-export const fallSpeed = (a) => { const H = a.H - .5 + .9, hF = H - 6 - a.y0, F = 1.7; return 2 * hF / (F * F) * F; };   // さいごの らっかの さいだい そくど（m/s）
 
 // ===================================================================================
 //  ライド本体
@@ -170,7 +127,7 @@ export const tower = {
     build(K){ buildTower(K); },
     init(g, R, a){
         const slot = R.slot = slotNow(g); R.sea = dfSeason(g); R.pat = pickPat(g); R.P = PAT[R.pat]; R.tw = {slot, sea: R.sea, pat: R.pat, y: a.y0, ph: "lobby", turns: 0, photo: 0, E: -1};
-        R.ph = "lobby"; R.turns = 0; R.canTurn = false; R.canT = 0; R.gA = 0; R.gTgt = 0; R.gV = 0; R.vq = []; R.said = []; R.F = {}; R.pa = true; R.tl = 0; R.rings = []; R.tw0 = -1; R.e0 = -1; R.fw = []; R.done = false;
+        R.ph = "lobby"; R.turns = 0; R.canTurn = false; R.canT = 0; R.gA = 0; R.gTgt = 0; R.gV = 0; R.vq = []; R.said = []; R.F = {}; R.pa = true; R.tl = 0; R.rings = []; R.tw0 = -1; R.e0 = -1; R.fw = []; R.act = []; R.xmas = isXmasDate(dfNow(g)); R.done = false;
         R.A.env = "tower_lobby"; R.A.music = "tower"; R.skipReq = false; R.bolt = null; R.thq = []; R.flick = 0; R.shk = 0; R.fov = 74; R.hand = 0; R.light = 0;
         stopVoices(R); preloadVoices(ALL.filter((k) => !/^tw_2/.test(k) || k === SLOTS[slot].voice));
         bodyOn("tower", true); const r = root(); clearRoot();
@@ -205,8 +162,8 @@ export const tower = {
             const bob = w >= 1.2 && w < 3.8 ? .05 * sn(w * 9) : 0, sway = .018 * sn(g.t * .6);
             return {eye: [LB[0] + x + jr() * 3, 1.55 + bob + jr() * 2, LB[2] + z], yaw: yaw + sway + g.lookYaw, pitch: g.lookPitch + (R.turns === 0 && w < 0 ? -.02 : 0), roll: jr() * .5, fov: (74 + R.light * 4) * pf};
         }
-        const E = T - R.e0, y = yAt(E, a, R.P), vy = (yAt(E + .04, a, R.P) - yAt(E - .04, a, R.P)) / .08, k = clamp(-vy / (fallSpeed(a) * .85), 0, 1);
-        const top = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - TM.close) / 1.2, 0, 1)), pan = top > 0 ? sn((E - TM.open) * .55) * .36 * top : 0;
+        TM = R.TM || TM; const E = T - R.e0, y = yAt(E, a, R.P), vy = (yAt(E + .04, a, R.P) - yAt(E - .04, a, R.P)) / .08, k = clamp(-vy / (fallSpeed(a, R.P) * .85), 0, 1);
+        const top = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - TM.close) / 1.2, 0, 1)), pan = top > 0 ? sn((E - TM.open) * .21) * .72 * top : 0;
         const shk = R.shk * .09 + k * .07 + (E > TM.warn && E < TM.close ? .02 : 0) + .002;
         return {eye: [a.c[0] + (Math.random() - .5) * shk, y + 1.38 + (Math.random() - .5) * shk * .8, a.c[1] + 4.4], yaw: pan + g.lookYaw + (Math.random() - .5) * shk * .5, pitch: g.lookPitch - .1 * top - k * .08, roll: (Math.random() - .5) * shk * 1.2 + k * .04 * sn(E * 33), fov: (74 + k * 26 + (E > TM.fall - .8 && E < TM.fall ? -3 : 0)) * pf};
     },
@@ -249,81 +206,104 @@ function lobbyStep(g, R, a, dt, T, press){
     const b = w >= 5.0 ? clamp((w - 5.0) / .7, 0, 1) : T < 1.4 ? 1 - T / 1.4 : Math.max(0, R.flick * .5);
     R.h.blk.style.opacity = String(b);
 }
-// かみなりの よてい：てっぺんの けしき（あいだ）と らっかの あいだ。パターンごとに かず・いろ・つよさが ちがう
-function planBolts(R){
-    const F = FX[R.pat] || FX[0], r = rs(R.pat * 977 + 13), out = [];
-    const mk = (t, big) => out.push({t, az: (r() - .5) * 2.2, el: .35 + r() * .35, big: !!big, k: .75 + r() * .25});
-    const w1 = [TM.open + .9, TM.warn + 1.2], w2 = [TM.fall - .5, TM.fall + 1.9];
-    for(let i = 0; i < F.nb; i++) mk(w1[0] + (w1[1] - w1[0]) * ((i + .2 + r() * .6) / F.nb), false);
-    for(let i = 0; i < F.nf; i++) mk(w2[0] + (w2[1] - w2[0]) * ((i + .2 + r() * .6) / F.nf), false);
-    if(F.big) out.push({t: TM.fall + .3, az: 0, el: .5, big: true, k: 1});
-    out.sort((x, y) => x.t - y.t); return out;
-}
-function doBolt(g, R, b, F){
-    R.bolt = {t: g.t, az: b.az, el: b.el, col: F.col, big: b.big, seed: Math.floor(b.t * 100) + R.pat};
-    const col = F.col; fxFlash(b.big ? .95 : .5 + .3 * b.k, col); g.sfx("crash"); R.shk = Math.max(R.shk, (b.big ? .9 : .45) * (.6 + F.q * .6)); R.light = 1;
+// ---- えんしゅつ（cue）：てっぺんの ショーと らっかの あいだの ひかり ----
+const THCOL = {storm: "#dfe8ff", calm: "#e8f0ff", blackout: "#e8d8ff", aurora: "#b8ffe8", rainbow: "#ffd8f0", gold: "#ffe27a", comet: "#cfe0ff", fireworks: "#ffe9b0", lantern: "#ffd8a0", glitter: "#fff0c0", xsnow: "#e8f4ff", xstar: "#fff0b0", xgift: "#ffd0d8", xsleigh: "#d8ffe0", xbells: "#fff0a0", xlights: "#ffd8e8"};
+function doBolt(g, R, b){
+    const col = THCOL[R.P.th] || "#dfe8ff", q = R.P.th === "storm" ? 1 : R.P.th === "blackout" ? .7 : .45;
+    R.bolt = {t: g.t, az: b.az, el: b.el, col, big: !!b.big, seed: (b.seed | 0) + R.pat};
+    fxFlash(b.big ? .95 : .5 + .3 * .9, col); g.sfx("crash"); R.shk = Math.max(R.shk, (b.big ? .9 : .45) * (.6 + q * .6)); R.light = 1;
     if(Math.random() < .6) fxBoom(b.big ? "ピカッ！！ ドーン！！" : "ピカッ！", b.big ? 1.6 : 1.0);
     R.thq.push(g.t + (b.big ? .15 : .35));
-    if(F.dk > 0 && Math.random() < F.dk) R.flick = Math.max(R.flick, .35 + F.dk * .6);
+    if(R.P.th === "blackout" && Math.random() < .5) R.flick = Math.max(R.flick, .5);
+}
+function runCue(g, R, c, E){
+    const k = c.k, say1 = CUE_TEXT[k];
+    if(k === "bolt"){ doBolt(g, R, c); return; }
+    if(k === "dark"){ R.blackUntil = E + (c.dur || 1.4); g.sfx("alarm"); return; }
+    if(k === "gold"){ confetti(R, ["🎊", "✨", "⭐", "🎉"], 44); g.sfx("cheer"); return; }
+    if(k === "salvo"){ R.act.push({k, t: E, dur: c.dur || 6, seed: c.seed, n: -1}); if(E < TM.warn - 2 || E > TM.open2) g.ui.toast(say1, 1600); return; }
+    R.act.push({k, t: E, dur: c.dur || 8, seed: c.seed});
+    if(say1 && E < TM.warn - 2) g.ui.toast(say1, 2200);
+    if(k === "bells"){ g.sfx("bell"); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 420); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 880); }
+    if(k === "star" || k === "sleigh" || k === "garland") g.sfx("sparkle");
+    if(k === "gifts") g.sfx("pop");
 }
 function startCar(g, R, a){
-    R.bq = planBolts(R); R.bi = 0; R.thq = []; R.bolt = null; if(R.h && R.h.skip) R.h.skip.style.display = "none";
+    R.xmas = isXmasDate(dfNow(g));
+    let mt = null;
+    if(R.P.sync){ const m = musicClock(); if(m) mt = musicDropTime(m, 0, R.P); }
+    R.musicSync = mt != null;
+    R.TM = TM = buildTM(R.P, mt);
+    R.cues = planShow(R.P, TM, R.xmas, (Math.random() * 1e6) | 0); R.ci = 0; R.act = []; R.thq = []; R.bolt = null; R.fw = [];
+    if(R.h && R.h.skip) R.h.skip.style.display = "none";
     R.ph = "car"; R.tw.ph = "car"; R.e0 = R.t; R.E = 0; R.A.env = "tower_cur"; setSlotEnv(R); R.F = {}; R.vq = []; R.pa = true; g.lookYaw = 0; g.lookPitch = 0; R.shk = .6;
-    preloadVoices([]); g.ui.toast("🛗 ほしぞら てんもんだい ごじょうしゃ ありがとう ございます", 2600);
+    preloadVoices([]); g.ui.toast("🛗 ほしぞら てんもんだい ごじょうしゃ ありがとう ございます（のりじかん 3ふん）", 3000);
 }
 
 // ---------------------------------------------------------------------------------
-//  エレベーター（のぼる → けしき → ガクン → らっか）
+//  エレベーター（のぼる → けしき・ショー → ガクン → 100かいから らっか → フィナーレ）
 // ---------------------------------------------------------------------------------
 function carStep(g, R, a, dt, T){
-    const E = R.E = T - R.e0, F = R.F, S = SLOTS[R.slot]; R.tw.E = E; R.tw.y = yAt(E, a, R.P);
+    TM = R.TM;
+    const E = R.E = T - R.e0, F = R.F, S = SLOTS[R.slot], P = R.P; R.tw.E = E; R.tw.y = yAt(E, a, P);
     setSlotEnv(R);
     const at = (t, key, fn) => { if(!F[key] && E >= t){ F[key] = 1; fn(); } };
     at(.7, "v10", () => say(g, R, "tw_10"));
     at(TM.rise1, "r1", () => { g.sfx("start"); g.sfx("rumble"); R.shk = .5; });
-    at(TM.stop1, "s1", () => { g.sfx("bell"); g.sfx("door"); R.shk = .6; });
-    at(TM.stop1 + .3, "s1b", () => { R.flick = 1; fxBoom("🛗 " + R.P.f1 + "かい… ?", 1.4); g.ui.toast("🛗 レベル " + R.P.f1 + "：" + R.P.n, 2600); });
-    at(7.0, "v11", () => say(g, R, "tw_11"));
-    at(TM.go2, "r2", () => { g.sfx("door"); g.sfx("rumble"); R.shk = .5; });
-    at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.2, "#fff6d0"); });
+    // ---- とちゅうの ストップ（レベルの ちらちら）----
+    TM.stops.forEach((q, i) => {
+        at(q.t0, "s" + i, () => { g.sfx("bell"); g.sfx("door"); R.shk = .6; });
+        at(q.t0 + .3, "sb" + i, () => { R.flick = 1; fxBoom("🛗 " + q.f + "かい… ?", 1.4); g.ui.toast("🛗 レベル " + q.f + "：" + (i === 0 ? P.n : "また とまったよ"), 2600); });
+        at(q.t0 + 2.2, "sc" + i, () => { g.sfx("door"); fxFlash(.3, "#ffe9a0"); });
+        at(q.t1, "sg" + i, () => { g.sfx("door"); g.sfx("rumble"); R.shk = .5; });
+    });
+    if(TM.stops.length) at(TM.stops[0].t0 + .4, "v11", () => say(g, R, "tw_11"));
+    else at(8, "v11", () => say(g, R, "tw_11"));
+    // 10かいごとに チン（のぼっている あいだ）
+    { const fl = floorOf(R.tw.y, a); if(E > TM.rise1 && E < TM.top && fl % 10 === 0 && F.lf !== fl){ F.lf = fl; g.sfx("clack"); } }
+    at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100かい！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
-    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞら てんもんだい！", 1.8); });
+    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞら てんもんだい！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : "⚡ ") + P.n, 3000); });
+    if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
     at(TM.warn, "v12", () => { say(g, R, "tw_12"); g.sfx("alarm"); R.flick = 1; });
     at(TM.close, "cl", () => { g.sfx("door"); g.sfx("alarm"); R.shk = .6; });
-    at(TM.close + 2.2, "cl2", () => { g.sfx("door"); fxFlash(.5, "#ffffff"); R.shk = .5; });   // ドアは すぐ あく（ここから しゃしんまで ずっと あいている）
-    at(TM.stop1 + 2.2, "cl3", () => { g.sfx("door"); fxFlash(.3, "#ffe9a0"); });
-    { const FXc = FX[R.pat] || FX[0];
-      at(TM.open + .3, "fxn", () => { g.ui.toast("⚡ " + FXc.s, 2400); });
-      if(FXc.bo) at(TM.warn - 1.7, "bo", () => { R.blackUntil = E + FXc.bo; g.sfx("alarm"); });
-      if(FXc.conf) at(TM.photo + .3, "cf", () => confetti(R, ["✨", "⭐", "💫", "🌟"], 46));
-      while(R.bi < R.bq.length && E >= R.bq[R.bi].t){ doBolt(g, R, R.bq[R.bi++], FXc); }
-      while(R.thq.length && g.t >= R.thq[0]){ R.thq.shift(); g.sfx("rumble"); if(Math.random() < .5) fxBoom("ゴロゴロ…！", 1.2); }
-      if(FXc.q > .3 && E > TM.open && E < TM.warn && Math.random() < dt * FXc.q * 1.1){ R.shk = Math.max(R.shk, .3 + FXc.q * .25); } }
-    for(const [t, k] of [[TM.d1, "d1"], [TM.d2, "d2"]]) at(t, k, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(k === "d1" ? "ガクン！" : "ガクン！！", 1.0); });
+    at(TM.close + 2.2, "cl2", () => { g.sfx("door"); fxFlash(.5, "#ffffff"); R.shk = .5; });
+    // ---- えんしゅつの よてい ----
+    while(R.ci < R.cues.length && E >= R.cues[R.ci].t) runCue(g, R, R.cues[R.ci++], E);
+    while(R.thq.length && g.t >= R.thq[0]){ R.thq.shift(); g.sfx("rumble"); if(Math.random() < .5) fxBoom("ゴロゴロ…！", 1.2); }
+    for(const e of R.act){ if(e.k === "salvo"){ const n = Math.floor((E - e.t) / .7); if(n !== e.n && E < e.t + e.dur - .6){ e.n = n; const r = rs(n * 97 + e.seed % 997 + 5), az = (r() - .5) * 1.8, el = .1 + r() * .4, c = [[1, .8, .3], [1, .4, .7], [.4, .9, 1], [.7, .6, 1], [.6, 1, .6], [1, .3, .3]][Math.floor(r() * 6)]; R.fw.push({t: g.t, az, el, c, rad: 120 + r() * 60}); g.sfx(n % 2 ? "pop" : "sparkle"); } } }
+    if(R.fw.length > 9) R.fw.shift();
+    R.act = R.act.filter((e) => E < e.t + e.dur + 1);
+    if(E > TM.open && E < TM.warn && Math.random() < dt * .35){ R.shk = Math.max(R.shk, .3); }
+    TM.drops.forEach((dd, i) => at(dd.t, "d" + i, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(i % 2 ? "ガクン！！" : "ガクン！", 1.0); }));
     at(TM.shout, "v30", () => { say(g, R, "tw_30"); });
     at(TM.fall - .6, "wk", () => { g.sfx("alarm"); R.flick = 1; });
-    at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; });
+    at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("100かい から 1かい へ！！", 1.8); });
     at(TM.fall + .25, "v13", () => say(g, R, "tw_13", {pri: 0}));
-    at(TM.photo, "ph", () => { R.tw.photo++; g.sfx("shutter"); const sp = Math.round(fallSpeed(a) * 3.6); dropPhoto(R, {title: TW_NAME + "　" + SEA[R.sea].ic + SEA[R.sea].jp + "・" + S.jp + "の ドロップ ショット！", sub: sp + " km/h　パターン " + (R.pat + 1) + "/10「" + R.P.n + "」", seed: (R.slot === "night" ? 3 : R.slot === "day" ? 1 : R.slot === "evening" ? 2 : 0) + 5 * Math.floor(Math.random() * 3), faces: S.faces, bg: SEA[R.sea].bg || S.bg, hold: 5200, flashFn: fxFlash}); });
+    if(TM.hang){
+        at(TM.hangT0, "hg", () => { g.sfx("crash"); g.sfx("alarm"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom(TM.hang + "かいで ガクン！ ひっかかった！？", 1.6); });
+        at(TM.fall2 - .7, "hg2", () => { g.sfx("alarm"); R.flick = 1; });
+        at(TM.fall2, "hg3", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("ふたたび らっか！！", 1.6); });
+    }
+    at(TM.photo, "ph", () => { R.tw.photo++; g.sfx("shutter"); const sp = Math.round(fallSpeed(a, P) * 3.6); dropPhoto(R, {title: TW_NAME + "　" + SEA[R.sea].ic + SEA[R.sea].jp + "・" + S.jp + "の ドロップ ショット！", sub: sp + " km/h　パターン " + (R.pat + 1) + "／" + PAT.length + "「" + P.n + "」", seed: R.pat + R.tw.photo, faces: S.faces, bg: S.bg, flashFn: fxFlash, sfx: () => g.sfx("shutter"), hold: 3600}); });
     at(TM.photo + .4, "v14", () => say(g, R, "tw_14"));
-    at(TM.fall + 1.7, "lnd", () => { g.sfx("crash"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom("ドスン！", 1.1); });
+    at(TM.landStart, "lnd", () => { g.sfx("crash"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom("ドスン！", 1.1); });
     at(TM.bounce, "bn", () => { g.sfx("boing"); R.shk = .6; });
     at(TM.rest, "rt", () => { g.sfx("crash"); R.shk = 1; });
-    at(TM.open2, "o2", () => { g.sfx("door"); g.sfx("bell"); g.sfx("cheer"); fxFlash(.5, "#fff6d0"); confetti(R, ["🎉", "✨", "🎊", "⭐"], 40); });
+    at(TM.open2, "o2", () => { g.sfx("door"); g.sfx("bell"); g.sfx("cheer"); fxFlash(.5, "#fff6d0"); confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : ["🎉", "✨", "🎊", "⭐"], 44); });
     at(TM.bye, "v15", () => say(g, R, "tw_15"));
     at(TM.again, "v31", () => say(g, R, "tw_31"));
-    // ---- はなび（てっぺんの けしき）----
-    if(E >= TM.view && E < TM.warn + 1.5){ const n = Math.floor((E - TM.view) / .85); if(n !== F.fwn){ F.fwn = n; const r = rs(n * 97 + 5); const az = (r() - .5) * 1.6, el = .1 + r() * .35, c = [[1, .8, .3], [1, .4, .7], [.4, .9, 1], [.7, .6, 1], [.6, 1, .6]][Math.floor(r() * 5)]; R.fw.push({t: g.t, az, el, c, rad: 120 + r() * 60}); g.sfx(n % 2 ? "pop" : "sparkle"); } if(R.fw.length > 8) R.fw.shift(); }
     // ---- スピードせん・しんぞう ----
-    const vy = (yAt(E + .04, a, R.P) - yAt(E - .04, a, R.P)) / .08, k = clamp(-vy / (fallSpeed(a) * .85), 0, 1), kup = clamp(vy / 9, 0, 1);
+    const vy = (yAt(E + .04, a, P) - yAt(E - .04, a, P)) / .08, k = clamp(-vy / (fallSpeed(a, P) * .85), 0, 1), kup = clamp(vy / 9, 0, 1);
     speedLines(R, Math.max(k, kup * .35), k > .1 ? "rgba(255,255,255,.75)" : "rgba(255,226,150,.6)");
-    if(E > TM.rise1 && E < TM.stop1 - .4 && (E * 2 | 0) !== F.rb){ F.rb = E * 2 | 0; if((E * 2 | 0) % 3 === 0) g.sfx("rumble"); }
+    if(E > TM.rise1 && E < TM.top && (E * 2 | 0) !== F.rb){ F.rb = E * 2 | 0; if((E * 2 | 0) % 6 === 0) g.sfx("rumble"); }
     // ---- まくの ふぇーど・ちらつき ----
     let b = E < .9 ? 1 - E / .9 : 0;
-    const fk = (E > TM.stop1 + .2 && E < TM.go2 + .2) ? .8 : (E > TM.warn && E < TM.close + 1.2) ? .75 : (E > TM.fall - .7 && E < TM.fall) ? 1 : 0;
+    const inStop = TM.stops.some((q) => E > q.t0 + .2 && E < q.t0 + 2.8);
+    const fk = inStop ? .8 : (E > TM.warn && E < TM.close + 1.2) ? .75 : (E > TM.fall - .7 && E < TM.fall) ? 1 : (TM.hang && E > TM.fall2 - .7 && E < TM.fall2) ? 1 : 0;
     if(fk > 0) b = Math.max(b, Math.abs(sn(E * 19 + sn(E * 7) * 3)) > .62 ? fk : 0);
     if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .8 : 0);
-    if(R.blackUntil && E < R.blackUntil) b = 1;   // ふいうちの まっくら
+    if(R.blackUntil && E < R.blackUntil) b = 1;   // まっくら
     if(E >= TM.end - .8) b = Math.max(b, clamp((E - (TM.end - .8)) / .7, 0, 1));
     R.h.blk.style.opacity = String(b);
     if(E >= TM.end){ R.done = true; R.doneT = T; dropReset(R); }
@@ -331,11 +311,12 @@ function carStep(g, R, a, dt, T){
 
 function hudTick(g, R, a){
     const S = SLOTS[R.slot];
-    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 ほしぞら てんもんだい　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + "</span>";
+    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 ほしぞら てんもんだい　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + (R.xmas ? " 🎄" : "") + "</span>";
     if(R.ph === "car"){
-        const E = R.E, y = yAt(E, a, R.P), fl = floorOf(y, a);
-        R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "かい／100</span>";
-        R.h.hint.innerHTML = E > TM.d1 - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.warn ? "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>" : "";
+        const E = R.E, y = yAt(E, a, R.P), fl = floorOf(y, a), left = Math.max(0, Math.ceil(TM.end - E)), mm = Math.floor(left / 60), ss = ("0" + (left % 60)).slice(-2);
+        const falling = E >= TM.fall - .1 && E < TM.landStart + 1;
+        R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "かい／100" + (fl >= 100 ? " ★てっぺん" : falling ? " ↓" : "") + "　⏱ " + mm + ":" + ss + "</span>";
+        R.h.hint.innerHTML = E > TM.drops[0].t - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.warn ? "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>" : "";
     } else {
         R.h.fl.innerHTML = "<span class='xpill'>" + (R.turns >= 2 ? "⚙️⚙️" : R.turns === 1 ? "⚙️▫️" : "▫️▫️") + "</span>";
         R.h.hint.innerHTML = R.canTurn ? "<span class='xpill' style='border-color:#ffd86a;animation:none'>⚙️ A ボタン：はぐるまを まわす！（" + (R.turns + 1) + "/2）</span>" : R.turns >= 2 ? "" : "<span class='xpill'>…ナレーションを きこう</span>";
@@ -363,7 +344,7 @@ function seaFall(D, cx, cy, cz, rx, rz, h, n, R, T, wide){
     }
 }
 function seaLobby(D, X, Z, R, T){
-    const Q = SEA[R.sea || "autumn"];
+    let Q = SEA[R.sea || "autumn"]; if(R.xmas) Q = Object.assign({}, Q, {c1: [1, .2, .25], c2: [.25, 1, .4]});   // クリスマス：あかと みどりの ひかり
     seaFall(D, X + 2, 0, Z, 9, 9, 7, 46, R, T, false);
     // かべの かざり（きせつの いろの あかりの おび）
     for(let i = 0; i < 14; i++){ const z = -10 + i * 20 / 13, c = i % 2 ? Q.c1 : Q.c2; glow(D, [X + 12.6, 6.9, Z + z], 1.0, c, .8 + .2 * sn(T * 3 + i), 1.0); glow(D, [X - 8.6, 6.9, Z + z], .9, c, .6, .9); }
@@ -402,6 +383,12 @@ function lobbyScene(g, R, D){
     for(const [x, z] of [[1.5, -5], [4, 0], [1.5, 5], [8, -3.5], [8, 3.5]]){ D.push({m: "gh_chand", x: X + x, y: 5.6, z: Z + z, yaw: T * .2, rx: 0, sx: 1.7, sy: 1.7, sz: 1.7}); glow(D, [X + x, 5.6, Z + z], 5.2, [1, .88, .55], .45 + R.light * .3 + .1 * sn(T * 3 + x), 5.2); }
     for(const s of [-1, 1]) for(let x = -6; x <= 11; x += 3.5) glow(D, [X + x, 3.4, Z + s * 10.6], 1.8, [1, .8, .45], .55 + .15 * sn(T * 2.3 + x), 1.8);
     seaLobby(D, X, Z, R, T);
+    if(R.xmas){   // クリスマス：ツリー・プレゼント・かざり
+        for(const z of [-5.6, 5.6]){ mdl(D, "tw_tree", X + 11, 0, Z + z, T * .1, 1.15); glow(D, [X + 11, 6.9, Z + z], 3.2, [1, .9, .5], .8 + .2 * sn(T * 4), 3.2);
+            for(let o = 0; o < 16; o++){ const rr = rs(o * 19 + (z > 0 ? 7 : 1)), hh = .9 + rr() * 4.3, rad = (2.0 - (hh - .6) / 4.75 * 1.5) * 1.15 * .95, th = rr() * TAU + T * .1; glow(D, [X + 11 + cs(th) * rad, hh * 1.15, Z + z + sn(th) * rad], .38, [[1, .25, .3], [1, .85, .3], [.4, .75, 1], [1, .55, .85]][o % 4], .55 + .45 * sn(T * 3 + o * 2), .38); } }
+        for(let i = 0; i < 10; i++){ const rr = rs(i * 23 + 5), x = X + 0 + rr() * 11, z = Z + (rr() > .5 ? 1 : -1) * (3.1 + rr() * 2.2), sc = .6 + rr() * .5; mdl(D, "tw_gift" + (i % 3), x, sc * .5, z, rr() * TAU, sc); }
+        for(let r = 0; r < 2; r++) for(let i = 0; i <= 30; i++){ const q = i / 30, zz = Z - 10 + q * 20, yy = 6.6 - r * .5 - .35 * sn(PI * ((q * 5) % 1)); glow(D, [X + 12.4, yy, zz], .55, [[1, .25, .3], [.3, 1, .45], [1, .85, .3], [.4, .7, 1]][(i + r) % 4], .5 + .5 * sn(T * 4 + i), .55); }
+    }
     // ---- きらきら（ゆっくり のぼる）----
     for(let i = 0; i < 70; i++){ const rr = rs(i * 31 + 3), x = -7 + rr() * 19, z = -9 + rr() * 18, y = (rr() * 7 + T * (.2 + rr() * .4)) % 7.2; glow(D, [X + x, .2 + y, Z + z], .22 + rr() * .2, rr() > .5 ? [1, .85, .4] : [1, .95, .8], .5 + .4 * sn(T * 4 + i), .22 + rr() * .2); }
     // ---- まど：いまの じかんの そら ----
@@ -426,11 +413,11 @@ function lobbyScene(g, R, D){
 
 function carScene(g, R, D){
     const a = R.a, T = g.t, E = R.E, y = yAt(E, a, R.P), S = SLOTS[R.slot], eye = [a.c[0], y + 1.38, a.c[1] + 4.4];
-    const top = clamp((E - TM.open) / 1.6, 0, 1) * (1 - clamp((E - TM.close) / 1.4, 0, 1)), mid = clamp((E - (TM.stop1 + .3)) / 1.2, 0, 1) * (1 - clamp((E - (TM.go2 - .4)) / 1.2, 0, 1));
-    void top; void mid; const open = doorOpen(E);   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）
+    TM = R.TM || TM; const open = doorOpen(E);   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）
     carDyn(D, eye[0], y, eye[2], 0, open, S, R.flick > .3, g);
     sky(g, R, D, eye, S, T, E); seaOutside(D, eye, R, T);
     stormFx(g, R, D, eye, T, E);
+    for(const e of R.act) drawFx(D, eye, E, e);
     if(R.slot === "night" || R.slot === "evening") townLights(D, eye, S, T, R.slot === "night" ? 1 : .55);
     for(const f of R.fw){ const age = T - f.t; if(age > 2.4) continue; const c0 = dirP(eye, f.az, f.el, f.rad), nn = 36, fade = age < .12 ? 1 : Math.max(0, 1 - (age - .12) / 2.2); if(age < .25) glow(D, c0, 40, [1, 1, 1], .9 * (1 - age * 3), 40);
         for(let i = 0; i < nn; i++){ const th = i / nn * TAU, ph2 = ((i * 7) % 5) / 5 * PI * .9 + .1, sp = 52 * (.7 + .3 * ((i * 13) % 7) / 7), sgn = i % 2 ? 1 : -1; const dx = cs(th) * sn(ph2), dy = cs(ph2), dz = sn(th) * sn(ph2); const q = [c0[0] + dx * sp * age * sgn, c0[1] + dy * sp * age * sgn - age * age * 5, c0[2] + dz * sp * age * sgn]; glow(D, q, 5.5 * (1 - age * .25), i % 3 ? f.c : [1, 1, 1], (R.slot === "day" || R.slot === "morning" ? .7 : .95) * fade, 5.5); } }
@@ -438,9 +425,9 @@ function carScene(g, R, D){
 
 // ---- あらし（くも・オーロラ・いなずま）----
 function stormFx(g, R, D, eye, T, E){
-    const F = FX[R.pat] || FX[0], k = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - (TM.warn + 3)) / 1.5, 0, 1)) + clamp((E - (TM.fall - 1)) / 1, 0, 1) * (1 - clamp((E - (TM.fall + 2.4)) / 1, 0, 1));
-    if(k > 0 && F.nb + F.nf >= 4) cloudsFx(D, eye, T, [.55, .62, .9], .5 * clamp(k, 0, 1), 24, null);   // あらしぐも
-    if(F.aur && k > 0){ for(let i = 0; i < 34; i++){ const q = i / 33, az = -1.3 + q * 2.6, el = .3 + .16 * sn(q * 6 + T * .6); glow(D, dirP(eye, az, el, 410), 120 + 40 * sn(i * 1.3 + T), mix3([.3, 1, .7], [.7, .4, 1], q), .2 * clamp(k, 0, 1) * (.7 + .3 * sn(T * 1.4 + i)), 90); } }
+    const k = clamp((E - TM.open) / 1.5, 0, 1) * (1 - clamp((E - (TM.warn + 3)) / 1.5, 0, 1)) + clamp((E - (TM.fall - 1)) / 1, 0, 1) * (1 - clamp((E - (TM.fall + 2.4)) / 1, 0, 1));
+    const stormy = R.P.th === "storm" || R.P.th === "blackout" || R.P.th === "gold";
+    if(k > 0 && (stormy || R.bolt)) cloudsFx(D, eye, T, [.55, .62, .9], (stormy ? .5 : .3) * clamp(k, 0, 1), 24, null);   // あらしぐも
     const B = R.bolt; if(!B) return; const age = g.t - B.t, life = B.big ? .8 : .5; if(age > life) { R.bolt = null; return; }
     const fl = age < .1 ? 1 : age < .17 ? .25 : age < .26 ? .9 : Math.max(0, 1 - (age - .26) / (life - .26)), c = (() => { const h = B.col.replace("#", ""); return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]; })();
     const r = rs(B.seed), n = B.big ? 20 : 14; let az = B.az, el = .98; const pts = [];
