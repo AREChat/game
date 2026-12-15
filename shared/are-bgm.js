@@ -136,7 +136,7 @@
     var UI = lsGet("are_bgm_ui") === "1";
     var S = {
         userOn: UI ? lsGet(LSK.on) !== "0" : true,
-        vol: UI ? (function(){ var v = parseFloat(lsGet(LSK.vol)); return v >= 0 && v <= 1 ? v : 0.7; })() : 1,
+        vol: UI ? (function(){ var v = parseFloat(lsGet(LSK.vol)); return v >= 0 && v <= 1 ? v : 1; })() : 1,
         manifest: null,          // 一覧（GASの list の かえり）
         tracks: [],              // いま この ゲームで ながせる 曲（ほぞん ずみ）：{id, title, v, size}
         want: [],                // この ゲームの 曲（ほぞん まだ ふくむ）

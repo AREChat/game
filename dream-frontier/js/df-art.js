@@ -1,0 +1,46 @@
+// ===== ぜんぶの 絵を ホールに かざる（2026-12-15）=====
+//  「ドリームフロンティアの 画像」524まいを、どの 絵も 1まいずつ ホール（キュー会場）に かざる。
+//  ・ふつうの ホール：まんなかの みちの よこ（ゆか）に 立て絵、よこの かべに タイル
+//  ・チーズいせき：キュー会場の よこの かべに タイル（のぼりの ように）
+//  すでに 立て絵や ポスターで ならんでいる 絵は そのまま。のこりを ここで ならべる。
+import {PK_INDEX, SHEET_HALL} from "./df-art-index.js";
+const WIDE = new Set(["SH2", "W2", "item4", "item6", "item9", "item38", "item39", "item40", "P4", "P1", "item32", "item11"]);   // よこながの 絵・かんばん・しゃしんわく は かべに
+export const pkName = (sh, nn) => "pk/" + sh + "/" + nn;
+export const allPkNames = () => { const o = []; for(const sh of Object.keys(PK_INDEX)) for(const e of PK_INDEX[sh]) o.push(pkName(sh, e[0])); return o; };
+const aspectOf = (nm) => { const m = nm.split("/"); const e = (PK_INDEX[m[1]] || []).find((x) => x[0] === m[2]); return e ? e[1] / e[2] : 1; };
+const sheetOf = (nm) => nm.split("/")[1];
+
+// 立て絵・ポスターで すでに ならぶ 絵（ホールごとに さいしょの 24まい／6まい）
+export function placedSet(THEMES, HALLS){
+    const s = new Set();
+    for(const id of HALLS){ const th = THEMES[id], S = th.stand || []; for(let i = 0; i < Math.min(24, S.length); i++) s.add(S[i]); (th.poster || []).slice(0, 6).forEach((n) => s.add(n)); }
+    return s;
+}
+// ホールに ついかで ならべる 絵の 一覧：{hall: [名前...]}
+export function extraByHall(placed){
+    const out = {};
+    for(const hall of Object.keys(SHEET_HALL)){ out[hall] = []; for(const sh of SHEET_HALL[hall]) for(const e of PK_INDEX[sh]){ const nm = pkName(sh, e[0]); if(!placed.has(nm)) out[hall].push(nm); } }
+    return out;
+}
+const FLOOR_X = [-19.8, 19.8, -25.9, 25.9], FLOOR_ROWS = 11;
+function wallSlots(zFrom, zStep, nCol, skip){
+    const rows = [.8, 2.7, 4.6, 6.5], out = [];
+    for(let c = 0; c < nCol; c++){ const z = zFrom + zStep * c; if(skip && skip(z)) continue; for(const y of rows) out.push({z, y}); }
+    return out;
+}
+// ふつうの ホール 1つぶん
+export function hallArt(has, ox, names, cz){
+    const out = [], floor = [], wall = [];
+    for(const nm of names){ if(!has(nm)) continue; (WIDE.has(sheetOf(nm)) || aspectOf(nm) > 1.45 ? wall : floor).push(nm); }
+    while(floor.length > FLOOR_X.length * FLOOR_ROWS) wall.push(floor.pop());
+    floor.forEach((nm, j) => { const c = j % FLOOR_X.length, r = (j / FLOOR_X.length) | 0, a = aspectOf(nm), h = Math.min(2.1, 2.3 / Math.max(1, a)); out.push({img: nm, x: ox + FLOOR_X[c], y: 0, z: -9 + 2.9 * r + (c >> 1) * 1.1, h}); });
+    const slots = wallSlots(-8.5, 2.35, 15, (z) => Math.abs(z - cz) < 4.6);
+    wall.forEach((nm, k) => { const sl = slots[(k >> 1)]; if(!sl) return; const sx = k % 2 ? -1 : 1, a = aspectOf(nm), h = Math.min(1.7, 2.2 / Math.max(1, a)); out.push({img: nm, x: ox + sx * 30.1, y: sl.y, z: sl.z, h, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, two: true}); });
+    return out;
+}
+// チーズいせき：キュー会場（x=-2600、z=-206〜-172）の よこの かべ（x=±25）に タイル
+export function cheeseArt(has, names){
+    const out = [], SX = -2600, slots = wallSlots(-204.6, 2.3, 15);
+    names.filter(has).forEach((nm, k) => { const sl = slots[(k >> 1)]; if(!sl) return; const sx = k % 2 ? -1 : 1, a = aspectOf(nm), h = Math.min(1.7, 2.2 / Math.max(1, a)); out.push({img: nm, x: SX + sx * 25.0, y: sl.y, z: sl.z, h, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, two: true}); });
+    return out;
+}

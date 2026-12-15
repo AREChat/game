@@ -1,43 +1,46 @@
-// ===== スターゲイザー・スカイフォール：のりもの 3分の じかんわり・パターン26しゅ・えんしゅつの よてい（2026-12-14）=====
-//  ・のっている じかん（エレベーターの なか）は 3分（180びょう）。 1かい → 100かい（てっぺん）まで のぼって、 さいごは 100かいから 1かいまで いっきに らっか。
-//  ・パターンは 20しゅ（ふだん）＋ クリスマス せんよう 6しゅ（12月）。 のるたびに ランダム。 えんしゅつの じゅんばんも まいかい ちがう。
+// ===== スターゲイザー・スカイフォール：のりもの 3分の じかんわり・パターン26しゅ・えんしゅつの よてい（2026-12-14／12-15 ぜんめん つくりなおし）=====
+//  ・のっている じかん（エレベーターの なか）は 3分（180びょう）。 ゆっくり のぼるのは ナシ！ ぐいーんと いっきに のぼって、 すとーんと おちて、 また のぼる…を くりかえす。
+//  ・てっぺん（100かい）の みわたしは 10びょう ていど。 さいごは かならず 100かいから 1かいまで いっきに らっか。
+//  ・うごきの タイプ（mv）：rush＝1→100かいを いっきに ／ tens＝10かいずつ カチカチ のぼる ／ yoyo＝1かい⇔50かいを じょうげ ／ hop＝みっつの ジャンプ ／ pend＝100かい⇔1かいの おおきな ふりこ ／ chaos＝ばらばら おおあばれ
+//  ・パターンは 20しゅ（ふだん）＋ クリスマス せんよう 6しゅ（12月）。 のるたびに ランダム。 うごきの じゅんばんも まいかい ちがう。
 //  ・「きょくに あわせて おちる」パターンは、 ながれている きょくの いちを みて、 きょくの くぎり（はんぶん・3ぶんの2・おわり）に らっかを あわせる。
 //  ・いやな いきものは ひとつも でない。 ぜんぶ ひかり・ゆき・プレゼント・ほしの えんしゅつ。
 import {clamp, lerp, ease} from "./df-xlib.js";
 
 export const RIDE_END = 180;                 // エレベーターの なかの のりじかん（びょう）
 export const TOP_FLOOR = 100;
+export const LOOK_SEC = 10.2;                // てっぺんの みわたし（びょう）
 
-// ---- パターン：n＝なまえ ／ st＝のぼる とちゅうで とまる かい（0〜3こ）／ d＝ガクンの ふかさ（m）／ bn＝さいごの バウンド（m）／ F＝らっかの びょう
+// ---- パターン：n＝なまえ ／ mv＝うごきの タイプ ／ st＝とちゅうで ガクンと とまる かい（0〜1こ）／ d＝ガクンの ふかさ（m）／ bn＝さいごの バウンド（m）／ F＝らっかの びょう
 //   hang＝らっかの とちゅうで ひっかかって とまる かい（0＝なし）／ th＝えんしゅつの テーマ ／ sync＝1 なら きょくに あわせる ／ xm＝1 は クリスマス せんよう
 export const PAT = [
-    {n: "レベル13で ちらちら", st: [13], d: [8, 14], bn: 9, F: 1.7, th: "storm"},
-    {n: "ちょうど はんぶんで ストップ", st: [50], d: [6, 12], bn: 9, F: 1.8, th: "calm"},
-    {n: "ガクン ガクンと さんかい", st: [33, 66], d: [12, 22, 10], bn: 11, F: 1.7, th: "storm"},
-    {n: "そうっと ちいさな ガクン", st: [7], d: [3, 5], bn: 6, F: 2.1, th: "calm"},
-    {n: "ふいうちの おおきな ガクン", st: [66], d: [20, 6], bn: 10, F: 1.6, th: "blackout"},
-    {n: "レベル88の ふしぎな ひかり", st: [88], d: [10, 16], bn: 8, F: 1.8, th: "aurora"},
-    {n: "ふわふわ バウンド", st: [21], d: [5, 9], bn: 16, F: 2.0, th: "rainbow"},
-    {n: "ぜんりょく ドロップ", st: [40], d: [16, 26], bn: 12, F: 1.5, th: "storm"},
-    {n: "ひみつの レベル42", st: [42], d: [9, 18], bn: 9, F: 1.7, th: "aurora"},
-    {n: "ラッキー レベル77", st: [77], d: [14, 8], bn: 13, F: 1.7, th: "gold"},
-    {n: "ほしふる ながれぼし（きょくに あわせて）", st: [30, 85], d: [7, 12], bn: 10, F: 1.8, th: "comet", sync: 1},
-    {n: "はなびの よる（きょくに あわせて）", st: [18, 59], d: [6, 10], bn: 9, F: 1.8, th: "fireworks", sync: 1},
-    {n: "とちゅうで ひっかかる ドロップ", st: [25], d: [9, 15], bn: 9, F: 1.6, th: "calm", hang: 40},
-    {n: "にじいろの てんもんだい", st: [55], d: [6, 10], bn: 12, F: 1.9, th: "rainbow"},
-    {n: "みっつの ストップ", st: [10, 45, 80], d: [9, 15], bn: 9, F: 1.7, th: "fireworks"},
-    {n: "まっくらやみの ドロップ", st: [], d: [18], bn: 8, F: 2.0, th: "blackout"},
-    {n: "ランタンの そら（きょくに あわせて）", st: [35], d: [5, 8], bn: 10, F: 2.0, th: "lantern", sync: 1},
-    {n: "いなずまの シンフォニー（きょくに あわせて）", st: [60], d: [10, 14, 8], bn: 11, F: 1.6, th: "storm", sync: 1},
-    {n: "きらきら ひかりの あめ", st: [28, 72], d: [6, 11], bn: 10, F: 1.8, th: "glitter"},
-    {n: "ゆっくり ながい らっか", st: [50], d: [4, 7], bn: 7, F: 2.6, th: "aurora"},
+    {n: "いっきに てっぺん！ ロケット", mv: "rush", st: [], d: [8, 14], bn: 9, F: 1.7, th: "storm"},
+    {n: "10かいずつ カチカチ のぼる", mv: "tens", st: [], d: [6, 12], bn: 9, F: 1.8, th: "calm"},
+    {n: "1かい⇔50かい ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [12, 22, 10], bn: 11, F: 1.7, th: "fireworks", sync: 1},
+    {n: "さんだん ロケット ジャンプ", mv: "hop", st: [], d: [8, 12], bn: 8, F: 1.7, th: "storm"},
+    {n: "ふいうちの おおきな ガクン", mv: "chaos", st: [66], d: [20, 6], bn: 10, F: 1.6, th: "blackout"},
+    {n: "レベル88の ふしぎな ひかり", mv: "hop", st: [88], d: [10, 16], bn: 8, F: 1.8, th: "aurora"},
+    {n: "ふわふわ バウンド ヨーヨー", mv: "yoyo", st: [], d: [5, 9], bn: 16, F: 2.0, th: "rainbow"},
+    {n: "ぜんりょく ドロップ ふりこ", mv: "pend", st: [], d: [16, 26], bn: 12, F: 1.5, th: "storm"},
+    {n: "ひみつの レベル42", mv: "chaos", st: [42], d: [9, 18], bn: 9, F: 1.7, th: "aurora"},
+    {n: "ラッキー 10かい ステップ", mv: "tens", st: [], d: [14, 8], bn: 13, F: 1.7, th: "gold"},
+    {n: "ほしふる ながれぼし ふりこ（きょくに あわせて）", mv: "pend", st: [], d: [7, 12], bn: 10, F: 1.8, th: "comet", sync: 1},
+    {n: "はなびの よる ジャンプ（きょくに あわせて）", mv: "hop", st: [], d: [6, 10], bn: 9, F: 1.8, th: "fireworks", sync: 1},
+    {n: "とちゅうで ひっかかる ドロップ", mv: "rush", st: [], d: [9, 15], bn: 9, F: 1.6, th: "calm", hang: 40},
+    {n: "にじいろの 10かい ステップ", mv: "tens", st: [], d: [6, 10], bn: 12, F: 1.9, th: "rainbow"},
+    {n: "みっつの ストップ ジャンプ", mv: "hop", st: [45], d: [9, 15], bn: 9, F: 1.7, th: "fireworks"},
+    {n: "まっくらやみの おおぶり", mv: "pend", st: [], d: [18], bn: 8, F: 2.0, th: "blackout"},
+    {n: "ランタンの そら ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [5, 8], bn: 10, F: 2.0, th: "lantern", sync: 1},
+    {n: "いなずまの シンフォニー（きょくに あわせて）", mv: "chaos", st: [], d: [10, 14, 8], bn: 11, F: 1.6, th: "storm", sync: 1},
+    {n: "きらきら ひかりの ステップ", mv: "tens", st: [], d: [6, 11], bn: 10, F: 1.8, th: "glitter"},
+    {n: "ぐるぐる おおあばれ", mv: "chaos", st: [], d: [4, 7], bn: 7, F: 2.0, th: "aurora"},
     // ---- クリスマス せんよう（12月）----
-    {n: "ホワイト クリスマス", st: [24], d: [7, 12], bn: 10, F: 1.8, th: "xsnow", xm: 1},
-    {n: "ほしの ツリー（きょくに あわせて）", st: [48], d: [8, 14], bn: 10, F: 1.8, th: "xstar", xm: 1, sync: 1},
-    {n: "プレゼントの あめ", st: [36, 70], d: [6, 10], bn: 12, F: 1.9, th: "xgift", xm: 1},
-    {n: "サンタの そり（きょくに あわせて）", st: [55], d: [9, 13], bn: 10, F: 1.7, th: "xsleigh", xm: 1, sync: 1},
-    {n: "ジングル ベル", st: [12, 64], d: [5, 9, 7], bn: 11, F: 1.8, th: "xbells", xm: 1},
-    {n: "ひかりの ガーランド", st: [30], d: [8, 12], bn: 9, F: 1.7, th: "xlights", xm: 1, hang: 45}
+    {n: "ホワイト クリスマス ステップ", mv: "tens", st: [], d: [7, 12], bn: 10, F: 1.8, th: "xsnow", xm: 1},
+    {n: "ほしの ツリー ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [8, 14], bn: 10, F: 1.8, th: "xstar", xm: 1, sync: 1},
+    {n: "プレゼントの あめ ジャンプ", mv: "hop", st: [], d: [6, 10], bn: 12, F: 1.9, th: "xgift", xm: 1},
+    {n: "サンタの そり ふりこ（きょくに あわせて）", mv: "pend", st: [], d: [9, 13], bn: 10, F: 1.7, th: "xsleigh", xm: 1, sync: 1},
+    {n: "ジングル ベル おおあばれ", mv: "chaos", st: [], d: [5, 9, 7], bn: 11, F: 1.8, th: "xbells", xm: 1},
+    {n: "ひかりの ガーランド ロケット", mv: "rush", st: [30], d: [8, 12], bn: 9, F: 1.7, th: "xlights", xm: 1, hang: 45}
 ];
 export const PAT_N = PAT.length;
 
@@ -75,45 +78,132 @@ export function pickPatIndex(last, xmasOn, forced){
     return pool[Math.floor(Math.random() * pool.length)] | 0;
 }
 
-// ---- じかんわり：1かい → 100かい（とちゅうの ストップ）→ てっぺんの ショー → ガクン → 100かいから 1かいへ らっか → フィナーレ ----
-//  musicTf＝きょくに あわせた「らっかの はじまり」（びょう・なければ null）
-export function buildTM(P, musicTf){
-    const legs = [], T = {};
-    let t = 1.6, f = 1;
-    T.rise1 = t;
-    const speed = 2.3;                                   // 1びょうに すすむ かい
-    const stopT = [];
-    const stops = (P.st || []).filter((x) => x > 2 && x < 98).sort((a, b) => a - b);
-    for(const s of stops){
-        const dur = Math.max(5, (s - f) / speed);
-        legs.push({t0: t, t1: t + dur, k: "ease", a: f, b: s}); t += dur;
-        const hold = 5.4 + (s % 3) * .6;
-        stopT.push({t0: t, t1: t + hold, f: s}); legs.push({t0: t, t1: t + hold, k: "hold", a: s, b: s, sw: .06, fq: 21}); t += hold; f = s;
+// ---- じかんわり：1かい → （のぼる・おちる・とまる…を くりかえす）→ てっぺん 10びょう → また うごく → ガクン → 100かいから 1かいへ らっか → フィナーレ ----
+//  musicTf＝きょくに あわせた「らっかの はじまり」（びょう・なければ null）／ seed＝まいかい ちがう うごきの たね
+const MV_A = {rush: 1, tens: 1, yoyo: 1, hop: 1, pend: 1, chaos: 1};
+const upDur = (d) => clamp(.7 + d / 30, 1.0, 3.8);          // のぼる じかん（1びょうに 30かい ちかく）
+const dnDur = (d) => clamp(.6 + d / 38, 1.1, 3.0);          // おちる じかん
+const mvDur = (a, b) => b >= a ? upDur(b - a) : dnDur(a - b);
+const fin = (f, end) => f === end ? 0 : mvDur(f, end);        // さいごの しあげに かかる じかん
+const PAUSE = 0.45;
+
+// ひとつ うごかす（のぼる＝ease ／ おちる＝dive）
+function mover(C, legs, ev, g, dur, tag){
+    const up = g >= C.f;
+    legs.push({t0: C.t, t1: C.t + dur, k: up ? "ease" : "dive", a: C.f, b: g});
+    ev.push({t: C.t, t1: C.t + dur, k: up ? "rush" : "dive", a: C.f, b: g, tag: tag || ""});
+    C.t += dur; C.f = g;
+}
+function holdFor(C, legs, dur, sw, fq){ if(!(dur > .0005)) return; legs.push({t0: C.t, t1: C.t + dur, k: "hold", a: C.f, b: C.f, sw: sw == null ? .05 : sw, fq: fq || 9}); C.t += dur; }
+function jolt(C, legs, ev, depth){ const dur = 1.5; legs.push({t0: C.t, t1: C.t + dur, k: "gk", a: C.f, depth}); ev.push({t: C.t, t1: C.t + dur, k: "jolt", a: C.f, b: C.f}); C.t += dur; }
+const nextStep = (x, g, dir) => { let n = dir > 0 ? Math.min(g, (Math.floor(x / 10) + 1) * 10) : Math.max(g, (Math.ceil(x / 10) - 1) * 10 || 1); if(Math.abs(g - n) < 5) n = g; return n; };
+function stepsTo(C, legs, ev, g){                              // 10かいずつ カチカチ（g まで）
+    const dir = g >= C.f ? 1 : -1;
+    while(dir > 0 ? C.f < g : C.f > g){
+        const nf = nextStep(C.f, g, dir);
+        legs.push({t0: C.t, t1: C.t + .5, k: "ease", a: C.f, b: nf}); ev.push({t: C.t, t1: C.t + .5, k: "step", a: C.f, b: nf}); C.t += .5; C.f = nf;
+        if(C.f !== g) holdFor(C, legs, .3, .04, 14);
     }
-    const dTop = Math.max(8, (TOP_FLOOR - f) / speed);
-    legs.push({t0: t, t1: t + dTop, k: "ease", a: f, b: TOP_FLOOR}); t += dTop;
-    T.top = t; T.stops = stopT; T.stop1 = stopT.length ? stopT[0].t0 : -1;
-    T.open = T.top + .8; T.view = T.open + 1.1;
+}
+const stepsDur = (f, g) => { let n = 0, x = f; const dir = g >= f ? 1 : -1; while(dir > 0 ? x < g : x > g){ x = nextStep(x, g, dir); n++; } return n * .5 + Math.max(0, n - 1) * .3; };
+
+// うごきの ぶぶんを 「dur びょう」で ちょうど うめる。 さいごは endF（100）へ。 style＝どの うごきを おおく するか
+const WEIGHTS = {
+    rush: {rushUp: 3, dive: 3, yoyo: 2, stepsDown: 1, jolt: 1},
+    tens: {stepsUp: 3, stepsDown: 3, rushUp: 1, dive: 1, jolt: 1},
+    yoyo: {yoyo: 5, jolt: 1, dive: 1, rushUp: 1},
+    hop: {rushUp: 3, dive: 2, jolt: 2, stepsUp: 1, yoyo: 1},
+    pend: {bigdive: 4, bigrush: 4, dive: 1, rushUp: 1, jolt: 1},
+    chaos: {rushUp: 2, dive: 2, stepsUp: 1, stepsDown: 1, yoyo: 2, jolt: 2, bigdive: 1, bigrush: 1}
+};
+function fillSeg(C, legs, ev, stops, style, dur, endF, r, stall){
+    const tEnd = C.t + dur, W = WEIGHTS[style] || WEIGHTS.chaos;
+    let guard = 0, lastName = "";
+    while(guard++ < 80){
+        const rem = tEnd - C.t, f = C.f, c = [];
+        const add = (name, w, d, end, run) => { if(w > 0 && d + PAUSE + fin(end, endF) <= rem) c.push({name, w, d, run}); };
+        if(stall && stall.left > 0 && C.t >= stall.at && 3.8 + fin(f, endF) <= rem){
+            stall.left--; stall.used = true;
+            const t0 = C.t; holdFor(C, legs, 3.8, .07, 17); stops.push({t0, t1: C.t, f}); continue;
+        }
+        if(f <= 85){ const g = Math.min(100, f + 20 + Math.floor(r() * (100 - f - 19))); add("rushUp", W.rushUp, upDur(g - f), g, () => mover(C, legs, ev, g, upDur(g - f))); }
+        if(f >= 25){ const g = Math.max(1, f - 20 - Math.floor(r() * Math.max(1, f - 21))); add("dive", W.dive, dnDur(f - g), g, () => mover(C, legs, ev, g, dnDur(f - g))); }
+        if(f >= 60){ const g = 1 + Math.floor(r() * 12); add("bigdive", W.bigdive, dnDur(f - g), g, () => mover(C, legs, ev, g, dnDur(f - g), "big")); }
+        if(f <= 40){ const g = 100 - Math.floor(r() * 8); add("bigrush", W.bigrush, upDur(g - f), g, () => mover(C, legs, ev, g, upDur(g - f), "big")); }
+        if(f <= 70){ const g = Math.min(100, f + 10 * (3 + Math.floor(r() * 4))); add("stepsUp", W.stepsUp, stepsDur(f, g), g, () => stepsTo(C, legs, ev, g)); }
+        if(f >= 40){ const g = Math.max(1, f - 10 * (3 + Math.floor(r() * 4))); add("stepsDown", W.stepsDown, stepsDur(f, g), g, () => stepsTo(C, legs, ev, g)); }
+        if(f <= 70){ const hi = Math.min(100, f + 25 + Math.floor(r() * 35)), d1 = upDur(hi - f) + dnDur(hi - f) + .3; add("yoyo", W.yoyo, d1, f, () => { mover(C, legs, ev, hi, upDur(hi - f)); holdFor(C, legs, .3, .04, 14); mover(C, legs, ev, f, dnDur(hi - f)); }); }
+        if(f >= 10 && lastName !== "jolt") add("jolt", W.jolt, 1.5, f, () => jolt(C, legs, ev, 3 + Math.floor(r() * 6)));
+        if(!c.length) break;
+        let sum = 0; for(const x of c) sum += x.w;
+        let q = r() * sum, pick = c[0]; for(const x of c){ q -= x.w; if(q < 0){ pick = x; break; } }
+        lastName = pick.name; pick.run(); holdFor(C, legs, Math.min(PAUSE * (.5 + r()), tEnd - C.t - fin(C.f, endF) - .02), .04, 12);
+        if(tEnd - C.t < 1) break;
+    }
+    // さいごの しあげ：endF まで
+    let rem = tEnd - C.t;
+    if(C.f !== endF){
+        const fd = Math.min(fin(C.f, endF), Math.max(.9, rem));
+        const fill = rem - fd;
+        if(fill > .05){ if(fill >= 1.6 && C.f >= 10){ jolt(C, legs, ev, 4); holdFor(C, legs, tEnd - fd - C.t, .06, 15); } else holdFor(C, legs, fill, .06, 15); }
+        mover(C, legs, ev, endF, tEnd - C.t);
+    } else holdFor(C, legs, rem, .06, 15);
+    C.t = tEnd;
+}
+
+// ---- はじめの ぶぶん（1かい → 100かい）：タイプごとの ひっさつ ----
+function openSeg(C, legs, ev, stops, P, avail, r){
+    const mv = P.mv in MV_A ? P.mv : "chaos";
+    if(mv === "rush" || mv === "pend"){ mover(C, legs, ev, TOP_FLOOR, upDur(99), "big"); return; }          // いきなり 1かい → 100かい！
+    if(mv === "tens"){ stepsTo(C, legs, ev, TOP_FLOOR); return; }                                          // 10かいずつ 100かいまで
+    if(mv === "yoyo"){                                                                                      // 1かい ⇔ 50かい を じょうげ
+        const hi = 42 + Math.floor(r() * 16), n = 4 + Math.floor(r() * 3);
+        for(let i = 0; i < n; i++){ mover(C, legs, ev, hi, upDur(hi - 1), "big"); holdFor(C, legs, .25, .04, 14); mover(C, legs, ev, 1, dnDur(hi - 1), "big"); holdFor(C, legs, .25, .04, 14); }
+        mover(C, legs, ev, TOP_FLOOR, upDur(100 - 1), "big"); return;
+    }
+    if(mv === "hop"){                                                                                       // 3〜4かいの ジャンプ（まんなかで ガクン）
+        const n = 3 + (r() < .5 ? 1 : 0), w = [];
+        for(let i = 1; i < n; i++) w.push(Math.round(100 * i / n + (r() - .5) * 8));
+        for(const g of w){ mover(C, legs, ev, g, upDur(g - C.f)); jolt(C, legs, ev, 4 + Math.floor(r() * 5)); }
+        mover(C, legs, ev, TOP_FLOOR, upDur(TOP_FLOOR - C.f)); return;
+    }
+    fillSeg(C, legs, ev, stops, "chaos", Math.min(avail, 20 + r() * 10), TOP_FLOOR, r, null);                 // chaos
+}
+
+export function buildTM(P, musicTf, seed){
+    const r = rs((((seed == null ? Math.random() * 1e9 : seed) | 0) + 1013) >>> 0);
+    const legs = [], ev = [], stops = [], T = {}, C = {t: 1.6, f: 1};
+    T.rise1 = C.t;
     // ---- さいごの ぶぶんを うしろから つめる（らっかの はじまり tf を きめる）----
     const nd = (P.d || []).length || 2, drops = P.d && P.d.length ? P.d : [8, 14];
-    const pre = 8.2 + (nd - 2) * 2.2;                    // warn → fall
-    const hang = P.hang ? 4.6 : 0;
-    const F = P.F || 1.7;
-    const tail = 13.2 + (F - 1.7);                       // fall → end（ふつう）
-    let tf = RIDE_END - tail - hang - 12;                // フィナーレに 12びょう のこす
-    if(musicTf != null && isFinite(musicTf)) tf = clamp(musicTf, T.view + 30 + pre, RIDE_END - tail - hang - 2);
-    tf = Math.max(tf, T.view + 28 + pre);
-    T.fall = tf; T.warn = tf - pre; T.close = T.warn + 1.0;
-    T.drops = []; let dt = T.close + 2.4;
-    for(let i = 0; i < nd; i++){ T.drops.push({t: dt, d: drops[i], dur: 1.6 + i * .1}); dt += 2.2; }
+    const pre = 1.0 + 2.2 + 2.0 * nd + 1.4;                   // warn → fall
+    const hang = P.hang ? 4.6 : 0, F = P.F || 1.7;
+    const tail = 13.2 + (F - 1.7);                            // fall → end（ふつう）
+    const lo = 62 + pre;
+    let tf = RIDE_END - tail - hang - 12;                     // フィナーレに 12びょう のこす
+    if(musicTf != null && isFinite(musicTf)) tf = clamp(musicTf, lo, RIDE_END - tail - hang - 2);
+    tf = Math.max(tf, lo);
+    T.warn = tf - pre; T.close = T.warn + 1.0;
+    const avail = T.warn - C.t - LOOK_SEC;                    // てっぺんの みわたし いがいの うごきの じかん
+    // ---- A：1かい → 100かい ----
+    const stall = P.st && P.st.length ? {left: 1, at: 0, used: false} : null;
+    openSeg(C, legs, ev, stops, P, avail, r);
+    const durA = C.t - T.rise1;
+    // ---- てっぺん：10びょうの みわたし ----
+    T.top = C.t; T.open = T.top + .8; T.view = T.open + 1.1; T.lkEnd = T.top + LOOK_SEC;
+    legs.push({t0: T.top, t1: T.lkEnd, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .05, fq: 3.3}); C.t = T.lkEnd; C.f = TOP_FLOOR;
+    // ---- B：のぼる・おちる・とまる…（あと ガクンの まえまで 100かいに もどる）----
+    if(stall) stall.at = C.t + (T.warn - C.t) * .3;
+    fillSeg(C, legs, ev, stops, P.mv in MV_A ? P.mv : "chaos", T.warn - C.t, TOP_FLOOR, r, stall);
+    T.stops = stops; T.stop1 = stops.length ? stops[0].t0 : -1; T.durA = durA;
+    // ---- らっかの まえ：ドアが しまり、 ガクン ガクン ----
+    T.drops = []; let dt = T.close + 2.2;
+    for(let i = 0; i < nd; i++){ T.drops.push({t: dt, d: drops[i], dur: 1.6 + i * .1}); dt += 2.0; }
     T.d1 = T.drops[0].t; T.d2 = T.drops[Math.min(1, nd - 1)].t;
-    T.shout = tf - 2.0;
-    T.F = F;
-    // top の ほぞん（ショーの ぶぶん）：open → warn
-    legs.push({t0: T.top, t1: T.warn + 1.0, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .05, fq: 3.3, sw2: 1.6, sw2t: T.warn});
-    legs.push({t0: T.warn + 1.0, t1: T.close + 2.4, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .08, fq: 3.3});
-    for(const dd of T.drops){ legs.push({t0: dd.t, t1: dd.t + dd.dur, k: "gk", a: TOP_FLOOR, depth: dd.d}); legs.push({t0: dd.t + dd.dur, t1: dd.t + 2.2, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: 0, fq: 1}); }
-    legs.push({t0: T.drops[nd - 1].t + 2.2, t1: tf - .8, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .03, fq: 9});
+    T.fall = tf; T.shout = tf - 2.0; T.F = F;
+    legs.push({t0: T.warn, t1: T.drops[0].t, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .07, fq: 3.3});
+    for(const dd of T.drops){ legs.push({t0: dd.t, t1: dd.t + dd.dur, k: "gk", a: TOP_FLOOR, depth: dd.d}); legs.push({t0: dd.t + dd.dur, t1: dd.t + 2.0, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: 0, fq: 1}); }
+    legs.push({t0: T.drops[nd - 1].t + 2.0, t1: tf - .8, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .03, fq: 9});
     legs.push({t0: tf - .8, t1: tf, k: "up", a: TOP_FLOOR, b: TOP_FLOOR + .9});                // ちょっと のぼる（ためる）
     // ---- らっか：100かい → 1かい ----
     T.hang = 0;
@@ -136,7 +226,7 @@ export function buildTM(P, musicTf){
     legs.push({t0: L0, t1: T.land, k: "brake", a: "m6", b: "m0"});
     legs.push({t0: T.land, t1: T.bounce, k: "brake", a: "m0", b: "bn"});
     legs.push({t0: T.bounce, t1: T.rest, k: "sq", a: "bn", b: "m0"});
-    T.end = RIDE_END; T.finale = T.open2 + 1.0; T.legs = legs.sort((x, y) => x.t0 - y.t0);
+    T.end = RIDE_END; T.finale = T.open2 + 1.0; T.legs = legs.sort((x, y) => x.t0 - y.t0); T.ev = ev.sort((x, y) => x.t - y.t);
     return T;
 }
 
@@ -157,6 +247,7 @@ export function yAtPlan(E, a, P, T){
             case "gk": return ya - shape(u, L.depth);
             case "up": return ya + (yb - ya) * ease(u);
             case "fall": return ya + (yb - ya) * u * u;
+            case "dive": { const p = u < .7 ? u * u / .7 : .7 + 2 * (u - .7) - (u - .7) * (u - .7) / .3; return ya + (yb - ya) * p; }
             case "brake": return lerp(ya, yb, 1 - Math.pow(1 - u, 2));
             case "sq": return lerp(ya, yb, u * u);
         }
@@ -173,7 +264,7 @@ export function fallVmax(a, P, T){
 // ---- ドア：しまるのは「のりこみ」「とちゅうの ストップ」「らっかの まえ」だけ ----
 export function doorShuts(T){
     const s = [[-1, 2.4]];
-    for(const q of T.stops) s.push([q.t0 + 1.2, q.t0 + 3.6]);
+    for(const q of T.stops) s.push([q.t0 + .4, q.t0 + 3.2]);
     s.push([T.close, T.close + 2.2]);
     if(T.hang) s.push([T.hangT0 + .5, T.hangT0 + 2.2]);
     return s;
@@ -188,8 +279,8 @@ export function doorOpenAt(E, T){
 export function musicDropTime(mus, T0, P){
     try{
         if(!mus || !isFinite(mus.dur) || !isFinite(mus.pos) || mus.dur < 60) return null;
-        const probe = buildTM(P, null);                                      // ふつうの じかんわり
-        const lo = probe.view + 28 + 8.2 + 2, hi = RIDE_END - 13.2 - (P.hang ? 4.6 : 0) - 2;
+        const nd = (P.d || []).length || 2, pre = 1.0 + 2.2 + 2.0 * nd + 1.4;
+        const lo = 62 + pre, hi = RIDE_END - 13.2 - (P.hang ? 4.6 : 0) - 2;
         const cand = [.5, .625, .75, .875].map((q) => mus.dur * q).concat([mus.dur - 9]);
         const rem = (c) => c - mus.pos - T0;                                // いま からの のこり
         let best = null;
@@ -203,19 +294,31 @@ const roll = (w, r) => { const ks = Object.keys(w); let sum = 0; for(const k of 
 export function planShow(P, T, xmasOn, seed){
     const r = rs(seed * 7919 + 31), th = Object.assign({}, THEMES[P.th] || THEMES.calm);
     if(xmasOn && !P.xm){ for(const k of Object.keys(XMAS_EXTRA)) th[k] = (th[k] || 0) + XMAS_EXTRA[k]; }
-    const cues = [], t0 = T.view + 1.2, t1 = T.warn - 1.4;
-    const durOf = {bolt: 0, bigbolt: 0, salvo: 6, aurora: 16, snow: 14, comet: 8, lantern: 16, rainbow: 14, dark: 1.6, gifts: 12, star: 14, sleigh: 11, bells: 6, garland: 16, glitter: 12, gold: 2};
+    const cues = [], t0 = T.rise1 + 2.2, t1 = T.warn - 1.4;
+    const durOf = {bolt: 0, bigbolt: 0, salvo: 5, aurora: 12, snow: 10, comet: 7, lantern: 12, rainbow: 10, dark: 1.2, gifts: 9, star: 10, sleigh: 9, bells: 5, garland: 12, glitter: 9, gold: 2};
     let t = t0, last = "", same = 0;
     const ov = {};                                              // しゅるいごとに おなじ えんしゅつが かさならない ように
     while(t < t1 - 2){
         let k = roll(th, r), n = 0; while((k === last || (ov[k] && ov[k] > t)) && n++ < 6) k = roll(th, r);
-        const dur = durOf[k] + (durOf[k] > 2 ? r() * 4 : 0), e = {t, k, dur: Math.min(dur, t1 - t + 4), seed: Math.floor(r() * 1e6), big: k === "bigbolt"};
+        const dur = durOf[k] + (durOf[k] > 2 ? r() * 3 : 0), e = {t, k, dur: Math.min(dur, t1 - t + 4), seed: Math.floor(r() * 1e6), big: k === "bigbolt"};
         if(k === "bolt" || k === "bigbolt"){ const nb = k === "bigbolt" ? 1 : 1 + Math.floor(r() * 3); for(let i = 0; i < nb; i++) cues.push({t: t + i * (.35 + r() * .6), k: "bolt", big: k === "bigbolt", seed: Math.floor(r() * 1e6), az: (r() - .5) * 2.2, el: .35 + r() * .35}); }
         else cues.push(e);
-        ov[k] = t + (k === "bolt" || k === "bigbolt" ? 0 : dur * .8);
+        ov[k] = t + (k === "bolt" || k === "bigbolt" ? 0 : dur * .7);
         last = k; same = 0;
-        t += 3.2 + r() * 4.6;
+        t += 1.8 + r() * 2.8;                                   // ぜんたいに びっしり（まえより 2ばい ちかく）
     }
+    // ---- うごき（のぼる・おちる・ガクン）に あわせた ひかり ----
+    const stormy = P.th === "storm" || P.th === "blackout" || P.th === "gold", xm = xmasOn || P.xm;
+    let nUp = 0, nDn = 0;
+    for(const v of T.ev || []){
+        if(v.t > T.warn - 1) continue;
+        const span = Math.abs((v.b || 0) - (v.a || 0));
+        if(v.k === "rush" && span >= 40){ nUp++; cues.push({t: v.t1 - .15, k: "salvo", dur: 2.4, seed: Math.floor(r() * 1e6)}); if(xm && nUp % 2 === 0) cues.push({t: v.t1, k: "bells", dur: 4, seed: nUp}); else if(nUp % 3 === 0) cues.push({t: v.t1, k: "gold", dur: 2, seed: nUp + 9}); }
+        if(v.k === "dive" && span >= 30){ nDn++; if(stormy || r() < .55) cues.push({t: v.t + .1, k: "bolt", big: span >= 60, seed: Math.floor(r() * 1e6), az: (r() - .5) * 2.2, el: .35 + r() * .35}); if(xm && nDn % 2 === 1) cues.push({t: v.t + .3, k: "gifts", dur: 6, seed: nDn + 3}); }
+    }
+    // てっぺんでは かならず はなび（みわたしの はじまり）
+    cues.push({t: T.open + .6, k: "salvo", dur: 5.5, seed: Math.floor(r() * 1e6)});
+    if(xm) cues.push({t: T.open + .2, k: "snow", dur: 9, seed: 17});
     // あらしの いりぐち（かならず 1どは いなずまが ひかる）／てっぺんの フィナーレ（はなび れんぞく）
     cues.push({t: T.warn - 3.2, k: "salvo", dur: 6, seed: Math.floor(r() * 1e6)});
     if(P.th === "storm" || P.th === "blackout" || P.th === "gold") cues.push({t: T.warn - .2, k: "bolt", big: true, seed: 5, az: 0, el: .5});

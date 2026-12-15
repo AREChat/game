@@ -51,9 +51,26 @@ function begin(it){
         const pr = a.play(); if(pr && pr.catch) pr.catch(() => { it.failed = true; });
     }catch(_e){ it.failed = true; }
 }
+// 声が 鳴っている あいだ BGM を 4わりに さげる（ドライブの 曲・ゲームの 曲・シンセの どれも）。声が おわったら もとに もどす
+const DUCK = 3 / 7;   // ナレーション 7：BGM 3（声が あるとき）。声が ないときは BGM 10（最大）
+function duckSet(on){
+    const els = [];
+    try{ if(window.AREBgm && window.AREBgm.audio){ const e = window.AREBgm.audio(); if(e) els.push(e); } }catch(_e){}
+    try{ if(window.__dfMusicEl){ const e = window.__dfMusicEl(); if(e && els.indexOf(e) < 0) els.push(e); } }catch(_e){}
+    for(const el of els){
+        try{
+            if(on){ if(el.__dk === undefined || el.__dk === null) el.__dk = el.volume; el.volume = Math.max(0, Math.min(1, el.__dk * DUCK)); }
+            else if(el.__dk !== undefined && el.__dk !== null){ el.volume = el.__dk; el.__dk = null; }
+        }catch(_e){}
+    }
+    try{ if(window.__dfDuckBus) window.__dfDuckBus(on ? DUCK : 1); }catch(_e){}
+}
+let ducked = false;
+function duckSync(){ const it = CH.cur, want = !!(it && !it.silent && !it.done && !it.ended && !it.failed); if(want !== ducked){ ducked = want; duckSet(want); } else if(want) duckSet(true); }
 function finish(it){
     if(it.a){ try{ it.a.onplaying = it.a.onended = it.a.onerror = null; it.a.pause(); }catch(_e){} }
     it.done = true; if(CH.cur === it) CH.cur = null;
+    duckSync();
 }
 // 毎フレーム（capShow から）：いま話している せりふが おわったか／つぎを 鳴らすか
 export function voiceTick(g){
@@ -72,6 +89,7 @@ export function voiceTick(g){
         if(g.t - nx.born > MAX_WAIT && !nx.keep) continue;   // 待ちすぎ：場面が すすんだので とばす
         nx.g = g; begin(nx);
     }
+    duckSync();
 }
 
 // 1つの せりふを 鳴らす。R.cap に 字幕を ためる（かくモジュールが 画面に 出す）。ファイルが なくても 字幕だけは 出る

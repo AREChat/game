@@ -1,5 +1,6 @@
 // ===== アトラクションごとの キューラインの かざり（2026-12-07）=====
-import {BOARDS} from "./df-boards.js";   // 画面に ならんで いなかった えを あつめた「コレクション ボード」（tools/make-boards.py）
+import {BOARDS} from "./df-boards.js";
+import {placedSet, extraByHall, hallArt, cheeseArt, allPkNames} from "./df-art.js";   // ぜんぶの 絵を ホールに 1まいずつ かざる（2026-12-15）   // 画面に ならんで いなかった えを あつめた「コレクション ボード」（tools/make-boards.py）
 //  のりばの ひとつひとつに、テーマの いろ・おおきな かんばん・その アトラクションの キャラや ものの たちえ（img/pk/）を ならべた 専用の ホール。
 //  ホールは x=2600 から 100 ずつ よこに ならぶ（HALLS の じゅん）。
 export const QX0 = 2600, HALL_DX = 100, QZ0 = 0;
@@ -11,7 +12,8 @@ THEMES.randcoaster = {carpet: "#7a5aa8", stripe: "#c8a8ff", wall: "#ece0ff", ban
 export const hallX = (id) => QX0 + Math.max(0, HALL_SLOTS.indexOf(id)) * HALL_DX;
 // ぜんホールの 立て絵（df-world が PR に くわえる）
 export function queueProps(has){
-    const out = [], cz = 6.3;
+    const out = [], cz = 6.3, EXTRA = extraByHall(placedSet(THEMES, HALLS));
+    out.push(...cheeseArt(has, EXTRA.cheese || []));
     HALLS.forEach((id) => {
         const th = THEMES[id], ox = hallX(id), S = th.stand, n = S.length;
         if(has("prop/sign_" + id)){ for(const sx of [-1, 1]) out.push({img: "prop/sign_" + id, x: ox + sx * 30.2, y: 3.0, z: cz, h: 5.4, w: 5.4 * 1.5, yaw: sx > 0 ? Math.PI / 2 : -Math.PI / 2, two: true}); }
@@ -20,6 +22,8 @@ export function queueProps(has){
             const nm = S[(k++) % n]; if(!nm || !has(nm)) continue;
             out.push({img: nm, x: ox + sx * (r ? 28.2 : 23.6), y: 0, z: -8.5 + i * 5.7 + r * 2.5, h: 2.3 + (i % 3) * .3});
         }
+        // 2026-12-15：まだ ならんで いない 絵も、ぜんぶ 1まいずつ ここへ（ゆかの 立て絵・かべの タイル）
+        out.push(...hallArt(has, ox, EXTRA[id] || [], cz));
         // コレクション ボード：よこの かべに（1ホール 1〜2まい）。 ならんで いなかった えを ぜんぶ ここへ あつめた
         (BOARDS[id] || []).forEach((nm, i) => { if(!has(nm)) return; const sx = i % 2 ? -1 : 1, z = cz + (i >> 1 ? 11 : -11); out.push({img: nm, x: ox + sx * 30.1, y: 2.9, z, h: 3.4, w: 3.4 * 16 / 9, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, two: true}); });   // うちがわ（ホールの なか）に 文字が まっすぐ むく
         // かべの ポスター（ぬりつぶしの 絵）：おくの かべに ならべる
@@ -27,4 +31,4 @@ export function queueProps(has){
     });
     return out;
 }
-export const queuePropFiles = () => { const s = new Set(); Object.keys(BOARDS).forEach((k) => BOARDS[k].forEach((n) => s.add(n))); HALLS.forEach((id) => { s.add("prop/sign_" + id); THEMES[id].stand.forEach((n) => s.add(n)); (THEMES[id].poster || []).forEach((n) => s.add(n)); }); return [...s]; };
+export const queuePropFiles = () => { const s = new Set(); Object.keys(BOARDS).forEach((k) => BOARDS[k].forEach((n) => s.add(n))); HALLS.forEach((id) => { s.add("prop/sign_" + id); THEMES[id].stand.forEach((n) => s.add(n)); (THEMES[id].poster || []).forEach((n) => s.add(n)); }); allPkNames().forEach((n) => s.add(n)); return [...s]; };
