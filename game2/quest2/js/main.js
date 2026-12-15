@@ -173,6 +173,7 @@ async function talkTo(n){
     state = "talk"; n.yaw = Math.atan2(P.x - n.x, P.z - n.z); P.yaw = Math.atan2(n.x - P.x, n.z - P.z); n.walk = 0;
     try{
         if(n.kind === "folk"){ const l = n.lines.length ? n.lines[n.li++ % n.lines.length] : "…"; await UI.say(n.name, story.tx(l)); if(n.shop) await shop(n.shop); if(n.rest) await rest(); if(n.fac) await ctx.places.facility(n); }
+        else if(story.def && story.flag(story.def.done)){ await UI.say(n.name, story.tx("{name}、ありがとう。また いつでも 声を かけてね。")); }     // クリアずみの 話：ほうびや さいごの 場面を くりかえさない
         else { await story.runTop(n.def.talk); }
     } finally { UI.hideDlg(); UI.stopSkip(); if(state === "talk") state = "field"; autosave(); }
 }
@@ -250,7 +251,7 @@ async function showTitle(){
     Save.ns = ""; state = "title"; document.body.dataset.mode = "title"; UI.hideDlg(); $("title").hidden = false; $("hud").hidden = true; $("prompt").hidden = true; $("bt").hidden = true;
     const box = $("titleBtns"); box.innerHTML = ""; const any = Save.slots.some((s) => Save.read(s));
     const mk = (label, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.disabled = !!dis; b.addEventListener("click", fn); box.appendChild(b); return b; };
-    mk("はじめから", () => startNew());
+    mk("はじめから", () => askNew());
     mk("つづきから", () => continueGame(), !any);
     mk("📖 サブストーリー（外伝）", () => subMenu());
     mk("そうさの せつめい", () => showHelp());
@@ -262,6 +263,16 @@ async function showTitle(){
     window.__bootDone = true;
 }
 function hideTitle(){ $("title").hidden = true; $("hud").hidden = false; document.body.dataset.mode = "field"; }
+// はじめから：オートセーブが あるときは、上書きして いいか 先に きく（スロット1〜3は そのまま のこる）
+async function askNew(chapter){
+    const w = Save.ns; Save.ns = chapter && story.isSub(chapter) ? "sub" : ""; const d = Save.read("auto"); Save.ns = w;
+    if(d){
+        const t = $("title"); const hid = t.hidden; t.hidden = true;
+        const r = await UI.menu("オートセーブ（" + Save.label(d) + "）は 新しい ぼうけんで 上書きされます。はじめますか？", [{label: "はじめる"}, {label: "やめる"}], {cancel: true});
+        t.hidden = hid; if(r !== 0) return false;
+    }
+    await startNew(chapter); return true;
+}
 async function startNew(chapter){
     Save.ns = chapter && story.isSub(chapter) ? "sub" : "";
     delete (ctx.S || {}).ending;
@@ -283,18 +294,18 @@ async function subMenu(){
     const t = $("title"); t.hidden = true; const ord = story.subOrder();
     const sv = (() => { const w = Save.ns; Save.ns = "sub"; const any = Save.slots.some((s) => Save.read(s)); Save.ns = w; return any; })();
     const r = await UI.menu("📖 サブストーリー（全" + ord.length + "話）", [{label: "はじめから（第1話）"}, {label: "つづきから", meta: "サブストーリー用の セーブ", disabled: !sv}, {label: "話を えらぶ"}], {cancel: true}); t.hidden = false;
-    if(r === 0) await startNew(ord[0]);
+    if(r === 0) await askNew(ord[0]);
     else if(r === 1) await continueGame("sub");
     else if(r === 2){
         t.hidden = true; const list = ord.map((i) => ({label: story.label(i), meta: story.meta(i).title}));
-        const q = await UI.menu("どの話から はじめますか？", list, {cancel: true}); t.hidden = false; if(q >= 0) await startNew(ord[q]);
+        const q = await UI.menu("どの話から はじめますか？", list, {cancel: true}); t.hidden = false; if(q >= 0) await askNew(ord[q]);
     }
 }
 async function chapterSelect(){
     const t = $("title"); t.hidden = true;
     const ord = story.order(); const list = ord.map((i) => ({label: story.label(i), meta: ctx.data.chapters.chapters[i - 1].title}));
     const r = await UI.menu("どの話から はじめますか？", list, {cancel: true}); t.hidden = false;
-    if(r >= 0) await startNew(ord[r]);
+    if(r >= 0) await askNew(ord[r]);
 }
 async function continueGame(ns){
     Save.ns = ns === "sub" ? "sub" : "";
@@ -312,7 +323,8 @@ async function enterGame(n, fresh){
         setWorld("town"); S.map = "town"; P.x = 0; P.z = 18; P.yaw = Math.PI; refreshNpcs();
         await story.begin(n, false); await story.begin(n, true);
     } else {
-        await story.begin(n, false); setWorld(S.map in ctx.data.maps ? S.map : "town"); const fs = world.freeSpot(S.x, S.z); P.x = fs[0]; P.z = fs[1]; P.yaw = S.yaw || 0; refreshNpcs(); story.hud();
+        const obj = S.obj; await story.begin(n, false); if(typeof obj === "string" && obj) S.obj = obj;     // セーブした ときの「もくてき」を そのまま つづける
+        setWorld(S.map in ctx.data.maps ? S.map : "town"); const fs = world.freeSpot(S.x, S.z); P.x = fs[0]; P.z = fs[1]; P.yaw = S.yaw || 0; refreshNpcs(); story.hud();
     }
     P.P = charMeshes(ctx.R, ctx.data.members.hero.look); camYaw = Math.PI; trail = []; grace = 4; cool = 1; state = "field"; document.body.dataset.mode = "field"; story.hud();
 }
@@ -476,7 +488,7 @@ async function boot(){
         for(const m of Object.values(mons)) monsters[m.id] = {name: m.n, art: m.art, hp: m.hp, atk: m.atk, def: m.def, spd: m.spd, exp: m.exp, gold: m.gold, size: m.size, sk: m.sk, drop: m.drop, rank: m.rank, cat: m.cat};
         for(const b of ((maps.field || {}).bosses || [])){ const base = monsters[b.from]; if(!base) continue; monsters[b.id] = Object.assign({}, base, {name: b.name, boss: true, hp: Math.round(base.hp * (b.hp || 1)), atk: Math.round(base.atk * (b.atk || 1)), exp: Math.round(base.exp * (b.exp || 1)), gold: Math.round(base.gold * (b.gold || 1)), size: Math.max(base.size || 3, 3.6), bgm: b.bgm || base.bgm, drop: undefined}); }
         ctx.data = {maps, monsters, items, members, chapters, abilities, jobs, mons, casino, encpool}; setGameData(ctx.data); ctx.ranch = makeRanch(ctx); ctx.places = new Places(ctx); ctx.park = new Park(ctx); ctx.setState = (v) => { state = v; }; ctx.getState = () => state;
-        story = new Story(ctx); ctx.story = story; battle = new Battle(ctx); ctx.shop = shop; ctx.rest = rest; ctx.refreshNpcs = refreshNpcs; ctx.warpMap = warpMap; ctx.fight = fight; ctx.healAll = healAll; ctx.autosave = autosave;
+        story = new Story(ctx); ctx.story = story; Save.chapLabel = (n) => story.label(n); battle = new Battle(ctx); ctx.shop = shop; ctx.rest = rest; ctx.refreshNpcs = refreshNpcs; ctx.warpMap = warpMap; ctx.fight = fight; ctx.healAll = healAll; ctx.autosave = autosave;
         UI.init(); UI.heroName = () => (ctx.S && ctx.S.name) || ""; applyFlip(); Audio2.init(cfg); Input.init($("app")); applyTouch(); if(cfg.auto) UI.toggleAuto();
         addEventListener("resize", resize); addEventListener("orientationchange", () => setTimeout(resize, 200)); resize();
         P.P = charMeshes(R, members.hero.look); setWorld("town");
