@@ -24,12 +24,45 @@ export function preloadVoices(files){
     if(!Snd.isOn()) return;
     for(const f of files || []){
         const u = urlOf(f); if(CH.cache.has(u)) continue;
+        if(vaOk){ CH.cache.set(u, null); try{ fetch(u, {cache: "force-cache"}).catch(() => {}); }catch(_e){} continue; }   // 声専用 Audio を つかうとき：ネットの 先読みだけ（Audio は たくさん 作らない）
         try{ const a = new Audio(u); a.preload = "auto"; try{ a.load(); }catch(_e){} CH.cache.set(u, a); }catch(_e){}
     }
 }
+// ---- 声の「ぬけ道」ふさぎ（2026-12-16）----
+//  iPhone など（WebKit）は、「さわった ときに はじめて 鳴らした Audio」しか、あとから 自動で 鳴らせない。
+//  声は これまで せりふごとに 新しい Audio を 作っていたので、乗りものに 乗った 直後（さわって すぐ）の 1本目だけ 鳴り、
+//  あとの せりふ（ゴースト・ギャラリーの ツアーなど）は 鳴らせず 無音に なっていた。
+//  → 声専用の Audio を 1つだけ 作り、さいしょに さわった ときに「むおんを 1回 鳴らして」ロック解除。 以後は src を 入れかえて 使いまわす。
+const VA = (typeof Audio !== "undefined") ? new Audio() : null;
+let vaOk = false, vaTrying = false, vaSilent = "";
+function silentUrl(){
+    if(vaSilent) return vaSilent;
+    const n = 800, b = new Uint8Array(44 + n), w = (o, v, l) => { for(let i = 0; i < l; i++) b[o + i] = (v >>> (8 * i)) & 255; };
+    [82, 73, 70, 70].forEach((c, i) => { b[i] = c; }); w(4, 36 + n, 4); [87, 65, 86, 69, 102, 109, 116, 32].forEach((c, i) => { b[8 + i] = c; }); w(16, 16, 4); w(20, 1, 2); w(22, 1, 2); w(24, 8000, 4); w(28, 8000, 4); w(32, 1, 2); w(34, 8, 2);
+    [100, 97, 116, 97].forEach((c, i) => { b[36 + i] = c; }); w(40, n, 4); for(let i = 0; i < n; i++) b[44 + i] = 128;
+    try{ vaSilent = URL.createObjectURL(new Blob([b], {type: "audio/wav"})); }catch(_e){ vaSilent = ""; }
+    return vaSilent;
+}
+function unlockVoice(){
+    if(!VA || vaOk || vaTrying) return;
+    if(CH.cur && CH.cur.a === VA){ vaOk = true; return; }
+    const u = silentUrl(); if(!u) return;
+    vaTrying = true;
+    try{
+        VA.src = u; VA.volume = 0;
+        const pr = VA.play();
+        const done = (ok) => { vaTrying = false; if(ok) vaOk = true; try{ if(!(CH.cur && CH.cur.a === VA)){ VA.pause(); VA.removeAttribute("src"); } }catch(_e){} };
+        if(pr && pr.then) pr.then(() => done(true), () => done(false)); else done(true);
+    }catch(_e){ vaTrying = false; }
+}
+if(typeof document !== "undefined"){
+    ["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"].forEach((ev) => { try{ document.addEventListener(ev, unlockVoice, {capture: true, passive: true}); }catch(_e){} });
+}
+export function voiceUnlocked(){ return vaOk; }
 function audioFor(url){
     const hit = CH.cache.get(url);
     // 先読みした 1本を 1回だけ つかって、あとは 作りなおす（同じ Audio を 2か所から 鳴らさない）
+    if(hit === null){ CH.cache.delete(url); return new Audio(url); }
     if(hit){ CH.cache.delete(url); try{ hit.currentTime = 0; }catch(_e){} return hit; }
     return new Audio(url);
 }
@@ -41,7 +74,10 @@ function begin(it){
     CH.log.push({file: it.file, at: g.t, dur: it.dur, wait: +(g.t - it.born).toFixed(2)});
     if(!Snd.isOn()){ it.silent = true; return; }
     try{
-        const a = audioFor(urlOf(it.file)); it.a = a; a.volume = vol();
+        let a;
+        if(vaOk && VA){ a = VA; try{ a.pause(); }catch(_e){} a.src = urlOf(it.file); try{ a.currentTime = 0; }catch(_e){} }   // ロック解除ずみの 声専用 Audio を 使いまわす
+        else a = audioFor(urlOf(it.file));
+        it.a = a; a.volume = vol();
         a.onplaying = () => {   // 声が ほんとうに 鳴りはじめた：字幕の 長さを ここから かぞえなおす
             it.playing = true; it.tp = g.t;
             if(it.cap && R.cap === it.cap) it.cap.until = g.t + (isFinite(a.duration) && a.duration > 0 ? a.duration : it.dur) + .5;
