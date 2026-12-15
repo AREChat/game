@@ -2,7 +2,7 @@
 //  どの のりものでも、はじまり・みどころ・おわりに ガイドさんの 声と 字幕、こうかおん・ぱっと ひかる・おおきな もじ が はいる。
 //  せりふの 表は df-announce-lines.js（tools/ann_data.py から 自動生成）。コスモ・チーズいせきは 自前の 声なので ここでは なにもしない。
 //  声は すべて この ゲームの オリジナル（音声合成）。
-import {speak, stopVoices, preloadVoices, voiceTick, capShow, capHide, fxFlash, fxBoom, fxClear, trackAudio, WHO} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, voiceTick, capShow, capHide, fxFlash, fxBoom, fxClear, trackAudio, playOneShot, WHO} from "./df-voice.js";
 import {ANN_LINES, ANN_END} from "./df-announce-lines.js";
 import {rideTotal} from "./df-ride.js";
 import {Snd} from "./audio.js";
@@ -63,6 +63,6 @@ export function annEnd(g, R, a, ok){
     stopVoices(R); capHide();
     if(!ok || !ANN_LINES[a.id] || !Snd.isOn()) return;
     const keys = Object.keys(ANN_END), k = keys[Math.floor(Math.random() * keys.length)], L = ANN_END[k];
-    try{ const au = new Audio(BASE + "ann_" + k + ".mp3"); au.volume = Math.max(0, Math.min(1, .7 + Snd.getSeVol() * .6)); trackAudio(au); au.play().catch(() => {}); }catch(_e){}
+    try{ playOneShot(BASE + "ann_" + k + ".mp3", .7 + Snd.getSeVol() * .6); }catch(_e){}
     try{ g.ui.toast((WHO[L.who] || "") + "：" + L.tx, 2600); }catch(_e){}
 }
