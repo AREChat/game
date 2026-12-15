@@ -24,7 +24,7 @@ export function preloadVoices(files){
     if(!Snd.isOn()) return;
     for(const f of files || []){
         const u = urlOf(f); if(CH.cache.has(u)) continue;
-        if(vaOk){ CH.cache.set(u, null); try{ fetch(u, {cache: "force-cache"}).catch(() => {}); }catch(_e){} continue; }   // 声専用 Audio を つかうとき：ネットの 先読みだけ（Audio は たくさん 作らない）
+        if(vaOkNow()){ CH.cache.set(u, null); try{ fetch(u, {cache: "force-cache"}).catch(() => {}); }catch(_e){} continue; }   // 声専用 Audio を つかうとき：ネットの 先読みだけ（Audio は たくさん 作らない）
         try{ const a = new Audio(u); a.preload = "auto"; try{ a.load(); }catch(_e){} CH.cache.set(u, a); }catch(_e){}
     }
 }
@@ -33,8 +33,11 @@ export function preloadVoices(files){
 //  声は これまで せりふごとに 新しい Audio を 作っていたので、乗りものに 乗った 直後（さわって すぐ）の 1本目だけ 鳴り、
 //  あとの せりふ（ゴースト・ギャラリーの ツアーなど）は 鳴らせず 無音に なっていた。
 //  → 声専用の Audio を 1つだけ 作り、さいしょに さわった ときに「むおんを 1回 鳴らして」ロック解除。 以後は src を 入れかえて 使いまわす。
-const VA = (typeof Audio !== "undefined") ? new Audio() : null;
-let vaOk = false, vaTrying = false, vaSilent = "";
+const mkAud = () => { try{ return (typeof Audio !== "undefined") ? new Audio() : null; }catch(_e){ return null; } };
+const VA = mkAud();   // せりふ（1本道）用
+const VB = mkAud();   // おわりの ひとこと など、1本道の そとで 鳴らす 声用
+const VOK = new Map([[VA, false], [VB, false]]), VTRY = new Map();
+let vaSilent = "";
 function silentUrl(){
     if(vaSilent) return vaSilent;
     const n = 800, b = new Uint8Array(44 + n), w = (o, v, l) => { for(let i = 0; i < l; i++) b[o + i] = (v >>> (8 * i)) & 255; };
@@ -43,22 +46,36 @@ function silentUrl(){
     try{ vaSilent = URL.createObjectURL(new Blob([b], {type: "audio/wav"})); }catch(_e){ vaSilent = ""; }
     return vaSilent;
 }
-function unlockVoice(){
-    if(!VA || vaOk || vaTrying) return;
-    if(CH.cur && CH.cur.a === VA){ vaOk = true; return; }
+const inUse = (E) => (E === VA && CH.cur && CH.cur.a === VA) || (E === VB && EXTRA.has(VB));
+function unlockOne(E){
+    if(!E || VOK.get(E) || VTRY.get(E)) return;
+    if(inUse(E)){ VOK.set(E, true); return; }
     const u = silentUrl(); if(!u) return;
-    vaTrying = true;
+    VTRY.set(E, true);
+    const done = (ok) => { VTRY.set(E, false); if(ok) VOK.set(E, true); try{ if(!inUse(E)){ E.pause(); E.removeAttribute("src"); } }catch(_e){} };
     try{
-        VA.src = u; VA.volume = 0;
-        const pr = VA.play();
-        const done = (ok) => { vaTrying = false; if(ok) vaOk = true; try{ if(!(CH.cur && CH.cur.a === VA)){ VA.pause(); VA.removeAttribute("src"); } }catch(_e){} };
+        E.src = u; E.volume = 0;
+        const pr = E.play();
         if(pr && pr.then) pr.then(() => done(true), () => done(false)); else done(true);
-    }catch(_e){ vaTrying = false; }
+    }catch(_e){ VTRY.set(E, false); }
 }
+function unlockVoice(){ unlockOne(VA); unlockOne(VB); }
 if(typeof document !== "undefined"){
     ["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"].forEach((ev) => { try{ document.addEventListener(ev, unlockVoice, {capture: true, passive: true}); }catch(_e){} });
 }
-export function voiceUnlocked(){ return vaOk; }
+const vaOkNow = () => !!(VA && VOK.get(VA));
+// 声の ひとこと（おわりの アナウンスなど）を 鳴らす：ロック解除ずみの 専用 Audio を つかう。 まだなら ふつうの Audio
+export function playOneShot(url, volume){
+    let au = null;
+    try{
+        if(VB && VOK.get(VB)){ au = VB; try{ au.pause(); }catch(_e){} au.src = url; try{ au.currentTime = 0; }catch(_e){} }
+        else au = new Audio(url);
+        au.volume = Math.max(0, Math.min(1, volume == null ? 1 : volume)); trackAudio(au);
+        const pr = au.play(); if(pr && pr.catch) pr.catch(() => {});
+    }catch(_e){}
+    return au;
+}
+export function voiceUnlocked(){ return vaOkNow(); }
 function audioFor(url){
     const hit = CH.cache.get(url);
     // 先読みした 1本を 1回だけ つかって、あとは 作りなおす（同じ Audio を 2か所から 鳴らさない）
@@ -75,7 +92,7 @@ function begin(it){
     if(!Snd.isOn()){ it.silent = true; return; }
     try{
         let a;
-        if(vaOk && VA){ a = VA; try{ a.pause(); }catch(_e){} a.src = urlOf(it.file); try{ a.currentTime = 0; }catch(_e){} }   // ロック解除ずみの 声専用 Audio を 使いまわす
+        if(vaOkNow()){ a = VA; try{ a.pause(); }catch(_e){} a.src = urlOf(it.file); try{ a.currentTime = 0; }catch(_e){} }   // ロック解除ずみの 声専用 Audio を 使いまわす
         else a = audioFor(urlOf(it.file));
         it.a = a; a.volume = vol();
         a.onplaying = () => {   // 声が ほんとうに 鳴りはじめた：字幕の 長さを ここから かぞえなおす
