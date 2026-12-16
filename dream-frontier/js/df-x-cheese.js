@@ -161,7 +161,7 @@ export const cheese = {
             for(let q = 0; q < 3; q++) for(let a = 0; a < 8; a++){ const an = a / 8 * TAU; D.push({s: "glow", x: SX + Math.cos(an) * 2.1, y: 6.8, z: SZ + HALL.z0 + 2 + q * 9 + Math.sin(an) * 2.1, w: 1.3, h: 1.3, c: [1, .92, .6], a: .3 + .25 * Math.sin(T * 3.2 + a * 1.3 + q)}); }
             for(let i = 0; i < 20; i++){ const ph = (T * .11 + i * .137) % 1; D.push({s: "glow", x: SX - 25 + (i * 37) % 50, y: .8 + ph * 7.2, z: SZ + HALL.z0 - 6 + (i * 53) % 34, w: .45, h: .45, c: [1, .9, .55], a: Math.sin(ph * Math.PI) * .85}); }
             // のこり じかんの ひょうじ
-            { const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))), d1 = (m / 10) | 0, d0 = m % 10, zc = SZ + HALL.zb + 7.1; if(d1 > 0) D.push({m: "ch_d" + d1, x: SX - 1.3, y: 3.6, z: zc, yaw: Math.PI, sx: 1.8, sy: 1.8, sz: 1}); D.push({m: "ch_d" + d0, x: SX + (d1 > 0 ? 1.0 : 0), y: 3.6, z: zc, yaw: Math.PI, sx: 1.8, sy: 1.8, sz: 1});
+            { const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))), d1 = (m / 10) | 0, d0 = m % 10, zc = SZ + HALL.zb + 7.1; if(d1 > 0) D.push({m: "ch_d" + d1, x: SX + 1.15, y: 3.6, z: zc, yaw: Math.PI, sx: 1.8, sy: 1.8, sz: 1}); D.push({m: "ch_d" + d0, x: SX + (d1 > 0 ? -1.15 : 0), y: 3.6, z: zc, yaw: Math.PI, sx: 1.8, sy: 1.8, sz: 1});   // 看板は -z むき：見る人の みぎが -x。 十のくらいを +x（ひだり）に おく
                 D.push({s: "glow", x: SX, y: 4.7, z: zc - .3, w: 7, h: 3.4, c: [1, .85, .3], a: .25}); }
             // ねこと ねずみの おいかけっこ（かべぎわを はしる）
             for(const [a, b, rev] of [[240, 256, 1], [284, 298, -1]]) if(t > a && t < b){ const u = (t - a) / (b - a), x = SX + (rev > 0 ? 25 - 50 * u : -25 + 50 * u), z = SZ + HALL.zb + 6.2, gal = Math.abs(Math.sin(T * 14)) * .25, face = rev > 0 ? -Math.PI / 2 : Math.PI / 2;
@@ -310,7 +310,7 @@ function thrillTick(g, R, V){
     const b = boulder(V); R.bs = b ? clamp(1 - (b.gap - 4) / 30, 0, 1) * (b.vis > .5 ? 1 : 0) * .9 : 0;
     chaosFire(R.ce[k], V.u, (e) => {
         const K = e.k; g.sfx(K === "drop" ? "whomp" : K === "jolt" ? "thunk" : "boing"); if(K === "drop") g.sfx("rumble");
-        flash(R, K === "drop" ? .5 : .22, "#ffe2a8"); impactFx(g, "cheese", K, {noWord: ((e.id + k) % 2) === 0}); if(((e.id + k) % 2) === 0) boom(R, BOOMS[(e.id * 5 + k) % BOOMS.length]);
+        flash(R, K === "drop" ? .5 : .22, "#ffe2a8"); impactFx(g, "cheese", K, {noWord: ((e.id + k) % 2) === 0 || (R.h && R.h.boom && parseFloat(R.h.boom.style.opacity || "0") > .3)}); if(((e.id + k) % 2) === 0) boom(R, BOOMS[(e.id * 5 + k) % BOOMS.length]);
         try{ if(navigator.vibrate) navigator.vibrate(K === "drop" ? [80, 40, 120] : [40, 30, 60]); }catch(_e){}
         if(!canSay(R, 3)) return; const U = R.usedJ || (R.usedJ = new Set()), left = CHEESE_SHOUT[K].filter((i) => !U.has(i)); if(!left.length) return;   // おなじ せりふは 1回の ライドで 1どだけ
         const id = shout(left, U, Math.random); sayJ(g, R, id);
@@ -390,7 +390,9 @@ function boulderDraw(D, V, T){
 // 画面ぜんたいの フラッシュ：まっしろは NG（2026-12-11）。つよさは さいだい .32、白っぽい 色は あたたかい 黄色に。
 const SOFT_MAX = .32, whitish = (c) => { const m = String(c || "#fff8d8").replace("#", ""); const v = m.length === 3 ? m.split("").map((x) => parseInt(x + x, 16)) : [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); return (v[0] + v[1] + v[2]) / 3 > 215; };
 function flash(R, a, c){ const f = R.h && R.h.flash; if(!f) return; a = Math.min(+a || 0, SOFT_MAX); if(whitish(c)) c = "#ffd890"; f.style.transition = "none"; f.style.background = c || "#ffd890"; f.style.opacity = String(a); setTimeout(() => { f.style.transition = "opacity .8s ease-out"; f.style.opacity = "0"; }, 60); }
-function boom(R, text){ const b = R.h && R.h.boom; if(!b) return; (b._t || []).forEach(clearTimeout); b.textContent = text; b.style.transition = "none"; b.style.opacity = "1"; b.style.transform = "translate(-50%,-50%) scale(.4) rotate(-8deg)";
+function boom(R, text){ const b = R.h && R.h.boom; if(!b) return; try{ for(const w of document.querySelectorAll("#dfImpact > div")) if(w.textContent.trim()) w.style.visibility = "hidden"; }catch(_e){}
+    /* ふきだしの もじが 2つ かさならない／ながい もじは はばに おさまる */ (b._t || []).forEach(clearTimeout); b.textContent = text; b.style.fontSize = "min(clamp(34px,10vw,92px)," + (74 / Math.max(8, text.length)).toFixed(2) + "vw)";   // ながい もじは がめんの はばに おさまるよう ちいさく（スマホの たて向きでも 切れない）
+    b.style.transition = "none"; b.style.opacity = "1"; b.style.transform = "translate(-50%,-50%) scale(.4) rotate(-8deg)";
     b._t = [setTimeout(() => { b.style.transition = "transform .28s cubic-bezier(.2,1.6,.4,1)"; b.style.transform = "translate(-50%,-50%) scale(1.15) rotate(3deg)"; }, 40), setTimeout(() => { b.style.transition = "opacity .5s"; b.style.opacity = "0"; }, text.length <= 2 ? 520 : 1300)]; }
 function scene0fx(g, R, V){
     const u = V.u, X = R.sx || (R.sx = {}), once = (k, at, fn) => { if(!X[k] && u >= at){ X[k] = 1; fn(); } };
