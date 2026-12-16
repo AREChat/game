@@ -99,7 +99,7 @@ export const queue = {
             for(let i = 0; i < 20; i++){ const ph = (T * .11 + i * .137) % 1; D.push({s: "glow", x: (QX + SH) - 28 + (i * 37) % 56, y: .8 + ph * 5, z: QZ - 9 + (i * 53) % 32, w: .45, h: .45, c: [col[0], col[1], col[2]], a: Math.sin(ph * Math.PI) * .85}); } }
         // かべの のこり時間
         const mm = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), d1 = (mm / 10) | 0, d0 = mm % 10, zc = QZ + (LANES - 1) * LS / 2 + 16.6;
-        if(d1 > 0) D.push({m: "ch_d" + d1, x: (QX + SH) - 1.2, y: 3.2, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}); D.push({m: "ch_d" + d0, x: (QX + SH) + (d1 > 0 ? 1.2 : 0), y: 3.2, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1});
+        if(d1 > 0) D.push({m: "ch_d" + d1, x: (QX + SH) + 1.2, y: 3.2, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}); D.push({m: "ch_d" + d0, x: (QX + SH) + (d1 > 0 ? -1.2 : 0), y: 3.2, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1});   // 見る人の みぎが -x：十のくらいは +x（ひだり）
     },
     hud(R){ return "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " ふん"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); },

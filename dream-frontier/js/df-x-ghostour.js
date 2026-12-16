@@ -4,7 +4,7 @@
 //  ハロウィン（9/1〜10/31）／クリスマス（11/1〜12/25）は おへやの かざり・かいせつ・おばけの ようすが かわる。
 //  レールの したに おちる ような ゆれは ない（ゆったり すすむ のりもの）。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
-import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {ghostSeason, SEASONS} from "./df-ghost.js";
 import {GHOUR_LINES as LINES} from "./df-x-ghostour-lines.js";
@@ -155,10 +155,10 @@ export const ghostTour = {
         // ---- おへやの できごと（いちど だけ）----
         const once = (k, u, fn) => { const key = k + n; if(!R.F[key] && rt.u >= u && rt.tl > TRANS - 1){ R.F[key] = 1; fn(); } };
         once("a", .25, () => { if(n === 1){ g.sfx("rumble"); } });
-        once("b", .52, () => { if(n === 1){ fxFlash(.55, "#cfe4ff"); g.sfx("boo"); R.flicker = 1; } if(n === 3){ g.sfx("sparkle"); } if(n === 5){ g.sfx("boo"); fxFlash(.5, "#e8ffe0"); } if(n === 8){ g.sfx("sparkle"); } });
-        once("c", .55, () => { if(n === 7){ for(let i = 0; i < 3; i++) setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, i * 900); fxFlash(.4, "#fff0c8"); R.flicker = 1; } });
+        once("b", .52, () => { if(n === 1){ fxFlashSoft(.55, "#cfe4ff"); g.sfx("boo"); R.flicker = 1; } if(n === 3){ g.sfx("sparkle"); } if(n === 5){ g.sfx("boo"); fxFlashSoft(.5, "#e8ffe0"); } if(n === 8){ g.sfx("sparkle"); } });
+        once("c", .55, () => { if(n === 7){ for(let i = 0; i < 3; i++) setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, i * 900); fxFlashSoft(.4, "#fff0c8"); R.flicker = 1; } });
         once("s1", .36, () => g.sfx("whoosh")); once("s2", .74, () => g.sfx("whoosh"));
-        once("d", .78, () => { if(n === 9){ g.sfx("sparkle"); fxFlash(.35, "#fff6c8"); } if(n === 2 || n === 6){ g.sfx("whoosh"); } });
+        once("d", .78, () => { if(n === 9){ g.sfx("sparkle"); fxFlashSoft(.35, "#fff6c8"); } if(n === 2 || n === 6){ g.sfx("whoosh"); } });
         // ひょっこり ばあっ：おへやの おわりの おばけの こ
         for(const p of P.pops) if(!R.F["pop" + p.t] && t >= p.t){ R.F["pop" + p.t] = 1; R.pop = {t: p.t, n: p.n}; g.sfx("boo"); }
         R.flicker = Math.max(0, R.flicker - dt * 1.6);

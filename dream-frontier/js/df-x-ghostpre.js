@@ -3,7 +3,7 @@
 //  えの おばけたちが めを さます… あかりが きえて… とびらが ひらき、 ガイドの モコが おじぎ。 そのまま のりものへ。
 //  きせつ（ハロウィン 9/1〜10/31／ふつう／クリスマス 11/1〜12/25）で へやの かざり・声が かわる。 声は df-voice.js の 1本道（Kokoro）。 いやな いきものは ひとつも でない。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
-import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, fxBoom, voiceState} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
 import {ghostSeason, SEASONS, applySeason} from "./df-ghost.js";
@@ -49,7 +49,7 @@ export const ghostPre = {
     update(g, R, dt, inp){
         const T = R.t, P = R.pre;
         // ---- ナレーションを とばす（時短チケット）：声を とめて、そのまま 10の おへやの ツアーへ ----
-        if(R.skipReq && !R.xmEnd){ R.skipReq = false; R.xmEnd = true; stopVoices(R); capHide(); g.sfx("door"); fxFlash(.5, "#cfe4ff"); endPre(g, R); return; }
+        if(R.skipReq && !R.xmEnd){ R.skipReq = false; R.xmEnd = true; stopVoices(R); capHide(); g.sfx("door"); fxFlashSoft(.5, "#cfe4ff"); endPre(g, R); return; }
         if(!laneIdle()) R.tl = T;
         // ---- 声を じゅんばんに ----
         if(T > 1.0 && R.si < R.seq.length && T > R.tl + .4 && laneIdle()){
@@ -65,7 +65,7 @@ export const ghostPre = {
         P.stretch = s1 === undefined ? 0 : ease((T - s1) / 14); P.dark = s5 === undefined ? 0 : ease((T - s5) / 1.6) * (1 - ease((T - (s6 === undefined ? 1e9 : s6)) / 1.2) * .85);
         P.door = s6 === undefined ? 0 : ease((T - s6 - .8) / 2.4); P.go = s7 === undefined ? 0 : ease((T - s7 - 1.2) / 2.4);
         R.shk = Math.max(0, (R.shk || 0) - dt * .8); R.flick = Math.max(0, (R.flick || 0) - dt * 2);
-                if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); fxFlash(.3, "#cfe4ff"); }
+                if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); fxFlashSoft(.3, "#cfe4ff"); }
         // ---- まくの ふぇーど ----
         let b = T < 1.2 ? 1 - T / 1.2 : 0;
         if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .7 : 0);
