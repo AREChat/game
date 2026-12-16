@@ -22,8 +22,11 @@ const glob = (pat) => { const re = new RegExp("^" + pat.replace(/[.+^${}()|[\]\\
 const src = "import('" + "file://" + path.join(js, "df-data.js") + "').then(m=>console.log(JSON.stringify(m.ATTRACTIONS)))";
 const A = JSON.parse(cp.execFileSync(process.execPath, ["--input-type=module", "-e", src], {encoding: "utf8"}));
 const out = {};
+// 2026-12-16：更新（sw.js の CACHE 名が かわる）たびに ぜんぶの ✓を はずす。 → 先に sw.js の CACHE を あげてから gen-precache.js を よぶこと
+const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8"), CACHE = (swSrc.match(/const CACHE = "([^"]+)"/) || [])[1] || "";
+if(!CACHE) throw new Error("sw.js の CACHE が みつかりません");
 for(const a of A){
-    const h = crypto.createHash("md5"); h.update(JSON.stringify(a));
+    const h = crypto.createHash("md5"); h.update(JSON.stringify(a)); h.update("\n#deploy:" + CACHE);
     const files = new Set(); for(const p of (FILES[a.id] || []).concat(KIND_FILES[a.kind] || [])) for(const f of glob(p)) files.add(f);
     for(const f of [...files].sort()){ h.update("\n" + f + "\n"); h.update(fs.readFileSync(path.join(js, f))); }
     out[a.id] = h.digest("hex").slice(0, 8);
