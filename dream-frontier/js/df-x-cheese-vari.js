@@ -30,6 +30,7 @@ const shuffle = (a) => { for(let i = a.length - 1; i > 0; i--){ const j = Math.f
 export function pickRide(g, SCN){
     const avail = NORM.filter((k) => k < SCN.length);
     let mid = Array.isArray(g._chRo) && g._chRo.length === 10 ? g._chRo.slice() : shuffle(avail.slice()).slice(0, 10);
+    if(!Array.isArray(g._chRo) && avail.includes(5) && !mid.includes(5)) mid[Math.floor(Math.random() * mid.length)] = 5;   // 写真撮影の場面（5 トロッコ きゅうこうか）は かならず 入れる（フィナーレで 写真が ひょうじ される）
     const ro = [0, ...mid, 11, 12, 13], vr = [], prev = g._chVrPrev || [];
     for(const k of avail){ let v = Array.isArray(g._chVr) ? g._chVr[k] : (typeof g._chVr === "number" ? g._chVr : -1);
         if(!(v >= 0 && v < GIM.length)){ do v = Math.floor(Math.random() * GIM.length); while(v === prev[k] && GIM.length > 1); } vr[k] = v; }
