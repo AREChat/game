@@ -2,6 +2,7 @@
 //  ぜんぶ プリミティブ（箱・円柱・球）の くみあわせ。絵（webp）が なくても 動く。キャラクターは すべて オリジナル。
 import {TAU} from "./df-xlib.js";
 import {propReady} from "./df-props.js";
+import {PLUS_SCN, PLUS_PAL, plusModels, plusStage} from "./df-x-cheese-plusart.js";
 
 export const SX = -2600, SZ = 0;                 // ステージの ばしょ
 export const HALL = {z0: -200, lane: 4.4, n: 6, hx: 20, zb: -178};   // キュー会場（ならぶ へや）
@@ -18,6 +19,8 @@ export const SCN = [
     // フィナーレ：おまつり → フォトスポットで ひと休み（フラッシュ しゃしん）→ でぐちの ステーションに ゆっくり とまる
     {n: "おおさわぎ フィナーレ", d: 44, holds: [[.5, .66]], pts: [[38, 0, 0], [24, 0, 0], [10, 5, 0], [-2, 5, 0], [-12, 0, 0], [-24, 0, 0], [-36, 0, 0], [-44, 0, 0]]}
 ];
+SCN.splice(7, 0, ...PLUS_SCN);   // 12エリア（2026-12-16）：フォンデュの かわ（6）と フィナーレの あいだに あたらしい 4つ（7〜10）
+export const FIN = SCN.length - 1;   // フィナーレの ばんごう（11）
 SCN.forEach((s, k) => { s.cx = -90 - 100 * k; });
 /* ターンテーブルは 1しゅうだけ */ { const c = []; c.push([34, 0, 0], [18, 0, 0]); for(let i = 0; i <= 48; i++){ const a = i / 48 * TAU; c.push([-14 * Math.sin(a), 14 - 14 * Math.cos(a), 0]); } c.push([-20, 0, 0], [-42, 0, 0]); SCN[2].pts = c; }
 
@@ -146,6 +149,7 @@ export function buildModels(K){
     { const P = M("ch_crank"); cyl(P, 0, 0, 0, .35, .45, 2.6, "#7a8090", 8); box(P, 0, 2.5, 0, 3.6, .3, .3, "#b8a070"); sph(P, 1.8, 2.45, 0, .42, "#ff5a8a", 1, 7); sph(P, -1.8, 2.45, 0, .42, "#5ac8ff", 1, 7); }
     // おおきな おたま（フォンデュ用）
     { const P = M("ch_ladle"); box(P, 0, 0, 0, .22, .22, 4.6, "#9a6a3a"); cyl(P, 0, -.25, 2.5, 1.0, .8, .6, "#b8b8c8", 10); }
+    plusModels(K);   // 12エリア化の あたらしい もの（とびら・わっか・おみこし・ふうせん など）
 }
 
 // ---- 置いても いい ばしょか しらべる（きせつの かざりが かべ・はしら・ケーキに めりこまない ように）----
@@ -238,9 +242,9 @@ export function buildStage(K, P, X){
     ZONES_X.push([SX + SCN[3].cx - 50, SX + SCN[3].cx + 50]);   // つりばしの 谷（ゆかが -14）
     { const cxm = SX + SCN[2].cx, czm = SZ + HALL.zb + 14; FOOT.push([cxm - 13, cxm + 13, czm - 13, czm + 13]); }   // ターンテーブルの ケーキ ＋ まわる コーヒーカップ
     // === ライドの 8つの へや ===
-    const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ["#ffe27a", "#ff5a8a"]], WHS = (q) => q === 5 ? 26 : 11;   // へやごとの かべの いろ・たかさ
+    const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ...PLUS_PAL, ["#ffe27a", "#ff5a8a"]], WHS = (q) => q === 5 || q === 10 ? 26 : 11;   // へやごとの かべの いろ・たかさ
     SCN.forEach((sc, k) => {
-        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 7), WH = k === 5 ? 26 : outdoor ? 14 : 11, pal = PALS[k];
+        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 9 || k === 10 || k === FIN), WH = k === 5 || k === 10 ? 26 : outdoor ? 14 : 11, pal = PALS[k];
         if(k !== 3) fl(cx, zb + 0, W, D, pal[0]); else { fl(cx, zb, W, D, "#241a3a", -14); }
         for(const sz of [-1, 1]) b(S, cx, k === 3 ? -14 : 0, zb + sz * (D / 2 + .5), W, WH, 1, pal[1]);
         if(!outdoor) b(S, cx, 11, zb, W, .6, D + 2, "#3a2a1a");
@@ -305,6 +309,7 @@ export function buildStage(K, P, X){
             fl(cx, zb, W, 40, "#ffcf3a", .25); for(let i = 0; i < 10; i++) sp(GL, -44 + i * 10, .9, (i % 2 ? 1 : -1) * (6 + i % 3), .6, "#ffe27a", .5, 6);
             for(const sz of [-1, 1]) for(let i = 0; i < 6; i++){ cy(S, -40 + i * 16, 0, sz * 20, 2.4, 3, 6 + i % 3, "#c8782a", 7); }
             cy(S, -30, 0, 26, 6, 6, 5, "#26262e", 14); cy(S, -30, 5, 26, 5.4, 5.4, .4, "#ffcf3a", 14);   // おおきな なべは レールの みちから はなす
+        } else if(k >= 7 && k <= 10){ plusStage(k, {s, cy, sp, S, G, GL});   // あたらしい 4つの へや（みっつの とびら・まわしぐるま・おまつり・ふうせんの そら）
         } else {   // フィナーレ：おたからの チーズの やま、フラッグ
             for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2, r = 4 + (i % 4) * 2.4; cy(S, -44 + Math.cos(a) * r * .6, 0, -17 + Math.sin(a) * r, 2.2 + i % 3 * .5, 2.4 + i % 3 * .5, 1.6, "#ffd23a", 12); }   // おたからの やまは レールの よこ
             cy(S, -44, 1.6, -17, 3, 3.2, 1.8, "#ffec7a", 12); cy(S, -44, 3.4, -17, 2, 2.2, 1.6, "#ffd23a", 12); cy(S, -44, 5, -17, 1.2, 1.4, 1.4, "#ffec7a", 12); sp(GL, -44, 7.2, -17, 1.2, "#ffffff", 1, 6);
@@ -332,9 +337,10 @@ export function buildStage(K, P, X){
         }
     });
     // === ライドの レール（ふたすじ ＋ まくらぎ）===
-    { const step = 2.4, n = Math.floor(P.total / step), cx6 = SCN[6].cx;
+    { const step = 2.4, n = Math.floor(P.total / step), cx6 = SCN[6].cx, cx8 = SCN[8].cx, cx10 = SCN[10].cx;
         for(let i = 0; i < n; i++){ const s0 = i * step, A = P.at(s0), B = P.at(s0 + step), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), c = Math.cos(yaw), sn = Math.sin(yaw), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .05, pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2]));
-            { const lx6 = mx - SX - cx6; if(lx6 < 34 && lx6 > -36 && Math.abs(mz - SZ - HALL.zb) < 40) continue; }   // フォンデュの かわの なかは レールが ない（チーズの ながれに のって すべる）
+            { const lx6 = mx - SX - cx6; if(lx6 < 34 && lx6 > -36 && Math.abs(mz - SZ - HALL.zb) < 40) continue; }
+            { const l8 = mx - SX - cx8, l10 = mx - SX - cx10; if((l8 < 50 && l8 > -50 || l10 < 50 && l10 > -50) && Math.abs(mz - SZ - HALL.zb) < 40) continue; }   // まわしぐるま（ガラスの とおり）と ふうせんの そら（レールが ない）   // フォンデュの かわの なかは レールが ない（チーズの ながれに のって すべる）
             for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
             if(i % 1 === 0) box(S, mx, my + .02, mz, 2.6, .1, .3, "#6a4a2a", yaw); } }
 }

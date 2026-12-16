@@ -194,6 +194,11 @@ try:
 except ImportError:
     pass
 try:
+    from cheese_plus import L as _CP   # チーズいせき：12エリア化・せきぞう20・フィナーレ20（2026-12-16）
+    L.update(_CP)
+except ImportError:
+    pass
+try:
     from cheese_extra import L as _CX   # チーズいせき：せきぞう10パターン・フィナーレ・はんのう（2026-12-06）
     L.update(_CX)
 except ImportError:

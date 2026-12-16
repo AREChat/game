@@ -6,7 +6,7 @@ import {dfSeason} from "./df-date.js";
 import {TAU, clamp, ease} from "./df-xlib.js";
 import {ZONES} from "./df-data.js";
 import {confetti} from "./df-x-dropfx.js";
-import {propFree} from "./df-x-cheese-art.js";
+import {propFree, FIN} from "./df-x-cheese-art.js";
 const sn = Math.sin, cs = Math.cos;
 export const SEA = {
     spring: {jp: "はる", ic: "🌸", fog: [.56, .42, .32], amb: [.90, .78, .66], ids: ["sp1", "sp2", "sp3", "sp4"]},
@@ -66,6 +66,6 @@ const BURST = {
 };
 export function seasonFx(g, R, V, u, once){
     const list = BURST[R.csea]; if(!list) return;
-    list.forEach((b, i) => { if(V.k === b[0]) once("sea" + i, b[1], () => { g.sfx("sparkle"); g.ui.toast(b[4], 1800); confetti(R, b[2], b[3], "burst"); }); });
+    list.forEach((b, i) => { if(V.k === (b[0] === 7 ? FIN : b[0])) once("sea" + i, b[1], () => { g.sfx("sparkle"); g.ui.toast(b[4], 1800); confetti(R, b[2], b[3], "burst"); }); });
 }
 export const seasonLines = (sea) => SEA[sea].ids;
