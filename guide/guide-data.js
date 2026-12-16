@@ -167,6 +167,20 @@
     ex: []
   };
 
+  G["game16"] = {
+    goal: T("ヒーローコレクションRPG：3Dの島で、自分だけのヒーローを作って集め、パーティを組んで8つのステージを冒険するゲームです。", "Hero Collection RPG: create and collect your own heroes on a 3D island, form a party and adventure through 8 stages.", "英雄收藏RPG：在3D小岛上创造并收集自己的英雄，组成队伍挑战8个关卡。", "히어로 컬렉션 RPG: 3D 섬에서 나만의 히어로를 만들고 모아 파티를 짜 8개 스테이지를 모험해요."),
+    ctl: [
+      T("島：ヒーローをタップ／クリックで「はなす・ごはん・うたって・パーティ」。ドラッグで見まわし、2本指／ホイールでズーム。", "Island: tap/click a hero for Talk, Feed, Sing and Party. Drag to look around; pinch or use the wheel to zoom.", "小岛：点击英雄可进行聊天、喂食、唱歌、编队。拖动环视，双指/滚轮缩放。", "섬: 히어로를 탭/클릭하면 대화·식사·노래·파티. 드래그로 둘러보고 핀치/휠로 줌."),
+      T("バトル：画面のボタンで「たたかう・とくぎ・うたう・ぼうぎょ・どうぐ・にげる」。「オート」で おまかせ。", "Battle: use the on-screen buttons — Attack, Skill, Sing, Guard, Item, Flee. “Auto” plays for you.", "战斗：用屏幕按钮选择攻击、特技、唱歌、防御、道具、逃跑。“自动”可自动战斗。", "전투: 화면 버튼으로 공격·특기·노래·방어·도구·도망. ‘오토’로 자동 진행.")
+    ],
+    tips: [
+      T("「つくる」で、名前・性別（男・女・ひみつ）・声（男／女／赤ちゃん）・口ぐせ・歌・性格・見た目を決められます。声は Kokoro の音声です。", "In “Make”, choose a name, gender (boy/girl/secret), voice (male/female/baby), catchphrase, song, personality and looks. Voices come from Kokoro.", "在“创造”中可决定名字、性别、声音（男/女/宝宝）、口头禅、歌曲、性格和外观。声音来自Kokoro。", "‘만들기’에서 이름·성별·목소리(남/여/아기)·말버릇·노래·성격·외모를 정해요. 목소리는 Kokoro예요."),
+      T("ごはんをあげるとなかよしになります。なかよしのヒーロー同士は、バトルで「きずなコンボ」が出ます。", "Feeding heroes makes them friendlier. Close friends can land “Bond combos” in battle.", "喂食能增进感情。关系好的英雄在战斗中会触发“羁绊连击”。", "밥을 주면 친해져요. 친한 히어로끼리는 전투에서 ‘우정 콤보’가 나와요."),
+      T("使えない言葉（NGワード）は名前・よみがな・口ぐせに入れられません。ステージのボスをたおすと、あたらしいヒーローが なかまになります。", "Banned words can't be used in names, readings or catchphrases. Defeating a stage boss recruits a new hero.", "禁用词不能用于名字、读音和口头禅。击败关卡首领会有新英雄加入。", "금칙어는 이름·읽기·말버릇에 쓸 수 없어요. 스테이지 보스를 쓰러뜨리면 새 히어로가 동료가 돼요.")
+    ],
+    ex: []
+  };
+
   G["game15"] = {
     goal: T("ポコポコ太鼓：流れてくる音符に合わせて、たいこをたたくリズムゲームです。魂ゲージが旗（クリアライン）をこえたらクリア。", "Poko-Poko Drum is a rhythm game: hit the drum in time with incoming notes. Clear by pushing the soul gauge past the flag (clear line).", "咚咚太鼓：配合流动而来的音符敲鼓的节奏游戏。魂槽超过旗子（通关线）就算通关。", "포코포코 북: 흘러오는 음표에 맞춰 북을 치는 리듬 게임이에요. 혼 게이지가 깃발(클리어 라인)을 넘으면 클리어예요."),
     ctl: [
