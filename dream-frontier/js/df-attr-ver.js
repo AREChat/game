@@ -1,2 +1,2 @@
 // 自動生成（node tools/gen-attrver.js）。手で 書きかえない。アトラクションの 定義・専用コードが かわると ハッシュが かわり、あそんだ人の ✓が はずれる。
-export const ATTR_HASH = {"wheel":"13da75fa","sky":"78a2d089","drop":"90de31e2","randcoaster":"3bdc3af3","parade":"bc6a91be","mine":"d693c9dc","ghost":"edc4f412","splash":"34e61dcf","safari":"c100c10a","ship":"29f59cf5","cosmo":"0a7cde58","worldjet":"88dadaf9","sweets":"1b0871fc","aurora":"e048fd58","loop":"cab3ecde","cheese":"6f900346"};
+export const ATTR_HASH = {"wheel":"dfc1de85","sky":"ece79836","drop":"110ee6f8","randcoaster":"139a0ba2","parade":"37b38dcc","mine":"0dd78436","ghost":"6b25fbab","splash":"b6ac6348","safari":"e9e970b8","ship":"94b845b6","cosmo":"bbcbf3d9","worldjet":"b8dffec4","sweets":"86ed27c6","aurora":"066fcfb8","loop":"098e20a0","cheese":"142dc451"};

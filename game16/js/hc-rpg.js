@@ -214,7 +214,7 @@ export async function runStage(stageIdx, partyIds, rootEl){
     const r = await oneBattle(B, wi);
     if(r === "flee"){ res.flee = true; won = false; break; }
     if(r === "lose"){ won = false; break; }
-    B.foes.forEach((f) => { res.exp += f.d.exp; res.gold += f.d.gold; });
+    B.foes.forEach((f) => { res.exp += Math.round(f.d.exp * 1.5); res.gold += f.d.gold; });
     if(wi < stage.waves.length - 1){
       B.party.forEach((a) => { if(!a.ko){ a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * .18)); a.sp = Math.min(a.msp, a.sp + 3); } });
       log(X("つぎの てきが くる…", "More enemies are coming…", "下一批敌人来了…", "다음 적이 온다…")); await sleep(.6);
