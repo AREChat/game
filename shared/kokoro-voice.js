@@ -9,6 +9,7 @@
   const VOICES = {
     M0: {kv: "jm_kumo", sp: 1.0, pit: 1.0}, M1: {kv: "jm_kumo", sp: 0.96, pit: 0.9}, M2: {kv: "jm_kumo", sp: 1.06, pit: 1.1}, M3: {kv: "jm_kumo", sp: 0.84, pit: 0.8},
     F0: {kv: "jf_alpha", sp: 1.0, pit: 1.0}, F1: {kv: "jf_tebukuro", sp: 1.0, pit: 1.0}, F2: {kv: "jf_gongitsune", sp: 1.0, pit: 1.0}, F3: {kv: "jf_nezumi", sp: 1.1, pit: 1.12}, F4: {kv: "jf_alpha", sp: 1.06, pit: 1.1},
+    B0: {kv: "jf_nezumi", sp: 0.92, pit: 1.3},   // 赤ちゃん（ヒーローコレクションRPG）
     N0: {kv: "jf_tebukuro", sp: 0.98, pit: 0.96}   // ナレーション（だれの せりふでも ない 地の文）
   };
   const FEM_IDS = ["F0", "F1", "F2", "F4"], MAL_IDS = ["M0", "M1", "M2"];
@@ -35,7 +36,7 @@
     if(MAL_RE.test(who)) return MAL_IDS[h % MAL_IDS.length];
     return (h & 1) ? FEM_IDS[(h >>> 1) % FEM_IDS.length] : MAL_IDS[(h >>> 1) % MAL_IDS.length];
   }
-  const famOf = (vid) => (vid[0] === "F" || vid === "N0") ? "f" : "m";   // 1音の 声の ファミリー（m＝男の声 f＝女の声）
+  const famOf = (vid) => (vid[0] === "F" || vid[0] === "B" || vid === "N0") ? "f" : "m";   // 1音の 声の ファミリー（m＝男の声 f＝女の声）
 
   // ---- 読み上げる 文に ととのえる ----
   function norm(text){

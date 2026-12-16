@@ -312,6 +312,19 @@
       "tags": {"ja": ["ミニゲーム", "オフラインOK"], "en": ["Mini-games", "Offline OK"], "zh": ["小游戏", "可离线"], "ko": ["미니게임", "오프라인 OK"]}
     },
     {
+      "id": "game16", "genre": "rpg", "folder": "game16", "href": "game16/index.html", "emoji": "🦸", "c1": "#2a8ad8", "c2": "#f08ab8",
+      "order": 4, "isNew": true, "gamepad": false, "inGameLangs": ["ja", "en", "zh", "ko"],
+      "name": {"ja": "ヒーローコレクションRPG", "en": "Hero Collection RPG", "zh": "英雄收藏RPG", "ko": "히어로 컬렉션 RPG"},
+      "sub": {"ja": "3Dのしまで ヒーローを つくって あつめて ぼうけん！", "en": "Make and collect heroes on a 3D island, then go adventuring!", "zh": "在3D小岛上创造、收集英雄并去冒险！", "ko": "3D 섬에서 히어로를 만들고 모아 모험!"},
+      "desc": {
+        "ja": "3Dの小さな島で、自分だけのヒーロー（男・女・赤ちゃん）を作って暮らすコレクションRPG。名前・声（Kokoro）・口ぐせ・歌・性格を決めて、ごはんやおしゃべりでなかよくなろう。ヒーローたちとパーティを組んで8つのステージへ。NGワード判定つき、絵・名前・音楽はすべてオリジナル。",
+        "en": "A collection RPG on a small 3D island where you create and live with your own heroes (boy, girl or baby). Choose a name, a Kokoro voice, a catchphrase, a song and a personality, and grow closer through meals and chats. Form a party and head out to 8 stages. Comes with a banned-word filter; all art, names and music are original.",
+        "zh": "在3D小岛上创造并与自己的英雄（男孩・女孩・宝宝）一起生活的收藏RPG。决定名字、声音（Kokoro）、口头禅、歌曲和性格，通过吃饭和聊天增进感情。组成队伍挑战8个关卡。带有禁用词过滤，画面、名字和音乐全部原创。",
+        "ko": "3D 작은 섬에서 나만의 히어로(남자·여자·아기)를 만들어 함께 사는 컬렉션 RPG. 이름·목소리(Kokoro)·말버릇·노래·성격을 정하고 식사와 수다로 친해져요. 파티를 짜서 8개 스테이지로! 금칙어 필터가 있고, 그림·이름·음악은 모두 오리지널이에요."
+      },
+      "tags": {"ja": ["3D", "ヒーロー作り", "Kokoro声", "4か国語"], "en": ["3D", "Hero maker", "Kokoro voices", "4 languages"], "zh": ["3D", "角色创建", "Kokoro语音", "四语言"], "ko": ["3D", "히어로 만들기", "Kokoro 음성", "4개 국어"]}
+    },
+    {
       "id": "game13", "genre": "sim", "folder": "game13", "href": "game13/index.html", "emoji": "🌃", "c1": "#2a2f8a", "c2": "#c0408a",
       "order": 1, "isNew": true, "adult": true, "gamepad": true, "inGameLangs": ["ja", "en", "zh", "ko"],
       "name": {"ja": "20歳の冒険", "en": "Adventure at Twenty", "zh": "二十岁的冒险", "ko": "스무 살의 모험"},

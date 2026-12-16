@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ヒーローコレクションRPG｜ヒーローを つくって あつめて そだてる 3D RPG</title>
+<meta name="theme-color" content="#7ad0ff">
+<meta name="description" content="3Dの しまで 暮らす ヒーローを つくって、あつめて、そだてて、いっしょに ぼうけん！ こえ（男・女・赤ちゃん）・くちぐせ・うた・RPG。ぜんぶ オリジナル。">
+<script src="../shared/are-fnkey.js"></script>
+<script src="../shared/are-dock.js"></script>
+<script src="../shared/are-say.js"></script>
+<script src="../protect.js"></script><script src="../shared/are-sync.js?v=1"></script><script src="../shared/are-padmap.js"></script>
+<link rel="stylesheet" href="./css/hc.css">
+<script src="../shared/are-offline.js" defer></script>
+<script src="../shared/kokoro-voice.js"></script>
+<script src="./js/hc-lines.js"></script>
+</head>
+<body data-scr="title">
+<canvas id="cv" aria-label="3D"></canvas>
+<div id="bubbles" aria-hidden="true"></div>
+<button id="exitBtn" type="button" aria-label="back">← もどる</button>
+<button id="lgBtn" type="button" aria-label="language">日本語</button>
+
+<section id="title" class="scr">
+  <div class="logo"><span id="tTitle1" class="l1">ヒーロー</span><span id="tTitle2" class="l2">コレクション RPG</span></div>
+  <div class="kids" aria-hidden="true"><i>🦸</i><i>🧙</i><i>🛡️</i><i>🎤</i><i>👶</i></div>
+  <p id="tSub" class="sub"></p>
+  <div class="menu"><button id="bStart" type="button" class="big"></button><div class="row2b"><button id="bHelpT" type="button"></button><button id="bSetT" type="button"></button></div></div>
+  <p id="tNote" class="note"></p>
+</section>
+
+<div id="hud" hidden>
+  <div id="topbar"><span id="hGold"></span><span id="hDay"></span><span id="hCount"></span><button id="hSet" type="button" aria-label="settings">⚙️</button></div>
+  <nav id="nav"><button id="navHeroes" type="button"></button><button id="navAdv" type="button"></button><button id="navShop" type="button"></button><button id="navDex" type="button"></button><button id="navNews" type="button"></button><button id="navMake" type="button"></button></nav>
+</div>
+<div id="btl" hidden></div>
+<div id="panel" hidden><div id="pbox" class="pbox"></div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="./js/hc-main.js"></script>
+</body>
+</html>

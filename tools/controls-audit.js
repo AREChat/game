@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const GAMES = {
   "game": ["game"], "game2": ["game2"], "starweaver": ["game4/starweaver"], "card": ["game4/card"], "blocks": ["game5/blocks"], "mystery": ["game6"], "offline": ["game7"], "game8": ["game8"],
-  "game9": ["game9"], "game10": ["game10"], "game11": ["game11"], "game12": ["game12"], "game13": ["game13"], "game14": ["game14"], "game15": ["game15"], "dream": ["dream-frontier"]
+  "game9": ["game9"], "game10": ["game10"], "game11": ["game11"], "game12": ["game12"], "game13": ["game13"], "game14": ["game14"], "game15": ["game15"], "game16": ["game16"], "dream": ["dream-frontier"]
 };
 const SHARED = ["shared/are-fnkey.js", "shared/are-pad.js"];
 function files(dir){ const out = []; const w = (d, depth) => { if(depth > 3) return; for(const f of fs.readdirSync(d)){ if(f.startsWith(".") || f === "node_modules" || f === "voice" || f === "img" || f === "audio" || f === "bgm") continue; const p = path.join(d, f), st = fs.statSync(p); if(st.isDirectory()) w(p, depth + 1); else if(/\.(html|js|mjs)$/.test(f) && st.size < 3e6 && !/\.min\.|wasm|bundle|vendor|three/.test(f)) out.push(p); } }; w(path.join(ROOT, dir), 0); return out; }
