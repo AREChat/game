@@ -86,6 +86,18 @@ export function buildSweets(K){
     { const m = model("tgtJelly"), p = m.prims; sph(p, 0, .85, 0, 1.15, "#59f0a0", .82, 10); cyl(p, 0, 0, 0, 1.15, 1.2, .25, "#2fb878", 10); sph(p, -.38, 1.05, .95, .2, "#1a2a3a"); sph(p, .38, 1.05, .95, .2, "#1a2a3a"); sph(p, 0, 1.9, 0, .22, "#ff3a5c"); sph(p, -.3, 1.1, 1.05, .07, "#ffffff"); sph(p, .46, 1.1, 1.05, .07, "#ffffff"); }
     { const m = model("tgtGold"), p = m.prims; sph(p, 0, 1, 0, 1.0, "#ffd24a", 1, 10); for(let k = 0; k < 5; k++){ const a = k / 5 * TAU; box(p, Math.cos(a) * 1.2, 1 + Math.sin(a) * 1.2, 0, .5, .5, .5, "#fff09a", 0, 0, a); } sph(p, 0, 1, .55, .55, "#fff7c0"); }
     { const m = model("blastercar"), p = m.prims; box(p, -1.1, .3, -1.9, 2.2, .7, 3.8, "#ff9ac4"); box(p, -.9, .95, -1.6, 1.8, .5, 2.4, "#fff7fb"); sph(p, 0, 1.5, -.7, 1.2, "#bfeaff", .8, 10); cyl(p, .9, .8, .5, .12, .12, 1.8, "#9af0d0", 6); p[p.length - 1].rx = Math.PI / 2; sph(p, 0, .05, 0, 2.3, "#ffe9a0", .08, 10); }
+    // ---- ゴール：さいごの まっすぐに ゴールゲートと おかしの ひろばを おく（のりおわりの まえが すかすかに ならないように）----
+    { const e = frameAt(P, P.total - 4), ex = P.at(P.total - 1)[0], ez = P.at(P.total - 1)[2], ahead = (d, k) => [ex + e.n * d + e.c * k, ez + e.c * d - e.n * k];
+        // ゴール ゲート（ゆっくり くぐる）
+        { const g = frameAt(P, P.total - 22); for(const k of [-8, 8]){ for(let q = 0; q < 14; q++) cyl(S, g.x + g.c * k, q * .9, g.z - g.n * k, .55, .55, .92, q % 2 ? "#ffffff" : "#ff4a6a", 7); }
+            box(S, g.x, 12.6, g.z, 18, 1.6, 1.4, "#ffe04a", g.yaw); box(S, g.x, 14.2, g.z, 14, 1.2, 1.2, "#ff9ac4", g.yaw); for(let q = 0; q < 7; q++) sph(S, g.x + g.c * (-6 + q * 2), 15.6, g.z - g.n * (-6 + q * 2), .7, PAL[q % PAL.length]);
+            for(const k of [-8, 8]) sph(GL, g.x + g.c * k, 13.2, g.z - g.n * k, 2.4, "#fff09a"); for(let q = 0; q < 5; q++) sph(GL, g.x + g.c * (-6 + q * 3), 12.2, g.z - g.n * (-6 + q * 3), .9, "#ffffff"); }
+        // 正面の ごうかな ケーキと、まわりの おかし
+        { const [x, z] = ahead(46, 0); cake(x, z, 1.9); }
+        for(const side of [-1, 1]){ { const [x, z] = ahead(30, side * 26); cake(x, z, 1.1); } { const [x, z] = ahead(62, side * 22); cake(x, z, 1.4); } }
+        for(let d = 14; d <= 80; d += 9 + rnd() * 5){ for(const side of [-1, 1]){ const [x, z] = ahead(d, side * (13 + rnd() * 24)), q = rnd();
+            if(q < .34) lolly(x, z, 6 + rnd() * 5, 2.4 + rnd(), PAL[(rnd() * 7) | 0], "#ffffff", rnd() * 3); else if(q < .62) creamTree(x, z, .9 + rnd() * .8); else if(q < .84) macaron(x, z, 1.2 + rnd(), PAL[(rnd() * 7) | 0]); else donut(x, z, 3 + rnd() * 2, 0); } }
+        for(let q = 0; q < 10; q++){ const [x, z] = ahead(10 + q * 8, (rnd() - .5) * 60); sph(GL, x, 1.6 + rnd() * 1.4, z, .5 + rnd() * .3, PAL[(rnd() * 7) | 0]); } }
 }
 
 // ---------------- ③ オーロラの 舞台 ----------------
