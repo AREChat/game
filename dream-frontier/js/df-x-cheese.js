@@ -36,12 +36,13 @@ let RP = null, QP = null;   // ライドの みち、キューの みち
 function ensure(){
     if(RP) return;
     const zb = HALL.zb, pts = [[stationPt()[0] + EXT, zb, 0], stationPt()], start = [];   // ステーションの うしろ（会場の なか）まで レールを のばす：のりこんだ ときに バックで さがれる
-    SCN.forEach((sc, k) => { start.push(k === 0 ? 1 : pts.length - 1); if(k === 0) pts.push([sc.cx + 50, zb, 0]); for(const p of sc.pts) pts.push([sc.cx + p[0], zb + p[1], p[2]]); pts.push([sc.cx - 50, zb, 0]); });
-    const P = makePath(pts.map((q) => [q[0] + SX, q[1] + SZ, q[2]]), false, 12), sb = start.map((i) => P.len[i * 12]); sb.push(P.total);
+    const endI = [];
+    SCN.forEach((sc, k) => { if(k >= 14) pts.push([sc.cx + 50, zb, 0]); start.push(k === 0 ? 1 : pts.length - 1); if(k === 0) pts.push([sc.cx + 50, zb, 0]); for(const p of sc.pts) pts.push([sc.cx + p[0], zb + p[1], p[2]]); pts.push([sc.cx - 50, zb, 0]); endI.push(pts.length - 1); });
+    const P = makePath(pts.map((q) => [q[0] + SX, q[1] + SZ, q[2]]), false, 12), sb = start.map((i) => P.len[i * 12]), eb = endI.map((i) => P.len[i * 12]); sb.push(P.total);
     // しかけの ために ゆっくり なる ところ（ホールド）を ならした ときの すすみぐあい
     const tab = SCN.map((sc, k) => { const N = 120, cum = [0], w = (tau) => { let v = 1; for(const [a, b] of sc.holds) v -= ease((tau - (a - .04)) / .04) * (1 - ease((tau - b) / .04)); for(const [a, b, m] of sc.boost || []) v *= 1 + (m - 1) * ease((tau - a) / .03) * (1 - ease((tau - b) / .03)); if(k === 0) v *= ease(tau / .08); if(k === FIN) v *= Math.max(.03, 1 - ease((tau - .88) / .12)); return Math.max(0, v); };   // boost：すすむ 速さを ばいに する（きゅうこうか）／さいごの 場面は でぐちの ステーションで ゆっくり とまる
         for(let i = 1; i <= N; i++) cum.push(cum[i - 1] + w((i - .5) / N)); const tot = cum[N]; return cum.map((c) => c / tot); });
-    RP = {P, sb, tab, total: 0};
+    RP = {P, sb, eb, tab, total: 0};
     const q = queuePts().map((p) => [p[0] + SX, p[1] + SZ, p[2]]); QP = makePath(q, false, 10);
 }
 const prog = (k, tau) => { const T = RP.tab[k], f = clamp(tau, 0, 1) * 120, i = Math.min(119, f | 0); return lerp(T[i], T[i + 1], f - i); };
@@ -234,10 +235,10 @@ function setStat(R){ const n = (R.st | 0), d = LINES["st" + n][2]; T4.fire0 = 15
 const yo3 = (u) => u < T3.fall0 ? 0 : u < T3.bot ? -9 * Math.pow((u - T3.fall0) / (T3.bot - T3.fall0), 2) : u < T3.rise0 ? -9 + .1 * Math.sin((u - T3.bot) * 3) : -9 * (1 - ease((u - T3.rise0) / (T3.rise1 - T3.rise0)));
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
-    if(rt >= 0){ k = FIN; for(const i of R.ro) if(rt < R.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - R.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.sb[k + 1] - RP.sb[k]) * prog(k, tau); }
+    if(rt >= 0){ k = FIN; for(const i of R.ro) if(rt < R.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - R.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.eb[k] - RP.sb[k]) * prog(k, tau); }
     let bk = 0, lk = 0, kick = 0;
     if(k === 0){   // いきなり バックに はいって、うしろの おおきな チーズに ぶつかる → あわてて ぜんしんで にげる
-        const D0 = BUMP - 1.0, tE = clamp((u - D0) / (SCN[0].d - D0), 0, 1); s = RP.sb[0] + (RP.sb[1] - RP.sb[0]) * prog(0, tE);
+        const D0 = BUMP - 1.0, tE = clamp((u - D0) / (SCN[0].d - D0), 0, 1); s = RP.sb[0] + (RP.eb[0] - RP.sb[0]) * prog(0, tE);
         bk = u < .9 ? 0 : u < BUMP ? Math.pow((u - .9) / (BUMP - .9), 2) : 1 - ease(clamp((u - BUMP) / 2.8, 0, 1)); s -= BK * bk;
         lk = Math.PI * ease(clamp((u - 3.0) / .9, 0, 1)) * (1 - ease(clamp((u - 7.8) / 1.0, 0, 1))) - .55 * Math.PI * ease(clamp((u - 11.5) / .9, 0, 1)) * (1 - ease(clamp((u - 14.6) / .9, 0, 1)));
         kick = u > BUMP ? Math.exp(-(u - BUMP) * 2.4) : 0; }
@@ -293,7 +294,7 @@ function rideState(R, t){
 // ---------- 場面0：バックで ぶつかって、おおきな チーズに おいかけられる ----------
 // チーズの いち（みちの s）。ぶつかるまでは うしろに とまっていて、ぶつかったら ころがって ジープを おいかける。さいごは ジープの よこを ぬけて、まえの ゲートに ぶつかる
 function wheel0(V){
-    const u = V.u, sb0 = RP.sb[0], sw0 = sb0 - BK - 1.6 - WR, crashS = RP.sb[1] - 7, sv = V.s;
+    const u = V.u, sb0 = RP.sb[0], sw0 = sb0 - BK - 1.6 - WR, crashS = RP.eb[0] - 7, sv = V.s;
     const gm = u < 9 ? G0 : lerp(G0, -16, ease((u - 9) / 13)), chase = sw0 + .5 * 3.6 * Math.pow(Math.max(0, u - BUMP - .6), 2);
     const sw = u <= BUMP + .6 ? sw0 : Math.max(sw0, Math.min(chase, sv - gm)), gap = sv - sw, lat = 4.4 * Math.exp(-Math.pow(gap / 8, 2)) * ease(clamp((u - 9) / 3, 0, 1));
     return {sw, gap, lat, crashS, sw0, rolling: u > BUMP + .6};
@@ -307,7 +308,7 @@ const BOUL = {1: [3.5, 17], 4: [4, 16], 6: [3, 14.5]};      // 場面 → いわ
 const SPK = {u0: 19.6, uC: 21.4, end: 25.2};                 // 場面1：「とげとげの わなが でたわー！」 ゆかから とげが ぴょこぴょこ
 const WB = {uL: 30.2, dt: 1.05, gap: .22};                    // 場面1：「かべが くずれるー！ ぬけろー！」 かべが ドミノみたいに たおれて くだける
 const PIT = {uV: 7.4, uJ0: 8.9, uJ1: 10.7};                    // 場面4：「おとしあなだー！ ミミ、ジャンプ！」 おとしあなの うえを ジャンプ
-const sAt = (k, u) => RP.sb[k] + (RP.sb[k + 1] - RP.sb[k]) * prog(k, clamp(u / SCN[k].d, 0, 1));
+const sAt = (k, u) => RP.sb[k] + (RP.eb[k] - RP.sb[k]) * prog(k, clamp(u / SCN[k].d, 0, 1));
 function wallZone(){ ensure(); const s = sAt(1, WB.uL + 1.0); return [s - 7.4, s + 7.4, s]; }
 const BOOMS = ["ガタガタッ！", "ドスン！", "ゴゴゴゴッ！", "ひゃあっ！", "ガクン！", "ぐらぐらっ！"];
 function boulder(V){
@@ -583,7 +584,7 @@ const vib = (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_e)
 Object.assign(FX, plusFx({boom, flash, vib})); Object.assign(FX, kitFx({boom, flash}));   // 7〜10 の こうかおん
 const VC = {pp, boom, flash, vib: (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_e){} }};   // しかけ（df-x-cheese-vari.js）に わたす どうぐ
 function gags(g, R, D, V, T){
-    const k = V.k, u = V.u, sb = RP.sb[k], sl = RP.sb[k + 1] - RP.sb[k], sv = V.s, tau = V.tau; if(k < 0) return;
+    const k = V.k, u = V.u, sb = RP.sb[k], sl = RP.eb[k] - RP.sb[k], sv = V.s, tau = V.tau; if(k < 0) return;
     if(isNorm(k)) variDyn(VC, g, R, D, V, T, u * SCN[k].dr / SCN[k].d);
     if(k === 1) wallGags(D, V, T); else if(k === 4) pitGag(D, V, T); else if(k === 6) trickGag(D, V, T);
     if(k === 0){   // バックで おおきな チーズに ぶつかって、ころがる チーズに おいかけられる！
@@ -696,7 +697,7 @@ function gags(g, R, D, V, T){
             if(j >= 1 && off === 0){ D.push({m: "ch_gear", x: cx - fwd[0] * .5, y: cy + .6, z: cz - fwd[1] * .5, yaw: yj, rx: T * 9, sx: .5, sy: .5, sz: .5}); stars(D, cx, cy + 1.3, cz, T, 5, .5, .4); }   // ハンドルは はぐるまの かたち
         }
         // ねずみ：がけの いわの うえから ハンマーで カキーン！（ジープの よこ）
-        { const sHit = RP.sb[5] + (RP.sb[6] - RP.sb[5]) * prog(5, T5.hit / SCN[5].d), ph = pp(sHit + .4, -3.9, 0), hit = u - T5.hit;
+        { const sHit = RP.sb[5] + (RP.eb[5] - RP.sb[5]) * prog(5, T5.hit / SCN[5].d), ph = pp(sHit + .4, -3.9, 0), hit = u - T5.hit;
             if(u > 33.4){ D.push({m: "ch_gcheese", x: ph.x, y: ph.y + .1, z: ph.z, yaw: 0, sx: .9, sy: .55, sz: .9}); const raise = clamp((u - 34.2) / 1.4, 0, 1), swing = clamp((u - (T5.hit - .22)) / .22, 0, 1);
                 const ang = hit < -.22 ? -1.7 * ease(raise) : lerp(-1.7, .8, swing) + (hit > .3 ? Math.sin(hit * 9) * Math.exp(-hit * 4) * .15 : 0);
                 Mouse(D, ph.x, ph.y + .55 + Math.abs(Math.sin(T * 6)) * .06, ph.z, ph.yaw + Math.PI / 2 + .6, 1.1);
