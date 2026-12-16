@@ -5,7 +5,9 @@
 //  10 ふわふわ ふうせんの そら：ふうせんで のぼる → ねずみが ふうせんを ぷすっ → かさの ねこ → ほしを キャッチ。 BGM は きせつげんてい
 //  ぜんぶ オリジナル。 いきものは ねこ・ねずみ（どうぶつ）だけ。 ほかの いきものは でません。
 import {TAU, clamp, lerp, ease} from "./df-xlib.js";
+import {LG, PHYS} from "./df-x-cheese-plusart.js";   // ライドの ばんごう ↔ ろんりばんごう（9＝おまつり 10＝そら は ろんりばんごう。 ほしぞら・おかしの もり は 11・12）
 
+const SHOOT = [6.2, 14.4, 25.6];   // ほしぞらの トンネル：ながれぼしの じこく
 const sn = Math.sin, cs = Math.cos, sm = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 export const P7 = {hold0: 15.1, spot0: 16.0, pick: 20.2, open: 20.5, shut: 24.1, cen: 24.9, pass: 27.6, ahead: 13.5};   // とびらの かべは ジープが とまる ばしょの 13.5m さき
 export const P8 = {run0: 5.5, btn: 14.2, trip: 20.0, bub: 23.5, pop: 26.4, slide0: 30.4, slide1: 36.1};
@@ -29,6 +31,7 @@ const RAIN = [[1, .5, .8], [.4, .8, 1], [1, .9, .3], [.6, 1, .6]];
 
 // ---- ライドの じょうたい（カメラ・ゆれ）：rideState から よばれる。 u：場面の なかの びょう ----
 export function plusState(k, u, R){
+    k = LG[k] || k;
     let psi = 0, roll = 0, fov = 70, yOff = 0, pitch = 0, kick = 0, shake = false;
     if(k === 7){
         fov = 72; if(u > P7.pick + .1 && u < P7.pick + 1.6) kick = Math.max(kick, .45 * Math.exp(-(u - P7.pick - .1) * 2.6));
@@ -41,6 +44,10 @@ export function plusState(k, u, R){
         if(u > P8.btn && u < P8.btn + 1.0) kick = Math.max(kick, .3 * Math.exp(-(u - P8.btn) * 3));
         if(u > P8.slide0 && u < P8.slide0 + 1.0) kick = Math.max(kick, .4 * Math.exp(-(u - P8.slide0) * 3));
         shake = u > P8.slide0 + .3 && u < P8.slide1;
+    } else if(k === 11){
+        fov = 72; roll = .03 * sn(u * .9);
+    } else if(k === 12){
+        fov = 71; roll = .04 * sn(u * 1.1 + 1);
     } else if(k === 9){
         fov = 72; roll = .035 * sn(u * 1.1); if(u > P9.fire[0] - .1 && u < P9.fire[0] + .5) kick = .2;
     } else if(k === 10){
@@ -53,11 +60,13 @@ export function plusState(k, u, R){
 }
 
 // ---- セリフの よてい（場面の なかの びょう）----
-export function plusEvents(R, at){
+export function plusEvents(R, at0){
+    const at = (L, u, id) => at0(PHYS[L], u, id);
     const dr = R && R.dr | 0, out = ["d7l1", "d7r1", "d7c1"][dr], o2 = ["d7l2", "d7r2", "d7c2"][dr], o3 = ["d7l3", "d7r3", "d7c3"][dr];
     at(7, 2.4, "d7a"); at(7, 8.2, "d7b"); at(7, P7.hold0 + 1.2, "d7d"); at(7, P7.open + .5, out); at(7, P7.open + 3.1, o2); at(7, P7.open + 6.0, o3); at(7, 30.4, "d7e");
     at(8, 1.6, "d8a"); at(8, 4.4, "d8b"); at(8, P8.run0 + 2.4, "d8c"); at(8, 11.2, "d8d"); at(8, P8.btn - .6, "d8e"); at(8, P8.btn + 2.2, "d8f"); at(8, P8.trip + .2, "d8g"); at(8, P8.trip + 3.2, "d8h"); at(8, P8.bub + .4, "d8i"); at(8, P8.slide0 - .3, "d8j"); at(8, P8.slide0 + 2.3, "d8k");
     at(9, 1.4, "d9a"); at(9, 5.6, "d9b"); at(9, P9.fl0 + .6, "d9e"); at(9, P9.fl0 + 4.6, "d9c"); at(9, P9.fl0 + 7.4, "d9d"); at(9, 18.2, "d9f"); at(9, P9.fire[0] + .2, "d9g"); at(9, 29.6, "d9h");
+    at(11, 2.2, "d11a"); at(11, 11.5, "d11b"); at(11, 22.5, "d11c"); at(12, 2.2, "d12a"); at(12, 11.5, "d12b"); at(12, 22.5, "d12c");
     at(10, 1.2, "d10a"); at(10, 5.2, "d10b"); at(10, 11.4, "d10c"); at(10, P10.pop0 + .2, "d10d"); at(10, 19.2, "d10e"); at(10, P10.umb + 1.2, "d10f"); at(10, P10.star + .4, "d10g"); at(10, 29.2, "d10h"); at(10, 31.6, "d10i");
 }
 
@@ -114,16 +123,23 @@ export function plusFx(C){
         once("star", P10.star, () => { g.sfx("chime"); g.sfx("sparkle"); boom(R, "ほし キャッチ！"); flash(R, .3, "#ffe27a"); });
         once("dn", 29.0, () => g.sfx("lift")); once("end", 33.2, () => { g.sfx("plop"); g.sfx("chime"); });
     };
-    return FX;
+    // ---- 9（ろんり11）ほしぞらの トンネル／ろんり12 おかしの もりの みち ----
+    FX[11] = (g, R, V, u, once) => { for(let q = 0; q < 3; q++) once("sh" + q, SHOOT[q], () => { g.sfx("sparkle"); if(q === 1) boom(R, "シュッ！"); }); once("tw", 9.0, () => g.sfx("chime")); };
+    FX[12] = (g, R, V, u, once) => { for(let q = 0; q < 5; q++) once("pop" + q, 5 + q * 4.6, () => g.sfx(q % 2 ? "plop" : "boing")); once("fin", 24.0, () => { g.sfx("chime"); flash(R, .25, "#ffe0f0"); }); };
+    const OUT = {}; for(const L of Object.keys(FX)) OUT[PHYS[L] || L] = FX[L];
+    return OUT;
 }
 
 // ---- 場面ごとの かざり・しかけ（ゆれる もの・うごく もの）----
 export function plusGags(C, k, g, R, D, V, T){
     const {pp, sAt, prog, RP, Cat, Mouse, stars, SPR} = C, u = V.u, sb = RP().sb[k], sl = RP().sb[k + 1] - sb, sv = V.s, sea = R.csea || "winter";
-    if(k === 7) doors(C, g, R, D, V, T);
-    else if(k === 8) drum(C, g, R, D, V, T);
-    else if(k === 9) festival(C, g, R, D, V, T, sea);
-    else if(k === 10) sky(C, g, R, D, V, T, sea);
+    const lk = LG[k] || k;
+    if(lk === 7) doors(C, g, R, D, V, T);
+    else if(lk === 8) drum(C, g, R, D, V, T);
+    else if(lk === 9) festival(C, g, R, D, V, T, sea);
+    else if(lk === 10) sky(C, g, R, D, V, T, sea);
+    else if(lk === 11) tunnel(C, g, R, D, V, T, SHOOT);
+    else if(lk === 12) forest(C, g, R, D, V, T);
 }
 
 function doors(C, g, R, D, V, T){
@@ -205,7 +221,7 @@ function drum(C, g, R, D, V, T){
 }
 
 function festival(C, g, R, D, V, T, sea){
-    const {pp, sAt, Cat, Mouse, stars} = C, u = V.u, col = FLOAT_COL[sea] || [1, .8, .5], sX = sAt(9, 10.9) + 12.5, fw = FIREWORK[sea] || FIREWORK.winter;
+    const {pp, sAt, Cat, Mouse, stars} = C, u = V.u, col = FLOAT_COL[sea] || [1, .8, .5], sX = sAt(11, 10.9) + 12.5, fw = FIREWORK[sea] || FIREWORK.winter;
     // ちょうちんの はたらき：ゆらゆら
     for(let i = 0; i < 12; i++){ const sP = V.s + 2 + i * 5, side = i % 2 ? 1 : -1, p = pp(sP, side * 10, 6.7 + sn(T * 2 + i) * .15); D.push({m: "ch_lan", x: p.x, y: p.y, z: p.z, yaw: T + i, sx: 1.2, sy: 1.2, sz: 1.2}); }
     // おみこし パレード（ジープの まえを よこぎる）
@@ -251,4 +267,21 @@ function sky(C, g, R, D, V, T, sea){
         if(caught && t < 2) for(let q = 0; q < 22; q++){ const a = q / 22 * TAU; star(D, V.x + cs(a) * t * 3.4, V.y + 2.5 + sn(a * 2) * t * 1.6, V.z + sn(a) * t * 3.4, .45, RAIN[q % 4], Math.max(0, 1 - t / 2)); } } }
     // ゆらゆら ひかる ほこり（くもの かけら）
     for(let q = 0; q < 26; q++){ const f = (T * .1 + q * .0385) % 1, a = q * 2.4, p = pp(sv + f * 30, cs(a) * 9, 1 + sn(a) * 7); glow(D, p.x, p.y, p.z, 1.6, .8, [1, 1, 1], .3 * sn(f * 3.14)); }
+}
+
+// ---- ほしぞらの トンネル：ながれぼしが よこぎる／ほしが またたく ----
+function tunnel(C, g, R, D, V, T, SH){
+    const {pp, sAt} = C, u = V.u;
+    for(let q = 0; q < 3; q++){ const w = (u - SH[q]) / 2.2; if(w < 0 || w > 1) continue; const s0 = sAt(9, SH[q] + 1.1), p = pp(s0 + 8, (q % 2 ? 1 : -1) * 7 * (1 - w * 2), 4 + 6 * (1 - w));
+        for(let j = 0; j < 7; j++){ const f = j / 7; glow(D, p.x + sn(p.yaw) * 0, p.y + f * 1.2, p.z, .9 - f * .6, .5 - f * .3, [1, .95, .7], .9 * (1 - f) * (1 - w * .5)); }
+        star(D, p.x, p.y, p.z, .7, [1, 1, .8], .95); }
+    for(let i = 0; i < 40; i++){ const f = (u * .12 + i * .0617) % 1, p = pp(V.s + 4 + f * 24, ((i * 37) % 13 - 6) * .9, 3.2 + (i * 53) % 7 * .7); star(D, p.x, p.y, p.z, .22 + (i % 3) * .08, i % 4 ? [1, .95, .8] : [.7, .9, 1], .4 + .5 * Math.abs(sn(T * 2 + i)) * sm(f * 4) * (1 - sm((f - .75) * 4))); }
+}
+// ---- おかしの もりの みち：ポンポン はねる キノコと、ふわふわ とぶ かし ----
+function forest(C, g, R, D, V, T){
+    const {pp} = C, u = V.u;
+    for(let i = 0; i < 36; i++){ const f = (T * .08 + i * .0278) % 1, a = i * 2.399, p = pp(V.s + 1 + f * 22, ((i * 29) % 15 - 7) * .8, 6 - f * 5.5 + sn(a + T) * .3); glow(D, p.x, p.y, p.z, .32, .32, [[1, .6, .8], [.6, .85, 1], [.8, 1, .6], [1, .9, .5]][i % 4], .8 * sm(f * 5) * (1 - sm((f - .8) * 5))); }
+    for(let q = 0; q < 5; q++){ const w = u - (5 + q * 4.6); if(w < 0 || w > 1.2) continue; const p = pp(V.s + 7 + q * 2.2, (q % 2 ? 1 : -1) * 5.5, 1.2 + 1.8 * sn(w / 1.2 * Math.PI));
+        D.push({m: "ch_mush", x: p.x, y: p.y, z: p.z, yaw: p.yaw, sx: 1.6, sy: 1.6 + .5 * sn(w * 7), sz: 1.6});
+        star(D, p.x, p.y + 1.6, p.z, .5, [1, .9, .5], .9 * (1 - w / 1.2)); }
 }
