@@ -222,7 +222,7 @@ export function createWorld(canvas){
   W.talk = (id, sec) => { const n = W.heroes.get(id); if(n) n.userData.ai.talk = sec; };
   W.focus = (id) => { const n = id && W.heroes.get(id); cam.follow = n || null; if(n){ cam.goal.d = 7.5; cam.goal.el = .38; } else { cam.goal.d = 19; cam.goal.el = .72; cam.goal.tx = 0; cam.goal.ty = 1; cam.goal.tz = 0; } };
   // ---- tween / えふぇくと ----
-  W.tween = (sec, fn) => new Promise((res) => { W.tweens.push({t: 0, d: Math.max(.001, sec), fn, res}); });
+  W.tween = (sec, fn) => new Promise((res) => { W.tweens.push({t: 0, d: Math.max(.001, sec / (window.__hcSpeed || 1)), fn, res}); });
   W.wait = (sec) => W.tween(sec, () => {});
   const dotTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
   W.burst = (pos, col, n, speed, up) => {

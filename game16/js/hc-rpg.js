@@ -1,6 +1,6 @@
 // ===== ヒーローコレクションRPG：バトル（ターン制）=====
 import {S, hero, stats, gainXp, save, addBond, bond, poolLeft, addNews} from "./hc-save.js";
-import {CLASSES, SKILLS, SONG_FX, ENEMIES, STAGES, FOODS} from "./hc-data.js";
+import {CLASSES, SKILLS, SONG_FX, ENEMIES, STAGES, FOODS, EXP_MUL} from "./hc-data.js";
 import {X, nm, esc, fmt} from "./hc-text.js";
 import * as A from "./hc-audio.js";
 import {setEmo, T} from "./hc-3d.js";
@@ -15,7 +15,7 @@ export const isAuto = () => auto;
 
 function mkAlly(h, node){ const s = stats(h); return {h, node, hp: Math.max(1, Math.min(h.hp || s.hp, s.hp)), mhp: s.hp, sp: Math.min(h.sp || s.sp, s.sp), msp: s.sp, st: s, buff: {atk: 0, def: 0, regen: 0}, ko: false, guard: false, ally: true};
 }
-function mkFoe(id, node){ const d = ENEMIES[id]; return {id, d, node, hp: d.hp, mhp: d.hp, st: {atk: d.atk, def: d.def, spd: d.spd, mag: d.atk}, stun: 0, ko: false, buff: {atk: 0, def: 0, regen: 0}, ally: false}; }
+function mkFoe(d, node){ const id = d.id; return {id, d, node, hp: d.hp, mhp: d.hp, st: {atk: d.atk, def: d.def, spd: d.spd, mag: d.atk}, stun: 0, ko: false, buff: {atk: 0, def: 0, regen: 0}, ally: false}; }
 const nameOf = (u) => u.ally ? u.h.name : nm(u.d.n);
 
 // ---------- HUD ----------
@@ -92,7 +92,7 @@ async function useSong(B, u){
   const fx = SONG_FX[u.h.song] || SONG_FX.s1, cost = u.h.cls === "singer" ? 3 : 5; u.sp -= cost;
   log("♪ " + nm(fx.n)); floatText(u, fx.icon + "♪", "buff"); W.hop(u.h.id);
   setEmo(u.node, "h"); u.node.userData.ai.talk = 5;
-  A.stopVoice(); await A.sing(u.h, u.h.song, {lines: auto ? 1 : 2, onLine: (i, t) => log("♪ " + t)});
+  A.stopVoice(); if(!(window.__hcSpeed > 1)) await A.sing(u.h, u.h.song, {lines: auto ? 1 : 2, onLine: (i, t) => log("♪ " + t)});
   const bonus = u.h.cls === "singer" ? 1.5 : 1, foes = B.foes.filter((f) => !f.ko), allies = B.party.filter((a) => !a.ko);
   await sleep(auto ? 1.6 : 5.5);
   if(fx.fx === "atk"){ allies.forEach((a) => { a.buff.atk = 3; floatText(a, "⚔️UP", "buff"); }); }
@@ -205,16 +205,16 @@ export async function runStage(stageIdx, partyIds, rootEl){
   let B = null; let won = true;
   for(let wi = 0; wi < stage.waves.length; wi++){
     document.getElementById("bWave").textContent = "WAVE " + (wi + 1) + "/" + stage.waves.length;
-    const defs = stage.waves[wi].map((id) => Object.assign({id}, ENEMIES[id]));
+    const mu = stage.mul || {hp: 1, atk: 1}, defs = stage.waves[wi].map((id) => { const e = ENEMIES[id]; return Object.assign({id}, e, {hp: Math.round(e.hp * mu.hp), atk: Math.round(e.atk * mu.atk)}); });
     const bn = W.battleSetup(hs, defs, stage);
     if(!B){ B = {party: hs.map((h, i) => mkAlly(h, bn.party[i])), foes: [], turn: 0, cur: -1}; } else { B.party.forEach((a, i) => { a.node = bn.party[i]; a.node.userData.base = a.node.position.clone(); if(a.ko){ a.node.rotation.z = Math.PI / 2; a.node.position.y = .35; } }); }
-    B.foes = defs.map((d, i) => { const f = mkFoe(d.id, bn.foes[i]); S.dex.foes[d.id] = 1; return f; });
+    B.foes = defs.map((d, i) => { const f = mkFoe(d, bn.foes[i]); S.dex.foes[d.id] = 1; return f; });
     paint(B); await sleep(.4);
     if(defs[0].boss){ log(X("ボスが あらわれた！", "A boss appears!", "首领出现了！", "보스가 나타났다!")); A.sfx("crit"); } 
     const r = await oneBattle(B, wi);
     if(r === "flee"){ res.flee = true; won = false; break; }
     if(r === "lose"){ won = false; break; }
-    B.foes.forEach((f) => { res.exp += Math.round(f.d.exp * 1.5); res.gold += f.d.gold; });
+    B.foes.forEach((f) => { res.exp += Math.round(f.d.exp * EXP_MUL); res.gold += f.d.gold; });
     if(wi < stage.waves.length - 1){
       B.party.forEach((a) => { if(!a.ko){ a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * .18)); a.sp = Math.min(a.msp, a.sp + 3); } });
       log(X("つぎの てきが くる…", "More enemies are coming…", "下一批敌人来了…", "다음 적이 온다…")); await sleep(.6);
@@ -226,7 +226,7 @@ export async function runStage(stageIdx, partyIds, rootEl){
   const live = B ? B.party : [];
   // ヒーローの けつか を もどす
   live.forEach((a) => { const h = a.h; h.hp = Math.max(1, Math.round(a.mhp * (a.ko ? .3 : Math.max(.3, a.hp / a.mhp)))); h.sp = Math.min(a.msp, Math.round(a.sp + 3)); });
-  if(won){ const share = Math.max(1, Math.round(xp / Math.max(1, live.length))); live.forEach((a) => { const up = gainXp(a.h, share); if(up.length){ res.levels.push({h: a.h, lv: up[up.length - 1]}); } }); S.stats.wins++; S.cleared[stageIdx] = Math.max(S.cleared[stageIdx] || 0, 1); const left = poolLeft(), first = !S.cleared["b" + stageIdx]; S.cleared["b" + stageIdx] = 1; if(left.length && (first || Math.random() < .18)) res.recruit = left[Math.floor(Math.random() * left.length)]; }
+  if(won){ const share = Math.max(1, Math.round(xp / Math.max(1, live.length))); live.forEach((a) => { const up = gainXp(a.h, share); if(up.length){ res.levels.push({h: a.h, lv: up[up.length - 1]}); } }); S.heroes.forEach((h2) => { if(!partyIds.includes(h2.id)) gainXp(h2, Math.round(share * .4)); }); S.stats.wins++; S.cleared[stageIdx] = Math.max(S.cleared[stageIdx] || 0, 1); const left = poolLeft(), first = !S.cleared["b" + stageIdx]; S.cleared["b" + stageIdx] = 1; if(left.length && (first || Math.random() < .18)) res.recruit = left[Math.floor(Math.random() * left.length)]; }
   else if(!res.flee){ live.forEach((a) => gainXp(a.h, Math.round(xp / Math.max(1, live.length) * .5))); }
   S.stats.battles++; save();
   A.sfx(won ? "win" : "lose");
