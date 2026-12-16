@@ -199,6 +199,11 @@ try:
 except ImportError:
     pass
 try:
+    from cheese_kits import L as _CK   # チーズいせき：ベースの へや 14〜23（2026-12-16 その2）
+    L.update(_CK)
+except ImportError:
+    pass
+try:
     from cheese_extra import L as _CX   # チーズいせき：せきぞう10パターン・フィナーレ・はんのう（2026-12-06）
     L.update(_CX)
 except ImportError:
