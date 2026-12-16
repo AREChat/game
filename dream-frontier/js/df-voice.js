@@ -36,6 +36,7 @@ export function preloadVoices(files){
 const mkAud = () => { try{ return (typeof Audio !== "undefined") ? new Audio() : null; }catch(_e){ return null; } };
 const VA = mkAud();   // せりふ（1本道）用
 const VB = mkAud();   // おわりの ひとこと など、1本道の そとで 鳴らす 声用
+try{ if(VA) VA.__voice = true; if(VB) VB.__voice = true; }catch(_e){}   // 共通の BGM さげ（are-duck.js）に BGM と まちがえられない ための 目じるし
 const VOK = new Map([[VA, false], [VB, false]]), VTRY = new Map();
 let vaSilent = "";
 function silentUrl(){
