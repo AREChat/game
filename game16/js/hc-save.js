@@ -13,7 +13,7 @@ export function saveNow(){ clearTimeout(timer); try{ localStorage.setItem(KEY, J
 export function resetAll(){ try{ localStorage.removeItem(KEY); }catch(_e){} location.reload(); }
 export const hero = (id) => S.heroes.find((h) => h.id === id);
 export const lv = (h) => h.lv;
-export const xpNeed = (l) => Math.round(18 + l * l * 6.5);
+export const xpNeed = (l) => Math.round(12 + l * l * 3);
 export const MAXLV = 30;
 export function stats(h){
   const c = CLASSES[h.cls], p = PERS[h.pers].m, L = h.lv - 1, love = 1 + (h.love || 0) / 600;
@@ -31,11 +31,11 @@ export function newHero(o){
 }
 export function addHero(h){ S.heroes.push(h); if(S.island.length < 12) S.island.push(h.id); S.dex.heroes[h.name] = 1; save(); return h; }
 // なかま 候補（ずかんの 30人）から つくる（くせの ある ヒーロー）
-export function fromPool(i){
+export function fromPool(i, forceCls){
   const p = POOL[i], r = rngOf(9000 + i * 77), pick = (n) => Math.floor(r() * n);
   const classes = p[3] === "b" ? ["baby"] : ["hero", "mage", "guard", "healer", "singer"];
   const look = {age: p[3] === "b" ? "b" : (r() < .3 ? "k" : "a"), hair: pick(8), hairC: pick(10), skin: pick(6), cloth: pick(10), clothT: p[3] === "b" ? 5 : pick(5), eyes: pick(5), acc: r() < .4 ? 1 + pick(6) : 0, irisC: ["#3a8cf0", "#3ab86a", "#d8683a", "#8a4ae0"][pick(4)]};
-  return newHero({name: p[0], yomi: p[1], sex: p[2], voice: p[3], look, pers: pick(6), cls: classes[pick(classes.length)], catch: pick(24), song: "s" + (1 + pick(4)), love: 30 + pick(30)});
+  return newHero({name: p[0], yomi: p[1], sex: p[2], voice: p[3], look, pers: pick(6), cls: (forceCls && classes.includes(forceCls)) ? (pick(classes.length), forceCls) : classes[pick(classes.length)], catch: pick(24), song: "s" + (1 + pick(4)), love: 30 + pick(30)});
 }
 export const poolOwned = () => { const have = new Set(S.heroes.map((h) => h.name)); return POOL.map((p, i) => have.has(p[0]) ? i : -1).filter((i) => i >= 0); };
 export const poolLeft = () => { const have = new Set(S.heroes.map((h) => h.name)); return POOL.map((p, i) => have.has(p[0]) ? -1 : i).filter((i) => i >= 0); };

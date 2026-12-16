@@ -113,7 +113,7 @@ function finishMaker(){
   else {
     h = addHero(newHero(m)); W && W.removeHero("__maker");
     if(!S.party.length) S.party.push(h.id);
-    if(S.heroes.length === 1){ [12, 24, 1].forEach((i) => { const p = fromPool(i); addHero(p); }); S.party.push(S.heroes[1].id); }
+    if(S.heroes.length === 1){ [[12, "healer"], [24], [1, "guard"]].forEach((q) => { const p = fromPool(q[0], q[1]); addHero(p); }); S.heroes.slice(1, 4).forEach((x) => { if(S.party.length < 4) S.party.push(x.id); }); }
     addNews(fmt(X("{a}が しまに やってきた！", "{a} arrived on the island!", "{a}来到了岛上！", "{a}이(가) 섬에 왔어요!"), {a: h.name}));
   }
   W && W.removeHero("__maker"); A.sfx("join"); save(); U.closePanel(); U.mk.onDone && U.mk.onDone(h);
@@ -130,7 +130,7 @@ async function goAdventure(i){
 }
 function showResult(res, i){
   const st = STAGES[i]; let recruitH = null;
-  if(res.recruit !== false && res.recruit !== undefined){ recruitH = fromPool(res.recruit); addHero(recruitH); W.setHouses(S.island.length); syncIsland(); }
+  if(res.recruit !== false && res.recruit !== undefined){ recruitH = fromPool(res.recruit); { const top = Math.max.apply(null, S.heroes.map((x) => x.lv)); if(recruitH.lv < top - 2){ recruitH.lv = Math.max(1, top - 2); const st2 = stats(recruitH); recruitH.hp = st2.hp; recruitH.sp = st2.sp; recruitH.xp = 0; } } addHero(recruitH); if(S.party.length < 4) S.party.push(recruitH.id); W.setHouses(S.island.length); syncIsland(); }
   const lines = [];
   lines.push("<div class='big'>" + (res.win ? "🎉 " + X("しょうり！", "Victory!", "胜利！", "승리!") : res.flee ? "🏃 " + X("にげきった", "Escaped", "逃脱了", "도망쳤다") : "😢 " + X("まけちゃった…", "Defeated…", "败北…", "패배…")) + "</div>");
   lines.push("<div class='meta'>" + esc(nm(st.n)) + "</div>");

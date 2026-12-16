@@ -16,7 +16,7 @@ export const CLASSES = {
   guard: {n: ["まもりて", "Guardian", "守护者", "수호자"], base: {hp: 78, sp: 12, atk: 9, mag: 4, def: 12, spd: 5}, gr: {hp: 11.5, sp: 1.3, atk: 1.4, mag: .5, def: 2, spd: .7}, icon: "🛡️"},
   healer: {n: ["いやしびと", "Healer", "治愈师", "치유사"], base: {hp: 48, sp: 24, atk: 5, mag: 11, def: 6, spd: 8}, gr: {hp: 7, sp: 2.8, atk: .7, mag: 2, def: 1, spd: 1}, icon: "💖"},
   singer: {n: ["うたいて", "Singer", "歌手", "가수"], base: {hp: 50, sp: 28, atk: 7, mag: 9, def: 6, spd: 11}, gr: {hp: 7.5, sp: 3.2, atk: 1, mag: 1.6, def: 1, spd: 1.4}, icon: "🎤"},
-  baby: {n: ["あかちゃん", "Baby", "宝宝", "아기"], base: {hp: 36, sp: 20, atk: 4, mag: 7, def: 4, spd: 12}, gr: {hp: 6, sp: 2.2, atk: .8, mag: 1.5, def: .8, spd: 1.2}, icon: "🍼"}
+  baby: {n: ["あかちゃん", "Baby", "宝宝", "아기"], base: {hp: 42, sp: 20, atk: 6, mag: 9, def: 5, spd: 12}, gr: {hp: 7.4, sp: 2.2, atk: 1.25, mag: 1.9, def: 1.05, spd: 1.2}, icon: "🍼"}
 };
 // とくぎ：kind＝dmg(たんたい) aoe(ぜんたい) heal healAll buff(ぜんいん こうげき) guard(ぜんいん ぼうぎょ) regen stun revive
 export const SKILLS = {
@@ -64,6 +64,7 @@ export const MELODY = {
   s3: [[[4,2],[2,1],[4,2],[2,1],[0,2]], [[2,2],[4,1],[5,2],[4,1],[2,2]], [[5,1],[4,1],[2,2],[5,1],[4,1],[2,2]], [[2,1],[2,1],[4,1],[2,1],[1,1],[0,2]], [[4,1],[4,1],[2,1],[2,1],[4,1],[4,1],[2,2]], [[5,2],[4,1],[2,1],[1,2],[0,2]]],
   s4: [[[0,1],[2,1],[4,1],[4,1],[2,1],[4,1],[5,2]], [[5,1],[4,1],[2,1],[4,1],[2,1],[1,1],[0,2]], [[2,1],[4,1],[5,1],[5,1],[4,1],[2,1],[4,2]], [[4,1],[5,1],[7,1],[7,1],[5,1],[4,1],[2,2]], [[5,1],[5,1],[4,1],[4,1],[2,1],[2,1],[1,2]], [[2,1],[4,1],[5,1],[4,1],[2,1],[1,1],[0,3]]]
 };
+export const EXP_MUL = 3;   // けいけんち ばいりつ（バランス調整用）
 export const FOODS = [
   {id: "onigiri", e: "🍙", n: ["おにぎり", "Rice Ball", "饭团", "주먹밥"], price: 12, heal: .25, love: 4},
   {id: "cookie", e: "🍪", n: ["クッキー", "Cookie", "饼干", "쿠키"], price: 10, heal: .15, love: 5},
@@ -77,14 +78,14 @@ export const FOODS = [
 ];
 // ステージ（8つ）：waves＝どの てきが 出るか（最後が ボス）
 export const STAGES = [
-  {id: "st1", n: ["はじまりの そうげん", "Starter Meadow", "起始草原", "시작의 초원"], c: 0x8fd96a, sky: 0x9fdcff, lv: 1, waves: [["pururu"], ["pururu", "kokoro"], ["kokoro", "pururu", "pururu"], ["boss_pudd"]]},
-  {id: "st2", n: ["ひなたの もり", "Sunny Woods", "向阳森林", "양지바른 숲"], c: 0x62c46a, sky: 0xb4e6ff, lv: 3, waves: [["kinoko", "pururu"], ["kinoko", "kinoko", "fuwari"], ["fuwari", "kokoro", "kinoko"], ["boss_kinoko"]]},
-  {id: "st3", n: ["きらきら ビーチ", "Sparkle Beach", "闪闪海滩", "반짝 해변"], c: 0xf2dc9a, sky: 0x9ad8ff, lv: 6, waves: [["pengu", "pururu"], ["pengu", "pengu", "kokoro"], ["bubble", "pengu", "bubble"], ["boss_pengu"]]},
-  {id: "st4", n: ["ごろごろ いわやま", "Rocky Hills", "滚滚岩山", "데굴데굴 바위산"], c: 0xb8aa98, sky: 0xcfe2f3, lv: 9, waves: [["iwagoro", "kokoro"], ["iwagoro", "iwagoro", "fuwari"], ["robo", "iwagoro", "robo"], ["boss_iwa"]]},
-  {id: "st5", n: ["ゆきの ひろば", "Snowy Square", "雪之广场", "눈의 광장"], c: 0xeaf6ff, sky: 0xc8e8ff, lv: 12, waves: [["yukidama", "pengu"], ["yukidama", "yukidama", "kokoro"], ["yukidama", "robo", "pengu"], ["boss_yuki"]]},
-  {id: "st6", n: ["ネオン シティ", "Neon City", "霓虹城市", "네온 시티"], c: 0x6a6f8f, sky: 0x37406e, lv: 16, waves: [["robo", "kage"], ["kage", "kage", "robo"], ["robo", "kage", "bubble", "kage"], ["boss_robo"]]},
-  {id: "st7", n: ["おほしさま そら", "Starry Sky", "星空", "별하늘"], c: 0xcdbfff, sky: 0x2c2a5e, lv: 20, waves: [["hoshi", "fuwari"], ["hoshi", "hoshi", "kage"], ["hoshi", "kage", "yukidama", "hoshi"], ["boss_tsuki"]]},
-  {id: "st8", n: ["ノイズの おしろ", "Noise Castle", "噪音城堡", "노이즈 성"], c: 0x8a6fb0, sky: 0x2a1a44, lv: 25, waves: [["kage", "robo", "hoshi"], ["kage", "kage", "dorako"], ["dorako", "hoshi", "dorako"], ["boss_noise"]]}
+  {id: "st1", mul: {hp: 1.2, atk: 1.2}, n: ["はじまりの そうげん", "Starter Meadow", "起始草原", "시작의 초원"], c: 0x8fd96a, sky: 0x9fdcff, lv: 1, waves: [["pururu"], ["pururu", "kokoro"], ["kokoro", "pururu", "pururu"], ["boss_pudd"]]},
+  {id: "st2", mul: {hp: 1.5, atk: 1.5}, n: ["ひなたの もり", "Sunny Woods", "向阳森林", "양지바른 숲"], c: 0x62c46a, sky: 0xb4e6ff, lv: 3, waves: [["kinoko", "pururu"], ["kinoko", "kinoko", "fuwari"], ["fuwari", "kokoro", "kinoko"], ["boss_kinoko"]]},
+  {id: "st3", mul: {hp: 1.5, atk: 1.5}, n: ["きらきら ビーチ", "Sparkle Beach", "闪闪海滩", "반짝 해변"], c: 0xf2dc9a, sky: 0x9ad8ff, lv: 6, waves: [["pengu", "pururu"], ["pengu", "pengu", "kokoro"], ["bubble", "pengu", "bubble"], ["boss_pengu"]]},
+  {id: "st4", mul: {hp: 1.4, atk: 1.4}, n: ["ごろごろ いわやま", "Rocky Hills", "滚滚岩山", "데굴데굴 바위산"], c: 0xb8aa98, sky: 0xcfe2f3, lv: 9, waves: [["iwagoro", "kokoro"], ["iwagoro", "iwagoro", "fuwari"], ["robo", "iwagoro", "robo"], ["boss_iwa"]]},
+  {id: "st5", mul: {hp: 1.45, atk: 1.45}, n: ["ゆきの ひろば", "Snowy Square", "雪之广场", "눈의 광장"], c: 0xeaf6ff, sky: 0xc8e8ff, lv: 12, waves: [["yukidama", "pengu"], ["yukidama", "yukidama", "kokoro"], ["yukidama", "robo", "pengu"], ["boss_yuki"]]},
+  {id: "st6", mul: {hp: 1.5, atk: 1.5}, n: ["ネオン シティ", "Neon City", "霓虹城市", "네온 시티"], c: 0x6a6f8f, sky: 0x37406e, lv: 16, waves: [["robo", "kage"], ["kage", "kage", "robo"], ["robo", "kage", "bubble", "kage"], ["boss_robo"]]},
+  {id: "st7", mul: {hp: 1.5, atk: 1.5}, n: ["おほしさま そら", "Starry Sky", "星空", "별하늘"], c: 0xcdbfff, sky: 0x2c2a5e, lv: 20, waves: [["hoshi", "fuwari"], ["hoshi", "hoshi", "kage"], ["hoshi", "kage", "yukidama", "hoshi"], ["boss_tsuki"]]},
+  {id: "st8", mul: {hp: 1.45, atk: 1.45}, n: ["ノイズの おしろ", "Noise Castle", "噪音城堡", "노이즈 성"], c: 0x8a6fb0, sky: 0x2a1a44, lv: 25, waves: [["kage", "robo", "hoshi"], ["kage", "kage", "dorako"], ["dorako", "hoshi", "dorako"], ["boss_noise"]]}
 ];
 // てき：shape＝3Dの かたち、ぜんぶ やさしい かお（虫や 気持ち悪い ものは 出ません）
 export const ENEMIES = {
