@@ -1,6 +1,7 @@
 // ===== チーズいせきの ドタバタ・ジープ：見た目の 部品（モデル・ステージ・公園の ならび場）=====
 //  ぜんぶ プリミティブ（箱・円柱・球）の くみあわせ。絵（webp）が なくても 動く。キャラクターは すべて オリジナル。
 import {TAU} from "./df-xlib.js";
+import {STAGE_LAYERS} from "./df-stages.js";
 import {propReady} from "./df-props.js";
 import {KIT_SCN, KIT_PAL, KIT_OUT, kitStage, kitModels} from "./df-x-cheese-kits.js";
 import {PLUS_SCN, PLUS_PAL, plusModels, plusStage} from "./df-x-cheese-plusart.js";
@@ -380,4 +381,26 @@ export function buildPark(K, B){
     box(S, bx - 1.9, 0, bz, .35, 4.2, .35, "#6a4a2a"); box(S, bx + 1.9, 0, bz, .35, 4.2, .35, "#6a4a2a"); box(S, bx, 2.6, bz, 4.6, 2.6, .3, "#26262e"); box(S, bx, 2.7, bz - .05, 4.2, 2.2, .1, "#14141c");
     box(S, bx, 4.1, bz, 4.6, .4, .4, "#ffd23a"); cyl(S, bx, 4.4, bz, 0, .7, .7, "#ffd23a", 4);
     box(S, bx, .0, bz + 0.1, 5, .2, 1.2, "#8a6a4a");
+}
+
+// ---- 「のっている へや」いがいは かくす（となりの へやの みちが、かべの すきまや うえから みえないように）----
+//  ぜんぶの かたまりを へや ごとの レイヤーに わけて、まいフレーム いまの へやの ぶんだけ ひょうじする（hall・のりばなど へや いがいは ずっと ひょうじ）
+export const ROOM_LAYERS = [];   // {id, rooms:[k,...]}
+export function splitRooms(K){
+    const lay = K.h.layer, X = SCN.map((s) => SX + s.cx), ST = STAGE_LAYERS.cheese || (STAGE_LAYERS.cheese = []);
+    ROOM_LAYERS.length = 0;
+    for(const id of ["cheese_solid", "cheese_ground", "cheese_glow", "cheese_cloud"]){
+        const L = lay(id), rest = [], bucket = {};
+        for(const p of L.prims){
+            const rs = []; if(typeof p.x === "number") for(let k = 0; k < X.length; k++) if(Math.abs(p.x - X[k]) <= 50.5) rs.push(k);
+            if(!rs.length){ rest.push(p); continue; }
+            const key = rs.join("_"); (bucket[key] || (bucket[key] = {rs, a: []})).a.push(p);
+        }
+        L.prims.length = 0; for(const p of rest) L.prims.push(p);
+        const o = Object.assign({}, L); delete o.id; delete o.prims; o.hidden = true;
+        for(const key of Object.keys(bucket)){ const nid = id + "_r" + key, NL = lay(nid, o); for(const p of bucket[key].a) NL.prims.push(p); ST.push(nid); ROOM_LAYERS.push({id: nid, rooms: bucket[key].rs}); }
+    }
+}
+export function roomVisibility(B, k){
+    for(const r of ROOM_LAYERS) B.setHidden(r.id, !(k < 0 || r.rooms.includes(k)));
 }

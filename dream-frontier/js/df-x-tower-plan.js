@@ -1,7 +1,7 @@
 // ===== スターゲイザー・スカイフォール：のりもの 3分の じかんわり・パターン26しゅ・えんしゅつの よてい（2026-12-14／12-15 ぜんめん つくりなおし）=====
 //  ・のっている じかん（エレベーターの なか）は 3分（180びょう）。 ゆっくり のぼるのは ナシ！ ぐいーんと いっきに のぼって、 すとーんと おちて、 また のぼる…を くりかえす。
 //  ・てっぺん（100かい）の みわたしは 10びょう ていど。 さいごは かならず 100かいから 1かいまで いっきに らっか。
-//  ・うごきの タイプ（mv）：rush＝1→100かいを いっきに ／ tens＝10かいずつ カチカチ のぼる ／ yoyo＝1かい⇔50かいを じょうげ ／ hop＝みっつの ジャンプ ／ pend＝100かい⇔1かいの おおきな ふりこ ／ chaos＝ばらばら おおあばれ
+//  ・うごきの タイプ（mv）：rush＝1→100かいを いっきに ／ tens＝ガタガタ ステップ ロケット ／ yoyo＝1かい⇔50かいを じょうげ ／ hop＝みっつの ジャンプ ／ pend＝100かい⇔1かいの おおきな ふりこ ／ chaos＝ばらばら おおあばれ
 //  ・パターンは 20しゅ（ふだん）＋ クリスマス せんよう 6しゅ（12月）。 のるたびに ランダム。 うごきの じゅんばんも まいかい ちがう。
 //  ・「きょくに あわせて おちる」パターンは、 ながれている きょくの いちを みて、 きょくの くぎり（はんぶん・3ぶんの2・おわり）に らっかを あわせる。
 //  ・いやな いきものは ひとつも でない。 ぜんぶ ひかり・ゆき・プレゼント・ほしの えんしゅつ。
@@ -15,7 +15,7 @@ export const LOOK_SEC = 10.2;                // てっぺんの みわたし（�
 //   hang＝らっかの とちゅうで ひっかかって とまる かい（0＝なし）／ th＝えんしゅつの テーマ ／ sync＝1 なら きょくに あわせる ／ xm＝1 は クリスマス せんよう
 export const PAT = [
     {n: "いっきに てっぺん！ ロケット", mv: "rush", st: [], d: [8, 14], bn: 9, F: 1.7, th: "storm"},
-    {n: "10かいずつ カチカチ のぼる", mv: "tens", st: [], d: [6, 12], bn: 9, F: 1.8, th: "calm"},
+    {n: "ガタガタ ステップ ロケット", mv: "tens", st: [], d: [6, 12], bn: 9, F: 1.8, th: "calm"},
     {n: "1かい⇔50かい ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [12, 22, 10], bn: 11, F: 1.7, th: "fireworks", sync: 1},
     {n: "さんだん ロケット ジャンプ", mv: "hop", st: [], d: [8, 12], bn: 8, F: 1.7, th: "storm"},
     {n: "ふいうちの おおきな ガクン", mv: "chaos", st: [66], d: [20, 6], bn: 10, F: 1.6, th: "blackout"},
@@ -23,11 +23,11 @@ export const PAT = [
     {n: "ふわふわ バウンド ヨーヨー", mv: "yoyo", st: [], d: [5, 9], bn: 16, F: 2.0, th: "rainbow"},
     {n: "ぜんりょく ドロップ ふりこ", mv: "pend", st: [], d: [16, 26], bn: 12, F: 1.5, th: "storm"},
     {n: "ひみつの レベル42", mv: "chaos", st: [42], d: [9, 18], bn: 9, F: 1.7, th: "aurora"},
-    {n: "ラッキー 10かい ステップ", mv: "tens", st: [], d: [14, 8], bn: 13, F: 1.7, th: "gold"},
+    {n: "ラッキー ジグザグ ステップ", mv: "tens", st: [], d: [14, 8], bn: 13, F: 1.7, th: "gold"},
     {n: "ほしふる ながれぼし ふりこ（きょくに あわせて）", mv: "pend", st: [], d: [7, 12], bn: 10, F: 1.8, th: "comet", sync: 1},
     {n: "はなびの よる ジャンプ（きょくに あわせて）", mv: "hop", st: [], d: [6, 10], bn: 9, F: 1.8, th: "fireworks", sync: 1},
     {n: "とちゅうで ひっかかる ドロップ", mv: "rush", st: [], d: [9, 15], bn: 9, F: 1.6, th: "calm", hang: 40},
-    {n: "にじいろの 10かい ステップ", mv: "tens", st: [], d: [6, 10], bn: 12, F: 1.9, th: "rainbow"},
+    {n: "にじいろの ステップ", mv: "tens", st: [], d: [6, 10], bn: 12, F: 1.9, th: "rainbow"},
     {n: "みっつの ストップ ジャンプ", mv: "hop", st: [45], d: [9, 15], bn: 9, F: 1.7, th: "fireworks"},
     {n: "まっくらやみの おおぶり", mv: "pend", st: [], d: [18], bn: 8, F: 2.0, th: "blackout"},
     {n: "ランタンの そら ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [5, 8], bn: 10, F: 2.0, th: "lantern", sync: 1},
@@ -96,16 +96,22 @@ function mover(C, legs, ev, g, dur, tag){
 }
 function holdFor(C, legs, dur, sw, fq){ if(!(dur > .0005)) return; legs.push({t0: C.t, t1: C.t + dur, k: "hold", a: C.f, b: C.f, sw: sw == null ? .05 : sw, fq: fq || 9}); C.t += dur; }
 function jolt(C, legs, ev, depth){ const dur = 1.5; legs.push({t0: C.t, t1: C.t + dur, k: "gk", a: C.f, depth}); ev.push({t: C.t, t1: C.t + dur, k: "jolt", a: C.f, b: C.f}); C.t += dur; }
-const nextStep = (x, g, dir) => { let n = dir > 0 ? Math.min(g, (Math.floor(x / 10) + 1) * 10) : Math.max(g, (Math.ceil(x / 10) - 1) * 10 || 1); if(Math.abs(g - n) < 5) n = g; return n; };
-function stepsTo(C, legs, ev, g){                              // 10かいずつ カチカチ（g まで）
-    const dir = g >= C.f ? 1 : -1;
+// ---- 「10かいずつ」が バレバレに ならないよう、 1だんの はばも じかんも バラバラ（10の ばいすうは さける）。 おなじ f から はじめれば おなじ ならび ----
+const STEP_SZ = [13, 8, 17, 11, 9, 15, 12, 7, 14, 18, 6, 16];
+const stepSz = (f, i) => STEP_SZ[(Math.floor(f) + i * 5) % STEP_SZ.length];
+const stepDur = (i) => .34 + (i % 3) * .12;
+const stepHold = (i) => .16 + (i % 4) * .07;
+const nextStep = (x, g, dir, i) => { const sz = stepSz(x, i); let n = dir > 0 ? Math.min(g, x + sz) : Math.max(g, x - sz); if(Math.abs(g - n) < 5) n = g; return n; };
+function stepsTo(C, legs, ev, g){                              // バラバラの はばで カチカチ（g まで）
+    const dir = g >= C.f ? 1 : -1, f0 = C.f; let i = 0;
     while(dir > 0 ? C.f < g : C.f > g){
-        const nf = nextStep(C.f, g, dir);
-        legs.push({t0: C.t, t1: C.t + .5, k: "ease", a: C.f, b: nf}); ev.push({t: C.t, t1: C.t + .5, k: "step", a: C.f, b: nf}); C.t += .5; C.f = nf;
-        if(C.f !== g) holdFor(C, legs, .3, .04, 14);
+        const nf = nextStep(f0 + (C.f - f0), g, dir, i), du = stepDur(i);
+        legs.push({t0: C.t, t1: C.t + du, k: "stp", a: C.f, b: nf}); ev.push({t: C.t, t1: C.t + du, k: "step", a: C.f, b: nf, i}); C.t += du; C.f = nf;
+        if(C.f !== g) holdFor(C, legs, stepHold(i), .04, 14);
+        i++;
     }
 }
-const stepsDur = (f, g) => { let n = 0, x = f; const dir = g >= f ? 1 : -1; while(dir > 0 ? x < g : x > g){ x = nextStep(x, g, dir); n++; } return n * .5 + Math.max(0, n - 1) * .3; };
+const stepsDur = (f, g) => { let n = 0, x = f, t = 0; const dir = g >= f ? 1 : -1; while(dir > 0 ? x < g : x > g){ x = nextStep(x, g, dir, n); t += stepDur(n); n++; if(x !== g) t += stepHold(n - 1); } return t; };
 
 // うごきの ぶぶんを 「dur びょう」で ちょうど うめる。 さいごは endF（100）へ。 style＝どの うごきを おおく するか
 const WEIGHTS = {
@@ -243,6 +249,7 @@ export function yAtPlan(E, a, P, T){
         const u = (E - L.t0) / (L.t1 - L.t0), ya = val(L.a), yb = L.k === "gk" ? 0 : val(L.b);
         switch(L.k){
             case "ease": return lerp(ya, yb, ease(u));
+            case "stp": { const c = u - 1, up = yb > ya && L.b < TOP_FLOOR, p = up ? 1 + 3.2 * c * c * c + 2.2 * c * c : 1 - c * c; return ya + (yb - ya) * p; }   // いきすぎて ぴたっと（バウンド）
             case "hold": { const sw = (L.sw2t && E > L.sw2t ? L.sw2 : 1) * L.sw; return ya + sw * Math.sin(E * L.fq); }
             case "gk": return ya - shape(u, L.depth);
             case "up": return ya + (yb - ya) * ease(u);
@@ -269,9 +276,28 @@ export function doorShuts(T){
     if(T.hang) s.push([T.hangT0 + .5, T.hangT0 + 2.2]);
     return s;
 }
+// ---- らっかの あいだ ドアが「ばたん！ ぱかっ！」と ひらいたり しまったり（ぜんぶ らっか・おおきな ドロップ）----
+const FLAP_HZ = 1.6;                           // 1びょうに 1.6かい ひらいて しまる
+export function flapWindows(T){
+    if(T._flap) return T._flap;
+    const w = [];
+    if(T.hang){ w.push([T.fall - .1, T.hangT0 + .35]); w.push([T.fall2 - .05, T.landStart + .35]); }
+    else w.push([T.fall - .1, T.landStart + .35]);
+    for(const v of T.ev || []){ if(v.k === "dive" && Math.abs(v.b - v.a) >= 30 && v.t1 - v.t > 1.1) w.push([v.t + .2, v.t1 - .1]); }
+    return (T._flap = w);
+}
+export function flapState(E, T){
+    for(const [t0, t1] of flapWindows(T)){
+        if(E < t0 || E >= t1) continue;
+        const ph = (E - t0) * FLAP_HZ, v = Math.cos(ph * Math.PI * 2);
+        return {on: true, idx: Math.floor(ph * 2), open: clamp(.5 + .5 * clamp(v * 2.4, -1, 1), 0, 1), t0, t1};
+    }
+    return {on: false, idx: -1, open: 1};
+}
 export function doorOpenAt(E, T){
     let c = 0; for(const [s0, e0] of doorShuts(T)){ c = Math.max(c, clamp((E - s0) / .45, 0, 1) - clamp((E - e0) / .45, 0, 1)); }
-    return clamp(1 - c, 0, 1);
+    const base = clamp(1 - c, 0, 1), fl = flapState(E, T);
+    return fl.on ? Math.min(base, fl.open) : base;
 }
 
 // ---- きょくに あわせる：ながれている きょくの いちから、 らっかの はじまりを きめる ----

@@ -10,10 +10,10 @@ import {LINES} from "./df-x-cheese-lines.js";
 import {aheadDynTimed} from "./df-ahead.js";
 import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
-import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark} from "./df-x-cheese-art.js";
+import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility} from "./df-x-cheese-art.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
 import {ZONES} from "./df-data.js";
-import {kitState, kitEvents, kitFx, kitGags} from "./df-x-cheese-kits.js";
+import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks} from "./df-x-cheese-kits.js";
 import {propReady} from "./df-props.js";
 import {dropInit, speedLines, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
 import {speak, stopVoices, voiceTick, preloadVoices, voiceState} from "./df-voice.js";
@@ -87,10 +87,10 @@ export const schedule = (R) => { ensure(); return events(R).map((e) => ({t: e[0]
 
 // ---------- モジュール ----------
 export const cheese = {
-    build(K){ ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); },
+    build(K){ ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
-        ensure(); seasonInit(g, R); R.sb = RP.sb; R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        ensure(); seasonInit(g, R); R.sb = RP.sb; R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
@@ -278,7 +278,7 @@ function rideState(R, t){
             const w = E((u - T6.w0) / 3.0), sw = w > 0 && w < 1;
             psi = 2 * Math.PI * w; roll = (sw ? .2 * sn(w * Math.PI) : 0); fov = 72 + (sw ? 6 * sn(w * Math.PI) : 0);
             shake = sw; break; }
-        case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: { const q = kitState(k, u); psi = q.psi; roll = q.roll; fov = q.fov; pitch += q.pitch; break; }
+        case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: { const q = kitState(k, u); psi = q.psi; roll = q.roll; fov = q.fov; pitch += q.pitch; yOff = q.yOff; kick = Math.max(kick, q.kick); shake = q.shake; break; }
         case 7: case 8: case 9: case 10: case 11: case 12: { const q = plusState(k, u, R); psi = q.psi; roll = q.roll; fov = q.fov; yOff = q.yOff; pitch += q.pitch; kick = Math.max(kick, q.kick); shake = q.shake; break; }   // あたらしい 4つの へや（df-x-cheese-plus.js）
         case FIN: { // クラッカーの はんどうで ジープが くるっと 1かい てん（ねこが ひを つけた）。しゃしんの ときは まえを むく
             const a = E((u - T8.sp) / 2.6);
