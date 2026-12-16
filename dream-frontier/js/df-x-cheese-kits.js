@@ -103,14 +103,44 @@ export function kitModels(M, box, cyl, sph){
     { const P = M("kt_pylon"); cyl(P, 0, 0, 0, .35, .6, 5, "#e8c070", 4); cyl(P, 0, 5, 0, 0, .35, 1.2, "#ffe9a0", 4); }
 }
 
+// ---- へやの つなぎめ えんしゅつ（2026-12-17）：「バックで つぎへ」「そらから つぎへ」----
+//  LINK[k] = {en: はいる ときの えんしゅつ, ex: でる ときの えんしゅつ}   0＝なし 1＝バック 2＝そら
+//  そらは そとの へやだけ（てんじょうが ある へやでは やらない）
+const NOL = {en: 0, ex: 0};
+let LINK = {};
+export const setLinks = (m) => { LINK = m || {}; };
+export const SKYOK = new Set([15, 17, 19, 21, 23]);
+export function makeLinks(ro, force){
+    const m = {}, isKit = (k) => k >= 14 && k <= 23;
+    for(let i = 1; i < ro.length; i++){
+        const B = ro[i], A = ro[i - 1]; if(!isKit(B)) continue;
+        let t = typeof force === "number" ? force : (() => { const r = Math.random(); return r < .42 ? 1 : r < .8 ? 2 : 0; })();
+        if(t === 2 && !SKYOK.has(B)) t = 1;
+        (m[B] = m[B] || {en: 0, ex: 0}).en = t;
+        if(isKit(A) && t) (m[A] = m[A] || {en: 0, ex: 0}).ex = (t === 2 && !SKYOK.has(A)) ? 0 : t;
+    }
+    return m;
+}
+const linkOf = (k) => LINK[k] || NOL;
 // ---- うしろむきで すすむ へや（くるっと うしろを むいて すすむ）----
 export const BACKWARD = new Set([16, 22]);
-export const psiOf = (k, u) => BACKWARD.has(k) ? Math.PI * ES((u - 1) / 2.2) * (1 - ES((u - 28) / 2.2)) : 0;
-export const backDir = (k, u) => psiOf(k, u) > Math.PI / 2 ? -1 : 1;
+export const psiOf = (k, u) => {
+    const L = linkOf(k), P = Math.PI;
+    if(BACKWARD.has(k)){ const a = L.en === 1 ? 1 : ES((u - 1) / 2.2), b = L.ex === 1 ? 1 : 1 - ES((u - 28) / 2.2); return P * a * b; }
+    if(L.en === 1 || L.ex === 1){ const a = L.en === 1 ? 1 - ES((u - .5) / 2.6) : 0, b = L.ex === 1 ? ES((u - 27.4) / 2.6) : 0; return P * Math.max(a, b); }   // バックで はいって くるっと まえむきに／おわりに くるっと うしろむきに
+    return 0;
+};
+export const backDir = (k, u) => BACKWARD.has(k) && psiOf(k, u) > Math.PI / 2 ? -1 : 1;
+const SKY_H = 26;
+export const skyOff = (k, u) => { const L = linkOf(k); let h = 0; if(L.en === 2) h = Math.max(h, SKY_H * (1 - ES((u - .3) / 4.4))); if(L.ex === 2) h = Math.max(h, SKY_H * ES((u - 25.6) / 4.6)); return h; };
 // ---- ライドの じょうたい（カメラ）----
 export function kitState(k, u){
-    const r = k === 21 ? .09 : k === 23 ? .05 : .03, psi = psiOf(k, u);   // うちゅうは ふわ〜っと ゆれる
-    return {psi, roll: r * sn(u * (.8 + (k % 3) * .2) + k), fov: 71 + (k % 3), yOff: 0, pitch: 0, kick: 0, shake: false};
+    const r = k === 21 ? .09 : k === 23 ? .05 : .03, psi = psiOf(k, u), L = linkOf(k);   // うちゅうは ふわ〜っと ゆれる
+    let yOff = 0, pitch = 0, fov = 71 + (k % 3), kick = 0, shake = false, roll = r * sn(u * (.8 + (k % 3) * .2) + k);
+    if(L.en === 2){ const f = 1 - ES((u - .3) / 4.4); yOff += SKY_H * f; pitch += .3 * f; fov += 16 * f; roll += .12 * sn(u * 2.6) * f; if(u < 4.7) shake = true; if(u > 4.6 && u < 7) kick = Math.max(kick, .6 * Math.exp(-(u - 4.6) * 2.8)); }
+    if(L.ex === 2){ const f = ES((u - 25.6) / 4.6); yOff += SKY_H * f; pitch -= .2 * f; fov += 12 * f; roll += .1 * sn(u * 2.2) * f; if(f > .02 && f < .98) shake = true; }
+    if((L.en === 1 && u > .4 && u < 3.4) || (L.ex === 1 && u > 27 && u < 30.4)) shake = true;
+    return {psi, roll, fov, yOff, pitch, kick, shake};
 }
 // ---- セリフ ----
 export function kitEvents(R, at){ for(let k = 14; k <= 23; k++) KIT_EV.forEach((t, i) => at(k, t, "k" + k + "abc"[i])); }
@@ -120,6 +150,11 @@ export function kitFx(C){
     for(const t of KIT) FX[t.k] = (g, R, V, u, once) => {
         for(let q = 0; q < 4; q++) once("a" + q, 4 + q * 6.5, () => g.sfx(t.sfx));
         once("ev", 9.0, () => { g.sfx("sparkle"); boom(R, t.boom); flash(R, .3, t.fl); });
+        const L = LINK[t.k] || NOL;   // つなぎめ えんしゅつ
+        if(L.en === 1) once("en1", .9, () => { g.sfx("whoosh"); boom(R, "くるっ！ バックで とうちゃく！"); flash(R, .25, "#ffffff"); });
+        if(L.en === 2){ once("en2a", .2, () => { g.sfx("whoosh"); boom(R, "ヒュルルル〜〜ッ！ そらから まいおりる！"); flash(R, .3, "#cfe8ff"); }); once("en2b", 4.6, () => { g.sfx("thunk"); g.sfx("sparkle"); boom(R, "ドスーン！ とうちゃく！"); flash(R, .4, "#ffffff"); }); }
+        if(L.ex === 1) once("ex1", 27.4, () => { g.sfx("whoosh"); boom(R, "バックで つぎの エリアへ！"); flash(R, .25, "#ffffff"); });
+        if(L.ex === 2) once("ex2", 26.2, () => { g.sfx("whoosh"); g.sfx("sparkle"); boom(R, "そらへ とびだせ〜！"); flash(R, .35, "#fff6c0"); });
     };
     return FX;
 }
@@ -211,6 +246,8 @@ function kitMech(k, X){
 
 // ---- ひかりの つぶ（へやごとの ざいりょう）----
 export function kitGags(C, k, g, R, D, V, T){
+    { const hh = skyOff(k, V.u), f = Math.min(1, hh / 6);   // そらの とちゅう：まわりを ひかりの すじが ながれる
+        if(f > .02){ const up = V.u < 15 ? -1 : 1; for(let i = 0; i < 40; i++){ const a = i * 2.399, rad = 5 + (i % 6) * 3, yy = V.y + (((i * 7.3 + T * 26 * up) % 36) + 36) % 36 - 18, c = i % 3 ? [1, 1, 1] : [1, .9, .5]; D.push({s: "glow", x: V.x + Math.cos(a) * rad, y: yy, z: V.z + Math.sin(a) * rad, w: .5, h: 4.5, c, a: .55 * f}); } } }
     const t = KIT[k - 14]; if(!t) return;
     const {pp} = C, s0 = V.s, col = t.col, nc = col.length, dir = backDir(k, V.u), P = (f, lat, y) => pp(s0 + dir * f, lat, y), u = V.u;
     const glow = (x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a}), star = (x, y, z, w, c, a) => D.push({s: "star", x, y, z, w, h: w, c, a});

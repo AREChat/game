@@ -144,7 +144,7 @@ export function plusGags(C, k, g, R, D, V, T){
 
 function doors(C, g, R, D, V, T){
     const {pp, sAt, Cat, Mouse, stars} = C, u = V.u, dr = R.dr | 0, sW = sAt(7, P7.hold0) + P7.ahead, face = (p) => p.yaw + Math.PI;
-    const lats = [-9, 0, 9], cols = ["#ff7a9a", "#ffb83a", "#5ab8ff"], rgb = [[1, .45, .6], [1, .75, .2], [.4, .72, 1]];
+    const lats = [-9, 9, 0], cols = ["#ff7a9a", "#ffb83a", "#5ab8ff"], rgb = [[1, .45, .6], [1, .75, .2], [.4, .72, 1]];
     // ゆかの タイルが ジープの まえで じゅんばんに ひかる
     { const base = Math.floor(V.s / 4) * 4; for(let q = -1; q < 7; q++){ const sP = base + q * 4; for(const sz of [-1, 0, 1]){ const p = pp(sP, sz * 3.4, .08), on = ((q + sz + Math.floor(T * 2)) % 3 + 3) % 3 === 0; glow(D, p.x, p.y, p.z, 2.4, 2.4, on ? [1, .8, .95] : [.7, .55, .9], on ? .5 : .16); } } }
     // かべ・わく・とびら
@@ -154,12 +154,12 @@ function doors(C, g, R, D, V, T){
         D.push({m: "ch_dframe", x: pf.x, y: 0, z: pf.z, yaw: face(pf)});
         let op = 0;
         if(i === dr){ const o = sm((u - P7.open) / 1.1), c = dr === 2 ? 0 : sm((u - P7.shut) / .5); op = 1.75 * o * (1 - c); }
-        else if(i === 1 && dr !== 2){ op = 1.75 * sm((u - P7.cen) / 1.3); }
+        else if(i === 2 && dr !== 2){ op = 1.75 * sm((u - P7.cen) / 1.3); }   // はずれの あと：ほんものの とびら（まんなか）が ひらく
         D.push({m: "ch_dleaf" + i, x: ph.x, y: 0, z: ph.z, yaw: face(ph) + op});
         // あかりの ランプ
-        const lit = u < P7.pick ? (u > P7.spot0 && Math.floor((u - P7.spot0) / .5) % 3 === i) : (i === dr), hi = u >= P7.pick && i === dr;
+        const lit = u < P7.pick ? (u > P7.spot0 && Math.floor((u - P7.spot0) / .5) % 3 === i) : (i === dr || (dr !== 2 && i === 2 && u > P7.cen)), hi = u >= P7.pick && (i === dr || (dr !== 2 && i === 2 && u > P7.cen));
         glow(D, pf.x, 11.7, pf.z, 1.3 + (lit ? .6 : 0), 1.3 + (lit ? .6 : 0), rgb[i], lit ? .95 : .3);
-        if(lit && u > P7.spot0 - .3 && u < P7.shut + 1.5){ const pc = pp(sW - 3, lat, 0); glow(D, pc.x, 4.8, pc.z, 8, 10.5, rgb[i], (hi ? .3 : .22) + (hi ? .1 * sn(T * 9) : 0)); }   // スポットライト
+        if(lit && u > P7.spot0 - .3 && (u < P7.shut + 1.5 || (i === 2 && dr !== 2))){ const pc = pp(sW - 3, lat, 0); glow(D, pc.x, 4.8, pc.z, 8, 10.5, rgb[i], (hi ? .3 : .22) + (hi ? .1 * sn(T * 9) : 0)); }   // スポットライト
     }
     // とびらの むこう
     const open0 = P7.open;
@@ -173,7 +173,7 @@ function doors(C, g, R, D, V, T){
             for(let q = 0; q < 6; q++){ const a = q / 6 * TAU + T * .5, r = 3.4, m = pp(sW + 4.2 + cs(a) * r * .8, 9 + sn(a) * r, 0); Mouse(D, m.x, Math.abs(sn(T * 8 + q * 1.3)) * .55 * e, m.z, a + Math.PI, 1.05 * e); glow(D, m.x, 2.2 + Math.abs(sn(T * 8 + q)) * .6, m.z, .6, .6, RAIN[q % 4], .5 * e); }
             for(let q = 0; q < 30; q++){ const f = (T * .35 + q * .137) % 1, a = q * 2.1; star(D, p.x + cs(a) * 4, 8.5 - f * 8, p.z + sn(a) * 3.4, .34, RAIN[q % 4], .9 * e * sn(f * 3.14)); } }
     } else {   // チーズの たき（とびらの りょうがわ）：ジープは まんなかを とおる
-        const e = sm((u - open0 - .1) / .8);
+        const e = sm((u - (dr === 2 ? open0 : P7.cen) - .1) / .8);   // だいせいかいは すぐ／はずれの ときは ほんものの とびらが ひらいてから
         if(e > .01) for(const sd of [-1, 1]){ const p = pp(sW + .5, sd * 2.5, 0), fl = 1 + .06 * sn(T * 11 + sd); D.push({m: "ch_fall", x: p.x, y: 0, z: p.z, yaw: face(p), sx: .3, sy: e * fl, sz: 1});
             for(let q = 0; q < 10; q++){ const f = (T * .9 + q * .17) % 1, pq = pp(sW + .5 + 1.4, sd * (2.5 + (q % 3 - 1) * .5), (1 - f) * 8.5 * e); glow(D, pq.x, pq.y, pq.z, .7, .7, [1, .9, .4], .7 * e); }
             glow(D, p.x, 1.4, p.z, 3.4, 2.4, [1, .9, .4], .3 * e); }
