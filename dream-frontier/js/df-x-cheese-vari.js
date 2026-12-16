@@ -21,17 +21,22 @@ export const GIM = [
 const glow = (D, x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a});
 const star = (D, x, y, z, w, c, a) => D.push({s: "star", x, y, z, w, h: w, c, a});
 
-// ライドの はじめに、へやごとの しかけを きめる（まえの ライドと おなじ ものは さける）。 g._chVr に 10この すうじを いれると きめうち（テスト用）
-export function pickVari(g){
-    const ov = g._chVr, prev = g._chVrPrev || [], out = [];
-    for(let i = 0; i < 10; i++){
-        let v = Array.isArray(ov) ? ov[i] : (typeof ov === "number" ? ov : -1);
-        if(!(v >= 0 && v < GIM.length)){ do v = Math.floor(Math.random() * GIM.length); while(v === prev[i] && GIM.length > 1); }
-        out.push(v);
-    }
-    g._chVrPrev = out.slice(); return out;
+// ライドの はじめに ぜんぶ ランダムで きめる：ベースの へや（20しゅるい）から 10こ（ならびも ランダム）、へやごとに しかけ（10しゅるい）も ランダム。
+//  200エリア（20へや × 10しかけ）の なかから 10エリア。 テスト用：g._chRo（へやの ばんごうの はいれつ）／g._chVr（しかけの ばんごう）で きめうち
+export const NORM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];   // ふつうの エリアに なれる ベースの へや（ばんごうは SCN の じゅんばん）
+export const isNorm = (k) => (k >= 1 && k <= 10) || (k >= 14 && k <= 23);
+const shuffle = (a) => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export function pickRide(g, SCN){
+    const avail = NORM.filter((k) => k < SCN.length);
+    let mid = Array.isArray(g._chRo) && g._chRo.length === 10 ? g._chRo.slice() : shuffle(avail.slice()).slice(0, 10);
+    const ro = [0, ...mid, 11, 12, 13], vr = [], prev = g._chVrPrev || [];
+    for(const k of avail){ let v = Array.isArray(g._chVr) ? g._chVr[k] : (typeof g._chVr === "number" ? g._chVr : -1);
+        if(!(v >= 0 && v < GIM.length)){ do v = Math.floor(Math.random() * GIM.length); while(v === prev[k] && GIM.length > 1); } vr[k] = v; }
+    g._chVrPrev = vr.slice();
+    const tS = []; let acc = 0; for(const k of ro){ tS[k] = acc; acc += SCN[k].dr; }
+    return {ro, vr, tS};
 }
-export const variName = (R, k) => R && R.vr && R.vr[k - 1] != null ? GIM[R.vr[k - 1]].ic + GIM[R.vr[k - 1]].n : "";
+export const variName = (R, k) => R && R.vr && R.vr[k] != null ? GIM[R.vr[k]].ic + GIM[R.vr[k]].n : "";
 // セリフ：ほんとうの びょうで 8びょうめ（a）と 19びょうめ（b）
 export const VLINES = [[8, "va"], [19, "vb"]];
 // どっきりの ゆれ（rideState から）
@@ -39,8 +44,8 @@ export const variKick = (ur) => ur > DOKI + .4 && ur < DOKI + 2.2 ? .5 * Math.ex
 
 // こうかおん・フラッシュ・どっきり
 export function variFx(C, g, R, V, ur, once){
-    if(V.k < 1 || V.k > 10 || !R.vr) return;
-    const vi = R.vr[V.k - 1], G = GIM[vi]; if(!G) return;
+    if(!isNorm(V.k) || !R.vr) return;
+    const vi = R.vr[V.k], G = GIM[vi]; if(!G) return;
     const {boom, flash, vib} = C;
     if(vi === 6) for(let q = 0; q < 26; q++) once("dr" + q, W0 + q * .7, () => g.sfx("thunk"));
     else if(vi === 8) for(const t of [9.6, 12.4, 18.2, 21.0]) once("fw" + t, t, () => { g.sfx("sparkle"); g.sfx("boing"); });
@@ -55,8 +60,8 @@ export function variFx(C, g, R, V, ur, once){
 
 // ひかりの つぶ（へやを ふさがない：ぜんぶ ひかり・ほしだけ）
 export function variDyn(C, g, R, D, V, T, ur){
-    if(V.k < 1 || V.k > 10 || !R.vr) return;
-    const vi = R.vr[V.k - 1], G = GIM[vi]; if(!G || ur < W0 - .5 || ur > W1 + 4.5) return;
+    if(!isNorm(V.k) || !R.vr) return;
+    const vi = R.vr[V.k], G = GIM[vi]; if(!G || ur < W0 - .5 || ur > W1 + 4.5) return;
     const {pp} = C, s0 = V.s, col = G.col, nc = col.length;
     const a0 = sm((ur - W0) / 1.5) * (1 - sm((ur - W1) / 1.5));
     const P = (f, lat, y) => pp(s0 + f, lat, y);
@@ -104,13 +109,23 @@ const MOOD = {
     7: {fog: [.12, .46, .48], amb: [.78, 1, 1.02], near: 30, far: 150},
     8: {fog: [1, .97, .82], amb: [1.08, 1.06, 1], near: 50, far: 210},
     9: {fog: [.03, .05, .2], amb: [.64, .76, 1.14], near: 24, far: 120},
-    10: {fog: [.66, .96, .78], amb: [.96, 1.06, .96], near: 50, far: 230}
+    10: {fog: [.66, .96, .78], amb: [.96, 1.06, .96], near: 50, far: 230},
+    14: {fog: [.55, .85, .98], amb: [.82, .98, 1.14], near: 30, far: 150},
+    15: {fog: [.5, .1, .03], amb: [1.1, .72, .55], near: 40, far: 170},
+    16: {fog: [.32, .48, .3], amb: [.88, 1, .74], near: 30, far: 140},
+    17: {fog: [.3, .82, .78], amb: [.9, 1.06, 1.06], near: 70, far: 260},
+    18: {fog: [.06, .26, .16], amb: [.78, .96, .76], near: 24, far: 120},
+    19: {fog: [.99, .86, .52], amb: [1.1, 1.02, .84], near: 70, far: 280},
+    20: {fog: [.9, .84, 1], amb: [1.06, 1, 1.1], near: 50, far: 220},
+    21: {fog: [.1, .02, .13], amb: [.72, .66, 1], near: 20, far: 110},
+    22: {fog: [.03, .3, .46], amb: [.7, .98, 1.1], near: 24, far: 125},
+    23: {fog: [.5, .04, .36], amb: [.86, .7, 1.1], near: 30, far: 150}
 };
 const DEF = {near: 40, far: 170};
 export function moodTick(ZONES, g, R, k, dt, SEAS){
     const Z = ZONES.cheese; if(!Z) return;
     const S = SEAS && SEAS[R.csea || "winter"]; let tf, ta, tn = DEF.near, tr = DEF.far;
-    if(k >= 1 && k <= 10 && MOOD[k]){ const m = MOOD[k], G = R.vr && GIM[R.vr[k - 1]], c = G ? G.col[0] : [1, 1, 1];
+    if(isNorm(k) && MOOD[k]){ const m = MOOD[k], G = R.vr && GIM[R.vr[k]], c = G ? G.col[0] : [1, 1, 1];
         tf = m.fog.map((v, i) => v * .8 + c[i] * .2 * Math.max(.25, v * 1.2)); ta = m.amb.slice(); tn = m.near; tr = m.far; }
     else if(S){ tf = S.fog; ta = S.amb; } else return;
     const f = 1 - Math.exp(-(dt || .05) * 2.4);

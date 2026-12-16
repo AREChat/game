@@ -2,6 +2,7 @@
 //  ぜんぶ プリミティブ（箱・円柱・球）の くみあわせ。絵（webp）が なくても 動く。キャラクターは すべて オリジナル。
 import {TAU} from "./df-xlib.js";
 import {propReady} from "./df-props.js";
+import {KIT_SCN, KIT_PAL, KIT_OUT, kitStage} from "./df-x-cheese-kits.js";
 import {PLUS_SCN, PLUS_PAL, plusModels, plusStage} from "./df-x-cheese-plusart.js";
 
 export const SX = -2600, SZ = 0;                 // ステージの ばしょ
@@ -20,9 +21,10 @@ export const SCN = [
     {n: "おおさわぎ フィナーレ", d: 44, holds: [[.5, .66]], pts: [[38, 0, 0], [24, 0, 0], [10, 5, 0], [-2, 5, 0], [-12, 0, 0], [-24, 0, 0], [-36, 0, 0], [-44, 0, 0]]}
 ];
 SCN.splice(7, 0, ...PLUS_SCN);   // 13この へや（2026-12-16）：0 さいしょの チーズ（エリアに かぞえない）／1〜10 ふつうの エリア（31びょうずつ）／11・12 きせつげんてい（30びょうずつ）／13 フィナーレ（エリアに かぞえない）
-export const FIN = SCN.length - 1;   // フィナーレの ばんごう（13）
+export const FIN = 13;   // フィナーレの ばんごう（13）。 14〜23 は フィナーレの あとに ならべた 「ベースの へや」（ライドの ならびは ランダム）
 export const NORMAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], SEASON = [11, 12];
 // d：へやの なかの じかんの 「ものさし」（しかけの よていは ぜんぶ この ものさしで かいてある）。 dr：ほんとうに かかる びょう（BGM の ながさに あわせる）。 dr が d より みじかい へやは、じかんが はやまわしに なる
+SCN.push(...KIT_SCN);   // 14〜23：ベースの へや 10こ（ライドの ならびは ランダム。 ここでは フィナーレの あとに ならべて おく）
 SCN.forEach((s, k) => { s.cx = -90 - 100 * k; if(!s.dr) s.dr = (k >= 1 && k <= 10) ? 31 : s.d; });
 /* ターンテーブルは 1しゅうだけ */ { const c = []; c.push([34, 0, 0], [18, 0, 0]); for(let i = 0; i <= 48; i++){ const a = i / 48 * TAU; c.push([-14 * Math.sin(a), 14 - 14 * Math.cos(a), 0]); } c.push([-20, 0, 0], [-42, 0, 0]); SCN[2].pts = c; }
 
@@ -244,9 +246,9 @@ export function buildStage(K, P, X){
     ZONES_X.push([SX + SCN[3].cx - 50, SX + SCN[3].cx + 50]);   // つりばしの 谷（ゆかが -14）
     { const cxm = SX + SCN[2].cx, czm = SZ + HALL.zb + 14; FOOT.push([cxm - 13, cxm + 13, czm - 13, czm + 13]); }   // ターンテーブルの ケーキ ＋ まわる コーヒーカップ
     // === ライドの 8つの へや ===
-    const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ...PLUS_PAL, ["#ffe27a", "#ff5a8a"]], WHS = (q) => q === 5 || q === 12 ? 26 : 11;   // へやごとの かべの いろ・たかさ
+    const PALS = [["#d8b070", "#8a5a2a"], ["#ffd23a", "#c98a1a"], ["#ffe9a8", "#ff7a8a"], ["#5a4a7a", "#2a1a3a"], ["#9aa0b0", "#5a6070"], ["#d8702a", "#3a2438"], ["#ffc84a", "#c8782a"], ...PLUS_PAL, ["#ffe27a", "#ff5a8a"], ...KIT_PAL], WHS = (q) => q === 5 || q === 12 ? 26 : 11;   // へやごとの かべの いろ・たかさ
     SCN.forEach((sc, k) => {
-        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 10 || k === 11 || k === 12 || k === FIN), WH = k === 5 || k === 12 ? 26 : outdoor ? 14 : 11, pal = PALS[k];
+        const cx = sc.cx, zb = HALL.zb, W = 100, D = 72, outdoor = (k === 3 || k === 5 || k === 6 || k === 10 || k === 11 || k === 12 || k === FIN || KIT_OUT.has(k)), WH = k === 5 || k === 12 ? 26 : outdoor ? 14 : 11, pal = PALS[k];
         if(k !== 3) fl(cx, zb + 0, W, D, pal[0]); else { fl(cx, zb, W, D, "#241a3a", -14); }
         for(const sz of [-1, 1]) b(S, cx, k === 3 ? -14 : 0, zb + sz * (D / 2 + .5), W, WH, 1, pal[1]);
         if(!outdoor) b(S, cx, 11, zb, W, .6, D + 2, "#3a2a1a");
@@ -311,6 +313,7 @@ export function buildStage(K, P, X){
             fl(cx, zb, W, 40, "#ffcf3a", .25); for(let i = 0; i < 10; i++) sp(GL, -44 + i * 10, .9, (i % 2 ? 1 : -1) * (6 + i % 3), .6, "#ffe27a", .5, 6);
             for(const sz of [-1, 1]) for(let i = 0; i < 6; i++){ cy(S, -40 + i * 16, 0, sz * 20, 2.4, 3, 6 + i % 3, "#c8782a", 7); }
             cy(S, -30, 0, 26, 6, 6, 5, "#26262e", 14); cy(S, -30, 5, 26, 5.4, 5.4, .4, "#ffcf3a", 14);   // おおきな なべは レールの みちから はなす
+        } else if(k >= 14 && k <= 23){ kitStage(k, {s, cy, sp, S, GL});
         } else if(k >= 7 && k <= 12){ plusStage(k, {s, cy, sp, S, G, GL});   // あたらしい 4つの へや（みっつの とびら・まわしぐるま・おまつり・ふうせんの そら）
         } else {   // フィナーレ：おたからの チーズの やま、フラッグ
             for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2, r = 4 + (i % 4) * 2.4; cy(S, -44 + Math.cos(a) * r * .6, 0, -17 + Math.sin(a) * r, 2.2 + i % 3 * .5, 2.4 + i % 3 * .5, 1.6, "#ffd23a", 12); }   // おたからの やまは レールの よこ

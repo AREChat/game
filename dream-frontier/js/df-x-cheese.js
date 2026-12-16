@@ -13,15 +13,16 @@ import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark} from "./df-x-cheese-art.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
 import {ZONES} from "./df-data.js";
+import {kitState, kitEvents, kitFx, kitGags} from "./df-x-cheese-kits.js";
 import {propReady} from "./df-props.js";
 import {dropInit, speedLines, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
 import {speak, stopVoices, voiceTick, preloadVoices, voiceState} from "./df-voice.js";
-import {moodTick, pickVari, variName, variKick, variFx, variDyn, VLINES, GIM} from "./df-x-cheese-vari.js";
+import {moodTick, pickRide, isNorm, variName, variKick, variFx, variDyn, VLINES, GIM} from "./df-x-cheese-vari.js";
 import {chSeason, seasonBuild, seasonInit, seasonDyn, seasonFx, SEA} from "./df-x-cheese-season.js";
 import {TL, plan, at as chaosAt, fire as chaosFire, shout, CHEESE_SHOUT} from "./df-x-thrill.js";
 import {impactFx} from "./df-x-impactfx.js";
 
-export const QT = 360, BT = 7, RT = BT + SCN.reduce((a, c) => a + c.dr, 0), TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
+export const QT = 360, BT = 7, RT = BT + SCN[0].dr + 10 * 31 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
 export const BOARD = {x: -72, z: 56};
 const VOICE = new URL("../voice/", import.meta.url).href;
 const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", gov: "せきぞう"};
@@ -40,8 +41,7 @@ function ensure(){
     // しかけの ために ゆっくり なる ところ（ホールド）を ならした ときの すすみぐあい
     const tab = SCN.map((sc, k) => { const N = 120, cum = [0], w = (tau) => { let v = 1; for(const [a, b] of sc.holds) v -= ease((tau - (a - .04)) / .04) * (1 - ease((tau - b) / .04)); for(const [a, b, m] of sc.boost || []) v *= 1 + (m - 1) * ease((tau - a) / .03) * (1 - ease((tau - b) / .03)); if(k === 0) v *= ease(tau / .08); if(k === FIN) v *= Math.max(.03, 1 - ease((tau - .88) / .12)); return Math.max(0, v); };   // boost：すすむ 速さを ばいに する（きゅうこうか）／さいごの 場面は でぐちの ステーションで ゆっくり とまる
         for(let i = 1; i <= N; i++) cum.push(cum[i - 1] + w((i - .5) / N)); const tot = cum[N]; return cum.map((c) => c / tot); });
-    const tS = []; let acc = 0; for(const sc of SCN){ tS.push(acc); acc += sc.dr; }   // tS：ほんとうの じかん（びょう）
-    RP = {P, sb, tab, tS, total: acc};
+    RP = {P, sb, tab, total: 0};
     const q = queuePts().map((p) => [p[0] + SX, p[1] + SZ, p[2]]); QP = makePath(q, false, 10);
 }
 const prog = (k, tau) => { const T = RP.tab[k], f = clamp(tau, 0, 1) * 120, i = Math.min(119, f | 0); return lerp(T[i], T[i + 1], f - i); };
@@ -67,8 +67,8 @@ const T8 = {fuse: 11.4, fire: 12.6, sp: 12.75, cat: 20.4, count: 23.4};       //
 const flashAt8 = () => T8.count + ((LINES.s8q || [0, 0, 1.3])[2]) * .93;      // 「チーズ！」を いい おわる ころに フラッシュ
 function events(R){
     const E = [[3, "q01"], [34, "q02"], [62, "q03"], [68, "q04"], [76, "q05"], [83, "q06"], [120, "q07"], [160, "q08"], [200, "q09"], [206, "q10"], [238, "q11"], [246, "q12"], [300, "q13"], [336, "q14"], [QT + .8, "b01"], [QT + 3.8, "b02"]];
-    const at = (k, u, id) => E.push([QT + BT + RP.tS[k] + u * SCN[k].dr / SCN[k].d, id]);   // u：へやの ものさし（d）の びょう → ほんとうの じかんに なおす
-    if(R && R.vr) for(let k = 1; k <= 10; k++) for(const [t, id] of VLINES) E.push([QT + BT + RP.tS[k] + t, id + R.vr[k - 1]]);   // へやごとの しかけの セリフ
+    const at = (k, u, id) => { if(R && R.tS && R.tS[k] != null) E.push([QT + BT + R.tS[k] + u * SCN[k].dr / SCN[k].d, id]); };   // きょうの ライドに でない へやの セリフは いれない   // u：へやの ものさし（d）の びょう → ほんとうの じかんに なおす
+    if(R && R.vr && R.ro) for(const k of R.ro) if(isNorm(k)) for(const [t, id] of VLINES) E.push([QT + BT + R.tS[k] + t, id + R.vr[k]]);   // へやごとの しかけの セリフ
     at(0, .1, "n1"); at(0, 2.9, "n2"); at(0, 5.3, "n3"); at(0, 7.6, "s1b"); at(0, 9.6, "s1a"); at(0, 14, "s1c"); at(0, 19, "s1d"); at(1, 3, "s2a"); at(2, 3, "s3p"); at(2, 8.2, "s3m"); at(2, 12.4, "s3a"); at(2, 19.4, "s3b");
     at(3, 3, "s4a"); at(3, 9.4, "s4m"); at(3, 14.6, "s4p"); at(3, 18.35, "s4b"); at(3, 19.7, "s4c"); at(3, 22.3, "s4d"); at(3, 25.2, "s4e"); at(3, 28.8, "ouch");
     at(4, 3, "s5a"); at(4, 15.6, "st" + ((R && R.st) | 0)); at(4, 21.1, REAC[statKind(R)][0]); at(4, 23.4, REAC[statKind(R)][1]); at(4, 26.7, "s5p"); at(4, 30.2, "s5b");
@@ -76,7 +76,7 @@ function events(R){
     at(6, 3, "s7a"); at(6, 7.5, "s7c"); at(6, 12.2, "s7d"); at(6, 15.3, "s7e"); at(6, 17.7, "s7b"); at(6, 24.5, "s7f");
     const rc = REACT[((R && R.pho) || 0) % REACT.length], fl8 = flashAt8();
     const t1 = T8.count + (LINES.s8q || [0, 0, 1.3])[2] + .35, t2 = t1 + LINES[rc[0]][2] + .35, tc = Math.max(30.6, t2 + LINES[rc[1]][2] + .4);   // しゃしんの ばめんは なくなった：「ばんざーい」の あとに ふたりの ひとこと
-    plusEvents(R, at);   // あたらしい 4つの へや（7〜10）
+    plusEvents(R, at); kitEvents(R, at);   // あたらしい へや（7〜12・14〜23）
     at(FIN, 3, "s8a"); at(FIN, 9.9, "s8k"); at(FIN, 15.8, "s8b"); at(FIN, T8.cat, "s8p"); at(FIN, T8.count, "s8q"); at(FIN, t1, rc[0]); at(FIN, t2, rc[1]); at(FIN, tc, "s8c"); at(FIN, 35.6, "fg" + ((R && R.fg) | 0)); at(FIN, 38.2, "fm" + ((R && R.fm) | 0)); E.push([TOT - 2.8, "end"]);   // 「やったー」「たのしかったー」「ごらんいただき…」が かさならない じかんに（ライドは TOT+3.3 まで）
     if(R && R.csea){ const ids = SEA[R.csea].ids; E.push([44, ids[0]], [142, ids[3]]); at(1, 12, ids[1]); at(2, 31, ids[2]); }   // きせつの ひとこと（おまち じかんと ライドの なか）
     return E.sort((a, b) => a[0] - b[0]);
@@ -89,7 +89,7 @@ export const cheese = {
     build(K){ ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
-        ensure(); seasonInit(g, R); R.sb = RP.sb; R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); R.vr = pickVari(g); R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        ensure(); seasonInit(g, R); R.sb = RP.sb; R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
@@ -119,7 +119,8 @@ export const cheese = {
             if(inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1400); if(R.cap === null || T > R.cap.until) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits++) % 4]); }
         } else {
             if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
-            R.V = rideState(R, t); R.A.music = musicFor(R.V.k); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);   // へやごとの くうきの いろ
+            R.V = rideState(R, t); R.A.music = musicFor(R.V.k); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
+            if(R.lastK !== undefined && R.lastK !== R.V.k && R.lastK >= 0){ try{ g.ui.fade(); }catch(_e){} } R.lastK = R.V.k;   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30コイン", 5200); g.sfx("gold"); }
@@ -204,8 +205,8 @@ export const cheese = {
 
 // BGM：5ふん17びょうの 曲（のりこみ〜9つめ／フィナーレ）と、10・11こめの へやだけ きせつげんてい（ランダム）
 // BGM：のりこみ・さいしょの チーズ（0）＝まちれつBGM／1〜10（ふつうの エリア）＝5ふん17びょうの 曲（ループなし・1エリア 31びょう）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝まちれつBGM
-function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(k >= 1 && k <= 10) return k + "/10 " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
-const musicFor = (k) => k === 11 || k === 12 ? "cheeseseason" : k === FIN ? "cheeseride2" : k >= 1 ? "cheeseride" : "cheeseride0";
+function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/10 " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
+const musicFor = (k) => k === 11 || k === 12 ? "cheeseseason" : k === FIN ? "cheeseride2" : k >= 1 ? "cheeseride" : "cheeseride0";   // 11・12＝きせつ
 const yawOf = (P, s) => hdg(P, clamp(s, 0, P.total - .01), 1.2);
 export const __photo = {pick: pickPhoto, FACES, FRAMES, REACT, flashAt: flashAt8, T8};   // テスト用：しゃしんの パターン
 export const __rp = () => { ensure(); return RP; };   // テスト用：ライドの みち（RP）
@@ -233,7 +234,7 @@ function setStat(R){ const n = (R.st | 0), d = LINES["st" + n][2]; T4.fire0 = 15
 const yo3 = (u) => u < T3.fall0 ? 0 : u < T3.bot ? -9 * Math.pow((u - T3.fall0) / (T3.bot - T3.fall0), 2) : u < T3.rise0 ? -9 + .1 * Math.sin((u - T3.bot) * 3) : -9 * (1 - ease((u - T3.rise0) / (T3.rise1 - T3.rise0)));
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
-    if(rt >= 0){ k = SCN.length - 1; for(let i = 0; i < SCN.length; i++) if(rt < RP.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - RP.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.sb[k + 1] - RP.sb[k]) * prog(k, tau); }
+    if(rt >= 0){ k = FIN; for(const i of R.ro) if(rt < R.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - R.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.sb[k + 1] - RP.sb[k]) * prog(k, tau); }
     let bk = 0, lk = 0, kick = 0;
     if(k === 0){   // いきなり バックに はいって、うしろの おおきな チーズに ぶつかる → あわてて ぜんしんで にげる
         const D0 = BUMP - 1.0, tE = clamp((u - D0) / (SCN[0].d - D0), 0, 1); s = RP.sb[0] + (RP.sb[1] - RP.sb[0]) * prog(0, tE);
@@ -276,6 +277,7 @@ function rideState(R, t){
             const w = E((u - T6.w0) / 3.0), sw = w > 0 && w < 1;
             psi = 2 * Math.PI * w; roll = (sw ? .2 * sn(w * Math.PI) : 0); fov = 72 + (sw ? 6 * sn(w * Math.PI) : 0);
             shake = sw; break; }
+        case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: { const q = kitState(k, u); psi = q.psi; roll = q.roll; fov = q.fov; pitch += q.pitch; break; }
         case 7: case 8: case 9: case 10: case 11: case 12: { const q = plusState(k, u, R); psi = q.psi; roll = q.roll; fov = q.fov; yOff = q.yOff; pitch += q.pitch; kick = Math.max(kick, q.kick); shake = q.shake; break; }   // あたらしい 4つの へや（df-x-cheese-plus.js）
         case FIN: { // クラッカーの はんどうで ジープが くるっと 1かい てん（ねこが ひを つけた）。しゃしんの ときは まえを むく
             const a = E((u - T8.sp) / 2.6);
@@ -284,7 +286,7 @@ function rideState(R, t){
     }
     if(k === 0 && lk > .3) fov = Math.max(fov, 76);
     psi += R.steer || 0;      // プレイヤーが まわした ハンドル（じゆうに なんしゅうでも）
-    if(k >= 1 && k <= 10) kick = Math.max(kick, variKick(u * SCN[k].dr / SCN[k].d));   // しかけの どっきりの ゆれ
+    if(isNorm(k)) kick = Math.max(kick, variKick(u * SCN[k].dr / SCN[k].d));   // しかけの どっきりの ゆれ
     return {k, u, tau, s, x: c[0], y: c[1] + yOff, z: c[2], yaw, yaw2, pitch, psi, roll, fov, yOff, v, shake: shake || kick > .05, rt, lk, kick, bk};
 }
 
@@ -428,7 +430,7 @@ function sceneFx(g, R, V){
     const u = V.u, X = R.sx || (R.sx = {}), once = (key, at, fn) => { const kk = V.k + "_" + key; if(!X[kk] && u >= at){ X[kk] = 1; fn(); } };
     dropFx(g, R, V, u, once);
     const f = FX[V.k]; if(f) f(g, R, V, u, once);
-    if(V.k >= 1) variFx(VC, g, R, V, u * SCN[V.k].dr / SCN[V.k].d, once);   // へやごとの しかけ（100エリア）
+    if(V.k >= 0) variFx(VC, g, R, V, u * SCN[V.k].dr / SCN[V.k].d, once);   // へやごとの しかけ（100エリア）
     seasonFx(g, R, V, u, once);   // きせつの 「どーん」
 }
 // きゅうこうかの はくりょく（スピード線・パシャッと しゃしん・チーズの かけら）：場面3（つりばしから おちる）と 場面5（ずどーんと おちる）
@@ -578,11 +580,11 @@ const Mouse = (D, x, y, z, yaw, sc) => D.push(SPR({m: "ch_mouse", x, y, z, yaw, 
 const stars = (D, x, y, z, T, n, r, sz) => { for(let i = 0; i < n; i++){ const a = T * 3 + i / n * TAU; D.push({s: "star", x: x + Math.cos(a) * r, y: y + Math.sin(a * 2) * .15, z: z + Math.sin(a) * r, w: sz || .5, h: sz || .5, c: [1, .9, .4], a: 1}); } };
 const PC = {pp, sAt, prog, RP: () => RP, Cat, Mouse, stars, SPR};   // df-x-cheese-plus.js に わたす どうぐ
 const vib = (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_e){} };
-Object.assign(FX, plusFx({boom, flash, vib}));   // 7〜10 の こうかおん
+Object.assign(FX, plusFx({boom, flash, vib})); Object.assign(FX, kitFx({boom, flash}));   // 7〜10 の こうかおん
 const VC = {pp, boom, flash, vib: (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_e){} }};   // しかけ（df-x-cheese-vari.js）に わたす どうぐ
 function gags(g, R, D, V, T){
     const k = V.k, u = V.u, sb = RP.sb[k], sl = RP.sb[k + 1] - RP.sb[k], sv = V.s, tau = V.tau; if(k < 0) return;
-    if(k >= 1 && k <= 10) variDyn(VC, g, R, D, V, T, u * SCN[k].dr / SCN[k].d);
+    if(isNorm(k)) variDyn(VC, g, R, D, V, T, u * SCN[k].dr / SCN[k].d);
     if(k === 1) wallGags(D, V, T); else if(k === 4) pitGag(D, V, T); else if(k === 6) trickGag(D, V, T);
     if(k === 0){   // バックで おおきな チーズに ぶつかって、ころがる チーズに おいかけられる！
         const W = wheel0(V), crashS = W.crashS, sw = W.sw, gap = W.gap, e = Math.max(0, (sw - crashS) / 3.3), ub = u - BUMP;
@@ -712,6 +714,7 @@ function gags(g, R, D, V, T){
                 D.push({m: "ch_ladle", x: cc.x + Math.sin(toward) * .7, y: 1.7, z: cc.z + Math.cos(toward) * .7, yaw: toward + st, rx: .55, sx: 1.2, sy: 1.2, sz: 1.2});
                 if(I > .3) stars(D, cc.x, 2.6, cc.z, T, 4, .7); } }
         { const p = pp(sb + .3 * sl, 9, 1); Mouse(D, p.x, p.y, p.z, p.yaw - 1.4, 1.2); }
+    } else if(k >= 14 && k <= 23){ kitGags(PC, k, g, R, D, V, T);
     } else if(k >= 7 && k <= 12){ plusGags(PC, k, g, R, D, V, T);   // あたらしい 4つの へや
     } else {   // フィナーレ：おまつり → ねこが クラッカー（ジープが くるっ）→ フォトスポットで フラッシュ しゃしん → でぐちの ステーション
         const base = [SX + SCN[FIN].cx - 44, SZ + HALL.zb - 17];   // おたからの やまの そば（レールの よこ）
