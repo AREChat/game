@@ -14,6 +14,7 @@ import {spriteReady, spriteImage} from "./df-sprites.js";
 import {buildCosmo, COLS, GAG_NAMES, ROCK_COLS, rng2} from "./df-x-cosmo-art.js";
 import {ZONES} from "./df-data.js";
 import {impactFx} from "./df-x-impactfx.js";
+import {cabinBuild, cabinShake, cabinTick, cabinLit, cabinShow, drawHangar, drawApproach, drawWarp} from "./df-x-cosmo-cabin.js";   // 2026-12-16：きゃくしつ・だいがめん・ワープ・のりこみ まえ・ちゃくりく
 import {TL, plan, at as chaosAt, fire as chaosFire, shout, isLoud, COSMO_SHOUT, KINDS} from "./df-x-thrill.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 const SP = [4000, 8400];            // 宇宙の 場面の げんてん（モデルは ぜんぶ dyn で 出す）
@@ -211,6 +212,43 @@ function dynAll(g, R, D){
         for(let i = 0; i < 7; i++){ const a = Tm * (1.2 + k * 2) + i * TAU / 7, rr = .55 + .1 * sn(Tm * 2 + i); D.push({s: "star", x: ep[0] + cs(a) * rr, y: ep[1] + sn(a) * rr * .45, z: ep[2] + sn(a) * .2 - .1, w: .16, h: .16, c: i % 2 ? S.pal.c1 : COLS.egg[R.egg], a: .9}); } D.push({m: "cs2_egg", x: E[0] + shake, y: yb + .25 + .04 * sn(Tm * 1.8), z: E[2] + d + .55, yaw: Tm * .7, sx: .5 * (1 + k * .25), sy: .5 * (1 + k * .25), sz: .5 * (1 + k * .25)}); glow(D, [E[0], yb + .45, E[2] + d + .5], 1.5 + k * 1.5, COLS.egg[R.egg], .45 + k * .4); }
     if(R.hatched){ const k = clamp((g.t - R.hatchedAt) / 3, 0, 1); for(let i = 0; i < 40; i++){ const a = i * 2.399 + Tm * .8, rr = 1 + k * 5 + (i % 5) * .3; D.push({s: "star", x: E[0] + cs(a) * rr, y: E[1] + sn(a * 1.3) * rr * .6, z: E[2] + d + 2 + (i % 7), w: .6 + (i % 3) * .3, h: .6 + (i % 3) * .3, c: [[1, .8, .3], [1, .5, .8], [.5, .9, 1]][i % 3], a: .9 * (1 - k * .5)}); } glow(D, [E[0], yb + .6, E[2] + d + .5], 3 + sn(Tm * 4) * .4, COLS.egg[R.egg], .6); }
 }
+// ---------- のりこみ まえ：かくのうこ → カウントダウン → だいはっしん → ワープ（2026-12-16）----------
+function preStep(g, R, dt, inp){
+    const P = R.pre, X = CS3.X; P.t += dt; const t = P.t;
+    if(!P.act0 && !inp.act) P.act0 = 1; if(P.act0 && inp.act && t > 1.5) R.skipReq = true;   // A／E の おしっぱなしで かってに とばさない
+    if(R.skipReq){ R.skipReq = false; stopVoices(R); return finishPre(g, R, true); }
+    for(const q of P.Q){ if(!q.f && t >= q.t){ q.f = 1; if(t - q.t < .8){ const L = X[q.k]; speak(g, R, "cs3_x_" + q.k, L[0], L[1], L[2], false, {keep: true}); } } }
+    if(!P.lk && t >= P.tLock){ P.lk = 1; g.sfx("crash"); cabinShake(R.cab, .9); }
+    const cn = t < P.tCount ? -1 : Math.min(5, Math.floor((t - P.tCount) / .36));   // 0〜4：5・4・3・2・1／5：しゅっぱつ！
+    if(cn !== P.n){ P.n = cn; if(cn >= 0){ R.h.cnt.textContent = cn < 5 ? String(5 - cn) : "GO!"; R.h.cnt.style.transition = "none"; R.h.cnt.style.opacity = "1"; R.h.cnt.style.transform = "translate(-50%,-50%) scale(1.35)"; void R.h.cnt.offsetWidth; R.h.cnt.style.transition = "opacity .5s ease-out,transform .5s ease-out"; R.h.cnt.style.opacity = cn < 5 ? ".25" : "0"; R.h.cnt.style.transform = "translate(-50%,-50%) scale(1)"; g.sfx(cn < 5 ? "pop" : "whoosh"); } }
+    if(!P.go && t >= P.tGo){ P.go = 1; g.sfx("warp"); g.sfx("whoosh"); cabinShake(R.cab, .8); }
+    const sp = t < P.tGo ? 0 : clamp((t - P.tGo) / 2.2, 0, 1); P.scroll += dt * (.5 + sp * sp * 46);
+    const door = clamp((t - P.tCount - .3) / 3.2, 0, 1), red = t < P.tLock - .6 ? 0 : t < P.tCount + .4 ? 1 : clamp(1 - (t - P.tCount - .4) / .8, 0, 1);
+    if(sp > .2) cabinShake(R.cab, .12 + .22 * sp);
+    drawHangar(R.pctx, 800, 450, {t, door, scroll: P.scroll, speed: sp, red, wave: 0});
+    const wk = clamp((t - P.tWarp) / (P.dur - P.tWarp), 0, 1); if(wk > .005){ R.h.warp.style.opacity = "1"; drawWarp(R.wctx, 480, 270, ease(wk), t, [.7, .55, 1]); if(!P.wp){ P.wp = 1; g.sfx("warp"); } }
+    R.h.hint.innerHTML = "<span class='xpill'>しゅっぱつ まえ…　⏩：とばす　Fn：おりる</span>"; R.h.top.innerHTML = "<span class='xpill'>🛰️ コスモ・シャトル　かくのうこ</span>";
+    cabinTick(R.cab, g.t, dt, R.cap && g.t < R.cap.until ? R.cap.who : ""); capShow(R, g);
+    if(t >= P.dur) finishPre(g, R, false);
+}
+function finishPre(g, R, skipped){
+    R.pre = null; R.t = 0; R.h.pre.style.display = "none"; R.h.warp.style.opacity = "0"; R.wctx.clearRect(0, 0, 480, 270); R.h.cnt.style.display = "none"; R.h.skip.style.display = "none"; R.warpOn = 0;
+    fxFlash(.95, "#e8f4ff"); g.sfx("sparkle"); cabinShake(R.cab, .6); R.h.blk.style.opacity = "1"; sceneCard(R, R.S, 0); void skipped;
+}
+// ---------- おわり：うちゅうこうへ ちゃくりく → ロボたちが おむかえ → きゃくしつの あかりが つく ----------
+function arrStep(g, R, dt, inp){
+    const A = R.arr, X = CS3.X; A.t += dt; const t = A.t, k = clamp((t - .6) / 6.6, 0, 1);
+    if(!A.on){ A.on = 1; R.h.card.style.display = "none"; R.h.shk.innerHTML = ""; R.h.pre.style.display = "block"; R.h.warp.style.opacity = "0"; R.h.skip.style.display = ""; R.h.skip.textContent = "⏩ おわる"; R.h.top.innerHTML = ""; R.h.hint.innerHTML = "<span class='xpill'>うちゅうこうに ちゃくりく…</span>"; A.v = [["ar0", 1.2], ["ar1", 7.5], ["ar2", 9.8]]; }
+    if(R.skipReq){ R.skipReq = false; stopVoices(R); if(!A.end){ A.end = 1; g.endRide(true, true); } return; }
+    for(const q of A.v){ if(!q[2] && t >= q[1]){ q[2] = 1; const L = X[q[0]]; speak(g, R, "cs3_x_" + q[0], L[0], L[1], L[2], false, {keep: true}); } }
+    const wv = ease(clamp((t - 7.6) / 1.2, 0, 1));
+    drawApproach(R.pctx, 800, 450, k, t);
+    if(k > .72){ R.pctx.globalAlpha = ease((k - .72) / .28); drawHangar(R.pctx, 800, 450, {t, door: 1, scroll: 0, speed: 0, red: 0, wave: wv}); R.pctx.globalAlpha = 1; }
+    if(!A.ld && t >= 7.5){ A.ld = 1; g.sfx("crash"); g.sfx("cheer"); cabinShake(R.cab, .7); cabinLit(R.cab, true); }
+    R.h.blk.style.opacity = String(clamp(1 - t / 1.2, 0, 1)); if(t < 1.2) R.h.blk.style.background = "#050818";
+    cabinTick(R.cab, g.t, dt, R.cap && g.t < R.cap.until ? R.cap.who : ""); capShow(R, g);
+    if(t >= A.dur && !A.end){ A.end = 1; g.endRide(true, true); }
+}
 // ---------- むらさき ふねの きおく：もちもの ----------
 const CSS_ID = "dfCosCss";
 const CSS = "body.x-cosmo #hud #areaName{display:none}" +
@@ -300,19 +338,35 @@ export const cosmo = {
         R.t = 0; R.si = -1; R.F = {}; R.cap = null; R.hits = 0; R.newSc = 0; R.px = R.py = R.pvx = R.pvy = 0; R.z = 0; R.u = 0; R.fov = 66; R.boost = 0; R.boostCd = 0; R.shake = 0; R.fanT = 0; R.hitSw = 0; R.lastReact = -99; R.used = new Set(); R.pend = null; R.hatched = false; R.done = false; R.i = 0; R.log = [];
         stopVoices(R); const files = []; for(const id of R.ids) for(let k = 0; k < 6; k++) files.push(voiceFile(id, k)); for(const k of Object.keys(CS3.X)) files.push("cs3_x_" + k); preloadVoices(files);
         bodyOn("cosmo", true); const r = root(); clearRoot(); const egg = R.mode === "egg";
-        R.h = {top: el("div", "xh xtop xtopC", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
+        R.h = {top: el("div", "xh xtop xtopC", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:0;right:0;bottom:1.2vh;text-align:center;font-size:clamp(10px,2.4vw,14px)")};
         r.appendChild(R.h.top); r.appendChild(R.h.hint);
         const fr = document.createElement("div"); fr.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:" + (egg ? "radial-gradient(ellipse 60% 74% at 50% 55%,rgba(0,0,0,0) 60%,rgba(255,226,150,.28) 64%,rgba(28,22,60,.82) 72%,rgba(6,8,28,.95) 100%)" : "radial-gradient(ellipse 78% 90% at 50% 54%,rgba(0,0,0,0) 60%,rgba(4,6,24,.55) 100%)"); r.appendChild(fr); R.h.frame = fr;
         const wash = document.createElement("div"); wash.className = "dfwash"; r.appendChild(wash); R.h.wash = wash;
         const shk = document.createElement("div"); r.appendChild(shk); R.h.shk = shk;
         const card = document.createElement("div"); card.className = "dfcard"; card.style.opacity = "0"; r.appendChild(card); R.h.card = card;
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#e8f4ff;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
+        // 2026-12-16：くらい きゃくしつの わく／だいがめん（のりこみ まえの かくのうこ・ワープ・ちゃくりく）
+        { const on = g.sv.cosCab !== 0; R.cab = cabinBuild(r, on);
+          const pre = document.createElement("canvas"); pre.className = "dfpre"; pre.width = 800; pre.height = 450; r.insertBefore(pre, r.firstChild); R.h.pre = pre; R.pctx = pre.getContext("2d");
+          const wp = document.createElement("canvas"); wp.className = "dfwarp"; wp.width = 480; wp.height = 270; r.insertBefore(wp, pre.nextSibling); R.h.warp = wp; R.wctx = wp.getContext("2d");
+          const cnt = el("div", "", "", "position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(60px,20vmin,170px);color:#fff;text-shadow:0 0 24px #7ad8ff,0 0 60px #3a8aff,0 5px 0 rgba(0,0,0,.5);pointer-events:none;z-index:3;opacity:0"); r.appendChild(cnt); R.h.cnt = cnt;
+          const sk = el("div", "dfskip", "⏩ とばす"); const tk = () => { R.skipReq = true; }; sk.addEventListener("click", tk); sk.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); r.appendChild(sk); R.h.skip = sk;
+          const cb = el("div", "dfcabbtn", on ? "🪟 きゃくしつ：オン" : "🪟 きゃくしつ：オフ"); const tg = () => { R.cabOn = !(R.cabOn !== false); g.sv.cosCab = R.cabOn ? 1 : 0; cabinShow(R.cab, R.cabOn); cb.textContent = R.cabOn ? "🪟 きゃくしつ：オン" : "🪟 きゃくしつ：オフ"; }; R.cabOn = on;
+          cb.addEventListener("click", tg); cb.addEventListener("touchstart", (e) => { tg(); e.preventDefault(); }, {passive: false}); r.appendChild(cb); R.h.cabBtn = cb;
+          // のりこみ まえの かくのうこ：1・2かいめは ぜんぶ、3かいめからは「ロックから」の みじかい ばん（とばす ボタンも ある）
+          const X = CS3.X, order = [["pf0", .9], ["pf1", .35], ["pf2", .3], ["pf3", .3], ["pf4", .4], ["pf5", .3], ["pf6", .5], ["pfc", .15], ["pf7", 0]], Q = []; let tt = .8;
+          for(const [k, gap] of order){ Q.push({k, t: tt}); tt += X[k][2] + gap; }
+          const short = (g.sv.cosPre | 0) >= 2, t0 = short ? Q[4].t - .8 : 0; if(short) for(const q of Q) if(q.t < Q[4].t - .1) q.f = 1;
+          const tCount = Q[7].t, tGo = tCount + 2.0, tWarp = Q[8].t + 1.1;
+          R.pre = {t: t0, Q, tLock: Q[4].t + 3.1, tCount, tGo, tWarp, dur: tWarp + 2.3, scroll: 0, sp: 0, n: -1, lk: short ? 1 : 0};
+          g.sv.cosPre = (g.sv.cosPre | 0) + 1; blk.style.opacity = "0"; }
         R.A.env = "cos3_cur"; R.A.music = "cosmo"; ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace));
         g.ui.toast(P.ic + " " + P.name + "　" + P.n + "シーンの たび、しゅっぱつ！", 3600);   // 画面の はばが せまくても HUD に かさならない みじかさ
         enter(g, R, 0);
     },
     update(g, R, dt, inp){
-        if(R.done){ if(R.t > R.tEnd + 1.2){ g.endRide(true, true); } return; }
+        if(R.pre){ R.t -= dt; preStep(g, R, dt, inp); return; }
+        if(R.done){ arrStep(g, R, dt, inp); return; }
         const T = R.t, n = R.n, si = Math.min(n - 1, Math.floor(T / ST)); if(si !== R.si) enter(g, R, si);
         const S = R.S, u = R.u = T - si * ST, K = S.K; R.i++;
         // ---- ふねの うごき ----
@@ -332,7 +386,7 @@ export const cosmo = {
         for(const o of S.o){
             if(o.got || o.hit && o.t === "hz" && u - o.hitU < 1.2) continue; const p = posOf(o, u), dz = p[2] - z; if(Math.abs(dz) > 6) continue;
             if(o.t === "ring" || o.t === "gate"){ if(Math.abs(dz) < 1.6){ const ok = o.t === "ring" ? Math.hypot(p[0] - R.px, p[1] - R.py) < o.r - .3 + (mag > 1 ? 1.4 : 0) : (Math.abs(p[0] - R.px) < 2.1 && Math.abs(p[1] - R.py) < 2.6); if(ok){ o.got = 1; g.sfx("sparkle"); fxAdd(R, g.t, R.px, R.py, 7, o.t === "ring" ? S.pal.c1 : S.pal.c2, 30, 1.25); fxFlash(.1, hex(S.pal.c1)); } } }
-            else if(o.t === "hz"){ const rr = o.r + .85, near = o.vert ? Math.abs(p[0] - R.px) < rr && Math.abs(dz) < 1.4 : (Math.hypot(p[0] - R.px, p[1] - R.py) < rr && Math.abs(dz) < Math.min(rr, 2.4)); if(near){ o.hit = 1; o.hitU = u; R.hits++; R.shake = 0; R.fanT = .5; R.hitSw = .5; g.sfx(R.hits % 2 ? "hit" : "crash"); impactFx(g, "cosmo", "hit", {s: 1}); fxFlash(.22, "#ff9a5a"); fxAdd(R, g.t, R.px, R.py, 5, [1, .62, .3], 26, 1); react(g, R, S, u, Math.random); } }
+            else if(o.t === "hz"){ const rr = o.r + .85, near = o.vert ? Math.abs(p[0] - R.px) < rr && Math.abs(dz) < 1.4 : (Math.hypot(p[0] - R.px, p[1] - R.py) < rr && Math.abs(dz) < Math.min(rr, 2.4)); if(near){ o.hit = 1; o.hitU = u; R.hits++; cabinShake(R.cab, .8); R.shake = 0; R.fanT = .5; R.hitSw = .5; g.sfx(R.hits % 2 ? "hit" : "crash"); impactFx(g, "cosmo", "hit", {s: 1}); fxFlash(.22, "#ff9a5a"); fxAdd(R, g.t, R.px, R.py, 5, [1, .62, .3], 26, 1); react(g, R, S, u, Math.random); } }
         }
         // ---- こえ・ギャグ・こうか ----
         while(S.si < S.sched.length && u >= S.sched[S.si].t){ const q = S.sched[S.si++]; if(q.warp && u > 57) continue; speak(g, R, q.file, q.who, q.text, q.dur, false, {keep: true}); }
@@ -351,6 +405,9 @@ export const cosmo = {
         R.h.blk.style.background = S.last ? "#050818" : S.blkc; R.h.blk.style.opacity = String(si === 0 && u < 1.3 ? 1 - u / 1.3 : blk);
         // ---- かんきょう・BGM ----
         setEnv(S, dt); R.A.music = K.mus; R.A.env = "cos3_cur";
+        // ワープの すじ（シーンの あいだ）と きゃくしつの ゆれ
+        { const wk = Math.max(warpOut > 0 ? ease(clamp(warpOut, 0, 1)) : 0, warpIn > 0 ? warpIn * warpIn : 0); if(wk > .005){ R.warpOn = 1; R.h.warp.style.opacity = "1"; drawWarp(R.wctx, 480, 270, wk, g.t, S.pal.c1); } else if(R.warpOn){ R.warpOn = 0; R.h.warp.style.opacity = "0"; R.wctx.clearRect(0, 0, 480, 270); }
+          cabinTick(R.cab, g.t, dt, R.cap && g.t < R.cap.until ? R.cap.who : ""); }
         // ---- おわり ----
         if(T >= n * ST + .6 && !R.done){ finish(g, R); }
         const eggm = R.mode === "egg", dots = R.pals.map((pi, i) => "<i class='dfdot" + (i === si ? " on" : i < si ? " done" : "") + "' style='--c:" + hex(PAL[pi].c1) + "'></i>").join("");
@@ -383,7 +440,7 @@ function thrillStart(g, R, S, e){
     else if(K === "drop"){ R.pvy -= 6; g.sfx("whoosh"); g.sfx("drop"); fxFlash(.28, "#cfe6ff"); }
     else if(K === "spin" || K === "loop"){ R.pvx += dir * 5; g.sfx("warp"); g.sfx("whoosh"); fxFlash(.22, hex(mix3(S.pal.c1, [1, 1, 1], .6))); }
     else { R.pvy += (dir > 0 ? 3 : -3); g.sfx("hit"); }
-    R.shake = 0; impactFx(g, "cosmo", K, {s: isLoud(K) ? 1.2 : .9});   // カメラは ゆらさず、リング・ほしの はじけ・効果音で あらわす
+    cabinShake(R.cab, isLoud(K) ? 1 : .65); R.shake = 0; impactFx(g, "cosmo", K, {s: isLoud(K) ? 1.2 : .9});   // カメラは ゆらさず、リング・ほしの はじけ・効果音で あらわす
     // しゃべっている さいちゅう・つぎの せりふが ちかい ときは ひめいを がまん（声が かさならない／待たせない）。 がまんした ときは 3びょうだけ あきを まって もういちど ためす
     if(e.t < 4 || e.t > 55) return; if(!shoutTry(g, R, S, K)) R.pend = {k: K, until: R.u + 3.2};
 }
@@ -402,7 +459,7 @@ function enter(g, R, si){ R.pend = null;
     R.si = si; R.px = R.py = R.pvx = R.pvy = 0; R.u = R.t - si * ST; R.z = 0;
     const m = g.sv.cs3Seen && g.sv.cs3Seen.length === N_POOL ? g.sv.cs3Seen : "0".repeat(N_POOL); if(id >= N_POOL){ g.sv.cs3Seen = m; } else if(m[id] !== "1"){ R.newSc++; g.sv.cs3Seen = m.slice(0, id) + "1" + m.slice(id + 1); } else g.sv.cs3Seen = m;
     ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace)); setEnv(S, null);
-    S.blkc = hex(mix3(S.pal.c1, [1, 1, 1], .8)); sceneCard(R, S, si);
+    S.blkc = hex(mix3(S.pal.c1, [1, 1, 1], .8)); if(!(R.pre && si === 0)) sceneCard(R, S, si);
     if(si > 0){ fxFlash(.9, hex(mix3(S.pal.c1, [1, 1, 1], .65))); g.sfx("warp"); g.sfx("sparkle"); }
     R.fxs.length = 0; fxAdd(R, g.t, 0, 0, 20, S.pal.c1, 40, 2.4);
 }
@@ -441,7 +498,7 @@ function autopilot(R, S, u){
     return [clamp(ax, -1, 1), clamp(ay, -1, 1)];
 }
 function finish(g, R){
-    R.done = true; R.win = true; R.tEnd = R.t; const egg = R.mode === "egg";
+    R.done = true; R.win = true; R.tEnd = R.t; R.arr = {t: 0, dur: 13.4}; const egg = R.mode === "egg";
     const pi = PATS.findIndex((q) => q.id === R.pat), sv0 = g.sv, seen0 = (typeof sv0.cosPatSeen === "string" && sv0.cosPatSeen.length === PATS.length) ? sv0.cosPatSeen : "0".repeat(PATS.length), newPat = pi >= 0 && seen0[pi] !== "1";
     if(pi >= 0){ sv0.cosPatSeen = seen0.slice(0, pi) + "1" + seen0.slice(pi + 1); sv0.cosPatLast = R.pat; }
     let bonus = R.newSc * 2 + (egg ? 8 : 4) + (R.hits === 0 ? 5 : 0) + (newPat ? 3 : 0) + (R.n >= 5 ? 4 : 0), msg = [];   // ロングは +4／はじめての パターンは +3          // ほしのたまごは ★の かずは かんけいなし（たまごが かえった ごほうび ＋8）

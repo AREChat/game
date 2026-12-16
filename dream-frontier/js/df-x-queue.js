@@ -23,20 +23,59 @@ const hd = (s, d) => { const P = QP, a = P.at(Math.max(0, s - d)), b = P.at(Math
 const pos = (s, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), y = hd(clamp(s, 0, QP.total - .01), .7); return {x: SH + c[0] - Math.cos(y) * (lat || 0), z: c[2] + Math.sin(y) * (lat || 0), yaw: y}; };
 const sq = (R, t) => { const N = Math.max(4, Math.round(R.secs / 5)), per = R.secs / N, k = Math.min(N, Math.floor(t / per)), u = (t - k * per) / per, f = (k + (k >= N ? 0 : ease(clamp((u - .25) / .6, 0, 1)))) / N; return R.s0 + (QP.total - 3 - R.s0) * f; };
 
+// ===== コスモクルーズの ホール：うちゅうこう（2026-12-16）=====
+//  くらい はがねの ゆか・ひかる すじ・てんじょうの ライト・まるい まど・おくに ならぶ コスモ・シャトルの ディスプレイ・ひだりに ロボの こうぼう・みぎに ブリーフィングの モニター
+function spaceHall(K, QX, th, L, cz){
+    const {box, cyl, sph} = K.h, S = L.solid, GL = L.glow, b = (Q, x, y, z, w, h, d, c, ry) => box(Q, QX + x, y, QZ + z, w, h, d, c, ry || 0);
+    for(let ix = 0; ix < 15; ix++) for(let iz = 0; iz < 9; iz++) if((ix + iz) % 2) b(S, -28 + ix * 4 + 2, .02, -10 + iz * 4 + 2, 4, .03, 4, "#232e62");
+    for(let k = 0; k < LANES; k++){ const z = k * LS; b(S, 0, .03, z, 46, .03, LS - .4, "#16204a"); b(GL, 0, .06, z - (LS - 1.1) / 2 + .1, 46, .03, .14, "#46d8ff"); b(GL, 0, .06, z + (LS - 1.1) / 2 - .1, 46, .03, .14, "#46d8ff"); }
+    b(S, 0, 6.3, cz, 62, .3, 34, "#0a1030"); for(const z of [-8, -2, 4, 10, 16, 22]){ b(S, 0, 6.1, z, 62, .3, .6, "#1c2858"); b(GL, 0, 5.92, z, 52, .06, .3, "#cfeaff"); }
+    for(const x of [-20, -10, 0, 10, 20]) b(S, x, 6.1, cz, .6, .3, 34, "#1c2858");
+    for(const sx of [-1, 1]){ b(GL, sx * 30.45, 4.6, cz, .1, .14, 34, "#46d8ff"); b(GL, sx * 30.45, 1.0, cz, .1, .14, 34, "#ffb04a");
+        for(let i = 0; i < 5; i++){ const z = -6.4 + i * 6.2; b(S, sx * 30.4, 2.9, z, .24, 2.7, 2.7, "#2a3a7a"); b(S, sx * 30.3, 2.9, z, .2, 2.3, 2.3, "#080c24"); for(let q = 0; q < 6; q++) b(GL, sx * 30.2, 2.9 - 1 + ((q * 37) % 20) / 10, z - 1 + ((q * 53) % 20) / 10, .04, .06, .06, "#ffffff"); } }
+    // おくの ステージ：シャトルを かざる だい（しゅっぱつ ゲートの ほうこう）
+    cyl(S, QX, 0, QZ + cz + 14.3, 6.2, 6.6, .45, "#2a3566", 24); cyl(GL, QX, .47, QZ + cz + 14.3, 5.9, 5.9, .04, "#46d8ff", 24); cyl(S, QX, .5, QZ + cz + 14.3, 5.2, 5.2, .06, "#121a40", 24);
+    for(const sx of [-1, 1]){ b(S, sx * 8.4, 0, cz + 14.3, .5, 5, .5, "#2a3566"); b(GL, sx * 8.4, 5.0, cz + 14.3, .3, .3, .3, "#ffd24a"); }
+    // ひだり：ロボの こうぼう（さぎょうだい・たな・はこ）
+    b(S, -25, 0, -3.2, 5.6, .9, 2.4, "#3a4678"); b(S, -25, .9, -3.2, 5.8, .12, 2.6, "#5a68a0"); b(S, -25, 0, 2.2, 5.6, .9, 2.4, "#3a4678"); b(S, -25, .9, 2.2, 5.8, .12, 2.6, "#5a68a0");
+    for(let i = 0; i < 4; i++){ b(S, -29.6, 1 + i * 1.2, -4 + (i % 2) * 6, .6, .1, 4.6, "#5a68a0"); for(let q = 0; q < 3; q++) b(S, -29.5, 1.2 + i * 1.2, -5.2 + (i % 2) * 6 + q * 1.5, .5, .6, .8, ["#ff8a4a", "#4ad8ff", "#ffd24a", "#c8a0ff"][(i + q) % 4]); }
+    b(S, -22, 0, 12.8, 3, 1.4, 2.4, "#3a4678"); b(GL, -22, 1.42, 12.8, 2.6, .04, 2, "#4aa8ff");
+    // みぎ：ブリーフィングの モニター（ひかる がめん）
+    for(let i = 0; i < 4; i++){ const z = -5 + i * 6; b(S, 29.4, 2.2, z, .5, 2.6, 4.2, "#101636"); b(GL, 29.1, 2.2, z, .12, 2.1, 3.7, ["#2a6aff", "#2affc0", "#ff6ab4", "#ffb04a"][i]); b(S, 29.0, 2.2, z, .06, .08, 3.4, "#0a1030"); }
+    // おくの かべの おおきな ふち（ステージの うえの もん）
+    for(const sx of [-1, 1]) b(S, sx * 8.9, 0, cz + 17.1, 1.2, 5.6, .5, "#2a3566"); b(S, 0, 5.4, cz + 17.1, 19, 1.0, .5, "#2a3566"); b(GL, 0, 5.4, cz + 16.8, 17, .3, .1, "#ffd24a");
+}
+// ホールの なかで うごく もの：ディスプレイの シャトル・ロボの こうぼう・ちかちか
+function spaceDyn(D, T, hx){
+    const cz2 = (LANES - 1) * LS / 2, sz = QZ + cz2 + 14.3;
+    D.push({m: "cs3_shuttle", x: hx, y: 1.45 + .06 * Math.sin(T * 1.2), z: sz, yaw: Math.PI, sx: 1.15, sy: 1.15, sz: 1.15});
+    for(const sd of [-1, 1]){ const p = .5 + .5 * Math.sin(T * 5 + sd); D.push({s: "glow", x: hx + sd * 1.2, y: 1.2 + .08 * Math.sin(T * 1.2), z: sz + 3.4, w: 1.6 + p * .4, h: 1.6 + p * .4, c: [1, .6, .2], a: .5 + .3 * p}); }
+    for(let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + T * .5; D.push({s: "glow", x: hx + Math.cos(a) * 5.7, y: .6, z: sz + Math.sin(a) * 5.7, w: 1.1, h: 1.1, c: [.4, .85, 1], a: .55 + .3 * Math.sin(T * 3 + i)}); }
+    for(let i = 0; i < 7; i++){ const x = -26 + (i % 7) * 8.7; D.push({s: "glow", x: hx + x, y: 5.6, z: QZ + cz2 + Math.sin(i) * 3, w: 7, h: 3, c: [.5, .8, 1], a: .12 + .05 * Math.sin(T * 1.5 + i)}); }
+    // ロボの こうぼう
+    D.push({m: "cs3_po", x: hx - 25, y: 1.0 + .35 + .1 * Math.sin(T * 2), z: QZ - 3.2, yaw: .6, sx: 1.2, sy: 1.2, sz: 1.2});
+    D.push({m: "cs3_do", x: hx - 24.2, y: 1.02, z: QZ + 2.2, yaw: -.5, sx: 1.2, sy: 1.2, sz: 1.2});
+    D.push({m: "cs3_fan", x: hx - 23.4, y: 1.5, z: QZ + 2.3, yaw: 0, rx: -.4 + .9 * Math.sin(T * 6), sx: 1.1, sy: 1.1, sz: 1.1});
+    D.push({m: "cs2_pico", x: hx - 26.2 + Math.sin(T * .6) * 1.2, y: 2.1 + .1 * Math.sin(T * 1.7), z: QZ - .5, yaw: Math.PI + Math.sin(T * .6), sx: .8, sy: .8, sz: .8});
+    D.push({m: "cs2_crate", x: hx - 22.6, y: 1.65, z: QZ - 3.6, yaw: .3, sx: .7, sy: .7, sz: .7});
+    for(let i = 0; i < 4; i++){ const ph = (T * .06 + i * .25) % 1; D.push({m: i % 2 ? "cs3_do" : "cs3_po", x: hx - 28 + ph * 4, y: .02 + Math.abs(Math.sin(T * 6 + i)) * .04, z: QZ + 8 + i * 1.6, yaw: Math.PI / 2, sx: .55, sy: .55, sz: .55}); }
+    for(let i = 0; i < 12; i++){ const q = (T * .3 + i * .37) % 1; D.push({s: "glow", x: hx - 25 + Math.sin(i * 3) * 1.8, y: 1.3 + q * 2, z: QZ - 3.2 + Math.cos(i * 2) * 1.2, w: .35, h: .35, c: [1, .85, .4], a: Math.sin(q * Math.PI) * .8}); }   // さぎょうの ひばな
+    for(let i = 0; i < 4; i++) D.push({s: "glow", x: hx + 28.6, y: 2.2, z: QZ - 5 + i * 6, w: 3.4, h: 2.4, c: [[.2, .5, 1], [.2, 1, .75], [1, .4, .7], [1, .7, .3]][i], a: .35 + .15 * Math.sin(T * 2 + i * 1.3)});
+}
 function hall(K, QX, th, L){
         const {box, cyl, sph, pln} = K.h, S = L.solid, G = L.ground, GL = L.glow;
         const b = (Q, x, y, z, w, h, d, c, ry) => box(Q, QX + x, y, QZ + z, w, h, d, c, ry || 0), cz = (LANES - 1) * LS / 2;
-        pln(G, QX, 0, QZ + cz, 62, 34, "#f0d8a8", 10, 6);
-        for(let i = -3; i <= 3; i++) for(const sz of [-1, 1]){ b(S, i * 9, 0, cz + sz * 16, .5, 6.4, .5, "#8a5a2a"); }   // はしら
-        for(let i = 0; i < 14; i++) b(S, -28 + i * 4.3, 6.6, cz, 4.3, .3, 34, i % 2 ? th.stripe : "#fff4e0");                // しましまの やね
-        for(let i = 0; i < 40; i++){ const x = -28 + i * 1.5; cyl(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .12, .12, .1, "#ffe27a", 4); sph(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .2, ["#ffe27a", "#ff9aca", "#9ad8ff"][i % 3], 1, 5); }
+        pln(G, QX, 0, QZ + cz, 62, 34, th.space ? "#1a2248" : "#f0d8a8", 10, 6);
+        if(!th.space) for(let i = -3; i <= 3; i++) for(const sz of [-1, 1]){ b(S, i * 9, 0, cz + sz * 16, .5, 6.4, .5, "#8a5a2a"); }   // はしら
+        if(!th.space) for(let i = 0; i < 14; i++) b(S, -28 + i * 4.3, 6.6, cz, 4.3, .3, 34, i % 2 ? th.stripe : "#fff4e0");                // しましまの やね
+        if(!th.space) for(let i = 0; i < 40; i++){ const x = -28 + i * 1.5; cyl(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .12, .12, .1, "#ffe27a", 4); sph(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .2, ["#ffe27a", "#ff9aca", "#9ad8ff"][i % 3], 1, 5); }
         for(let j = 0; j <= LANES; j++){ const z = -LS / 2 + j * LS, open = j > 0 && j < LANES ? ((j - 1) % 2 === 0 ? 1 : -1) : 0, x0 = open > 0 ? -18 : -13, x1 = open > 0 ? 13 : 18;
             for(let x = x0; x <= x1; x += 3){ cyl(S, QX + x, 0, QZ + z, .1, .12, .9, "#d8d8e8", 6); sph(S, QX + x, 1.0, QZ + z, .15, "#ffd24a", 1, 6); } b(S, (x0 + x1) / 2, .75, z, x1 - x0, .06, .06, "#e83a4a"); }
         for(const sx of [-1, 1]) b(S, sx * 31, 0, cz, .5, 6.4, 34, [th.wall, th.wall][sx > 0 ? 1 : 0]);
         b(S, 0, 0, cz + 17.4, 62, 6.4, .5, th.wall); for(let i = 0; i < 6; i++) b(S, -22 + i * 9, 1.4, cz + 17.1, 5, 3.4, .1, th.ban[i]);   // かべの バナー
-        for(const [x, z] of [[-26, -6], [26, -6], [26, 20], [-26, 20]]){ cyl(S, QX + x, 0, QZ + z, .5, .6, 1.2, "#c8744a", 8); sph(S, QX + x, 2.0, QZ + z, 1.2, "#58b84a", 1, 7); }
+        if(!th.space) for(const [x, z] of [[-26, -6], [26, -6], [26, 20], [-26, 20]]){ cyl(S, QX + x, 0, QZ + z, .5, .6, 1.2, "#c8744a", 8); sph(S, QX + x, 2.0, QZ + z, 1.2, "#58b84a", 1, 7); }
         // ===== ごうかな かざり（ぜんアトラクション きょうつう）=====
-        { const GOLD = "#ffd24a", DGOLD = "#c98a1a", y_ = (Q, x, y, z, rt, rb, h, c, seg) => cyl(Q, QX + x, y, QZ + z, rt, rb, h, c, seg || 10), o_ = (Q, x, y, z, r, c, sy, seg) => sph(Q, QX + x, y, QZ + z, r, c, sy || 1, seg || 7), fl = (x, z, w, d, c, y) => pln(G, QX + x, y, QZ + z, w, d, c, 1, 1);
+        if(th.space) spaceHall(K, QX, th, L, cz); else { const GOLD = "#ffd24a", DGOLD = "#c98a1a", y_ = (Q, x, y, z, rt, rb, h, c, seg) => cyl(Q, QX + x, y, QZ + z, rt, rb, h, c, seg || 10), o_ = (Q, x, y, z, r, c, sy, seg) => sph(Q, QX + x, y, QZ + z, r, c, sy || 1, seg || 7), fl = (x, z, w, d, c, y) => pln(G, QX + x, y, QZ + z, w, d, c, 1, 1);
             // ゆか：チェッカー と 赤い じゅうたん（レーンごと）、金の ふち
             for(let ix = 0; ix < 15; ix++) for(let iz = 0; iz < 9; iz++) if((ix + iz) % 2) fl(-28 + ix * 4, -10 + iz * 4, 4, 4, "#e8c870", .015);
             for(let k = 0; k < LANES; k++){ const z = k * LS; fl(0, z, 46, LS - .4, th.carpet, .03); fl(0, z - (LS - 1.1) / 2 + .1, 46, .2, GOLD, .04); fl(0, z + (LS - 1.1) / 2 - .1, 46, .2, GOLD, .04); fl(0, z, 46, .12, "#ff8a8a", .04); }
@@ -92,14 +131,14 @@ export const queue = {
             const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015; D.push({m, p: m, x: p.x, y: bob + jump, z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035}); }
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
-        { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
+        if(THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space) spaceDyn(D, T, QX + SH); else { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
             for(const zq of [-2, cz2, 14.6]) for(let a = 0; a < 8; a++){ const an = a / 8 * TAU; D.push({s: "glow", x: (QX + SH) + Math.cos(an) * 2.0, y: 5.2, z: QZ + zq + Math.sin(an) * 2.0, w: 1.2, h: 1.2, c: [1, .92, .6], a: .3 + .25 * Math.sin(T * 3.2 + a * 1.3 + zq)}); }
             for(let i = 0; i < 6; i++) D.push({s: "glow", x: (QX + SH) - 25 + i * 10, y: 5.6, z: QZ + cz2, w: 6, h: 3, c: col, a: .2 + .08 * Math.sin(T * 1.5 + i)});
             for(let i = 0; i < 6; i++){ const sd = i % 2 ? -1 : 1, bob = Math.sin(T * 1.4 + i * 1.7); D.push({m: "ch_bal", x: (QX + SH) + sd * 27, y: 4.7 + bob * .3, z: QZ - 7 + (i >> 1) * 11, yaw: T * .6 + i, sx: 1.6, sy: 1.6, sz: 1.6}); }
             for(let i = 0; i < 20; i++){ const ph = (T * .11 + i * .137) % 1; D.push({s: "glow", x: (QX + SH) - 28 + (i * 37) % 56, y: .8 + ph * 5, z: QZ - 9 + (i * 53) % 32, w: .45, h: .45, c: [col[0], col[1], col[2]], a: Math.sin(ph * Math.PI) * .85}); } }
         // かべの のこり時間
-        const mm = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), d1 = (mm / 10) | 0, d0 = mm % 10, zc = QZ + (LANES - 1) * LS / 2 + 16.6;
-        if(d1 > 0) D.push({m: "ch_d" + d1, x: (QX + SH) + 1.2, y: 3.2, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}); D.push({m: "ch_d" + d0, x: (QX + SH) + (d1 > 0 ? -1.2 : 0), y: 3.2, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1});   // 見る人の みぎが -x：十のくらいは +x（ひだり）
+        const yD = THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space ? 4.4 : 3.2, mm = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), d1 = (mm / 10) | 0, d0 = mm % 10, zc = QZ + (LANES - 1) * LS / 2 + 16.6;
+        if(d1 > 0) D.push({m: "ch_d" + d1, x: (QX + SH) + 1.2, y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}); D.push({m: "ch_d" + d0, x: (QX + SH) + (d1 > 0 ? -1.2 : 0), y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1});   // 見る人の みぎが -x：十のくらいは +x（ひだり）
     },
     hud(R){ return "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " ふん"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); },
