@@ -5,6 +5,7 @@
 import {clamp} from "./df-xlib.js";
 
 const sn = Math.sin, cs = Math.cos, sm = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), TAU = Math.PI * 2;
+import {backDir} from "./df-x-cheese-kits.js";
 export const W0 = 6, W1 = 25, DOKI = 15.2;   // しかけの はじまり・おわり・どっきりの じこく（ほんとうの びょう）
 export const GIM = [
     {n: "チーズあめ", ic: "🧀", boom: "チーズ ばくはつ！", col: [[1, .9, .4], [1, .75, .25], [1, 1, .7]], sfx: "plop"},
@@ -64,7 +65,7 @@ export function variDyn(C, g, R, D, V, T, ur){
     const vi = R.vr[V.k], G = GIM[vi]; if(!G || ur < W0 - .5 || ur > W1 + 4.5) return;
     const {pp} = C, s0 = V.s, col = G.col, nc = col.length;
     const a0 = sm((ur - W0) / 1.5) * (1 - sm((ur - W1) / 1.5));
-    const P = (f, lat, y) => pp(s0 + f, lat, y);
+    const P = (f, lat, y) => pp(s0 + backDir(V.k, V.u) * f, lat, y);
     if(a0 > .01){
         if(vi === 0){   // チーズあめ
             for(let i = 0; i < 52; i++){ const f = (T * .5 + i * .0192) % 1, p = P(2 + (i * 53) % 12, ((i * 37) % 17 - 8) * .75, 8 - f * 8); glow(D, p.x, p.y, p.z, .6 + (i % 3) * .15, col[i % nc], .9 * a0); if(i % 6 === 0) star(D, p.x, p.y, p.z, .55, [1, 1, .8], .8 * a0); }

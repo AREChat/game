@@ -2,7 +2,7 @@
 //  ぜんぶ プリミティブ（箱・円柱・球）の くみあわせ。絵（webp）が なくても 動く。キャラクターは すべて オリジナル。
 import {TAU} from "./df-xlib.js";
 import {propReady} from "./df-props.js";
-import {KIT_SCN, KIT_PAL, KIT_OUT, kitStage} from "./df-x-cheese-kits.js";
+import {KIT_SCN, KIT_PAL, KIT_OUT, kitStage, kitModels} from "./df-x-cheese-kits.js";
 import {PLUS_SCN, PLUS_PAL, plusModels, plusStage} from "./df-x-cheese-plusart.js";
 
 export const SX = -2600, SZ = 0;                 // ステージの ばしょ
@@ -25,7 +25,8 @@ export const FIN = 13;   // フィナーレの ばんごう（13）。 14〜23 �
 export const NORMAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], SEASON = [11, 12];
 // d：へやの なかの じかんの 「ものさし」（しかけの よていは ぜんぶ この ものさしで かいてある）。 dr：ほんとうに かかる びょう（BGM の ながさに あわせる）。 dr が d より みじかい へやは、じかんが はやまわしに なる
 SCN.push(...KIT_SCN);   // 14〜23：ベースの へや 10こ（ライドの ならびは ランダム。 ここでは フィナーレの あとに ならべて おく）
-SCN.forEach((s, k) => { s.cx = -90 - 100 * k; if(!s.dr) s.dr = (k >= 1 && k <= 10) ? 31 : s.d; });
+SCN.forEach((s, k) => { s.cx = -90 - 100 * k - (k >= 14 ? 20 : 0);   // 14〜23は フィナーレの でぐちの ステーションに ぶつからないよう 20 あける
+    if(!s.dr) s.dr = (k >= 1 && k <= 10) ? 31 : s.d; });
 /* ターンテーブルは 1しゅうだけ */ { const c = []; c.push([34, 0, 0], [18, 0, 0]); for(let i = 0; i <= 48; i++){ const a = i / 48 * TAU; c.push([-14 * Math.sin(a), 14 - 14 * Math.cos(a), 0]); } c.push([-20, 0, 0], [-42, 0, 0]); SCN[2].pts = c; }
 
 // ---- キュー会場の みち（ローカル座標 [x, z, たかさ]）----
@@ -121,6 +122,7 @@ export function buildModels(K){
     { const P = M("ch_jackhead"); sph(P, 0, 0, 0, .72, "#ffe27a", 1, 10); sph(P, -.26, .14, .6, .18, "#ffffff", 1.1, 7); sph(P, .26, .14, .6, .18, "#ffffff", 1.1, 7); sph(P, -.26, .12, .74, .08, "#222233", 1.1, 5); sph(P, .26, .12, .74, .08, "#222233", 1.1, 5);
         sph(P, 0, -.04, .72, .13, "#ff4a4a", 1, 6); box(P, 0, -.34, .62, .56, .1, .06, "#aa2a2a"); box(P, 0, -.4, .64, .34, .08, .05, "#ff7a8a"); sph(P, -.45, -.1, .5, .1, "#ff9a9a", .6, 5); sph(P, .45, -.1, .5, .1, "#ff9a9a", .6, 5);
         cyl(P, 0, .62, 0, 0, .42, .85, "#7a5aff", 8); sph(P, 0, 1.52, 0, .13, "#ffffff", 1, 6); box(P, 0, .66, 0, .9, .07, .9, "#ffd24a"); }   // ちーずの かお ＋ パーティー ぼうし
+    kitModels(M, box, cyl, sph);   // 10この へやの せんよう しかけ
     { const P = M("ch_plank"); box(P, 0, 0, 0, 3.4, .14, .6, "#9a6a3a"); box(P, 1.6, .1, 0, .2, .2, .7, "#6a4a2a"); box(P, -1.6, .1, 0, .2, .2, .7, "#6a4a2a"); }
     { const P = M("ch_gear"); box(P, 0, 0, 0, .5, 3.0, 3.0, "#b8a070"); box(P, 0, 0, 0, .5, 3.0, 3.0, "#b8a070", 0, Math.PI / 4); sph(P, .3, 0, 0, .7, "#8a7040", 1, 6); sph(P, -.3, 0, 0, .7, "#8a7040", 1, 6); }
     { const P = M("ch_hammer"); box(P, 0, 0, 0, .3, 3.2, .3, "#9a6a3a"); box(P, 0, -1.7, 0, 1.4, 1.0, 1.0, "#ff7a4a"); }
@@ -268,6 +270,7 @@ export function buildStage(K, P, X){
         const sp = (Q, x, y, z, r, c, sy, sg) => o_(Q, cx + x, y, zb + z, r, c, sy, sg);
         // レールの みちに そって（みちの よこに）かべや はしらを ならべる。この へやの はんい（x が x1〜x0）だけ
         const along = (step, fn, x0, x1) => { for(let q = 0; q < P.total; q += step){ const c = P.at(q), lx = c[0] - SX - cx, lz = c[2] - SZ - zb; if(lx > x0 || lx < x1 || Math.abs(lz) > 60) continue; const c2 = P.at(Math.min(P.total - .01, q + 1)), yw = Math.atan2(c2[0] - c[0], c2[2] - c[2]); fn(lx, lz, yw, q, c[1]); } };
+        const mkLat = () => { const tab = []; along(.5, (lx, lz, yw, q, py) => { tab.push([lx, lz, py]); }, 40, -44); return (x) => { if(!tab.length) return 0; if(x >= tab[0][0]) return tab[0][1]; for(let i = 1; i < tab.length; i++) if(tab[i][0] <= x){ const a = tab[i - 1], b = tab[i], f = (a[0] - x) / Math.max(1e-6, a[0] - b[0]); return a[1] + (b[1] - a[1]) * f; } return tab[tab.length - 1][1]; }; };   // レールの よこの ずれ（けしきが ついて いく ため）
         const side = (lx, lz, yw, lat) => [lx - Math.cos(yw) * lat, lz + Math.sin(yw) * lat];   // みちの よこ lat の ばしょ
         if(k === 0){   // いせきの もん：いしの アーチ、チーズ ぞう、たいまつ
             for(const sz of [-1, 1]) for(let i = 0; i < 5; i++){ cy(S, -30 + i * 14, 0, sz * 12, 1.2, 1.6, 8, "#b8a070", 8); s(S, -30 + i * 14, 8, sz * 12, 3.4, .8, 3.4, "#a89060"); sp(GL, -30 + i * 14, 9.2, sz * 12, .6, "#ffb040", 1, 6); }
@@ -313,8 +316,12 @@ export function buildStage(K, P, X){
             fl(cx, zb, W, 40, "#ffcf3a", .25); for(let i = 0; i < 10; i++) sp(GL, -44 + i * 10, .9, (i % 2 ? 1 : -1) * (6 + i % 3), .6, "#ffe27a", .5, 6);
             for(const sz of [-1, 1]) for(let i = 0; i < 6; i++){ cy(S, -40 + i * 16, 0, sz * 20, 2.4, 3, 6 + i % 3, "#c8782a", 7); }
             cy(S, -30, 0, 26, 6, 6, 5, "#26262e", 14); cy(S, -30, 5, 26, 5.4, 5.4, .4, "#ffcf3a", 14);   // おおきな なべは レールの みちから はなす
-        } else if(k >= 14 && k <= 23){ kitStage(k, {s, cy, sp, S, GL});
-        } else if(k >= 7 && k <= 12){ plusStage(k, {s, cy, sp, S, G, GL});   // あたらしい 4つの へや（みっつの とびら・まわしぐるま・おまつり・ふうせんの そら）
+        } else if(k >= 14 && k <= 23){
+            const lat = mkLat();
+            kitStage(k, {s, cy, sp, S, GL, lat});
+            along(4.2, (lx, lz, yw, q, py) => { if(py < .5) return; s(S, lx, 0, lz, .5, py - .5, .5, "#6a6a7a"); s(S, lx, py - .7, lz, 3.0, .26, .6, "#8a8a9a", yw); }, 40, -44);   // たかい ところの ささえ
+        } else if(k >= 7 && k <= 12){ plusStage(k, {s, cy, sp, S, G, GL, lat: (k === 9 || k === 10) ? mkLat() : null});
+            if(k === 9 || k === 10) along(4.2, (lx, lz, yw, q, py) => { if(py < .5) return; s(S, lx, 0, lz, .5, py - .5, .5, "#6a6a7a"); s(S, lx, py - .7, lz, 3.0, .26, .6, "#8a8a9a", yw); }, 40, -44);   // たかい ところの ささえ   // あたらしい 4つの へや（みっつの とびら・まわしぐるま・おまつり・ふうせんの そら）
         } else {   // フィナーレ：おたからの チーズの やま、フラッグ
             for(let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2, r = 4 + (i % 4) * 2.4; cy(S, -44 + Math.cos(a) * r * .6, 0, -17 + Math.sin(a) * r, 2.2 + i % 3 * .5, 2.4 + i % 3 * .5, 1.6, "#ffd23a", 12); }   // おたからの やまは レールの よこ
             cy(S, -44, 1.6, -17, 3, 3.2, 1.8, "#ffec7a", 12); cy(S, -44, 3.4, -17, 2, 2.2, 1.6, "#ffd23a", 12); cy(S, -44, 5, -17, 1.2, 1.4, 1.4, "#ffec7a", 12); sp(GL, -44, 7.2, -17, 1.2, "#ffffff", 1, 6);

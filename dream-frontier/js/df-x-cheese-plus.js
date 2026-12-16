@@ -132,7 +132,7 @@ export function plusFx(C){
 
 // ---- 場面ごとの かざり・しかけ（ゆれる もの・うごく もの）----
 export function plusGags(C, k, g, R, D, V, T){
-    const {pp, sAt, prog, RP, Cat, Mouse, stars, SPR} = C, u = V.u, sb = RP().sb[k], sl = RP().sb[k + 1] - sb, sv = V.s, sea = R.csea || "winter";
+    const {pp, sAt, prog, RP, Cat, Mouse, stars, SPR} = C, u = V.u, sb = RP().sb[k], sl = RP().eb[k] - sb, sv = V.s, sea = R.csea || "winter";
     const lk = LG[k] || k;
     if(lk === 7) doors(C, g, R, D, V, T);
     else if(lk === 8) drum(C, g, R, D, V, T);
@@ -186,7 +186,7 @@ function doors(C, g, R, D, V, T){
 }
 
 function drum(C, g, R, D, V, T){
-    const {pp, sAt, RP, Cat, Mouse, stars} = C, u = V.u, sb = RP().sb[8], sl = RP().sb[9] - sb, sv = V.s, A = aRing(u);
+    const {pp, sAt, RP, Cat, Mouse, stars} = C, u = V.u, sb = RP().sb[8], sl = RP().eb[8] - sb, sv = V.s, A = aRing(u);
     // わっか：ねじれながら まわる（ひとつずつ すこし ずれる）
     const per = TAU / 12;
     for(let i = 0; i < 20; i++){ const sI = sb + 2 + i * 4; if(sI < sv - 7 || sI > sv + 62 || sI > sb + sl - 1.5) continue;
