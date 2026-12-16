@@ -191,6 +191,12 @@ export function fxFlash(a, color){
     flashEl.style.background = color || "#f2f8ff"; flashEl.style.transition = "none"; flashEl.style.opacity = String(a == null ? .7 : a);
     requestAnimationFrame(() => { if(flashEl){ flashEl.style.transition = "opacity .8s ease-out"; flashEl.style.opacity = "0"; } });
 }
+// やわらかい フラッシュ（まっしろは NG）：つよさは さいだい .32、白っぽい 色は すこし くらくして から ひからせる
+export function fxFlashSoft(a, color){
+    let c = String(color || "#f2f8ff").replace("#", ""); if(c.length === 3) c = c.split("").map((x) => x + x).join("");
+    const v = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) || 0); if((v[0] + v[1] + v[2]) / 3 > 200) for(let i = 0; i < 3; i++) v[i] = Math.round(v[i] * .78);
+    fxFlash(Math.min(a == null ? .32 : a, .32), "rgb(" + v.join(",") + ")");
+}
 export function fxBoom(text, secs){
     if(!boomEl) boomEl = mkEl("position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:6;font-weight:900;font-size:clamp(30px,9vw,80px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #46c8ff,0 5px 0 #2a5ad8,0 0 40px #ffd23a;font-family:inherit");
     boomEl.textContent = text; boomEl.style.transition = "none"; boomEl.style.opacity = "1"; boomEl.style.transform = "translate(-50%,-50%) scale(.4)"; const my = ++boomT;

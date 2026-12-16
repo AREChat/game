@@ -52,6 +52,7 @@ function migrate(sv){
     // アトラクションが 更新（ATTR_VER が ふえた）されたら、その ぶんの ✓（スタンプ）だけ はずす。あたらしく あそんでもらう ため
     { const SV = sv.stampVer || (sv.stampVer = {}); for(const id of Object.keys(ATTR_VER)){ if((SV[id] || 1) < ATTR_VER[id]){ if(sv.stamps && sv.stamps[id]) delete sv.stamps[id]; SV[id] = ATTR_VER[id]; } } }
     // 2026-12-07：アトラクションを 更新して 出すたびに（定義・専用コードの ハッシュが かわる）、その ぶんの ✓が じどうで はずれる。 ✓が ひとつでも はずれたら むせいげん は おしまい（時短チケットは コインが いる）
+    { for(const m of ["stamps", "stampVer", "stampHash"]) if(sv[m]) for(const k of Object.keys(sv[m])) if(/^q_/.test(k)) delete sv[m][k]; }   // 2026-12-16：キューラインが「q_◯◯」というスタンプを ひろって いた ふぐあいの そうじ
     { const SH = sv.stampHash || (sv.stampHash = {}); for(const id of Object.keys(ATTR_HASH)){ if(SH[id] !== ATTR_HASH[id]){ if(sv.stamps && sv.stamps[id]) delete sv.stamps[id]; SH[id] = ATTR_HASH[id]; } } }
     { const all = STAMPS.every((id) => sv.stamps && sv.stamps[id]); if(!all) sv.unl = false; else if(!sv.mig5 && sv.done) sv.unl = true; sv.mig5 = 1; if(sv.unl === undefined) sv.unl = false; }   // 2026-12-06：☑が ひとつでも はずれたら むせいげん は おしまい
     if(!sv.mig3){   // 2026-11-30：「ほしのたまご」は「コスモクルーズ」に まとめた（スタンプ・きろくは ひきつぐ）
@@ -417,7 +418,7 @@ export class Game{
     updateRide(dt, inp){
         const R = this.ride, a = R.a; R.t += dt; this.ui.rideSet && this.ui.rideSet(R, a); annTick(this, R, a);
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
-        if(!R.preshow && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 10 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
+        if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 10 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);
         if(inp.esc || inp.act2){ return this.endRide(false); }
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
