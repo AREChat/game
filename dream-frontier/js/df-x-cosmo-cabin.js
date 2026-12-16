@@ -29,7 +29,7 @@ const CSS = [
     "@keyframes dfCabSw{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.6deg)}}",
     ".dfcab.lit{--dk:#1d2447;--sil:#2a335e;--rim:rgba(190,210,255,.5)}",
     ".dfcab.lit .win{box-shadow:0 0 0 130vmax var(--dk),inset 0 0 46px rgba(255,255,255,.18),0 0 26px rgba(255,230,160,.4)}",
-    ".dfcab .mon{position:absolute;bottom:2.2vh;width:12vmin;height:10.5vmin;border:2px solid #34447f;border-radius:9px;background:radial-gradient(#142050,#070b1c);overflow:hidden;box-shadow:0 0 10px rgba(80,120,255,.3);transition:border-color .2s,box-shadow .2s}",
+    ".dfcab .mon{position:absolute;bottom:8vh;width:12vmin;height:10.5vmin;border:2px solid #34447f;border-radius:9px;background:radial-gradient(#142050,#070b1c);overflow:hidden;box-shadow:0 0 10px rgba(80,120,255,.3);transition:border-color .2s,box-shadow .2s}",
     ".dfcab .mon.po{left:4.2vw}.dfcab .mon.do{right:4.2vw}",
     ".dfcab .mon.say{border-color:#ffe27a;box-shadow:0 0 18px #ffd24a,0 0 40px rgba(255,210,90,.6)}",
     ".dfcab .mon .f{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);transition:transform .15s}",
