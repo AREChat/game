@@ -33,11 +33,12 @@ export async function create(canvas, opts){
         B.props = []; for(const d of (scene.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; B.props.push({d, tex: null, W, H, rad: Math.hypot(W, H) / 2}); }   // テクスチャは 近くで はじめて 見えた ときに つくる（たて絵が 500まい あっても 軽く）
     };
     B.setHidden = (id, hidden) => { for(const l of B.layers) if(l.id === id) l.hidden = !!hidden; };
+    B.setOffset = (id, dx, dz) => { for(const l of B.layers) if(l.id === id) l.off = (dx || dz) ? M4.T(dx, 0, dz) : null; };
     B.frame = (cam, env, dyn, t) => {
         const cp = Math.cos(cam.pitch), eye = cam.eye; const tgt = [eye[0] + Math.sin(cam.yaw) * cp, eye[1] + Math.sin(cam.pitch), eye[2] + Math.cos(cam.yaw) * cp];
         const up = cam.roll ? (() => { const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cq = Math.cos(cam.pitch), F = [sy * cq, sp, cy * cq], u0 = [-sy * sp, cq, -cy * sp], r0 = [F[1] * u0[2] - F[2] * u0[1], F[2] * u0[0] - F[0] * u0[2], F[0] * u0[1] - F[1] * u0[0]], c = Math.cos(cam.roll), s = Math.sin(cam.roll); return [u0[0] * c + r0[0] * s, u0[1] * c + r0[1] * s, u0[2] * c + r0[2] * s]; })() : [0, 1, 0];
         R.begin({eye, target: tgt, up, fov: cam.fov * Math.PI / 180}, {fogC: env.fog, fogNear: env.near, fogFar: env.far, amb: env.amb, light: env.light});
-        for(const l of B.layers){ if(l.hidden) continue; R.draw(l.mesh, l.scroll ? Object.assign({}, l.opt, {uv: [t * l.scroll[0], t * l.scroll[1]]}) : l.opt); }
+        for(const l of B.layers){ if(l.hidden) continue; R.draw(l.mesh, (l.scroll || l.off) ? Object.assign({}, l.opt, l.scroll ? {uv: [t * l.scroll[0], t * l.scroll[1]]} : {}, l.off ? {m: l.off} : {}) : l.opt); }
         if(B.propsOn){   // たてえ（木・花・岩・街灯・雲・山・建物の正面）
             const kk = Math.max(.45, Math.min(1, (env.amb[0] + env.amb[1] + env.amb[2]) / 3 * 1.5)), fr = (env.far || 150) * 1.12, fx = Math.sin(cam.yaw) * cp, fz = Math.cos(cam.yaw) * cp;
             for(const p of B.props){ const d = p.d, dx = eye[0] - d.x, dz = eye[2] - d.z; if(!d.far && dx * dx + dz * dz > fr * fr) continue; if(-dx * fx - dz * fz < -p.rad - 2) continue;

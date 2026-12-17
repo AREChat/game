@@ -26,7 +26,7 @@ export const FIN = 13;   // フィナーレの ばんごう（13）。 14〜23 �
 export const NORMAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], SEASON = [11, 12];
 // d：へやの なかの じかんの 「ものさし」（しかけの よていは ぜんぶ この ものさしで かいてある）。 dr：ほんとうに かかる びょう（BGM の ながさに あわせる）。 dr が d より みじかい へやは、じかんが はやまわしに なる
 SCN.push(...KIT_SCN);   // 14〜23：ベースの へや 10こ（ライドの ならびは ランダム。 ここでは フィナーレの あとに ならべて おく）
-SCN.forEach((s, k) => { s.cx = -90 - 100 * k - (k >= 14 ? 20 : 0);   // 14〜23は フィナーレの でぐちの ステーションに ぶつからないよう 20 あける
+SCN.forEach((s, k) => { s.cx = s.cx0 = -90 - 100 * k - (k >= 14 ? 20 : 0);   // 14〜23は フィナーレの でぐちの ステーションに ぶつからないよう 20 あける
     if(!s.dr) s.dr = (k >= 1 && k <= 10) ? 31 : s.d; });
 /* ターンテーブルは 1しゅうだけ */ { const c = []; c.push([34, 0, 0], [18, 0, 0]); for(let i = 0; i <= 48; i++){ const a = i / 48 * TAU; c.push([-14 * Math.sin(a), 14 - 14 * Math.cos(a), 0]); } c.push([-20, 0, 0], [-42, 0, 0]); SCN[2].pts = c; }
 
@@ -386,21 +386,40 @@ export function buildPark(K, B){
 // ---- 「のっている へや」いがいは かくす（となりの へやの みちが、かべの すきまや うえから みえないように）----
 //  ぜんぶの かたまりを へや ごとの レイヤーに わけて、まいフレーム いまの へやの ぶんだけ ひょうじする（hall・のりばなど へや いがいは ずっと ひょうじ）
 export const ROOM_LAYERS = [];   // {id, rooms:[k,...]}
+// ---- きょうの ライドの ならびに あわせて へやを よこに ならべる（2026-12-17）----
+//  へやは「ならんだ じゅんばん」の ばしょ（スロット）に おく。 つぎの へやの みちが ふつうに つながって みえて、しゅんかん いどうに ならない
+//  ならび（ro）が ない ときは もとの ばしょ（cx0）。 しくみ：へやの ぐらふぃっくは そのまま、レイヤーごと よこに ずらす（ROOM_OFF）／ライドの ざひょう（cx）も おなじだけ ずらす
+export let ORDER = null;
+export const ROOM_OFF = {};
+export function layoutRooms(ro){
+    for(const sc of SCN) sc.cx = sc.cx0;
+    for(const k of Object.keys(ROOM_OFF)) delete ROOM_OFF[k];
+    ORDER = Array.isArray(ro) && ro.length ? ro.slice() : null;
+    if(ORDER) ORDER.forEach((k, i) => { SCN[k].cx = -90 - 100 * i; ROOM_OFF[k] = SCN[k].cx - SCN[k].cx0; });
+}
 export function splitRooms(K){
-    const lay = K.h.layer, X = SCN.map((s) => SX + s.cx), ST = STAGE_LAYERS.cheese || (STAGE_LAYERS.cheese = []);
+    const lay = K.h.layer, X = SCN.map((s) => SX + s.cx0), ST = STAGE_LAYERS.cheese || (STAGE_LAYERS.cheese = []);
     ROOM_LAYERS.length = 0;
     for(const id of ["cheese_solid", "cheese_ground", "cheese_glow", "cheese_cloud"]){
         const L = lay(id), rest = [], bucket = {};
         for(const p of L.prims){
-            const rs = []; if(typeof p.x === "number") for(let k = 0; k < X.length; k++) if(Math.abs(p.x - X[k]) <= 50.5) rs.push(k);
-            if(!rs.length){ rest.push(p); continue; }
-            const key = rs.join("_"); (bucket[key] || (bucket[key] = {rs, a: []})).a.push(p);
+            let best = -1, bd = 1e9; if(typeof p.x === "number") for(let k = 0; k < X.length; k++){ const d = Math.abs(p.x - X[k]); if(d <= 50.5 && d < bd){ bd = d; best = k; } }   // さかいめの ものは ちかい ほうの へやに（かさなって 2まい に ならない）
+            if(best < 0){ rest.push(p); continue; }
+            (bucket[best] || (bucket[best] = [])).push(p);
         }
         L.prims.length = 0; for(const p of rest) L.prims.push(p);
         const o = Object.assign({}, L); delete o.id; delete o.prims; o.hidden = true;
-        for(const key of Object.keys(bucket)){ const nid = id + "_r" + key, NL = lay(nid, o); for(const p of bucket[key].a) NL.prims.push(p); ST.push(nid); ROOM_LAYERS.push({id: nid, rooms: bucket[key].rs}); }
+        for(const key of Object.keys(bucket)){ const nid = id + "_r" + key, NL = lay(nid, o); for(const p of bucket[key]) NL.prims.push(p); ST.push(nid); ROOM_LAYERS.push({id: nid, rooms: [+key]}); }
     }
 }
+// いま のっている へや と、その まえ・うしろの へや（みちが つながって みえる）だけ ひょうじ
 export function roomVisibility(B, k){
-    for(const r of ROOM_LAYERS) B.setHidden(r.id, !(k < 0 || r.rooms.includes(k)));
+    let show = null;
+    if(k >= 0 && ORDER){ const i = ORDER.indexOf(k); show = new Set([k]); if(i >= 0){ if(i > 0) show.add(ORDER[i - 1]); if(i < ORDER.length - 1) show.add(ORDER[i + 1]); } }
+    else if(ORDER) show = new Set([ORDER[0], ORDER[1]]);
+    for(const r of ROOM_LAYERS){
+        const k0 = r.rooms[0];
+        B.setHidden(r.id, show ? !show.has(k0) : !(k < 0 || k === k0));
+        if(B.setOffset) B.setOffset(r.id, ROOM_OFF[k0] || 0, 0);
+    }
 }

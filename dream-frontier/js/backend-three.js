@@ -65,6 +65,7 @@ export async function create(canvas, opts){
         for(const d of (sc.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d}); }
     };
     B.setHidden = (id, h) => { for(const l of B.layers) if(l.id === id) l.mesh.visible = !h; };
+    B.setOffset = (id, dx, dz) => { for(const l of B.layers) if(l.id === id) l.mesh.position.set(dx, 0, dz); };   // レイヤーを よこに ずらす（チーズいせき：へやを ライドの ならびに あわせて ならべる）
     const smat = (n, add) => new T.SpriteMaterial({map: tex(n), transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending});
     B.frame = (cam, env, dyn, t) => {
         camera.fov = cam.fov; camera.updateProjectionMatrix(); camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2]); camera.rotation.set(cam.pitch, cam.yaw + Math.PI, -(cam.roll || 0), "YXZ");

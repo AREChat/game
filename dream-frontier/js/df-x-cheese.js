@@ -10,7 +10,7 @@ import {LINES} from "./df-x-cheese-lines.js";
 import {aheadDynTimed} from "./df-ahead.js";
 import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
-import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility} from "./df-x-cheese-art.js";
+import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER} from "./df-x-cheese-art.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
 import {ZONES} from "./df-data.js";
 import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks} from "./df-x-cheese-kits.js";
@@ -37,8 +37,10 @@ function ensure(){
     if(RP) return;
     const zb = HALL.zb, pts = [[stationPt()[0] + EXT, zb, 0], stationPt()], start = [];   // ステーションの うしろ（会場の なか）まで レールを のばす：のりこんだ ときに バックで さがれる
     const endI = [];
-    SCN.forEach((sc, k) => { if(k >= 14) pts.push([sc.cx + 50, zb, 0]); start.push(k === 0 ? 1 : pts.length - 1); if(k === 0) pts.push([sc.cx + 50, zb, 0]); for(const p of sc.pts) pts.push([sc.cx + p[0], zb + p[1], p[2]]); pts.push([sc.cx - 50, zb, 0]); endI.push(pts.length - 1); });
-    const P = makePath(pts.map((q) => [q[0] + SX, q[1] + SZ, q[2]]), false, 12), sb = start.map((i) => P.len[i * 12]), eb = endI.map((i) => P.len[i * 12]); sb.push(P.total);
+    // ならび（ORDER）が あれば その じゅんで ならべる：へやの でぐち と つぎの へやの いりぐちが ぴったり つながる（ならびが ない ときは もとの じゅんばん）
+    const seq = ORDER || SCN.map((_, k) => k);
+    seq.forEach((k) => { const sc = SCN[k]; if(k >= 14 && !ORDER) pts.push([sc.cx + 50, zb, 0]); start[k] = k === 0 ? 1 : pts.length - 1; if(k === 0) pts.push([sc.cx + 50, zb, 0]); for(const p of sc.pts) pts.push([sc.cx + p[0], zb + p[1], p[2]]); pts.push([sc.cx - 50, zb, 0]); endI[k] = pts.length - 1; });
+    const P = makePath(pts.map((q) => [q[0] + SX, q[1] + SZ, q[2]]), false, 12), sb = [], eb = []; for(const k of seq){ sb[k] = P.len[start[k] * 12]; eb[k] = P.len[endI[k] * 12]; } sb[SCN.length] = P.total;
     // しかけの ために ゆっくり なる ところ（ホールド）を ならした ときの すすみぐあい
     const tab = SCN.map((sc, k) => { const N = 120, cum = [0], w = (tau) => { let v = 1; for(const [a, b] of sc.holds) v -= ease((tau - (a - .04)) / .04) * (1 - ease((tau - b) / .04)); for(const [a, b, m] of sc.boost || []) v *= 1 + (m - 1) * ease((tau - a) / .03) * (1 - ease((tau - b) / .03)); if(k === 0) v *= ease(tau / .08); if(k === FIN) v *= Math.max(.03, 1 - ease((tau - .88) / .12)); return Math.max(0, v); };   // boost：すすむ 速さを ばいに する（きゅうこうか）／さいごの 場面は でぐちの ステーションで ゆっくり とまる
         for(let i = 1; i <= N; i++) cum.push(cum[i - 1] + w((i - .5) / N)); const tot = cum[N]; return cum.map((c) => c / tot); });
@@ -87,10 +89,10 @@ export const schedule = (R) => { ensure(); return events(R).map((e) => ({t: e[0]
 
 // ---------- モジュール ----------
 export const cheese = {
-    build(K){ ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
+    build(K){ layoutRooms(null); RP = null; ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
-        ensure(); seasonInit(g, R); R.sb = RP.sb; R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
