@@ -97,7 +97,7 @@ export const yarisugi = {
         { const z = Z.bed; R.merc = clamp((R.s - (z.s0 + 34)) / 28, 0, 1); }
         // ゾーンごとの ゆれ・うごき
         if(zn.id === "gale" || zn.id === "storm") speedLines(R, clamp((R.v - 4) / 6, 0, 1) * .6, zn.id === "gale" ? "#ffffff" : "#c8c8ff"); else if(zn.id === "dash" || zn.id === "riddle") speedLines(R, clamp((R.v - 5) / 7, 0, 1) * .8, "#ffffff"); else speedLines(R, 0);
-        if(zn.id === "tummy"){ const k = Math.min(1, (R.s - zn.s0) / 14, (zn.s1 - R.s) / 14); R.spin += dt * 1.5 * clamp(k, 0, 1); } else R.spin += (Math.round(R.spin / TAU) * TAU - R.spin) * clamp(dt * 3, 0, 1);
+        if(zn.id === "tummy"){ const k = clamp(Math.min(1, (R.s - zn.s0) / 14, (zn.s1 - R.s) / 14), 0, 1); R.spin = Math.sin(t * .9) * .32 * k; } else R.spin += (0 - R.spin) * clamp(dt * 3, 0, 1);   // くるくる まわさない：ゆったり ゆらゆら（めが まわらない）
         if(zn.id === "gale") R.shake = Math.max(R.shake, .14 + Math.max(0, Math.sin(t * 1.3)) * .1);
         if(zn.id === "dash") R.shake = Math.max(R.shake, .22);
         if(zn.id === "storm") R.shake = Math.max(R.shake, .12);
@@ -133,10 +133,8 @@ export const yarisugi = {
     },
     dyn(g, R, D){
         const S = ensure(), T = g.t, t = R.t, s = R.s, cam = yarisugi.camera(g, R).eye, Z = S.Z, zn = R.zone || zoneAtS(s);
-        { const p = pos(s, 0); D.push({m: "yr_pod", x: p.x, y: p.y - .1, z: p.z, yaw: p.yaw, rx: -p.pit});
-            const fr = [Math.sin(p.yaw), Math.cos(p.yaw)], rt = [Math.cos(p.yaw), -Math.sin(p.yaw)];   // ほかの おきゃくさん（ベンチの よこの 3せき）
-            [-1.2, 1.2, 2.4].forEach((l, i) => { const sw = Math.sin(T * 2.1 + i * 1.9); D.push({m: "guest" + ((i * 2 + 1) % 6), x: p.x + rt[0] * l - fr[0] * .1, y: p.y + .22, z: p.z + rt[1] * l - fr[1] * .1, yaw: p.yaw + sw * .08, rx: -p.pit + sw * .05, sx: .8, sy: .8, sz: .8}); }); }
-        aheadDyn(g, R, D, (off) => { const s2 = s + off; if(s2 < 2 || s2 > S.N - 3) return null; const p = pos(s2, 0); return {x: p.x, y: p.y, z: p.z, yaw: p.yaw, pit: p.pit}; }, {model: "yr_pod", seats: [[-1.2, 0], [0, 0], [1.2, 0], [2.4, 0]]});
+        // じぶんの のりものの ぶひんは ひょうじしない（かべ・はしらの すりぬけ ぼうし）
+        aheadDyn(g, R, D, (off) => { const s2 = s + off; if(s2 < 2 || s2 > S.N - 3) return null; const p = pos(s2, 0); return {x: p.x - Math.cos(p.yaw) * .52, y: p.y, z: p.z + Math.sin(p.yaw) * .52, yaw: p.yaw, pit: p.pit}; }, {model: "yr_pod", sc: .75, seats: [[-1.2, 0], [0, 0], [1.2, 0], [2.4, 0]]});
         // おんどけいの とう
         { const p = pos(Z.bed.s0 + 60, 4.6), ty = p.yaw - Math.PI / 2; if(Math.abs(s - Z.bed.s0 - 60) < 90){ D.push({m: "yr_therm", x: p.x, y: 0, z: p.z, yaw: ty}); D.push({m: "yr_merc", x: p.x, y: 1.4, z: p.z, yaw: ty, sx: 1, sy: .2 + R.merc * 15.0, sz: 1});
             if(R.merc > 0) for(let i = 0; i < 6; i++){ const u = (T * .7 + i / 6) % 1; D.push({s: "glow", x: p.x + Math.sin(i * 2.4 + T) * .9, y: 1.4 + R.merc * 15 * u, z: p.z + Math.cos(i * 2.4 + T) * .9, w: 1.1, h: 1.1, c: [1, .35, .2], a: .5 * R.merc}); } } }

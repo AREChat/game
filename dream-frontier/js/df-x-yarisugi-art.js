@@ -120,7 +120,8 @@ export function buildStage(K){
     const bx = (Q, s, lat, y, w, h, d, c, ry, rx, rz) => { const p = W(s, lat); box(Q, p.x, y, p.z, w, h, d, c, ry === undefined ? p.yaw : ry, rx || 0, rz || 0); };
     const cy_ = (Q, s, lat, y, rt, rb, h, c, sg) => { const p = W(s, lat); cyl(Q, p.x, y, p.z, rt, rb, h, c, sg || 8); };
     const sp_ = (Q, s, lat, y, r, c, sy, sg) => { const p = W(s, lat); sph(Q, p.x, y, p.z, r, c, sy || 1, sg || 7); };
-    const doll = (m, zid, off, lat, o) => { o = o || {}; const s = Z[zid].s0 + off, p = W(s, lat); DOLLS.push(Object.assign({m, s, lat, wx: p.x, wz: p.z, y: p.y, an: "idle", sc: 1, ph: rnd() * TAU, face: "track"}, o)); return DOLLS.length - 1; };
+    const doll = (m, zid, off, lat, o) => { o = o || {}; if(m !== "yr_door" && Math.abs(lat) < 3.2) lat = (lat < 0 || (lat === 0 && DOLLS.length % 2) ? -1 : 1) * 3.2;   // トラックの まんなかに もの・ひとを おかない（すりぬけ ぼうし）
+        const s = Z[zid].s0 + off, p = W(s, lat); DOLLS.push(Object.assign({m, s, lat, wx: p.x, wz: p.z, y: p.y, an: "idle", sc: 1, ph: rnd() * TAU, face: "track"}, o)); return DOLLS.length - 1; };
     const lamp = (s, lat, y, c, r) => sp_(GL, s, lat, y, r || .22, c, 1, 6);
     // ---- ちめん ----
     const mid = P.at(Cs.total / 2); pln(G, mid[0], 0, mid[2], 1600, 1600, "#2a2f48", 160, 160);
@@ -180,11 +181,11 @@ export function buildStage(K){
     { const z = Z.dash; shell("dash", 6, 7, "#8ac8c0", "#4a8a88", {floor: "#d8f0ec"});
         for(let s = z.s0 + 3; s < z.s1; s += 8) for(const sd of [-1, 1]){ bx(S, s, sd * 5.5, 0, .3, 3.4, 2.2, "#f0f8f8"); bx(GL, s, sd * 5.45, 2.6, .2, .5, .8, "#7affd8"); }
         for(let s = z.s0 + 2; s < z.s1 - 8; s += 5){ bx(GL, s, 0, .06, 1.2, .05, 1.8, "#ffd24a"); }
-        { const s = z.s1 - 4; bx(S, s, 0, 0, 12, 5.5, .6, "#d8f0ec"); bx(GL, s, 0, 0, 4, 4, .3, "#7affd8"); } }
+        { const s = z.s1 - 4; for(const sd of [-1, 1]) bx(S, s, sd * 4.2, 0, 3.8, 5.5, .6, "#d8f0ec"); bx(S, s, 0, 4.2, 4.6, 1.3, .6, "#d8f0ec"); for(const sd of [-1, 1]) bx(GL, s, sd * 2.35, 0, .2, 4.2, .35, "#7affd8"); bx(GL, s, 0, 4.0, 4.6, .2, .35, "#7affd8"); } }   // ドアは ひらいた まま（とおりぬけ）
     // ---- 9 ほかほか おふろ：せいけいの タイル。ゆげ ----
     { const z = Z.bath; shell("bath", 8, 7, "#7aa8d0", "#4a78a0", {floor: "#cfe6f4"});
         for(let s = z.s0 + 2; s < z.s1; s += 4) for(const sd of [-1, 1]) sph(CL, W(s, sd * R_(1.5, 5)).x, R_(.8, 3.2), W(s, sd * 3).z, R_(1.6, 2.6), "#ffffff", .6, 7);
-        bx(S, z.s0 + 28, -4.5, 0, 6.0, 1.8, 10, "#ffffff"); bx(S, z.s0 + 28, -4.5, 1.6, 5.4, .25, 9.4, "#7ad8ff");
+        bx(S, z.s0 + 28, -5.6, 0, 4.8, 1.8, 10, "#ffffff"); bx(S, z.s0 + 28, -5.6, 1.6, 4.2, .25, 9.4, "#7ad8ff");
         for(let s = z.s0 + 2; s < z.s1; s += 6) for(const sd of [-1, 1]) cy_(S, s, sd * 6.8, 0, 1.2, 1.2, 1.0, "#e8f4ff", 10); }
     // ---- 10 ふゆの かみなり：くらい そら。おおきな はだかの き ----
     { const z = Z.storm; for(let s = z.s0; s < z.s1; s += 6){ for(const sd of [-1, 1]) bx(S, s, sd * 3.4, 0, .5, .35, 6.2, "#5a5a88"); bx(S, s, 0, .01, 6.2, .1, 7, "#3a3a62"); }
@@ -193,7 +194,7 @@ export function buildStage(K){
     // ---- 11 さいこうの たんじょうび：ステージ・のぼり・おおきな ケーキ ----
     { const z = Z.finale; shell("finale", 14, 12, "#ffcf60", null, {floor: "#fff0b0"});
         for(let s = z.s0 + 4; s < z.s1; s += 8) for(const sd of [-1, 1]){ bx(S, s, sd * 12.4, 0, .5, 8, .5, "#8a5a2a"); bx(S, s, sd * 12.4, 7.2, 2.4, 1.6, .2, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][Math.floor((s - z.s0) / 8) % 4]); sp_(GL, s, sd * 12, 9.4, .5, "#fff2a0", 1, 7); }
-        { const s = z.s1 - 12, p = W(s, 0); cyl(S, p.x, 0, p.z, 5.6, 6.2, 3.4, "#ffe9b0", 16); cyl(S, p.x, 3.4, p.z, 4.0, 4.4, 3.0, "#ffd0e0", 14); cyl(S, p.x, 6.4, p.z, 2.4, 2.8, 2.4, "#fff4cc", 12); for(let k = 0; k < 8; k++){ const a = k / 8 * TAU; cyl(S, p.x + Math.cos(a) * 1.5, 8.8, p.z + Math.sin(a) * 1.5, .13, .13, 1.3, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][k % 4], 5); sph(GL, p.x + Math.cos(a) * 1.5, 10.4, p.z + Math.sin(a) * 1.5, .34, "#ffe27a", 1.4, 5); } } }
+        { const s = z.s1 - 12, p = W(s, 16); cyl(S, p.x, 0, p.z, 5.6, 6.2, 3.4, "#ffe9b0", 16); cyl(S, p.x, 3.4, p.z, 4.0, 4.4, 3.0, "#ffd0e0", 14); cyl(S, p.x, 6.4, p.z, 2.4, 2.8, 2.4, "#fff4cc", 12); for(let k = 0; k < 8; k++){ const a = k / 8 * TAU; cyl(S, p.x + Math.cos(a) * 1.5, 8.8, p.z + Math.sin(a) * 1.5, .13, .13, 1.3, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][k % 4], 5); sph(GL, p.x + Math.cos(a) * 1.5, 10.4, p.z + Math.sin(a) * 1.5, .34, "#ffe27a", 1.4, 5); } } }
     // ---- でぐち ----
     { const z = Z.exit; shell("exit", 7, 6, "#e8c060", "#a07a2a", {floor: "#fff0b0"}); for(let k = 0; k < 6; k++){ lamp(z.s0 + 3 + k * 5, -6.4, 4.4, "#ffd24a", .3); lamp(z.s0 + 3 + k * 5, 6.4, 4.4, "#ff8ab0", .3); } }
     // ---------- ひとびと・かざり（うごく もの）----------
@@ -215,10 +216,9 @@ export function buildStage(K){
     // ケーキ・ごはん・おとうさん おかあさん
     doll("yr_mom", "cake", 44, -5.0, {an: "wave", sc: 1.4}); doll("yr_dad", "cake", 46, 5.0, {an: "wave", sc: 1.4});
     for(let k = 0; k < 5; k++) doll("yr_slice", "cake", 8 + k * 12, (k % 2 ? 1 : -1) * 4.0, {an: "dance", sc: 1.5});
-    doll("yr_door", "dash", 112, 0, {an: "none", face: "none", sc: 1.4});
     doll("yr_boy", "storm", 150, 4.4, {an: "shiver", sc: 1.3}); doll("yr_mom", "storm", 190, -4.4, {an: "wave", sc: 1.4}); doll("yr_dad", "storm", 196, 4.4, {an: "wave", sc: 1.4});
     // フィナーレの みんな
-    for(const [m, off, lat] of [["yr_boy", 56, -3.2], ["yr_mom", 54, 3.2], ["yr_dad", 62, 3.6], ["yr_girl", 60, -3.8], ["yr_guy", 66, -3.4], ["yr_staff", 68, 3.4], ["yr_obake", 52, 0]]) doll(m, "finale", off, lat, {an: "dance", sc: m === "yr_obake" ? 1.6 : 1.3, y: m === "yr_obake" ? 1.6 : 0});
+    for(const [m, off, lat] of [["yr_boy", 56, -3.2], ["yr_mom", 54, 3.2], ["yr_dad", 62, 3.6], ["yr_girl", 60, -3.8], ["yr_guy", 66, -3.4], ["yr_staff", 68, 3.4], ["yr_obake", 52, 4.4]]) doll(m, "finale", off, lat, {an: "dance", sc: m === "yr_obake" ? 1.6 : 1.3, y: m === "yr_obake" ? 1.6 : 0});
     for(let k = 0; k < 8; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "finale", 4 + k * 10, (k % 2 ? 1 : -1) * R_(5, 9), {an: "float", sc: 1.6});
     for(let k = 0; k < 4; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "exit", 4 + k * 7, (k % 2 ? 1 : -1) * R_(3, 5), {an: "float", sc: 1.3});
     buildExtraStage(K, L, {pos, course, GATES});

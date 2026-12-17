@@ -87,7 +87,7 @@ export function extraUpdate(g, R, dt, zn, C){
 // ---------- カメラ（ついか）----------
 export function extraCam(R, zn, S, s, t){
     const o = {yaw: 0, pit: 0, roll: 0, fov: 0, lift: 0};
-    if(R.roll0 !== undefined){ const u = (t - R.roll0) / 3.6; if(u >= 0 && u <= 1){ o.roll += ease(u) * TAU; o.fov += Math.sin(u * Math.PI) * 10; } }
+    if(R.roll0 !== undefined){ const u = (t - R.roll0) / 3.6; if(u >= 0 && u <= 1){ o.roll += Math.sin(u * Math.PI * 2) * .6; o.fov += Math.sin(u * Math.PI) * 10; } }
     if(R.dive !== undefined){ const u = (t - R.dive) / 2.6; if(u >= 0 && u <= 1){ o.pit -= Math.sin(Math.min(1, u * 1.4) * Math.PI * .9) * .34; o.fov += Math.sin(u * Math.PI) * 24; o.lift += Math.sin(u * Math.PI) * .18; } }
     if(R.spinBoost !== undefined){ const u = (t - R.spinBoost) / 5; if(u >= 0 && u <= 1) o.fov += Math.sin(u * Math.PI) * 12; }
     if(zn.id === "storm"){ const off = s - S.Z.storm.s0, back = sstep(30, 38, off) * (1 - sstep(96, 104, off)); o.yaw += back * Math.PI; o.roll += Math.sin(back * Math.PI) * .45 * (back > 0 && back < 1 ? 1 : 0); o.fov += Math.sin(back * Math.PI) * 6; }
@@ -107,7 +107,7 @@ export function bossPos(R, C){
 
 // ---------- うごく もの ----------
 export function extraDyn(g, R, D, T, cam, zn, C){
-    const S = C.S, s = R.s, t = R.t, Z = S.Z, pos = C.pos;
+    const S = C.S, s = R.s, t = R.t, Z = S.Z, pos = C.pos, GATES = C.GATES;
     const glow = (x, y, z, w, c, a, k) => D.push({s: k || "glow", x, y, z, w, h: w, c, a});
     // ボス
     const bp = bossPos(R, C);
@@ -130,7 +130,7 @@ export function extraDyn(g, R, D, T, cam, zn, C){
     switch(zn.id){
         case "bed": { for(let k = 0; k < 10; k++){ const ss = Z.bed.s0 + 6 + k * 9; if(Math.abs(ss - s) > 60) continue; for(const sd of [-1, 1]){ const q = pos(ss, sd * 8.3); for(let i = 0; i < 5; i++){ const u = (T * 1.6 + i * .2 + k * .13) % 1; glow(q.x + Math.sin(T * 5 + i + k) * .25, q.y + .4 + u * 5, q.z, (1 - u) * 1.8 + .3, [1, .35 + u * .5, .1], .7 * (1 - u * .6)); } } } break; }
         case "gale": { for(let i = 0; i < 12; i++){ const u = (T * .22 + i / 12) % 1, side = i % 2 ? 1 : -1, ss = s + 8 + u * 60, q = pos(ss, side * (14 - u * 26)); D.push({m: i % 3 === 0 ? "yr_hat" : "yr_umbrella", x: q.x, y: q.y + 3 + Math.sin(u * 9 + i) * 2.4 + u * 3, z: q.z, yaw: T * 3 + i, rx: T * 2 + i, sx: 1.4, sy: 1.4, sz: 1.4}); } break; }
-        case "tummy": { const base = pos(s + 8, 0); for(let i = 0; i < 8; i++){ const a = T * (R.spinBoost !== undefined && t - R.spinBoost < 5 ? 4.4 : 2.2) + i / 8 * TAU, r = 3.1; const side = Math.cos(a) * r, h = 2.4 + Math.sin(a) * r * .8, q = pos(s + 8, side); D.push({m: ["yr_toast", "yr_milk", "yr_apple", "yr_egg"][i % 4], x: q.x, y: q.y + h, z: q.z, yaw: T * 2 + i, rx: T + i, sx: 1.0, sy: 1.0, sz: 1.0}); glow(q.x, q.y + h, q.z, 1.8, [1, .8, .9], .3); } break; }
+        case "tummy": { const base = pos(s + 8, 0); for(let i = 0; i < 8; i++){ const a = T * (R.spinBoost !== undefined && t - R.spinBoost < 5 ? 1.6 : .9) + i / 8 * TAU, r = 3.1; const side = Math.cos(a) * r, h = 2.4 + Math.sin(a) * r * .8, q = pos(s + 8, side); D.push({m: ["yr_toast", "yr_milk", "yr_apple", "yr_egg"][i % 4], x: q.x, y: q.y + h, z: q.z, yaw: T * 2 + i, rx: T + i, sx: 1.0, sy: 1.0, sz: 1.0}); glow(q.x, q.y + h, q.z, 1.8, [1, .8, .9], .3); } break; }
         case "office": { for(let i = 0; i < 44; i++){ const ss = Z.office.s0 + 70 + (i >> 2) * 2.2 + 1, lat = [-3.2, -1.7, 1.7, 3.2][i & 3]; if(Math.abs(ss - s) > 50) continue; const q = pos(ss, lat), a = .5 + .5 * Math.sin(T * 6 - (i >> 2) * .9); glow(q.x, q.y + .5, q.z, .9 + a * .5, [.5 + a * .5, .8, 1], .3 + a * .7); }
             if(R.digT !== undefined && t - R.digT < 2){ const q = pos(Z.office.s0 + 52, 0), k = (t - R.digT) / 2; for(let i = 0; i < 24; i++){ const a = i / 24 * TAU; D.push({s: "star", x: q.x + Math.cos(a) * k * 9, y: q.y + 8 + Math.sin(a) * k * 6, z: q.z, w: 1.2, h: 1.2, c: [1, .9, .4], a: 1 - k}); } } break; }
         case "riddle": { const z = Z.riddle; for(let k = 0; k < 9; k++){ const ss = z.s0 + GATES[k] + 14; if(Math.abs(ss - s) > 70) continue; const q = pos(ss, 0), th = T * 1.5 + k * 1.3, c = RAINBOW[k % 7]; const col = [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255];
