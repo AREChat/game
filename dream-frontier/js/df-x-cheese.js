@@ -123,7 +123,7 @@ export const cheese = {
         } else {
             if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
             R.V = rideState(R, t); R.A.music = musicFor(R.V.k); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
-            if(R.lastK !== undefined && R.lastK !== R.V.k && R.lastK >= 0){ try{ g.ui.fade(); }catch(_e){} } R.lastK = R.V.k;   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
+            if(R.lastK !== undefined && R.lastK !== R.V.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(R.V.x - R.pv[0], R.V.z - R.pv[1]) : 99; if(jmp > 9){ try{ g.ui.fade(); }catch(_e){} } } R.lastK = R.V.k; R.pv = [R.V.x, R.V.z];   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30コイン", 5200); g.sfx("gold"); }
