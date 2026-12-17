@@ -222,7 +222,7 @@ export function buildStage(K){
         for(let k = 0; k < 120; k++){ const p = W(R_(z.s0 - 40, z.s1 + 40), R_(-60, 60)); sph(GL, p.x, R_(20, 70), p.z, R_(.3, .8), pick(["#ffffff", "#fff0b0", "#cfe4ff"]), 1, 4); }   // ほし
         { const p = W(z.s0 + 70, -40); sph(GL, p.x, 46, p.z, 9, "#fff4c8", 1, 12); sph(GL, p.x, 46, p.z, 12, "#ffe49a", 1, 10); }   // おつきさま
         for(let k = 0; k < 3; k++) for(let q = 0; q < 14; q++){ const p = W(z.s0 + 10 + q * 7 + k * 12, -30 + k * 18); box(GL, p.x, 30 + k * 6 + Math.sin(q * .6) * 4, p.z, 7.5, 3.6, .4, ["#5affb0", "#8a7aff", "#ff7ad8"][k], W(z.s0 + 10 + q * 7, 0).yaw, 0, 0); }   // オーロラ
-        [[8, 5.4, "sf_stag", "ほしじか"], [30, -6.2, "sf_stag", 0], [58, 6.0, "sf_stag", "ひかる つのの しか"], [86, -5.4, "sf_stag", 0]].forEach(([s, lat, m, f], i) => doll(m, z.s0 + s, lat, {an: "dance", sc: 1.0 + i * .05, find: f}));
+        [[8, 5.4, "sf_stag", "ほしじか"], [30, -6.2, "sf_stag", 0], [58, 6.0, "sf_stag", "ひかる ツノの しか"], [86, -5.4, "sf_stag", 0]].forEach(([s, lat, m, f], i) => doll(m, z.s0 + s, lat, {an: "dance", sc: 1.0 + i * .05, find: f}));
         [[16, -5.0], [46, 5.6], [92, -5.0]].forEach(([s, lat], i) => doll("sf_cat", z.s0 + s, lat, {y: 0, an: i === 1 ? "dance" : "idle", sc: 1.3, find: i === 0 ? "ほしの ねこ" : i === 2 ? "ほしぞらの ねこ" : 0}));
         [[22, 8.5], [60, -9], [94, 9]].forEach(([s, lat], i) => doll("sf_cloudy", z.s0 + s, lat, {y: 3.4 + i, an: "float", sc: 1.15}));
         [[38, -4.2, "sf_flufL"], [70, 4.6, "sf_flufM"], [104, -4.6, "sf_flufL"]].forEach(([s, lat, m], i) => doll(m, z.s0 + s, lat, {an: "sleep", sc: 1.1})); }
