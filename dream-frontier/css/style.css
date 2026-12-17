@@ -194,6 +194,7 @@ body.touch.riding #areOffFab{display:none!important}
  body.touch .xlk{top:104px!important}
  body.touch .xhint{max-width:calc(100vw - 160px - 250px)!important;width:auto!important;transform:none!important;right:auto!important}
  body.touch .xcap,body.touch.riding #dfCap{left:calc(50% - 45px)!important;width:calc(100vw - 160px - 250px)!important;bottom:52px!important;font-size:12px!important}
+ body.x-cosmo.touch.riding #dfCap{bottom:calc(18vh + 6px)!important;max-height:calc(82vh - 7.5vh - 8px);overflow:hidden}   /* コスモクルーズ（スマホ よこ）：字幕が 操縦席の 暗い わくに かかって 見切れないよう、まどの なかに おさめる */
  body.touch .xgauge{left:150px!important;transform:none!important;bottom:24px!important}
  body.touch .xspd,body.touch .xfl{bottom:auto!important;top:112px!important;right:12px!important}
  body.touch .xbtn:not(.xsk):not(.xlk){right:12px!important;bottom:140px!important;top:auto!important}
