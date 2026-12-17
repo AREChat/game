@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {queueProps} from "./df-qthemes.js";
-import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET} from "./df-data.js";
+import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
 import {propReady, propAspect} from "./df-props.js";
@@ -73,7 +73,7 @@ export function buildWorld(){
         if(has(nm)){ prop(nm, x, z, (nm === "tree_slim" ? 6.2 : 5.4) * s); shadow(x, z, 1.5 * s); sol(x, z, .6 * s); return; }
         box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, .6 * s); };
     // 木を うえない ばしょ：のりばの まわり（あたらしい はいち）と みち
-    const NOTREE = [[-55, -14, 16], [44, -16, 8], [70, -24, 12], [92, -62, 30], [-81, -46, 26], [80, 30, 28], [-27, -27, 9], [-32, -66, 11], [8, -72, 11], [48, -64, 11], [-72, 56, 14], [-48, 68, 13], [-38, 20, 8]];
+    const NOTREE = [[-55, -14, 16], [44, -16, 8], [70, -24, 12], [92, -62, 30], [-81, -46, 26], [80, 30, 28], [-27, -27, 9], [-32, -66, 11], [8, -72, 11], [48, -64, 11], [-72, 56, 14], [-48, 68, 13], [-38, 20, 8], [122, 4, 36]];
     const roadDist = (x, z) => { let m = 1e9; for(const r of ROADS){ const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - r[0]) * dx + (z - r[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(x - (r[0] + dx * t), z - (r[1] + dz * t)) - r[4] / 2); } return m; };   // みちの ふちまでの きょり（みちの なかは マイナス）
     const free = (x, z) => !(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) || Math.hypot(x, z) < 34 || roadDist(x, z) < 2.4 || (z > 55 && z < 100 && Math.abs(x) < 46) || (x > 40 && x < 100 && z > 56 && z < 96));
     for(let i = 0; i < 220; i++){ const x = (rnd() - .5) * 300, z = (rnd() - .5) * 280; if(!free(x, z)) continue; if(x < -36 && x > -94 && z > 6 && z < 40) continue; if(Math.abs(x) < 10 && z < -32) continue; tree(x, z, .8 + rnd() * .9, x < -36 ? (rnd() < .5 ? "#5a58c8" : "#4a8a9a") : undefined); }
@@ -112,6 +112,28 @@ export function buildWorld(){
     for(const p of queueProps(propReady)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
     gate("randcoaster", -1, -1, "#7a5ad8", "#ffd24a", "sign_randcoaster");
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
+    gate("yarisugi", 1, 0, "#ff6a8a", "#ffe27a", null);
+    // --- やりすぎタウン（新エリア・パークの ひがし）：ねつっぽい まちと バースデーの たてもの（ぜんぶ オリジナル）---
+    { const cx = 118, cz = 4;
+        pln(W, cx + 6, .04, cz, 40, 36, "#ffd0e0", 8, 7);
+        // おおきな おんどけいの とう（きたがわ）
+        { const x = cx + 4, z = cz - 17; cyl(S, x, 0, z, 1.3, 1.6, 1.4, "#3a3f58", 12); sph(S, x, 2.6, z, 2.3, "#ff3a2a", 1, 12); cyl(S, x, 2.6, z, .95, .95, 19, "#dff4ff", 10); sph(S, x, 21.6, z, .95, "#dff4ff", .9, 8); cyl(S, x, 2.6, z, .6, .6, 15, "#ff3a2a", 8); sph(GLOW, x, 2.6, z, 3.4, "#ff6a4a"); sph(GLOW, x, 11, z, 1.4, "#ff8a6a"); sol(x, z, 2.4); shadow(x, z, 3);
+            for(let k = 0; k < 14; k++) box(S, x + 1.05, 5 + k * 1.2, z - .05, .55, .07, .12, "#2a2f48"); }
+        // バースデー・ケーキの たてもの（ひがしがわ）
+        { const x = cx + 22, z = cz + 2; cyl(S, x, 0, z, 9, 9.6, 5.5, "#ffe9b0", 20); cyl(S, x, 5.5, z, 6.6, 7, 4.5, "#ffb8d0", 18); cyl(S, x, 10, z, 4, 4.4, 3.4, "#fff4cc", 14); for(let k = 0; k < 10; k++){ const a = k / 10 * 6.283; cyl(S, x + Math.cos(a) * 2.6, 13.4, z + Math.sin(a) * 2.6, .17, .17, 2.1, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8", "#c88aff"][k % 5], 5); sph(GLOW, x + Math.cos(a) * 2.6, 15.8, z + Math.sin(a) * 2.6, .55, "#ffe27a"); sph(S, x + Math.cos(a) * 2.6, 15.6, z + Math.sin(a) * 2.6, .2, "#ffb030", 1.5, 5); }
+            for(let k = 0; k < 14; k++){ const a = k / 14 * 6.283; sph(S, x + Math.cos(a) * 9.1, 5.7, z + Math.sin(a) * 9.1, .9, "#fff4e0", .7, 6); } sol(x, z, 9.6); shadow(x, z, 9); }
+        // かたむいた いえ（3けん）
+        for(const [x, z, c1, c2, r] of [[cx - 12, cz - 12, "#6ab8ff", "#ff6a8a", .06], [cx - 12, cz + 20, "#ffd24a", "#8a6aff", -.07], [cx + 8, cz + 24, "#6ae0b8", "#ff9a5a", .05]]){
+            box(S, x - 3, 0, z - 3, 6, 5, 6, c1, r); box(S, x - 3.4, 5, z - 3.4, 6.8, .5, 6.8, c2, r); cyl(S, x, 5.5, z, 0, 4.6, 3.4, c2, 4); box(S, x - .6, 0, z + 3.05, 1.2, 2.2, .12, "#fff4d8", r); box(S, x - 2, 2.4, z + 3.05, 1.2, 1.2, .1, "#ffe9a0", r); sph(GLOW, x - 1.4, 3, z + 3.2, .9, "#ffe27a"); sol(x, z, 4.2); shadow(x, z, 5); }
+        // バルーンの がいとう
+        for(let k = 0; k < 8; k++){ const x = cx - 10 + k * 5.5, z = cz + (k % 2 ? 11 : -11); cyl(S, x, 0, z, .1, .16, 3.6, "#3a3f58", 6); sph(S, x, 4.4, z, .7, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][k % 4], 1.25, 8); sph(GLOW, x, 4.4, z, 1.5, ["#ff8aaa", "#8ad0ff", "#ffe27a", "#8affd0"][k % 4]); sol(x, z, .3); }
+        // 工事中の さく（ライドが あくまで）
+        if(closedOf("yarisugi")){ const fx = 120.4, z0 = cz - 4, z1 = cz + 4;
+            for(let z = z0; z <= z1; z += 2){ cyl(S, fx, 0, z, .12, .14, 1.6, "#ffd24a", 6); }
+            for(let k = 0; k < 8; k++){ const z = z0 + k, c = k % 2 ? "#ffd24a" : "#2a2a2a"; box(S, fx - .08, 1.0, z, .12, .4, 1.1, c); box(S, fx - .08, .4, z, .12, .4, 1.1, k % 2 ? "#2a2a2a" : "#ffd24a"); }
+            for(const z of [z0 - 1.4, z1 + 1.4]){ cyl(S, fx - .6, 0, z, .12, .42, .9, "#ff7a2a", 8); cyl(S, fx - .6, .5, z, .2, .26, .14, "#ffffff", 8); sph(GLOW, fx - .6, 1.1, z, .7, "#ffb040"); }
+            box(S, fx - .3, 2.1, cz - 1.9, .2, 1.3, 3.8, "#ffd24a"); for(let k = 0; k < 4; k++) box(S, fx - .42, 2.1 + .1, cz - 1.7 + k * 1.0, .1, 1.0, .5, "#2a2a2a", 0, .4, 0);
+            cyl(S, fx - .3, 0, cz - 1.9, .1, .12, 3.4, "#7a7a8a", 6); cyl(S, fx - .3, 0, cz + 1.9, .1, .12, 3.4, "#7a7a8a", 6); sph(GLOW, fx - .3, 3.6, cz, 1.0, "#ffb040"); } }
     // --- レール（コースター系）---
     const rails = (a, P, opt) => { const pa = pathOf(a), n = Math.ceil(pa.total / 1.4); let last = -99;
         const smp = []; for(let q = 0; q < pa.total; q += 3){ const a0 = pa.at(q); smp.push([q, a0[0], a0[1], a0[2]]); }
