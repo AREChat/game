@@ -189,6 +189,11 @@ except ImportError:
     pass
 
 try:
+    from yarisugi_lines import YAR   # やりすぎアドベンチャー（2026-12-17）
+    L.update(YAR)
+except ImportError:
+    pass
+try:
     from safari_lines import SAF   # ふしぎサファリ・トレイン（5ふん・2026-12-17）
     L.update(SAF)
 except ImportError:

@@ -23,7 +23,7 @@ export const ZONES = {
     cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]},
     splash: {fog: [.62, .84, .98], near: 46, far: 190, amb: [.8, .84, .92], light: [.4, .85, .45]}   // バードスプラッシュ（ライドの なかは df-x-splash.js が spl_cur を ゾーンごとに かえる）
 };
-export const AREA_NAMES = {center: "セントラル・ガーデン", grove: "ファンタジー・グローブ", lagoon: "ブルー・ラグーン"};   // 「スカイ・コースト」は 2026-12-09 に なくして、のりものは ぜんぶ セントラル・ガーデンへ
+export const AREA_NAMES = {center: "セントラル・ガーデン", grove: "ファンタジー・グローブ", lagoon: "ブルー・ラグーン", yarisugi: "やりすぎタウン"};   // 「スカイ・コースト」は 2026-12-09 に なくして、のりものは ぜんぶ セントラル・ガーデンへ
 // いま たっている ばしょの エリア：ひろば（げんてんから 36m）は セントラル、そのそとは いちばん ちかい のりばの エリア
 let _za = null;
 export const zoneAt = (x, z) => {
@@ -44,6 +44,7 @@ export const ROADS = [
     [56, 0, 82, 36, 6], [82, 36, 88, 39, 4],   // コスモクルーズ（たてものを よけて まっすぐ いりぐちへ。2026-12-09：まえの みちは たてものの なかを とおっていた）
     [-32, 0, -44, 0, 7], [-44, 0, -44, 20, 6], [-30, 20, -44, 20, 5], [-44, 0, -55, -2.4, 5],   // にし：マイン・おとぎ
     [0, 32, 0, 58, 7], [0, 58, 40, 58, 5],                         // みなみ：みずうみの ドック（バードスプラッシュ・サファリ）
+    [56, 0, 112, 4, 6],   // ひがし：やりすぎタウン（やりすぎアドベンチャー）
     [0, 44, -30, 44, 5], [-30, 44, -48, 50, 5], [-48, 50, -48, 68, 5], [-48, 50, -72, 56, 5]   // みなみにし：スイーツ・チーズ
 ];
 // あるける けど えには かかない つなぎ（ひろばの なか）
@@ -55,7 +56,7 @@ export const ROAD_LINKS = (() => { const L = [], n = 12, r = 18; const P = (i) =
     L.push([-30, 20, -15.6, 9]);   // マイン・コースターへ                            // ムーンホイール
     L.push([-32, 0, -32, -32], [30, 0, 30, -32], [-18, 0, -18, 0.01]);   // ひろばの ふちを とおって きたの みちへ
     return L; })();
-export const BGM = {center: "town", grove: "cave", sky: "field", lagoon: "sea"};
+export const BGM = {center: "town", grove: "cave", sky: "field", lagoon: "sea", yarisugi: "town"};
 
 const SKY_RAW = [[0, -50, 1.2], [14, -52, 1.2], [28, -60, 9], [34, -76, 18], [26, -92, 6], [8, -96, 2.5], [-10, -90, 10], [-26, -80, 15], [-30, -66, 5], [-18, -54, 1.8], [-6, -50, 1.2]];
 // スカイ・ライナーの コース：もとの ひろい コースを 0.75ばいに ちぢめて、ひがしの あきち（しょうめん の ひろば の はんたい）へ うつした
@@ -80,6 +81,7 @@ export const ATTRACTIONS = [
         scares: [{s: .16, ghost: [72 + GO[0], 27 + GO[1]], text: "…ヒュウウ…"}, {s: .32, ghost: [70 + GO[0], 31 + GO[1]], text: "うしろに だれか いる…？"}, {s: .5, ghost: [80 + GO[0], 33 + GO[1]], text: "ガタガタ！"}, {s: .68, ghost: [88 + GO[0], 30 + GO[1]], text: "ようこそ… わたしの おやしきへ…"}, {s: .86, ghost: [85 + GO[0], 23 + GO[1]], text: "また おいで… ヒヒヒ"}]},
     {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 464, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふん45びょうの ものがたり。ヒロと ユウが、チャットで にんきの フォロワーに なる ほうほうを アカリに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
     {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "safari", dur: 330, vehicle: "train", board: {x: 40, z: 57.4, r: 3.4}, coin: 20, desc: "かわと ジャングルを ぬける どうぶつ列車の たび（約5ふん）。みずの うえの せんろ、たきの うらの どうくつ、ひろい サバンナ、つりばしから たにへ ダイブ、ジャンプして みずうみに ざっぱーん！ ふんすいの たに、ほしぞらの ふしぎの もり、おまつりの ひろばへ。📷で ふしぎな どうぶつを 16しゅるい さがそう。", ref: "ジャングル・サファリ系", events: []},
+    {id: "yarisugi", n: "やりすぎアドベンチャー", area: "yarisugi", kind: "yarisugi", dur: 320, vehicle: "pod", board: {x: 118, z: 4, r: 3.6}, coin: 25, desc: "ぼくの いちばん ながい たんじょうびを まるごと たいけん！ あさ 40ど の ねつの へや、つよい かぜの そと、ぐるぐる おなかトンネル、ざわざわ オフィス、なぞなぞ 10もん、チーズケーキの やま、トイレへ ダッシュ、おふろ、ふゆの かみなり、さいこうの たんじょうび（約5ふん・会話つきの ダーク・ライド）。", ref: "ダーク・ライド系", events: []},
     {id: "ship", n: "ムーンシップ・フライト", area: "center", kind: "track", pts: SHIP_PTS, closed: false, laps: 1, speed: {type: "const", v: 7.2}, eye: 1.2, style: "none", vehicle: "ship", env: "night", board: {x: 44, z: -14, r: 3.4}, coin: 15, desc: "ゆめの 空とぶ ふねで、ほしぞらの パークを 一周。（よるの そらの たび）", ref: "空飛ぶ海賊船系",
         events: [{s: .08, text: "ふねが ふわり…  パークが どんどん ちいさくなる！"}, {s: .28, text: "あれは ムーンホイール！ あかりが きれいだよ。"}, {s: .5, text: "まんなかの ふんすいが ほしみたいに ひかっている。"}, {s: .7, text: "みずうみの ランタンが ゆらゆら ゆれているね。"}, {s: .9, text: "そろそろ ちゃくりくの じかんだよ。"}]},
     {id: "cosmo", n: "コスモクルーズ", area: "lagoon", kind: "cosmo", vehicle: "sim", env: "cosbay", dur: 240, board: {x: 86 + CO[0], z: -61 + CO[1], r: 3.6}, coin: 30, desc: "あんない ロボの ポンコ（きんいろ・しんぱいしょう）と にもつ ロボの ドスコ（ハリセンで ツッコミ）と いっしょに、うちゅうを めぐる たび。のるたびに ミッションが ランダム：「かけらあつめ」（ほしの かけらを あつめる）か「たまごとどけ」（キャプテンの たまごを とどけて、さいごに ぱかーん！）を、3ぷん（3シーン）か 5ふん（5シーン）で。1ぷんごとに 100シーンの なかから えらぶよ。ふねを うごかして たのしもう！", ref: "スターツアーズ系（3D アクション ライド）",
@@ -90,7 +92,7 @@ export const ATTRACTIONS = [
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
     mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]},
-    loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}
+    loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}
 };
 
 // ---- ① ジェット・ワールドツアー（4分：火星 2分 ＋ 木星 2分 ／ ぎゃくそう つき）----
@@ -170,8 +172,19 @@ export const NEW5_ATTRACTIONS = [
 ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
 export const POOL_IDS = ["mine", "loop", "aurora", "worldjet", "sky"];   // ランダムコースターの なかま（ひとつの アトラクションに とうごう：2026-12-07）
 for(const a of ATTRACTIONS) if(POOL_IDS.includes(a.id)) a.hidden = true;
+// ---- 改装中・点検中（2026-12-10）：ほんとうに 動かせない アトラクションだけを ここに 書く。期限は 12/30 まで。
+//   ・早く なおったら、その行を けすだけで あく。「たぶん 動く」では あけない（テストで たしかめた ものだけ）。
+//   ・いりぐちで かんばんが 出る／のれない／オートプレイと ランダムコースターの 対象から はずれる。
+//   ・書きかた： id: {kind: "改装中" か "点検中", note: "ひとこと（任意）"}
+export const CLOSED_UNTIL = "2026-12-30";   // この日の おわり（日本時間）まで
+export const CLOSED = {};   // 2026-12-17：やりすぎアドベンチャー（工事中）は 3回テスト（手元2回・公開版1回）に とおったので あけた
+export function closedOf(a, now){
+    const id = typeof a === "string" ? a : a && a.id, c = id && CLOSED[id]; if(!c) return null;
+    const end = new Date(CLOSED_UNTIL + "T23:59:59+09:00").getTime(); if((now ? +now : Date.now()) > end) return null;
+    return {kind: c.kind || "改装中", note: c.note || "", until: CLOSED_UNTIL, text: "2026年12月30日まで " + (c.kind || "改装中")};
+}
 export const SHOWN = ATTRACTIONS.filter((a) => !a.hidden);   // パークに ならぶ アトラクション（ひょうじ・スタンプ・ナビ）
-export const STAMPS = SHOWN.filter((a) => a.kind !== "show").map((a) => a.id);   // パレードは スタンプ（☑）の かずに いれない（2026-12-07）
+export const STAMPS = SHOWN.filter((a) => a.kind !== "show" && !closedOf(a)).map((a) => a.id);   // パレードは スタンプ（☑）の かずに いれない（2026-12-07）
 // アトラクションの「かいていばん」。 つくりなおした・おおきく かえた アトラクションは ここを +1 する → あそんだ人の ✓（スタンプ）が はずれて、また のってもらえる
 //   2026-12-05：コスモクルーズ（★を やめて スリル）／チーズいせき（インディ ふう）／スカイ・ドロップ（ほしぞら てんもんだい）／ゴースト・ギャラリー（きせつ版）／バードスプラッシュ（しゃしん 1回）
 //   2026-12-06：コスモクルーズ（ものがたり フライト）／バードスプラッシュ（フェイントは のぼり→たいら）／ぜんぶの のりもの（きせつの えんしゅつ＋ひづけ せってい）→ ぜんぶ +1
@@ -181,17 +194,6 @@ const ATTR_VER0 = {cosmo: 4, cheese: 3, drop: 4, ghost: 5, splash: 4};   // 2026
 const ATTR_ALL = 1;   // 2026-12-14：全アトラクションの ✓ を いっせいに はずす（クリスタル・マインコースターを 15びょう→約45びょうに のばした ついでに、通しプレイの かくにんを おえた ぜんぶを あたらしく あそんでもらう）。つぎに 全部 はずしたい ときは +1
 export const ATTR_VER = Object.fromEntries(STAMPS.map((id) => [id, (ATTR_VER0[id] || 1) + 1 + ATTR_ALL]));
 export const byId = (id) => ATTRACTIONS.find((a) => a.id === id);
-// ---- 改装中・点検中（2026-12-10）：ほんとうに 動かせない アトラクションだけを ここに 書く。期限は 12/30 まで。
-//   ・早く なおったら、その行を けすだけで あく。「たぶん 動く」では あけない（テストで たしかめた ものだけ）。
-//   ・いりぐちで かんばんが 出る／のれない／オートプレイと ランダムコースターの 対象から はずれる。
-//   ・書きかた： id: {kind: "改装中" か "点検中", note: "ひとこと（任意）"}
-export const CLOSED_UNTIL = "2026-12-30";   // この日の おわり（日本時間）まで
-export const CLOSED = {};
-export function closedOf(a, now){
-    const id = typeof a === "string" ? a : a && a.id, c = id && CLOSED[id]; if(!c) return null;
-    const end = new Date(CLOSED_UNTIL + "T23:59:59+09:00").getTime(); if((now ? +now : Date.now()) > end) return null;
-    return {kind: c.kind || "改装中", note: c.note || "", until: CLOSED_UNTIL, text: "2026年12月30日まで " + (c.kind || "改装中")};
-}
 
 
 export const QUARTET = [

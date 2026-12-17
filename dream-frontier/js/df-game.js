@@ -218,7 +218,7 @@ export class Game{
 
     // ---- 目標（ナビ）----
     objective(){
-        const left = SHOWN.filter((a) => a.kind !== "show" && !this.sv.stamps[a.id]);   // パレードは カウントしない
+        const left = SHOWN.filter((a) => a.kind !== "show" && !this.sv.stamps[a.id] && !closedOf(a));   // パレードは カウントしない／工事中・改装中の ものは ナビに 出さない
         if(!left.length){
             // 証明書を もらった あと（むせいげん）は「もらおう」を 出しつづけない。前から もっている セーブも 同じ（2026-12-11）
             if(this.sv.unl) return {text: "全制覇 おめでとう！ すきな のりものを たのしもう", at: null};
@@ -489,7 +489,8 @@ export class Game{
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
     env(){ let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } const zz = ZONES[z] || ZONES.center; return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }
     stageName(){ return stageName(this); }
-    bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheeseride0" || r.A.music === "cheeseride" || r.A.music === "cheeseride2" || r.A.music === "cheeseseason")) return r.A.music; if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
+    bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheeseride0" || r.A.music === "cheeseride" || r.A.music === "cheeseride2" || r.A.music === "cheeseseason")) return r.A.music; if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）
+        if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
         if(r.a && r.a.id === "cheese") return (r.A && r.A.music) || "cheeseq"; return "rand:" + (r.a ? r.a.id : "x") + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7))); } return "walk:" + (this.zone || "center"); }
 
     dyn(t){
