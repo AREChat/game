@@ -128,13 +128,15 @@ export const yarisugi = {
         if(zn.id === "cake"){ const k = clamp((s - (S.Z.cake.s0 + 10)) / 40, 0, 1); pit += k * .12 * Math.sin(k * 3.14); }
         if(zn.id === "storm"){ roll += Math.sin(t * 1.7) * .05; const k = Math.max(0, 1 - (t - R.thunder) * 3); sh += k * .05; }
         const eye = [a[0] + Math.sin(t * 27) * sh, a[1] + 1.55 + Math.sin(t * 23 + 1) * sh + (zn.id === "dash" ? Math.abs(Math.sin(t * 8)) * .06 : 0), a[2] + Math.cos(t * 29) * sh * .6];
-        const xc = extraCam(R, zn, S, s, t); R.eye = eye;
+        const xc = extraCam(R, zn, S, s, t); R.eye = eye; const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
         return {eye, yaw: yaw + g.lookYaw + bedK * .38 + xc.yaw, pitch: pit + g.lookPitch + xc.pit, roll: roll + xc.roll, fov: fov + xc.fov};
     },
     dyn(g, R, D){
         const S = ensure(), T = g.t, t = R.t, s = R.s, cam = yarisugi.camera(g, R).eye, Z = S.Z, zn = R.zone || zoneAtS(s);
-        { const p = pos(s, 0); D.push({m: "yr_pod", x: p.x, y: p.y - .1, z: p.z, yaw: p.yaw, rx: -p.pit}); }
-        aheadDyn(g, R, D, (off) => { const s2 = s + off; if(s2 < 2 || s2 > S.N - 3) return null; const p = pos(s2, 0); return {x: p.x, y: p.y, z: p.z, yaw: p.yaw, pit: p.pit}; });
+        { const p = pos(s, 0); D.push({m: "yr_pod", x: p.x, y: p.y - .1, z: p.z, yaw: p.yaw, rx: -p.pit});
+            const fr = [Math.sin(p.yaw), Math.cos(p.yaw)], rt = [Math.cos(p.yaw), -Math.sin(p.yaw)];   // ほかの おきゃくさん（ベンチの よこの 3せき）
+            [-1.2, 1.2, 2.4].forEach((l, i) => { const sw = Math.sin(T * 2.1 + i * 1.9); D.push({m: "guest" + ((i * 2 + 1) % 6), x: p.x + rt[0] * l - fr[0] * .1, y: p.y + .22, z: p.z + rt[1] * l - fr[1] * .1, yaw: p.yaw + sw * .08, rx: -p.pit + sw * .05, sx: .8, sy: .8, sz: .8}); }); }
+        aheadDyn(g, R, D, (off) => { const s2 = s + off; if(s2 < 2 || s2 > S.N - 3) return null; const p = pos(s2, 0); return {x: p.x, y: p.y, z: p.z, yaw: p.yaw, pit: p.pit}; }, {model: "yr_pod", seats: [[-1.2, 0], [0, 0], [1.2, 0], [2.4, 0]]});
         // おんどけいの とう
         { const p = pos(Z.bed.s0 + 60, 4.6), ty = p.yaw - Math.PI / 2; if(Math.abs(s - Z.bed.s0 - 60) < 90){ D.push({m: "yr_therm", x: p.x, y: 0, z: p.z, yaw: ty}); D.push({m: "yr_merc", x: p.x, y: 1.4, z: p.z, yaw: ty, sx: 1, sy: .2 + R.merc * 15.0, sz: 1});
             if(R.merc > 0) for(let i = 0; i < 6; i++){ const u = (T * .7 + i / 6) % 1; D.push({s: "glow", x: p.x + Math.sin(i * 2.4 + T) * .9, y: 1.4 + R.merc * 15 * u, z: p.z + Math.cos(i * 2.4 + T) * .9, w: 1.1, h: 1.1, c: [1, .35, .2], a: .5 * R.merc}); } } }

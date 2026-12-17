@@ -101,9 +101,14 @@ export function buildModels(K){
     { const P = M("yr_merc"); box(P, -.34, 0, .02, .68, 1, .22, "#ff3a2a"); }
     // ちいさな ばくだん（ふゆ）／かんばん
     { const P = M("yr_door"); box(P, -1.0, 0, -.12, 2.0, 3.6, .24, "#e8f4ff"); box(P, .55, 1.6, .14, .25, .25, .06, "#ffd24a"); }
-    // のりもの：ながい ひとつの ポッド（くろい からだ・ひかる はな）
-    { const P = M("yr_pod"), rd = "#ff5a8a"; box(P, 0, .12, 0, 1.9, .2, 3.5, "#2a2f48"); for(const s of [-1, 1]){ box(P, s * .95, .3, 0, .12, .6, 3.5, "#3a4268"); box(P, s * .99, .88, .0, .06, .08, 3.3, rd); }
-        box(P, 0, .3, 1.74, 1.9, .5, .12, "#3a4268"); sph(P, 0, .5, 2.3, .52, "#5a6ac8", .8, 10); sph(P, 0, .5, 2.74, .22, "#fff2b0", 1, 7); box(P, 0, .3, -1.5, 1.7, .5, .1, "#3a4268"); }
+    // のりもの：よこに ならぶ 4にんがけの ぶらさがりベンチ（たかい せもたれ・きんいろの ふち・かたから おろす バー）。じぶんは 2ばんめの せき
+    { const P = M("yr_pod"), gold = "#ffd24a", seat = "#2f3558", bar = "#ff5a8a";
+        box(P, -1.9, .1, -.75, 5.2, .22, 1.7, "#242a42"); box(P, -1.9, .32, -.75, 5.2, .06, 1.7, "#ff9a5a");
+        for(const x of [-1.2, 0, 1.2, 2.4]){
+            box(P, x - .5, .3, -.45, 1.0, .2, .95, seat); box(P, x - .5, .44, -.78, 1.0, 1.55, .3, seat); box(P, x - .53, 1.98, -.82, 1.06, .14, .38, gold);
+            for(const sd of [-1, 1]){ box(P, x + sd * .46 - .06, .5, .5, .12, 1.15, .12, "#c8ccd8", 0, .3, 0); box(P, x + sd * .46 - .1, 1.58, .12, .2, .14, .62, bar); box(P, x + sd * .46 - .08, 1.2, .46, .16, .14, .16, "#f0c8a0"); }
+            box(P, x - .44, .6, .3, .88, .14, .22, bar); }
+        for(const x of [-2.0, 3.2]) box(P, x - .1, .1, -.5, .2, .9, .2, "#3a4268"); }
 }
 
 // ---------- ぶたい ----------
@@ -121,13 +126,12 @@ export function buildStage(K){
     const mid = P.at(Cs.total / 2); pln(G, mid[0], 0, mid[2], 1600, 1600, "#2a2f48", 160, 160);
     const GC = {gate: "#7a6aa8", bed: "#8a5a6a", meal: "#e8c88a", gale: "#e8f0f8", tummy: "#c8587a", office: "#9aa8c8", riddle: "#1a1a48", cake: "#f4d890", dash: "#a8d8d0", bath: "#a8d0e8", storm: "#2a2a52", finale: "#ffd870", exit: "#ffd870"};
     for(const z of Cs.list) for(let s = z.s0; s < z.s1 + 12; s += 12){ const p = W(s, 0); pln(G, p.x, .02 + z.i * .001, p.z, 46, 46, GC[z.id], 7, 7); }
-    // ---- レール（くろい ダークライドの すじ。まんなかに ひかる せん）----
+    // ---- アームの みち（レールは なし。ひろい くろい ゆかの すじ＋ひかる ふち。たかい ところは ふとい アームの はしら）----
     for(let s = 1; s < Cs.total - 1; s += 1){
         const a = P.at(s - .5), b = P.at(s + .5), yaw = Math.atan2(b[0] - a[0], b[2] - a[2]), pit = Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])), my = (a[1] + b[1]) / 2, mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2, c = Math.cos(yaw), sn = Math.sin(yaw);
-        for(const sd of [-1, 1]) box(S, mx + c * sd * .62, my - .06, mz - sn * sd * .62, .12, .14, 1.08, "#c8cce4", yaw, -pit);
-        if(Math.floor(s) % 2 === 0) box(S, mx, my - .14, mz, 1.9, .09, .24, "#3a3f58", yaw, -pit);
-        if(my > .9 && Math.floor(s) % 6 === 0){ for(const sd of [-1, 1]) cyl(S, mx + c * sd * .95, 0, mz - sn * sd * .95, .12, .17, my - .2, "#5a6088", 6); }
-        if(Math.floor(s) % 3 === 0) sph(GL, mx, my - .05, mz, .09, "#7ad8ff", 1, 4);
+        box(S, mx, my - .2, mz, 5.4, .1, 1.08, "#2a2f48", yaw, -pit);
+        if(Math.floor(s) % 2 === 0) for(const sd of [-1, 1]) sph(GL, mx + c * sd * 2.7, my - .12, mz - sn * sd * 2.7, .1, "#7ad8ff", 1, 4);
+        if(my > .9 && Math.floor(s) % 7 === 0){ cyl(S, mx, 0, mz, .3, .42, my - .3, "#4a5078", 8); sph(GL, mx, my - .3, mz, .34, "#ff9a5a", 1, 7); }
     }
     // ---- 部屋の かべ・てんじょう（なかの ばめん）----
     const shell = (zid, w, h, wc, cc, opt) => { opt = opt || {}; const z = Z[zid]; for(let s = z.s0 - 3; s < z.s1 + 3; s += 6){ const y0 = P.at(s)[1];

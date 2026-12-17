@@ -22,8 +22,9 @@ export function pushCar(D, g, p, k, opt){
     const T = g.t, o = opt || {}, f = FWD(p.yaw), r = RGT(p.yaw), pit = p.pit || 0, up = o.up || 0, model = o.model || "ahcar" + (k % 3), sc = o.sc || 1;
     D.push({m: model, x: p.x, y: p.y + up, z: p.z, yaw: p.yaw, rx: -pit, sx: sc, sy: sc, sz: sc});
     if(o.noRiders) return;
-    for(let i = 0; i < SEATS.length; i++){
-        const [lat, along] = SEATS[i], a = along * sc, l = lat * sc, hands = Math.sin(T * 2.4 + k * 1.7 + i) > .55;
+    const SS = o.seats || SEATS;
+    for(let i = 0; i < SS.length; i++){
+        const [lat, along] = SS[i], a = along * sc, l = lat * sc, hands = Math.sin(T * 2.4 + k * 1.7 + i) > .55;
         D.push({m: "guest" + ((k * 2 + i) % 6), x: p.x + f[0] * a + r[0] * -l, y: p.y + up + .38 * sc + Math.sin(pit) * a + (hands ? .04 : 0), z: p.z + f[1] * a + r[1] * -l, yaw: p.yaw + (i % 2 ? .1 : -.1) * Math.sin(T * .9 + k), rx: -pit, sx: .62 * sc, sy: .62 * sc, sz: .62 * sc});
     }
 }

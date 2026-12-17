@@ -9,7 +9,7 @@
 export const BOARD = {
     ghost:    {s: "move", ic: "🕯️", veh: "ゴンドラ", tail: "くらい おやしきへ ゆっくり すすむよ…"},
     splash:   {s: "move", ic: "🐦", veh: "ことりの ボート", tail: "みずしぶきに ちゅうい！ ピヨが あんない するよ"},
-    yarisugi: {s: "move", ic: "🎂", veh: "やりすぎポッド", tail: "ぼくの いちばん ながい たんじょうびへ しゅっぱつ！"},
+    yarisugi: {s: "move", ic: "🎂", veh: "やりすぎベンチ（ぶらさがり）", tail: "ぼくの いちばん ながい たんじょうびへ しゅっぱつ！"},
     safari:   {s: "move", ic: "🦒", veh: "サファリ・トレイン", tail: "ふしぎな いきものたちに あいに いこう（📷で しゃしん！）"},
     ship:     {s: "move", ic: "🚀", veh: "ムーンシップ", tail: "ふわっと ういて、つきの みちへ"},
     wheel:    {s: "move", ic: "🎡", veh: "ゴンドラ", tail: "ゆっくり ゆっくり、そらへ のぼるよ"},
