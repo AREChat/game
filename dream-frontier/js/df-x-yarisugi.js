@@ -8,6 +8,7 @@ import {ZONES} from "./df-data.js";
 import {course, zoneAtS, pos, buildModels, buildStage, GATES} from "./df-x-yarisugi-art.js";
 import {YAR_LINES as LINES} from "./df-x-yarisugi-lines.js";
 import {aheadDyn} from "./df-ahead.js";
+import {buildExtraModels, extraEvents, extraFire, extraUpdate, extraCam, extraDyn} from "./df-x-yarisugi-fx.js";
 import {dropInit, speedLines, waveWall, confetti, heartbeat} from "./df-x-dropfx.js";
 
 const START_WAIT = 4.0;
@@ -46,18 +47,19 @@ function vAt(s){ const S = ensure(), i = clamp(Math.floor(s), 0, S.N - 1), k = s
 function events(){
     const Z = ensure().Z, E = [], at = (z, off, id) => E.push({s: Z[z].s0 + off, id, k: "v"}), fx = (z, off, k, n) => E.push({s: Z[z].s0 + off, k, n});
     E.push({s: 0, id: "01", k: "v", t: .4}); E.push({s: 0, id: "02", k: "v", t: 3.0}); E.push({s: 0, k: "whistle", t: 3.6}); at("gate", 22, "03");
-    at("bed", 4, "04"); fx("bed", 4, "word", "40.0℃！"); at("bed", 30, "05"); fx("bed", 34, "rise"); fx("bed", 62, "burst"); at("bed", 66, "06");
-    at("meal", 3, "07"); at("meal", 26, "08"); fx("meal", 30, "munch");
-    at("gale", 4, "09"); fx("gale", 2, "gust"); at("gale", 40, "10"); fx("gale", 36, "gust"); fx("gale", 78, "gust"); at("gale", 92, "11"); fx("gale", 120, "gust"); at("gale", 140, "12"); fx("gale", 170, "gust"); fx("gale", 200, "gust");
+    at("bed", 4, "04"); fx("bed", 4, "word", "40.0℃！"); at("bed", 30, "05"); fx("bed", 34, "rise"); fx("bed", 62, "burst");
+    at("meal", 2, "06"); at("meal", 14, "07"); at("meal", 26, "08"); fx("meal", 30, "munch");
+    at("gale", 4, "09"); fx("gale", 2, "gust"); at("gale", 60, "10"); fx("gale", 36, "gust"); fx("gale", 78, "gust"); at("gale", 92, "11"); fx("gale", 120, "gust"); at("gale", 140, "12"); fx("gale", 170, "gust"); fx("gale", 200, "gust");
     at("tummy", 3, "13"); fx("tummy", 20, "gurgle"); at("tummy", 34, "14"); fx("tummy", 64, "gurgle"); at("tummy", 76, "15"); fx("tummy", 110, "gurgle");
     at("office", 3, "16"); fx("office", 26, "type"); at("office", 30, "17"); fx("office", 42, "word", "ぜんぶ せいかい！ 💯"); at("office", 54, "18"); at("office", 70, "19"); at("office", 86, "20"); at("office", 102, "21"); at("office", 116, "22"); fx("office", 126, "laugh"); at("office", 130, "23");
     at("riddle", 2, "24"); GATES.forEach((off, i) => { fx("riddle", off, "gate", i); if(i === 0) at("riddle", off + 1, "25"); if(i === 2) at("riddle", off + 1, "26"); if(i === 5) at("riddle", off + 1, "27"); if(i === 9) at("riddle", off + 1, "28"); });
-    at("cake", 3, "29"); fx("cake", 40, "candle"); at("cake", 44, "30"); at("cake", 62, "31"); fx("cake", 60, "gurgle");
-    at("dash", 3, "32"); fx("dash", 6, "word", "ダッシュ！"); fx("dash", 100, "door"); at("dash", 70, "33"); at("dash", 106, "34");
+    at("cake", 3, "29"); fx("cake", 40, "candle"); at("cake", 44, "30"); at("cake", 52, "31"); fx("cake", 60, "gurgle");
+    at("dash", 40, "32"); fx("dash", 6, "word", "ダッシュ！"); fx("dash", 100, "door"); at("dash", 70, "33"); at("dash", 106, "34");
     at("bath", 3, "35"); at("bath", 20, "36"); fx("bath", 18, "throb"); at("bath", 38, "37");
-    at("storm", 3, "38"); fx("storm", 24, "thunder"); at("storm", 52, "39"); fx("storm", 66, "thunder"); fx("storm", 82, "reveal"); at("storm", 86, "40"); fx("storm", 108, "thunder"); at("storm", 140, "41"); fx("storm", 150, "thunder"); fx("storm", 176, "thunder"); fx("storm", 198, "sunrise");
+    at("storm", 3, "38"); fx("storm", 24, "thunder"); at("storm", 52, "39"); fx("storm", 66, "thunder"); fx("storm", 82, "reveal"); at("storm", 112, "40"); fx("storm", 108, "thunder"); at("storm", 140, "41"); fx("storm", 150, "thunder"); fx("storm", 176, "thunder"); fx("storm", 198, "sunrise");
     at("finale", 3, "42"); fx("finale", 4, "party"); at("finale", 36, "43"); at("finale", 58, "44"); fx("finale", 64, "party"); fx("finale", 78, "party");
     at("exit", 6, "45"); at("exit", 20, "46");
+    E.push(...extraEvents(Z));
     return E.sort((a, b) => a.s - b.s);
 }
 function setEnv(R, k, dt){
@@ -66,13 +68,13 @@ function setEnv(R, k, dt){
     Zc.near += (E.near - Zc.near) * f; Zc.far += (E.far - Zc.far) * f;
 }
 const say = (g, R, id) => { const L = LINES[id]; if(L) speak(g, R, "yar_" + id, L[0], L[1], L[2], false, {keep: true}); };
-const NAMES = {hiro: "ぼく", yuna: "ユウ", joe: "ジョー", baaya: "おかあさん", hakase: "おとうさん", obake: "たいりょくおばけ", gf: "ナビの おねえさん", gm: "ナビの おにいさん"};
+const NAMES = {hiro: "ぼく", yuna: "ユウ", joe: "ジョー", baaya: "おかあさん", hakase: "おとうさん", obake: "たいりょくおばけ", gf: "ナビの おねえさん", gm: "ナビの おにいさん", bon: "ねつおに"};
 let SAVE_OVR = null;
 
 export const yarisugi = {
-    build(K){ buildModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS}; },
+    build(K){ buildModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS}; },
     init(g, R, a){
-        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0;
+        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
         SAVE_OVR = {}; for(const k of Object.keys(NAMES)) SAVE_OVR[k] = WHO_OVR[k]; Object.assign(WHO_OVR, NAMES);
         R.A.env = "yar_cur"; R.A.music = "yarisugi"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "hall", null);
         preloadVoices(Object.keys(LINES).map((k) => "yar_" + k));
@@ -109,6 +111,7 @@ export const yarisugi = {
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
         try{ g.hooks.ride && g.hooks.ride({v: clamp(R.v / 10, 0, 1), music: clamp(.25 + R.v / 12, 0, 1)}); }catch(_e){}
+        extraUpdate(g, R, dt, zn, C());
         updateHud(R);
     },
     camera(g, R){
@@ -125,7 +128,8 @@ export const yarisugi = {
         if(zn.id === "cake"){ const k = clamp((s - (S.Z.cake.s0 + 10)) / 40, 0, 1); pit += k * .12 * Math.sin(k * 3.14); }
         if(zn.id === "storm"){ roll += Math.sin(t * 1.7) * .05; const k = Math.max(0, 1 - (t - R.thunder) * 3); sh += k * .05; }
         const eye = [a[0] + Math.sin(t * 27) * sh, a[1] + 1.55 + Math.sin(t * 23 + 1) * sh + (zn.id === "dash" ? Math.abs(Math.sin(t * 8)) * .06 : 0), a[2] + Math.cos(t * 29) * sh * .6];
-        return {eye, yaw: yaw + g.lookYaw + bedK * .38, pitch: pit + g.lookPitch, roll, fov};
+        const xc = extraCam(R, zn, S, s, t); R.eye = eye;
+        return {eye, yaw: yaw + g.lookYaw + bedK * .38 + xc.yaw, pitch: pit + g.lookPitch + xc.pit, roll: roll + xc.roll, fov: fov + xc.fov};
     },
     dyn(g, R, D){
         const S = ensure(), T = g.t, t = R.t, s = R.s, cam = yarisugi.camera(g, R).eye, Z = S.Z, zn = R.zone || zoneAtS(s);
@@ -153,10 +157,12 @@ export const yarisugi = {
             D.push({m: d.m, x, y, z, yaw, rx, sx: sc, sy: sc, sz: sc});
         }
         fxDyn(g, R, D, T, cam, zn);
+        extraDyn(g, R, D, T, cam, zn, C());
     },
     hud(R){ const z = R.zone; return (z ? z.clock + "　" + z.name : "やりすぎアドベンチャー") + (R.v ? "　" + Math.round(R.v * 3.6) + " km/h" : ""); },
     end(g, R, ok){ stopVoices(R); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("yarisugi", false); if(SAVE_OVR){ for(const k of Object.keys(SAVE_OVR)){ if(SAVE_OVR[k] === undefined) delete WHO_OVR[k]; else WHO_OVR[k] = SAVE_OVR[k]; } SAVE_OVR = null; } }
 };
+const C = () => ({S: ensure(), pos, GATES});
 function zoneYawOf(d){ return pos(d.s, 0).yaw + Math.PI; }
 
 // ---- ふりつけの うごき ----
@@ -164,6 +170,7 @@ function word(R, text, sec){ R.word = {text, until: R.t + (sec || 2.2)}; }
 function fire(g, R, e){
     const S = ensure(), Z = S.Z;
     if(e.k === "v") return say(g, R, e.id);
+    if(extraFire(g, R, e, C())) return;
     if(e.k === "whistle"){ g.sfx("bell"); g.sfx("whoosh"); R.shake = Math.max(R.shake, .35); return; }
     if(e.k === "word"){ word(R, e.n, 2.4); g.sfx("sparkle"); return; }
     if(e.k === "rise"){ g.sfx("rumble"); R.shake = Math.max(R.shake, .3); return; }

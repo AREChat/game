@@ -3,6 +3,7 @@
 //  ぜんぶ この ゲームの オリジナル（なまえ・せりふ・ばめん）。有名な ライドや 作品の なまえ・キャラ・音は つかわない。むし・とり・さかな・うさぎは ひとつも でない。
 import {makePath} from "./df-path.js";
 import {TAU, clamp, lerp, rng} from "./df-xlib.js";
+import {buildExtraStage} from "./df-x-yarisugi-fx.js";
 export const OX = -2600, OZ = 2600;          // ステージの げんてん（STAGES.yarisugi.at と おなじ）
 const DEG = Math.PI / 180;
 // ---------- コース：[ゾーン, ながさ(m・10の ばいすう), まがり(度・+＝みぎ), たかさの かわり] ----------
@@ -14,8 +15,8 @@ const SEGS = [
     ["tummy", 30, 50, 0], ["tummy", 30, -90, 0], ["tummy", 30, 90, 0], ["tummy", 30, -90, 0], ["tummy", 30, 50, 0],
     ["office", 30, 0, 0], ["office", 30, -45, 0], ["office", 30, 45, 0], ["office", 30, 0, 0], ["office", 20, 0, 0],
     ["riddle", 40, 0, 0], ["riddle", 40, 20, 0], ["riddle", 40, -40, 0], ["riddle", 40, 40, 0], ["riddle", 40, -40, 0], ["riddle", 40, 40, 0], ["riddle", 40, -20, 0], ["riddle", 40, 0, 0],
-    ["cake", 40, 0, 6], ["cake", 30, 60, 4],
-    ["dash", 30, -60, 0], ["dash", 30, 0, -4], ["dash", 30, 0, -3], ["dash", 30, 0, -3],
+    ["cake", 40, 0, 8], ["cake", 30, 60, 8],
+    ["dash", 30, -60, -9], ["dash", 30, 0, -5], ["dash", 30, 0, -1], ["dash", 30, 0, -1],
     ["bath", 20, 30, 0], ["bath", 20, -60, 0], ["bath", 20, 30, 0],
     ["storm", 30, 30, 2], ["storm", 30, -50, 3], ["storm", 30, 70, -2], ["storm", 30, -70, -1], ["storm", 30, 40, -1], ["storm", 30, -20, -1], ["storm", 30, 0, 0],
     ["finale", 30, 0, 0], ["finale", 30, 40, 0], ["finale", 30, -40, 0],
@@ -216,5 +217,6 @@ export function buildStage(K){
     for(const [m, off, lat] of [["yr_boy", 56, -3.2], ["yr_mom", 54, 3.2], ["yr_dad", 62, 3.6], ["yr_girl", 60, -3.8], ["yr_guy", 66, -3.4], ["yr_staff", 68, 3.4], ["yr_obake", 52, 0]]) doll(m, "finale", off, lat, {an: "dance", sc: m === "yr_obake" ? 1.6 : 1.3, y: m === "yr_obake" ? 1.6 : 0});
     for(let k = 0; k < 8; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "finale", 4 + k * 10, (k % 2 ? 1 : -1) * R_(5, 9), {an: "float", sc: 1.6});
     for(let k = 0; k < 4; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "exit", 4 + k * 7, (k % 2 ? 1 : -1) * R_(3, 5), {an: "float", sc: 1.3});
+    buildExtraStage(K, L, {pos, course, GATES});
     return {DOLLS};
 }
