@@ -189,6 +189,11 @@ except ImportError:
     pass
 
 try:
+    from safari_lines import SAF   # ふしぎサファリ・トレイン（5ふん・2026-12-17）
+    L.update(SAF)
+except ImportError:
+    pass
+try:
     from bird_lines import BIRD   # バードスプラッシュ（7ふん）
     L.update(BIRD)
 except ImportError:
