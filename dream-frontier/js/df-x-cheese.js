@@ -148,7 +148,7 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
-        if(t >= QT && R.V && R.V.k !== 0) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k <= 0) return null; return {x: V2.x, y: V2.y + .05, z: V2.z, yaw: V2.yaw + V2.psi, pit: 0}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
+        if(t >= QT && R.V) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y + .05, z: V2.z, yaw: V2.yaw + V2.psi, pit: 0}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
         const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y + .05 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
@@ -452,6 +452,9 @@ FX[2] = (g, R, V, u, once) => {
     for(let q = 0; q < 10; q++) once("tk" + q, T2.crank + .7 + q * .85, () => g.sfx("tick"));
     for(const [k, a] of [["a", T2.sp1], ["b", T2.sp2]]){ once("w" + k, a + .3, () => g.sfx("whoosh")); once("v" + k, a + 1.7, () => g.sfx("whoosh")); }
     once("dn", T2.sp2 + 3.3, () => g.sfx("boing"));
+    once("c1", T2.sp1 + .2, () => { g.sfx("sparkle"); boom(R, "ぎゅいーん！ ぐるぐる〜！"); flash(R, .22, "#ffb0e0"); confetti(R, ["⭐", "✨", "🌈", "🎉"], 18, "burst"); });
+    once("c2", T2.sp2 + .2, () => { g.sfx("sparkle"); boom(R, "ぶんぶんぶ〜ん！"); flash(R, .22, "#a8e8ff"); confetti(R, ["🌟", "💫", "🎊", "✨"], 22, "burst"); });
+    once("c3", T2.sp2 + 3.6, () => { g.sfx("sparkle"); boom(R, "きらきら☆フィニッシュ！"); confetti(R, ["🧀", "⭐", "🌈", "✨"], 24, "burst"); });
 };
 // 場面3（つりばし）：ねずみが どんっ → おちる → ひかりの レール → ふわふわ
 FX[3] = (g, R, V, u, once) => {
@@ -580,6 +583,34 @@ FX[5] = (g, R, V, u, once) => {
 // ---------- 各シーンの しかけ（ねこ・ねずみ・おじゃま）----------
 const Cat = (D, x, y, z, yaw, sc, soot, sq) => D.push(SPR({m: soot ? "ch_cat_soot" : "ch_cat", x, y, z, yaw, sx: sc * (sq ? sq[0] : 1), sy: sc * (sq ? sq[1] : 1), sz: sc * (sq ? sq[0] : 1)}, soot ? "ch_cat_soot" : "ch_cat", 0));
 const Mouse = (D, x, y, z, yaw, sc) => D.push(SPR({m: "ch_mouse", x, y, z, yaw, sx: sc, sy: sc, sz: sc}, "ch_mouse", 0));
+// ---- ターンテーブルの コーヒーカップ（2026-12-17）：おきゃくさんを のせる／はでな ひかり ----
+//  まち時間 0ふん＝1にん だけ。 まち時間が ながい ほど ふえて、30ふん いじょうで まんいん（8だい×2にん）。
+const CUP_N = 8, CUP_R = 8.5, CUP_ORD = [0, 4, 2, 6, 1, 5, 3, 7];
+function cupsDyn(D, R, T, u, c){
+    const w = Math.max(0, R && R.w0 || 0), seats = CUP_N * 2, fill = w <= 0 ? 1 : Math.max(2, Math.min(seats, Math.round(2 + w / 30 * (seats - 2))));
+    const spin1 = clamp((u - T2.sp1) / 3.2, 0, 1) * (1 - clamp((u - T2.sp1 - 3.2) / 1.6, 0, 1)), spin2 = clamp((u - T2.sp2) / 3.2, 0, 1) * (1 - clamp((u - T2.sp2 - 3.2) / 1.6, 0, 1)), hot = Math.max(spin1, spin2);
+    const full = (u - T2.crank) > 0 ? 1 : .35;   // ハンドルを まわしてから ぐんと はげしく
+    for(let i = 0; i < CUP_N; i++){
+        const a = T * (.7 + .5 * hot) + i / CUP_N * TAU, x = c[0] + Math.cos(a) * CUP_R, z = c[1] + Math.sin(a) * CUP_R, yaw = -a + T * (2 + 4 * hot), bob = Math.sin(T * 3 + i) * .12 * (.4 + hot) , tilt = Math.sin(T * 2.2 + i * 1.3) * (.05 + .16 * hot);
+        D.push({m: "ch_cup", x, y: bob, z, yaw, rx: tilt, sx: 1.4, sy: 1.4, sz: 1.4});
+        for(let sl = 0; sl < 2; sl++){
+            const order = sl * CUP_N + CUP_ORD.indexOf(i); if(order >= fill) continue;
+            const off = (sl ? .55 : -.55), lx = Math.cos(yaw) * off, lz = -Math.sin(yaw) * off, wave = Math.sin(T * 7 + order * 1.7);
+            D.push({m: "guest" + ((order * 5 + 1) % 6), x: x + lx, y: .72 + bob + Math.max(0, wave) * .12 * (.5 + hot), z: z + lz, yaw: yaw + (order % 2 ? .6 : -.6) + wave * .25 * (.4 + hot), rx: tilt * .6, sx: .62, sy: .62, sz: .62});
+        }
+    }
+    // はでな ひかり：ネオンの わ（くるくる いろが かわる）／ひかりの はしら／ らせんに まう ほし。 ぜんぶ 光の えだけ（かたい ものは ない＝ぶつからない）
+    for(let i = 0; i < 36; i++){
+        const an = i / 36 * TAU - T * (.9 + 1.2 * hot), hue = (i / 36 + T * (.25 + .5 * hot)) % 1, col = [.55 + .45 * Math.sin(hue * TAU), .55 + .45 * Math.sin(hue * TAU + 2.1), .55 + .45 * Math.sin(hue * TAU + 4.2)], pulse = .5 + .45 * Math.sin(T * (4 + 6 * hot) + i * .7);
+        D.push({s: "glow", x: c[0] + Math.cos(an) * 11, y: .5, z: c[1] + Math.sin(an) * 11, w: 1.2 + .7 * hot, h: 1.2 + .7 * hot, c: col, a: .5 + .5 * pulse});
+    }
+    for(let i = 0; i < 10; i++){
+        const an = i / 10 * TAU + T * .5, hue = (i / 10 + T * .3) % 1, col = [.6 + .4 * Math.sin(hue * TAU), .6 + .4 * Math.sin(hue * TAU + 2.1), .6 + .4 * Math.sin(hue * TAU + 4.2)];
+        for(let q = 0; q < 6; q++){ const yy = 1 + q * 1.5 + (T * 3 + i) % 1.5; D.push({s: "glow", x: c[0] + Math.cos(an) * 12.2, y: yy, z: c[1] + Math.sin(an) * 12.2, w: .9, h: .9, c: col, a: (1 - q / 6) * (.45 + .4 * hot)}); }
+    }
+    const ns = Math.round(10 + 34 * hot);
+    for(let i = 0; i < ns; i++){ const ph = (T * (.35 + .5 * hot) + i / ns) % 1, an = i * 2.4 + T * 1.6, rr = 2.5 + ph * 8; D.push({s: "star", x: c[0] + Math.cos(an) * rr, y: 3 + ph * 7, z: c[1] + Math.sin(an) * rr, w: .55, h: .55, c: [[1, .5, .8], [.4, .8, 1], [1, .9, .3], [.6, 1, .6]][i % 4], a: Math.sin(ph * Math.PI)}); }
+}
 const stars = (D, x, y, z, T, n, r, sz) => { for(let i = 0; i < n; i++){ const a = T * 3 + i / n * TAU; D.push({s: "star", x: x + Math.cos(a) * r, y: y + Math.sin(a * 2) * .15, z: z + Math.sin(a) * r, w: sz || .5, h: sz || .5, c: [1, .9, .4], a: 1}); } };
 const PC = {pp, sAt, prog, RP: () => RP, Cat, Mouse, stars, SPR};   // df-x-cheese-plus.js に わたす どうぐ
 const vib = (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_e){} };
@@ -612,7 +643,7 @@ function gags(g, R, D, V, T){
     } else if(k === 2){   // ぐるぐる！ まんなかの おおきな ケーキ：てっぺんで ねこが めを まわし、ふもとで ねずみが ハンドルを まわす
         const c = [SX + SCN[2].cx, SZ + HALL.zb + 14]; D.push({m: "ch_merry", x: c[0], y: 0, z: c[1], yaw: T * .9});
         Cat(D, c[0], 5.4, c[1], T * 2.4, .55, false); stars(D, c[0], 7.4, c[1], T, 5, .8);
-        for(let i = 0; i < 6; i++){ const a = T * .7 + i / 6 * TAU, r = 8.5; D.push({m: "ch_cup", x: c[0] + Math.cos(a) * r, y: 0, z: c[1] + Math.sin(a) * r, yaw: -a + T * 2, sx: 1.4, sy: 1.4, sz: 1.4}); }
+        cupsDyn(D, R, T, u, c);
         for(let i = 0; i < 36; i++){ const a = i / 36 * TAU + T * .4, r = 9 + (i % 4) * 5; D.push({s: "star", x: c[0] + Math.cos(a) * r, y: 3 + Math.sin(T + i) * 2 + (i % 5), z: c[1] + Math.sin(a) * r, w: .5, h: .5, c: [[1, .5, .8], [.4, .8, 1], [1, .9, .3]][i % 3], a: .8}); }
         { const mx = c[0] + 5.6, mz = c[1] - 2.4, cr = u < T2.crank ? 0 : (u - T2.crank) * (u > T2.sp2 + 3.4 ? .8 : 5.6), run = u > T2.crank && u < T2.sp2 + 3.4;   // ねずみの ハンドル：ガチャガチャ まわす
           D.push({m: "ch_crank", x: mx, y: 0, z: mz, yaw: cr, sx: 1.25, sy: 1.25, sz: 1.25});
