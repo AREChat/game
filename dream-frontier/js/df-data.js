@@ -79,8 +79,7 @@ export const ATTRACTIONS = [
     {id: "ghost", n: "ゴースト・ギャラリー", area: "grove", kind: "track", pts: GHOST_PTS, closed: false, laps: 1, speed: {type: "const", v: 2.3}, eye: 1.35, style: "none", vehicle: "cart", env: "ghost", board: {x: 79 + GO[0], z: 15.4 + GO[1], r: 3.2}, coin: 15, desc: "くらい おやしきの 10の おへやを 5ふんかけて めぐる おばけ屋敷。おばけガイド モコの かいせつつき。ハロウィン・クリスマスは とくべつ バージョン。", ref: "ホーンテッド・ハウス系",
         scares: [{s: .16, ghost: [72 + GO[0], 27 + GO[1]], text: "…ヒュウウ…"}, {s: .32, ghost: [70 + GO[0], 31 + GO[1]], text: "うしろに だれか いる…？"}, {s: .5, ghost: [80 + GO[0], 33 + GO[1]], text: "ガタガタ！"}, {s: .68, ghost: [88 + GO[0], 30 + GO[1]], text: "ようこそ… わたしの おやしきへ…"}, {s: .86, ghost: [85 + GO[0], 23 + GO[1]], text: "また おいで… ヒヒヒ"}]},
     {id: "splash", n: "バードスプラッシュ", area: "lagoon", kind: "splash", pts: SPLASH_PTS, closed: true, style: "trough", vehicle: "log", dur: 464, board: {x: 12, z: 57.6, r: 3.4}, coin: 15, desc: "ことりの ボートで エスエヌエスの せかいを めぐる 7ふん45びょうの ものがたり。ヒロと ユウが、チャットで にんきの フォロワーに なる ほうほうを アカリに おしえる おはなし。3かいの ざっぱーん！（50・50・75キロ）、「いいね」で ハートを おくれて、さいごは きねん しゃしん。とても にんきの アトラクション。", ref: "ログフルーム系 × ものがたり ダークライド系",},
-    {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "track", pts: SAFARI_PTS, closed: true, laps: 1, speed: {type: "const", v: 3.4}, eye: 1.55, style: "none", vehicle: "jeep", board: {x: 40, z: 57.4, r: 3.4}, coin: 10, desc: "ジープで めぐる ふしぎな どうぶつの 国。", ref: "ジャングル・サファリ系",
-        events: [{s: .12, text: "ながーい くびの ふしぎな どうぶつが いるよ！"}, {s: .4, text: "おおきな ぞうさんが みずあびを している。"}, {s: .65, text: "モコモコの どうぶつが ちかづいてきた！"}, {s: .85, text: "ライオンの こどもだ。あくびを している。"}]},
+    {id: "safari", n: "ふしぎサファリ", area: "lagoon", kind: "safari", dur: 330, vehicle: "train", board: {x: 40, z: 57.4, r: 3.4}, coin: 20, desc: "かわと ジャングルを ぬける どうぶつ列車の たび（約5ふん）。みずの うえの せんろ、たきの うらの どうくつ、ひろい サバンナ、つりばしから たにへ ダイブ、ジャンプして みずうみに ざっぱーん！ ふんすいの たに、ほしぞらの ふしぎの もり、おまつりの ひろばへ。📷で ふしぎな どうぶつを 16しゅるい さがそう。", ref: "ジャングル・サファリ系", events: []},
     {id: "ship", n: "ムーンシップ・フライト", area: "center", kind: "track", pts: SHIP_PTS, closed: false, laps: 1, speed: {type: "const", v: 7.2}, eye: 1.2, style: "none", vehicle: "ship", env: "night", board: {x: 44, z: -14, r: 3.4}, coin: 15, desc: "ゆめの 空とぶ ふねで、ほしぞらの パークを 一周。（よるの そらの たび）", ref: "空飛ぶ海賊船系",
         events: [{s: .08, text: "ふねが ふわり…  パークが どんどん ちいさくなる！"}, {s: .28, text: "あれは ムーンホイール！ あかりが きれいだよ。"}, {s: .5, text: "まんなかの ふんすいが ほしみたいに ひかっている。"}, {s: .7, text: "みずうみの ランタンが ゆらゆら ゆれているね。"}, {s: .9, text: "そろそろ ちゃくりくの じかんだよ。"}]},
     {id: "cosmo", n: "コスモクルーズ", area: "lagoon", kind: "cosmo", vehicle: "sim", env: "cosbay", dur: 240, board: {x: 86 + CO[0], z: -61 + CO[1], r: 3.6}, coin: 30, desc: "あんない ロボの ポンコ（きんいろ・しんぱいしょう）と にもつ ロボの ドスコ（ハリセンで ツッコミ）と いっしょに、うちゅうを めぐる たび。のるたびに ミッションが ランダム：「かけらあつめ」（ほしの かけらを あつめる）か「たまごとどけ」（キャプテンの たまごを とどけて、さいごに ぱかーん！）を、3ぷん（3シーン）か 5ふん（5シーン）で。1ぷんごとに 100シーンの なかから えらぶよ。ふねを うごかして たのしもう！", ref: "スターツアーズ系（3D アクション ライド）",
@@ -91,7 +90,7 @@ export const ATTRACTIONS = [
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
     mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]},
-    loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}
+    loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}
 };
 
 // ---- ① ジェット・ワールドツアー（4分：火星 2分 ＋ 木星 2分 ／ ぎゃくそう つき）----
