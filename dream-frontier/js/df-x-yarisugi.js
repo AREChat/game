@@ -26,15 +26,15 @@ const ENV = {
     storm: {fog: [.1, .08, .22], near: 26, far: 150, amb: [.5, .46, .8], light: [.3, .3, .7]},
     finale: {fog: [1, .8, .4], near: 50, far: 240, amb: [1, .9, .7], light: [.7, .6, .4]}
 };
-const BASE_V = {gate: 3.0, bed: 3.2, meal: 3.2, gale: 7.2, tummy: 6.0, office: 3.6, riddle: 8, cake: 3.4, dash: 9.0, bath: 3.2, storm: 7.0, finale: 3.2, exit: 2.4};
+const BASE_V = {gate: 3.2, bed: 3.6, meal: 3.6, gale: 12.5, tummy: 10, office: 4.2, riddle: 8, cake: 4.0, dash: 15.5, bath: 3.6, storm: 12.5, finale: 3.6, exit: 2.6};   // はげしく：かぜ・おなか・ダッシュ・あらしは ぐんと はやく
 let SIM = null, DOLLS = [];
 function ensure(){
     if(SIM) return SIM;
     const Cs = course(), N = Math.ceil(Cs.total), v = new Float32Array(N + 2), tm = new Float32Array(N + 2);
-    for(let i = 0; i <= N; i++){ const z = zoneAtS(i); v[i] = z.id === "riddle" ? lerp(5.5, 10.5, clamp((i - z.s0) / (z.s1 - z.s0), 0, 1)) : (BASE_V[z.id] || 3); }
+    for(let i = 0; i <= N; i++){ const z = zoneAtS(i); v[i] = z.id === "riddle" ? lerp(8, 15.5, clamp((i - z.s0) / (z.s1 - z.s0), 0, 1)) : (BASE_V[z.id] || 3); }
     v[0] = .7; v[N] = .5;
-    for(let i = 1; i <= N; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] * v[i - 1] + 2 * 2.2));
-    for(let i = N - 1; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * 3.4));
+    for(let i = 1; i <= N; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] * v[i - 1] + 2 * 4.6));
+    for(let i = N - 1; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * 7));
     for(let i = 0; i < N; i++) tm[i + 1] = tm[i] + 1 / ((v[i] + v[i + 1]) / 2);
     SIM = {Cs, N, v, tm, T: tm[N], Z: Cs.Z};
     return SIM;
@@ -74,7 +74,7 @@ let SAVE_OVR = null;
 export const yarisugi = {
     build(K){ buildModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS}; },
     init(g, R, a){
-        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
+        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
         SAVE_OVR = {}; for(const k of Object.keys(NAMES)) SAVE_OVR[k] = WHO_OVR[k]; Object.assign(WHO_OVR, NAMES);
         R.A.env = "yar_cur"; R.A.music = "yarisugi"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "hall", null);
         preloadVoices(Object.keys(LINES).map((k) => "yar_" + k));
@@ -96,7 +96,7 @@ export const yarisugi = {
         // おんどけいの みずぎん
         { const z = Z.bed; R.merc = clamp((R.s - (z.s0 + 34)) / 28, 0, 1); }
         // ゾーンごとの ゆれ・うごき
-        if(zn.id === "gale" || zn.id === "storm") speedLines(R, clamp((R.v - 4) / 6, 0, 1) * .6, zn.id === "gale" ? "#ffffff" : "#c8c8ff"); else if(zn.id === "dash" || zn.id === "riddle") speedLines(R, clamp((R.v - 5) / 7, 0, 1) * .8, "#ffffff"); else speedLines(R, 0);
+        if(zn.id === "gale" || zn.id === "storm") speedLines(R, clamp((R.v - 6) / 8, 0, 1) * .95, zn.id === "gale" ? "#ffffff" : "#c8c8ff"); else if(zn.id === "dash" || zn.id === "riddle" || zn.id === "tummy") speedLines(R, clamp((R.v - 6) / 8, 0, 1) * 1, "#ffffff"); else speedLines(R, 0);
         if(zn.id === "tummy"){ const k = clamp(Math.min(1, (R.s - zn.s0) / 14, (zn.s1 - R.s) / 14), 0, 1); R.spin = Math.sin(t * .9) * .32 * k; } else R.spin += (0 - R.spin) * clamp(dt * 3, 0, 1);   // くるくる まわさない：ゆったり ゆらゆら（めが まわらない）
         if(zn.id === "gale") R.shake = Math.max(R.shake, .14 + Math.max(0, Math.sin(t * 1.3)) * .1);
         if(zn.id === "dash") R.shake = Math.max(R.shake, .22);
@@ -110,7 +110,10 @@ export const yarisugi = {
             g.ui.toast("🎂 おつかれさま！ さいあくで さいこうの たんじょうび！　ボーナス +" + bonus + "コイン", 6000); g.sfx("cheer");
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
-        try{ g.hooks.ride && g.hooks.ride({v: clamp(R.v / 10, 0, 1), music: clamp(.25 + R.v / 12, 0, 1)}); }catch(_e){}
+        try{ g.hooks.ride && g.hooks.ride({v: clamp(R.v / 15, 0, 1), music: clamp(.25 + R.v / 16, 0, 1)}); }catch(_e){}
+        // ---- ガクッ！と くる ゆさぶり（はげしい ゾーンで ときどき。ぐるぐる回しは せず、かたむき・のめり・ひねり）----
+        { const IN = {gale: 1, tummy: .8, riddle: .8, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || 0;
+          if(IN > 0 && t > START_WAIT + 2 && t - (R.jt || 0) > 2.4 + ((R.jn || 0) * 1.7) % 1.6){ R.jn = (R.jn || 0) + 1; R.jt = t; R.jolt = {t0: t, dir: R.jn % 2 ? 1 : -1, k: IN}; R.shake = Math.max(R.shake, .5 * IN); if(R.jn % 2) g.sfx("whoosh"); } }
         extraUpdate(g, R, dt, zn, C());
         updateHud(R);
     },
@@ -118,7 +121,7 @@ export const yarisugi = {
         const S = ensure(), P = S.Cs.path, s = R.s, a = P.at(s), b = P.at(s + 2.6), c = P.at(s + 6), t = R.t, v = R.v, zn = R.zone || zoneAtS(s);
         const yaw = Math.atan2(b[0] - a[0], b[2] - a[2]), yaw2 = Math.atan2(c[0] - b[0], c[2] - b[2]); let dy = yaw2 - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         let pit = Math.atan2(c[1] - a[1], Math.hypot(c[0] - a[0], c[2] - a[2])) * .8;
-        let sh = R.shake * .05 + clamp(v / 14, 0, 1) * .004, roll = clamp(dy * v * .22, -.26, .26) + Math.sin(t * 31) * sh * .02, fov = 72 + clamp(v / 11, 0, 1) * 12;
+        let sh = R.shake * .05 + clamp(v / 14, 0, 1) * .006, roll = clamp(dy * v * .45, -.45, .45) + Math.sin(t * 31) * sh * .02, fov = 72 + clamp(v / 12, 0, 1) * 24;
         const bedK = zn.id === "bed" ? clamp((s - (S.Z.bed.s0 + 36)) / 10, 0, 1) * clamp((S.Z.bed.s0 + 76 - s) / 10, 0, 1) : 0; pit += bedK * .42;
         if(zn.id === "gale") roll += Math.sin(t * 2.1) * .07 + Math.sin(t * 5.3) * .02;
         if(zn.id === "tummy") roll += R.spin;
@@ -128,7 +131,10 @@ export const yarisugi = {
         if(zn.id === "cake"){ const k = clamp((s - (S.Z.cake.s0 + 10)) / 40, 0, 1); pit += k * .12 * Math.sin(k * 3.14); }
         if(zn.id === "storm"){ roll += Math.sin(t * 1.7) * .05; const k = Math.max(0, 1 - (t - R.thunder) * 3); sh += k * .05; }
         const eye = [a[0] + Math.sin(t * 27) * sh, a[1] + 1.55 + Math.sin(t * 23 + 1) * sh + (zn.id === "dash" ? Math.abs(Math.sin(t * 8)) * .06 : 0), a[2] + Math.cos(t * 29) * sh * .6];
-        const xc = extraCam(R, zn, S, s, t); R.eye = eye; const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
+        const xc = extraCam(R, zn, S, s, t); R.eye = eye;
+        { const IN = {gale: 1, tummy: .8, riddle: .75, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || .12, ar = clamp((t - START_WAIT) / 2, 0, 1) * IN;   // アームの ゆさぶり：かたむき・のめり・ふわっと
+          xc.roll += (Math.sin(t * 1.9) * .2 + Math.sin(t * 3.3 + 1) * .09) * ar; xc.pit += (Math.sin(t * 1.4 + 2) * .07 + Math.sin(t * 2.7) * .03) * ar; eye[1] += Math.sin(t * 2.4) * .34 * ar; xc.yaw += Math.sin(t * 1.1 + .5) * .07 * ar;
+          const j = R.jolt; if(j){ const u = t - j.t0; if(u < 1.3){ const e = Math.exp(-u * 3.4) * Math.sin(Math.min(u, .3) / .3 * Math.PI / 2); xc.pit -= .2 * e * j.k; xc.roll += j.dir * .26 * e * j.k; xc.yaw += j.dir * .14 * e * j.k; xc.fov += 9 * e * j.k; eye[1] -= .5 * e * j.k; } } } const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
         return {eye, yaw: yaw + g.lookYaw + bedK * .38 + xc.yaw, pitch: pit + g.lookPitch + xc.pit, roll: roll + xc.roll, fov: fov + xc.fov};
     },
     dyn(g, R, D){
