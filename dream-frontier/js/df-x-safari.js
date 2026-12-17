@@ -85,6 +85,7 @@ export const safari = {
         // しゃしん
         if((inp.act || inp.act2 || R.photoReq) && t - R.lastShot > .8 && !R.fin){ photo(g, R); }
         R.photoReq = false;
+        R.near = !R.fin && t > START_WAIT && findNear(g, R, true) >= 0;   // まだ とっていない どうぶつが 見えているとき おしらせ
         if(R.auto && t - R.lastShot > 3.2 && !R.fin && t > START_WAIT){ const f = findNear(g, R, true); if(f >= 0) photo(g, R); }
         // しぶき・ゆれ
         if(zn.id === "canyon" || zn.id === "jump") speedLines(R, clamp((R.v - 5) / 8, 0, 1) * .8, "#ffe9c8"); else speedLines(R, 0);
@@ -148,7 +149,7 @@ export const safari = {
 function viewDir(g, R){ const c = safari.camera(g, R); return {eye: c.eye, yaw: c.yaw}; }
 function findNear(g, R, onlyNew){
     const {eye, yaw} = viewDir(g, R); let best = -1, bd = 1e9;
-    FIND.forEach((idx) => { const d = DOLLS[idx]; if(onlyNew && R.found[idx]) return; const dx = d.wx - eye[0], dz = d.wz - eye[2], dist = Math.hypot(dx, dz); if(dist > 36 || dist < 2) return; let da = Math.atan2(dx, dz) - yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); if(Math.abs(da) > .55) return; const k = dist + Math.abs(da) * 20; if(k < bd){ bd = k; best = idx; } });
+    FIND.forEach((idx) => { const d = DOLLS[idx]; if(onlyNew && R.found[idx]) return; const dx = d.wx - eye[0], dz = d.wz - eye[2], dist = Math.hypot(dx, dz); if(dist > 40 || dist < 2) return; let da = Math.atan2(dx, dz) - yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); if(Math.abs(da) > .6) return; const k = dist + Math.abs(da) * 20; if(k < bd){ bd = k; best = idx; } });
     return best;
 }
 function photo(g, R){
@@ -200,5 +201,5 @@ function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0;
     h.big.textContent = cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "しゅっぱつ！" : ""); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
     h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>📷 みつけた " + R.nf + " / " + FIND.length + "</small>";
-    h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%"; if(R.t > 9 && h.hint) h.hint.style.opacity = "0";
+    h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%"; if(h.hint){ if(R.near){ h.hint.textContent = "✨ ふしぎな どうぶつが ちかくに いるよ！ 📷 を おそう！"; h.hint.style.opacity = "1"; R.hintOn = true; } else if(R.hintOn || R.t > 9){ h.hint.style.opacity = "0"; } }
 }
