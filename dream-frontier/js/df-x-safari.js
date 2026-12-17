@@ -51,6 +51,8 @@ function events(){
     at("geyser", 4, "23"); at("geyser", 46, "24");
     at("night", 6, "25"); at("night", 46, "26"); at("night", 66, "27"); fx("night", 70, "meteor");
     at("fest", 4, "28"); fx("fest", 2, "party"); at("fest", 36, "29"); at("exit", 8, "30");
+    // しゃしょうさんの ナレーション（ガイドの せりふの すきまに じかんで いれる）
+    for(const [id, t] of [["n01", 26.0], ["n02", 37.2], ["n03", 56.2], ["n04", 68.0], ["n05", 98.5], ["n06", 120.2], ["n07", 146.0], ["n08", 157.0], ["n09", 163.4], ["n10", 188.6], ["n11", 224.0], ["n12", 241.0], ["n13", 257.5], ["n14", 264.2], ["n15", 287.4]]) E.push({s: sAt(t - START_WAIT), t, id, k: "v"});
     return E.sort((a, b) => a.s - b.s);
 }
 function setEnv(R, k, dt){
