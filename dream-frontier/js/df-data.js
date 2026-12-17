@@ -177,7 +177,7 @@ for(const a of ATTRACTIONS) if(POOL_IDS.includes(a.id)) a.hidden = true;
 //   ・いりぐちで かんばんが 出る／のれない／オートプレイと ランダムコースターの 対象から はずれる。
 //   ・書きかた： id: {kind: "改装中" か "点検中", note: "ひとこと（任意）"}
 export const CLOSED_UNTIL = "2026-12-30";   // この日の おわり（日本時間）まで
-export const CLOSED = {yarisugi: {kind: "工事中", note: "ただいま 工事中！ おおきな しかけを つくっているよ。"}};
+export const CLOSED = {};   // 2026-12-17：やりすぎアドベンチャー（工事中）は 3回テスト（手元2回・公開版1回）に とおったので あけた
 export function closedOf(a, now){
     const id = typeof a === "string" ? a : a && a.id, c = id && CLOSED[id]; if(!c) return null;
     const end = new Date(CLOSED_UNTIL + "T23:59:59+09:00").getTime(); if((now ? +now : Date.now()) > end) return null;
