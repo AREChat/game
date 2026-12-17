@@ -1,4 +1,4 @@
-// ===== バードスプラッシュ（ことりの ボートで めぐる エスエヌエスの せかい）7ふんの ものがたり =====
+// ===== バードスプラッシュ（ことりの ボートで めぐる エスエヌエスの せかい）7ふん45びょうの ものがたり =====
 //  ヒロと ユウ（ガイドは ひよこの ピヨ）が、チャットで にんきの フォロワーに なる ほうほうを アカリに おしえる おはなし。
 //  とうこうの もり → チャレンジの ゆきやま → フォロワーの オアシス → いいねの うみ → アカリの おうち → のぼり①（ばくはつ！）→ よるの まち（じけん）
 //   → しょうこの ほらあな → のぼり②（しんじつへ）→ ぜんこう しゅうかい → のぼり③（なかなおり・ビッグ・ドロップ）→ なかよしの おまつり → でぐち。
@@ -16,7 +16,7 @@ import {pitchOf} from "./df-path.js";
 import {aheadDyn} from "./df-ahead.js";
 import {dropInit, speedLines, waveWall, confetti, dropPhoto, heartbeat} from "./df-x-dropfx.js";
 
-export const TOTAL_T = 420;            // ライドの ながさ（びょう）＝7ふん
+export const TOTAL_T = 464;            // ライドの ながさ（びょう）＝7ふん45びょう（あたらしい 4エリアの ぶん ながく した）
 const VL = 1.6, BOARD_HOLD = 16.5, X_BOAT0 = 4, X_END = XE - 4, FIN0 = sec("fin").x0, FIN1 = sec("fin").x0 + 61;   // おまつりの むらの まえは ゆっくり（うたと ナレーションが ならぶ ように）
 let SIM = null, DOLLS = null;
 
@@ -155,7 +155,11 @@ const ENV = {
     sky: {fog: [.56, .8, 1], near: 80, far: 330, amb: [.82, .86, .96], light: [.4, .9, .4]},
     dusk: {fog: [.98, .62, .5], near: 50, far: 220, amb: [.9, .74, .66], light: [.4, .6, .6]},
     night: {fog: [.12, .14, .34], near: 20, far: 120, amb: [.55, .6, .86], light: [.3, .6, .5]},
-    hall: {fog: [.96, .9, .78], near: 40, far: 150, amb: [.9, .86, .78], light: [.4, .8, .5]}
+    hall: {fog: [.96, .9, .78], near: 40, far: 150, amb: [.9, .86, .78], light: [.4, .8, .5]},
+    heart: {fog: [.98, .76, .86], near: 40, far: 190, amb: [.95, .84, .9], light: [.4, .8, .5]},      // いいねの トンネル（ももいろの ゆうぐれ）
+    mint: {fog: [.74, .96, .9], near: 46, far: 200, amb: [.82, .92, .9], light: [.4, .85, .45]},      // スタンプの ひろば（ミントの そら）
+    live: {fog: [.18, .1, .34], near: 22, far: 150, amb: [.6, .56, .88], light: [.3, .6, .5]},        // ほしぞらの ライブかい（むらさきの よぞら）
+    gallery: {fog: [1, .9, .72], near: 40, far: 160, amb: [.95, .88, .76], light: [.4, .8, .5]}       // ひかりの フォト ギャラリー（あたたかい きんいろ）
 };
 function setEnv(R, k, dt){
     const E = ENV[k] || ENV.day, Z = ZONES.spl_cur || (ZONES.spl_cur = JSON.parse(JSON.stringify(ENV.day))), f = dt === null ? 1 : 1 - Math.exp(-dt * 1.3);
@@ -184,7 +188,7 @@ export const splash = {
         { const w = document.createElement("div"); w.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(circle at 12% 18%,rgba(190,235,255,.55) 0 3%,transparent 3.4%),radial-gradient(circle at 78% 24%,rgba(190,235,255,.5) 0 4%,transparent 4.4%),radial-gradient(circle at 34% 62%,rgba(190,235,255,.5) 0 2.6%,transparent 3%),radial-gradient(circle at 88% 70%,rgba(190,235,255,.55) 0 3.6%,transparent 4%),radial-gradient(circle at 56% 40%,rgba(190,235,255,.4) 0 2.2%,transparent 2.6%),radial-gradient(circle at 20% 84%,rgba(190,235,255,.5) 0 3%,transparent 3.4%),linear-gradient(rgba(120,190,240,.18),rgba(120,190,240,.05))"; r.appendChild(w); R.h.wet = w; }
         dropInit(r, R); R.slA = 0; R.bpm = 72;
         { const ph = document.createElement("div"); ph.className = "splpho"; ph.style.cssText = "position:absolute;left:3%;top:calc(94px + 44px);width:min(42vw,240px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:5;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
-        g.ui.toast("🐦 バードスプラッシュ  チャットの せかいを めぐる 7ふんの ものがたり（おちるのは 3かい！）", 4200);
+        g.ui.toast("🐦 バードスプラッシュ  チャットの せかいを めぐる 7ふん45びょうの ものがたり（おちるのは 3かい！）", 4200);
     },
     update(g, R, dt, inp){
         const Z = ensure(), t = R.t, T = g.t;
@@ -350,6 +354,11 @@ function particles(g, R, D, xB, T, t, cam){
     if(k === "snow"){ for(let i = 0; i < 46; i++){ const u = (T * (.08 + (i % 5) * .012) + i * .137) % 1, a = i * 2.399; D.push({s: "glow", x: cam[0] + Math.cos(a) * (3 + (i % 9) * 1.6) + Math.sin(T * .8 + i) * .6, y: cam[1] + 6 - u * 9, z: cam[2] + Math.sin(a) * (3 + (i % 7) * 1.7), w: .16, h: .16, c: [1, 1, 1], a: .8 * Math.sin(u * Math.PI)}); } }
     // はなびら・ほし（もり・うみ・むらで ふわふわ）
     if(k === "meadow" || k === "story" || k === "sea" || k === "fin"){ for(let i = 0; i < 18; i++){ const u = (T * .06 + i * .171) % 1, a = i * 2.1; D.push({s: "glow", x: cam[0] + Math.cos(a) * (4 + (i % 6) * 2.2), y: cam[1] - 1 + Math.sin(u * 6.28 + i) * .8 + u * 2, z: cam[2] + Math.sin(a) * (4 + (i % 5) * 2.4), w: .2, h: .2, c: k === "sea" ? [.7, .95, 1] : [1, .78, .86], a: .55 * Math.sin(u * Math.PI)}); } }
+    // あたらしい エリア：ハートが のぼる／スタンプの ひかり／ライブの ほし／フォトの きらきら
+    if(k === "lift4"){ for(let i = 0; i < 20; i++){ const u = (T * (.07 + (i % 4) * .01) + i * .157) % 1, a = i * 2.399; D.push({s: "glow", x: cam[0] + Math.cos(a) * (3 + (i % 7) * 1.7), y: cam[1] - 1.2 + u * 9, z: cam[2] + Math.sin(a) * (3 + (i % 7) * 1.7), w: .5 + (i % 3) * .2, h: .5 + (i % 3) * .2, c: i % 2 ? [1, .45, .65] : [1, .75, .85], a: .85 * Math.sin(u * 3.14)}); } }
+    if(k === "lift5"){ for(let i = 0; i < 18; i++){ const u = (T * .08 + i * .171) % 1, a = i * 2.1, cc = [[1, .5, .7], [.4, .8, 1], [1, .85, .3], [.5, 1, .7], [.8, .6, 1]][i % 5]; D.push({s: "star", x: cam[0] + Math.cos(a) * (3 + (i % 6) * 2.0), y: cam[1] + 5 - u * 7, z: cam[2] + Math.sin(a) * (3 + (i % 6) * 2.0), w: .45, h: .45, c: cc, a: .9 * Math.sin(u * 3.14)}); } }
+    if(k === "lift6"){ for(let i = 0; i < 26; i++){ const tw = .5 + .5 * Math.sin(T * (1.4 + (i % 5) * .5) + i * 1.7), a = i * 2.399, cc = [[1, .4, .6], [.4, .8, 1], [.5, 1, .7], [1, .85, .3], [.8, .6, 1]][i % 5]; D.push({s: "star", x: cam[0] + Math.cos(a) * (4 + (i % 8) * 1.8), y: cam[1] + 2 + (i % 7) * 1.4, z: cam[2] + Math.sin(a) * (4 + (i % 8) * 1.8), w: .35 + tw * .3, h: .35 + tw * .3, c: cc, a: .5 + tw * .5}); } }
+    if(k === "lift7"){ for(let i = 0; i < 16; i++){ const u = (T * .06 + i * .213) % 1, a = i * 2.2; D.push({s: "star", x: cam[0] + Math.cos(a) * (3 + (i % 6) * 2.0), y: cam[1] + 4 - u * 5, z: cam[2] + Math.sin(a) * (3 + (i % 6) * 2.0), w: .4, h: .4, c: [1, .92, .6], a: .8 * Math.sin(u * 3.14)}); } }
     // みずしぶき（おちて ぶつかった とき）
     for(const e of R.splashAt){ const τ = t - e.t; if(τ < 0 || τ > 3.2) continue; const f = LF[e.n], p = posAt(f.xd1 + 1.5, 0), pw = (f.up > 15) ? 1.5 : 1;
         for(let i = 0; i < 44; i++){ const ang = i * 2.399, sp = (2.6 + (i % 7) * .9) * pw, vx = Math.cos(ang) * sp * .7, vz = Math.sin(ang) * sp, vy = (4.4 + (i % 5) * 1.5) * pw; const x = p.x + vx * τ, z = p.z + vz * τ, y = BASE + vy * τ - 5 * τ * τ; if(y < BASE - .05) continue; D.push({s: "glow", x, y, z, w: .3 + (i % 3) * .08, h: .3 + (i % 3) * .08, c: [.78, .94, 1], a: clamp(1 - τ / 3.2, 0, 1) * .8}); } }

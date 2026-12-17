@@ -8,9 +8,9 @@ export const BASE = .55, GRAV = 9.8;       // すいろの みずの たかさ�
 // ---------- ならび（ゾーン）----------
 //  ["ゾーン名", ながさ]  ／  ["lift", ばんごう, {up: のぼる たかさ, Ll: のぼりの ながさ, Lp: てっぺんの ながさ, Ld: おちる ながさ, Lo: プールの ながさ}]
 const ZK = 1.5;   // ふつうの ゾーン（ライドの 「ふつうの じそく 15km/h」に あわせて ながく する ばいりつ）
-const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 0, Ll: 50, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 0, Ll: 53, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
-    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 0, Ll: 58, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
-    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 0, Ll: 55, Lp: 6.6, Ld: .4, Lo: 0}],
+const SEQ0 = [["sta", 30], ["gate", 38], ["meadow", 62], ["lift", 4, {up: 0, Ll: 90, Lp: 6.6, Ld: .4, Lo: 0}], ["snow", 48], ["desert", 42], ["lift", 5, {up: 0, Ll: 90, Lp: 6.6, Ld: .4, Lo: 0}], ["sea", 48], ["story", 44],
+    ["lift", 1, {up: 9.8, Ll: 20, Lp: 6, Ld: 16, Lo: 22}], ["chase", 64], ["lift", 6, {up: 0, Ll: 96, Lp: 6.6, Ld: .4, Lo: 0}], ["cave", 76],
+    ["lift", 2, {up: 9.8, Ll: 28, Lp: 6, Ld: 16, Lo: 22}], ["thorn", 100], ["lift", 7, {up: 0, Ll: 90, Lp: 6.6, Ld: .4, Lo: 0}],
     ["lift", 3, {up: 22, Ll: 46, Lp: 8, Ld: 36, Lo: 30}], ["fin", 88], ["exit", 30]];
 const ZKZ = {gate: 1.1, meadow: 1.15, snow: 1.2, thorn: 1.75};   // ゾーンごとの ばいりつ（声の ながさに あわせる：おはなしの ながい ところは ながく、けしきだけの ところは みじかく）
 const SEQ = SEQ0.map((e) => (e[0] === "lift" || e[0] === "fin" || e[0] === "exit") ? e : [e[0], Math.round(e[1] * (ZKZ[e[0]] || ZK))]);   // 「のぼり」と おまつり・でぐちは そのまま
@@ -30,10 +30,10 @@ export const SEC = [], LF = {};
 }
 export const XE = SEC[SEC.length - 1].x1;
 export const sec = (k) => SEC.find((s) => s.k === k);
-export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "ドキドキ… ひろびろ たいらな みち", lift5: "ドキドキ… ひろびろ たいらな みち", lift6: "くらやみの たいらな みち…", lift7: "さいごの たいらな みち…"};
+export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "いいねの トンネル", lift5: "スタンプの ひろば", lift6: "ほしぞらの ライブかい", lift7: "ひかりの フォト ギャラリー"};
 export function secAt(x){ for(const s of SEC) if(x < s.x1) return s; return SEC[SEC.length - 1]; }
 // ふつうの ゾーンの なかで「どの ゾーンの なかま」か（空・霧の いろの もと）
-export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk", lift4: "day", lift5: "desert", lift6: "night", lift7: "hall"};
+export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk", lift4: "heart", lift5: "mint", lift6: "live", lift7: "gallery"};
 export function lookAt(x){ const s = secAt(x), L = LOF(s, x); return L; }
 function LOF(s, x){   // ほらあなの でいりぐちで すこし はやめに かわる
     if(s.k === "lift2" && x < s.x0 + 14) return "cave";
@@ -354,6 +354,50 @@ export function buildStage(K){
         // ステーションの おくの かべ（フラッグ いっぱい）
         { const xw = XE + 9; bx(S, xw, 0, 0, 2.4, 9, 34, "#ffe0b0"); bx(S, xw - .1, 0, 9, 2.8, .9, 35, "#ff8a3a"); bx(S, xw - 1.3, 0, 3.2, .2, 3.2, 8, "#8ae0ff"); for(let i = 0; i < 17; i++) sp_(GL, xw - 1.4, -16 + i * 2, 6.2 + (i % 3) * .5, .45, ["#ff5a7a", "#ffd24a", "#5ac8ff", "#9a7aff", "#6aff9a"][i % 5], 1, 6); }
         for(let i = 0; i < 7; i++) doll(["sp_bun", "sp_kidA", "sp_bunP", "sp_kidB", "sp_peng", "sp_birdB", "sp_pbear"][i], z.x0 + 22 + i * 3.4, (i % 2 ? 1 : -1) * 5.2, "wave", 1.15);
+    }
+    // ===== あたらしい 4つの エリア（むかしの「たいらな みち」。2026-12-17）=====
+    //  どれも ハート・スタンプ・ライト・フォトの かざりだけ（どうぶつ・むし・さかな・とりは だしません）
+    { const z = zone("lift4"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#ffd0e4", true);   // --- いいねの トンネル ---
+        for(let x = z.x0 + 6, i = 0; x < z.x1 - 3; x += 11, i++){
+            for(const sd of [-1, 1]){ cy_(S, x, sd * 6.4, 0, .5, .62, 7.6, ["#ff7aa8", "#ffb0cc", "#ff9ac0"][i % 3], 10); sp_(GL, x, sd * 6.4, 7.8, .5, "#fff0f6", 1, 6); }
+            bx(S, x, 0, 7.5, 1.0, .9, 13.4, "#ff8ab4"); for(let k = 0; k < 11; k++) sp_(GL, x, -5 + k, 8.2, .24, HC[(k + i) % HC.length], 1, 5);
+            doll(["sp_heart", "sp_heartP", "sp_heartG", "sp_heartB"][i % 4], x, 0, "bob", 3.2, {y: 9.7});
+            for(const sd of [-1, 1]){ const b = P_(x + 3.4, sd * R_(8.4, 11)); cyl(S, b.x, 0, b.z, .03, .03, 3.6, "#ffffff", 4); sph(S, b.x, 4.2, b.z, .62, pick(["#ff5a8a", "#ff9ac0", "#ffd24a", "#ff7a7a"]), 1.15, 8); sph(GL, b.x, 4.3, b.z, .22, "#ffffff", 1, 5); } }
+        for(let x = z.x0 + 3; x < z.x1 - 1; x += 5) for(const sd of [-1, 1]) hlamp(x + (sd > 0 ? 2.5 : 0), sd * 3.6, R_(2.6, 3.4), HC[(Math.round(x / 5) + (sd > 0 ? 1 : 0)) % HC.length], true);
+        for(let k = 0; k < 7; k++){ const x = z.x0 + 10 + k * (W - 20) / 6.2, sd = k % 2 ? 1 : -1; bx(S, x, sd * 9.6, 0, .16, 4.4, .16, "#ffffff"); bx(S, x, sd * 9.6, 3.6, 2.6, 2.0, .16, "#2a3a6a"); bx(GL, x, sd * 9.6 - sd * .1, 3.7, 2.2, 1.6, .06, ["#ffd8e8", "#d8f0ff", "#fff2c0"][k % 3]); for(let h2 = 0; h2 < 3; h2++) sp_(GL, x, sd * 9.6 - sd * .22, 3.7 + (h2 - 1) * .38, .14, "#ff4a7a", 1, 5); }
+        for(let k = 0; k < 24; k++){ const b = P_(z.x0 + R_(2, W - 2), R_(-13, 13)); sph(GL, b.x, R_(4, 14), b.z, .2, pick(["#fff0f6", "#ffe27a", "#ffd0e8"]), 1, 4); }
+        for(let i = 0; i < 6; i++) doll(["sp_kidA", "sp_kidB", "sp_kidC", "sp_kidD", "sp_kidA", "sp_kidC"][i], z.x0 + 10 + i * (W - 20) / 5.4, (i % 2 ? 1 : -1) * R_(5.0, 5.8), ["wave", "hop", "dance"][i % 3], 1.1);
+        for(let i = 0; i < 3; i++) doll("sp_phone", z.x0 + 18 + i * 24, (i % 2 ? 1 : -1) * 7.4, "bob", 1.6);
+    }
+    { const z = zone("lift5"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#cdf6e2", true);   // --- スタンプの ひろば ---
+        const stamp = (x, lat, h, c, top) => { cy_(S, x, lat, 0, 1.5, 1.7, .9, c, 12); cy_(S, x, lat, .9, .5, .7, h, "#d8a868", 8); cy_(S, x, lat, .9 + h, 1.1, 1.1, .35, "#ffffff", 12); sph(GL, P_(x, lat).x, .9 + h + .9, P_(x, lat).z, .7, top, 1, 7); };
+        for(let x = z.x0 + 6, i = 0; x < z.x1 - 3; x += 8.5, i++){ const sd = i % 2 ? 1 : -1; stamp(x, sd * R_(7.4, 9.4), R_(2.0, 3.4), HC[i % HC.length], HC[(i + 2) % HC.length]);
+            for(let k = 0; k < 3; k++){ const d = P_(x + R_(-3, 3), -sd * R_(3.4, 6)); cyl(S, d.x, .02, d.z, R_(.7, 1.3), R_(.7, 1.3), .05, HC[(i + k + 3) % HC.length], 10); } }
+        for(let x = z.x0 + 4, i = 0; x < z.x1 - 2; x += 13, i++){ const sd = i % 2 ? -1 : 1, lat = sd * R_(12, 15); bx(S, x, lat, 0, 4.4, 3.6, .22, "#ffffff"); bx(S, x, lat - sd * .12, 0, .18, 4.4, .12, "#8a8aa8"); for(let k = 0; k < 6; k++) bx(GL, x - 1.4 + (k % 3) * 1.4, lat - sd * .14, 1.0 + ((k / 3) | 0) * 1.5, .9, .9, .05, HC[(k + i) % HC.length], 0, 0, k % 2 ? .78 : 0); }
+        for(let x = z.x0 + 5, i = 0; x < z.x1 - 1; x += 9, i++) for(const sd of [-1, 1]){ const b = P_(x + (sd > 0 ? 3 : 0), sd * 5.6); cyl(S, b.x, 0, b.z, .03, .03, 3.2, "#ffffff", 4); sph(S, b.x, 3.8, b.z, .55, pick(["#ff6aa0", "#6ac8ff", "#ffd24a", "#7affb0", "#c88aff"]), 1.15, 8); }
+        for(let x = z.x0 + 3; x < z.x1 - 1; x += 6) for(const sd of [-1, 1]) hlamp(x + (sd > 0 ? 3 : 0), sd * 3.7, 2.8, HC[(Math.round(x / 6) + (sd > 0 ? 3 : 0)) % HC.length], true);
+        for(let i = 0; i < 7; i++) doll(["sp_kidB", "sp_kidA", "sp_kidD", "sp_kidC", "sp_kidB", "sp_kidA", "sp_kidD"][i], z.x0 + 8 + i * (W - 16) / 6.4, (i % 2 ? 1 : -1) * R_(4.6, 5.6), ["dance", "hop", "wave"][i % 3], 1.1);
+        for(let i = 0; i < 5; i++) doll(i % 2 ? "sp_bubbleB" : "sp_bubble", z.x0 + 12 + i * 17, (i % 2 ? 1 : -1) * R_(6.4, 8.4), "bob", 1.1, {y: 3.2 + (i % 3) * .8});
+    }
+    { const z = zone("lift6"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#1c2250", true);   // --- ほしぞらの ライブかい ---
+        { const x = z.x0 + W * .5; bx(S, x, -11.5, 0, 16, 1.2, 9, "#3a3a6a"); bx(GL, x, -11.5, 1.2, 16.2, .12, 9.2, "#ff6aa8"); bx(S, x, -15.6, 1.2, 16, 9, .5, "#22264a"); bx(GL, x, -15.2, 2.2, 14, 6.6, .12, "#4a2a8a");
+            for(let k = 0; k < 9; k++){ bx(GL, x - 6 + k * 1.5, -15.1, 3.6 + Math.sin(k * 1.2) * 1.4, .8, .8, .06, HC[k % HC.length], 0, 0, .78); }
+            for(const sd of [-1, 1]){ bx(S, x + sd * 9.4, -11.5, 1.2, 1.6, 4.2, 1.6, "#2a2a44"); cyl(GL, P_(x + sd * 9.4, -10.6).x, 2.6, P_(x + sd * 9.4, -10.6).z, .5, .5, .1, "#ffffff", 10); }
+            for(let i = 0; i < 4; i++) doll(["sp_kidA", "sp_kidB", "sp_kidC", "sp_kidD"][i], x - 4.5 + i * 3, -11.5, "dance", 1.35, {y: 1.2}); }
+        for(let x = z.x0 + 4, i = 0; x < z.x1 - 2; x += 7.5, i++){ for(const sd of [-1, 1]){ const lat = sd * 6.6; cy_(S, x + (sd > 0 ? 3.2 : 0), lat, 0, .05, .08, 7.2 + (i % 3), "#4a5a9a", 5); cyl(GL, P_(x + (sd > 0 ? 3.2 : 0), lat).x, 7.2 + (i % 3), P_(x + (sd > 0 ? 3.2 : 0), lat).z, .06, .5, 10, HC[(i + (sd > 0 ? 3 : 0)) % HC.length], 8); } }
+        for(let k = 0; k < 46; k++){ const b = P_(z.x0 + R_(1, W - 1), R_(-14, 14)); sph(GL, b.x, R_(13, 28), b.z, R_(.12, .26), pick(["#ffffff", "#fff2b0", "#cfe8ff"]), 1, 4); }
+        for(let x = z.x0 + 3; x < z.x1; x += 3.4) for(const sd of [-1, 1]) if(rnd() < .7){ const b = P_(x + R_(0, 2), sd * R_(4.2, 8.4)); cyl(S, b.x, 0, b.z, .03, .03, R_(1.4, 2.4), "#1a1e3a", 4); sph(GL, b.x, R_(1.6, 2.6), b.z, .13, pick(["#ff5a7a", "#5ac8ff", "#7affb0", "#ffd24a", "#c88aff"]), 1, 5); }
+        for(let x = z.x0 + 6; x < z.x1 - 3; x += 15){ lantern(x, 9.4, 4.8, "#ffd27a"); lantern(x + 6, -9.4, 5.6, "#ff9ac8"); }
+        for(let i = 0; i < 6; i++) doll(["sp_kidB", "sp_kidA", "sp_kidD", "sp_kidC", "sp_kidA", "sp_kidB"][i], z.x0 + 6 + i * (W - 12) / 5.4, (i % 2 ? 1 : -1) * R_(4.8, 5.6), ["wave", "dance", "hop"][i % 3], 1.1);
+    }
+    { const z = zone("lift7"), W = z.x1 - z.x0; floor(z.x0 + 2.4, z.x1 + 2, "#fff0d4", false);   // --- ひかりの フォト ギャラリー ---
+        for(const sd of [-1, 1]){ bx(S, (z.x0 + z.x1) / 2, sd * 16, 0, W + 6, 9, .6, "#f8ecd4"); bx(S, (z.x0 + z.x1) / 2, sd * 15.6, 0, W + 6, .5, .3, "#d8a838"); bx(S, (z.x0 + z.x1) / 2, sd * 15.6, 8.6, W + 6, .4, .5, "#d8a838"); }
+        bx(S, (z.x0 + z.x1) / 2, 0, 9.0, W + 6, .6, 32.4, "#fbf3e2");
+        for(let x = z.x0 + 5, i = 0; x < z.x1 - 2; x += 10, i++) for(const sd of [-1, 1]){ const lat = sd * 15.2, c = HC[(i + (sd > 0 ? 2 : 0)) % HC.length]; bx(S, x, lat, 2.2, 5.0, 3.8, .2, "#d8a838"); bx(S, x, lat - sd * .12, 2.4, 4.4, 3.2, .14, "#ffffff"); bx(GL, x, lat - sd * .22, 2.6, 4.0, 2.8, .06, c); sp_(GL, x, lat - sd * .34, 4.0, .5, "#ffffff", 1, 6); for(const dx of [-1.6, 1.6]) hlamp(x + dx, lat - sd * 1.6, 7.6, "#fff2c0", false); }
+        for(let x = z.x0 + 8, i = 0; x < z.x1 - 3; x += 13, i++){ const sd = i % 2 ? 1 : -1, lat = sd * 8.2; cy_(S, x, lat, 0, .8, .9, 1.6, "#e8d8b8", 10); sp_(S, x, lat, 2.2, .6, ["#ffd24a", "#8ad0ff", "#ff9ac0"][i % 3], 1, 8); sp_(GL, x, lat, 2.2, .75, "#fff6d0", 1, 8); }
+        for(let x = z.x0 + 4; x < z.x1 - 2; x += 14){ const c = P_(x, 0); for(let k = 0; k < 7; k++){ const a = k / 7 * TAU; sph(GL, c.x + Math.cos(a) * .9, 8.1 + Math.sin(a) * .4, c.z + Math.sin(a) * .9, .24, "#fff2c0", 1, 5); } cyl(S, c.x, 8.6, c.z, .04, .04, .5, "#d8a838", 4); }
+        bunting(z.x0 + 3, z.x1 - 2, 6.6, 5.6); bunting(z.x0 + 3, z.x1 - 2, -6.6, 5.6);
+        for(let i = 0; i < 6; i++) doll(["sp_kidA", "sp_kidD", "sp_kidB", "sp_kidC", "sp_kidA", "sp_kidD"][i], z.x0 + 8 + i * (W - 16) / 5.4, (i % 2 ? 1 : -1) * R_(5.0, 6.0), ["wave", "bob", "dance"][i % 3], 1.1);
     }
     // くも（のぼり③の まわり）：ふわふわ
     { const f = LF[3]; for(let i = 0; i < 20; i++){ const p = P_(f.xl0 + R_(-10, f.xp1 - f.xl0), R_(-30, 30)); const h0 = R_(14, 34); for(let k = 0; k < 4; k++) sph(CL, p.x + k * 2.2, h0 + (k % 2) * .8, p.z, R_(2.2, 3.6), "#ffffff", .55, 7); } }
