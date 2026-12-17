@@ -596,7 +596,7 @@ function cupsDyn(D, R, T, u, c){
         for(let sl = 0; sl < 2; sl++){
             const order = sl * CUP_N + CUP_ORD.indexOf(i); if(order >= fill) continue;
             const off = (sl ? .55 : -.55), lx = Math.cos(yaw) * off, lz = -Math.sin(yaw) * off, wave = Math.sin(T * 7 + order * 1.7);
-            D.push({m: "guest" + ((order * 5 + 1) % 6), x: x + lx, y: .62 + bob + Math.max(0, wave) * .12 * (.5 + hot), z: z + lz, yaw: yaw + (order % 2 ? .6 : -.6) + wave * .25 * (.4 + hot), rx: tilt * .6, sx: .62, sy: .62, sz: .62});
+            D.push({m: "guest" + ((order * 5 + 1) % 6), x: x + lx, y: .72 + bob + Math.max(0, wave) * .12 * (.5 + hot), z: z + lz, yaw: yaw + (order % 2 ? .6 : -.6) + wave * .25 * (.4 + hot), rx: tilt * .6, sx: .62, sy: .62, sz: .62});
         }
     }
     // はでな ひかり：ネオンの わ（くるくる いろが かわる）／ひかりの はしら／ らせんに まう ほし。 ぜんぶ 光の えだけ（かたい ものは ない＝ぶつからない）
