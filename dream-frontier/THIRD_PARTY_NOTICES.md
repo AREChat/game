@@ -48,7 +48,7 @@ Suno などの 生成は つかわず、**パブリックドメイン／CC0 の 
 | 17 | ウェールズ民謡 | ひいらぎかざろう | 米空軍バンド | 2:31 | パブリックドメイン | [DeckTheHalls_163](https://archive.org/details/DeckTheHalls_163) |
 | 18 | イギリス民謡 | 世の人忘るな（God Rest Ye Merry Gentlemen） | 米空軍ミッドアメリカ・バンド | 3:31 | パブリックドメイン | [GodRestYeMerryGentlemenByTheUsafBandOfMid-america](https://archive.org/details/GodRestYeMerryGentlemenByTheUsafBandOfMid-america) |
 | 19 | レオントヴィチ | キャロル・オブ・ザ・ベルズ | 米空軍ミッドアメリカ・バンド | 1:23 | パブリックドメイン | [CarolOfBellsByTheUsafBandOfMid-america](https://archive.org/details/CarolOfBellsByTheUsafBandOfMid-america) |
-| 20 | ベートーヴェン | 歓喜の歌（ジョイフル・ジョイフル） | 米空軍ミッドアメリカ・バンド | 3:33 | パブリックドメイン | [JoyfulJoyfulByTheUsafBandOfMid-america](https://archive.org/details/JoyfulJoyfulByTheUsafBandOfMid-america) |
+| 20 | ベートーヴェン | 歓喜の歌（ジョイフル・ジョイフル）　※2026-12-19：バンド録音を けして、シンセで つくった メロディのみの 曲に 入れかえ | このプロジェクトの シンセ（tools/df_season_synth.py の winter40） | 2:32 | 作曲＝ベートーヴェン（パブリックドメイン）／音＝オリジナル | — |
 | 21 | グノー | アヴェ・マリア | 古い録音 | 3:02 | パブリックドメイン | [GounodAveMaria](https://archive.org/details/GounodAveMaria) |
 | 22 | ホプキンス | スター・オブ・ワンダー | カナダ海軍ナデン・バンド | 3:11 | パブリックドメイン | [StarOfWonderByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy](https://archive.org/details/StarOfWonderByTheNadenBandOfMaritimeForcesPacificOfTheCanadianNavy) |
 | 23 | 作曲者不詳 | メリー・スレイベルズ（1910年代の録音） | プリンス管弦楽団 | 2:36 | パブリックドメイン | [loc-jukebox-719211-merry-sleigh-bells](https://archive.org/details/loc-jukebox-719211-merry-sleigh-bells) |
@@ -106,3 +106,4 @@ Suno などの 生成は つかわず、**パブリックドメイン／CC0 の 
 | `xmas/30.mp3` | チャイコフスキー | 1812年 序曲（べつの 録音） | ビクター交響楽団（1923年） | Public Domain Mark | [loc-jukebox-62599-1812-overture](https://archive.org/details/loc-jukebox-62599-1812-overture) |
 
 - **2026-12-13：`orch/06.mp3`（1906年の 録音）と `xmas/27〜30.mp3` は、ノイズが 大きい ため けしました**（ファイルも ありません）。
+- **2026-12-19：#20（歓喜の歌）は、バンド録音に 歌（歌詞）が 聞こえると いわれた ため、シンセで つくった メロディのみの 曲に 入れかえました（`bgm/xmas/20.mp3`）。** メロディは 歓喜の歌 のままで、歌・ノイズは 入っていません。
