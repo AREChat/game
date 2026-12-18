@@ -137,8 +137,9 @@ export const queue = {
             for(let i = 0; i < 6; i++){ const sd = i % 2 ? -1 : 1, bob = Math.sin(T * 1.4 + i * 1.7); D.push({m: "ch_bal", x: (QX + SH) + sd * 27, y: 4.7 + bob * .3, z: QZ - 7 + (i >> 1) * 11, yaw: T * .6 + i, sx: 1.6, sy: 1.6, sz: 1.6}); }
             for(let i = 0; i < 20; i++){ const ph = (T * .11 + i * .137) % 1; D.push({s: "glow", x: (QX + SH) - 28 + (i * 37) % 56, y: .8 + ph * 5, z: QZ - 9 + (i * 53) % 32, w: .45, h: .45, c: [col[0], col[1], col[2]], a: Math.sin(ph * Math.PI) * .85}); } }
         // かべの のこり時間
-        const yD = THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space ? 4.4 : 3.2, mm = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), d1 = (mm / 10) | 0, d0 = mm % 10, zc = QZ + (LANES - 1) * LS / 2 + 16.6;
-        if(d1 > 0) D.push({m: "ch_d" + d1, x: (QX + SH) + 1.2, y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}); D.push({m: "ch_d" + d0, x: (QX + SH) + (d1 > 0 ? -1.2 : 0), y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1});   // 見る人の みぎが -x：十のくらいは +x（ひだり）
+        const yD = THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space ? 4.4 : 3.2, mm = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), zc = QZ + (LANES - 1) * LS / 2 + 16.6, ds = String(Math.min(999, mm)).split("").map(Number);
+        // すうじは 1〜3けた（100ふん いじょうの ときも ぜんぶ 出す：2026-12-19）。 見る人の みぎが -x：大きい くらいが +x（ひだり）
+        ds.forEach((dg, i) => D.push({m: "ch_d" + dg, x: (QX + SH) + (ds.length - 1 - i * 2) * 1.2, y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}));
     },
     hud(R){ return "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " ふん"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); },

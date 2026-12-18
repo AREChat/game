@@ -111,7 +111,7 @@ export class Game{
     // ---- 瞬間移動：すべてのアトラクションの 入口へ とぶ ----
     tpList(){ return SHOWN.filter((a) => a.board); }   // パレードへは とべない（2026-12-07）
     entranceYaw(a){
-        const p = this.posOf(a);
+        const p = this.standOf(a);
         try{
             if(a.c) return Math.atan2(a.c[0] - p[0], a.c[1] - p[1]);
             const pa = this.paths[a.id]; if(pa){ const P = pa.at(0), Q = pa.at(4); return yawOf(P, Q); }
@@ -122,7 +122,7 @@ export class Game{
         if(this.entry) this.finishEntry(true);
         if(this.mode !== "walk" || this.ui.busy()){ this.ui.toast("いまは とべないよ（のりものを おりて、おはなしを おえてから）"); return false; }
         const a = byId(id); if(!a) return false;
-        const p = this.posOf(a); this.x = p[0]; this.z = p[1]; this.yaw = this.entranceYaw(a); this.pitch = 0; this.bob = 0;
+        const p = this.standOf(a); this.x = p[0]; this.z = p[1]; this.yaw = this.entranceYaw(a); this.pitch = 0; this.bob = 0;
         // 入口が たてもの・のりものの かべに すこし かさなる ところは、そとへ おしだす
         for(let k = 0; k < 2; k++) for(const s of this.world.solids){ const ex = this.x - s.x, ez = this.z - s.z, d = Math.hypot(ex, ez), m = s.r + .5; if(d < m && d > .0001){ this.x = s.x + ex / d * m; this.z = s.z + ez / d * m; } }
         this.auto.tgt = null; this.auto.wait = Math.max(this.auto.wait, 1.2); this._tp = id;   // 瞬間移動の すぐあとに オートを おしたら、この アトラクションに のる
@@ -227,6 +227,8 @@ export class Game{
         let best = null, bd = 1e9; for(const a of left){ const pos = this.posOf(a); const d = Math.hypot(pos[0] - this.x, pos[1] - this.z); if(d < bd){ bd = d; best = {text: AREA_NAMES[a.area] + "の「" + a.n + "」に のろう", at: pos}; } } return best;
     }
     posOf(a){ if(a.board) return [a.board.x, a.board.z]; if(a.id === "parade") return [0, 17]; return [0, 0]; }
+    // 瞬間移動・のりものを おりた ときに 立つ ばしょ：たてものの かべに 近すぎる のりばだけ、すこし 手前（のりばの 円の なか）に ずらす（かべが 画面いっぱいに ならない：2026-12-19）
+    standOf(a){ return a.stand ? [a.stand.x, a.stand.z] : this.posOf(a); }
     // パレード：あさ10じ・ひる12じ・よる19じ（パソコン／スマホの 時計）。1かい 180びょう。g._paradeSec（テスト用）で じこくを おきかえられる
     paradeState(){
         const D = byId("parade"), PER = D.dur, now = dfNow(this), sec = this._paradeSec != null ? this._paradeSec : now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
@@ -324,7 +326,7 @@ export class Game{
     }
     endRide(ok, quiet){
         const R = this.ride; if(!R) return; const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
-        const b = (R.via && R.via.board) || a.board; if(a.kind === "drop"){ this.x = a.board.x; this.z = a.board.z; } else { this.x = b.x; this.z = b.z; }
+        const b = (R.via && R.via.board) || a.board; if(a.kind === "drop"){ this.x = a.board.x; this.z = a.board.z; } else { this.x = b.x; this.z = b.z; } if(a.stand && !(R.via && R.via.board)){ this.x = a.stand.x; this.z = a.stand.z; }
         this.yaw = Math.atan2(this.x - (a.c ? a.c[0] : this.x), this.z - (a.c ? a.c[1] : this.z)) || Math.PI; this.yaw = Math.PI; this.pitch = 0; this.lookYaw = this.lookPitch = 0;
         if(this.auto.on){ if(ok){ this.auto.wait = 2.4; this.auto.tgt = null; } else this.setAuto(false); }   // おりたら つぎへ（じぶんで おりたときは オートを とめる）
         if(ok){
@@ -472,7 +474,7 @@ export class Game{
         if(this.mode === "dismount" && this.dm) return this.dm.camera(cam);
         if(this.mode !== "ride" || !R) return cam; if(R.xm) return R.xm.camera(this, R); const a = R.a, t = R.t;
         const shake = this.shake ? (Math.random() - .5) * this.shake * .12 : 0;
-        if(a.kind === "track"){ const p = this.paths[a.id], P = p.at(R.s), Q = p.at(R.s + 1.8), P2 = p.at(R.s + 5); const yw = yawOf(P, Q), pt = pitchOf(P, P2) * .8; cam = {eye: [P[0], P[1] + a.eye, P[2]], yaw: yw + this.lookYaw, pitch: pt + this.lookPitch + shake, fov: 72 + (R.v || 0) * .5}; if(a.id === "boat" || a.id === "safari" || a.id === "splash") cam.eye[1] += Math.sin(t * 1.7) * .03; }
+        if(a.kind === "track"){ const p = this.paths[a.id], P = p.at(R.s), sA = a.closed ? R.s : Math.min(R.s, Math.max(0, p.total - 5.2)), PA = p.at(sA), Q = p.at(sA + 1.8), P2 = p.at(sA + 5); const yw = yawOf(PA, Q), pt = pitchOf(PA, P2) * .8;   /* おわりの 5m は さいごの むきを たもつ（ゴールで むきが ぐるっと 反転した：2026-12-19） */ cam = {eye: [P[0], P[1] + a.eye, P[2]], yaw: yw + this.lookYaw, pitch: pt + this.lookPitch + shake, fov: 72 + (R.v || 0) * .5}; if(a.id === "boat" || a.id === "safari" || a.id === "splash") cam.eye[1] += Math.sin(t * 1.7) * .03; }
         else if(a.kind === "orbit"){ const k = a.mode, w = a.w; if(k === "cup"){ const ph = t * w, [cx, cz] = a.c; cam = {eye: [cx + Math.sin(ph) * a.r, 2.3, cz + Math.cos(ph) * a.r], yaw: (R.spin || 0) + this.lookYaw, pitch: this.lookPitch - .06, fov: 78}; } else if(k === "horse"){ const ph = t * w; const [cx, cz] = a.c; cam = {eye: [cx + Math.sin(ph) * a.r, a.h0 + a.bob * Math.sin(t * 2.4) + 1.35, cz + Math.cos(ph) * a.r], yaw: ph + Math.PI / 2 + this.lookYaw, pitch: this.lookPitch - .05, fov: 72}; }
             else if(k === "balloon"){ const ph = t * w, h = lerp(a.h0, a.h1, R.alt); const [cx, cz] = a.c; cam = {eye: [cx + Math.sin(ph) * a.r, h + 1.6, cz + Math.cos(ph) * a.r], yaw: ph + Math.PI / 2 + this.lookYaw, pitch: this.lookPitch - .12, fov: 74}; }
             else { const f = t / a.dur, rise = ease(clamp(f / .25, 0, 1)) * (1 - ease(clamp((f - .85) / .15, 0, 1))); const r = lerp(a.r, a.r1, rise), w2 = lerp(a.w, a.w1, rise), ph = (this._sw = (this._sw || 0)), h = lerp(a.h0, a.h1, rise); this._sw = (t < .05 ? 0 : this._sw) + w2 * (1 / 60); const [cx, cz] = a.c; const phi = this.swPhase(t, a); cam = {eye: [cx + Math.sin(phi) * r, h - 3.2 + 1.2, cz + Math.cos(phi) * r], yaw: phi + Math.PI / 2 + this.lookYaw, pitch: this.lookPitch - .05 - rise * .1, fov: 76}; } }

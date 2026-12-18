@@ -199,7 +199,12 @@ export function fxFlashSoft(a, color){
 }
 export function fxBoom(text, secs){
     if(!boomEl) boomEl = mkEl("position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:6;font-weight:900;font-size:clamp(30px,9vw,80px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #46c8ff,0 5px 0 #2a5ad8,0 0 40px #ffd23a;font-family:inherit");
-    boomEl.textContent = text; boomEl.style.transition = "none"; boomEl.style.opacity = "1"; boomEl.style.transform = "translate(-50%,-50%) scale(.4)"; const my = ++boomT;
+    boomEl.textContent = text;
+    // ながい ことばは 画面に おさまる 大きさに ちぢめる（はみだして 見切れていた：2026-12-19）。ぱっと ひろがる ぶん（×1.1）も 見こむ
+    { const vw = window.innerWidth || 640, wch = [...String(text)].reduce((a, ch) => a + (ch.charCodeAt(0) < 128 ? .58 : /\p{Extended_Pictographic}/u.test(ch) ? 1.3 : 1), 0), base = Math.max(30, Math.min(80, vw * .09)), k = vw * .86 / 1.1 / 1.04;
+        let fs = Math.min(base, k / Math.max(1, wch)), two = false; if(fs < base * .6){ two = true; fs = Math.min(base, k / Math.max(1, Math.ceil(wch / 2))); }   // 1行で ちいさく なりすぎる ときは 2行に わける
+        boomEl.style.fontSize = Math.max(14, fs).toFixed(1) + "px"; boomEl.style.whiteSpace = two ? "normal" : "nowrap"; boomEl.style.width = two ? "86vw" : "auto"; boomEl.style.textAlign = "center"; boomEl.style.lineHeight = "1.15"; }
+    boomEl.style.transition = "none"; boomEl.style.opacity = "1"; boomEl.style.transform = "translate(-50%,-50%) scale(.4)"; const my = ++boomT;
     setTimeout(() => { if(boomEl && my === boomT){ boomEl.style.transition = "transform .3s cubic-bezier(.2,1.6,.4,1)"; boomEl.style.transform = "translate(-50%,-50%) scale(1.1)"; } }, 40);
     setTimeout(() => { if(boomEl && my === boomT){ boomEl.style.transition = "opacity .5s"; boomEl.style.opacity = "0"; } }, (secs || 1.1) * 1000);
 }

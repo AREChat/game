@@ -2,7 +2,7 @@
 //  のりば → ジャングル → おおきな かわ → たきの うら → サバンナ → のぼり → つりばし → たに（ダイブ）→ ジャンプ → みずうみ → ふんすいの たに → ほしぞらの もり → おまつり。 ぜんぶ 約5ふん。
 //  E／タップ（📷）で しゃしん。「ふしぎな どうぶつ」を みつけて あつめよう（16しゅるい）。みつけた かずで ボーナス。ぜんぶ オリジナル。むし・とり・さかな・うさぎは でない。
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
-import {speak, stopVoices, preloadVoices, fxFlash, fxBoom} from "./df-voice.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {course, zoneAtS, pos, buildModels, buildStage, GEY} from "./df-x-safari-art.js";
 import {SAFARI_LINES as LINES} from "./df-x-safari-lines.js";
@@ -99,6 +99,7 @@ export const safari = {
             g.ui.toast("🦒 おつかれさま！ みつけた どうぶつ " + n + "/" + FIND.length + (bonus ? "　ボーナス +" + bonus + "コイン" : ""), 6000); g.sfx(n >= 10 ? "gold" : "cheer");
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
+        capShow(R, g);   // 声の 1本道を すすめて 字幕を 出す（これが なくて、1本目いがいの せりふが 鳴らず 字幕も 出なかった：2026-12-19）
         updateHud(R);
     },
     camera(g, R){
@@ -144,7 +145,7 @@ export const safari = {
         fxDyn(g, R, D, T, cam);
     },
     hud(R){ const z = R.zone; return (z ? z.name : "ふしぎサファリ") + (R.v ? "　" + Math.round(R.v * 3.6) + " km/h" : ""); },
-    end(g, R, ok){ stopVoices(R); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("safari", false); }
+    end(g, R, ok){ stopVoices(R); capHide(); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("safari", false); }
 };
 
 // ---- しゃしん ----

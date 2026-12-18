@@ -5,7 +5,7 @@ import {T, source} from "./engine.js";          // ここで Three.js の 読み
 import {Geo} from "./gl.js";
 import {texCanvas} from "./textures.js";
 import {SPRITE_H, spriteImage, pickView, spriteReady} from "./df-sprites.js";
-import {propImg} from "./df-props.js";
+import {propImg, propNear, nearFadeK} from "./df-props.js";
 import {addPrim} from "./backend-gl2.js";
 
 export async function create(canvas, opts){
@@ -62,7 +62,7 @@ export async function create(canvas, opts){
         for(const p of Object.values(B.pools)) for(const m of p){ root.remove(m); } for(const p of Object.values(B.protos)) p.mat.dispose(); B.pools = {}; B.protos = {};
         for(const L of sc.layers){ const g = build(L.prims); if(!g.n) continue; const mesh = new T.Mesh(toGeom(g), mkMat(L)); mesh.frustumCulled = false; mesh.castShadow = L.id === "solid"; mesh.receiveShadow = L.id === "solid" || L.id === "ground" || L.id === "paths" || L.id === "water"; if(L.add || L.blend) mesh.renderOrder = 2; mesh.visible = !L.hidden; root.add(mesh); B.layers.push({id: L.id, mesh, scroll: L.scroll, map: mesh.material.map}); }
         for(const [name, M] of Object.entries(sc.models)){ const g = build(M.prims); if(g.n) B.protos[name] = {geo: toGeom(g), mat: mkMat(M)}; }
-        for(const d of (sc.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d}); }
+        for(const d of (sc.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d, near: propNear(d.img), sh: m.material, mt: null}); }
     };
     B.setHidden = (id, h) => { for(const l of B.layers) if(l.id === id) l.mesh.visible = !h; };
     B.setOffset = (id, dx, dz) => { for(const l of B.layers) if(l.id === id) l.mesh.position.set(dx, 0, dz); };   // レイヤーを よこに ずらす（チーズいせき：へやを ライドの ならびに あわせて ならべる）
@@ -78,7 +78,11 @@ export async function create(canvas, opts){
         if(B.propsOn){   // たてえ（木・花・岩・街灯・雲・山・建物の正面）：近くの ものだけ ひょうじ。カメラの 方を 向く（正面の 絵は 向き 固定）
             const kk = Math.max(env.pmin === undefined ? .45 : env.pmin, Math.min(1, (env.amb[0] + env.amb[1] + env.amb[2]) / 3 * 1.5)); for(const mt of Object.values(B.propMat)) mt.color.setRGB(kk, kk, kk);
             const fr = (env.far || 150) * 1.12, ex = cam.eye[0], ez = cam.eye[2];
-            for(const p of B.props){ const d = p.d, dx = ex - d.x, dz = ez - d.z; if(!d.far && dx * dx + dz * dz > fr * fr){ p.m.visible = false; continue; } p.m.visible = true; if(d.yaw === undefined) p.m.rotation.y = Math.atan2(dx, dz); }
+            for(const p of B.props){ const d = p.d, dx = ex - d.x, dz = ez - d.z; if(!d.far && dx * dx + dz * dz > fr * fr){ p.m.visible = false; continue; }
+                if(p.near){   // のりばの かんばん：近づくと うすく なって きえる（画面いっぱいに ならない）
+                    const k = nearFadeK(Math.hypot(dx, dz), d.img, d.h); if(k <= 0){ p.m.visible = false; continue; }
+                    if(k < 1){ if(!p.mt){ p.mt = p.sh.clone(); p.mt.transparent = true; p.mt.alphaTest = .02; } p.mt.color.copy(p.sh.color); p.mt.opacity = k; if(p.m.material !== p.mt) p.m.material = p.mt; } else if(p.m.material !== p.sh) p.m.material = p.sh; }
+                p.m.visible = true; if(d.yaw === undefined) p.m.rotation.y = Math.atan2(dx, dz); }
         }
         const used = {}; let si = 0, ps = 0; for(const pm of B.pSprites) pm.body.visible = pm.shadow.visible = false;
         for(const d of dyn){
