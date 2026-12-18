@@ -2,7 +2,7 @@
 //  Three.js が 使えない時の 代替として そのまま ゲームが うごく。
 import {createRenderer, M4, Geo} from "./gl.js";
 import {texCanvas} from "./textures.js";
-import {propImg} from "./df-props.js";
+import {propImg, propNear, nearFadeK} from "./df-props.js";
 import {SPRITE_H, spriteImage, pickView, spriteReady} from "./df-sprites.js";
 
 const mat = (p) => { let m = M4.T(p.x || 0, p.y || 0, p.z || 0); if(p.ry) m = M4.mul(m, M4.RY(p.ry)); if(p.rx) m = M4.mul(m, M4.RX(p.rx)); if(p.rz) m = M4.mul(m, M4.RZ(p.rz)); return m; };
@@ -30,7 +30,7 @@ export async function create(canvas, opts){
         for(const l of B.layers) R.free(l.mesh); for(const k of Object.keys(B.models)) R.free(B.models[k].mesh); B.layers = []; B.models = {};
         for(const L of scene.layers){ const g = build(L.prims); if(!g.n) continue; B.layers.push({id: L.id, mesh: R.mesh(g), hidden: !!L.hidden, scroll: L.scroll, opt: {mode: L.tex ? 1 : 0, tex: L.tex ? tex(L.tex) : undefined, tint: L.tint, blend: !!(L.blend || L.add), add: !!L.add, cull: L.cull}}); }
         for(const [name, M] of Object.entries(scene.models)){ const g = build(M.prims); if(g.n) B.models[name] = {mesh: R.mesh(g), opt: {mode: 0, tint: M.tint, blend: !!(M.blend || M.add), add: !!M.add}}; }
-        B.props = []; for(const d of (scene.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; B.props.push({d, tex: null, W, H, rad: Math.hypot(W, H) / 2}); }   // テクスチャは 近くで はじめて 見えた ときに つくる（たて絵が 500まい あっても 軽く）
+        B.props = []; for(const d of (scene.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; B.props.push({d, tex: null, W, H, rad: Math.hypot(W, H) / 2, near: propNear(d.img)}); }   // テクスチャは 近くで はじめて 見えた ときに つくる（たて絵が 500まい あっても 軽く）
     };
     B.setHidden = (id, hidden) => { for(const l of B.layers) if(l.id === id) l.hidden = !!hidden; };
     B.setOffset = (id, dx, dz) => { for(const l of B.layers) if(l.id === id) l.off = (dx || dz) ? M4.T(dx, 0, dz) : null; };
@@ -42,8 +42,8 @@ export async function create(canvas, opts){
         if(B.propsOn){   // たてえ（木・花・岩・街灯・雲・山・建物の正面）
             const kk = Math.max(.45, Math.min(1, (env.amb[0] + env.amb[1] + env.amb[2]) / 3 * 1.5)), fr = (env.far || 150) * 1.12, fx = Math.sin(cam.yaw) * cp, fz = Math.cos(cam.yaw) * cp;
             for(const p of B.props){ const d = p.d, dx = eye[0] - d.x, dz = eye[2] - d.z; if(!d.far && dx * dx + dz * dz > fr * fr) continue; if(-dx * fx - dz * fz < -p.rad - 2) continue;
-                const face = d.yaw !== undefined ? d.yaw : Math.atan2(dx, dz);
-                R.draw(spr, {m: M4.mul(M4.T(d.x, d.y || 0, d.z), M4.mul(M4.RY(face), M4.S(p.W, p.H, 1))), tex: p.tex || (p.tex = ptex(d.img)), mode: 2, cut: .42, cull: d.two ? false : true, tint: [kk, kk, kk, 1]}); }
+                const face = d.yaw !== undefined ? d.yaw : Math.atan2(dx, dz), nk = p.near ? nearFadeK(Math.hypot(dx, dz), d.img, d.h) : 1; if(nk <= 0) continue;   // のりばの かんばんは 近づくと うすく→きえる
+                R.draw(spr, {m: M4.mul(M4.T(d.x, d.y || 0, d.z), M4.mul(M4.RY(face), M4.S(p.W, p.H, 1))), tex: p.tex || (p.tex = ptex(d.img)), mode: 2, cut: nk < 1 ? .02 : .42, blend: nk < 1, cull: d.two ? false : true, tint: [kk, kk, kk, nk]}); }
         }
         for(const d of dyn){
             if(d.p && spriteReady(d.p)){   // 1枚絵の人（画像が そろっていれば）

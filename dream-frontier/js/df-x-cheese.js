@@ -123,7 +123,9 @@ export const cheese = {
         } else {
             if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
             R.V = rideState(R, t); R.A.music = musicFor(R.V.k); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
-            if(R.lastK !== undefined && R.lastK !== R.V.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(R.V.x - R.pv[0], R.V.z - R.pv[1]) : 99; if(jmp > 9){ try{ g.ui.fade(); }catch(_e){} } } R.lastK = R.V.k; R.pv = [R.V.x, R.V.z];   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
+            { const Vn = R.V, yjn = Vn.yaw + Vn.psi + (Vn.lk || 0);   /* 部屋が かわる しゅんかんに、位置が とぶ／たかさが 26m ちがう（そらから）／むきが 180°ちがう（バックで）ときも くらく して つなぐ：ぱっと 切りかわって 見えていた 2026-12-19 */
+    if(R.lastK !== undefined && R.lastK !== Vn.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(Vn.x - R.pv[0], Vn.z - R.pv[1]) : 99, jy = R.pv ? Math.abs(Vn.y - R.pv[2]) : 0, jw = R.pv ? Math.abs(Math.atan2(Math.sin(yjn - R.pv[3]), Math.cos(yjn - R.pv[3]))) : 0; if(jmp > 9 || jy > 5 || jw > 1.2){ try{ g.ui.fade(); }catch(_e){} } }
+    R.lastK = Vn.k; R.pv = [Vn.x, Vn.z, Vn.y, yjn]; }   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30コイン", 5200); g.sfx("gold"); }

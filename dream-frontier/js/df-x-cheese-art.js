@@ -363,7 +363,7 @@ export function buildStage(K, P, X){
 export const GATE = {x: -95, z: 62.8, h: 11.5, w: 9.8, yaw: Math.PI / 2};
 export const SIGN = {x: -70.2, z: 52.8, h: 5.2, w: 4.05, yaw: 2.56, py: .633 * 5.2};
 export function buildPark(K, B){
-    const {box, cyl, sph} = K.h, S = K.h.layer("solid").prims, GL = K.h.layer("glow").prims;
+    const {box, cyl, sph, sol} = K.h, S = K.h.layer("solid").prims, GL = K.h.layer("glow").prims;
     const lane = OUTQ;
     for(let i = 0; i < lane.length - 1; i++){ const a = lane[i], c = lane[i + 1], len = Math.hypot(c[0] - a[0], c[1] - a[1]), yaw = Math.atan2(c[0] - a[0], c[1] - a[1]);
         for(const sd of [-1.7, 1.7]){ const nx = Math.cos(yaw) * sd, nz = -Math.sin(yaw) * sd;   // みちの りょうがわに さく
@@ -374,7 +374,7 @@ export function buildPark(K, B){
     if(!gateImg) for(const sz of [-1, 1]){ box(S, gx, 0, gz + sz * 3.2, 2.4, 8, 2.4, "#a89060"); box(S, gx, 8, gz + sz * 3.2, 3.2, .8, 3.2, "#8a7a50"); sph(GL, gx + 1.3, 9.0, gz + sz * 3.2, .5, "#ffb040", 1, 6); }
     if(!gateImg){ box(S, gx, 8.2, gz, 2.6, 2.6, 9.6, "#8a7a50"); cyl(S, gx + 1.4, 9.8, gz, 2.6, 2.6, 1.6, "#ffd23a", 14); sph(GL, gx + 1.6, 10.4, gz, 1.8, "#ffe27a", .35, 8);
         for(const sz of [-1, 1]){ sph(GL, gx + 1.3, 6.2, gz + sz * 3.2, .35, "#ff5a3a", 1, 5); } }
-    for(const [x, z] of [[-94, 56], [-94, 69]]) { cyl(S, x, 0, z, 1.2, 1.6, 5, "#9a8a60", 7); sph(GL, x, 5.4, z, .5, "#ffb040", 1, 6); }
+    for(const [x, z] of [[-94, 56], [-94, 69]]) { cyl(S, x, 0, z, 1.2, 1.6, 5, "#9a8a60", 7); sph(GL, x, 5.4, z, .5, "#ffb040", 1, 6); if(sol) sol(x, z, 1.6); }   // はしらに あたりを つけた（めりこめた）
     // かんばん：のりばの まえ（7セグで「25」）
     if(signImg) return;
     const bx = B.x + 1.8, bz = B.z - 3.2;

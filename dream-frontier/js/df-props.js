@@ -26,6 +26,15 @@ export function preloadProps(timeoutMs){
     const one = (n) => new Promise((res) => { const r = loadProp(n); if(r.img.complete){ res(); return; } r.img.addEventListener("load", () => res()); r.img.addEventListener("error", () => res()); });
     return Promise.race([Promise.all(PROP_FILES.map(one)), new Promise((res) => setTimeout(res, timeoutMs || 8000))]);
 }
+// のりばの かんばん（プレイヤーが すぐ そばに 立つ ところの 立て絵）は、近づくと うすく なって きえる（画面いっぱいに ならない ように：2026-12-19）
+//   かんばんの 絵は カメラの ほうを むくので、のりばの まんなか（おりた ばしょ・テレポートで つく ばしょ）に 立つと 3.5m の かんばんが めのまえを ふさいで いた
+const SIGN_NEAR = (img) => img === "prop/board_station" || img === "prop/signpost";
+export const propNear = (img) => SIGN_NEAR(img) || /^prop\/(tree_|palm_|crystal_|rock_big|rock_pillar|reeds|fern_|mushroom_|flower_tall)/.test(img);   // 近づくと うすくなる 絵（のりばの かんばん・木・ヤシ・水晶・岩・葦：カメラの すぐ そばで 画面いっぱいに ならない）
+// かんばん：1.7m いかは 0（みえない）、3.6m いじょうは 1。木・水晶など：おおきさ（たかさ）に あわせて、ちかづくほど うすく（のこり 2わりは のこして、ぶつかる ものが ある ことは わかる）
+export const nearFadeK = (hd, img, h) => {
+    const sign = SIGN_NEAR(img), full = sign ? 3.6 : Math.max(2, Math.min(4, (h || 4) * .75)), lo = sign ? 1.7 : full * .45, t = Math.max(0, Math.min(1, (hd - lo) / (full - lo)));
+    return sign ? t : .2 + .8 * t;
+};
 export const propReady = (name) => !!(cache[name] && cache[name].ok);
 export const propImg = (name) => (cache[name] && cache[name].ok) ? cache[name].img : null;
 export const propCount = () => Object.values(cache).filter((r) => r.ok).length;

@@ -148,12 +148,12 @@ export function buildAurora(K){
 
 // ---------------- パークの のりば（3つ）----------------
 export function buildTerminals(h){
-    const {layer, model, box, cyl, sph, pln, sol} = h, S = layer("solid").prims, GL = layer("glow").prims;
+    const {layer, model, box, cyl, sph, pln, sol, solRect} = h, S = layer("solid").prims, GL = layer("glow").prims;
     // ① ジェット・ワールドツアー（84, -44）
     { const x0 = 84, z0 = -44; box(S, x0 - 1, 0, z0 + 1, 36, .12, 12, "#41465c");
         for(let q = -7; q <= 7; q++) box(S, x0 + q * 2.4 - .5, .13, z0 + 1, 1, .02, .3, "#ffffff"); for(let q = -8; q <= 8; q++){ sph(GL, x0 + q * 2.2, .35, z0 - 4.6, .22, q % 2 ? "#4ac8ff" : "#ffffff", 1, 5); sph(GL, x0 + q * 2.2, .35, z0 + 6.6, .22, q % 2 ? "#ffffff" : "#4ac8ff", 1, 5); }
         cyl(S, x0 + 12, 0, z0 - 9, 1.2, 1.7, 13, "#dfe6f4", 9); cyl(S, x0 + 12, 13, z0 - 9, 3.2, 2.2, 1.2, "#8aa0c8", 9); cyl(S, x0 + 12, 14.2, z0 - 9, 3, 3, 2.6, "#7ad0ff", 9); cyl(S, x0 + 12, 16.8, z0 - 9, 3.4, 1.4, .9, "#dfe6f4", 9); sph(GL, x0 + 12, 18.6, z0 - 9, .8, "#ff4a4a"); sol(x0 + 12, z0 - 9, 2);
-        for(const sx of [-1, 1]) cyl(S, x0 - 6 + sx * 4.4, 0, z0 - 5.4, .3, .3, 4.6, "#8a8fa0", 8); box(S, x0 - 6, 4.6, z0 - 5.4, 10.6, .5, 4.4, "#4a7aff"); box(S, x0 - 6, 5.1, z0 - 5.4, 11, .3, 4.8, "#f4f6ff");
+        for(const sx of [-1, 1]){ cyl(S, x0 - 6 + sx * 4.5, 0, z0 - 3.5, .3, .3, 4.6, "#8a8fa0", 8); sol(x0 - 6 + sx * 4.5, z0 - 3.5, .45); } box(S, x0 - 6, 4.6, z0 - 5.4, 10.6, .5, 4.4, "#4a7aff"); box(S, x0 - 6, 5.1, z0 - 5.4, 11, .3, 4.8, "#f4f6ff");   // やねの はしらは てまえ（のりば がわ）に よせる：スカイ・ライナーの レールが すぐ よこを とおるため（2026-12-19：はしらに ぶつかって 見える のを なおした）
         const m = model("jetplane"), p = m.prims, RX = Math.PI / 2, W = "#f4f6ff";
         cyl(p, 0, 1.9, -5.5, 1.15, 1.15, 11.5, W, 12); p[p.length - 1].rx = RX; cyl(p, 0, 1.9, 6, 0, 1.15, 3.6, W, 12); p[p.length - 1].rx = RX; cyl(p, 0, 1.9, -1.4, 1.18, 1.18, 1.1, "#4a7aff", 12); p[p.length - 1].rx = RX;
         box(p, -.12, 2.9, -6.0, .24, 3.2, 2.6, "#ff6a5a", 0, -.35); box(p, -2.2, 2.7, -5.8, 4.4, .16, 1.6, W);
@@ -162,8 +162,8 @@ export function buildTerminals(h){
     // ② キラキラ・スイーツ・ブラスター（-48, 68）：ひろい カップケーキの たてもの
     { const x0 = -60, z0 = 68; cyl(S, x0, 0, z0, 7.2, 5.4, 6.4, "#ff9ac4", 14); for(let q = 0; q < 14; q++){ const a = q / 14 * TAU; box(S, x0 + Math.cos(a) * 6.3 - .12, .2, z0 + Math.sin(a) * 6.3 - .12, .24, 6, .24, "#ffd6e8", -a); }
         sph(S, x0, 6.4, z0, 7.6, "#fff7fb", .52, 12); sph(S, x0, 8.6, z0, 5.8, "#ffc2dc", .56, 12); sph(S, x0, 10.4, z0, 4.2, "#fff7fb", .62, 12); sph(S, x0, 13.2, z0, 1.5, "#ff3a5c"); sph(GL, x0, 13.2, z0, 2.4, "#ff9ab0"); box(S, x0 + 5.4, 0, z0 - 1.6, 1, 3.4, 3.2, "#4a2a3a"); sol(x0, z0, 7.4);
-        for(const s of [-1, 1]){ for(let q = 0; q < 8; q++) cyl(S, -48 + s * 4.6, q * .9, 68 - 5.6, .34, .34, .92, q % 2 ? "#ffffff" : "#ff4a6a", 6); } for(let q = 0; q <= 8; q++){ const a = q / 8 * Math.PI; sph(S, -48 + Math.cos(a) * 4.6, 7.2 + Math.sin(a) * 2.6, 68 - 5.6, .36, q % 2 ? "#ffffff" : "#ff4a6a", 1, 6); } sph(GL, -48, 10.4, 62.4, 1.1, "#ffe9a0");
-        box(S, -48 - 3, 0, 68 - 8, 6, 1.4, 2, "#9af0d0"); box(S, -48 - 3, 1.4, 68 - 8, 6, .5, 2.2, "#fff7fb"); for(let q = 0; q < 5; q++){ const x = -56 + q * 4.4; cyl(S, x, 0, 76.4, .22, .26, 5 + q % 3, "#ffffff", 6); S.push({t: "s", x, y: 5.8 + q % 3, z: 76.4, r: 1.8, c: ["#ff9ac4", "#9af0d0", "#fff09a", "#c8a8ff", "#a8e4ff"][q], sx: .22, sy: 1, sz: 1, seg: 12, rings: 6, ry: 0.4}); } }
+        for(const s of [-1, 1]){ for(let q = 0; q < 8; q++) cyl(S, -48 + s * 4.6, q * .9, 68 - 5.6, .34, .34, .92, q % 2 ? "#ffffff" : "#ff4a6a", 6); sol(-48 + s * 4.6, 68 - 5.6, .5); } for(let q = 0; q <= 8; q++){ const a = q / 8 * Math.PI; sph(S, -48 + Math.cos(a) * 4.6, 7.2 + Math.sin(a) * 2.6, 68 - 5.6, .36, q % 2 ? "#ffffff" : "#ff4a6a", 1, 6); } sph(GL, -48, 10.4, 62.4, 1.1, "#ffe9a0");
+        box(S, -48 - 3, 0, 68 - 8, 6, 1.4, 2, "#9af0d0"); box(S, -48 - 3, 1.4, 68 - 8, 6, .5, 2.2, "#fff7fb"); solRect(-54, 59, -48, 61, 1); /* カウンターに あたりを つけた（かべの なかへ 入りこめた） */ for(let q = 0; q < 5; q++){ const x = -56 + q * 4.4; cyl(S, x, 0, 76.4, .22, .26, 5 + q % 3, "#ffffff", 6); S.push({t: "s", x, y: 5.8 + q % 3, z: 76.4, r: 1.8, c: ["#ff9ac4", "#9af0d0", "#fff09a", "#c8a8ff", "#a8e4ff"][q], sx: .22, sy: 1, sz: 1, seg: 12, rings: 6, ry: 0.4}); } }
     // ③ オーロラ・スカイウィング（48, -76）：ひかりの けっしょうの ゲート
     { const x0 = 48, z0 = -76; for(let q = 0; q < 5; q++){ const a = q / 5 * TAU + .4, r = 5.6 + (q % 2) * 1.6, hh = 11 + (q % 3) * 4; cyl(S, x0 + Math.cos(a) * r, 0, z0 + Math.sin(a) * r - 4, 0, 1.7 + (q % 2) * .6, hh, ["#9be8ff", "#c8a8ff", "#8affd8", "#a8c8ff", "#e8b8ff"][q], 6); sph(GL, x0 + Math.cos(a) * r, hh + .8, z0 + Math.sin(a) * r - 4, .9, ["#9be8ff", "#c8a8ff", "#8affd8", "#a8c8ff", "#e8b8ff"][q]); sol(x0 + Math.cos(a) * r, z0 + Math.sin(a) * r - 4, 1.8); }
         for(const sx of [-1, 1]){ box(S, x0 + sx * 4.4 - .12, 0, z0 + 3, .24, 7, .24, "#8a90b0"); sph(GL, x0 + sx * 4.4, 7.4, z0 + 3, .8, "#ffd27a"); GL.push({t: "b", x: x0 + sx * 7.5, y: 6.2, z: z0 + 3, w: 6.4, h: .3, d: 2.2, c: "#4affd8", rz: sx * .5, ry: 0}); }

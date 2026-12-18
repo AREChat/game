@@ -1,8 +1,8 @@
 // ===== やりすぎアドベンチャー（ぼくの いちばん ながい たんじょうび・ダーク・ライド）=====
 //  あさ 40ど → つよい かぜ → ぐるぐる おなか → オフィス → なぞなぞ 10もん → ケーキ → トイレへ ダッシュ → おふろ → ふゆの かみなり → さいこうの たんじょうび（約5ふん）
 //  せりふで すすむ ダーク・ライド。ぜんぶ オリジナル。むし・とり・さかな・うさぎは ひとつも でない。いまは 工事中（df-data.js の CLOSED）。
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
-import {speak, stopVoices, preloadVoices, fxFlash} from "./df-voice.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash} from "./df-voice.js";
 import {WHO_OVR} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {course, zoneAtS, pos, buildModels, buildStage, GATES} from "./df-x-yarisugi-art.js";
@@ -115,6 +115,7 @@ export const yarisugi = {
         { const IN = {gale: 1, tummy: .8, riddle: .8, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || 0;
           if(IN > 0 && t > START_WAIT + 2 && t - (R.jt || 0) > 2.4 + ((R.jn || 0) * 1.7) % 1.6){ R.jn = (R.jn || 0) + 1; R.jt = t; R.jolt = {t0: t, dir: R.jn % 2 ? 1 : -1, k: IN}; R.shake = Math.max(R.shake, .5 * IN); if(R.jn % 2) g.sfx("whoosh"); } }
         extraUpdate(g, R, dt, zn, C());
+        capShow(R, g);   // 声の 1本道を すすめて 字幕を 出す（これが なくて、1本目いがいの せりふが 鳴らず 字幕も 出なかった：2026-12-19）
         updateHud(R);
     },
     camera(g, R){
@@ -173,7 +174,7 @@ export const yarisugi = {
         extraDyn(g, R, D, T, cam, zn, C());
     },
     hud(R){ const z = R.zone; return (z ? z.clock + "　" + z.name : "やりすぎアドベンチャー") + (R.v ? "　" + Math.round(R.v * 3.6) + " km/h" : ""); },
-    end(g, R, ok){ stopVoices(R); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("yarisugi", false); if(SAVE_OVR){ for(const k of Object.keys(SAVE_OVR)){ if(SAVE_OVR[k] === undefined) delete WHO_OVR[k]; else WHO_OVR[k] = SAVE_OVR[k]; } SAVE_OVR = null; } }
+    end(g, R, ok){ stopVoices(R); capHide(); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("yarisugi", false); if(SAVE_OVR){ for(const k of Object.keys(SAVE_OVR)){ if(SAVE_OVR[k] === undefined) delete WHO_OVR[k]; else WHO_OVR[k] = SAVE_OVR[k]; } SAVE_OVR = null; } }
 };
 const C = () => ({S: ensure(), pos, GATES});
 function zoneYawOf(d){ return pos(d.s, 0).yaw + Math.PI; }
@@ -228,7 +229,7 @@ function fxDyn(g, R, D, T, cam, zn){
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0, w = R.word;
-    h.big.textContent = cd > 0 && cd <= 3 ? String(cd) : (w ? w.text : (R.rt < 1 ? "しゅっぱつ！" : "")); h.big.style.opacity = (cd > 0 && cd <= 3) || w || R.rt < 1 ? 1 : 0;
-    const z = R.zone; h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>🌡️ " + R.temp.toFixed(1) + "℃　🕒 " + (z ? z.clock : "") + "</small>" + (z && z.id === "riddle" ? "<br><small>🧩 せいかい " + R.gates + " / 10</small>" : "");
+    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (w ? w.text : (R.rt < 1 ? "しゅっぱつ！" : ""))); h.big.style.opacity = (cd > 0 && cd <= 3) || w || R.rt < 1 ? 1 : 0;
+    const z = R.zone; h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>🌡️ " + R.temp.toFixed(1) + "℃　🕒 " + (z ? z.clock : "") + "</small>" + (z && z.id === "riddle" ? "<small>　🧩 " + R.gates + "/10</small>" : "");   /* 3ぎょうめに しない（スマホ よこで 「ボタン設定」に かさなった） */
     h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%";
 }
