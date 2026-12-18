@@ -127,13 +127,7 @@ export function buildStage(K){
     const mid = P.at(Cs.total / 2); pln(G, mid[0], 0, mid[2], 1600, 1600, "#2a2f48", 160, 160);
     const GC = {gate: "#7a6aa8", bed: "#8a5a6a", meal: "#e8c88a", gale: "#e8f0f8", tummy: "#c8587a", office: "#9aa8c8", riddle: "#1a1a48", cake: "#f4d890", dash: "#a8d8d0", bath: "#a8d0e8", storm: "#2a2a52", finale: "#ffd870", exit: "#ffd870"};
     for(const z of Cs.list) for(let s = z.s0; s < z.s1 + 12; s += 12){ const p = W(s, 0); pln(G, p.x, .02 + z.i * .001, p.z, 46, 46, GC[z.id], 7, 7); }
-    // ---- アームの みち（レールは なし。ひろい くろい ゆかの すじ＋ひかる ふち。たかい ところは ふとい アームの はしら）----
-    for(let s = 1; s < Cs.total - 1; s += 1){
-        const a = P.at(s - .5), b = P.at(s + .5), yaw = Math.atan2(b[0] - a[0], b[2] - a[2]), pit = Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2])), my = (a[1] + b[1]) / 2, mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2, c = Math.cos(yaw), sn = Math.sin(yaw);
-        box(S, mx, my - .2, mz, 5.4, .1, 1.08, "#2a2f48", yaw, -pit);
-        if(Math.floor(s) % 2 === 0) for(const sd of [-1, 1]) sph(GL, mx + c * sd * 2.7, my - .12, mz - sn * sd * 2.7, .1, "#7ad8ff", 1, 4);
-        if(my > .9 && Math.floor(s) % 7 === 0){ cyl(S, mx, 0, mz, .3, .42, my - .3, "#4a5078", 8); sph(GL, mx, my - .3, mz, .34, "#ff9a5a", 1, 7); }
-    }
+    // ---- レールも みちも なし：のりものは アームに ぶらさがって、へやの なかを じゆうに うごく ----
     // ---- 部屋の かべ・てんじょう（なかの ばめん）----
     const shell = (zid, w, h, wc, cc, opt) => { opt = opt || {}; const z = Z[zid]; for(let s = z.s0 - 3; s < z.s1 + 3; s += 6){ const y0 = P.at(s)[1];
         for(const sd of [-1, 1]) bx(S, s, sd * w, 0, .6, y0 + h, 7, wc);
@@ -181,7 +175,7 @@ export function buildStage(K){
     { const z = Z.dash; shell("dash", 6, 7, "#8ac8c0", "#4a8a88", {floor: "#d8f0ec"});
         for(let s = z.s0 + 3; s < z.s1; s += 8) for(const sd of [-1, 1]){ bx(S, s, sd * 5.5, 0, .3, 3.4, 2.2, "#f0f8f8"); bx(GL, s, sd * 5.45, 2.6, .2, .5, .8, "#7affd8"); }
         for(let s = z.s0 + 2; s < z.s1 - 8; s += 5){ bx(GL, s, 0, .06, 1.2, .05, 1.8, "#ffd24a"); }
-        { const s = z.s1 - 4; for(const sd of [-1, 1]) bx(S, s, sd * 4.2, 0, 3.8, 5.5, .6, "#d8f0ec"); bx(S, s, 0, 4.2, 4.6, 1.3, .6, "#d8f0ec"); for(const sd of [-1, 1]) bx(GL, s, sd * 2.35, 0, .2, 4.2, .35, "#7affd8"); bx(GL, s, 0, 4.0, 4.6, .2, .35, "#7affd8"); } }   // ドアは ひらいた まま（とおりぬけ）
+        { const s = z.s1 - 4; for(const sd of [-1, 1]) bx(S, s, sd * 4.2, 0, 3.8, 5.5, .6, "#d8f0ec"); bx(S, s, 0, 4.9, 4.6, 1.0, .6, "#d8f0ec"); for(const sd of [-1, 1]) bx(GL, s, sd * 2.35, 0, .2, 4.8, .35, "#7affd8"); bx(GL, s, 0, 4.7, 4.6, .2, .35, "#7affd8"); } }   // ドアは ひらいた まま（とおりぬけ）
     // ---- 9 ほかほか おふろ：せいけいの タイル。ゆげ ----
     { const z = Z.bath; shell("bath", 8, 7, "#7aa8d0", "#4a78a0", {floor: "#cfe6f4"});
         for(let s = z.s0 + 2; s < z.s1; s += 4) for(const sd of [-1, 1]) sph(CL, W(s, sd * R_(1.5, 5)).x, R_(.8, 3.2), W(s, sd * 3).z, R_(1.6, 2.6), "#ffffff", .6, 7);
