@@ -8,7 +8,7 @@ import {ZONES} from "./df-data.js";
 import {course, zoneAtS, pos, buildModels, buildStage, GATES} from "./df-x-yarisugi-art.js";
 import {YAR_LINES as LINES} from "./df-x-yarisugi-lines.js";
 import {aheadDyn} from "./df-ahead.js";
-import {buildExtraModels, extraEvents, extraFire, extraUpdate, extraCam, extraDyn} from "./df-x-yarisugi-fx.js";
+import {buildExtraModels, extraEvents, extraFire, extraUpdate, extraCam, extraDyn, bossPos} from "./df-x-yarisugi-fx.js";
 import {dropInit, speedLines, waveWall, confetti, heartbeat} from "./df-x-dropfx.js";
 
 const START_WAIT = 4.0;
@@ -135,6 +135,13 @@ export const yarisugi = {
         { const IN = {gale: 1, tummy: .8, riddle: .75, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || .12, ar = clamp((t - START_WAIT) / 2, 0, 1) * IN;   // アームの ゆさぶり：かたむき・のめり・ふわっと
           xc.roll += (Math.sin(t * 1.9) * .2 + Math.sin(t * 3.3 + 1) * .09) * ar; xc.pit += (Math.sin(t * 1.4 + 2) * .07 + Math.sin(t * 2.7) * .03) * ar; eye[1] += Math.sin(t * 2.4) * .34 * ar; xc.yaw += Math.sin(t * 1.1 + .5) * .07 * ar;
           const j = R.jolt; if(j){ const u = t - j.t0; if(u < 1.3){ const e = Math.exp(-u * 3.4) * Math.sin(Math.min(u, .3) / .3 * Math.PI / 2); xc.pit -= .2 * e * j.k; xc.roll += j.dir * .26 * e * j.k; xc.yaw += j.dir * .14 * e * j.k; xc.fov += 9 * e * j.k; eye[1] -= .5 * e * j.k; } } } const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
+        // ---- レールの ない アーム：のりものが へやの なかを じゆうに とびまわる（よこ・たて・みまわし・ボスを みる）----
+        { const kf = clamp((t - START_WAIT) / 3, 0, 1) * clamp((S.N - 4 - s) / 14, 0, 1) * ({tummy: .35, dash: .55, bath: .75, gale: .85, office: .8}[zn.id] || 1), rt = [Math.cos(yaw), -Math.sin(yaw)];
+          const wx = (1.5 * Math.sin(t * .42) + .55 * Math.sin(t * .97 + 1)) * kf, dw = (1.5 * .42 * Math.cos(t * .42) + .55 * .97 * Math.cos(t * .97 + 1)) * kf;
+          eye[0] += rt[0] * wx; eye[2] += rt[1] * wx; eye[1] += (.45 + .55 * Math.sin(t * .38) + .25 * Math.sin(t * .83 + 2)) * kf;
+          xc.yaw += Math.atan2(dw, Math.max(v, 4)) * 1.4 + Math.sin(t * .31 + .7) * .3 * kf; xc.pit += Math.sin(t * .5 + 1) * .09 * kf;
+          const bp = bossPos(R, C()); if(bp && bp.sc > .3){ const dx = bp.x - eye[0], dz = bp.z - eye[2], cy = yaw + xc.yaw; let rel = Math.atan2(dx, dz) - cy; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+            if(Math.abs(rel) < 1.4){ xc.yaw += rel * .45; const rp = Math.atan2(bp.y - eye[1], Math.hypot(dx, dz)) - (pit + xc.pit); xc.pit += clamp(rp, -.4, .4) * .35; } } }
         return {eye, yaw: yaw + g.lookYaw + bedK * .38 + xc.yaw, pitch: pit + g.lookPitch + xc.pit, roll: roll + xc.roll, fov: fov + xc.fov};
     },
     dyn(g, R, D){
