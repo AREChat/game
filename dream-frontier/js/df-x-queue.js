@@ -112,7 +112,7 @@ export const queue = {
     init(g, R, fa){
         ensure(); const a = fa.orig; R.w = waitMinutes(a.id); R.secs = queueSeconds(R.w); R.s0 = Math.max(0, QP.total - 3 - R.secs * 1.45); R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id;
         const r = root(); clearRoot(); bodyOn("queue", true);
-        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;bottom:25%;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(!R.skipReq && !R.fin && g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
         const [m] = mood(R.w); g.ui.toast("⏱ いまの まち時間：約 " + R.w + " ふん（" + m + "）" + (jokeNote(R.w) ? "　" + jokeNote(R.w) : "") + "。ここでは ぎゅっと " + R.secs + "びょうに ちぢめているよ", 4600);

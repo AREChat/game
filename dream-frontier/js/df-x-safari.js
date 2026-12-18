@@ -1,7 +1,7 @@
 // ===== ふしぎサファリ・トレイン（かわと ジャングルを ぬける どうぶつ列車）=====
 //  のりば → ジャングル → おおきな かわ → たきの うら → サバンナ → のぼり → つりばし → たに（ダイブ）→ ジャンプ → みずうみ → ふんすいの たに → ほしぞらの もり → おまつり。 ぜんぶ 約5ふん。
 //  E／タップ（📷）で しゃしん。「ふしぎな どうぶつ」を みつけて あつめよう（16しゅるい）。みつけた かずで ボーナス。ぜんぶ オリジナル。むし・とり・さかな・うさぎは でない。
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {course, zoneAtS, pos, buildModels, buildStage, GEY} from "./df-x-safari-art.js";
@@ -74,7 +74,7 @@ export const safari = {
         h.hint = el("div", "xh xhint", "📷 E／タップで しゃしん：ふしぎな どうぶつを さがそう！", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)");
         for(const e of [h.big, h.stat, h.bar, h.btn, h.hint]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🦒 ふしぎサファリ・トレイン　かわと ジャングルを めぐる 5ふんの たび！　📷で ふしぎな どうぶつを みつけよう（" + FIND.length + "しゅるい）", 4600);
+        g.ui.toast("🦒 ふしぎサファリ・トレイン　📷で ふしぎな どうぶつを みつけよう（" + FIND.length + "しゅるい）", 4600);
     },
     update(g, R, dt, inp){
         const S = ensure(), Z = S.Z, t = R.t, T = g.t; R.rt = Math.max(0, t - START_WAIT);
@@ -202,7 +202,7 @@ function fxDyn(g, R, D, T, cam){
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0;
-    h.big.textContent = cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "しゅっぱつ！" : ""); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
+    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "しゅっぱつ！" : "")); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
     h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>📷 みつけた " + R.nf + " / " + FIND.length + "</small>";
     h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%"; if(h.hint){ if(R.near){ h.hint.textContent = "✨ ふしぎな どうぶつが ちかくに いるよ！ 📷 を おそう！"; h.hint.style.opacity = "1"; R.hintOn = true; } else if(R.hintOn || R.t > 9){ h.hint.style.opacity = "0"; } }
 }

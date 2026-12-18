@@ -2,7 +2,7 @@
 //  リフトで てっぺんまで → 大ドロップ → ほんものの 360°ループ ×2 → バンク・ヘアピン・コークスクリュー・ヘリックス。
 //  カメラは レールに ぴったり ついて、さかさまの ときも ちゃんと さかさまに なる。ネオンの リングを くぐろう！
 //  E（スマホは 🙌ボタン）で ばんざい！ 3かい いじょうで ボーナス。さいごまで のると スタンプ。ゆっくり おりる ときは Q / Fn。
-import {TAU, clamp, lerp, wrapPi, root, clearRoot, el, bodyOn} from "./df-xlib.js";
+import {TAU, clamp, lerp, wrapPi, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
 import {aheadDyn} from "./df-ahead.js";
 import {buildCourse, simulate, sampleAt, frame, sAtTime, speedAt, gAt} from "./df-x-loop-track.js";
 
@@ -97,7 +97,7 @@ function ensure(R){
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const T = R.T;
-    const cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0; h.big.textContent = cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "しゅっぱつ！" : ""); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
+    const cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0; setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "しゅっぱつ！" : "")); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
     h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>リング " + R.rings + " / " + RING_S.length + "　ばんざい " + R.banzai + "</small>";
     const gv = R.gUp; h.g.innerHTML = "<div class='sc' style='color:" + (gv > 4 ? "#ff7a7a" : gv < 0 ? "#9ad8ff" : "#fff") + "'>" + gv.toFixed(1) + "<small> G</small></div>";
     h.bar.firstChild.style.width = Math.round(R.s / T.total * 100) + "%"; h.inv.textContent = R.up < -.25 && R.rt > 0 ? "さかさま！！" : ""; h.inv.style.opacity = R.up < -.25 ? 1 : 0; h.pose.style.opacity = R.pose > 0 ? 1 : 0;

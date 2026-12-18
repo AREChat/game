@@ -60,7 +60,7 @@ export function extraEvents(Z){
     // ---- ふわっ！ ゼロＧの ふゆうかん（ながい ゆうえい）----
     const zg = (z, off, dur, word) => { fx(z, off, "zg", dur); if(word) fx(z, off + 2, "word", word); };
     zg("bed", 6, 4.5, "ふわぁ… ねつで ういてる…"); zg("meal", 30, 3.5); zg("gale", 104, 4.2, "ふわぁーっ！ 0G"); zg("gale", 170, 3.5);
-    zg("tummy", 62, 4.2, "ぷかぷか… 0G"); zg("office", 84, 5, "ふわふわ ２０００フィート"); zg("riddle", 150, 4, "うかんでる…！"); zg("cake", 64, 3.4, "てっぺんで ふわっ…");
+    zg("tummy", 62, 4.2, "ぷかぷか… 0G"); zg("office", 84, 5, "ふわふわ 2000フィート"); zg("riddle", 150, 4, "うかんでる…！"); zg("cake", 64, 3.4, "てっぺんで ふわっ…");
     zg("bath", 28, 7, "ぷかぷか ふゆうかん"); zg("storm", 140, 4.5, "ふわぁーっ！"); zg("finale", 8, 9, "とんでる みたい…！"); zg("finale", 62, 6);
     return E;
 }

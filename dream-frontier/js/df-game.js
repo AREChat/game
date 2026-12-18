@@ -237,6 +237,19 @@ export class Game{
         return {on: false, next};
     }
 
+    // パレードの 山車（5だい・ながさ5.4×はば3）は、ひろばの わ（はんけい17）を ぐるっと まわる。たっている ひとの 体を とおりぬけて カメラが 山車の なかに はいらない ように、山車の かたちの そとへ おしだす（2026-12-19）
+    paradePush(k){
+        const HU = 3.2, HV = 2.0;   // 山車の はんぶん（ながさ 2.7・はば 1.5）＋ プレイヤーの はんけい .38 ＋ すこし よゆう
+        for(let i = 0; i < 5; i++){
+            const a = -(k * 1.5 / 17) - i * (TAU / 5), fx = Math.cos(a) * 17, fz = Math.sin(a) * 17, tx = Math.sin(a), tz = -Math.cos(a), nx = Math.cos(a), nz = Math.sin(a);
+            const rx = this.x - fx, rz = this.z - fz, u = rx * tx + rz * tz, v = rx * nx + rz * nz;
+            if(Math.abs(u) < HU && Math.abs(v) < HV){
+                const du = HU - Math.abs(u), dv = HV - Math.abs(v);
+                if(dv <= du){ const d = v < 0 ? -dv : dv; this.x += nx * d; this.z += nz * d; } else { const d = u < 0 ? -du : du; this.x += tx * d; this.z += tz * d; }
+            }
+        }
+    }
+
     // ---- 近くの もの ----
     scan(){
         let best = null, bd = 1e9; const cand = (id, label, x, z, r, kind, extra) => { const d = Math.hypot(x - this.x, z - this.z); if(d < r && d < bd){ bd = d; best = Object.assign({id, label, x, z, kind}, extra); } };
@@ -381,6 +394,7 @@ export class Game{
             }
             // パレードを 見る
             const ps = this.paradeState();
+            if(ps.on) this.paradePush(ps.k);   // 山車（だし）が ひとの からだを とおりぬけない
             this.watch = 0;   // パレードは スタンプに かぞえない
             wvTick(this); if(ps.on && !this._pshow){ this._pshow = true; this.ui.toast("🎉 ドリーム・パレードが はじまったよ！ ひろばに あつまれ！"); this.sfx("fan"); } if(!ps.on) this._pshow = false;
             if(this.t - (this._sv || 0) > 10){ this._sv = this.t; this.save(); }

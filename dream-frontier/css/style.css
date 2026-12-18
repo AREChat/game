@@ -169,12 +169,19 @@ body.riding #engineTag{display:none}
    たて：うえ＝（テレポ・オート／メニュー）の列→ のりものの ひょうじ→ ★ ヒント／字幕は したの ボタンの うえ ／ したの ボタン＝ E・はしる・おりる */
 body.touch.riding #areOffFab{display:none!important}
 @media(orientation:portrait){
+ body.touch{--are-upd-top:76px}   /* 「🔄 更新」は 左うえの「つぎの もくてき」ふきだしの 下へ（かさなっていた：2026-12-19） */
+ #hud{padding-right:76px}
+ #hud .pill:not(#hudObj){white-space:nowrap}   /* 「0 / 11」「10000」が 2ぎょうに わかれて 見えた */
+ #hudObj{font-size:10.5px;line-height:1.3;padding:4px 10px;white-space:normal}
+ body.touch #bMenu{width:50px;height:50px;font-size:10px;line-height:1.1;white-space:nowrap;padding:0;text-align:center}   /* 「メニュー」が 2ぎょうに おりかえして 見切れた（スマホ たて：2026-12-19） */
+ body.touch.riding #arePwaUpdBtn{display:none!important}   /* のりものの 中は「更新」を かくす（「自動」ボタンに かさなった。おりれば また 出る） */
  body.touch.riding #bExit{right:112px;bottom:96px;width:56px;height:56px;font-size:13px}
  body.touch.riding #dfTools{top:62px;right:76px;bottom:auto;flex-direction:row;gap:6px}
  body.touch.riding.x-mod #toast{left:108px;right:80px;top:8px;transform:none!important;width:fit-content;max-width:none;margin:0 auto;max-height:52px;overflow:hidden;font-size:10.5px;line-height:1.3;padding:3px 10px}
  body.touch.riding #dfTools button{min-height:34px;padding:5px 9px;font-size:12px}
- body.touch.riding #rideHud{bottom:auto;top:112px;left:10px;right:80px;padding:0;gap:6px;flex-wrap:wrap;justify-content:flex-start;font-size:13px}
+ body.touch.riding #rideHud{bottom:auto;top:124px;left:10px;right:80px;padding:0;gap:6px;flex-wrap:wrap;justify-content:flex-start;font-size:13px}   /* 日づけボタン（〜120px）に かさならない 高さ */
  body.touch.riding #rideHud span{background:rgba(20,20,40,.55);border-radius:10px;padding:3px 10px}
+ body.touch .xsk[style*="top:136px"],body.touch .xsk[style*="top: 136px"]{top:148px!important}   /* 右うえの 「かい／スピード」ひょうじ（〜142px）に かさならないよう、ナレーションを とばす ボタンを すこし さげる */
  body.touch .xtop{max-width:calc(100vw - 96px)}
  body.touch .xhint{left:10px!important;right:96px!important;bottom:156px!important;width:auto!important;max-width:none!important;transform:none!important;font-size:12px!important;line-height:1.3}
  body.touch .xcap,body.touch.riding #dfCap{left:50px!important;right:10px!important;width:auto!important;transform:none!important;bottom:236px!important}
@@ -206,3 +213,6 @@ body.touch .xfol{max-width:calc(100vw - 260px)!important;white-space:nowrap;over
 @media(orientation:portrait){ body.touch .xhint{max-width:calc(100vw - 150px)!important} }
 /* 字幕：ことばの とちゅうで 改行して 1もじだけ 次の行に のこらない ように（2026-12-19） */
 #dfCap span,.xcap,.xcap span{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+/* パソコンの 小さな まど（640pxくらい）でも、字幕・操作ヒントが 右の ボタン（📷・🙌・自動）に かさならない よう はばを おさえる（2026-12-19） */
+body:not(.touch) #dfCap{width:min(calc(100vw - 190px),720px)!important}
+body:not(.touch).riding .xhint{max-width:calc(100vw - 300px);margin-left:auto;margin-right:auto}

@@ -8,7 +8,8 @@
     window.__dfDev = dev;
     // 電波バッジ（📶 5G など）は、ドリーム・フロンティアでは 季節の おしらせ・のりものの 見出しや 上の バー・ライド名などの もじと かさならない ばしょへ よける（2026-12-13）
     //   ほかの ボタン（ホームへ など）の うごきは かえない。しくみは ../shared/are-dock.js の AREFloatAvoid
-    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,.xh,.xbig,.xpill,.xmap"};
+    //   ⚙（設定）ボタンも、のりものの 左うえの 表示（スピード・ならび時間など）の うえに のらない ばしょへ よける（スマホ たてで かさなっていた 2026-12-19）
+    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,.xh,.xbig,.xpill,.xmap", areGear: ".xh,.xpill,.xmap,#rideName,#rideInfo"};
     if(!dev){
         addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
         addEventListener("keydown", function(e){ var k = e.key, c = e.ctrlKey || e.metaKey; if(k === "F12" || (c && e.shiftKey && /^[ijcIJC]$/.test(k)) || (c && /^[uU]$/.test(k))){ e.preventDefault(); e.stopPropagation(); } }, true);

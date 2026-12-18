@@ -17,6 +17,9 @@ const CSS = `
 .xh.xtop:not(.xfol){top:8px!important}
 .xh .sc{font-size:clamp(18px,3.4vw,30px);letter-spacing:.04em}
 .xh small{font-size:clamp(10px,1.7vw,13px);font-weight:700;opacity:.9}
+/* スマホ よこ（高さ が みじかい）では 見出しを ひとまわり ちいさく ひきしめる：2ぎょうめが「ボタン設定」に かさなっていた 2026-12-19 */
+@media(max-height:620px){.xbig{top:max(20%,124px)!important}}   /* 左うえの 「ボタン設定」「日づけ」に かさならない 高さまで さげる */
+@media(max-height:520px){.xh .sc{font-size:clamp(16px,3vw,26px);line-height:1.1}.xh small{line-height:1.2}}
 .xpill{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(10,14,40,.62);border:2px solid rgba(255,255,255,.55);margin:2px}
 .xbig{position:fixed;left:0;right:0;text-align:center;font-weight:900;text-shadow:0 3px 10px #000;pointer-events:none}
 .xbar{position:fixed;left:12px;right:12px;top:6px;height:7px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;pointer-events:none}
@@ -42,6 +45,16 @@ export function root(){
 export function clearRoot(){ const r = document.getElementById("xRoot"); if(r) r.innerHTML = ""; }
 export function el(tag, cls, html, style){
     const e = document.createElement(tag); if(cls) e.className = cls; if(html !== undefined) e.innerHTML = html; if(style) e.style.cssText = style; return e;
+}
+/* 大きな 中央ひょうじ（.xbig）の ことばを 入れ、1ぎょうで 画面に おさまる 大きさに そろえる（2ぎょうに 割れて 見切れていた：2026-12-19）。ことばが かわった ときだけ はかる */
+export function setBig(e, text){
+    if(!e) return; text = text == null ? "" : String(text);
+    if(e._bt === text) return; e._bt = text; e.textContent = text; if(!text) return;
+    if(e._fs == null) e._fs = e.style.fontSize || "";
+    e.style.whiteSpace = "nowrap"; e.style.fontSize = e._fs;
+    const vw = window.innerWidth || 640, base = parseFloat(getComputedStyle(e).fontSize) || 40, lim = vw * .92;
+    let w = 0; try{ const rg = document.createRange(); rg.selectNodeContents(e); w = rg.getBoundingClientRect().width; }catch(_e){ w = e.scrollWidth; }
+    if(w > lim) e.style.fontSize = Math.max(16, base * lim / w).toFixed(1) + "px";
 }
 export const bodyOn = (k, on) => { const cl = document.body.classList; cl.toggle("x-" + k, !!on); cl.toggle("x-mod", [...cl].some((c) => /^x-/.test(c) && c !== "x-mod")); };   // x-mod ＝ のりもの モジュールが うごいている あいだ（上の コイン バーを かくして タイトルと かさねない）
 export const isTouch = () => document.body.classList.contains("touch");

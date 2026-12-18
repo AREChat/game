@@ -1,7 +1,7 @@
 // ===== やりすぎアドベンチャー（ぼくの いちばん ながい たんじょうび・ダーク・ライド）=====
 //  あさ 40ど → つよい かぜ → ぐるぐる おなか → オフィス → なぞなぞ 10もん → ケーキ → トイレへ ダッシュ → おふろ → ふゆの かみなり → さいこうの たんじょうび（約5ふん）
 //  せりふで すすむ ダーク・ライド。ぜんぶ オリジナル。むし・とり・さかな・うさぎは ひとつも でない。いまは 工事中（df-data.js の CLOSED）。
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash} from "./df-voice.js";
 import {WHO_OVR} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
@@ -229,7 +229,7 @@ function fxDyn(g, R, D, T, cam, zn){
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0, w = R.word;
-    h.big.textContent = cd > 0 && cd <= 3 ? String(cd) : (w ? w.text : (R.rt < 1 ? "しゅっぱつ！" : "")); h.big.style.opacity = (cd > 0 && cd <= 3) || w || R.rt < 1 ? 1 : 0;
-    const z = R.zone; h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>🌡️ " + R.temp.toFixed(1) + "℃　🕒 " + (z ? z.clock : "") + "</small>" + (z && z.id === "riddle" ? "<br><small>🧩 せいかい " + R.gates + " / 10</small>" : "");
+    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (w ? w.text : (R.rt < 1 ? "しゅっぱつ！" : ""))); h.big.style.opacity = (cd > 0 && cd <= 3) || w || R.rt < 1 ? 1 : 0;
+    const z = R.zone; h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>🌡️ " + R.temp.toFixed(1) + "℃　🕒 " + (z ? z.clock : "") + "</small>" + (z && z.id === "riddle" ? "<small>　🧩 " + R.gates + "/10</small>" : "");   /* 3ぎょうめに しない（スマホ よこで 「ボタン設定」に かさなった） */
     h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%";
 }
