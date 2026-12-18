@@ -57,6 +57,11 @@ export function extraEvents(Z){
     fx("storm", 8, "bossStorm"); at("storm", 30, "56"); fx("storm", 76, "beam"); at("storm", 80, "57"); at("storm", 90, "58");
     for(const o of [14, 40, 56, 70, 120, 136, 156, 172, 188]) fx("storm", o, "fball");
     at("finale", 12, "60"); fx("finale", 34, "word", "36.5℃ へいねつ！"); at("finale", 76, "59");
+    // ---- ふわっ！ ゼロＧの ふゆうかん（ながい ゆうえい）----
+    const zg = (z, off, dur, word) => { fx(z, off, "zg", dur); if(word) fx(z, off + 2, "word", word); };
+    zg("bed", 6, 4.5, "ふわぁ… ねつで ういてる…"); zg("meal", 30, 3.5); zg("gale", 104, 4.2, "ふわぁーっ！ 0G"); zg("gale", 170, 3.5);
+    zg("tummy", 62, 4.2, "ぷかぷか… 0G"); zg("office", 84, 5, "ふわふわ ２０００フィート"); zg("riddle", 150, 4, "うかんでる…！"); zg("cake", 64, 3.4, "てっぺんで ふわっ…");
+    zg("bath", 28, 7, "ぷかぷか ふゆうかん"); zg("storm", 140, 4.5, "ふわぁーっ！"); zg("finale", 8, 9, "とんでる みたい…！"); zg("finale", 62, 6);
     return E;
 }
 // そのほかの ふりつけの はつどう（main の fire から）。 ついか分の とき true
@@ -70,6 +75,7 @@ export function extraFire(g, R, e, C){
     if(k === "boostroll"){ R.roll0 = R.t; g.sfx("whoosh"); return true; }
     if(k === "spinfast"){ R.spinBoost = R.t; g.sfx("rumble"); return true; }
     if(k === "dive"){ R.dive = R.t; return true; }
+    if(k === "zg"){ R.zg = {t0: R.t, dur: e.n || 4, s0: R.s}; g.sfx("sparkle"); g.sfx("whoosh"); return true; }
     if(k === "digits"){ R.digT = R.t; return true; }
     if(k === "ring"){ R.ringT = R.t; return true; }
     if(k === "beam"){ R.beamT = R.t; return true; }
@@ -80,6 +86,7 @@ export function defeatBoss(R){ if(R.boss && R.boss.mode !== "dead" && R.boss.mod
 // ---------- 毎フレーム（ひのたまの あたり・ぶんかつ）----------
 export function extraUpdate(g, R, dt, zn, C){
     const t = R.t;
+    if(R.zg){ const u = t - R.zg.t0; R.zgE = sstep(.35, 1.4, u) * (1 - sstep(R.zg.dur - .8, R.zg.dur + .4, u)); if(u > R.zg.dur + 1.8) R.zg = null; } else R.zgE = 0;
     if(R.fb) for(const f of R.fb){ if(!f.hit && t - f.t0 > 1.15){ f.hit = true; const q = C.pos(f.sT, f.lat); f.at = q; const d = R.eye ? Math.hypot(q.x - R.eye[0], q.z - R.eye[2]) : 99; if(d < 28){ R.shake = Math.max(R.shake, .45 + (28 - d) / 60); g.sfx("crash"); } } }
     if(R.fb && R.fb.length > 12) R.fb = R.fb.filter((f) => t - f.t0 < 3);
     if(R.beamT !== undefined && !R.beamDone && t - R.beamT > 1.0){ R.beamDone = true; if(defeatBoss(R)){ R.mascot = {t0: t}; } }
@@ -91,6 +98,10 @@ export function extraCam(R, zn, S, s, t){
     if(R.dive !== undefined){ const u = (t - R.dive) / 2.6; if(u >= 0 && u <= 1){ o.pit -= Math.sin(Math.min(1, u * 1.4) * Math.PI * .9) * .34; o.fov += Math.sin(u * Math.PI) * 24; o.lift += Math.sin(u * Math.PI) * .18; } }
     if(R.spinBoost !== undefined){ const u = (t - R.spinBoost) / 5; if(u >= 0 && u <= 1) o.fov += Math.sin(u * Math.PI) * 12; }
     if(zn.id === "storm"){ const off = s - S.Z.storm.s0, back = sstep(30, 38, off) * (1 - sstep(96, 104, off)); o.yaw += back * Math.PI; o.roll += Math.sin(back * Math.PI) * .45 * (back > 0 && back < 1 ? 1 : 0); o.fov += Math.sin(back * Math.PI) * 6; }
+    // ふわっ：さいしょに ぎゅっと しずんで（G）、すっと ういて、ゆっくり ただよう
+    o.lift += Math.sin(t * .85) * .16; o.roll += Math.sin(t * .6) * .04; o.pit += Math.sin(t * .7 + 1) * .03;
+    if(R.zg){ const u = t - R.zg.t0, e = R.zgE || 0, sq = Math.sin(clamp(u / .6, 0, 1) * Math.PI) * (u < .7 ? 1 : 0);
+        o.lift += e * (1.25 + .45 * Math.sin(u * 1.7)) - sq * .38; o.pit += e * (.11 * Math.sin(u * 2.1) - .05); o.roll += e * Math.sin(u * 1.4 + .5) * .24; o.yaw += e * Math.sin(u * 1.1) * .2; o.fov += e * 13 - sq * 3; }
     return o;
 }
 
@@ -127,6 +138,14 @@ export function extraDyn(g, R, D, T, cam, zn, C){
     if(R.beamT !== undefined && bp && t - R.beamT < 1.6 && t - R.beamT >= 0){ const k = Math.min(1, (t - R.beamT) / .35); for(let i = 0; i <= 34; i++){ const u = i / 34 * k; glow(lerp(cam[0], bp.x, u), lerp(cam[1] - .3, bp.y + 2, u), lerp(cam[2], bp.z, u), 1.6 + Math.sin(T * 40 + i) * .5, [1, .95, .5], .9); } }
     // ミニ ねつ（ボスを たおした あとの マスコット）
     if(R.mascot){ const m = R.mascot, u = t - m.t0, q = pos(Math.min(s + 9 + Math.sin(u) * 1.5, S.N - 3), 3.6 + Math.sin(u * 1.3)), y = q.y + 2.4 + Math.sin(u * 2.4) * .4 + (zn.id === "finale" ? 0 : 1.2); D.push({m: "yr_netsu", x: q.x, y, z: q.z, yaw: Math.atan2(cam[0] - q.x, cam[2] - q.z), sx: 1.8, sy: 1.8, sz: 1.8}); glow(q.x, y + 1, q.z, 3, [1, .7, .4], .35); }
+    // ふわっ：ものや あわが ふわふわ うく
+    if(R.zg){ const u = t - R.zg.t0, e = clamp(R.zgE + (u < 4 ? .0 : 0), 0, 1), fade = 1 - sstep(R.zg.dur, R.zg.dur + 1.8, u), MODELS = ["yr_toast", "yr_egg", "yr_milk", "yr_apple", "yr_key", "yr_balloon", "yr_hat", "yr_umbrella"];
+        const dist = Math.max(R.v, 3) * R.zg.dur;
+        for(let i = 0; i < 16; i++){ const ss = Math.min(R.zg.s0 + 3 + (i / 16) * dist * 1.15, S.N - 3), lat = Math.sin(i * 2.3) * (2.6 + (i % 3) * 1.4) + (i % 2 ? 1 : -1) * 1.4, q = pos(ss, lat), rise = Math.max(0, u) * (.55 + (i % 4) * .15);
+            D.push({m: MODELS[i % MODELS.length], x: q.x, y: q.y + .5 + rise + Math.sin(T * 1.1 + i) * .3 + 1.2 * e, z: q.z, yaw: T * .7 + i, rx: Math.sin(T * .9 + i) * .8, sx: 1.2, sy: 1.2, sz: 1.2}); }
+        const pal = [[.8, .95, 1], [1, .85, .95], [.9, 1, .85], [1, 1, .8]];
+        for(let i = 0; i < 26; i++){ const a = i * 2.399 + T * .15, rr = 2 + (i % 5) * 1.1 + Math.sin(T * .6 + i) * .6, ph = (T * .18 + i * .137) % 1; glow(cam[0] + Math.cos(a) * rr * .9 + Math.sin(R.yawN || 0) * 0, cam[1] - 1.4 + ph * 6.5, cam[2] + Math.sin(a) * rr * .9, .7 + (i % 3) * .4, pal[i % 4], .55 * Math.min(1, fade) * Math.min(1, Math.sin(ph * Math.PI) * 2)); }
+        for(let i = 0; i < 10; i++){ const a = i * 1.7 + T * .3, ph = (T * .25 + i * .31) % 1; D.push({s: "star", x: cam[0] + Math.cos(a) * (3 + i % 3), y: cam[1] + Math.sin(T + i) * 1.2 + ph * 2, z: cam[2] + Math.sin(a) * (3 + i % 3), w: .9, h: .9, c: [1, .95, .6], a: .8 * fade}); } }
     switch(zn.id){
         case "bed": { for(let k = 0; k < 10; k++){ const ss = Z.bed.s0 + 6 + k * 9; if(Math.abs(ss - s) > 60) continue; for(const sd of [-1, 1]){ const q = pos(ss, sd * 8.3); for(let i = 0; i < 5; i++){ const u = (T * 1.6 + i * .2 + k * .13) % 1; glow(q.x + Math.sin(T * 5 + i + k) * .25, q.y + .4 + u * 5, q.z, (1 - u) * 1.8 + .3, [1, .35 + u * .5, .1], .7 * (1 - u * .6)); } } } break; }
         case "gale": { for(let i = 0; i < 12; i++){ const u = (T * .22 + i / 12) % 1, side = i % 2 ? 1 : -1, ss = s + 8 + u * 60, q = pos(ss, side * (14 - u * 26)); D.push({m: i % 3 === 0 ? "yr_hat" : "yr_umbrella", x: q.x, y: q.y + 3 + Math.sin(u * 9 + i) * 2.4 + u * 3, z: q.z, yaw: T * 3 + i, rx: T * 2 + i, sx: 1.4, sy: 1.4, sz: 1.4}); } break; }

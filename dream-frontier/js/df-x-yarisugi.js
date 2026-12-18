@@ -74,7 +74,7 @@ let SAVE_OVR = null;
 export const yarisugi = {
     build(K){ buildModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS}; },
     init(g, R, a){
-        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
+        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.zg = null; R.zgE = 0; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
         SAVE_OVR = {}; for(const k of Object.keys(NAMES)) SAVE_OVR[k] = WHO_OVR[k]; Object.assign(WHO_OVR, NAMES);
         R.A.env = "yar_cur"; R.A.music = "yarisugi"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "hall", null);
         preloadVoices(Object.keys(LINES).map((k) => "yar_" + k));
@@ -96,7 +96,7 @@ export const yarisugi = {
         // おんどけいの みずぎん
         { const z = Z.bed; R.merc = clamp((R.s - (z.s0 + 34)) / 28, 0, 1); }
         // ゾーンごとの ゆれ・うごき
-        if(zn.id === "gale" || zn.id === "storm") speedLines(R, clamp((R.v - 6) / 8, 0, 1) * .95, zn.id === "gale" ? "#ffffff" : "#c8c8ff"); else if(zn.id === "dash" || zn.id === "riddle" || zn.id === "tummy") speedLines(R, clamp((R.v - 6) / 8, 0, 1) * 1, "#ffffff"); else speedLines(R, 0);
+        if(zn.id === "gale" || zn.id === "storm") speedLines(R, (1 - (R.zgE || 0) * .9) * clamp((R.v - 6) / 8, 0, 1) * .95, zn.id === "gale" ? "#ffffff" : "#c8c8ff"); else if(zn.id === "dash" || zn.id === "riddle" || zn.id === "tummy") speedLines(R, (1 - (R.zgE || 0) * .9) * clamp((R.v - 6) / 8, 0, 1) * 1, "#ffffff"); else speedLines(R, 0);
         if(zn.id === "tummy"){ const k = clamp(Math.min(1, (R.s - zn.s0) / 14, (zn.s1 - R.s) / 14), 0, 1); R.spin = Math.sin(t * .9) * .32 * k; } else R.spin += (0 - R.spin) * clamp(dt * 3, 0, 1);   // くるくる まわさない：ゆったり ゆらゆら（めが まわらない）
         if(zn.id === "gale") R.shake = Math.max(R.shake, .14 + Math.max(0, Math.sin(t * 1.3)) * .1);
         if(zn.id === "dash") R.shake = Math.max(R.shake, .22);
@@ -131,7 +131,7 @@ export const yarisugi = {
         if(zn.id === "cake"){ const k = clamp((s - (S.Z.cake.s0 + 10)) / 40, 0, 1); pit += k * .12 * Math.sin(k * 3.14); }
         if(zn.id === "storm"){ roll += Math.sin(t * 1.7) * .05; const k = Math.max(0, 1 - (t - R.thunder) * 3); sh += k * .05; }
         const eye = [a[0] + Math.sin(t * 27) * sh, a[1] + 1.55 + Math.sin(t * 23 + 1) * sh + (zn.id === "dash" ? Math.abs(Math.sin(t * 8)) * .06 : 0), a[2] + Math.cos(t * 29) * sh * .6];
-        const xc = extraCam(R, zn, S, s, t); R.eye = eye;
+        const xc = extraCam(R, zn, S, s, t); R.eye = eye; eye[1] += xc.lift;
         { const IN = {gale: 1, tummy: .8, riddle: .75, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || .12, ar = clamp((t - START_WAIT) / 2, 0, 1) * IN;   // アームの ゆさぶり：かたむき・のめり・ふわっと
           xc.roll += (Math.sin(t * 1.9) * .2 + Math.sin(t * 3.3 + 1) * .09) * ar; xc.pit += (Math.sin(t * 1.4 + 2) * .07 + Math.sin(t * 2.7) * .03) * ar; eye[1] += Math.sin(t * 2.4) * .34 * ar; xc.yaw += Math.sin(t * 1.1 + .5) * .07 * ar;
           const j = R.jolt; if(j){ const u = t - j.t0; if(u < 1.3){ const e = Math.exp(-u * 3.4) * Math.sin(Math.min(u, .3) / .3 * Math.PI / 2); xc.pit -= .2 * e * j.k; xc.roll += j.dir * .26 * e * j.k; xc.yaw += j.dir * .14 * e * j.k; xc.fov += 9 * e * j.k; eye[1] -= .5 * e * j.k; } } } const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
