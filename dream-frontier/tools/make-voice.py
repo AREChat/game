@@ -49,10 +49,16 @@ def chunk_ph(txt):
         if out and m in "aieoɯ" and out[-1] == m and p.islower(): out[-1] = m + "ː"; continue
         out.append(m)
     return "".join(out)
+# 読みの 直し（2026-12-19）：かなだけだと pyopenjtalk が よみまちがえる ことばを、よみの ときだけ 漢字に する（字幕は そのまま）
+#   てきのふね→「てきの ふね」が「テキノーネ」／ふる ひを→「フルイヲ」／ひゃっかい ひいたら→「ヒャッカイ イイタラ」と 読まれて しまう
+READ_FIX = [("てきのふね", "てきの船"), ("ふるひを", "降る日を"), ("ひゃっかいひいたら", "百回引いたら"), ("ひゃっかいひいても", "百回引いても"), ("ひゃっかいひくと", "百回引くと")]
+def read_fix(seg):
+    for a, b in READ_FIX: seg = seg.replace(a, b)
+    return seg
 def phon(text):
     text = text.replace("　", " "); parts = re.split(r"([、。！？!?])", text); s = ""
     for i in range(0, len(parts), 2):
-        seg = re.sub(r"\s+", "", parts[i]); p = parts[i + 1] if i + 1 < len(parts) else ""
+        seg = read_fix(re.sub(r"\s+", "", parts[i])); p = parts[i + 1] if i + 1 < len(parts) else ""
         if seg: s += chunk_ph(seg)
         s += {"、": ", ", "。": ". ", "！": "! ", "!": "! ", "？": "? ", "?": "? ", "": " "}[p]
     return s.strip()
