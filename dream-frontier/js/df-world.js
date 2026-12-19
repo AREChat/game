@@ -108,8 +108,8 @@ export function buildWorld(){
     for(let i = 0; i < 40; i++){ const a = rnd() * 6.283, r0 = 18 + rnd() * 12, r = 20.5 + (r0 - 18) * (9.5 / 12); const x = Math.cos(a) * r, z = Math.sin(a) * r; if(Math.hypot(x - 0, z - 0) < 16) continue; const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][i % 4]; if(has(fn)){ prop(fn, x, z, 1.1); continue; } sph(S, x, .3, z, .35, ["#ff8ab0", "#ffd24a", "#ffffff", "#c88aff"][i % 4]); }
     for(let i = 0; i < 10; i++){ const a = i / 10 * 6.283; const x = Math.cos(a) * 22, z = Math.sin(a) * 22; if(has("lamp_plaza")) prop("lamp_plaza", x, z, 4.4); else { box(S, x, 0, z, .18, 3.4, .18, "#4a4a58"); sph(S, x, 3.6, z, .38, "#fff0b0"); } sph(GLOW, x, 3.9, z, has("lamp_plaza") ? .5 : 1.1, "#ffe9a0"); }
     // --- 外周の山（かべ）---
-    for(let i = 0; i < 40; i++){ const a = i / 40 * 6.283, r = 138 + rnd() * 6; const mx = Math.cos(a) * r * 1.0, mz = Math.sin(a) * r * .92, mr = 22 + rnd() * 10, mh = 28 + rnd() * 20, mn = ["mountain_a", "mountain_b", "mountain_c", "mountain_d"][(i * 3 + (i >> 2)) % 4];
-        if(has(mn)){ propW(mn, mx, mz, 96 + hv(i + 500) * 36, {y: -1, far: true}); continue; } cyl(S, mx, -2, mz, 0, mr, mh, ["#7a9a7a", "#8aa8c8", "#9a8ab8"][i % 3], 6); }
+    for(let i = 0; i < 40; i++){ const a = i / 40 * 6.283, r = 184 + rnd() * 8; const mx = Math.cos(a) * r * 1.0, mz = Math.sin(a) * r * .92, mr = 22 + rnd() * 10, mh = 28 + rnd() * 20, mn = ["mountain_a", "mountain_b", "mountain_c", "mountain_d"][(i * 3 + (i >> 2)) % 4];
+        if(has(mn)){ propW(mn, mx, mz, (96 + hv(i + 500) * 36) * 1.32, {y: -1, far: true}); continue; } cyl(S, mx, -2, mz, 0, mr, mh, ["#7a9a7a", "#8aa8c8", "#9a8ab8"][i % 3], 6); }
 
     // --- ムーンホイール ---
     { const a = ATTRACTIONS.find((x) => x.id === "wheel"); const [cx, cz] = a.c; for(const sx of [-1, 1]){ box(S, cx + sx * 3.0, 0, cz - 5, .6, a.cy + 1, .6, "#7a8ad8", 0, .35); box(S, cx + sx * 3.0, 0, cz + 5, .6, a.cy + 1, .6, "#7a8ad8", 0, -.35); } box(S, cx, a.cy - .3, cz, 6.4, .5, .5, "#4a5a98"); sol(cx, cz, 7);   /* 車輪を ひろげて、あしを そとへ（ゴンドラの カメラの すぐ よこを ふさいでいた：2026-12-19） */
@@ -388,6 +388,14 @@ export function buildWorld(){
     }
     // --- しあげ2a：水晶の 絵には あたりが なく、ひかる たま（グロー）の まんなかまで カメラが はいって 画面に 白い おびが 出た → 水晶に あたりを つける（2026-12-19）---
     for(const pr of PR){ if(!/^prop\/crystal_/.test(pr.img)) continue; let has2 = false; for(const so of solids){ if(Math.hypot(so.x - pr.x, so.z - pr.z) < so.r + .45){ has2 = true; break; } } if(!has2) sol(pr.x, pr.z, .9); }
+    // --- しあげ2b：街灯・かんばん柱・ごみ箱・ベンチ・木・岩の 立て絵にも あたりを つける（そばを とおると すりぬけて 見えた：2026-12-19）---
+    {
+        const RR = [[/^prop\/(lamp_|signpost|post_)/, .32], [/^prop\/trashcan/, .38], [/^prop\/bench/, .7], [/^prop\/(tree_|palm_)/, .6], [/^prop\/(rock_pillar|rock_big)/, .9]];
+        let added = 0;
+        for(const pr of PR){ if(pr.far) continue; const rule = RR.find((q) => q[0].test(pr.img)); if(!rule) continue; if(pr.x < -114 || pr.x > 114 || pr.z < -117 || pr.z > 107) continue;
+            let has2 = false; for(const so of solids){ if(Math.hypot(so.x - pr.x, so.z - pr.z) < so.r + .45){ has2 = true; break; } } if(!has2){ sol(pr.x, pr.z, rule[1]); added++; } }
+        if(typeof window !== "undefined") window.__dfSolPropAdded = added;
+    }
     // --- しあげ2：ゆかから たっている はしら（えんちゅう・えんすい）の あたりを 見た目に そろえる ---
     //  レールの ささえの はしらは あたりが なく すりぬけて カメラが はしらの なかに はいった／とがった とうは あたりが 小さくて ぎりぎりまで ちかよれた（2026-12-19）
     {
