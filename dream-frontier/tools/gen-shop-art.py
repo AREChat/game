@@ -68,3 +68,9 @@ if __name__ == "__main__":
     board("sign_open", ["ドリーム・", "フロンティア", "開園口　OPEN"], size=(780, 500), edge=(255, 106, 138, 255))
     board("sign_bag", ["手荷物けんさ"], size=(760, 220), edge=(70, 160, 255, 255)); board("sign_detector", ["きんぞくたんち"], size=(760, 220), edge=(120, 90, 220, 255))
     board("sign_gate", ["入園ゲート"], size=(700, 220), edge=(255, 170, 60, 255))
+    # 店の 中の かんばん（内装）
+    board("sign_exit", ["でぐち"], size=(560, 200), fill=(210, 255, 220, 255), edge=(40, 170, 90, 255))
+    board("sign_counter", ["ちゅうもん", "ここで どうぞ"], size=(640, 330), edge=(255, 106, 138, 255))
+    for sid, nm in [("resto_c", ["ガーデン・テラス"]), ("resto_g", ["きのこ", "しょくどう"]), ("resto_l", ["ブルー・ダイナー"]), ("resto_y", ["やりすぎ", "しょくどう"]), ("resto_e", ["スター・カフェ"]),
+                    ("toy", ["ドリーム・", "トイボックス"]), ("snack_sw", ["スイーツ"]), ("snack_bk", ["ベーカリー"]), ("gift", ["おみやげ"]), ("hat", ["ぼうし"])]:
+        board("sign_in_" + sid, nm, size=(900, 300 if len(nm) == 1 else 380))

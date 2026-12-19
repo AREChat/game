@@ -8,7 +8,7 @@ import {UI} from "./ui.js";
 import {Controls} from "./controls.js";
 import {Snd} from "./audio.js";
 import {ATTRACTIONS, SHOWN, STAMPS} from "./df-data.js";
-import {STAGE_LAYERS} from "./df-stages.js";
+import {STAGE_LAYERS} from "./df-stages.js"; import {INT_LAYERS} from "./df-x-shopint.js";
 import {preloadTexImages} from "./textures.js";
 import {preloadProps} from "./df-props.js";
 import {seasonFxInit} from "./df-x-seasonfx.js";
@@ -62,7 +62,7 @@ async function main(){
     window.__dfTp = openTp;
     seasonFxInit(game);
     let emaDt = .016, frames = 0, good = 0;
-    let last = performance.now(), started = false, acc = 0, curStage = null, lastBgm = null;
+    let last = performance.now(), started = false, acc = 0, curStage = null, curShop = null, lastBgm = null;
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
         let inp = controls.read(); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot)));
@@ -70,6 +70,7 @@ async function main(){
         else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
+        { const si = game.inShop ? game.inShop.id : null; if(si !== curShop){ if(curShop) for(const id of INT_LAYERS[curShop] || []) B.setHidden(id, true); if(si) for(const id of INT_LAYERS[si] || []) B.setHidden(id, false); curShop = si; } }
         const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg || sg === "qline"); }
         if(sg === "cheese" && window.__dfRoomVis){ const rv = game.ride && game.ride.V; window.__dfRoomVis(B, rv && rv.k != null ? rv.k : -1); }   // のっている へや いがいは かくす（となりの みちが みえない）   // 新アトラクションの 舞台は のっている あいだだけ 見せる
         const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); }
