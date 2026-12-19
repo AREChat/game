@@ -19,7 +19,7 @@ const scratch = {};
 const clamp01 = (v) => v < 0 ? 0 : v > 1.6 ? 1.6 : v;
 // env()：きせつの いろあいを のせた ゾーン（じぶんの きせつが ある ところは そのまま）
 export function seasonTint(key, z, g){
-    if(!z || OWN.has(key) || /^gh_|^ghost|^tower_cur$|^spl_cur$/.test(key)) return z;   // ほかで まいフレーム かえて いる ものは さわらない
+    if(!z || OWN.has(key) || /^gh_|^ghost|^tower_cur$|^spl_cur$|^yar_dark$/.test(key)) return z;   // ほかで まいフレーム かえて いる ものは さわらない
     const S = SEAFX[dfSeason(g)], sp = SPACE.has(key) ? .45 : 1;
     const sc = scratch[key] || (scratch[key] = {o: {}, fog: [0, 0, 0], amb: [0, 0, 0]}), o = sc.o;
     Object.assign(o, z); o.fog = sc.fog; o.amb = sc.amb;
