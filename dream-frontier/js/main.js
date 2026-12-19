@@ -72,6 +72,7 @@ async function main(){
         game.update(dt, inp); ui.hud(game);
         { const si = game.inShop ? game.inShop.id : null; if(si !== curShop){ if(curShop) for(const id of INT_LAYERS[curShop] || []) B.setHidden(id, true); if(si) for(const id of INT_LAYERS[si] || []) B.setHidden(id, false); curShop = si; } }
         const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; if(B.showProps) B.showProps(!sg || sg === "qline"); }
+        if(window.__dfYarVis) window.__dfYarVis(B, sg);   // やりすぎアドベンチャーの もよう（3つ）の きりかえ
         if(sg === "cheese" && window.__dfRoomVis){ const rv = game.ride && game.ride.V; window.__dfRoomVis(B, rv && rv.k != null ? rv.k : -1); }   // のっている へや いがいは かくす（となりの みちが みえない）   // 新アトラクションの 舞台は のっている あいだだけ 見せる
         const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); }
         B.frame(game.camera(), game.env(), game.dyn(game.t), game.t);

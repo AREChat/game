@@ -5,8 +5,9 @@ import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, setBig} from "./df-
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash} from "./df-voice.js";
 import {WHO_OVR} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
-import {course, zoneAtS, pos, buildModels, buildStage, GATES} from "./df-x-yarisugi-art.js";
+import {course, zoneAtS, pos, buildModels, buildStage, GATES, movieScreen, buildMovieModels} from "./df-x-yarisugi-art.js";
 import {YAR_LINES as LINES} from "./df-x-yarisugi-lines.js";
+import {PAL} from "./df-x-yarisugi-dark.js";
 import {aheadDyn} from "./df-ahead.js";
 import {buildExtraModels, extraEvents, extraFire, extraUpdate, extraCam, extraDyn, bossPos} from "./df-x-yarisugi-fx.js";
 import {dropInit, speedLines, waveWall, confetti, heartbeat} from "./df-x-dropfx.js";
@@ -23,12 +24,18 @@ const ENV = {
     riddle: {fog: [.02, .015, .07], near: 14, far: 104, amb: [.46, .4, .9], light: [.4, .3, .8]},
     cake: {fog: [.34, .25, .12], near: 24, far: 140, amb: [.98, .84, .62], light: [.6, .7, .4]},
     dash: {fog: [.05, .09, .1], near: 20, far: 124, amb: [.72, .9, .86], light: [.4, .8, .7]},
+    dark: {fog: [.003, .004, .015], near: 60, far: 210, amb: [.13, .13, .22], light: [.1, .1, .2]},
     bath: {fog: [.82, .9, .98], near: 12, far: 85, amb: [.84, .92, 1], light: [.4, .6, .8]},
     storm: {fog: [.02, .05, .16], near: 18, far: 120, amb: [.42, .52, .92], light: [.3, .4, .8]},
     finale: {fog: [.3, .18, .1], near: 30, far: 180, amb: [1, .86, .66], light: [.7, .6, .4]}
 };
-const BASE_V = {gate: 3.2, bed: 3.6, meal: 3.6, gale: 12.5, tummy: 10, office: 4.2, riddle: 8, cake: 4.0, dash: 15.5, bath: 3.6, storm: 12.5, finale: 3.6, exit: 2.6};   // はげしく：かぜ・おなか・ダッシュ・あらしは ぐんと はやく
-let SIM = null, DOLLS = [];
+const BASE_V = {gate: 3.2, bed: 3.6, meal: 3.6, gale: 12.5, tummy: 10, office: 4.2, riddle: 8, cake: 4.0, dash: 15.5, bath: 3.6, movie: 2.4, storm: 12.5, finale: 3.6, exit: 2.6};   // はげしく：かぜ・おなか・ダッシュ・あらしは ぐんと はやく
+let SIM = null, DOLLS = [], PAT = 0, LASTPAT = -1;
+const TINT = [[1, 1, 1], [1.35, .95, .7], [1.05, .8, 1.35]];   // もよう ごとの いろあい（きり・あかり）
+// もよう（3つ）の かざり レイヤーを、のっている あいだだけ 1つ ひょうじ（main.js の まいフレームから）
+let VIS_KEY = -2;
+window.__dfYarVis = (B, sg) => { const key = sg === "yarisugi" ? PAT : -1; if(key === VIS_KEY) return; VIS_KEY = key;
+    ["a", "b", "c"].forEach((k, i) => { for(const n of ["solid", "ground", "glow", "cloud"]) try{ B.setHidden("yarisugi_" + k + "_" + n, key !== i); }catch(_e){} }); };
 function ensure(){
     if(SIM) return SIM;
     const Cs = course(), N = Math.ceil(Cs.total), v = new Float32Array(N + 2), tm = new Float32Array(N + 2);
@@ -57,6 +64,7 @@ function events(){
     at("cake", 3, "29"); fx("cake", 40, "candle"); at("cake", 44, "30"); at("cake", 52, "31"); fx("cake", 60, "gurgle");
     at("dash", 40, "32"); fx("dash", 6, "word", "ダッシュ！"); fx("dash", 100, "door"); at("dash", 70, "33"); at("dash", 106, "34");
     at("bath", 3, "35"); at("bath", 20, "36"); fx("bath", 18, "throb"); at("bath", 38, "37");
+    at("movie", 2, "61"); at("movie", 50, "62"); at("movie", 94, "63");
     at("storm", 3, "38"); fx("storm", 24, "thunder"); at("storm", 52, "39"); fx("storm", 66, "thunder"); fx("storm", 82, "reveal"); at("storm", 112, "40"); fx("storm", 108, "thunder"); at("storm", 140, "41"); fx("storm", 150, "thunder"); fx("storm", 176, "thunder"); fx("storm", 198, "sunrise");
     at("finale", 3, "42"); fx("finale", 4, "party"); at("finale", 36, "43"); at("finale", 58, "44"); fx("finale", 64, "party"); fx("finale", 78, "party");
     at("exit", 6, "45"); at("exit", 20, "46");
@@ -64,7 +72,7 @@ function events(){
     return E.sort((a, b) => a.s - b.s);
 }
 function setEnv(R, k, dt){
-    const E = ENV[k] || ENV.hall, Zc = ZONES.yar_cur || (ZONES.yar_cur = JSON.parse(JSON.stringify(ENV.hall))), f = dt === null ? 1 : 1 - Math.exp(-dt * 1.6);
+    const E0 = ENV[k] || ENV.hall, tn = TINT[PAT] || TINT[0], E = Object.assign({}, E0, {fog: E0.fog.map((v, i) => Math.min(1, v * tn[i])), amb: E0.amb.map((v, i) => Math.min(1, v * (.5 + tn[i] * .5))), light: E0.light}), Zc = ZONES.yar_cur || (ZONES.yar_cur = JSON.parse(JSON.stringify(ENV.hall))), f = dt === null ? 1 : 1 - Math.exp(-dt * 1.6);
     for(const key of ["fog", "amb", "light"]) for(let i = 0; i < 3; i++) Zc[key][i] += (E[key][i] - Zc[key][i]) * f;
     Zc.near += (E.near - Zc.near) * f; Zc.far += (E.far - Zc.far) * f;
 }
@@ -73,9 +81,9 @@ const NAMES = {hiro: "ぼく", yuna: "ユウ", joe: "ジョー", baaya: "おか�
 let SAVE_OVR = null;
 
 export const yarisugi = {
-    build(K){ buildModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS, tAt: (q) => { const S = ensure(), i = clamp(Math.floor(q), 0, S.N - 1); return START_WAIT + lerp(S.tm[i], S.tm[i + 1], clamp(q - i, 0, 1)); }, zones: () => ensure().Z, total: () => ensure().N}; },
+    build(K){ buildModels(K); buildMovieModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS, tAt: (q) => { const S = ensure(), i = clamp(Math.floor(q), 0, S.N - 1); return START_WAIT + lerp(S.tm[i], S.tm[i + 1], clamp(q - i, 0, 1)); }, zones: () => ensure().Z, total: () => ensure().N}; },
     init(g, R, a){
-        ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.zg = null; R.zgE = 0; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
+        PAT = window.__yarPat !== undefined ? window.__yarPat : (PAT + 1 + Math.floor(Math.random() * 2)) % 3; ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.zg = null; R.zgE = 0; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
         SAVE_OVR = {}; for(const k of Object.keys(NAMES)) SAVE_OVR[k] = WHO_OVR[k]; Object.assign(WHO_OVR, NAMES);
         R.A.env = "yar_cur"; R.A.music = "yarisugi"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "hall", null);
         preloadVoices(Object.keys(LINES).map((k) => "yar_" + k));
@@ -83,12 +91,13 @@ export const yarisugi = {
         h.big = el("div", "xbig", "", "top:20%;font-size:clamp(34px,10vw,92px);color:#ffe27a;text-shadow:0 3px 8px #000"); h.stat = el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px);line-height:1.3"); h.bar = el("div", "xbar", "<i></i>", "top:6px");
         for(const e of [h.big, h.stat, h.bar]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🎂 やりすぎアドベンチャー　ぼくの いちばん ながい たんじょうびを まるごと たいけん！（約5ふん）", 4600);
+        g.ui.toast("🎂 やりすぎアドベンチャー　ぼくの いちばん ながい たんじょうびを まるごと たいけん！（約5ふん）　もよう：" + PAL[PAT].name, 4600);
     },
     update(g, R, dt, inp){
         const S = ensure(), Z = S.Z, t = R.t; R.rt = Math.max(0, t - START_WAIT);
         R.s = sAt(R.rt); R.v = t < START_WAIT ? 0 : vAt(R.s); R.frac = clamp(R.s / S.N, 0, 1); const zn = zoneAtS(R.s); R.zone = zn;
         setEnv(R, zn.id === "gate" && R.s > zn.s1 - 16 ? "mist" : (zn.env === "finale" && R.sun === 0 ? "finale" : zn.env), dt); R.shake = Math.max(0, R.shake - dt * 1.6);
+        ZONES.yar_dark = ZONES.yar_cur; R.A.env = zn.id === "movie" ? "yar_dark" : "yar_cur";   // まっくら えいがかんは ふゆの いろを たさない（おなじ きりの ものを べつの なまえで）
         if(zn.id !== R.zl){ R.zl = zn.id; if(t > 1) g.ui.toast("🕒 " + zn.clock + "　" + zn.name, 2600); }
         if(t < START_WAIT){ const b = Math.ceil(START_WAIT - t); if(R.cdb !== b){ R.cdb = b; if(b <= 3) g.sfx("clue"); } } else if(!R.cdgo){ R.cdgo = true; g.sfx("start"); }
         while(R.evi < R.ev.length){ const e = R.ev[R.evi]; const go = e.t !== undefined ? t >= e.t : (t >= START_WAIT && R.s >= e.s); if(!go) break; R.evi++; fire(g, R, e); }
@@ -138,12 +147,14 @@ export const yarisugi = {
           xc.roll += (Math.sin(t * 1.9) * .2 + Math.sin(t * 3.3 + 1) * .09) * ar; xc.pit += (Math.sin(t * 1.4 + 2) * .07 + Math.sin(t * 2.7) * .03) * ar; eye[1] += Math.sin(t * 2.4) * .34 * ar; xc.yaw += Math.sin(t * 1.1 + .5) * .07 * ar;
           const j = R.jolt; if(j){ const u = t - j.t0; if(u < 1.3){ const e = Math.exp(-u * 3.4) * Math.sin(Math.min(u, .3) / .3 * Math.PI / 2); xc.pit -= .2 * e * j.k; xc.roll += j.dir * .26 * e * j.k; xc.yaw += j.dir * .14 * e * j.k; xc.fov += 9 * e * j.k; eye[1] -= .5 * e * j.k; } } } const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
         // ---- レールの ない アーム：のりものが へやの なかを じゆうに とびまわる（よこ・たて・みまわし・ボスを みる）----
-        { const kf = clamp((t - START_WAIT) / 3, 0, 1) * clamp((S.N - 4 - s) / 14, 0, 1) * ({tummy: .35, dash: .55, bath: .75, gale: .85, office: .8}[zn.id] || 1), rt = [Math.cos(yaw), -Math.sin(yaw)];
+        { const kf = clamp((t - START_WAIT) / 3, 0, 1) * clamp((S.N - 4 - s) / 14, 0, 1) * ({tummy: .35, dash: .55, bath: .75, gale: .85, office: .8, movie: .3}[zn.id] || 1), rt = [Math.cos(yaw), -Math.sin(yaw)];
           const wx = (1.5 * Math.sin(t * .42) + .55 * Math.sin(t * .97 + 1)) * kf, dw = (1.5 * .42 * Math.cos(t * .42) + .55 * .97 * Math.cos(t * .97 + 1)) * kf;
           eye[0] += rt[0] * wx; eye[2] += rt[1] * wx; eye[1] += (.45 + .55 * Math.sin(t * .38) + .25 * Math.sin(t * .83 + 2)) * kf;
           xc.yaw += Math.atan2(dw, Math.max(v, 4)) * 1.4 + Math.sin(t * .31 + .7) * .3 * kf; xc.pit += Math.sin(t * .5 + 1) * .09 * kf;
           const bp = bossPos(R, C()); if(bp && bp.sc > .3){ const dx = bp.x - eye[0], dz = bp.z - eye[2], cy = yaw + xc.yaw; let rel = Math.atan2(dx, dz) - cy; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
             if(Math.abs(rel) < 1.4){ xc.yaw += rel * .45; const rp = Math.atan2(bp.y - eye[1], Math.hypot(dx, dz)) - (pit + xc.pit); xc.pit += clamp(rp, -.4, .4) * .35; } } }
+        if(zn.id === "movie"){ const M = movieScreen(), kk = clamp((s - S.Z.movie.s0) / 8, 0, 1) * clamp((S.Z.storm.s0 - 2 - s) / 10, 0, 1), dx = M.x - eye[0], dz = M.z - eye[2]; let rel = Math.atan2(dx, dz) - (yaw + xc.yaw); rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+            xc.yaw += clamp(rel, -1.5, 1.5) * .95 * kk; xc.pit += clamp(Math.atan2(M.y0 + 8.7 - eye[1], Math.hypot(dx, dz)) - (pit + xc.pit), -.4, .4) * .8 * kk; }
         return {eye, yaw: yaw + g.lookYaw + bedK * .38 + xc.yaw, pitch: pit + g.lookPitch + xc.pit, roll: roll + xc.roll, fov: fov + xc.fov};
     },
     dyn(g, R, D){
@@ -190,7 +201,7 @@ function fire(g, R, e){
     if(e.k === "word"){ word(R, e.n, 2.4); g.sfx("sparkle"); return; }
     if(e.k === "rise"){ g.sfx("rumble"); R.shake = Math.max(R.shake, .3); return; }
     if(e.k === "burst"){ fxFlash(.9, "#ffd8c0"); g.sfx("crash"); g.sfx("whoosh"); R.shake = Math.max(R.shake, 1); confetti(R, ["🔥", "✨", "🌡️", "💥"], 36, "burst"); word(R, "ドッカーン！", 2); return; }
-    if(e.k === "munch"){ g.sfx("pop"); confetti(R, ["🍞", "🥚", "🥛", "🍎", "😋"], 26, "burst"); return; }
+    if(e.k === "munch"){ g.sfx("pop"); confetti(R, ["😋", "✨", "🎉"], 26, "burst"); return; }
     if(e.k === "gust"){ g.sfx("whoosh"); R.shake = Math.max(R.shake, .6); waveWall(R, "#ffffff", true); return; }
     if(e.k === "gurgle"){ g.sfx("rumble"); R.shake = Math.max(R.shake, .5); confetti(R, ["💫", "🌀"], 14, "burst"); return; }
     if(e.k === "type"){ g.sfx("clue"); word(R, "カタカタカタ…", 2.6); return; }
@@ -226,8 +237,29 @@ function fxDyn(g, R, D, T, cam, zn){
         case "finale": case "exit": around(30, 10, 1.4, 8, .15, .4, [1, .85, .5], .8, "star", true);
             for(let b = 0; b < 4; b++){ const cyc = 3.6, u = ((T + b * .9) % cyc) / cyc, bi = Math.floor((T + b * .9) / cyc), r = ease(u) * 9, p = pos(Math.min(s + 30 + b * 8, S.N - 2), Math.sin(bi * 7.3 + b * 2.1) * 16), cc = [[1, .4, .6], [.4, .8, 1], [1, .85, .3], [.6, 1, .6]][(bi + b) % 4];
                 for(let i = 0; i < 16; i++){ const a = i / 16 * TAU; D.push({s: "star", x: p.x + Math.cos(a) * r * .5, y: 18 + r * Math.sin(a) - u * u * 4 + b, z: p.z + Math.sin(a) * r * .5, w: .9 * (1 - u * .5), h: .9 * (1 - u * .5), c: cc, a: .95 * (1 - u * .7)}); } } break;
+        case "movie": movieFilm(D, T, R); break;
         default: break;
     }
+}
+// ---- えいがかんの スクリーンに ながれる うちゅうの えいが（12びょうごとに 3まくを くりかえす）----
+function movieFilm(D, T, R){
+    const M = movieScreen(), cy = Math.cos(M.yaw), sy = Math.sin(M.yaw), act = (Math.floor(T / 12) + (PAT || 0)) % 3, k = (T % 12) / 12, d = -1.0, VC = 8.7;
+    const sp = (u, v, w, c, a, kind, dd) => { if(Math.abs(u) > 15.6 || v < .3 || v > M.h - .3 || a <= 0) return; const q = dd === undefined ? d : dd; D.push({s: kind || "glow", x: M.x + cy * u + sy * q, y: M.y0 + v, z: M.z - sy * u + cy * q, w, h: w, c, a: Math.min(1, a)}); };
+    for(let i = 0; i < 70; i++){ const an = i * 2.399, ph = (T * (act === 0 ? .3 : .16) + i / 70) % 1, r = ph * ph * 24; sp(Math.cos(an) * r * 1.2, VC + Math.sin(an) * r * .66, .3 + ph * 1.1, [.85, .92, 1], ph * 4, "star"); }   // ほしぼしが ながれる
+    for(let i = 0; i < 5; i++) sp(Math.sin(T * .07 + i * 1.7) * 11, VC + Math.cos(T * .05 + i * 2.3) * 5, 9 + (i % 3) * 3, [[.5, .3, 1], [.2, .6, 1], [1, .3, .7], [.2, .9, .8], [.6, .4, 1]][i], .16);   // ほしぐも
+    if(act === 0){ const u = -19 + k * 38, v = VC + Math.sin(k * 9.4) * 2.6 + 1;
+        if(u > -17 && u < 17) D.push({m: "yr_rocket", x: M.x + cy * u + sy * -1.8, y: M.y0 + v, z: M.z - sy * u + cy * -1.8, yaw: M.yaw + Math.PI / 2, rx: Math.sin(k * 9.4) * .25, sx: 2.6, sy: 2.6, sz: 2.6});
+        for(let j = 1; j < 9; j++) sp(u - 2.3 - j * 1.1, v + .5 + Math.sin(T * 9 + j) * .12, 2.4 - j * .2, [1, .6 + j * .04, .2], .7 - j * .07);
+        sp(-9, 13.5, 3.2, [.95, .95, .85], .8); sp(-8.2, 13.9, 2.4, [.75, .75, .7], .5); }
+    else if(act === 1){ const e = k * k * (3 - 2 * k), r = 1.8 + e * 5.6, pu = 5, pv = VC;
+        sp(pu, pv, r * 2.4, [1, .55, .22], .95); sp(pu - r * .2, pv + r * .2, r * 1.5, [1, .78, .4], .6); sp(pu + r * .35, pv - r * .3, r * 1.1, [.8, .35, .15], .5);
+        for(let i = 0; i < 30; i++){ const a = i / 30 * 6.283; sp(pu + Math.cos(a) * r * 1.9, pv + Math.sin(a) * r * .42 + Math.cos(a) * r * .25, .5 + r * .08, [.95, .88, .7], .8); }
+        for(let m2 = 0; m2 < 2; m2++){ const a = T * (.7 + m2 * .4) + m2 * 3; sp(pu + Math.cos(a) * r * 2.6, pv + Math.sin(a) * r * .9, 1.3 + m2 * .7, [.8, .9, 1], .9); } }
+    else { for(let c = 0; c < 2; c++){ const ph = (k * 2 + c * .5) % 1, hu = -17 + ph * 34 + c * 3, hv = 15 - ph * 12 - c * 2;
+            for(let j = 0; j < 14; j++) sp(hu - j * .75, hv + j * .45, 2.2 - j * .13, [.7, .9, 1], .8 - j * .055);
+            sp(hu, hv, 2.4, [1, 1, 1], 1); sp(hu, hv, 1.1, [1, 1, 1], 1, "star"); }
+        sp(-8, 6, 5, [.3, 1, .7], .3 + Math.sin(T) * .08); sp(9, 12, 7, [.9, .3, 1], .28 + Math.sin(T * .8) * .08);
+        { const u = 18 - k * 36, v = 4 + Math.sin(k * 6) * 1.2; if(u > -17 && u < 17) D.push({m: "yr_rocket", x: M.x + cy * u + sy * -1.8, y: M.y0 + v, z: M.z - sy * u + cy * -1.8, yaw: M.yaw - Math.PI / 2, sx: 1.3, sy: 1.3, sz: 1.3}); } }
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0, w = R.word;
