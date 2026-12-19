@@ -65,7 +65,7 @@ function curInfo(g){
 function frame(now){
     requestAnimationFrame(frame); const g = g0; if(!g || !vis) return;
     const t = now / 1000, dt = Math.min(.1, t - lastT || .016); lastT = t;
-    const c = cfg(), sea = dfSeason(g), inf = curInfo(g), off = c.saver || inf.id && ownRide(inf.id) || OWN.has(inf.env);
+    const c = cfg(), sea = dfSeason(g), inf = curInfo(g), off = c.saver || g.inShop || inf.id && ownRide(inf.id) || OWN.has(inf.env);
     const mode = dfMode(g);
     if(badge){ const on = mode > 0 && g.mode !== "ride"; badge.style.display = on ? "block" : "none"; if(on) badge.textContent = "📅 " + SEAFX[sea].ic + " " + SEAFX[sea].jp + "の ひづけ（⚙ で もどせます）"; }
     // のりこむ ときの ひとこと

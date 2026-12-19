@@ -5,7 +5,7 @@ import {queuePropFiles} from "./df-qthemes.js";
 const SIGNS = ["wheel", "drop", "randcoaster", "parade", "ghost", "splash", "safari", "ship", "cosmo", "sweets", "cheese"].map((i) => "prop/sign_" + i);
 // お店・入園口の 絵（dream-frontier/tools/gen-shop-art.py で つくる）：名ふだに 文字の 入った お店と、かんばん
 const SHOP_ART = ["stall_resto_c", "stall_toy", "stall_sweets", "stall_bake", "stall_gift", "stall_hat", "stall_ticket", "resto_grove", "resto_lagoon", "resto_yari", "resto_east"].map((n) => "bld/" + n)
-    .concat(["sign_open", "sign_bag", "sign_detector", "sign_gate"].map((n) => "prop/" + n));
+    .concat(["sign_open", "sign_bag", "sign_detector", "sign_gate", "sign_exit", "sign_counter", "sign_in_resto_c", "sign_in_resto_g", "sign_in_resto_l", "sign_in_resto_y", "sign_in_resto_e", "sign_in_toy", "sign_in_snack_sw", "sign_in_snack_bk", "sign_in_gift", "sign_in_hat"].map((n) => "prop/" + n));
 export const PROP_FILES = [
     "prop/tree_round", "prop/tree_cone", "prop/tree_puff", "prop/tree_bloom", "prop/tree_slim", "prop/bush_round",
     "prop/tree_indigo", "prop/tree_teal", "prop/tree_glow", "prop/tree_fruit", "prop/mushroom_big", "prop/fern_glow",
