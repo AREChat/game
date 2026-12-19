@@ -392,6 +392,7 @@ export function buildWorld(){
     }
     // --- しあげ2a：水晶の 絵には あたりが なく、ひかる たま（グロー）の まんなかまで カメラが はいって 画面に 白い おびが 出た → 水晶に あたりを つける（2026-12-19）---
     for(const pr of PR){ if(!/^prop\/crystal_/.test(pr.img)) continue; let has2 = false; for(const so of solids){ if(Math.hypot(so.x - pr.x, so.z - pr.z) < so.r + .45){ has2 = true; break; } } if(!has2) sol(pr.x, pr.z, .9); }
+<<<<<<< Updated upstream
     // --- しあげ2b：街灯・かんばん柱・ごみ箱・ベンチ・木・岩の 立て絵にも あたりを つける（そばを とおると すりぬけて 見えた：2026-12-19）---
     {
         const RR = [[/^prop\/(lamp_|signpost|post_)/, .32], [/^prop\/trashcan/, .38], [/^prop\/bench/, .7], [/^prop\/(tree_|palm_)/, .6], [/^prop\/(rock_pillar|rock_big)/, .9]];
@@ -400,6 +401,14 @@ export function buildWorld(){
             let has2 = false; for(const so of solids){ if(Math.hypot(so.x - pr.x, so.z - pr.z) < so.r + .45){ has2 = true; break; } } if(!has2){ sol(pr.x, pr.z, rule[1]); added++; } }
         if(typeof window !== "undefined") window.__dfSolPropAdded = added;
     }
+=======
+    // --- しあげ2b：あたりが ない 立て絵（街灯・岩の はしら・大きな岩・きのこ・やぶ・みちしるべ）にも あたりを つける（すりぬけ たいさく：2026-12-19）---
+    { const RX = /^prop\/(lamp_plaza|lamp_garden|lamp_lantern|signpost|rock_pillar|rock_big|mushroom_big|bush_round)$|^chara\/cos_egg_c_f$/, THIN = /lamp_|signpost/;
+        for(const pr of PR){ if(pr.far || !RX.test(pr.img)) continue;
+            const hw = pr.w ? pr.w / 2 : (pr.h / Math.max(.3, propAspect(pr.img))) / 2, r = THIN.test(pr.img) ? .32 : Math.max(.5, Math.min(2.2, hw * .7));
+            let cov = false; for(const so of solids){ if(Math.hypot(so.x - pr.x, so.z - pr.z) < so.r + .6){ cov = true; break; } }
+            if(!cov) sol(pr.x, pr.z, r); } }
+>>>>>>> Stashed changes
     // --- しあげ2：ゆかから たっている はしら（えんちゅう・えんすい）の あたりを 見た目に そろえる ---
     //  レールの ささえの はしらは あたりが なく すりぬけて カメラが はしらの なかに はいった／とがった とうは あたりが 小さくて ぎりぎりまで ちかよれた（2026-12-19）
     {
