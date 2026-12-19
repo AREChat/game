@@ -24,7 +24,7 @@ export function buildWorld(){
     const sol = (x, z, r) => solids.push({x, z, r});
     // 四角い たてもの・かべ：ふち に そって 円を ならべる（円が 1こ だけだと かどが あいて、かべの なかへ 入りこめた：2026-12-19）
     const solRect = (x0, z0, x1, z1, r, m) => { r = r || 2.2; m = m === undefined ? .3 : m; const ix0 = x0 - m + r, ix1 = x1 + m - r, iz0 = z0 - m + r, iz1 = z1 + m - r;
-        const nx = Math.max(1, Math.ceil((ix1 - ix0) / (r * 1.3))), nz = Math.max(1, Math.ceil((iz1 - iz0) / (r * 1.3)));
+        const nx = Math.max(1, Math.ceil((ix1 - ix0) / (r * .8))), nz = Math.max(1, Math.ceil((iz1 - iz0) / (r * .8)));
         for(let i = 0; i <= nx; i++){ const x = ix0 + (ix1 - ix0) * i / nx; sol(x, iz0, r); sol(x, iz1, r); }
         for(let k = 1; k < nz; k++){ const z = iz0 + (iz1 - iz0) * k / nz; sol(ix0, z, r); sol(ix1, z, r); } };
     const S = layer("solid").prims, G = layer("ground", {tex: "grass"}).prims, W = layer("paths", {tex: "cobble"}).prims;
@@ -411,11 +411,16 @@ export function buildWorld(){
     {
         for(const p of S){
             if(p.t !== "c" || p.y > 1.2 || p.h < 2.2) continue;
-            const rb = +p.rb || 0, rt = +p.rt || 0, rEye = rb + (rt - rb) * Math.max(0, Math.min(1, (1.6 - p.y) / p.h)); if(rEye < .12) continue;
+            const rb = +p.rb || 0, rt = +p.rt || 0, rEye = rb + (rt - rb) * Math.max(0, Math.min(1, (1.6 - p.y) / p.h)); if(rEye < .05) continue;
             let best = null, bd = 1e9; for(const so of solids){ const d = Math.hypot(so.x - p.x, so.z - p.z); if(d < bd){ bd = d; best = so; } }
             if(best && bd < Math.max(.9, rEye * .6)){ if(best.r < rEye + .2 && best.r < 4) best.r = rEye + .2; }   // おなじ ばしょの あたりが 小さければ ひろげる
             else if(!best || bd >= best.r + rEye + .1) sol(p.x, p.z, Math.max(.3, rEye + .2));   // あたりが ないものには つける
         }
+    }
+    // --- しあげ3：ほそい はしら（ちいさい 四角い 柱）にも あたりを つける（0.25m まで ちかよれて 画面に はしらが 大うつしに なった：2026-12-19）---
+    for(const p of S){
+        if(p.t !== "b" || p.y > 1.2 || p.h < 2.2 || Math.max(+p.w || 0, +p.d || 0) > 1.4 || Math.max(+p.w || 0, +p.d || 0) < .2 || p.ry) continue;
+        const r = Math.max(+p.w, +p.d) * .72 + .2; let has2 = false; for(const so of solids){ if(Math.hypot(so.x - p.x, so.z - p.z) < so.r + .15){ has2 = true; break; } } if(!has2) sol(p.x, p.z, r);
     }
     const layers = Object.values(Ls); return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -118, z1: 108}};
 }
