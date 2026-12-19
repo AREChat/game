@@ -22,6 +22,7 @@ import {BoardScene, boardInfo, DismountScene, dismountInfo} from "./df-board.js"
 import {pfxBurst} from "./df-x-parkfx.js"; import {SHOPS, SHOP_R, KIND_LABEL, bagOf} from "./df-x-shops.js"; import {openShop} from "./df-shop-ui.js"; import {enterShop, exitShop, shopMove, shopScan, shopDyn, shopOut, INT as SHOPINT} from "./df-x-shopint.js";
 // どうぶつ・おばけ・ほしのこ：絵（img/chara/<名前>_f|r|l|b.webp）が そろって いれば 絵で、なければ 今までの 手作りの 3D モデルで 出す
 const SPRITE_MODELS = {giraffe: 0, elephant: 0, fluffy: 0, lion: 0, ghost: .3, starkid: 0};   // 値：絵の 足もとを ずらす 高さ（モデルの 原点が 足もとでは ないもの）
+const WALK_FOG = {center: [42, 105], grove: [22, 76], lagoon: [32, 95], yarisugi: [34, 95]};   // あるく ときの きり（ちかく, とおく）。のりものの なかは そのまま
 
 const lerpv = (a, b, t) => a + (b - a) * t;
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -520,7 +521,7 @@ export class Game{
     }
     wheelAng(t, a){ return Math.PI + t / a.dur * TAU; }
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
-    env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } const zz = ZONES[z] || ZONES.center; return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }
+    env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
     stageName(){ return stageName(this); }
     bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheeseride0" || r.A.music === "cheeseride" || r.A.music === "cheeseride2" || r.A.music === "cheeseseason")) return r.A.music; if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）
         if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）

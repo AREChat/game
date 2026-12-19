@@ -426,11 +426,11 @@ export function buildWorld(){
     // --- エリアの かこい（2026-12-19）：いる エリアから ほかの エリアが なるべく 見えないように、エリアの さかいに 高い かきね（生けがき）を たてる ---
     //   みち・のりもの（コースターの 低い ところ）が とおる ところは あけて、みちには「エリアの もん」（なまえの かんばん つき）を たてる。
     {
-        const WH = 11, WT = 1.6, wpoly = [
+        const WH = 17, WT = 1.6, wpoly = [
             [[-50, 39], [-50, -34], [-40, -34], [-40, -124], [40, -124], [40, -34]],   // にし（ファンタジー・グローブ）と 入園口の にぎわい通り の かこい
             [[-50, 39], [48, 39], [48, 34], [98, 34], [98, -118]]];                      // みなみ（ブルー・ラグーン）と ひがし（やりすぎタウン）の かこい
         const sd = (px, pz, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; let t = L2 ? ((px - x0) * dx + (pz - z0) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x0 + dx * t), pz - (z0 + dz * t)); };
-        const trk = []; for(const a of ATTRACTIONS){ if(!a.pts || a.kind === "show") continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); if(t[1] < 12.5) trk.push([t[0], t[2]]); } }
+        const trk = []; for(const a of ATTRACTIONS){ if(!a.pts || a.kind === "show") continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); if(t[1] < WH + 2) trk.push([t[0], t[2]]); } }
         const nearRoad = (x, z) => { for(const r of ROADS) if(sd(x, z, r[0], r[1], r[2], r[3]) < r[4] / 2 + 1.8) return 1; return 0; };
         const nearTrk = (x, z) => { for(const q of trk) if(Math.abs(q[0] - x) < 5 && Math.abs(q[1] - z) < 5 && Math.hypot(q[0] - x, q[1] - z) < 5) return 1; return 0; };
         const wallPts = [], AN = {center: "sign_area_center", grove: "sign_area_grove", lagoon: "sign_area_lagoon", yarisugi: "sign_area_yari"};
@@ -453,7 +453,7 @@ export function buildWorld(){
                 const gw = Math.hypot(B.x - A.x, B.z - A.z); box(S, cx, WH + .2, cz, 1.0, .6, gw, "#7a5ad8", th); box(S, cx, WH + .8, cz, 1.2, .22, gw, "#ffd24a", th);
                 const za = zoneAt(cx + nx * 9, cz + nz * 9), zb = zoneAt(cx - nx * 9, cz - nz * 9);   // +nがわの エリア／-nがわの エリア
                 if(za !== zb){ for(const [zn, sgn] of [[zb, 1], [za, -1]]){ const im = AN[zn]; if(!im || !has(im)) continue; const yaw = Math.atan2(nx * sgn, nz * sgn);
-                    PR.push({img: "prop/" + im, x: cx + nx * sgn * .75, y: WH - 4.4, z: cz + nz * sgn * .75, h: 2.6, w: Math.min(9, gw * .95), yaw, keep: true}); } }
+                    PR.push({img: "prop/" + im, x: cx + nx * sgn * .75, y: 6.6, z: cz + nz * sgn * .75, h: 2.6, w: Math.min(9, gw * .95), yaw, keep: true}); } }
                 const gz = {x: cx, z: cz}; void gz; }
         }
         // かきねの うえに はみだす 木・かざりを とりのぞく
