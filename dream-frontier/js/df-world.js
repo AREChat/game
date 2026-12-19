@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {queueProps} from "./df-qthemes.js";
-import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf} from "./df-data.js";
+import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, ENTRY_DZ} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
 import {propReady, propAspect} from "./df-props.js";
@@ -183,6 +183,8 @@ export function buildWorld(){
         for(const side of [-1, 1]){ const off = (5.6 + rnd() * 2.6) * side; const x = P[0] + c * off, z = P[2] - sn * off; if(!clearOf(x, z, d)){ rnd(); rnd(); rnd(); rnd(); rnd(); continue; } if(P[1] < 6){ const r0 = .5 + rnd() * .4, r1 = 1.5 + rnd() * .9, hh = 2.6 + rnd() * 3.2, ci = (rnd() * 3) | 0; if(has("rock_pillar")) prop("rock_pillar", x, z, hh * 1.15); else cyl(S, x, 0, z, r0, r1, hh, ["#6a5a8a", "#5a5080", "#7a6a9a"][ci], 6); }
             if(rnd() < .4){ const ck = (rnd() * 4) | 0, col = ["#8ad8ff", "#c88aff", "#8affc8", "#ff8ad0"][ck], h = 1 + rnd() * 2.2, x2 = x - c * side * 1.4, z2 = z + sn * side * 1.4; const cn = ["crystal_blue", "crystal_violet", "crystal_mint", "crystal_rose"][ck]; if(has(cn)) prop(cn, x2, z2, h * 1.5); else cyl(S, x2, 0, z2, 0, .5, h, col, 5); sph(GLOW, x2, h * .6, z2, has(cn) ? .9 : 1.7, col); } } } }
     rails(ATTRACTIONS.find((x) => x.id === "splash"), S, {style: "trough"});
+    // みずうみの きしを はしる 水路（z=60 の あたり）：あるいて すりぬけないよう あたりを つける（のりばの まわりは ボートが はいるので あける：2026-12-19）
+    { const sp = pathOf(ATTRACTIONS.find((x) => x.id === "splash")); for(let q = 0; q < sp.total; q += 1.2){ const t = sp.at(q); if(t[2] > 57 && t[2] < 64.5 && Math.abs(t[0] - 12) > 6.5) sol(t[0], t[2], 1.2); } }
     rails(ATTRACTIONS.find((x) => x.id === "sky"), S, {style: "rails", color: "#ff6a4a"});   // スカイ・ライナー（ふっかつ）
     // スターゲイザー・スカイフォール：てんもんだいの とう（ふっかつ。ドームと ほしの ひかり つき）
     { const a = ATTRACTIONS.find((x) => x.id === "drop"), [cx, cz] = a.c, H = a.H;
@@ -307,6 +309,7 @@ export function buildWorld(){
     if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -69.5, h: 11, w: 20, yaw: 0, two: true}); sol(86, -69.5, 7); }   // コスモクルーズの 基地（のりばの うしろ）
     if(propReady("chara/cos_egg_a_f")){ PR.push({img: "chara/cos_egg_a_f", x: 76, y: 0, z: -85, h: 9, w: 7.4, yaw: 0, two: true}); sol(76, -85, 3.4); if(propReady("chara/cos_egg_b_f")) PR.push({img: "chara/cos_egg_b_f", x: 70.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); if(propReady("chara/cos_egg_c_f")) PR.push({img: "chara/cos_egg_c_f", x: 81.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); }
     shift(MC2, CO[0], CO[1]);   // ほしのたまご の のりばの めじるし（おおきな たまごの 絵）
+    const ENT0 = mark();
     // --- 入園の 動線（2026-12-10）：ゲートの そと ─ 荷物検査（z=50）→ 入園ゲート（z=41）→ ゲートの 門（z=30）。まんなかの レーンは あけてある ---
     { const staff = (x, z, c) => { box(S, x, 0, z, .7, 1.2, .45, c); sph(S, x, 1.65, z, .3, "#f6d2b0"); box(S, x, 1.85, z, .7, .22, .6, c); sol(x, z, .5); };
       for(const sx of [-1, 1]){
@@ -357,7 +360,8 @@ export function buildWorld(){
       for(let i = 0; i <= 10; i++){ const t = i / 10, x = -9.6 + t * 19.2, y = 7.2 - Math.sin(Math.PI * t) * 1.6; sph(S, x, y, 54.6, .22, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff"][i % 5]); sph(GLOW, x, y, 54.6, .34, ["#ffe0e0", "#fff3b0", "#d8ffd8", "#d8f4ff", "#ecdcff"][i % 5]); }
       sph(GLOW, 0, 11.6, 54.6, 1.1, "#fff0a0"); for(let i = 0; i < 10; i++){ const a = i / 10 * 6.283; sph(GLOW, Math.cos(a) * 1.7, 11.6 + Math.sin(a) * 1.7, 54.6, .3, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff"][i % 5]); }
     }
-    if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [36, 43, 52]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
+    shift(ENT0, 0, ENTRY_DZ);   // 入園口まるごと（チケット・荷物検査・きんぞくたんち・ゲート・アーチ）を みなみの 水路・のりばから はなす（アトラクションに かぶらない：2026-12-19）
+    if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [37.5, 51]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
     if(has("trashcan")) for(const [x, z] of [[-21, 1.5], [21, 1.5], [-3.5, 20], [3.5, 20]]){ prop("trashcan", x, z, 1.4); shadow(x, z, .7); sol(x, z, .5); }
     if(has("balloons")) for(const [x, z] of [[-6.5, -9.5], [6.5, -9.5], [-3.2, 29], [3.2, 29]]){ prop("balloons", x, z, 3.3); }
     if(has("reeds")) for(let i = 0; i < 18; i++){ const a = (i + .5) / 18 * 6.283; const x = Math.cos(a) * 23.6, z = 79 + Math.sin(a) * 14; if(Math.sin(a) > .5 && Math.abs(x) < 9) continue; prop("reeds", x, z, 1.8 + hv(i + 80) * .5); }
@@ -369,7 +373,7 @@ export function buildWorld(){
         const KEEP = /board_station|bld\/|cloud|mountain|lamp|bench|signpost|trashcan|balloons/;
         const samples = [];
         for(const a of ATTRACTIONS){ if((a.kind !== "track" && a.id !== "splash") || !a.pts) continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); samples.push([t[0], t[1], t[2]]); } }
-        const removed = []; const CLEARS = SHOP_CLEAR.concat([{x: -9, z: 57.4, r: 5}, {x: -15.5, z: 57.4, r: 4.5}, {x: 0, z: 54.6, r: 8}]);   // 入園口（チケットうりば・アーチ）も
+        const removed = []; const CLEARS = SHOP_CLEAR.concat([{x: -9, z: 57.4 + ENTRY_DZ, r: 5}, {x: -15.5, z: 57.4 + ENTRY_DZ, r: 4.5}, {x: 0, z: 54.6 + ENTRY_DZ, r: 8}]);   // 入園口（チケットうりば・アーチ）も
         // ムーンホイール：ゴンドラ（カメラ）の とおる まるい みちの すぐ そばの 木・花だんも のぞく（ゴンドラの まえを ふさいで 画面が みどり いっぱいに なった：2026-12-19）
         const wheelS = []; { const wa = ATTRACTIONS.find((q) => q.id === "wheel"); if(wa) for(let k = 0; k < 64; k++){ const ang = k / 64 * 6.2832; wheelS.push([wa.c[0], wa.cy + Math.cos(ang) * wa.R - .7, wa.c[1] + Math.sin(ang) * wa.R]); } }
         for(let i = PR.length - 1; i >= 0; i--){

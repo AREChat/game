@@ -4,7 +4,7 @@
 //  ・入園口：アーチの にじ・ちょうちんの チェイス・ゲートの サーチライトと はなび・ゲートを とおる ときの ファンファーレ。
 //  ・おもちゃ屋：ふうせんが ぷかぷか／にじの わっか／ぽんっと はじける しかけ。
 //  ・レストラン：えりあごとに ちがう（きのこの ほうし・ブルーの あわ・やりすぎの ほのお と はなび・スターの ながれぼし・ガーデンの みずしぶき）。
-import {SHOPS} from "./df-x-shops.js";
+import {SHOPS} from "./df-x-shops.js"; import {ENTRY_DZ} from "./df-data.js";
 
 const TAU = Math.PI * 2, sn = Math.sin, cs = Math.cos;
 const hv = (i) => { let v = Math.imul(i + 1, 2654435761) >>> 0; v ^= v >>> 15; v = Math.imul(v, 2246822519) >>> 0; v ^= v >>> 13; return (v >>> 0) / 4294967296; };
@@ -103,25 +103,25 @@ function restoFx(D, sh, F, T, near){
 function gateFx(D, g, T, dist){
     const near = dist < 70, entry = !!g.entry;
     if(!near){   // とおくでは 2ほんの ひかりの はしら
-        for(const x of [-6.2, 6.2]) for(let i = 0; i < 5; i++) glow(D, x, 8 + i * 4, 54.6, 2.2, [1, .85, .4], .3 - i * .04);
+        for(const x of [-6.2, 6.2]) for(let i = 0; i < 5; i++) glow(D, x, 8 + i * 4, 54.6 + ENTRY_DZ, 2.2, [1, .85, .4], .3 - i * .04);
         return;
     }
     // ① 開園口の アーチ：にじの アーチ（あたまの うえに ひかりの つぶが ぐるぐる）
-    for(let i = 0; i < 26; i++){ const a = Math.PI * (i / 25), x = -cs(a) * 6.2, y = 6.2 + sn(a) * 3.6, on = (i / 26 + T * .5) % 1; glow(D, x, y, 54.6, .7 + .3 * sn(T * 6 + i), rainbow(i / 26 - T * .35), .55 + .45 * (on < .3 ? 1 : .4)); }
+    for(let i = 0; i < 26; i++){ const a = Math.PI * (i / 25), x = -cs(a) * 6.2, y = 6.2 + sn(a) * 3.6, on = (i / 26 + T * .5) % 1; glow(D, x, y, 54.6 + ENTRY_DZ, .7 + .3 * sn(T * 6 + i), rainbow(i / 26 - T * .35), .55 + .45 * (on < .3 ? 1 : .4)); }
     // ② よこの ちょうちん チェイス（アーチの はりの うえと した）
-    for(let i = 0; i < 17; i++){ const x = -6 + i * .75, on = ((i / 17 - T * .8) % 1 + 1) % 1; glow(D, x, 3.05, 54.1, .38, on < .2 ? [1, 1, .8] : rainbow(i / 17 + T * .4, .8), on < .2 ? 1 : .55); glow(D, x, 2.5, 54.1, .3, rainbow(i / 17 - T * .4, .8), .4 + .4 * sn(T * 5 + i)); }
+    for(let i = 0; i < 17; i++){ const x = -6 + i * .75, on = ((i / 17 - T * .8) % 1 + 1) % 1; glow(D, x, 3.05, 54.1 + ENTRY_DZ, .38, on < .2 ? [1, 1, .8] : rainbow(i / 17 + T * .4, .8), on < .2 ? 1 : .55); glow(D, x, 2.5, 54.1 + ENTRY_DZ, .3, rainbow(i / 17 - T * .4, .8), .4 + .4 * sn(T * 5 + i)); }
     // ③ ほしの シャワー（アーチの まんなかから ふる）
-    for(let i = 0; i < 16; i++){ const ph = (T * .45 + i / 16) % 1, x = (hv(i + 11) - .5) * 9; star(D, x + sn(T + i) * .4, 6.5 - ph * 6, 54.6 + (hv(i + 50) - .5) * 1.5, .42, rainbow(i / 16 + T * .2), sn(ph * 3.14) * .95); }
+    for(let i = 0; i < 16; i++){ const ph = (T * .45 + i / 16) % 1, x = (hv(i + 11) - .5) * 9; star(D, x + sn(T + i) * .4, 6.5 - ph * 6, 54.6 + ENTRY_DZ + (hv(i + 50) - .5) * 1.5, .42, rainbow(i / 16 + T * .2), sn(ph * 3.14) * .95); }
     // ④ チケットうりばの ネオン：ちかちか と はじける ほし
-    for(const bx of [-9.2, -15.6]){ for(let i = 0; i < 12; i++){ const a = i / 12 * TAU + T * 1.4; glow(D, bx + cs(a) * 2.8, 4 + sn(a) * 2.6, 56.6, .42, PAL[i % PAL.length], .45 + .45 * sn(T * 7 + i)); } star(D, bx, 6.8 + sn(T * 3) * .3, 57.4, .9, [1, .9, .4], .75 + .25 * sn(T * 5)); }
+    for(const bx of [-9.2, -15.6]){ for(let i = 0; i < 12; i++){ const a = i / 12 * TAU + T * 1.4; glow(D, bx + cs(a) * 2.8, 4 + sn(a) * 2.6, 56.6 + ENTRY_DZ, .42, PAL[i % PAL.length], .45 + .45 * sn(T * 7 + i)); } star(D, bx, 6.8 + sn(T * 3) * .3, 57.4 + ENTRY_DZ, .9, [1, .9, .4], .75 + .25 * sn(T * 5)); }
     // ⑤ 入園ゲート（z=30）：ふたつの サーチライト と ひかりの なみ
     for(const s of [-1, 1]){ const a = sn(T * .8 + s) * .5; for(let i = 0; i < 11; i++){ const r = 1.5 + i * 2.1; glow(D, s * 7 + s * -a * r * .55, 10 + r * .95, 30 - r * .12, 1.2 + i * .12, [1, .95, .7], .5 - i * .04); } glow(D, s * 7, 10.4, 30, 1.6, rainbow(T * .3 + s), .9); }
     for(let i = 0; i < 20; i++){ const x = -8.4 + i * .88, on = ((i / 20 + T * .6) % 1); glow(D, x, 11.8 + .6 * sn(T * 3 + i), 29.4, .45, rainbow(on + .1), .35 + .55 * on); }
     // ⑥ ゲートの うえで はなび（7びょうごと）
     { const P = 7, n = Math.floor(T / P), ph = T - n * P; if(ph < 3.2) drawBurst(D, {k: "fw", x: (hv(n) - .5) * 14, z: 30, y: 15 + hv(n + 1) * 5, t0: T - ph, h: hv(n + 2), r: 8.5}, T);
-      if(entry){ const P2 = 3.5, n2 = Math.floor((T + 1.7) / P2), ph2 = (T + 1.7) - n2 * P2; if(ph2 < 3.2) drawBurst(D, {k: "fw", x: (hv(n2 + 70) - .5) * 20, z: 40 + hv(n2) * 10, y: 13 + hv(n2 + 3) * 6, t0: T - ph2, h: hv(n2 + 9), r: 7}, T); } }   // 入園まえは もっと にぎやか
+      if(entry){ const P2 = 3.5, n2 = Math.floor((T + 1.7) / P2), ph2 = (T + 1.7) - n2 * P2; if(ph2 < 3.2) drawBurst(D, {k: "fw", x: (hv(n2 + 70) - .5) * 20, z: 40 + ENTRY_DZ + hv(n2) * 10, y: 13 + hv(n2 + 3) * 6, t0: T - ph2, h: hv(n2 + 9), r: 7}, T); } }   // 入園まえは もっと にぎやか
     // ⑦ 荷物検査・ゲートの うえの かがやき
-    for(const s of [-1, 1]){ glow(D, s * 9, 3.8, 50, 3.6, [1, .8, .5], .1 + .05 * sn(T * 2)); glow(D, s * 9, 3.3, 41, 3, [.7, 1, .8], .1 + .08 * sn(T * 2.3 + 1)); for(let i = 0; i < 6; i++){ const ph = (T * 1.1 + i / 6) % 1; glow(D, s * 4.3, .9 + .3 * sn(ph * 6), 48.6 + ph * 3.8, .38, [1, .9, .4], .75); } }   // コンベアを ながれる ひかりの にもつ
+    for(const s of [-1, 1]){ glow(D, s * 9, 3.8, 50 + ENTRY_DZ, 3.6, [1, .8, .5], .1 + .05 * sn(T * 2)); glow(D, s * 9, 3.3, 41 + ENTRY_DZ, 3, [.7, 1, .8], .1 + .08 * sn(T * 2.3 + 1)); for(let i = 0; i < 6; i++){ const ph = (T * 1.1 + i / 6) % 1; glow(D, s * 4.3, .9 + .3 * sn(ph * 6), 48.6 + ENTRY_DZ + ph * 3.8, .38, [1, .9, .4], .75); } }   // コンベアを ながれる ひかりの にもつ
 }
 
 export const parkfx = {
@@ -130,7 +130,7 @@ export const parkfx = {
         // --- イベント（ばくはつ）---
         if(g._pfx){ g._pfx = g._pfx.filter((e) => T - e.t0 < 3.3 && T >= e.t0 - .2); for(const e of g._pfx) drawBurst(D, e, T); }
         // --- 入園口（z=30〜60 の あたり）---
-        { const dist = Math.hypot(X - 0, Z - 46); if(dist < 120) gateFx(D, g, T, dist); }
+        { const dist = Math.hypot(X - 0, Z - (46 + ENTRY_DZ)); if(dist < 120) gateFx(D, g, T, dist); }
         // --- レストラン・おもちゃ屋 ---
         for(const sh of FANCY){
             const dx = X - sh.x, dz = Z - sh.z, d = Math.hypot(dx, dz), th = THEME[sh.id];
