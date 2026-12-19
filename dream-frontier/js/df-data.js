@@ -29,6 +29,8 @@ let _za = null;
 export const zoneAt = (x, z) => {
     if(Math.hypot(x, z) < 36) return "center";
     if(Math.abs(x) < 40 && z < -30 && z > -130) return "center";   // 入園口の にぎわい通り（きたの はし）
+    if(z < 39 && x < (z < -34 ? -40 : -50)) return "grove";   // エリアの かこい（生けがき）の そとがわ：にしは ファンタジー・グローブ
+    if(x > 98 && z < 34) return "yarisugi";   // ひがしは やりすぎタウン
     if(!_za) _za = ATTRACTIONS.filter((a) => a.board && a.area && a.kind !== "show").map((a) => [a.board.x, a.board.z, a.area]);
     let best = "center", bd = 1e9; for(const q of _za){ const d = Math.hypot(x - q[0], z - q[1]); if(d < bd){ bd = d; best = q[2]; } }
     return best;
