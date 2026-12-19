@@ -216,3 +216,38 @@ body.touch .xfol{max-width:calc(100vw - 260px)!important;white-space:nowrap;over
 /* パソコンの 小さな まど（640pxくらい）でも、字幕・操作ヒントが 右の ボタン（📷・🙌・自動）に かさならない よう はばを おさえる（2026-12-19） */
 body:not(.touch) #dfCap{width:min(calc(100vw - 190px),720px)!important}
 body:not(.touch).riding .xhint{max-width:calc(100vw - 300px);margin-left:auto;margin-right:auto}
+
+/* ---- お店（レストラン・おもちゃ屋）の ちゅうもん画面（2026-12-19）---- */
+.shSub{margin:0 0 8px}
+.shList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:min(52vh,420px);overflow:auto;-webkit-overflow-scrolling:touch}
+.shIt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 10px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(238,214,155,.4);border-radius:12px;padding:8px 10px}
+.shE{font-size:30px;grid-row:1/3;line-height:1}
+.shT{display:flex;flex-direction:column;gap:1px;min-width:0}
+.shT b{font-size:14px;line-height:1.25}
+.shT small{font-size:11.5px;opacity:.85;line-height:1.3}
+.shTag{font-size:11px;color:#ffd24a;font-weight:800}
+.shOwn{font-size:11px;color:#7fffd0;font-weight:800}
+.shBuy{grid-column:1/3;min-height:40px;font-size:13px!important;padding:6px 10px!important}
+.shBuy:disabled{opacity:.45;filter:grayscale(.6)}
+.shPlay{background:linear-gradient(180deg,#9fe8d0,#4fb394)!important}
+.shMsg{text-align:center;background:rgba(127,255,208,.12);border:1px solid rgba(127,255,208,.5);border-radius:12px;padding:8px 10px;margin:0 0 8px;line-height:1.5}
+.shMsg small{display:block;color:#ffd24a;font-weight:800}
+.shBig{display:inline-block;font-size:38px;animation:shBounce .7s ease-in-out 3}
+@keyframes shBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}
+@media(max-width:620px){.shList{grid-template-columns:1fr}}
+@media(max-height:520px){.shList{grid-template-columns:1fr;max-height:42vh;gap:5px}.shBig{font-size:26px}.shMsg{padding:3px 8px;line-height:1.35;font-size:13px}.shSub{margin:0 0 4px;font-size:12px}
+  .shIt{grid-template-columns:auto 1fr auto;padding:4px 8px;gap:0 8px}.shE{font-size:24px}.shBuy{grid-column:3;grid-row:1/3;min-height:34px;white-space:nowrap;padding:4px 10px!important}.shT small{font-size:10.5px}.shT b{font-size:13px}
+  #modal .card:has(.shList){padding:10px 14px}#modal .card:has(.shList) h2{margin:0 0 4px;font-size:17px}#modal .card:has(.shList) .row{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.shBig{animation:none}}
+/* 手荷物けんさ（X線）：ベルトコンベアの うえを にもつが ながれる */
+.xrScreen{position:relative;height:150px;border-radius:12px;background:#06231a;border:2px solid #2fd89a;overflow:hidden;box-shadow:inset 0 0 24px rgba(47,216,154,.35)}
+.xrItem{position:absolute;top:50%;font-size:40px;filter:drop-shadow(0 0 6px #7fffd0) saturate(.3) brightness(1.6);transform:translateY(-50%);left:-14%;animation:xrMove 3.6s linear forwards}
+.xrScan{position:absolute;top:0;bottom:0;width:4px;left:50%;background:#7fffd0;box-shadow:0 0 14px 6px rgba(127,255,208,.7);animation:xrPulse 1s ease-in-out infinite}
+.xrBelt{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,#1b3b33 0 14px,#245246 14px 28px);animation:xrBelt .6s linear infinite}
+@keyframes xrMove{from{left:-14%}to{left:108%}}
+@keyframes xrPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes xrBelt{from{background-position:0 0}to{background-position:28px 0}}
+.xrRes{margin:8px 0 0;line-height:1.6;min-height:3.2em}
+@media(max-height:520px){.xrScreen{height:100px}.xrItem{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.xrBelt,.xrScan{animation:none}}
+body:has(#modal.on) #arePwaUpdBtn{opacity:0!important;pointer-events:none!important}   /* ちゅうもん画面・メニューの うえに 更新ボタンが かさならない */
