@@ -17,6 +17,19 @@
     var errs = []; window.__bootErrors = errs;
     addEventListener("error", function(e){ var t = e.target; if(t && t !== window && (t.src || t.href)) errs.push("読みこみ失敗: " + (t.src || t.href)); else errs.push((e.message || "error") + "  @" + String(e.filename || "").split("/").slice(-2).join("/") + ":" + (e.lineno || "")); }, true);
     addEventListener("unhandledrejection", function(e){ errs.push("promise: " + ((e.reason && e.reason.message) || e.reason)); });
+    // 古い js と 新しい js が まざって 起動できないとき（export が ない 等）は、控えを 消して 1回だけ 自動で 読みこみ直す（2026-12-19）
+    function heal(msg){
+        try{
+            if(!/does not provide an export|Failed to fetch dynamically imported|Importing a module script failed|error loading dynamically imported/i.test(String(msg || ""))) return;
+            if(window.__dfStarted || sessionStorage.getItem("dfHeal")) return; sessionStorage.setItem("dfHeal", "1");
+            var jobs = [];
+            if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+            if(window.caches) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== "are-media"; }).map(function(k){ return caches.delete(k); })); }));
+            Promise.all(jobs).catch(function(){}).then(function(){ location.reload(); });
+        }catch(_e){}
+    }
+    addEventListener("error", function(e){ heal(e.message); });
+    addEventListener("unhandledrejection", function(e){ heal(e.reason && e.reason.message); });
     var FILES = ["js/main.js", "js/config.js", "js/engine.js", "js/gl.js", "js/textures.js", "js/backend-gl2.js", "js/backend-three.js", "js/df-data.js", "js/df-path.js", "js/df-sprites.js", "js/df-world.js", "js/df-game.js", "js/ui.js", "js/controls.js", "js/audio.js", "css/style.css", "vendor/three/MANIFEST.json", "vendor/three/build/three.module.min.js"];
     window.__dfDiagFiles = FILES;
     function show(extra){
