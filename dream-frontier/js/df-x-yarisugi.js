@@ -13,18 +13,19 @@ import {dropInit, speedLines, waveWall, confetti, heartbeat} from "./df-x-dropfx
 
 const START_WAIT = 4.0;
 const ENV = {
-    hall: {fog: [.3, .22, .5], near: 30, far: 160, amb: [.7, .62, .92], light: [.4, .6, .5]},
-    hot: {fog: [.62, .16, .12], near: 22, far: 120, amb: [.95, .55, .45], light: [.7, .45, .3]},
-    kitchen: {fog: [.98, .8, .5], near: 40, far: 170, amb: [.98, .86, .66], light: [.6, .7, .4]},
-    gale: {fog: [.74, .84, .96], near: 36, far: 170, amb: [.72, .82, .96], light: [.4, .6, .8]},
+    hall: {fog: [.05, .045, .05], near: 12, far: 72, amb: [.52, .48, .46], light: [.35, .5, .4]},
+    mist: {fog: [.06, .5, .26], near: 2, far: 30, amb: [.4, .85, .55], light: [.3, .6, .4]},
+    hot: {fog: [.3, .07, .04], near: 14, far: 84, amb: [.95, .46, .36], light: [.6, .4, .3]},
+    kitchen: {fog: [.12, .08, .06], near: 16, far: 96, amb: [.86, .7, .52], light: [.5, .6, .4]},
+    gale: {fog: [.16, .22, .32], near: 40, far: 210, amb: [.66, .74, .88], light: [.4, .6, .8]},
     tummy: {fog: [.62, .1, .26], near: 10, far: 70, amb: [.98, .56, .66], light: [.7, .4, .5]},
-    office: {fog: [.72, .78, .92], near: 40, far: 190, amb: [.82, .88, .98], light: [.4, .6, .8]},
-    riddle: {fog: [.04, .03, .2], near: 20, far: 130, amb: [.46, .4, .9], light: [.4, .3, .8]},
-    cake: {fog: [1, .9, .66], near: 40, far: 200, amb: [1, .92, .74], light: [.6, .7, .4]},
-    dash: {fog: [.62, .9, .86], near: 30, far: 150, amb: [.78, .98, .94], light: [.4, .8, .7]},
+    office: {fog: [.07, .09, .15], near: 20, far: 104, amb: [.62, .68, .84], light: [.4, .6, .8]},
+    riddle: {fog: [.02, .015, .07], near: 14, far: 104, amb: [.46, .4, .9], light: [.4, .3, .8]},
+    cake: {fog: [.34, .25, .12], near: 24, far: 140, amb: [.98, .84, .62], light: [.6, .7, .4]},
+    dash: {fog: [.05, .09, .1], near: 20, far: 124, amb: [.72, .9, .86], light: [.4, .8, .7]},
     bath: {fog: [.82, .9, .98], near: 12, far: 85, amb: [.84, .92, 1], light: [.4, .6, .8]},
-    storm: {fog: [.1, .08, .22], near: 26, far: 150, amb: [.5, .46, .8], light: [.3, .3, .7]},
-    finale: {fog: [1, .8, .4], near: 50, far: 240, amb: [1, .9, .7], light: [.7, .6, .4]}
+    storm: {fog: [.02, .05, .16], near: 18, far: 120, amb: [.42, .52, .92], light: [.3, .4, .8]},
+    finale: {fog: [.3, .18, .1], near: 30, far: 180, amb: [1, .86, .66], light: [.7, .6, .4]}
 };
 const BASE_V = {gate: 3.2, bed: 3.6, meal: 3.6, gale: 12.5, tummy: 10, office: 4.2, riddle: 8, cake: 4.0, dash: 15.5, bath: 3.6, storm: 12.5, finale: 3.6, exit: 2.6};   // はげしく：かぜ・おなか・ダッシュ・あらしは ぐんと はやく
 let SIM = null, DOLLS = [];
@@ -72,7 +73,7 @@ const NAMES = {hiro: "ぼく", yuna: "ユウ", joe: "ジョー", baaya: "おか�
 let SAVE_OVR = null;
 
 export const yarisugi = {
-    build(K){ buildModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS}; },
+    build(K){ buildModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS, tAt: (q) => { const S = ensure(), i = clamp(Math.floor(q), 0, S.N - 1); return START_WAIT + lerp(S.tm[i], S.tm[i + 1], clamp(q - i, 0, 1)); }, zones: () => ensure().Z, total: () => ensure().N}; },
     init(g, R, a){
         ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.zg = null; R.zgE = 0; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
         SAVE_OVR = {}; for(const k of Object.keys(NAMES)) SAVE_OVR[k] = WHO_OVR[k]; Object.assign(WHO_OVR, NAMES);
@@ -87,7 +88,7 @@ export const yarisugi = {
     update(g, R, dt, inp){
         const S = ensure(), Z = S.Z, t = R.t; R.rt = Math.max(0, t - START_WAIT);
         R.s = sAt(R.rt); R.v = t < START_WAIT ? 0 : vAt(R.s); R.frac = clamp(R.s / S.N, 0, 1); const zn = zoneAtS(R.s); R.zone = zn;
-        setEnv(R, zn.env === "finale" && R.sun === 0 ? "finale" : zn.env, dt); R.shake = Math.max(0, R.shake - dt * 1.6);
+        setEnv(R, zn.id === "gate" && R.s > zn.s1 - 16 ? "mist" : (zn.env === "finale" && R.sun === 0 ? "finale" : zn.env), dt); R.shake = Math.max(0, R.shake - dt * 1.6);
         if(zn.id !== R.zl){ R.zl = zn.id; if(t > 1) g.ui.toast("🕒 " + zn.clock + "　" + zn.name, 2600); }
         if(t < START_WAIT){ const b = Math.ceil(START_WAIT - t); if(R.cdb !== b){ R.cdb = b; if(b <= 3) g.sfx("clue"); } } else if(!R.cdgo){ R.cdgo = true; g.sfx("start"); }
         while(R.evi < R.ev.length){ const e = R.ev[R.evi]; const go = e.t !== undefined ? t >= e.t : (t >= START_WAIT && R.s >= e.s); if(!go) break; R.evi++; fire(g, R, e); }
@@ -209,6 +210,7 @@ function fxDyn(g, R, D, T, cam, zn){
     const glow = (x, y, z, w, c, a, k) => D.push({s: k || "glow", x, y, z, w, h: w, c, a});
     const around = (n, rad, h0, hr, spd, w, c, a, k, up) => { for(let i = 0; i < n; i++){ const u = (T * spd + i * .0371 * 7) % 1, an = i * 2.39; glow(cam[0] + Math.cos(an) * (2 + (i % 9) * rad / 9), cam[1] - h0 + (up ? u : 1 - u) * hr, cam[2] + Math.sin(an) * (2 + (i % 9) * rad / 9), w + (i % 3) * .08, c, a * Math.sin(u * 3.14), k); } };
     switch(zn.id){
+        case "gate": if(R.s > zn.s1 - 22) around(34, 7, 1.6, 4.5, .06, 2.4, [.2, 1, .55], clamp((R.s - (zn.s1 - 22)) / 10, 0, 1) * .3, "glow", true); break;
         case "bed": around(18, 7, 1.5, 6, .18, .45, [1, .4, .2], .7, "glow", true); break;
         case "meal": around(14, 6, 1.4, 4, .1, .3, [1, .9, .6], .6, "star", true); break;
         case "gale": around(40, 9, 1.8, 4, .5, .45, [1, 1, 1], .8, "glow", false); around(14, 8, 1, 3, .35, .5, [1, .9, .5], .9, "star", false); break;

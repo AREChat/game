@@ -4,6 +4,7 @@
 import {makePath} from "./df-path.js";
 import {TAU, clamp, lerp, rng} from "./df-xlib.js";
 import {buildExtraStage} from "./df-x-yarisugi-fx.js";
+import {makeDark, mixc} from "./df-x-yarisugi-dark.js";
 export const OX = -2600, OZ = 2600;          // ステージの げんてん（STAGES.yarisugi.at と おなじ）
 const DEG = Math.PI / 180;
 // ---------- コース：[ゾーン, ながさ(m・10の ばいすう), まがり(度・+＝みぎ), たかさの かわり] ----------
@@ -26,7 +27,7 @@ const SEGS = [
 export const ZN = [["gate", "のりば", "hall", "あさ 5:00", 36.5], ["bed", "あさ 5:30 ぼくの へや", "hot", "AM 5:30", 40.0], ["meal", "もりもり あさごはん", "kitchen", "AM 6:30", 40.0], ["gale", "つよい かぜの そと", "gale", "AM 7:00", 39.6],
     ["tummy", "ぐるぐる おなかトンネル", "tummy", "PM 12:30", 39.8], ["office", "ざわざわ オフィス", "office", "PM 1:00", 39.5], ["riddle", "なぞなぞ 10もん", "riddle", "PM 7:00", 39.2],
     ["cake", "チーズケーキの やま", "cake", "PM 8:00", 39.4], ["dash", "トイレへ ダッシュ！", "dash", "PM 8:30", 39.6], ["bath", "ほかほか おふろ", "bath", "PM 9:30", 38.9],
-    ["storm", "ふゆの かみなり", "storm", "PM 10:30", 40.2], ["finale", "さいこうの たんじょうび", "finale", "AM 0:00", 36.5], ["exit", "でぐち", "finale", "おしまい", 36.5]];
+    ["storm", "ふゆの かみなり", "storm", "PM 10:30", 40.2], ["finale", "さいこうの たんじょうび", "finale", "AM 0:00", 36.5], ["exit", "でぐち", "hall", "おしまい", 36.5]];
 let C = null;
 export function course(){
     if(C) return C;
@@ -123,34 +124,31 @@ export function buildStage(K){
     const doll = (m, zid, off, lat, o) => { o = o || {}; if(m !== "yr_door" && Math.abs(lat) < 3.2) lat = (lat < 0 || (lat === 0 && DOLLS.length % 2) ? -1 : 1) * 3.2;   // トラックの まんなかに もの・ひとを おかない（すりぬけ ぼうし）
         const s = Z[zid].s0 + off, p = W(s, lat); DOLLS.push(Object.assign({m, s, lat, wx: p.x, wz: p.z, y: p.y, an: "idle", sc: 1, ph: rnd() * TAU, face: "track"}, o)); return DOLLS.length - 1; };
     const lamp = (s, lat, y, c, r) => sp_(GL, s, lat, y, r || .22, c, 1, 6);
+    const D = makeDark(K, L, {W, Z, P});
     // ---- ちめん ----
     const mid = P.at(Cs.total / 2); pln(G, mid[0], 0, mid[2], 1600, 1600, "#2a2f48", 160, 160);
     const GC = {gate: "#7a6aa8", bed: "#8a5a6a", meal: "#e8c88a", gale: "#e8f0f8", tummy: "#c8587a", office: "#9aa8c8", riddle: "#1a1a48", cake: "#f4d890", dash: "#a8d8d0", bath: "#a8d0e8", storm: "#2a2a52", finale: "#ffd870", exit: "#ffd870"};
-    for(const z of Cs.list) for(let s = z.s0; s < z.s1 + 12; s += 12){ const p = W(s, 0); pln(G, p.x, .02 + z.i * .001, p.z, 46, 46, GC[z.id], 7, 7); }
+    for(const z of Cs.list) for(let s = z.s0; s < z.s1 + 12; s += 12){ const p = W(s, 0); pln(G, p.x, .02 + z.i * .001, p.z, 46, 46, mixc(GC[z.id], "#26221e", .62), 7, 7); }
     // ---- レールも みちも なし：のりものは アームに ぶらさがって、へやの なかを じゆうに うごく ----
     // ---- 部屋の かべ・てんじょう（なかの ばめん）----
-    const shell = (zid, w, h, wc, cc, opt) => { opt = opt || {}; const z = Z[zid]; for(let s = z.s0 - 3; s < z.s1 + 3; s += 6){ const y0 = P.at(s)[1];
+    const shell = (zid, w, h, wc, cc, opt) => { opt = opt || {}; const z = Z[zid]; wc = mixc(wc, "#4a423c", .66); if(cc) cc = mixc(cc, "#18140f", .78); if(opt.floor) opt = Object.assign({}, opt, {floor: mixc(opt.floor, "#34302c", .6)}); for(let s = z.s0 - 3; s < z.s1 + 3; s += 6){ const y0 = P.at(s)[1];
         for(const sd of [-1, 1]) bx(S, s, sd * w, 0, .6, y0 + h, 7, wc);
         if(cc && (!opt.ceilTo || s < z.s0 + opt.ceilTo)) bx(S, s, 0, y0 + h, w * 2 + 1, .5, 7, cc);
         if(opt.floor) bx(S, s, 0, .01, w * 2, .12, 7, opt.floor); } };
-    // ---- のりば：あさの ホール ----
-    { const z = Z.gate; shell("gate", 7, 7, "#6a5aa8", "#3a3060", {floor: "#8a7ac0"});
-        for(let k = 0; k < 8; k++){ const s = 3 + k * 5; lamp(s, -6.2, 5.2, k % 2 ? "#ffd24a" : "#ff8ab0", .3); lamp(s, 6.2, 5.2, k % 2 ? "#ff8ab0" : "#ffd24a", .3); }
-        for(let k = 0; k < 5; k++){ bx(S, 8 + k * 7, -6.4, 0, .4, 3.0 + k * .2, 2.2, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8", "#c88aff"][k]); } }
-    // ---- 1 あさ 5:30 ぼくの へや：あかい ねつの へや。おおきな ベッドと おんどけい ----
-    { const z = Z.bed; shell("bed", 9, 9, "#7a3a4a", "#3a1a2a", {floor: "#a06a6a", ceilTo: 50});
-        for(let s = z.s0 + 4; s < z.s1; s += 9){ const sd = ((s - z.s0) / 9 | 0) % 2 ? 1 : -1; bx(S, s, sd * 8.6, 3.0, .2, 3.4, 3.0, "#ffe9a0"); bx(S, s, sd * 8.5, 3.2, .1, 3.0, 2.6, "#ff9a5a"); lamp(s, sd * 8.2, 4.6, "#ff7a4a", .5); }
+    // ---- のりば：れんがの ゆか・きいろい てんせん・みどりの ランプ（どうがの こうぞう）→ みどりの きり ----
+    { const z = Z.gate; D.station("gate"); D.greenMist(z.s1 - 20, z.s1 + 4); }
+    // ---- 1 あさ 5:30 ぼくの へや：ひの どうくつ（あかい ねつ）。おおきな ベッドと おんどけい ----
+    { const z = Z.bed; D.fireCave("bed");
         for(let k = 0; k < 18; k++){ const s = z.s0 + 2 + k * 5, lat = (k % 2 ? 1 : -1) * R_(5, 8); sp_(GL, s, lat, R_(5, 8.5), R_(.28, .5), pick(["#ff6a8a", "#ffd24a", "#6ab8ff", "#ff9a5a"]), 1.2, 6); }
         bx(S, z.s0 + 60, 4.6, 0, 3.4, .5, 3.4, "#3a3f58"); }
     // ---- 2 もりもり あさごはん：おおきな テーブルと たべもの ----
     { const z = Z.meal; shell("meal", 9, 8, "#c8884a", "#7a4a2a", {floor: "#e8c88a"});
         for(let s = z.s0 + 2; s < z.s1; s += 5){ for(const sd of [-1, 1]){ bx(S, s, sd * 6.5, 2.6, 4.0, .35, 3.4, "#fff4d8"); bx(S, s, sd * 6.5, 0, .5, 2.6, .5, "#8a5a2a"); lamp(s, sd * 6.5, 3.2, "#ffe9a0", .35); } }
-        for(let k = 0; k < 12; k++) lamp(z.s0 + 2 + k * 4, (k % 2 ? 1 : -1) * 3.2, 6.8, "#ffd88a", .4); }
+        for(let k = 0; k < 12; k++) lamp(z.s0 + 2 + k * 4, (k % 2 ? 1 : -1) * 3.2, 6.8, "#ffd88a", .4); D.stoneDecor("meal", 9, 8, {win: "#3a64d8", gap: 10}); }
     // ---- 3 つよい かぜの そと：ひろい がいろ。はだかの き・がいとう・ゆきの こな ----
     { const z = Z.gale; for(let s = z.s0; s < z.s1; s += 6){ const y = P.at(s)[1]; for(const sd of [-1, 1]) bx(S, s, sd * 3.4, 0, .5, .35, 6.2, "#a8b0c8"); bx(S, s, 0, .01, 6.2, .1, 7, "#7a809a"); }
         for(let s = z.s0 + 4; s < z.s1; s += 14){ for(const sd of [-1, 1]){ cy_(S, s, sd * 4.6, 0, .1, .16, 4.2, "#3a3f58", 6); sp_(GL, s, sd * 4.6, 4.5, .42, "#fff2c0", 1, 7); } }
-        for(let s = z.s0 + 8; s < z.s1; s += 10){ for(const sd of [-1, 1]){ const lat = sd * R_(7, 16); const p = W(s, lat); cyl(S, p.x, 0, p.z, .22, .4, 3.4, "#6a5a4a", 6); for(let k = 0; k < 4; k++) box(S, p.x, 2.2 + k * .4, p.z, .12, 1.5, .12, "#6a5a4a", k * 1.7, .8 + k * .1, 0); sph(S, p.x, 3.8, p.z, .7, "#f4f8ff", .5, 6); } }
-        for(let k = 0; k < 7; k++){ const s = z.s0 + 10 + k * 28; for(const sd of [-1, 1]){ bx(S, s, sd * R_(11, 20), 0, R_(5, 8), R_(7, 12), R_(5, 8), pick(["#b8c4dc", "#c8d0e4", "#a8b4d0"])); } } }
+        D.sky("gale", 24, {castles: 4}); }
     // ---- 4 ぐるぐる おなかトンネル：ピンクの わっか ----
     { const z = Z.tummy; for(let s = z.s0; s < z.s1; s += 3){ const k = Math.floor((s - z.s0) / 3), p = W(s, 0), yaw = p.yaw; const col = k % 2 ? "#e8587a" : "#ff9a6a";
         for(let a = 0; a < 12; a++){ const ang = a / 12 * TAU, rx = Math.cos(ang) * 4.1, ry = 2.2 + Math.sin(ang) * 3.6; const c = Math.cos(yaw), sn = Math.sin(yaw); box(S, p.x + c * rx, p.y + ry - .3, p.z - sn * rx, 1.9, .6, 3.1, col, yaw, 0, ang); }
@@ -158,7 +156,7 @@ export function buildStage(K){
     // ---- 5 ざわざわ オフィス：つくえ・パソコン・おおきな キーボード ----
     { const z = Z.office; shell("office", 10, 9, "#8a96b8", "#4a5478", {floor: "#bcc6e0"});
         for(let s = z.s0 + 4; s < z.s1 - 8; s += 12) for(const sd of [-1, 1]){ bx(S, s, sd * 6.6, 0, 3.0, 1.0, 1.6, "#dfe6ff"); bx(S, s, sd * 6.6, 1.0, 1.4, .8, .12, "#2a2f48", W(s, 0).yaw); sph(GL, W(s, sd * 6.6).x, 1.5, W(s, sd * 6.6).z, .5, "#7ad8ff", 1, 5); }
-        for(let k = 0; k < 14; k++) lamp(z.s0 + 2 + k * 9, (k % 2 ? 1 : -1) * 3, 8.6, "#e8f4ff", .6);
+        for(let k = 0; k < 14; k++) lamp(z.s0 + 2 + k * 9, (k % 2 ? 1 : -1) * 3, 8.6, "#e8f4ff", .6); D.stoneDecor("office", 10, 9, {win: "#4a8ae8", gap: 12});
         // みちの ゆかに おおきな キーボード
         for(let s = z.s0 + 70; s < z.s0 + 118; s += 2.2) for(const lat of [-3.2, -1.7, 1.7, 3.2]) bx(S, s, lat, .01, 1.2, .3, 1.8, "#dfe6ff"); }
     // ---- 6 なぞなぞ 10もん：ネオンの ながい かいだん（ゲートが 10こ）----
@@ -166,7 +164,7 @@ export function buildStage(K){
         for(let s = z.s0; s < z.s1; s += 5){ const c = ["#ff4aa8", "#4ad8ff", "#ffd24a", "#8a6aff", "#4aff9a"][Math.floor((s - z.s0) / 5) % 5]; lamp(s, -7.4, 4.0, c, .22); lamp(s, 7.4, 4.0, c, .22); bx(GL, s, -7.6, .6, .2, 6.6, .3, c); bx(GL, s, 7.6, .6, .2, 6.6, .3, c); }
         GATES.forEach((off, i) => { const s = z.s0 + off, hue = ["#ff4aa8", "#4ad8ff", "#ffd24a", "#8a6aff", "#4aff9a"][i % 5], y0 = P.at(s)[1];
             for(const sd of [-1, 1]){ bx(S, s, sd * 3.4, 0, .7, y0 + 5.6, .7, "#2a2f58"); bx(GL, s, sd * 3.4, 0, .4, y0 + 5.6, .4, hue); }
-            bx(S, s, 0, y0 + 5.4, 7.6, .7, .8, "#2a2f58"); bx(GL, s, 0, y0 + 5.5, 7.2, .4, .5, hue); sph(GL, W(s, 0).x, y0 + 6.7, W(s, 0).z, .9, hue, 1, 8); cy_(S, s, 0, y0 + 6.1, .0, .5, 1.6, "#2a2f58", 6); }); }
+            bx(S, s, 0, y0 + 5.4, 7.6, .7, .8, "#2a2f58"); bx(GL, s, 0, y0 + 5.5, 7.2, .4, .5, hue); sph(GL, W(s, 0).x, y0 + 6.7, W(s, 0).z, .9, hue, 1, 8); cy_(S, s, 0, y0 + 6.1, .0, .5, 1.6, "#2a2f58", 6); }); D.lanterns("riddle"); }
     // ---- 7 チーズケーキの やま：おおきな ケーキの だんと いちご ----
     { const z = Z.cake; shell("cake", 13, 10, "#f4d890", null, {floor: "#ffe9b0"});
         for(let k = 0; k < 9; k++){ const s = z.s0 + 6 + k * 9, sd = k % 2 ? 1 : -1; cyl(S, W(s, sd * 8).x, 0, W(s, sd * 8).z, 2.4, 3.0, 3.0 + (k % 3), "#fff4cc", 14); cyl(S, W(s, sd * 8).x, 3.0 + (k % 3), W(s, sd * 8).z, 2.5, 2.4, .5, "#c48a4a", 14); sph(S, W(s, sd * 8).x, 4.4 + (k % 3), W(s, sd * 8).z, .8, "#e8384a", 1, 7); }
@@ -175,22 +173,22 @@ export function buildStage(K){
     { const z = Z.dash; shell("dash", 6, 7, "#8ac8c0", "#4a8a88", {floor: "#d8f0ec"});
         for(let s = z.s0 + 3; s < z.s1; s += 8) for(const sd of [-1, 1]){ bx(S, s, sd * 5.5, 0, .3, 3.4, 2.2, "#f0f8f8"); bx(GL, s, sd * 5.45, 2.6, .2, .5, .8, "#7affd8"); }
         for(let s = z.s0 + 2; s < z.s1 - 8; s += 5){ bx(GL, s, 0, .06, 1.2, .05, 1.8, "#ffd24a"); }
-        { const s = z.s1 - 4; for(const sd of [-1, 1]) bx(S, s, sd * 4.2, 0, 3.8, 5.5, .6, "#d8f0ec"); bx(S, s, 0, 4.9, 4.6, 1.0, .6, "#d8f0ec"); for(const sd of [-1, 1]) bx(GL, s, sd * 2.35, 0, .2, 4.8, .35, "#7affd8"); bx(GL, s, 0, 4.7, 4.6, .2, .35, "#7affd8"); } }   // ドアは ひらいた まま（とおりぬけ）
+        { const s = z.s1 - 4; for(const sd of [-1, 1]) bx(S, s, sd * 4.2, 0, 3.8, 5.5, .6, "#d8f0ec"); bx(S, s, 0, 4.9, 4.6, 1.0, .6, "#d8f0ec"); for(const sd of [-1, 1]) bx(GL, s, sd * 2.35, 0, .2, 4.8, .35, "#7affd8"); bx(GL, s, 0, 4.7, 4.6, .2, .35, "#7affd8"); } D.hoops("dash"); }   // ドアは ひらいた まま（とおりぬけ）
     // ---- 9 ほかほか おふろ：せいけいの タイル。ゆげ ----
     { const z = Z.bath; shell("bath", 8, 7, "#7aa8d0", "#4a78a0", {floor: "#cfe6f4"});
         for(let s = z.s0 + 2; s < z.s1; s += 4) for(const sd of [-1, 1]) sph(CL, W(s, sd * R_(1.5, 5)).x, R_(.8, 3.2), W(s, sd * 3).z, R_(1.6, 2.6), "#ffffff", .6, 7);
         bx(S, z.s0 + 28, -5.6, 0, 4.8, 1.8, 10, "#ffffff"); bx(S, z.s0 + 28, -5.6, 1.6, 4.2, .25, 9.4, "#7ad8ff");
         for(let s = z.s0 + 2; s < z.s1; s += 6) for(const sd of [-1, 1]) cy_(S, s, sd * 6.8, 0, 1.2, 1.2, 1.0, "#e8f4ff", 10); }
     // ---- 10 ふゆの かみなり：くらい そら。おおきな はだかの き ----
-    { const z = Z.storm; for(let s = z.s0; s < z.s1; s += 6){ for(const sd of [-1, 1]) bx(S, s, sd * 3.4, 0, .5, .35, 6.2, "#5a5a88"); bx(S, s, 0, .01, 6.2, .1, 7, "#3a3a62"); }
-        for(let s = z.s0 + 6; s < z.s1; s += 12){ for(const sd of [-1, 1]){ const p = W(s, sd * R_(6, 14)); cyl(S, p.x, 0, p.z, .4, .8, 8.4, "#4a4258", 7); for(let k = 0; k < 5; k++) box(S, p.x, 5 + k * .8, p.z, .24, 3.4, .24, "#4a4258", k * 1.3, .7 + k * .08, 0); } }
-        for(let s = z.s0 + 10; s < z.s1; s += 22){ for(const sd of [-1, 1]) sph(CL, W(s, sd * R_(20, 40)).x, R_(22, 34), W(s, sd * 30).z, R_(10, 16), "#3a3a6a", .5, 7); } }
+    { const z = Z.storm; for(let s = z.s0; s < z.s1; s += 6){ for(const sd of [-1, 1]) bx(S, s, sd * 3.4, 0, .5, .35, 6.2, "#5a5a88"); bx(S, s, 0, .01, 6.2, .1, 7, "#3a3a62"); } D.iceCave("storm"); }
     // ---- 11 さいこうの たんじょうび：ステージ・のぼり・おおきな ケーキ ----
     { const z = Z.finale; shell("finale", 14, 12, "#ffcf60", null, {floor: "#fff0b0"});
         for(let s = z.s0 + 4; s < z.s1; s += 8) for(const sd of [-1, 1]){ bx(S, s, sd * 12.4, 0, .5, 8, .5, "#8a5a2a"); bx(S, s, sd * 12.4, 7.2, 2.4, 1.6, .2, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][Math.floor((s - z.s0) / 8) % 4]); sp_(GL, s, sd * 12, 9.4, .5, "#fff2a0", 1, 7); }
         { const s = z.s1 - 12, p = W(s, 16); cyl(S, p.x, 0, p.z, 5.6, 6.2, 3.4, "#ffe9b0", 16); cyl(S, p.x, 3.4, p.z, 4.0, 4.4, 3.0, "#ffd0e0", 14); cyl(S, p.x, 6.4, p.z, 2.4, 2.8, 2.4, "#fff4cc", 12); for(let k = 0; k < 8; k++){ const a = k / 8 * TAU; cyl(S, p.x + Math.cos(a) * 1.5, 8.8, p.z + Math.sin(a) * 1.5, .13, .13, 1.3, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][k % 4], 5); sph(GL, p.x + Math.cos(a) * 1.5, 10.4, p.z + Math.sin(a) * 1.5, .34, "#ffe27a", 1.4, 5); } } }
     // ---- でぐち ----
-    { const z = Z.exit; shell("exit", 7, 6, "#e8c060", "#a07a2a", {floor: "#fff0b0"}); for(let k = 0; k < 6; k++){ lamp(z.s0 + 3 + k * 5, -6.4, 4.4, "#ffd24a", .3); lamp(z.s0 + 3 + k * 5, 6.4, 4.4, "#ff8ab0", .3); } }
+    { D.station("exit"); D.finaleCastle("finale"); }
+    // ---- いしの もん（くらい あいだの しきり）----
+    for(const [id, w, hh] of [["bed", 4.6], ["meal", 4.6], ["gale", 4.6], ["office", 4.6], ["riddle", 4.6], ["cake", 4.6], ["dash", 4.4, 5.0], ["bath", 4.4, 5.0], ["storm", 4.6], ["finale", 4.6], ["exit", 4.6]]) D.portal(Z[id].s0 + .5, w, hh);
     // ---------- ひとびと・かざり（うごく もの）----------
     // ぼく（ベッドの よこ）
     doll("yr_bed", "bed", 22, -6.6, {an: "none", face: "none", sc: 1.3});
