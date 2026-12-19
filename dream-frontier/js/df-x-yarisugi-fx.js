@@ -68,8 +68,8 @@ export function extraEvents(Z){
 export function extraFire(g, R, e, C){
     const k = e.k;
     if(k === "bossIn"){ R.boss = {mode: "rise", t0: R.t}; return true; }
-    if(k === "bossGale"){ R.boss = {mode: "gale", t0: R.t}; g.sfx("rumble"); return true; }
-    if(k === "bossStorm"){ R.boss = {mode: "storm", t0: R.t}; g.sfx("crash"); R.flashK = R.t; return true; }
+    if(k === "bossGale"){ R.boss = {mode: "gale", t0: R.t}; g.sfx("rumble"); g.sfx("roar"); R.vig = .6; R.vigC = "#ff4a1a"; return true; }
+    if(k === "bossStorm"){ R.boss = {mode: "storm", t0: R.t}; g.sfx("crash"); g.sfx("roar"); R.vig = .6; R.vigC = "#ff4a1a"; R.flashK = R.t; return true; }
     if(k === "bossOff"){ if(R.boss && R.boss.mode !== "dead") R.boss = {mode: "off", t0: R.t}; return true; }
     if(k === "fball"){ if(R.boss && (R.boss.mode === "gale" || R.boss.mode === "storm")){ const bp = bossPos(R, C); const sT = Math.min(R.s + Math.max(R.v, 2) * 1.15 + 4, C.S.N - 3); const lat = ((R.s * 7.31) % 1 - .5) * 6; R.fb = R.fb || []; R.fb.push({t0: R.t, from: {x: bp.x, y: bp.y, z: bp.z}, sT, lat, hit: false}); R.fbSfx = R.t; } return true; }
     if(k === "boostroll"){ R.roll0 = R.t; g.sfx("whoosh"); return true; }
@@ -87,7 +87,7 @@ export function defeatBoss(R){ if(R.boss && R.boss.mode !== "dead" && R.boss.mod
 export function extraUpdate(g, R, dt, zn, C){
     const t = R.t;
     if(R.zg){ const u = t - R.zg.t0; R.zgE = sstep(.35, 1.4, u) * (1 - sstep(R.zg.dur - .8, R.zg.dur + .4, u)); if(u > R.zg.dur + 1.8) R.zg = null; } else R.zgE = 0;
-    if(R.fb) for(const f of R.fb){ if(!f.hit && t - f.t0 > 1.15){ f.hit = true; const q = C.pos(f.sT, f.lat); f.at = q; const d = R.eye ? Math.hypot(q.x - R.eye[0], q.z - R.eye[2]) : 99; if(d < 28){ R.shake = Math.max(R.shake, .45 + (28 - d) / 60); g.sfx("crash"); } } }
+    if(R.fb) for(const f of R.fb){ if(!f.hit && t - f.t0 > 1.15){ f.hit = true; const q = C.pos(f.sT, f.lat); f.at = q; const d = R.eye ? Math.hypot(q.x - R.eye[0], q.z - R.eye[2]) : 99; if(d < 28){ R.shake = Math.max(R.shake, .45 + (28 - d) / 60); g.sfx("crash"); R.vig = Math.max(R.vig || 0, .7); R.vigC = "#ff5a1a"; } } }
     if(R.fb && R.fb.length > 12) R.fb = R.fb.filter((f) => t - f.t0 < 3);
     if(R.beamT !== undefined && !R.beamDone && t - R.beamT > 1.0){ R.beamDone = true; if(defeatBoss(R)){ R.mascot = {t0: t}; } }
 }
@@ -109,9 +109,9 @@ export function extraCam(R, zn, S, s, t){
 export function bossPos(R, C){
     const b = R.boss; if(!b || b.mode === "off") return null;
     const S = C.S, s = R.s, t = R.t, u = t - b.t0, Z = S.Z;
-    if(b.mode === "rise"){ const p = C.pos(Z.bed.s0 + 60, 4.6), k = ease(clamp(u / 3.2, 0, 1)); const q = C.pos(Math.max(s + 24, Z.bed.s0 + 62), 3); return {x: lerp(p.x, q.x, k), y: lerp(1, 2.4, k) + sstep(8, 11, u) * 2, z: lerp(p.z, q.z, k), sc: lerp(1.2, 2.1, k) * (1 - sstep(9, 11, u)), roar: u < 3.2}; }
-    if(b.mode === "gale"){ const q = C.pos(s + 14 + Math.sin(t * .8) * 3, -15 + Math.sin(t * 1.1) * 3), k = ease(clamp(u / 2.4, 0, 1)); return {x: q.x, y: lerp(30, 10, k) + Math.sin(t * 1.7) * 1.2, z: q.z, sc: 3.4, roar: false}; }
-    if(b.mode === "storm"){ const off = s - Z.storm.s0, back = sstep(30, 38, off) * (1 - sstep(96, 104, off)); const sb = lerp(s + 56, s - 36, back), lat = Math.sin(t * .7) * 6, q = C.pos(Math.max(2, sb), lat), k = ease(clamp(u / 2.4, 0, 1)); const pass = Math.sin(back * Math.PI) * 12; return {x: q.x, y: lerp(34, 12, k) - back * 3 + pass * .5 + Math.sin(t * 1.3) * 1.4, z: q.z, sc: lerp(3.4, 3.8, 1 - back), roar: false}; }
+    if(b.mode === "rise"){ const p = C.pos(Z.bed.s0 + 60, 4.6), k = ease(clamp(u / 3.2, 0, 1)); const q = C.pos(Math.min(Math.max(s + 24, Z.bed.s0 + 62), Z.bed.s1 - 18), 3); return {x: lerp(p.x, q.x, k), y: lerp(1, 2.4, k) + sstep(3.2, 5, u) * 3.4, z: lerp(p.z, q.z, k), sc: lerp(1.2, 2.1, k) * (1 - .45 * sstep(3.5, 5.5, u)) * (1 - sstep(5.8, 7, u)), roar: u < 3.2}; }   // みちの さきの もん・かべに ささらないよう、へやの なかで うえへ にげて きえる }
+    if(b.mode === "gale"){ const q = C.pos(s + 14 + Math.sin(t * .8) * 3, -12 + Math.sin(t * 1.1) * 2), k = ease(clamp(u / 2.4, 0, 1)); return {x: q.x, y: lerp(30, 7, k) + Math.sin(t * 1.7) * 1.2, z: q.z, sc: 3.0, roar: false}; }
+    if(b.mode === "storm"){ const off = s - Z.storm.s0, back = sstep(30, 38, off) * (1 - sstep(96, 104, off)); const sb = lerp(s + 56, s - 36, back), lat = Math.sin(t * .7) * 3, q = C.pos(Math.max(2, sb), lat), k = ease(clamp(u / 2.4, 0, 1)); const pass = Math.sin(back * Math.PI) * 12; return {x: q.x, y: lerp(34, 12, k) - back * 3 + pass * .5 + Math.sin(t * 1.3) * 1.4, z: q.z, sc: lerp(2.8, 3.1, 1 - back), roar: false}; }
     if(b.mode === "dead"){ const k = clamp(u / 1.4, 0, 1); const hold = bossPos({...R, boss: {mode: "storm", t0: R.boss.t0}}, C); if(!hold) return null; return {x: hold.x, y: hold.y + k * 10, z: hold.z, sc: hold.sc * (1 - k), roar: false, spin: k * 12}; }
     return null;
 }
@@ -140,16 +140,11 @@ export function extraDyn(g, R, D, T, cam, zn, C){
     if(R.mascot){ const m = R.mascot, u = t - m.t0, q = pos(Math.min(s + 9 + Math.sin(u) * 1.5, S.N - 3), 3.6 + Math.sin(u * 1.3)), y = q.y + 2.4 + Math.sin(u * 2.4) * .4 + (zn.id === "finale" ? 0 : 1.2); D.push({m: "yr_netsu", x: q.x, y, z: q.z, yaw: Math.atan2(cam[0] - q.x, cam[2] - q.z), sx: 1.8, sy: 1.8, sz: 1.8}); glow(q.x, y + 1, q.z, 3, [1, .7, .4], .35); }
     // ふわっ：ものや あわが ふわふわ うく
     if(R.zg){ const u = t - R.zg.t0, e = clamp(R.zgE + (u < 4 ? .0 : 0), 0, 1), fade = 1 - sstep(R.zg.dur, R.zg.dur + 1.8, u), MODELS = ["yr_balloonB", "yr_balloonY", "yr_key", "yr_balloon", "yr_hat", "yr_umbrella"];
-        const dist = Math.max(R.v, 3) * R.zg.dur;
-        for(let i = 0; i < 16; i++){ const ss = Math.min(R.zg.s0 + 3 + (i / 16) * dist * 1.15, S.N - 3), lat = Math.sin(i * 2.3) * (2.6 + (i % 3) * 1.4) + (i % 2 ? 1 : -1) * 1.4, q = pos(ss, lat), rise = Math.max(0, u) * (.55 + (i % 4) * .15);
-            D.push({m: MODELS[i % MODELS.length], x: q.x, y: q.y + .5 + rise + Math.sin(T * 1.1 + i) * .3 + 1.2 * e, z: q.z, yaw: T * .7 + i, rx: Math.sin(T * .9 + i) * .8, sx: 1.2, sy: 1.2, sz: 1.2}); }
         const pal = [[.8, .95, 1], [1, .85, .95], [.9, 1, .85], [1, 1, .8]];
         for(let i = 0; i < 26; i++){ const a = i * 2.399 + T * .15, rr = 2 + (i % 5) * 1.1 + Math.sin(T * .6 + i) * .6, ph = (T * .18 + i * .137) % 1; glow(cam[0] + Math.cos(a) * rr * .9 + Math.sin(R.yawN || 0) * 0, cam[1] - 1.4 + ph * 6.5, cam[2] + Math.sin(a) * rr * .9, .7 + (i % 3) * .4, pal[i % 4], .55 * Math.min(1, fade) * Math.min(1, Math.sin(ph * Math.PI) * 2)); }
         for(let i = 0; i < 10; i++){ const a = i * 1.7 + T * .3, ph = (T * .25 + i * .31) % 1; D.push({s: "star", x: cam[0] + Math.cos(a) * (3 + i % 3), y: cam[1] + Math.sin(T + i) * 1.2 + ph * 2, z: cam[2] + Math.sin(a) * (3 + i % 3), w: .9, h: .9, c: [1, .95, .6], a: .8 * fade}); } }
     switch(zn.id){
         case "bed": { for(let k = 0; k < 10; k++){ const ss = Z.bed.s0 + 6 + k * 9; if(Math.abs(ss - s) > 60) continue; for(const sd of [-1, 1]){ const q = pos(ss, sd * 8.3); for(let i = 0; i < 5; i++){ const u = (T * 1.6 + i * .2 + k * .13) % 1; glow(q.x + Math.sin(T * 5 + i + k) * .25, q.y + .4 + u * 5, q.z, (1 - u) * 1.8 + .3, [1, .35 + u * .5, .1], .7 * (1 - u * .6)); } } } break; }
-        case "gale": { for(let i = 0; i < 12; i++){ const u = (T * .22 + i / 12) % 1, side = i % 2 ? 1 : -1, ss = s + 8 + u * 60, q = pos(ss, side * (14 - u * 26)); D.push({m: i % 3 === 0 ? "yr_hat" : "yr_umbrella", x: q.x, y: q.y + 3 + Math.sin(u * 9 + i) * 2.4 + u * 3, z: q.z, yaw: T * 3 + i, rx: T * 2 + i, sx: 1.4, sy: 1.4, sz: 1.4}); } break; }
-        case "tummy": { const base = pos(s + 8, 0); for(let i = 0; i < 8; i++){ const a = T * (R.spinBoost !== undefined && t - R.spinBoost < 5 ? 1.6 : .9) + i / 8 * TAU, r = 3.1; const side = Math.cos(a) * r, h = 2.4 + Math.sin(a) * r * .8, q = pos(s + 8, side); D.push({m: ["yr_balloon", "yr_balloonB", "yr_balloonY", "yr_hat"][i % 4], x: q.x, y: q.y + h, z: q.z, yaw: T * 2 + i, rx: T + i, sx: 1.0, sy: 1.0, sz: 1.0}); glow(q.x, q.y + h, q.z, 1.8, [1, .8, .9], .3); } break; }
         case "office": { for(let i = 0; i < 44; i++){ const ss = Z.office.s0 + 70 + (i >> 2) * 2.2 + 1, lat = [-3.2, -1.7, 1.7, 3.2][i & 3]; if(Math.abs(ss - s) > 50) continue; const q = pos(ss, lat), a = .5 + .5 * Math.sin(T * 6 - (i >> 2) * .9); glow(q.x, q.y + .5, q.z, .9 + a * .5, [.5 + a * .5, .8, 1], .3 + a * .7); }
             if(R.digT !== undefined && t - R.digT < 2){ const q = pos(Z.office.s0 + 52, 0), k = (t - R.digT) / 2; for(let i = 0; i < 24; i++){ const a = i / 24 * TAU; D.push({s: "star", x: q.x + Math.cos(a) * k * 9, y: q.y + 8 + Math.sin(a) * k * 6, z: q.z, w: 1.2, h: 1.2, c: [1, .9, .4], a: 1 - k}); } } break; }
         case "riddle": { const z = Z.riddle; for(let k = 0; k < 9; k++){ const ss = z.s0 + GATES[k] + 14; if(Math.abs(ss - s) > 70) continue; const q = pos(ss, 0), th = T * 1.5 + k * 1.3, c = RAINBOW[k % 7]; const col = [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255];

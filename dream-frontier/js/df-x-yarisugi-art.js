@@ -130,7 +130,7 @@ export function buildStage(K){
     const bx = (Q, s, lat, y, w, h, d, c, ry, rx, rz) => { const p = W(s, lat); box(Q, p.x, y, p.z, w, h, d, c, ry === undefined ? p.yaw : ry, rx || 0, rz || 0); };
     const cy_ = (Q, s, lat, y, rt, rb, h, c, sg) => { const p = W(s, lat); cyl(Q, p.x, y, p.z, rt, rb, h, c, sg || 8); };
     const sp_ = (Q, s, lat, y, r, c, sy, sg) => { const p = W(s, lat); sph(Q, p.x, y, p.z, r, c, sy || 1, sg || 7); };
-    const doll = (m, zid, off, lat, o) => { o = o || {}; if(m !== "yr_door" && Math.abs(lat) < 3.2) lat = (lat < 0 || (lat === 0 && DOLLS.length % 2) ? -1 : 1) * 3.2;   // トラックの まんなかに もの・ひとを おかない（すりぬけ ぼうし）
+    const doll = (m, zid, off, lat, o) => { o = o || {}; if(m !== "yr_door" && Math.abs(lat) < 4.2) lat = (lat < 0 || (lat === 0 && DOLLS.length % 2) ? -1 : 1) * 4.2;   // トラックの まんなかに もの・ひとを おかない（すりぬけ ぼうし）
         const s = Z[zid].s0 + off, p = W(s, lat); DOLLS.push(Object.assign({m, s, lat, wx: p.x, wz: p.z, y: p.y, an: "idle", sc: 1, ph: rnd() * TAU, face: "track"}, o)); return DOLLS.length - 1; };
     const lamp = (s, lat, y, c, r) => sp_(GL, s, lat, y, r || .22, c, 1, 6);
     // もよう 3つ（a・b・c）：それぞれ べつの レイヤーに くらい ひかりの かざりを つくる。のるたびに 1つだけ ひょうじ（df-x-yarisugi.js の __dfYarVis）
@@ -150,7 +150,6 @@ export function buildStage(K){
     { const z = Z.gate; D.station("gate"); D.greenMist(z.s1 - 20, z.s1 + 4); }
     // ---- 1 あさ 5:30 ぼくの へや：ひの どうくつ（あかい ねつ）。おおきな ベッドと おんどけい ----
     { const z = Z.bed; D.fireCave("bed");
-        for(let k = 0; k < 18; k++){ const s = z.s0 + 2 + k * 5, lat = (k % 2 ? 1 : -1) * R_(5, 8); sp_(GL, s, lat, R_(5, 8.5), R_(.28, .5), pick(["#ff6a8a", "#ffd24a", "#6ab8ff", "#ff9a5a"]), 1.2, 6); }
         bx(S, z.s0 + 60, 4.6, 0, 3.4, .5, 3.4, "#3a3f58"); }
     // ---- 2 もりもり あさごはん：おおきな テーブルと たべもの ----
     { const z = Z.meal; shell("meal", 9, 8, "#c8884a", "#7a4a2a", {floor: "#e8c88a"});
@@ -206,18 +205,16 @@ export function buildStage(K){
         q(0, m.y0 - 1.95, -9, 36, .06, 18, "#0c1a48", GL);   // ゆかに うつる あおい ひかり
         for(let r = 0; r < 5; r++) for(let k = -4; k <= 0; k++){ const u = k * 3.8 - 6.5 + (r % 2) * 1.9, d = -22 - r * 5; if(u < -17) continue; q(u, m.y0 - 2, d, 1.5, .8, 1.5, "#12121c"); q(u, m.y0 - 1.2, d - .6, 1.5, 1.3, .5, "#12121c"); } }   // ひだりがわの いすの ならび（シルエット）
     // ---- いしの もん（くらい あいだの しきり）----
-    for(const [id, w, hh] of [["bed", 4.6], ["meal", 4.6], ["gale", 4.6], ["office", 4.6], ["riddle", 4.6], ["cake", 4.6], ["dash", 4.4, 5.0], ["bath", 4.4, 5.0], ["storm", 4.6], ["finale", 4.6], ["exit", 4.6]]) D.portal(Z[id].s0 + .5, w, hh);
+    for(const [id, w, hh] of [["bed", 4.6], ["meal", 4.6], ["gale", 4.6], ["office", 4.6], ["riddle", 4.6], ["cake", 4.6], ["dash", 4.4, 5.0], ["bath", 4.4, 5.0], ["finale", 4.6], ["exit", 4.6]]) D.portal(Z[id].s0 + .5, w, hh);
     // ---------- ひとびと・かざり（うごく もの）----------
     // ぼく（ベッドの よこ）
     doll("yr_bed", "bed", 22, -6.6, {an: "none", face: "none", sc: 1.3});
     doll("yr_boy", "gate", 34, 3.6, {an: "wave", sc: 1.2, face: "track"});
-    for(let k = 0; k < 7; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "bed", 4 + k * 9, (k % 2 ? 1 : -1) * R_(4.5, 7.5), {an: "float", sc: 1.2});
     doll("yr_boy", "gale", 120, 4.4, {an: "shiver", sc: 1.3});
     for(let k = 0; k < 6; k++) doll("yr_tree", "gale", 16 + k * 31, (k % 2 ? 1 : -1) * 3.8, {an: "sway", sc: 1.3, face: "none"});
     // オフィスの ひとびと
     doll("yr_girl", "office", 26, -6.0, {an: "hop", sc: 1.3}); doll("yr_guy", "office", 40, 6.2, {an: "hop", sc: 1.3}); doll("yr_staff", "office", 56, -6.4, {an: "idle", sc: 1.3}); doll("yr_girl", "office", 88, 6.0, {an: "hop", sc: 1.3}); doll("yr_guy", "office", 100, -6.2, {an: "hop", sc: 1.3});
     doll("yr_obake", "office", 76, 3.4, {an: "float", sc: 1.6, y: 1.4}); doll("yr_staff", "office", 120, 5.8, {an: "dance", sc: 1.3});
-    for(let k = 0; k < 6; k++) doll(pick(["yr_blk1", "yr_blk2", "yr_blk3"]), "office", 6 + k * 24, R_(-2.6, 2.6), {an: "fall", sc: 1.2, y: 0});
     // なぞなぞの ゲートの よこに ちいさな おばけ
     GATES.forEach((off, i) => doll("yr_obake", "riddle", off + 2, (i % 2 ? 1 : -1) * 5.0, {an: "float", sc: .9, y: 1.0}));
     // ケーキ・ごはん・おとうさん おかあさん
@@ -226,8 +223,6 @@ export function buildStage(K){
     doll("yr_boy", "storm", 150, 4.4, {an: "shiver", sc: 1.3}); doll("yr_mom", "storm", 190, -4.4, {an: "wave", sc: 1.4}); doll("yr_dad", "storm", 196, 4.4, {an: "wave", sc: 1.4});
     // フィナーレの みんな
     for(const [m, off, lat] of [["yr_boy", 56, -3.2], ["yr_mom", 54, 3.2], ["yr_dad", 62, 3.6], ["yr_girl", 60, -3.8], ["yr_guy", 66, -3.4], ["yr_staff", 68, 3.4], ["yr_obake", 52, 4.4]]) doll(m, "finale", off, lat, {an: "dance", sc: m === "yr_obake" ? 1.6 : 1.3, y: m === "yr_obake" ? 1.6 : 0});
-    for(let k = 0; k < 8; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "finale", 4 + k * 10, (k % 2 ? 1 : -1) * R_(5, 9), {an: "float", sc: 1.6});
-    for(let k = 0; k < 4; k++) doll(pick(["yr_balloon", "yr_balloonB", "yr_balloonY"]), "exit", 4 + k * 7, (k % 2 ? 1 : -1) * R_(3, 5), {an: "float", sc: 1.3});
     buildExtraStage(K, L, {pos, course, GATES});
     return {DOLLS};
 }
