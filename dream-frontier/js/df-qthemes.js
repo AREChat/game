@@ -11,7 +11,8 @@ const _U = (k) => { const o = []; for(const id of ["mine", "sky", "worldjet", "a
 THEMES.randcoaster = {carpet: "#7a5aa8", stripe: "#c8a8ff", wall: "#ece0ff", ban: ["#c8a8ff", "#ffd24a", "#46e6ff", "#ff9aca", "#9affc0", "#ffffff"], acc: [0.85, 0.65, 1], stand: _U("stand"), poster: _U("poster")};
 
 if(THEMES.cosmo){ Object.assign(THEMES.cosmo, {space: 1, carpet: "#1c2a5a", stripe: "#46d8ff", wall: "#18224c", ban: ["#46d8ff", "#ffb04a", "#c8a0ff", "#ff7ab8", "#7affd8", "#ffd24a"], acc: [.5, .85, 1]}); }   // 2026-12-16：うちゅうこう ホール
-export const hallX = (id) => QX0 + Math.max(0, HALL_SLOTS.indexOf(id)) * HALL_DX;
+export const YA_X = QX0 + 9 * HALL_DX;   // やりすぎアドベンチャーの 待ち列（専用の 長い みち：df-x-queue-ya.js）
+export const hallX = (id) => id === "yarisugi" ? YA_X : QX0 + Math.max(0, HALL_SLOTS.indexOf(id)) * HALL_DX;
 // ぜんホールの 立て絵（df-world が PR に くわえる）
 export function queueProps(has){
     const out = [], cz = 6.3, EXTRA = extraByHall(placedSet(THEMES, HALLS));

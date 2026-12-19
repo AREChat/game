@@ -71,7 +71,17 @@ export async function create(canvas, opts){
         camera.fov = cam.fov; camera.updateProjectionMatrix(); camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2]); camera.rotation.set(cam.pitch, cam.yaw + Math.PI, -(cam.roll || 0), "YXZ");
         const c = new T.Color().setRGB(env.fog[0], env.fog[1], env.fog[2]), density = Math.max(.0008, Math.min(.055, 1.4 / Math.max(1, env.far || 120))); scene.background = c; if(!scene.fog || !scene.fog.isFogExp2) scene.fog = new T.FogExp2(c, density); scene.fog.color.copy(c); scene.fog.density = density;
         amb.color.setRGB(env.amb[0], env.amb[1], env.amb[2]); amb.intensity = .48; hemi.color.setRGB(Math.min(1, env.amb[0] * 1.12), Math.min(1, env.amb[1] * 1.12), Math.min(1, env.amb[2] * 1.12)); hemi.groundColor.setRGB(env.amb[0] * .42, env.amb[1] * .34, env.amb[2] * .28); { const sc = env.sunc || [1, .94, .82]; sun.color.setRGB(sc[0], sc[1], sc[2]); sun.intensity = 1.45 * (env.sun === undefined ? 1 : env.sun); }
-        const light = env.light || [.4, .8, .45], lightLen = Math.hypot(light[0], light[1], light[2]) || 1, tx = cam.eye[0], tz = cam.eye[2]; sun.target.position.set(tx, 0, tz); sun.position.set(tx + light[0] / lightLen * 135, light[1] / lightLen * 135, tz + light[2] / lightLen * 135);
+        const light = env.light || [.4, .8, .45], lightLen = Math.hypot(light[0], light[1], light[2]) || 1, tx0 = cam.eye[0], tz0 = cam.eye[2];
+        let tx = tx0, tz = tz0;
+        { // かげの ちらつき たいさく（2026-12-19）：かげの ちずの 1ます（約17cm）ぶんずつ しか うごかさない → あるいても かげの ふちが ゆらゆら しない
+            const lx = light[0] / lightLen, ly = light[1] / lightLen, lz = light[2] / lightLen, hl = Math.hypot(lx, lz);
+            if(hl > .05){
+                const texel = 176 / 1024, rx = lz / hl, rz = -lx / hl, fx = lx / hl, fz = lz / hl, texF = texel / Math.max(.2, Math.abs(ly));
+                const a = tx * rx + tz * rz, sa = Math.round(a / texel) * texel - a; tx += rx * sa; tz += rz * sa;   // 右むき
+                const f = tx * fx + tz * fz, sf = Math.round(f / texF) * texF - f; tx += fx * sf; tz += fz * sf;      // 上むき
+            }
+        }
+        sun.target.position.set(tx, 0, tz); sun.position.set(tx + light[0] / lightLen * 135, light[1] / lightLen * 135, tz + light[2] / lightLen * 135);
         { const ek = env.envk === undefined ? 1 : env.envk; for(const l of B.layers){ const mt = l.mesh.material; if(mt && mt.isMeshStandardMaterial) mt.envMapIntensity = (l.id === "water" ? .42 : .24) * ek; } for(const pr of Object.values(B.protos)){ if(pr.mat && pr.mat.isMeshStandardMaterial) pr.mat.envMapIntensity = .24 * ek; } }   // よるなど：かんきょうマップの あかるさも おとす（env.envk）
         for(const l of B.layers) if(l.scroll && l.map){ l.map.offset.set(t * l.scroll[0], t * l.scroll[1]); }
         for(const p of Object.values(B.pools)) for(const m of p) m.visible = false; for(const s of B.sprites) s.visible = false;

@@ -1,5 +1,6 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
+import {deconflict} from "./df-decal.js";
 import {queueProps} from "./df-qthemes.js";
 import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
@@ -459,6 +460,7 @@ export function buildWorld(){
         // かきねの うえに はみだす 木・かざりを とりのぞく
         for(let i = PR.length - 1; i >= 0; i--){ const q = PR[i]; if(q.keep) continue; for(const [wx, wz] of wallPts) if(Math.abs(wx - q.x) < 2.2 && Math.abs(wz - q.z) < 2.2 && Math.hypot(wx - q.x, wz - q.z) < 2.2){ PR.splice(i, 1); break; } }
     }
-    const layers = Object.values(Ls); return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
+    const layers = Object.values(Ls); try{ deconflict(layers); }catch(_e){}   // ゆかの 板の かさなり（チカチカ）を なくす：2026-12-19
+    return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};
