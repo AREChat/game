@@ -26,6 +26,12 @@ export class UI{
     // モーダル（メニュー・スタンプ帳・証明書・キーパッド）
     open(html, onClose){ this.modal = {onClose}; this.el.modal.innerHTML = "<div class='card'>" + html + "<div class='row'><button id='mClose'>とじる</button></div></div>"; this.el.modal.classList.add("on"); $("mClose").onclick = () => this.close(); }
     close(){ if(!this.modal) return; const m = this.modal; this.modal = null; this.el.modal.classList.remove("on"); this.el.modal.innerHTML = ""; m.onClose && m.onClose(); }
+    // 手荷物けんさ（X線）：にもつが ベルトコンベアを ながれる。おわると けっかが でる（とじると つぎへ）
+    xray(items, done){
+        const list = items.map((it, i) => "<span class='xrItem' style='animation-delay:" + (i * .38).toFixed(2) + "s'>" + it.e + "</span>").join("");
+        this.open("<h2>🎒 手荷物けんさ（X線）</h2><div class='xrScreen'>" + list + "<span class='xrScan'></span><div class='xrBelt'></div></div><p class='xrRes' id='xrRes'>スキャン中… ピッ… ピッ…</p>", done);
+        const m = this.modal; setTimeout(() => { if(this.modal !== m) return; const r = $("xrRes"); if(r) r.textContent = items.map((it) => it.e + it.n).join("・") + "　——ぜんぶ OK！ あぶない ものは ありません。"; }, 1000 + items.length * 380 + 2600);
+    }
     // 瞬間移動：行き先（すべてのアトラクションの 入口）を えらぶ
     showTeleport(g, go){
         const groups = {}; g.tpList().forEach((a) => { (groups[a.area] = groups[a.area] || []).push(a); });

@@ -19,6 +19,7 @@ import {spriteReady} from "./df-sprites.js";
 import {bootDfWasm} from "./df-wasm.js";
 import {X} from "./df-extra.js";
 import {BoardScene, boardInfo, DismountScene, dismountInfo} from "./df-board.js";
+import {SHOPS, SHOP_R, KIND_LABEL, bagOf} from "./df-x-shops.js"; import {openShop} from "./df-shop-ui.js";
 // どうぶつ・おばけ・ほしのこ：絵（img/chara/<名前>_f|r|l|b.webp）が そろって いれば 絵で、なければ 今までの 手作りの 3D モデルで 出す
 const SPRITE_MODELS = {giraffe: 0, elephant: 0, fluffy: 0, lion: 0, ghost: .3, starkid: 0};   // 値：絵の 足もとを ずらす 高さ（モデルの 原点が 足もとでは ないもの）
 
@@ -73,7 +74,9 @@ function migrate(sv){
 const DEF = () => ({stamps: {}, coins: 10000, unl: false, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
 export const TICKET_COST = 1000, NEW_COIN = 10000;
 const jstDay = () => { try{ return new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Tokyo"}); }catch(_e){ return new Date().toISOString().slice(0, 10); } };
-const ENTRY_BAG = ["いらっしゃいませ！ 荷物検査です。 かばんを ベルトコンベアに のせてね。", "ピッ… ピッ… おべんとう、OK！ ぼうし、OK！ おみやげの ふうせん、OK！", "…おや？ キラキラが いっぱい はいってる！ ——それは きみの わくわくだね。 OK！ とおって いいよ！"];
+const ENTRY_TK = ["いらっしゃいませ！ チケットうりばへ ようこそ。", "きょうは ドリーム・フロンティアの 1デー パスポートですね。 …はい、どうぞ！ ゲートで タッチして つかうから、なくさないでね。", "つぎは 手荷物けんさです。 おくの テントへ すすんでください。 いってらっしゃい！"];
+const ENTRY_BAG = ["かんぺきです！ あぶない ものは ひとつも ありませんでした。", "…おや？ キラキラが いっぱい はいってる！ ——それは きみの わくわくだね。 OK！", "つぎは きんぞくたんちの ゲートへ どうぞ。"];
+const ENTRY_DET = ["こちらの ゲートを ひとりずつ どうぞ。", "ピッ…！ ポケットに きんぞくは ないかな？ …だいじょうぶ、OK！", "まっすぐ すすんで、入園ゲートで チケットを タッチしてね。"];
 const ENTRY_GATE = ["ようこそ ドリーム・フロンティアへ！ きょうの チケットを ゲートに タッチしてね。", "ピッ♪ チケット かくにん！ ゲートが ひらくよ。", "いってらっしゃい！ まずは まんなかの ふんすい広場へ。 ゆっくり あそんでね！"];
 export class Game{
     constructor(world, ui, hooks){
@@ -84,7 +87,7 @@ export class Game{
         this.guests = Array.from({length: 6}, (_, i) => ({m: "guest" + i, r: 6 + i * 2.6, a: i * 1.1, w: (i % 2 ? 1 : -1) * (.07 + i * .01), y: 0}));
         this.cut = null; this.entry = null;
         // 毎日さいしょは ゲートの そと から：荷物検査 → 入園ゲート → パークへ（2026-12-10）。きょう もう 入園ずみなら、ぜんかいの ばしょから つづき
-        if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = 60; this.yaw = Math.PI; this.entry = {st: 0}; }
+        if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = 60; this.yaw = Math.PI; this.pitch = .15; this.entry = {st: 0}; }
         // 自動（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
@@ -253,11 +256,16 @@ export class Game{
     // ---- 近くの もの ----
     scan(){
         let best = null, bd = 1e9; const cand = (id, label, x, z, r, kind, extra) => { const d = Math.hypot(x - this.x, z - this.z); if(d < r && d < bd){ bd = d; best = Object.assign({id, label, x, z, kind}, extra); } };
-        if(this.entry){ if(this.entry.st === 0) cand("entry_bag", "🎒 荷物検査を うける", 0, 50, 6.5, "entry", {st: 0}); else if(this.entry.st === 1) cand("entry_gate", "🎫 入園ゲートを とおる", 0, 41, 5.5, "entry", {st: 1}); this.near = best; return; }
+        if(this.entry){   // 入園の ながれ：チケット → 手荷物けんさ（X線）→ きんぞくたんち → 入園ゲート
+            const st = this.entry.st;
+            if(st === 0) cand("entry_tk", "🎫 チケットを うけとる", -6, 57, 9, "entry", {st: 0}); else if(st === 1) cand("entry_bag", "🎒 手荷物けんさ（X線）を うける", 0, 50, 6.5, "entry", {st: 1});
+            else if(st === 2) cand("entry_det", "🚪 きんぞくたんちの ゲートを とおる", 0, 45.5, 5.5, "entry", {st: 2}); else cand("entry_gate", "🎫 入園ゲートを とおる", 0, 41, 5.5, "entry", {st: 3});
+            this.near = best; return; }
         for(const a of SHOWN) if(a.board) cand(a.id, (closedOf(a) ? "🚧 " + a.n + "（" + closedOf(a).kind + "）" : (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる") + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + (waitMinutes(a.id) || "0") + "ふん）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
         for(const q of QUARTET){ const p = this.npcPos(q); cand(q.id, q.name + " と はなす", p[0], p[1], 2.6, "npc", {q}); }
         cand("info", "インフォメーション（スタンプちょう）", 0, -12, 5.2, "info");
         cand("fountain", "ふんすいに コインを なげる", 0, 0, 5.2, "fountain");
+        for(const sh of SHOPS) cand("shop_" + sh.id, sh.icon + " " + sh.name + "（" + KIND_LABEL[sh.kind] + "）に はいる", sh.x, sh.z, SHOP_R, "shop", {s: sh});
         const ps = this.paradeState(); if(ps.on){ const a = Math.atan2(this.x, this.z), r = Math.hypot(this.x, this.z); if(Math.abs(r - 17) < 9) { /* パレードを 見ている */ } }
         this.near = best;
     }
@@ -268,18 +276,21 @@ export class Game{
         if(n.kind === "ride") return this.board(n.a);
         if(n.kind === "entry") return this.entryStep(n.st);
         if(n.kind === "npc") return this.talk(n.q);
+        if(n.kind === "shop") return openShop(this, n.s);
         if(n.kind === "info") return this.ui.showStamps(this);
         if(n.kind === "fountain"){ if(this.count() >= STAMPS.length && !this.sv.unl){ this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()}); return; } if(this.sv.coins <= 0) return this.ui.toast("コインが ないよ…"); this.sv.coins--; this.sv.wish++; this.ui.toast(["コインを ちゃぽん。 ねがいごと、ひとつ。", "きらきらっ！ ふんすいが すこし ひかった。", "ふんすいが 「A R E」と ささやいた きがする…"][this.sv.wish % 3]); this.fx.push({t: 0, x: 0, z: 0}); this.sfx("coin"); this.save(); return; }
     }
     // ---- 入園（荷物検査 → 入園ゲート）----
     entryStep(st){
         const E = this.entry; if(!E || E.st !== st) return;
-        if(st === 0){ this.sfx("fan"); this.ui.say("荷物検査の スタッフ", ENTRY_BAG, () => { if(this.entry){ this.entry.st = 1; this.ui.toast("✅ 荷物検査 OK！ つぎは 入園ゲートへ（すぐ そこ）", 3200); } }); }
-        else this.ui.say("ゲートの スタッフ", ENTRY_GATE, () => { this.sfx("stamp"); this.finishEntry(false); });
+        if(st === 0) this.ui.say("チケットうりばの スタッフ", ENTRY_TK, () => { if(this.entry){ this.entry.st = 1; this.sfx("coin"); this.ui.toast("🎫 チケット ゲット！ つぎは おくの 手荷物けんさへ", 3200); } });
+        else if(st === 1){ this.sfx("fan"); this.ui.xray(bagOf(jstDay()), () => { this.ui.say("手荷物けんさの スタッフ", ENTRY_BAG, () => { if(this.entry){ this.entry.st = 2; this.ui.toast("✅ 手荷物けんさ OK！ つぎは きんぞくたんちへ（すぐ そこ）", 3200); } }); }); }
+        else if(st === 2) this.ui.say("きんぞくたんちの スタッフ", ENTRY_DET, () => { if(this.entry){ this.entry.st = 3; this.sfx("ok"); this.ui.toast("✅ きんぞくたんち OK！ つぎは 入園ゲートへ", 3200); } });
+        else this.ui.say("ゲートの スタッフ", ENTRY_GATE, () => { this.sfx("stamp"); this.sfx("fan"); this.finishEntry(false); });
     }
     finishEntry(quiet){
         if(!this.entry) return; this.entry = null; this.sv.entryDay = jstDay(); this.save();
-        if(!quiet) this.ui.toast("🎫 入園！ ドリーム・フロンティアへ ようこそ！", 3600);
+        if(!quiet) this.ui.toast("🎺 開園口を とおって 入園！ ドリーム・フロンティアへ ようこそ！", 3600);
     }
     talk(q){ const L = q.lines; const i = (this.sv["tk_" + q.id] || 0); this.sv["tk_" + q.id] = i + 1; this.ui.say(q.name, [L[i % L.length]]); const ps = this.paradeState(); }
 
@@ -408,7 +419,7 @@ export class Game{
     }
     move(dx, dz){
         const oz = this.z; this.move0(dx, dz);
-        if(this.entry){ const lim = this.entry.st === 0 ? 46 : 40.2; if(this.z < lim && oz >= lim) this.z = lim; }   // 入園まえは ゲートの なかへ すすめない
+        if(this.entry){ const lim = [54.0, 48, 46.4, 40.2][this.entry.st]; if(this.z < lim && oz >= lim) this.z = lim; }   // 入園まえは ゲートの なかへ すすめない
     }
     move0(dx, dz){
         if(DFW.ready){
