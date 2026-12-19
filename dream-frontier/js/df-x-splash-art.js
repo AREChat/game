@@ -164,8 +164,8 @@ export function buildStage(K){
     const bx = (Q, x, lat, y, w, h, d, c, ry, rx, rz) => { const p = P_(x, lat); box(Q, p.x, y, p.z, w, h, d, c, ry === undefined ? 0 : ry, rx || 0, rz || 0); };
     const cy_ = (Q, x, lat, y, rt, rb, h, c, sg) => { const p = P_(x, lat); cyl(Q, p.x, y, p.z, rt, rb, h, c, sg || 8); };
     const sp_ = (Q, x, lat, y, r, c, sy, sg) => { const p = P_(x, lat); sph(Q, p.x, y, p.z, r, c, sy || 1, sg || 7); };
-    const doll = (m, x, lat, an, sc, extra) => { const p = P_(x, lat); DOLLS.push(Object.assign({m, x, lat, wx: p.x, wz: p.z, y: 0, an: an || "bob", sc: sc || 1, ph: rnd() * 6.28, yaw: p.yaw + Math.PI / 2 * (lat > 0 ? 1 : -1)}, extra || {})); DEC.dolls++; };
-    const floor = (x0, x1, c, ground) => { const cx = (x0 + x1) / 2, w = x1 - x0 + (ground ? .4 : .02); if(ground){ for(let k = 0; k < 4; k++) pln(G, SX + cx, 0, SZ + (k - 1.5) * 28, w, 28.4, c, w / 7, 4); } else for(let k = 0; k < 4; k++) box(S, SX + cx, -.3, SZ + (k - 1.5) * 28, w, .38, 28.4, c); };
+    const doll = (m, x, lat, an, sc, extra) => { const p = P_(x, lat); DOLLS.push(Object.assign({m, x, lat, wx: p.x, wz: p.z, y: 0, an: an || "bob", sc: sc || 1, ph: rnd() * 6.28, yaw: p.yaw + Math.PI / 2 * (lat > 0 ? 1 : -1)}, extra || {}, m === "sp_birdY" ? {y: 0} : {})); DEC.dolls++; };   // 黄色い ひよこは そらに うかべず、かならず 地面に たたせる
+    const floor = (x0, x1, c, ground, yo) => { const cx = (x0 + x1) / 2, w = x1 - x0 + (ground ? .4 : .02); if(ground){ for(let k = 0; k < 4; k++) pln(G, SX + cx, yo || 0, SZ + (k - 1.5) * 28, w, 28.4, c, w / 7, 4); } else for(let k = 0; k < 4; k++) box(S, SX + cx, -.3, SZ + (k - 1.5) * 28, w, .38, 28.4, c); };
     const tree = (x, lat, h, c1, c2) => { const p = P_(x, lat); cyl(S, p.x, 0, p.z, .22, .34, h * .45, "#7a5030", 6); sph(S, p.x, h * .62, p.z, h * .34, c1, 1.05, 7); sph(S, p.x + .5, h * .8, p.z + .2, h * .24, c2 || c1, 1, 7); DEC.trees++; };
     const pine = (x, lat, h, c1, snow) => { const p = P_(x, lat); cyl(S, p.x, 0, p.z, .18, .26, h * .3, "#6a4a30", 6); for(let i = 0; i < 4; i++){ cyl(S, p.x, h * (.18 + i * .2), p.z, 0, h * (.34 - i * .06), h * .3, i % 2 && snow ? "#f4faff" : c1, 8); if(snow) cyl(S, p.x, h * (.34 + i * .2), p.z, 0, h * (.2 - i * .04), h * .1, "#ffffff", 8); } DEC.trees++; };
     const hill = (x, lat, r, c, sy, Q) => { const p = P_(x, lat); sph(Q || G, p.x, -r * .15, p.z, r, c, sy || .5, 12); };
@@ -291,7 +291,7 @@ export function buildStage(K){
     }
     // --- のぼり①②③（ふもとの かんばんと けしき）---
     for(const n of ALLF){ const f = LF[n], hc = ["#ff4a7a", "#ffb02e", "#5ac8ff", "#c88aff", "#7affd8", "#ff8a5a", "#ffe27a"][n - 1];
-        floor(f.xl0, f.xp1, n === 3 ? "#cfe8ff" : n === 2 ? "#a8d070" : "#9be07a", n !== 3);
+        floor(f.xl0, f.xp1, n === 3 ? "#cfe8ff" : n === 2 ? "#a8d070" : "#9be07a", n !== 3, -.08);   // のぼり④〜⑦は、おなじ ばしょに 自分の いろの ゆかが ある（いいねの トンネル など）。みどりの ゆかは その した（-.08）に しいて、おなじ たかさで ちらつくのを なくす
         for(let x = f.xl0 + 2; x < f.xp1 - 2; x += 7){ const sd = rnd() < .5 ? -1 : 1; if(x > f.xl0 + 3 && x < f.xd1){ const hh = n === 3 ? R_(5, 9) : R_(3.5, 5.5); n === 3 ? pine(x, sd * R_(9, 15), hh, "#3a9a68", true) : tree(x, sd * R_(9, 15), hh, "#4cc05a"); } }
         if(f.Lo > 0){ const px = (f.xd1 + f.xp1) / 2 - 2, p = P_(px, 0); box(WT, p.x, BASE - .15, p.z, f.Lo * .9, .1, 15, "#8ae0ff"); box(S, p.x, -.3, p.z, f.Lo * .92, BASE + .05, 16, "#4a6ab0"); for(let k = 0; k < 12; k++) sph(GL, p.x + R_(-f.Lo * .4, f.Lo * .4), BASE + .3, p.z + R_(-6, 6), .2, "#c8f4ff", 1, 5); }
         for(const sd of [-1, 1]) for(let q = 0; q < 3; q++){ const x = f.xd0 + 2 + q * (f.Ld / 3.4); cy_(S, x, sd * 4.0, 0, .12, .16, hAt(x) + 1.7, "#8aa0d8", 6); hlamp(x, sd * 4.0, hAt(x) + 1.9, q % 2 ? hc : "#ffffff"); }
@@ -357,7 +357,7 @@ export function buildStage(K){
     }
     // ===== あたらしい 4つの エリア（むかしの「たいらな みち」。2026-12-17）=====
     //  どれも ハート・スタンプ・ライト・フォトの かざりだけ（どうぶつ・むし・さかな・とりは だしません）
-    { const z = zone("lift4"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#ffd0e4", true);   // --- いいねの トンネル ---
+    { const z = zone("lift4"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#ffd0e4", true, .02);   // --- いいねの トンネル ---
         for(let x = z.x0 + 6, i = 0; x < z.x1 - 3; x += 11, i++){
             for(const sd of [-1, 1]){ cy_(S, x, sd * 6.4, 0, .5, .62, 7.6, ["#ff7aa8", "#ffb0cc", "#ff9ac0"][i % 3], 10); sp_(GL, x, sd * 6.4, 7.8, .5, "#fff0f6", 1, 6); }
             bx(S, x, 0, 7.5, 1.0, .9, 13.4, "#ff8ab4"); for(let k = 0; k < 11; k++) sp_(GL, x, -5 + k, 8.2, .24, HC[(k + i) % HC.length], 1, 5);
@@ -369,7 +369,7 @@ export function buildStage(K){
         for(let i = 0; i < 6; i++) doll(["sp_kidA", "sp_kidB", "sp_kidC", "sp_kidD", "sp_kidA", "sp_kidC"][i], z.x0 + 10 + i * (W - 20) / 5.4, (i % 2 ? 1 : -1) * R_(5.0, 5.8), ["wave", "hop", "dance"][i % 3], 1.1);
         for(let i = 0; i < 3; i++) doll("sp_phone", z.x0 + 18 + i * 24, (i % 2 ? 1 : -1) * 7.4, "bob", 1.6);
     }
-    { const z = zone("lift5"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#cdf6e2", true);   // --- スタンプの ひろば ---
+    { const z = zone("lift5"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#cdf6e2", true, .02);   // --- スタンプの ひろば ---
         const stamp = (x, lat, h, c, top) => { cy_(S, x, lat, 0, 1.5, 1.7, .9, c, 12); cy_(S, x, lat, .9, .5, .7, h, "#d8a868", 8); cy_(S, x, lat, .9 + h, 1.1, 1.1, .35, "#ffffff", 12); sph(GL, P_(x, lat).x, .9 + h + .9, P_(x, lat).z, .7, top, 1, 7); };
         for(let x = z.x0 + 6, i = 0; x < z.x1 - 3; x += 8.5, i++){ const sd = i % 2 ? 1 : -1; stamp(x, sd * R_(7.4, 9.4), R_(2.0, 3.4), HC[i % HC.length], HC[(i + 2) % HC.length]);
             for(let k = 0; k < 3; k++){ const d = P_(x + R_(-3, 3), -sd * R_(3.4, 6)); cyl(S, d.x, .02, d.z, R_(.7, 1.3), R_(.7, 1.3), .05, HC[(i + k + 3) % HC.length], 10); } }
@@ -379,7 +379,7 @@ export function buildStage(K){
         for(let i = 0; i < 7; i++) doll(["sp_kidB", "sp_kidA", "sp_kidD", "sp_kidC", "sp_kidB", "sp_kidA", "sp_kidD"][i], z.x0 + 8 + i * (W - 16) / 6.4, (i % 2 ? 1 : -1) * R_(4.6, 5.6), ["dance", "hop", "wave"][i % 3], 1.1);
         for(let i = 0; i < 5; i++) doll(i % 2 ? "sp_bubbleB" : "sp_bubble", z.x0 + 12 + i * 17, (i % 2 ? 1 : -1) * R_(6.4, 8.4), "bob", 1.1, {y: 3.2 + (i % 3) * .8});
     }
-    { const z = zone("lift6"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#1c2250", true);   // --- ほしぞらの ライブかい ---
+    { const z = zone("lift6"), W = z.x1 - z.x0; floor(z.x0 + .3, z.x1 - .3, "#1c2250", true, .02);   // --- ほしぞらの ライブかい ---
         { const x = z.x0 + W * .5; bx(S, x, -11.5, 0, 16, 1.2, 9, "#3a3a6a"); bx(GL, x, -11.5, 1.2, 16.2, .12, 9.2, "#ff6aa8"); bx(S, x, -15.6, 1.2, 16, 9, .5, "#22264a"); bx(GL, x, -15.2, 2.2, 14, 6.6, .12, "#4a2a8a");
             for(let k = 0; k < 9; k++){ bx(GL, x - 6 + k * 1.5, -15.1, 3.6 + Math.sin(k * 1.2) * 1.4, .8, .8, .06, HC[k % HC.length], 0, 0, .78); }
             for(const sd of [-1, 1]){ bx(S, x + sd * 9.4, -11.5, 1.2, 1.6, 4.2, 1.6, "#2a2a44"); cyl(GL, P_(x + sd * 9.4, -10.6).x, 2.6, P_(x + sd * 9.4, -10.6).z, .5, .5, .1, "#ffffff", 10); }

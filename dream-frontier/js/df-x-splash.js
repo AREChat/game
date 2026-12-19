@@ -262,9 +262,10 @@ export const splash = {
         // ---- ほかの おきゃくさんの ボート（まち時間 5ふん いじょう。30m まえ・60m まえ…）----
         aheadDyn(g, R, D, (off) => { const P0 = path(); if(q.s + off > (P0.total || 1e9) - 3) return null; const p2 = pose(q.s + off + 1.25, 0); return {x: p2.x, y: p2.y, z: p2.z, yaw: p2.yaw, pit: p2.pit}; }, {model: "sp_log", up: -.04});
         // ---- ピヨ（ボートの あたまに のって ガイド）----
-        { const sp = R.cap && R.cap.who === "piyo" && T < R.cap.until, bt = boatT;   // ひよこは とばない：ボートの あたまの くぼみに ちょこんと すわって（たかさ 1.32→1.0。みきれない ていど）、ゆれは ボートと いっしょ
+        { const PIYO_F = 1.5, PIYO_U = .26;   // ピヨは ボートの ゆかの いちばん まえ（まえの てすりの てまえ）に ちょこんと。先頭の とりの あたまに うまらず、ちへいせんの うえに つきでない たかさ
+          const sp = R.cap && R.cap.who === "piyo" && T < R.cap.until, bt = boatT;   // ひよこは とばない：ボートの あたまの くぼみに ちょこんと すわって（たかさ 1.32→1.0。みきれない ていど）、ゆれは ボートと いっしょ
           const f = [Math.sin(bt.yaw) * Math.cos(bt.pit), Math.sin(bt.pit), Math.cos(bt.yaw) * Math.cos(bt.pit)], u = [-Math.sin(bt.yaw) * Math.sin(bt.pit), Math.cos(bt.pit), -Math.cos(bt.yaw) * Math.sin(bt.pit)];
-          D.push({m: "sp_piyo", x: bt.x + f[0] * 2.04 + u[0] * 1.0, y: bt.y + f[1] * 2.04 + u[1] * 1.0, z: bt.z + f[2] * 2.04 + u[2] * 1.0, yaw: bt.yaw + (sp ? Math.sin(T * 5) * .35 : Math.sin(T * 1.2) * .15), rx: -bt.pit, sx: .5, sy: .5 * (sp ? 1 + Math.abs(Math.sin(T * 9)) * .06 : 1), sz: .5}); }
+          D.push({m: "sp_piyo", x: bt.x + f[0] * PIYO_F + u[0] * PIYO_U, y: bt.y + f[1] * PIYO_F + u[1] * PIYO_U, z: bt.z + f[2] * PIYO_F + u[2] * PIYO_U, yaw: bt.yaw + (sp ? Math.sin(T * 5) * .35 : Math.sin(T * 1.2) * .15), rx: -bt.pit, sx: .5, sy: .5 * (sp ? 1 + Math.abs(Math.sin(T * 9)) * .06 : 1), sz: .5}); }
         // ---- にんぎょうたち ----
         const bx = cam[0], bz = cam[2];
         for(const d of DOLLS){
