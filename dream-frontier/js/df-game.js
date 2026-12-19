@@ -1,6 +1,6 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {DF} from "./config.js";
-import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, ENTRY_DZ} from "./df-data.js";
+import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
 import {dfNow} from "./df-date.js";
 const paradeNextText = (sec) => { const m = Math.ceil(sec / 60); return m >= 120 ? "あと " + Math.floor(m / 60) + "じかん " + (m % 60) + "ふんご" : m >= 60 ? "あと 1じかん " + (m % 60) + "ふんご" : "あと " + m + "ふんご"; };
 import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrver.js）：アトラクションを 更新すると ハッシュが かわる
@@ -87,7 +87,7 @@ export class Game{
         this.guests = Array.from({length: 6}, (_, i) => ({m: "guest" + i, r: 6 + i * 2.6, a: i * 1.1, w: (i % 2 ? 1 : -1) * (.07 + i * .01), y: 0}));
         this.cut = null; this.entry = null;
         // 毎日さいしょは ゲートの そと から：荷物検査 → 入園ゲート → パークへ（2026-12-10）。きょう もう 入園ずみなら、ぜんかいの ばしょから つづき
-        if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = 60 + ENTRY_DZ; this.yaw = Math.PI; this.pitch = .15; this.entry = {st: 0}; }
+        if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = EZ(60); this.yaw = 0; this.pitch = .15; this.entry = {st: 0}; }
         // 自動（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
@@ -138,7 +138,7 @@ export class Game{
     // ---- オートプレイ：じどうで アトラクションに のってくれる。ながめて たのしもう ----
     setAuto(on){
         const A = this.auto; on = !!on; if(A.on === on) return;
-        if(on && this.entry){ this.finishEntry(true); this.x = 0; this.z = 36 + ENTRY_DZ; this.yaw = Math.PI; this.ui.toast("🎫 自動：入園ずみに したよ", 2600); }
+        if(on && this.entry){ this.finishEntry(true); this.x = 0; this.z = EZ(36); this.yaw = 0; this.ui.toast("🎫 自動：入園ずみに したよ", 2600); }
         A.on = on; A.tgt = null; A.wait = 1.0; A.t = 0; A.side = 0; A.stuck = 0; if(!on && this.ride && this.ride.xm) this.ride.auto = false;
         if(!on && A.certPending){ A.certPending = false; setTimeout(() => { this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()}); }, 1200); }   // とちゅうで とめたら、その場で しょうめいしょ
         this.ui.toast(on ? "▶ 自動：瞬間移動で つぎつぎ アトラクションに のるよ。 うごかすと とまるよ（コインは いらないよ）" : "■ 自動を とめたよ", 3600);
@@ -260,8 +260,8 @@ export class Game{
         let best = null, bd = 1e9; const cand = (id, label, x, z, r, kind, extra) => { const d = Math.hypot(x - this.x, z - this.z); if(d < r && d < bd){ bd = d; best = Object.assign({id, label, x, z, kind}, extra); } };
         if(this.entry){   // 入園の ながれ：チケット → 手荷物けんさ（X線）→ きんぞくたんち → 入園ゲート
             const st = this.entry.st;
-            if(st === 0) cand("entry_tk", "🎫 チケットを うけとる", -6, 57 + ENTRY_DZ, 9, "entry", {st: 0}); else if(st === 1) cand("entry_bag", "🎒 手荷物けんさ（X線）を うける", 0, 50 + ENTRY_DZ, 6.5, "entry", {st: 1});
-            else if(st === 2) cand("entry_det", "🚪 きんぞくたんちの ゲートを とおる", 0, 45.5 + ENTRY_DZ, 5.5, "entry", {st: 2}); else cand("entry_gate", "🎫 入園ゲートを とおる", 0, 41 + ENTRY_DZ, 5.5, "entry", {st: 3});
+            if(st === 0) cand("entry_tk", "🎫 チケットを うけとる", -6, EZ(57), 9, "entry", {st: 0}); else if(st === 1) cand("entry_bag", "🎒 手荷物けんさ（X線）を うける", 0, EZ(50), 6.5, "entry", {st: 1});
+            else if(st === 2) cand("entry_det", "🚪 きんぞくたんちの ゲートを とおる", 0, EZ(45.5), 5.5, "entry", {st: 2}); else cand("entry_gate", "🎫 入園ゲートを とおる", 0, EZ(41), 5.5, "entry", {st: 3});
             this.near = best; return; }
         for(const a of SHOWN) if(a.board) cand(a.id, (closedOf(a) ? "🚧 " + a.n + "（" + closedOf(a).kind + "）" : (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる") + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + (waitMinutes(a.id) || "0") + "ふん）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
         for(const q of QUARTET){ const p = this.npcPos(q); cand(q.id, q.name + " と はなす", p[0], p[1], 2.6, "npc", {q}); }
@@ -294,7 +294,7 @@ export class Game{
     }
     finishEntry(quiet){
         if(!this.entry) return; this.entry = null; this.sv.entryDay = jstDay(); this.save();
-        if(!quiet){ this.ui.toast("🎺 開園口を とおって 入園！ ドリーム・フロンティアへ ようこそ！", 3600); try{ pfxBurst(this, "gate", 0, 41 + ENTRY_DZ, {}); this.sfx("cheer"); pfxBurst(this, "fw", -6, 30, {y: 15, h: .1, r: 8.5}); pfxBurst(this, "fw", 6, 30, {y: 17, h: .6, r: 8.5}); }catch(_e){} }
+        if(!quiet){ this.ui.toast("🎺 開園口を とおって 入園！ ドリーム・フロンティアへ ようこそ！", 3600); try{ pfxBurst(this, "gate", 0, EZ(41), {}); this.sfx("cheer"); pfxBurst(this, "fw", -6, 30, {y: 15, h: .1, r: 8.5}); pfxBurst(this, "fw", 6, 30, {y: 17, h: .6, r: 8.5}); }catch(_e){} }
     }
     talk(q){ const L = q.lines; const i = (this.sv["tk_" + q.id] || 0); this.sv["tk_" + q.id] = i + 1; this.ui.say(q.name, [L[i % L.length]]); const ps = this.paradeState(); }
 
@@ -395,7 +395,7 @@ export class Game{
 
     // ---- いちフレーム ----
     update(dt, inp){
-        if(this.entry && this.z < 38.5 + ENTRY_DZ) this.finishEntry(true);   // テスト・ワープなどで すでに なかに いるときは 入園ずみ
+        if(this.entry && this.z > EZ(38.5)) this.finishEntry(true);   // テスト・ワープなどで すでに なかに いるときは 入園ずみ
         dt = Math.min(dt, .05); this.t += dt; if(this.auto.on) inp = this.autoDrive(dt, inp); this.scan();
         for(const g of this.guests) g.a += g.w * dt;
         for(const f of this.fx) f.t += dt; this.fx = this.fx.filter((f) => f.t < 2.5);
@@ -425,7 +425,7 @@ export class Game{
     move(dx, dz){
         if(this.inShop) return shopMove(this, dx, dz);
         const oz = this.z; this.move0(dx, dz);
-        if(this.entry){ const lim = [54.0, 48, 46.4, 40.2][this.entry.st] + ENTRY_DZ; if(this.z < lim && oz >= lim) this.z = lim; }   // 入園まえは ゲートの なかへ すすめない
+        if(this.entry){ const lim = EZ([54.0, 48, 46.4, 40.2][this.entry.st]); if(this.z > lim && oz <= lim) this.z = lim; }   // 入園まえは ゲートの なかへ すすめない
     }
     move0(dx, dz){
         if(DFW.ready){

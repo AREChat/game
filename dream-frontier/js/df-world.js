@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {queueProps} from "./df-qthemes.js";
-import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, ENTRY_DZ} from "./df-data.js";
+import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, EZ} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
 import {propReady, propAspect} from "./df-props.js";
@@ -67,8 +67,9 @@ export function buildWorld(){
         box(S, x, 0, z, w, 4.2, d, wall, ry); box(S, x, 4.2, z, w + 1, .6, d + 1, roof, ry); box(S, x, 4.8, z, w * .7, 1.2, d * .7, roof, ry);
         const fx = x + s * (d / 2 + .05), fz = z + c * (d / 2 + .05); box(S, fx, 0, fz, 2.2, 2.6, .2, "#5a3a22", ry); box(S, fx - c * 2.6, 1.2, fz + s * 2.6, 1.6, 1.4, .15, "#bfe8ff", ry); box(S, fx + c * 2.6, 1.2, fz - s * 2.6, 1.6, 1.4, .15, "#bfe8ff", ry);
         const R = Math.hypot(w, d) / 2; sol(x, z, R * .85); };
-    shop(-26, 6, 8, 6, "#ffd2d2", "#e85a6a", 1.57); shop(-26, -6, 8, 6, "#d2f0ff", "#4a8ad8", 1.57); shop(26, 6, 8, 6, "#fff2b0", "#e0a030", -1.57); shop(26, -6, 8, 6, "#d8ffd2", "#4aa84a", -1.57);
-    shop(-12, 26, 7, 5, "#e8d2ff", "#9a5ad8", 3.14); shop(12, 26, 7, 5, "#ffe0c0", "#e07a3a", 3.14);
+    // ショップは 入園口の にぎわい通り（z=-44〜-64）の りょうがわに ならぶ（2026-12-19）。ばんごうは SHOPS の slot（1 スイーツ・2 おみやげ・3 ぼうし・4 ガーデンテラス・5 おもちゃ・6 ベーカリー）
+    shop(-12, -44, 8, 6, "#ffd2d2", "#e85a6a", 1.57); shop(-12, -64, 8, 6, "#d2f0ff", "#4a8ad8", 1.57); shop(12, -54, 8, 6, "#fff2b0", "#e0a030", -1.57); shop(12, -64, 8, 6, "#d8ffd2", "#4aa84a", -1.57);
+    shop(-12, -54, 7, 5, "#e8d2ff", "#9a5ad8", 1.57); shop(12, -44, 7, 5, "#ffe0c0", "#e07a3a", -1.57);
     // お店の かざり（2026-12-19）：りょうわきに はたの ポール、あいだに ちょうちん（まえは ひかりの えだけ。 ぶつからない）
     const FLAGC = {resto_c: ["#ffd24a", "#5ac8ff"], resto_g: ["#5ad88a", "#b08aff"], resto_l: ["#4aa8ff", "#aef0ff"], resto_y: ["#ff5a2a", "#ffe24a"], resto_e: ["#ffe9a0", "#8a9aff"], toy: ["#ff6aa8", "#5ad8ff"]};
     const shopFlags = (sh) => { if(!sh) return; const cc = FLAGC[sh.id] || ["#ff8a6a", "#ffd24a"];
@@ -360,8 +361,8 @@ export function buildWorld(){
       for(let i = 0; i <= 10; i++){ const t = i / 10, x = -9.6 + t * 19.2, y = 7.2 - Math.sin(Math.PI * t) * 1.6; sph(S, x, y, 54.6, .22, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff"][i % 5]); sph(GLOW, x, y, 54.6, .34, ["#ffe0e0", "#fff3b0", "#d8ffd8", "#d8f4ff", "#ecdcff"][i % 5]); }
       sph(GLOW, 0, 11.6, 54.6, 1.1, "#fff0a0"); for(let i = 0; i < 10; i++){ const a = i / 10 * 6.283; sph(GLOW, Math.cos(a) * 1.7, 11.6 + Math.sin(a) * 1.7, 54.6, .3, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff"][i % 5]); }
     }
-    shift(ENT0, 0, ENTRY_DZ);   // 入園口まるごと（チケット・荷物検査・きんぞくたんち・ゲート・アーチ）を みなみの 水路・のりばから はなす（アトラクションに かぶらない：2026-12-19）
-    if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [37.5, 51]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
+    { for(const [A, i0] of [[S, ENT0.S], [GLOW, ENT0.GL], [SH, ENT0.SH], [W, ENT0.W], [PR, ENT0.PR], [solids, ENT0.so]]) for(let i = i0; i < A.length; i++){ const q = A[i]; q.z = EZ(q.z); if(q.ry) q.ry = -q.ry; if(q.yaw !== undefined) q.yaw = Math.PI - q.yaw; } }   // 入園口まるごと（チケット・荷物検査・きんぞくたんち・ゲート・アーチ）を、みなみの 水路・のりばから きたの はし（乗り物の ない ところ）へ ひっくりかえして うつす（2026-12-19）
+    if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [36, 43, 52]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
     if(has("trashcan")) for(const [x, z] of [[-21, 1.5], [21, 1.5], [-3.5, 20], [3.5, 20]]){ prop("trashcan", x, z, 1.4); shadow(x, z, .7); sol(x, z, .5); }
     if(has("balloons")) for(const [x, z] of [[-6.5, -9.5], [6.5, -9.5], [-3.2, 29], [3.2, 29]]){ prop("balloons", x, z, 3.3); }
     if(has("reeds")) for(let i = 0; i < 18; i++){ const a = (i + .5) / 18 * 6.283; const x = Math.cos(a) * 23.6, z = 79 + Math.sin(a) * 14; if(Math.sin(a) > .5 && Math.abs(x) < 9) continue; prop("reeds", x, z, 1.8 + hv(i + 80) * .5); }
@@ -373,7 +374,7 @@ export function buildWorld(){
         const KEEP = /board_station|bld\/|cloud|mountain|lamp|bench|signpost|trashcan|balloons/;
         const samples = [];
         for(const a of ATTRACTIONS){ if((a.kind !== "track" && a.id !== "splash") || !a.pts) continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); samples.push([t[0], t[1], t[2]]); } }
-        const removed = []; const CLEARS = SHOP_CLEAR.concat([{x: -9, z: 57.4 + ENTRY_DZ, r: 5}, {x: -15.5, z: 57.4 + ENTRY_DZ, r: 4.5}, {x: 0, z: 54.6 + ENTRY_DZ, r: 8}]);   // 入園口（チケットうりば・アーチ）も
+        const removed = []; const CLEARS = SHOP_CLEAR.concat([{x: -9, z: EZ(57.4), r: 5}, {x: -15.5, z: EZ(57.4), r: 4.5}, {x: 0, z: EZ(54.6), r: 8}]);   // 入園口（チケットうりば・アーチ）も
         // ムーンホイール：ゴンドラ（カメラ）の とおる まるい みちの すぐ そばの 木・花だんも のぞく（ゴンドラの まえを ふさいで 画面が みどり いっぱいに なった：2026-12-19）
         const wheelS = []; { const wa = ATTRACTIONS.find((q) => q.id === "wheel"); if(wa) for(let k = 0; k < 64; k++){ const ang = k / 64 * 6.2832; wheelS.push([wa.c[0], wa.cy + Math.cos(ang) * wa.R - .7, wa.c[1] + Math.sin(ang) * wa.R]); } }
         for(let i = PR.length - 1; i >= 0; i--){
@@ -422,6 +423,6 @@ export function buildWorld(){
         if(p.t !== "b" || p.y > 1.2 || p.h < 2.2 || Math.max(+p.w || 0, +p.d || 0) > 1.4 || Math.max(+p.w || 0, +p.d || 0) < .2 || p.ry) continue;
         const r = Math.max(+p.w, +p.d) * .72 + .2; let has2 = false; for(const so of solids){ if(Math.hypot(so.x - p.x, so.z - p.z) < so.r + .15){ has2 = true; break; } } if(!has2) sol(p.x, p.z, r);
     }
-    const layers = Object.values(Ls); return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -118, z1: 108}};
+    const layers = Object.values(Ls); return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};
