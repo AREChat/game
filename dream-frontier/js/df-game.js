@@ -19,7 +19,7 @@ import {spriteReady} from "./df-sprites.js";
 import {bootDfWasm} from "./df-wasm.js";
 import {X} from "./df-extra.js";
 import {BoardScene, boardInfo, DismountScene, dismountInfo} from "./df-board.js";
-import {SHOPS, SHOP_R, KIND_LABEL, bagOf} from "./df-x-shops.js"; import {openShop} from "./df-shop-ui.js";
+import {pfxBurst} from "./df-x-parkfx.js"; import {SHOPS, SHOP_R, KIND_LABEL, bagOf} from "./df-x-shops.js"; import {openShop} from "./df-shop-ui.js";
 // どうぶつ・おばけ・ほしのこ：絵（img/chara/<名前>_f|r|l|b.webp）が そろって いれば 絵で、なければ 今までの 手作りの 3D モデルで 出す
 const SPRITE_MODELS = {giraffe: 0, elephant: 0, fluffy: 0, lion: 0, ghost: .3, starkid: 0};   // 値：絵の 足もとを ずらす 高さ（モデルの 原点が 足もとでは ないもの）
 
@@ -290,7 +290,7 @@ export class Game{
     }
     finishEntry(quiet){
         if(!this.entry) return; this.entry = null; this.sv.entryDay = jstDay(); this.save();
-        if(!quiet) this.ui.toast("🎺 開園口を とおって 入園！ ドリーム・フロンティアへ ようこそ！", 3600);
+        if(!quiet){ this.ui.toast("🎺 開園口を とおって 入園！ ドリーム・フロンティアへ ようこそ！", 3600); try{ pfxBurst(this, "gate", 0, 41, {}); this.sfx("cheer"); pfxBurst(this, "fw", -6, 30, {y: 15, h: .1, r: 8.5}); pfxBurst(this, "fw", 6, 30, {y: 17, h: .6, r: 8.5}); }catch(_e){} }
     }
     talk(q){ const L = q.lines; const i = (this.sv["tk_" + q.id] || 0); this.sv["tk_" + q.id] = i + 1; this.ui.say(q.name, [L[i % L.length]]); const ps = this.paradeState(); }
 
