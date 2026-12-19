@@ -10,7 +10,7 @@
 // ・html は ネット優先（つながるときは 常に最新）／js・css などは 控え先・裏で更新。
 // ・ARE QUEST 本体（game/）は game/sw.js が 先に担当する。GET 以外・ほかのサイトには さわらない。
 importScripts("precache-manifest.js", "sw-core.js");
-const CACHE = "game-v285-20261219";
+const CACHE = "game-v286-20261219";
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4|wasm)$/i;
 
@@ -84,5 +84,8 @@ self.addEventListener("fetch", (event) => {
     const path = url.pathname;
     const isPage = request.mode === "navigate" || /\.html$/i.test(path) || /\/$/.test(path);
     if(isPage || /\/version\.json$/i.test(path) || !STATIC_RE.test(path)){ event.respondWith(networkFirst(request, isPage && !/\/version\.json$/i.test(path))); return; }
-    event.respondWith(cacheFirst(event, request, !url.searchParams.has("v")));
+    // コード（js・css・json・wasm）は 裏で 1つずつ 入れかえない：入れかえると 古い js と 新しい js が まざって「export が ない」で 起動しなくなる（2026-12-19）。
+    //   コードの 更新は sw.js の CACHE を かえたとき、まとめて ぜんぶ 入れかわる。画像・音声だけ 裏で 更新する。
+    const isCode = /\.(?:js|css|json|webmanifest|wasm)$/i.test(path);
+    event.respondWith(cacheFirst(event, request, !isCode && !url.searchParams.has("v")));
 });
