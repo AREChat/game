@@ -55,8 +55,31 @@ READ_FIX = [("てきのふね", "てきの船"), ("ふるひを", "降る日を"
 def read_fix(seg):
     for a, b in READ_FIX: seg = seg.replace(a, b)
     return seg
+def _kn(n):   # 0〜9999 を 漢数字に（読みの ため）
+    D = "〇一二三四五六七八九"; o = ""
+    for v, u in ((1000, "千"), (100, "百"), (10, "十")):
+        q, n = divmod(n, v)
+        if q: o += ("" if q == 1 else D[q]) + u
+    return o + (D[n] if n else "")
+def fix_counters(t):
+    # openjtalk は「４じ」を ヨンジ、「９じ」を キュージ、「４にん」を ヨンニン、「１０かい」を ジューカイ と 読みまちがえる（2026-12-19）。
+    #   ここで ふつうの 読み（よじ・くじ・よにん・じっかい・しがつ…）に そろえる
+    z = str.maketrans("０１２３４５６７８９", "0123456789")
+    def f(m):
+        n = int(m.group(1).translate(z)); d = n % 10; u = m.group(2)
+        if n > 9999: return m.group(0)
+        if d == 4 and u in ("じ", "じかん", "にん"): r = "よ"
+        elif d == 9 and u in ("じ", "じかん"): r = "く"
+        elif d == 4 and u == "がつ": r = "し"
+        elif d == 7 and u == "がつ": r = "しち"
+        elif d == 9 and u == "がつ": r = "く"
+        else: return m.group(0)
+        return (_kn(n - d) if n - d else "") + r + u
+    t = re.sub(r"([０-９0-9]+)(じかん|じ|にん|がつ)", f, t)
+    t = re.sub(r"(?<![０-９0-9])[１1][０0]かい", "じっかい", t)
+    return t
 def phon(text):
-    text = text.replace("　", " "); parts = re.split(r"([、。！？!?])", text); s = ""
+    text = fix_counters(text.replace("　", " ")); parts = re.split(r"([、。！？!?])", text); s = ""
     for i in range(0, len(parts), 2):
         seg = read_fix(re.sub(r"\s+", "", parts[i])); p = parts[i + 1] if i + 1 < len(parts) else ""
         if seg: s += chunk_ph(seg)
