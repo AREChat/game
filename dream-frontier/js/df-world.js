@@ -149,8 +149,8 @@ export function buildWorld(){
                 P.push({t: "b", x: mx, y: my - .3, z: mz, w: .44, h: .14, d: L, c: "#5a4a3a", ry: yaw, rx: -pit});
                 if(my > 1.6 && s0 - last >= 6 && !underRail(s0, mx, my, mz)){ last = s0; for(const k of [-.55, .55]) cyl(P, mx + c * k, 0, mz - s * k, .1, .17, my - .17, "#c8c0b8", 6); P.push({t: "b", x: mx, y: my - .34, z: mz, w: 1.3, h: .1, d: .14, c: "#b8b0a8", ry: yaw}); } }
             else if(opt.style === "trough"){ P.push({t: "b", x: mx, y: my - .5, z: mz, w: 2.6, h: .5, d: L, c: "#3a8ad8", ry: yaw, rx: -pit}); for(const k of [-1.4, 1.4]) P.push({t: "b", x: mx + c * k, y: my - .3, z: mz - s * k, w: .22, h: .8, d: L, c: "#8a5a32", ry: yaw, rx: -pit}); if(my > 1.6 && s0 - last >= 6 && !underRail(s0, mx, my, mz)){ last = s0; cyl(P, mx, 0, mz, .22, .3, my - .5, "#c8c0b8", 6); } }
-            // レールが あたまの たかさ（1〜2.3m）を とおる ところは、あるいて くぐれない ように あたりを つける（カメラが レールの なかに はいった：2026-12-19）。のりば・みちの ちかくは さける
-            if(my > 1.0 && my < 2.3 && !ATTRACTIONS.some((q) => q.board && Math.hypot(q.board.x - mx, q.board.z - mz) < 9) && roadDist(mx, mz) > 3) sol(mx, mz, opt.style === "trough" ? 1.8 : 1.3); } };
+            // レールが あたまの たかさ（1〜2.3m）を とおる ところは、あるいて くぐれない ように あたりを つける（カメラが レールの なかに はいった：2026-12-19）。のりばの すぐそば（4.5m）だけ さける。みちの うえの レールも あたりを つける（スカイの のりば わきで 目が レールに はいった）
+            if(my > 1.0 && my < 2.3 && !ATTRACTIONS.some((q) => q.board && (Math.hypot(q.board.x - mx, q.board.z - mz) < 4.5 || q.stand && Math.hypot(q.stand.x - mx, q.stand.z - mz) < 3.5))) sol(mx, mz, opt.style === "trough" ? 1.8 : 1.3); } };
     rails(ATTRACTIONS.find((x) => x.id === "mine"), S, {style: "rails", color: "#8a6a4a"});
     // マインコースターの 両がわ：ほら穴の 岩と 水晶
     { const mp = pathOf(ATTRACTIONS.find((x) => x.id === "mine")); const msm = []; for(let q = 0; q < mp.total; q += 1.5){ const a0 = mp.at(q); msm.push([q, a0[0], a0[2]]); }
