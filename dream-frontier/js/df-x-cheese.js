@@ -13,7 +13,7 @@ import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER} from "./df-x-cheese-art.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
 import {ZONES} from "./df-data.js";
-import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks} from "./df-x-cheese-kits.js";
+import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks, exitBack, exitPsi} from "./df-x-cheese-kits.js";
 import {propReady} from "./df-props.js";
 import {dropInit, speedLines, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
 import {speak, stopVoices, voiceTick, preloadVoices, voiceState} from "./df-voice.js";
@@ -290,6 +290,7 @@ function rideState(R, t){
             shake = u > T8.fire && u < T8.fire + 1.0; if(u > T8.fire && u < T8.fire + 1.6) kick = Math.max(kick, Math.exp(-(u - T8.fire) * 2.6)); break; }
     }
     if(k === 0 && lk > .3) fov = Math.max(fov, 76);
+    if(k >= 0 && k < 14) psi += exitPsi(k, u, SCN[k].d);   // つぎの へやが「バックで はいる」ときは、おわりで くるっと うしろむきに（つなぎめで とつぜん バックに ならない）
     psi += R.steer || 0;      // プレイヤーが まわした ハンドル（じゆうに なんしゅうでも）
     if(isNorm(k)) kick = Math.max(kick, variKick(u * SCN[k].dr / SCN[k].d));   // しかけの どっきりの ゆれ
     return {k, u, tau, s, x: c[0], y: c[1] + yOff, z: c[2], yaw, yaw2, pitch, psi, roll, fov, yOff, v, shake: shake || kick > .05, rt, lk, kick, bk};
@@ -431,6 +432,7 @@ function scene0fx(g, R, V){
 // ---------- 場面ごとの 効果音・フラッシュ（ガクと ミミの いる 場面の ひとつずつ）----------
 const FX = {};
 function sceneFx(g, R, V){
+    { const u0 = V.u, X0 = R.sx || (R.sx = {}); if(V.k >= 0 && V.k < 14 && exitBack(V.k) && !X0[V.k + "_exb"] && u0 >= SCN[V.k].d - 3.6){ X0[V.k + "_exb"] = 1; g.sfx("whoosh"); boom(R, "つぎは バックで はいるよ！ くるっ！"); flash(R, .22, "#ffffff"); } }   // つぎの へやへ「うしろむきで」入ることを、さきに おしえる
     if(V.k === 0) return scene0fx(g, R, V);
     const u = V.u, X = R.sx || (R.sx = {}), once = (key, at, fn) => { const kk = V.k + "_" + key; if(!X[kk] && u >= at){ X[kk] = 1; fn(); } };
     dropFx(g, R, V, u, once);
@@ -588,12 +590,13 @@ const Mouse = (D, x, y, z, yaw, sc) => D.push(SPR({m: "ch_mouse", x, y, z, yaw, 
 // ---- ターンテーブルの コーヒーカップ（2026-12-17）：おきゃくさんを のせる／はでな ひかり ----
 //  まち時間 0ふん＝1にん だけ。 まち時間が ながい ほど ふえて、30ふん いじょうで まんいん（8だい×2にん）。
 const CUP_N = 8, CUP_R = 8.5, CUP_ORD = [0, 4, 2, 6, 1, 5, 3, 7];
+const CUP_W = .95, CUP_SPIN = 3.2;   // コーヒーカップの まわる はやさ（ラジアン/びょう）：ずっと いっていで かえない。 むかしは「じかん×ばいりつ」で、もりあがる ところで かたむきが ひゃくラジアンも とんで ものすごい はやさに なっていた
 function cupsDyn(D, R, T, u, c){
     const w = Math.max(0, R && R.w0 || 0), seats = CUP_N * 2, fill = w <= 0 ? 1 : Math.max(2, Math.min(seats, Math.round(2 + w / 30 * (seats - 2))));
     const spin1 = clamp((u - T2.sp1) / 3.2, 0, 1) * (1 - clamp((u - T2.sp1 - 3.2) / 1.6, 0, 1)), spin2 = clamp((u - T2.sp2) / 3.2, 0, 1) * (1 - clamp((u - T2.sp2 - 3.2) / 1.6, 0, 1)), hot = Math.max(spin1, spin2);
     const full = (u - T2.crank) > 0 ? 1 : .35;   // ハンドルを まわしてから ぐんと はげしく
     for(let i = 0; i < CUP_N; i++){
-        const a = T * (.7 + .5 * hot) + i / CUP_N * TAU, x = c[0] + Math.cos(a) * CUP_R, z = c[1] + Math.sin(a) * CUP_R, yaw = -a + T * (2 + 4 * hot), bob = Math.sin(T * 3 + i) * .12 * (.4 + hot) , tilt = Math.sin(T * 2.2 + i * 1.3) * (.05 + .16 * hot);
+        const a = T * CUP_W + i / CUP_N * TAU, x = c[0] + Math.cos(a) * CUP_R, z = c[1] + Math.sin(a) * CUP_R, yaw = -a + T * CUP_SPIN, bob = Math.sin(T * 3 + i) * .12 * (.4 + hot) , tilt = Math.sin(T * 2.2 + i * 1.3) * (.05 + .16 * hot);
         D.push({m: "ch_cup", x, y: bob, z, yaw, rx: tilt, sx: 1.4, sy: 1.4, sz: 1.4});
         for(let sl = 0; sl < 2; sl++){
             const order = sl * CUP_N + CUP_ORD.indexOf(i); if(order >= fill) continue;
@@ -603,7 +606,7 @@ function cupsDyn(D, R, T, u, c){
     }
     // はでな ひかり：ネオンの わ（くるくる いろが かわる）／ひかりの はしら／ らせんに まう ほし。 ぜんぶ 光の えだけ（かたい ものは ない＝ぶつからない）
     for(let i = 0; i < 36; i++){
-        const an = i / 36 * TAU - T * (.9 + 1.2 * hot), hue = (i / 36 + T * (.25 + .5 * hot)) % 1, col = [.55 + .45 * Math.sin(hue * TAU), .55 + .45 * Math.sin(hue * TAU + 2.1), .55 + .45 * Math.sin(hue * TAU + 4.2)], pulse = .5 + .45 * Math.sin(T * (4 + 6 * hot) + i * .7);
+        const an = i / 36 * TAU - T * 1.4, hue = (i / 36 + T * .45) % 1, col = [.55 + .45 * Math.sin(hue * TAU), .55 + .45 * Math.sin(hue * TAU + 2.1), .55 + .45 * Math.sin(hue * TAU + 4.2)], pulse = .5 + .45 * Math.sin(T * 7 + i * .7);
         D.push({s: "glow", x: c[0] + Math.cos(an) * 11, y: .5, z: c[1] + Math.sin(an) * 11, w: 1.2 + .7 * hot, h: 1.2 + .7 * hot, c: col, a: .5 + .5 * pulse});
     }
     for(let i = 0; i < 10; i++){
@@ -611,7 +614,7 @@ function cupsDyn(D, R, T, u, c){
         for(let q = 0; q < 6; q++){ const yy = 1 + q * 1.5 + (T * 3 + i) % 1.5; D.push({s: "glow", x: c[0] + Math.cos(an) * 12.2, y: yy, z: c[1] + Math.sin(an) * 12.2, w: .9, h: .9, c: col, a: (1 - q / 6) * (.45 + .4 * hot)}); }
     }
     const ns = Math.round(10 + 34 * hot);
-    for(let i = 0; i < ns; i++){ const ph = (T * (.35 + .5 * hot) + i / ns) % 1, an = i * 2.4 + T * 1.6, rr = 2.5 + ph * 8; D.push({s: "star", x: c[0] + Math.cos(an) * rr, y: 3 + ph * 7, z: c[1] + Math.sin(an) * rr, w: .55, h: .55, c: [[1, .5, .8], [.4, .8, 1], [1, .9, .3], [.6, 1, .6]][i % 4], a: Math.sin(ph * Math.PI)}); }
+    for(let i = 0; i < ns; i++){ const ph = (T * .6 + i / ns) % 1, an = i * 2.4 + T * 1.6, rr = 2.5 + ph * 8; D.push({s: "star", x: c[0] + Math.cos(an) * rr, y: 3 + ph * 7, z: c[1] + Math.sin(an) * rr, w: .55, h: .55, c: [[1, .5, .8], [.4, .8, 1], [1, .9, .3], [.6, 1, .6]][i % 4], a: Math.sin(ph * Math.PI)}); }
 }
 const stars = (D, x, y, z, T, n, r, sz) => { for(let i = 0; i < n; i++){ const a = T * 3 + i / n * TAU; D.push({s: "star", x: x + Math.cos(a) * r, y: y + Math.sin(a * 2) * .15, z: z + Math.sin(a) * r, w: sz || .5, h: sz || .5, c: [1, .9, .4], a: 1}); } };
 const PC = {pp, sAt, prog, RP: () => RP, Cat, Mouse, stars, SPR};   // df-x-cheese-plus.js に わたす どうぐ

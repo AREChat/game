@@ -117,7 +117,7 @@ export function makeLinks(ro, force){
         let t = typeof force === "number" ? force : (() => { const r = Math.random(); return r < .42 ? 1 : r < .8 ? 2 : 0; })();
         if(t === 2 && !SKYOK.has(B)) t = 1;
         (m[B] = m[B] || {en: 0, ex: 0}).en = t;
-        if(isKit(A) && t) (m[A] = m[A] || {en: 0, ex: 0}).ex = (t === 2 && !SKYOK.has(A)) ? 0 : t;
+        if(t) (m[A] = m[A] || {en: 0, ex: 0}).ex = (t === 2 && !SKYOK.has(A)) ? 0 : t;   // まえの へやが ふつうの へや（コーヒーカップ など）でも、おわりで うしろむきに なって つなぐ（2026-12-19：とつぜん バックに なって いた）
     }
     return m;
 }
@@ -130,6 +130,9 @@ export const psiOf = (k, u) => {
     if(L.en === 1 || L.ex === 1){ const a = L.en === 1 ? 1 - ES((u - .5) / 2.6) : 0, b = L.ex === 1 ? ES((u - 27.4) / 2.6) : 0; return P * Math.max(a, b); }   // バックで はいって くるっと まえむきに／おわりに くるっと うしろむきに
     return 0;
 };
+// ふつうの へや（0〜12）の おわり：つぎが「バックで はいる へや」なら、おわりの 3びょうで くるっと うしろむきに なる（つぎの へやの はじまりと むきが ぴったり つながる）
+export const exitBack = (k) => k < 14 && linkOf(k).ex === 1;
+export const exitPsi = (k, u, d) => exitBack(k) ? Math.PI * ES((u - (d - 3.4)) / 2.8) : 0;
 export const backDir = (k, u) => BACKWARD.has(k) && psiOf(k, u) > Math.PI / 2 ? -1 : 1;
 const SKY_H = 26;
 export const skyOff = (k, u) => { const L = linkOf(k); let h = 0; if(L.en === 2) h = Math.max(h, SKY_H * (1 - ES((u - .3) / 4.4))); if(L.ex === 2) h = Math.max(h, SKY_H * ES((u - 25.6) / 4.6)); return h; };
