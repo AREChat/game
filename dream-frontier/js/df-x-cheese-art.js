@@ -364,7 +364,7 @@ export function buildStage(K, P, X){
 
 // ---- 公園の ならび場（入口）：いせきの ゲート、さく、かんばん、のりば ----
 // 絵の ゲートと かんばんの おき場所（img/prop/cheese_gate.webp・cheese_sign.webp）。かんばんの パネルの 中心が (0.5, 地面から 0.633 の たかさ)
-export const GATE = {x: -95, z: 62.8, h: 11.5, w: 9.8, yaw: Math.PI / 2};
+export const GATE = {x: -80, z: 57.6, h: 11.5, w: 9.8, yaw: Math.PI / 2};
 export const SIGN = {x: -70.2, z: 52.8, h: 5.2, w: 4.05, yaw: 2.56, py: .633 * 5.2};
 export function buildPark(K, B){
     const {box, cyl, sph, sol} = K.h, S = K.h.layer("solid").prims, GL = K.h.layer("glow").prims;

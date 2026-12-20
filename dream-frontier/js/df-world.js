@@ -103,7 +103,7 @@ export function buildWorld(){
         if(has(nm)){ prop(nm, x, z, (nm === "tree_slim" ? 6.2 : 5.4) * s); shadow(x, z, 1.5 * s); sol(x, z, .6 * s); return; }
         box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, .6 * s); };
     // 木を うえない ばしょ：のりばの まわり（あたらしい はいち）と みち
-    const NOTREE = [[-55, -14, 16], [44, -16, 8], [70, -24, 12], [92, -62, 30], [-81, -46, 26], [80, 30, 28], [-27, -27, 9], [-32, -66, 11], [8, -72, 11], [48, -64, 11], [-72, 56, 14], [-48, 68, 13], [-38, 20, 8], [122, 4, 36]];
+    const NOTREE = [[-55, -14, 16], [44, -16, 8], [70, -24, 12], [92, -62, 30], [-81, -46, 26], [80, 30, 28], [-27, -27, 9], [-39, -21, 13], [-32, -66, 11], [8, -72, 11], [48, -64, 11], [-72, 56, 14], [-48, 68, 13], [-38, 20, 8], [122, 4, 36]];
     const roadDist = (x, z) => { let m = 1e9; for(const r of ROADS){ const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - r[0]) * dx + (z - r[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(x - (r[0] + dx * t), z - (r[1] + dz * t)) - r[4] / 2); } return m; };   // みちの ふちまでの きょり（みちの なかは マイナス）
     const free = (x, z) => !(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) || Math.hypot(x, z) < 34 || roadDist(x, z) < 2.4 || (z > 55 && z < 100 && Math.abs(x) < 46) || (x > 40 && x < 100 && z > 56 && z < 96));
     for(let i = 0; i < 220; i++){ const x = (rnd() - .5) * 300, z = (rnd() - .5) * 280; if(!free(x, z)) continue; if(x < -36 && x > -94 && z > 6 && z < 40) continue; if(Math.abs(x) < 10 && z < -32) continue; tree(x, z, .8 + rnd() * .9, x < -36 ? (rnd() < .5 ? "#5a58c8" : "#4a8a9a") : undefined); }
@@ -140,7 +140,6 @@ export function buildWorld(){
         shadow(cx, cz, 5.2);
     };
     for(const p of queueProps(propReady)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
-    gate("randcoaster", -1, -1, "#7a5ad8", "#ffd24a", "sign_randcoaster");
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
     gate("yarisugi", 1, 0, "#ff6a8a", "#ffe27a", null);
     // --- やりすぎタウン（新エリア・パークの ひがし）：ねつっぽい まちと バースデーの たてもの（ぜんぶ オリジナル）---
@@ -175,8 +174,9 @@ export function buildWorld(){
                 if(my > 1.6 && s0 - last >= 6 && !underRail(s0, mx, my, mz)){ last = s0; for(const k of [-.55, .55]) cyl(P, mx + c * k, 0, mz - s * k, .1, .17, my - .17, "#c8c0b8", 6); P.push({t: "b", x: mx, y: my - .34, z: mz, w: 1.3, h: .1, d: .14, c: "#b8b0a8", ry: yaw}); } }
             else if(opt.style === "trough"){ P.push({t: "b", x: mx, y: my - .5, z: mz, w: 2.6, h: .5, d: L, c: "#3a8ad8", ry: yaw, rx: -pit}); for(const k of [-1.4, 1.4]) P.push({t: "b", x: mx + c * k, y: my - .3, z: mz - s * k, w: .22, h: .8, d: L, c: "#8a5a32", ry: yaw, rx: -pit}); if(my > 1.6 && s0 - last >= 6 && !underRail(s0, mx, my, mz)){ last = s0; cyl(P, mx, 0, mz, .22, .3, my - .5, "#c8c0b8", 6); } }
             // レールが あたまの たかさ（1〜2.3m）を とおる ところは、あるいて くぐれない ように あたりを つける（カメラが レールの なかに はいった：2026-12-19）。のりばの すぐそば（4.5m）だけ さける。みちの うえの レールも あたりを つける（スカイの のりば わきで 目が レールに はいった）
-            if(my > 1.0 && my < 2.3 && !ATTRACTIONS.some((q) => q.board && (Math.hypot(q.board.x - mx, q.board.z - mz) < 4.5 || q.stand && Math.hypot(q.stand.x - mx, q.stand.z - mz) < 3.5))) sol(mx, mz, opt.style === "trough" ? 1.8 : 1.3); } };
-    rails(ATTRACTIONS.find((x) => x.id === "mine"), S, {style: "rails", color: "#8a6a4a"});
+            if(!opt.nosol && my > 1.0 && my < 2.3 && !ATTRACTIONS.some((q) => q.board && (Math.hypot(q.board.x - mx, q.board.z - mz) < 4.5 || q.stand && Math.hypot(q.stand.x - mx, q.stand.z - mz) < 3.5))) sol(mx, mz, opt.style === "trough" ? 1.8 : 1.3); } };
+    // （2026-12-20）マイン・スカイの レールは、パークの そとからは 見えない。のっている あいだだけ 見える（main.js が きりかえる）
+    rails(ATTRACTIONS.find((x) => x.id === "mine"), layer("rail_mine", {hidden: true}).prims, {style: "rails", color: "#8a6a4a", nosol: true});
     // マインコースターの 両がわ：ほら穴の 岩と 水晶
     { const mp = pathOf(ATTRACTIONS.find((x) => x.id === "mine")); const msm = []; for(let q = 0; q < mp.total; q += 1.5){ const a0 = mp.at(q); msm.push([q, a0[0], a0[2]]); }
         // 岩・水晶が レールの 上や すぐ そばに のらない（絵が ごちゃごちゃ しない）ように：どの 場所の レールからも 6m 以上 はなす
@@ -187,7 +187,20 @@ export function buildWorld(){
     rails(ATTRACTIONS.find((x) => x.id === "splash"), S, {style: "trough"});
     // みずうみの きしを はしる 水路（z=60 の あたり）：あるいて すりぬけないよう あたりを つける（のりばの まわりは ボートが はいるので あける：2026-12-19）
     { const sp = pathOf(ATTRACTIONS.find((x) => x.id === "splash")); for(let q = 0; q < sp.total; q += 1.2){ const t = sp.at(q); if(t[2] > 57 && t[2] < 64.5 && Math.abs(t[0] - 12) > 6.5) sol(t[0], t[2], 1.2); } }
-    rails(ATTRACTIONS.find((x) => x.id === "sky"), S, {style: "rails", color: "#ff6a4a"});   // スカイ・ライナー（ふっかつ）
+    rails(ATTRACTIONS.find((x) => x.id === "sky"), layer("rail_sky", {hidden: true}).prims, {style: "rails", color: "#ff6a4a", nosol: true});   // スカイ・ライナー（のっている あいだだけ）
+    // ランダムコースターの のりばの ちかく：バードスプラッシュ ふうの「みずべの ステーション」（たてものだけ。レールは 見せない。2026-12-20・ぜんぶ オリジナル）
+    { const x0 = -45, x1 = -34, z0 = -28, z1 = -14, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = "#f4fbff", B1 = "#3aa0e8", B2 = "#7ad8ff";
+        box(S, cx, 0, cz, x1 - x0 + .8, .6, z1 - z0 + .8, "#cfeaff"); box(S, cx, .6, cz, x1 - x0, 5.4, z1 - z0, W);
+        for(const [y, c] of [[1.4, B1], [2.5, B2], [3.6, B1], [4.7, B2]]) box(S, x1 + .08, y, cz, .2, .7, z1 - z0 - .4, c);   // なみの もよう（ひがしがわ）
+        for(const [y, c] of [[1.4, B1], [2.5, B2], [3.6, B1], [4.7, B2]]) box(S, cx, y, z0 - .08, x1 - x0 - .4, .7, .2, c);   // きたがわ
+        box(S, cx, 6, cz, x1 - x0 + 1.6, .7, z1 - z0 + 1.6, "#2a8ad8");   // やね
+        for(let k = 0; k < 6; k++){ const z = z0 + .5 + (z1 - z0 - 1) * k / 5; sph(S, cx - 1, 6.7, z, 1.6, k % 2 ? "#7ad8ff" : "#bfeaff", .55, 10); }   // なみがたの やね かざり
+        cyl(S, cx - 3.2, 6.7, cz, .22, .3, 4.2, "#ffd24a", 8); sph(S, cx - 3.2, 11.1, cz, .55, "#fff3b0"); sph(GLOW, cx - 3.2, 11.1, cz, 2.2, "#bfe8ff");   // とう
+        box(S, x1 + .1, 0, cz, .3, 4.2, 5.2, "#1a4a8a"); box(GLOW, x1 + .3, .3, cz, .12, 3.6, 4.4, "#7ad8ff"); box(S, x1 + .2, 4.2, cz, .6, .55, 6.2, "#ffd24a");   // いりぐち
+        for(const sz of [-1, 1]) for(let k = 0; k < 3; k++) sph(GLOW, x1 + 1.2 + k * .9, 1 + k * .4, cz + sz * (3.6 + k * .5), .26, "#bfe8ff");   // あわ
+        cyl(S, x1 + 3.2, 0, cz - 4.4, 1.2, 1.4, .7, "#8fd8ff", 14); cyl(S, x1 + 3.2, 0, cz + 4.4, 1.2, 1.4, .7, "#8fd8ff", 14); sph(GLOW, x1 + 3.2, 1.3, cz - 4.4, .5, "#bfe8ff"); sph(GLOW, x1 + 3.2, 1.3, cz + 4.4, .5, "#bfe8ff");   // ふんすい
+        if(has("sign_randcoaster")) PR.push({img: "prop/sign_randcoaster", x: x1 + .6, y: 7.4, z: cz, h: 3.8, w: 5.7, yaw: Math.PI / 2, two: false});
+        solRect(x0, z0, x1, z1, 1.6); shadow(cx, cz, 8); }
     // スターゲイザー・スカイフォール：てんもんだいの とう（ふっかつ。ドームと ほしの ひかり つき）
     { const a = ATTRACTIONS.find((x) => x.id === "drop"), [cx, cz] = a.c, H = a.H;
         cyl(S, cx, 0, cz, 4.4, 4.8, 1.2, "#e8d8a8", 20); cyl(S, cx, 1.2, cz, 3.0, 3.6, 2.6, "#d8e0f4", 16);   // だい・ホール
@@ -219,7 +232,7 @@ export function buildWorld(){
     box(S, 0, 0, 60.3, 9, .5, 3.6, "#c9915a"); box(S, 18, 0, 58.6, 8, .5, 3.4, "#c9915a"); box(S, 40, 0, 58.4, 8, .5, 3.4, "#c9915a"); box(S, 12, 0, 58.6, 5, .5, 3.4, "#c9915a");
     { const DK = layer("dock", {tex: "wood"}).prims; for(const [x, z, w, d] of [[0, 60.3, 9, 3.6], [18, 58.6, 8, 3.4], [40, 58.4, 8, 3.4], [12, 58.6, 5, 3.4]]) pln(DK, x, .53, z, w, d, "#ffffff", w / 2.4, d / 2.4); }   // 桟橋の ほんものの板の絵（読めなければ 今の板の模様）
     // 滝
-    box(S, -26, 0, 100, 18, 20, 5, "#9a9ab0"); solRect(-35, 97.5, -17, 102.5, 2, 3);   /* がけの かべから 3m は はなれる（かべが 画面いっぱいに なる） */ box(S, -26, 4, 97.4, 5, 16, .6, "#9ad8ff"); sph(GLOW, -26, 3, 96.5, 4, "#bfe8ff", .6);
+    // （2026-12-20：みずうみの おくの「滝の がけ」＝ のっぺりした 灰色の 大きな 四角は、じゃまなので なくした）
     // 水辺の ヤシ
     for(let i = 0; i < 14; i++){ const a = i / 14 * 6.283; const x = Math.cos(a) * 33, z = 79 + Math.sin(a) * 22; const pn = ["palm_tall", "palm_curve", "palm_short"][i % 3]; if(has(pn)){ prop(pn, x, z, [6.2, 5.6, 3.8][i % 3]); shadow(x, z, 1.4); sol(x, z, .4); continue; } cyl(S, x, 0, z, .18, .28, 4.4, "#a0764a", 6); for(let k = 0; k < 4; k++) box(S, x + Math.cos(k * 1.57) * .9, 4.2, z + Math.sin(k * 1.57) * .9, 2.2, .12, .6, "#4fb25a", -k * 1.57); sol(x, z, .4); }
 

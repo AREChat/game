@@ -437,7 +437,7 @@ export class Game{
         if(this.entry){ const lim = EZ([54.0, 48, 46.4, 40.2][this.entry.st]); if(this.z > lim && oz <= lim) this.z = lim; }   // 入園まえは ゲートの なかへ すすめない
     }
     move0(dx, dz){
-        if(DFW.ready){
+        if(DFW.ready && !(this.x > -28 && this.x < 36 && this.z > 62.5 && this.z < 96)){   // みずうみの なかに いる ときは wasm（池の中では うごけない）を つかわず、下の JS で あるく：2026-12-20
             if(!this._dfwSolidsLoaded){
                 const W = this.world; DFW.resetSolids();
                 for(const s of W.solids) DFW.addSolid(s.x, s.z, s.r);
@@ -453,7 +453,7 @@ export class Game{
         }
         const W = this.world, r = .38; let x = this.x + dx, z = this.z + dz;
         for(let k = 0; k < 2; k++) for(const s of W.solids){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } }
-        if(x > -28 && x < 36 && z > 62.5 && z < 96){ if(this.x > -28 && this.x < 36 && this.z <= 62.5) z = 62.5; else if(this.z >= 96) z = 96; else { x = this.x; z = this.z; } } // みずうみ
+        if(x > -28 && x < 36 && z > 62.5 && z < 96){ if(this.x > -28 && this.x < 36 && this.z <= 62.5) z = 62.5; else if(this.z >= 96) z = 96; /* みずうみの なかに いるとき（のりものの おりぐち など）は うごける：2026-12-20 ぬけだせなく なった */ } // みずうみ
         const b = W.bounds; x = clamp(x, b.x0, b.x1); z = clamp(z, b.z0, b.z1); this.x = x; this.z = z;
     }
 
@@ -563,8 +563,7 @@ export class Game{
         // ゴースト
         if(riding("ghost")){ if(!R.xm){ const a = R.a; const frac = R.frac || 0; ghostDyn(this, R, D, T); for(const sc of a.scares) if(Math.abs(frac - sc.s) < .1){ const k = 1 - Math.abs(frac - sc.s) / .1; D.push({m: "gh_cute", x: sc.ghost[0] + Math.sin(T * 2) * .6, y: .3 + k * .6, z: sc.ghost[1], yaw: Math.atan2(this.camPos()[0] - sc.ghost[0], this.camPos()[2] - sc.ghost[1]), sx: .85, sy: .85, sz: .85}); } } }
         else { const a = byId("ghost"); for(let i = 0; i < 2; i++) D.push({m: "ghost", x: 79 + GO[0] + Math.sin(T * .5 + i * 3) * 6, y: 1.6 + Math.sin(T + i) * .4, z: 28 + GO[1] + Math.cos(T * .4 + i * 2) * 6, yaw: T + i}); }
-        // サファリ
-        { const defs = [["giraffe", 70, 74, 1.2, .0], ["giraffe", 74, 76, 2.6, 0], ["elephant", 90, 84, 3.9, 0], ["fluffy", 60, 76, 1, 0], ["fluffy", 62, 82, 2, 0], ["lion", 52, 94, 0, 0], ["fluffy", 78, 98, 4, 0], ["elephant", 48, 78, 2.4, 0]]; for(const [m, x, z, yw] of defs) D.push({m, x, y: Math.max(0, Math.sin(T * 1.3 + x) * .06), z, yaw: yw + Math.sin(T * .3 + x) * .3}); }
+        // （2026-12-20：パークの みちの そばに いた かざりの どうぶつ（キリン・ゾウ・ふわふわ・ライオン）は、じゃまなので なくした）
         // パレード
         { const ps = this.paradeState(); if(ps.on){ for(let i = 0; i < 5; i++){ const a = -(ps.k * 1.5 / 17) - i * (TAU / 5); D.push({m: "float" + i, x: Math.cos(a) * 17, y: 0 + Math.sin(T * 3 + i) * .03, z: Math.sin(a) * 17, yaw: Math.atan2(Math.sin(a) * 1, -Math.cos(a)) + Math.PI / 2 * 0 + Math.PI}); for(let k = 0; k < 4; k++){ const aa = a + (k - 1.5) * .06; D.push({s: "star", x: Math.cos(aa) * 17, y: 3 + Math.sin(T * 4 + k + i) * 1.2 + k * .5, z: Math.sin(aa) * 17, w: .8, h: .8, c: [1, .9, .5], a: .9}); } } } }
         // ふんすいの スパークル
