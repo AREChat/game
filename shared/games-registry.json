@@ -313,7 +313,7 @@
     },
     {
       "id": "game16", "genre": "rpg", "folder": "game16", "href": "game16/index.html", "emoji": "🦸", "c1": "#2a8ad8", "c2": "#f08ab8",
-      "order": 4, "isNew": true, "gamepad": false, "inGameLangs": ["ja", "en", "zh", "ko"],
+      "order": 4, "isNew": true, "gamepad": true, "inGameLangs": ["ja", "en", "zh", "ko"],
       "name": {"ja": "ヒーローコレクションRPG", "en": "Hero Collection RPG", "zh": "英雄收藏RPG", "ko": "히어로 컬렉션 RPG"},
       "sub": {"ja": "3Dのしまで ヒーローを つくって あつめて ぼうけん！", "en": "Make and collect heroes on a 3D island, then go adventuring!", "zh": "在3D小岛上创造、收集英雄并去冒险！", "ko": "3D 섬에서 히어로를 만들고 모아 모험!"},
       "desc": {
@@ -326,7 +326,7 @@
     },
     {
       "id": "game17", "genre": "rpg", "folder": "game17", "href": "game17/index.html", "emoji": "🧱", "c1": "#5ab04a", "c2": "#3a78d8",
-      "order": 5, "isNew": true, "gamepad": false, "inGameLangs": ["ja"],
+      "order": 5, "isNew": true, "gamepad": true, "inGameLangs": ["ja"],
       "name": {"ja": "AREBuild", "en": "AREBuild", "zh": "AREBuild", "ko": "AREBuild"},
       "sub": {"ja": "ブロックで 家をたてる 3D建築RPG", "en": "A 3D block-building RPG", "zh": "用方块盖房子的3D建造RPG", "ko": "블록으로 집을 짓는 3D 건축 RPG"},
       "desc": {
