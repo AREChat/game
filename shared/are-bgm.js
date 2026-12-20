@@ -63,6 +63,7 @@
         close: {ja: "とじる", en: "Close", zh: "关闭", ko: "닫기"},
         prev: {ja: "まえの 曲", en: "Previous", zh: "上一首", ko: "이전 곡"},
         next: {ja: "つぎの 曲", en: "Next", zh: "下一首", ko: "다음 곡"},
+        showNow: {ja: "いま ながれている 曲名を 画面に 小さく 出す", en: "Show the current track name on screen", zh: "在屏幕上小字显示当前曲名", ko: "현재 곡명을 화면에 작게 표시"},
         pp: {ja: "いちじ ていし／さいかい", en: "Pause / resume", zh: "暂停/继续", ko: "일시정지/재생"},
         seasonN: {ja: {spring: "🌸 春の 曲", summer: "🌻 夏の 曲", autumn: "🍁 秋の 曲", winter: "⛄ 冬の 曲"}, en: {spring: "🌸 Spring", summer: "🌻 Summer", autumn: "🍁 Autumn", winter: "⛄ Winter"}, zh: {spring: "🌸 春季", summer: "🌻 夏季", autumn: "🍁 秋季", winter: "⛄ 冬季"}, ko: {spring: "🌸 봄", summer: "🌻 여름", autumn: "🍁 가을", winter: "⛄ 겨울"}},
         common: {ja: "（共通の 曲）", en: "(shared tracks)", zh: "（通用曲目）", ko: "(공통 곡)"}
@@ -71,7 +72,7 @@
 
     // ---------- GAS の URL ----------
     var CONFIG = window.ARE_BGM_URL ? "" : (window.ARE_PWA_CONFIG_URL || (location.hostname === "arechat.github.io" ? "https://arechat.github.io/ARE/pwa-config.json" : ""));
-    var LSK = {on: "are_bgm_on", vol: "are_bgm_vol", listAt: "are_bgm_listat", st: "are_bgm_st_" + KEY, url: "are_bgm_url"};
+    var LSK = {on: "are_bgm_on", now: "are_bgm_now", vol: "are_bgm_vol", listAt: "are_bgm_listat", st: "are_bgm_st_" + KEY, url: "are_bgm_url"};
     function lsGet(k){ try{ return localStorage.getItem(k); }catch(_e){ return null; } }
     function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(_e){} }
     function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(_e){ return null; } }
@@ -452,6 +453,7 @@
         h += "<div class=sm>" + tx("now") + "</div><div class=now>" + (S.own && S.a && !S.a.paused ? esc(trackTitle()) + " <span class=sm>(" + (S.idx + 1) + "/" + saved + ")</span>" : (S.own ? esc(trackTitle()) || tx("none") : "—")) + "</div>";
         h += "<div class=row><button type=button data-a=prev aria-label='" + tx("prev") + "' title='" + tx("prev") + "'>⏮</button><button type=button data-a=pp aria-label='" + tx("pp") + "' title='" + tx("pp") + "'>⏯</button><button type=button data-a=next aria-label='" + tx("next") + "' title='" + tx("next") + "'>⏭</button></div>";
         h += "<div class=row><label><input type=checkbox data-a=use" + (S.userOn ? " checked" : "") + "><span>" + tx("use") + "</span></label></div>";
+        h += "<div class=row><label><input type=checkbox data-a=shownow" + (nowOn() ? " checked" : "") + "><span>" + tx("showNow") + "</span></label></div>";
         h += "<div class=row><span>🔈 " + tx("vol") + "</span><input type=range min=0 max=1 step=0.05 value=" + S.vol + " data-a=vol aria-label='" + tx("vol") + "'></div>";
         h += "<div class=sm>" + esc(st) + (!online() ? "<br>" + tx("offlineWait") : "") + "</div>";
         if(S.dlMsg) h += "<div class=sm>" + esc(S.dlMsg) + "</div>";
@@ -477,6 +479,7 @@
         });
         panel.addEventListener("change", function(e){
             var t = e.target; if(!t || !t.getAttribute) return; var a = t.getAttribute("data-a");
+            if(a === "shownow"){ lsSet(LSK.now, t.checked ? "1" : "0"); nowTick(); }
             if(a === "use"){ S.userOn = !!t.checked; lsSet(LSK.on, S.userOn ? "1" : "0"); S.gesture = true; refreshOwner(); paintBtn(); }
         });
         panel.addEventListener("input", function(e){ var t = e.target; if(t && t.getAttribute && t.getAttribute("data-a") === "vol"){ S.vol = Math.max(0, Math.min(1, +t.value || 0)); lsSet(LSK.vol, String(S.vol)); applyVol(); } });
@@ -529,8 +532,42 @@
     if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
     window.addEventListener("load", function(){ paintBtn(); });
 
+    // ---------- いま ながれている 曲名を 画面の すみに 小さく 出す（2026-12-20。はじめから ON。邪魔に ならないよう ちいさく・うすく・タップは とおす） ----------
+    //  ドライブの 曲（このファイルが ならす）は 曲名ファイルから ばんごう・ぶんだい を はずして ひょうじ。 ゲームが 自分で ならす 曲は AREBgm.setNow("曲名") で とどける
+    var NOWEXT = "", nowEl = null, nowShown = "", nowAt = 0;
+    function nowOn(){ return lsGet(LSK.now) !== "0"; }
+    function cleanTitle(t){ return String(t || "").replace(/\.(mp3|m4a|ogg|wav)$/i, "").replace(/^\s*\d{1,3}\s*[_\-.\s]+/, "").replace(/\s*\(\d+\)\s*$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim(); }
+    function nowCss(){
+        if(document.getElementById("areBgmNowCss")) return;
+        var s = document.createElement("style"); s.id = "areBgmNowCss";
+        s.textContent = "#areBgmNow{position:fixed;left:50%;bottom:max(2px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;width:max-content;max-width:min(78vw,520px);box-sizing:border-box;padding:1px 10px;border-radius:9px;background:rgba(10,14,28,.34);color:#fff;font:11px/1.45 system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .6s;text-shadow:0 1px 2px rgba(0,0,0,.6)}#areBgmNow.are-fl-h{display:none!important}@media print{#areBgmNow{display:none}}";
+        document.head.appendChild(s);
+    }
+    function nowText(){
+        if(S.own && S.a && !S.a.paused){ var t = cleanTitle(trackTitle()); if(t) return t; }
+        return S.own ? "" : NOWEXT;
+    }
+    function nowTick(){
+        try{
+            if(!document.body) return;
+            var txt = nowOn() && !document.hidden ? nowText() : "";
+            if(!txt){ if(nowEl) nowEl.style.display = "none"; nowShown = ""; return; }
+            nowCss();
+            if(!nowEl){
+                nowEl = document.createElement("div"); nowEl.id = "areBgmNow"; nowEl.setAttribute("aria-hidden", "true"); document.body.appendChild(nowEl);
+                // ほかの ボタン・ひょうじと かさならない ばしょへ じどうで うつる（どこにも 入らない ときは かくす。 are-dock.js の しくみ）
+                try{ if(window.AREFloat && AREFloat.FLOATERS && !AREFloat.FLOATERS.some(function(f){ return f.id === "areBgmNow"; })){ AREFloat.FLOATERS.push({id: "areBgmNow", slots: ["bc", "tc", "bl", "br", "tl", "tr", "b2", "t2"], hide: true}); } }catch(_e){}
+            }
+            if(nowEl.style.display === "none"){ nowEl.style.display = ""; try{ if(window.AREFloat) AREFloat.settle(); }catch(_e){} }
+            if(txt !== nowShown){ nowShown = txt; nowEl.textContent = "♪ " + txt; nowAt = Date.now(); try{ if(window.AREFloat) AREFloat.settle(); }catch(_e){} }
+            nowEl.style.opacity = Date.now() - nowAt < 9000 ? "0.9" : "0.42";   // 曲が かわった ときは はっきり、9びょう たつと もっと うすく
+        }catch(_e){}
+    }
+    setInterval(nowTick, 700);
+
     window.AREBgm = {
         key: KEY,
+        setNow: function(t){ NOWEXT = String(t || ""); nowTick(); },
         owns: function(){ return S.own; },
         on: function(){ S.userOn = true; lsSet(LSK.on, "1"); S.gesture = true; refreshOwner(); },
         off: function(){ if(!UI) return; S.userOn = false; lsSet(LSK.on, "0"); refreshOwner(); },

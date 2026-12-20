@@ -31,7 +31,7 @@ function ensure(){
 const thPath = (id) => QPT[id] || (QPT[id] = makePath([...thApproach(id).pts, ...HP, [-10, 14.6, 0], [0, 15.4, 0]].map((q) => [q[0] + QX, q[1] + QZ, q[2]]), false, 10));
 const hd = (s, d) => { const P = QP, a = P.at(Math.max(0, s - d)), b = P.at(Math.min(P.total - .01, s + d)); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
 const pos = (s, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), y = hd(clamp(s, 0, QP.total - .01), .7); return {x: SH + c[0] - Math.cos(y) * (lat || 0), z: c[2] + Math.sin(y) * (lat || 0), yaw: y, h: c[1] || 0}; };
-const sq = (R, t) => { const N = Math.max(4, Math.round(R.walk / 5)), per = R.walk / N, k = Math.min(N, Math.floor(t / per)), u = (t - k * per) / per, f = (k + (k >= N ? 0 : ease(clamp((u - .25) / .6, 0, 1)))) / N; return R.s0 + (QP.total - 3 - R.s0) * f; };
+const sq = (R, t) => R.s0 + (QP.total - 3 - R.s0) * clamp(t / R.walk, 0, 1);   // 2026-12-20：とまらずに ずっと あるきつづける（まち時間の あいだ いっていの はやさ。 とちゅうで たちどまらない）
 
 // ===== コスモクルーズの ホール：うちゅうこう（2026-12-16）=====
 //  くらい はがねの ゆか・ひかる すじ・てんじょうの ライト・まるい まど・おくに ならぶ コスモ・シャトルの ディスプレイ・ひだりに ロボの こうぼう・みぎに ブリーフィングの モニター
@@ -130,14 +130,14 @@ export const queue = {
         g.ui.rideStart(fa); queue.init(g, R, fa); return true;
     },
     init(g, R, fa){
-        ensure(); const a = fa.orig; g._wk = {id: a.id, q: false, skip: false}; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
+        ensure(); const a = fa.orig; g._wk = {id: a.id, q: false, skip: false}; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.qt = QP.total; R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
         const r = root(); clearRoot(); bodyOn("queue", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
         const [m] = mood(R.w); g.ui.toast("⏱ 今の まち時間：約 " + R.w + " ふん（" + m + "）" + "" + "。本当に その時間ならぶよ（ぜんぶスキップしないで楽しむと 5万円もらえるよ！ ⏩ ボタンで待ち時間・プレーショーを とばせるよ）", 4600);
         R.skipWait = false; R.tk = g.skipTag();
-        R.fx = fxState(R.id, QP); R.bq = 0;
+        R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
             for(let k = 0; k < cnt; k++){ const idx = cnt <= 1 ? 0 : Math.round(k * (L.length - 1) / (cnt - 1)), l = L[idx], t = cnt <= 1 ? 8 : 8 + (W - 16 - l[3] - 14) * k / (cnt - 1); R.pa.push({t, l}); }
             if(R.pa.length) preloadVoices(R.pa.map((q) => q.l[0])); }

@@ -13,7 +13,7 @@ export class UI{
     toast(t, ms){ const e = this.el.toast; e.textContent = t; e.classList.add("on"); clearTimeout(this.toastT); this.toastT = setTimeout(() => e.classList.remove("on"), ms || 3400); }
     area(n){ const e = this.el.area; e.textContent = n; e.classList.remove("show"); void e.offsetWidth; e.classList.add("show"); }
     hud(g){
-        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + (g.unlimited() ? " ♾" : "");
+        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + "円" + (g.unlimited() ? " ♾" : "");
         const o = g.objective(); this.el.obj.textContent = o ? "▶ " + o.text : "";
         const n = g.near; this.el.prompt.textContent = (!this.busy() && n && g.mode === "walk") ? "［E］ " + n.label : ""; this.el.prompt.classList.toggle("on", !!this.el.prompt.textContent);
         const ba = $("bAuto"); if(ba){ const on = !!g.auto.on; if(ba.dataset.on !== (on ? "1" : "0")){ ba.dataset.on = on ? "1" : "0"; ba.classList.toggle("on", on); ba.textContent = on ? "⏸ 自動中" : "▶ 自動"; } }
@@ -65,7 +65,7 @@ export class UI{
             + "<p style='margin:4px 0'>今一番すいている：" + best + "　／　あなたの きろく：ならんだ " + mn + "かい、へいきん " + (mn ? Math.round(ms / mn) : 0) + "ふん</p>"
             + "<div>" + btn("wait", "まち時間の みじかい じゅん") + btn("name", "アトラクション じゅん") + btn("me", "あなたの きろく じゅん") + "</div>"
             + "<div style='max-height:46vh;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:clamp(11px,2.3vw,14px);text-align:center'><thead><tr><th style='text-align:left'>アトラクション</th><th>今</th><th>今日の うごき<br><small>" + OPEN_H + "じ→23じ</small></th><th>導入いらい<br><small>へいきん</small></th><th>あなたの きろく</th></tr></thead><tbody>" + tr + "</tbody></table></div>"
-            + "<p class='hint'>アトラクションは 24時間やっています。まち時間は プレーショーの時間も ふくめて、にんきの アトラクションが 6分、普通が 3分。待ち時間・プレーショー・乗り物を ぜんぶ スキップしないと 5万円、☑の ない アトラクションに はじめて のると 5万円 もらえます。平日の夜21じ〜朝9じと、土日の夜20じ〜朝8じは 0ふんです。キューラインでは「時短チケット」で とばせます：ぜんぶの アトラクションを ☑（全制覇）して 100万円を もらうと つかえて、アトラクションごとに 1回目だけ 10万円・2回目から無料です。</p>");
+            + "<p class='hint'>アトラクションは 24時間やっています。まち時間は プレーショーの時間も ふくめて、にんきの アトラクションが 6分、普通が 3分。待ち時間・プレーショー・乗り物を全部スキップしないと 5万円、☑の ない アトラクションに初めて乗ると 5万円もらえます。平日の夜21じ〜朝9じと、土日の夜20じ〜朝8じは 0ふんです。キューラインでは「時短チケット」で とばせます：ぜんぶの アトラクションを ☑（全制覇）して 100万円を もらうと つかえて、アトラクションごとに 1回目だけ 10万円・2回目から無料です。</p>");
         this.el.modal.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => this.showWaits(g, b.dataset.s));
     }
     cert(g){

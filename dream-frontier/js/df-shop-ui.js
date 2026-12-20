@@ -19,11 +19,11 @@ function render(g, s, msg){
         const tag = sale ? "<span class='shTag'>⭐ 今日の おすすめ 2わりびき</span>" : "";
         const state = toy ? (own ? "<span class='shOwn'>✓ もっている</span>" : "") : (n ? "<span class='shOwn'>✓ たべた ×" + n + "</span>" : "");
         const btn = own ? "<button type='button' class='shBuy shPlay' data-play='" + it.id + "'>遊ぶ</button>"
-            : "<button type='button' class='shBuy' data-buy='" + it.id + "'" + (sv.coins < price && !g.unlimited() ? " disabled" : "") + ">" + (toy ? "かう" : "たべる") + "　" + (sale ? "<s>" + it.p + "</s> " : "") + price + "🪙</button>";
+            : "<button type='button' class='shBuy' data-buy='" + it.id + "'" + (sv.coins < price && !g.unlimited() ? " disabled" : "") + ">" + (toy ? "かう" : "たべる") + "　" + (sale ? "<s>" + it.p + "</s> " : "") + price + "円</button>";
         return "<li class='shIt'><span class='shE'>" + it.e + "</span><div class='shT'><b>" + esc(it.n) + "</b>" + tag + state + "<small>" + esc(it.d) + "</small></div>" + btn + (own && !toy ? "" : "") + "</li>";
     }).join("");
     const m = msg ? "<div class='shMsg'><span class='shBig'>" + msg.e + "</span><div>" + esc(msg.t) + "</div>" + (msg.s ? "<small>" + esc(msg.s) + "</small>" : "") + "</div>" : "";
-    ui.open("<h2>" + s.icon + " " + esc(s.name) + "</h2><p class='hint shSub'>" + KIND_LABEL[s.kind] + "　" + (toy ? "もっている" : "ためした") + " " + tried + " / " + all + "　／　🪙 " + sv.coins + (g.unlimited() ? " ♾" : "") + "</p>" + m + "<ul class='shList'>" + rows + "</ul>");
+    ui.open("<h2>" + s.icon + " " + esc(s.name) + "</h2><p class='hint shSub'>" + KIND_LABEL[s.kind] + "　" + (toy ? "もっている" : "ためした") + " " + tried + " / " + all + "　／　💴 " + sv.coins + "円" + (g.unlimited() ? " ♾" : "") + "</p>" + m + "<ul class='shList'>" + rows + "</ul>");
     ui.el.modal.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => buy(g, s, b.dataset.buy));
     ui.el.modal.querySelectorAll("[data-play]").forEach((b) => b.onclick = () => play(g, s, b.dataset.play));
     const l = ui.el.modal.querySelector(".shList"); if(l && msg) l.scrollTop = 0;
