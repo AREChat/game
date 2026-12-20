@@ -40,7 +40,14 @@ export function kitStage(k, h){
     const Z = (i, a, b) => (i % 2 ? 1 : -1) * (a + (i * 7) % b), lat = h.lat || (() => 0);
     // けしきは レールの ぐにゃぐにゃに ついて いく（レールの そばの ものだけ。とおくの かざりは そのまま）
     const sh = (x, z) => { const a = Math.abs(z); return lat(x) * (a <= 18 ? 1 : a >= 26 ? 0 : (26 - a) / 8); };
-    const s = (Q, x, y, z, ...r) => h.s(Q, x, y, z + sh(x, z), ...r), cy = (Q, x, y, z, ...r) => h.cy(Q, x, y, z + sh(x, z), ...r), sp = (Q, x, y, z, ...r) => h.sp(Q, x, y, z + sh(x, z), ...r), S = h.S, GL = h.GL;
+    // 2026-12-20：レールの すぐ そばに ある かざり（たかい もの）は たてない（レールを すりぬける ように 見えた：ぜんまいの とけいとう など）
+    const rail = h.rail || [];
+    const rd = (x, z, y0, y1) => { let m = 1e9; for(const q of rail){ if(q[2] - .6 > y1 || q[2] + 1.4 < y0) continue; const dx = q[0] - x, dz = q[1] - z, d = dx * dx + dz * dz; if(d < m) m = d; } return Math.sqrt(m); };
+    let grp = false;   // true の あいだは まとまりの もの（はぐるま）を ぜんぶ おく
+    const bad = (Q, x, z, rad, y, hh) => !grp && rail.length > 0 && Q === h.S && hh > .5 && rd(x, z, y, y + hh) < rad + 1.8;
+    const s = (Q, x, y, z, w, hh, d, ...r) => { const zz = z + sh(x, z); if(bad(Q, x, zz, Math.max(w, d) / 2, y, hh)) return; return h.s(Q, x, y, zz, w, hh, d, ...r); },
+        cy = (Q, x, y, z, rt, rb, hh, ...r) => { const zz = z + sh(x, z); if(bad(Q, x, zz, Math.max(rt, rb), y, hh)) return; return h.cy(Q, x, y, zz, rt, rb, hh, ...r); },
+        sp = (Q, x, y, z, rr, ...r) => { const zz = z + sh(x, z); if(bad(Q, x, zz, rr, y - rr, rr * 2)) return; return h.sp(Q, x, y, zz, rr, ...r); }, S = h.S, GL = h.GL;
     if(k === 14){   // こおりの どうくつ：つらら・こおりの はしら・ゆきの ゆか
         for(let i = 0; i < 28; i++){ const x = 38 - i * 2.9, z = Z(i, 9, 11); cy(S, x, 0, z, 0, 1.1 + (i % 3) * .4, 3.5 + (i % 4) * 1.5, i % 3 ? "#bfeaff" : "#9ad8ff", 6); cy(S, x + 1.2, 11 - 2.6 - (i % 3), z + .6, 1.0, 0, 2.6 + (i % 3), "#d8f4ff", 6); }
         for(let i = 0; i < 12; i++) sp(GL, 36 - i * 6.6, .25, (i % 2 ? 1 : -1) * 5.4, 1.3, "#ffffff", .2, 8);
@@ -50,7 +57,7 @@ export function kitStage(k, h){
         for(const sz of [-1, 1]) for(let x = 38; x >= -42; x -= 5) s(GL, x, .05, sz * 6.2, 4, .08, 1.6, (x / 5 | 0) % 2 ? "#ff7a1a" : "#ffb02a");
         for(let i = 0; i < 6; i++) sp(S, 30 - i * 14, 0, (i % 2 ? 1 : -1) * 20, 5 + (i % 3) * 2, "#3a2420", .8, 7);
     } else if(k === 16){   // ぜんまいの とけいとう：おおきな はぐるま・とけいの もじばん
-        for(let i = 0; i < 9; i++){ const x = 34 - i * 9, z = (i % 2 ? 1 : -1) * (13 + (i * 3) % 5), r = 3.2 + (i % 3) * 1.1; cy(S, x, 0, z, r, r, .9, i % 2 ? "#c8a040" : "#a8803a", 14); cy(S, x, .9, z, r * .82, r * .82, .35, "#6a4a1a", 14); cy(S, x, 1.2, z, .5, .5, 1.6, "#ffe27a", 6); for(let q = 0; q < 10; q++){ const a = q / 10 * TAU; s(S, x + cs(a) * (r + .35), 0, z + sn(a) * (r + .35), .9, .9, .9, "#c8a040"); } }
+        for(let i = 0; i < 9; i++){ const x = 34 - i * 9, z0 = (i % 2 ? 1 : -1) * (13 + (i * 3) % 5), r = 3.2 + (i % 3) * 1.1, hit = (zz) => rd(x, zz + sh(x, zz), 0, 2.2) < r + .8 + 1.8; let z = z0; if(rail.length && hit(z)) z = -z0; if(rail.length && hit(z)) continue; grp = true; cy(S, x, 0, z, r, r, .9, i % 2 ? "#c8a040" : "#a8803a", 14); cy(S, x, .9, z, r * .82, r * .82, .35, "#6a4a1a", 14); cy(S, x, 1.2, z, .5, .5, 1.6, "#ffe27a", 6); for(let q = 0; q < 10; q++){ const a = q / 10 * TAU; s(S, x + cs(a) * (r + .35), 0, z + sn(a) * (r + .35), .9, .9, .9, "#c8a040"); } grp = false; }
         for(let x = 38; x >= -42; x -= 8) for(const sz of [-1, 1]){ cy(S, x, 0, sz * 9.4, .5, .6, 8, "#7a5a2a", 6); sp(GL, x, 8.4, sz * 9.4, .6, "#ffe27a", 1, 6); }
         cy(GL, -40.5, 1, 0, 4.6, 4.6, .15, "#fff6d0", 18); for(let q = 0; q < 12; q++){ const a = q / 12 * TAU; sp(GL, -40.3, 5.6 + cs(a) * 3.8, sn(a) * 3.8, .22, "#3a2a10", 1, 4); }
     } else if(k === 17){   // にじいろの みずうみ：ひろい みずうみ・はすの はっぱ・にじいろの ゆかの たいる

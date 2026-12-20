@@ -110,6 +110,7 @@ export function buildModels(K){
         P.push({t: "c", x: 0, y: 1.0, z: -2.12, rt: .42, rb: .42, h: .3, c: "#26262e", seg: 12, rx: Math.PI / 2});
         P.push({t: "c", x: 0, y: 1.0, z: -2.15, rt: .2, rb: .2, h: .34, c: "#ffd83a", seg: 8, rx: Math.PI / 2});
         box(P, 0, .96, 1.0, .5, .05, .5, "#26262e", 0, -.4); }
+    { const P = M("ch_jeepn"); cyl(P, 0, 1.0, 2.3, 0, .32, .5, "#ffd83a", 4); for(const s of [-1, 1]) sph(P, s * .6, .88, 2.15, .17, "#fff6b0", 1, 6); }   // 2026-12-20：おちる ところでは 車体を 出さず、まえの とっきだけ（レールが 見えるように）
     // しかけ：ころがる チーズ、ねこの て、なげる チーズ、ばくだん、アヒル、ふうせん、いた、はぐるま、はこ
     { const P = M("ch_wheel"); for(const a of [0, Math.PI / 4]) box(P, 0, 0, 0, 1.5, 4.6, 4.6, "#ffd23a", 0, a);
         for(const [y, z] of [[1.2, .9], [-1.0, 1.4], [.2, -1.6], [-1.6, -.4], [1.6, -.8], [-.2, .3]]) for(const s of [-1, 1]) sph(P, s * .76, y, z, .42, "#c98a1a", .35, 6); }
@@ -322,7 +323,8 @@ export function buildStage(K, P, X){
             cy(S, -30, 0, 26, 6, 6, 5, "#26262e", 14); cy(S, -30, 5, 26, 5.4, 5.4, .4, "#ffcf3a", 14);   // おおきな なべは レールの みちから はなす
         } else if(k >= 14 && k <= 23){
             const lat = mkLat();
-            kitStage(k, {s, cy, sp, S, GL, lat});
+            const rail = []; along(.6, (lx, lz, yw, q, py) => { rail.push([lx, lz, py]); }, 44, -48);
+            kitStage(k, {s, cy, sp, S, GL, lat, rail});
             along(4.2, (lx, lz, yw, q, py) => { if(py < .5) return; s(S, lx, 0, lz, .5, py - .5, .5, "#6a6a7a"); s(S, lx, py - .7, lz, 3.0, .26, .6, "#8a8a9a", yw); }, 40, -44);   // たかい ところの ささえ
         } else if(k >= 7 && k <= 12){ plusStage(k, {s, cy, sp, S, G, GL, lat: (k === 9 || k === 10) ? mkLat() : null});
             if(k === 9 || k === 10) along(4.2, (lx, lz, yw, q, py) => { if(py < .5) return; s(S, lx, 0, lz, .5, py - .5, .5, "#6a6a7a"); s(S, lx, py - .7, lz, 3.0, .26, .6, "#8a8a9a", yw); }, 40, -44);   // たかい ところの ささえ   // あたらしい 4つの へや（みっつの とびら・まわしぐるま・おまつり・ふうせんの そら）

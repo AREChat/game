@@ -122,7 +122,7 @@ export const cheese = {
         // ---- じょうたい ----
         if(t < QT){
             R.A.music = "cheeseq"; R.A.env = "cheeseq"; R.sq = qs(t);
-            if(inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1400); if(R.cap === null || T > R.cap.until) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits++) % 4]); }
+            if(inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで歓声！", 1400); if(R.cap === null || T > R.cap.until) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits++) % 4]); }
         } else {
             if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
             R.V = rideState(R, t); R.A.music = musicFor(R.V.k, R); rideBgm(g, R, t); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
@@ -137,7 +137,7 @@ export const cheese = {
         // ---- がめん ----
         if(R.phoShown && R.h.photo && R.V && R.V.k === FIN && R.V.u > flashAt8() + 4.6){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; }
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと 約 <b>" + m + "</b> ふん</span>"); set(h.hint, "<span class='xpill'>E：みんなで完成！" + lookTip() + "</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
+        if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと約 <b>" + m + "</b> 分</span>"); set(h.hint, "<span class='xpill'>E：みんなで歓声！" + lookTip() + "</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
         else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀" + SEA[R.csea || "winter"].ic + " " + (R.V.k >= 0 ? hudName(R, k) : "出発！") + "</span>"); set(h.hint, "<span class='xpill'>← →：ハンドルを まわす" + lookTip() + "</span>"); h.skip.style.display = "none"; h.cross.style.display = "none"; }
         if(R.cap && T < R.cap.until) set(h.cap, "<span style='display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(20,14,40,.72);border:2px solid " + WCOL[R.cap.who] + "'><b style='color:" + WCOL[R.cap.who] + "'>" + WHO[R.cap.who] + "</b>　" + R.cap.text + "</span>"); else set(h.cap, "");
     },
@@ -195,7 +195,7 @@ export const cheese = {
             return;
         }
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi;
-        jeepAt(V, yj, "ch_jeepo");   // 2026-12-20：じぶんの のりものは「のりものだけ」（ガク・ミミは えがかない：すりぬけ・よこむき ふせぎ）
+        jeepAt(V, yj, R.noBody ? "ch_jeepn" : "ch_jeepo");   // 2026-12-20：じぶんの のりものは「のりものだけ」（ガク・ミミは えがかない：すりぬけ・よこむき ふせぎ）
         gags(g, R, D, V, T); boulderDraw(D, V, T);
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
@@ -467,6 +467,7 @@ function sceneFx(g, R, V){
 // きゅうこうかの はくりょく（スピード線・パシャッと しゃしん・チーズの かけら）：場面3（つりばしから おちる）と 場面5（ずどーんと おちる）
 function dropFx(g, R, V, u, once){
     const w = V.k === 3 ? [T3.fall0, T3.bot] : V.k === 5 ? [T5.drop0, T5.bot] : V.k === 8 ? [P8.slide0 + .3, P8.slide1] : null, on = w && u > w[0] && u < w[1];
+    R.noBody = !!(w && u > w[0] - .25 && u < w[1] + .5);   // おちる あいだ（と その すこし まえ・あと）は じぶんの 車体を かくす
     R.slA += ((on ? 1 : 0) - R.slA) * .22; speedLines(R, R.slA, "rgba(255,226,120,.8)");
     if(!w) return;
     // しゃしんは ライドで 1回だけ：さいごの おおきな 「ずどーん」の おちる しゅんかん（場面5）。 へんがお 100パターンの どれかが でる
