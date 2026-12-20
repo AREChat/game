@@ -5,7 +5,7 @@ import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATT
 import {dfNow} from "./df-date.js";
 const paradeNextText = (sec) => { const m = Math.ceil(sec / 60); return m >= 120 ? "あと " + Math.floor(m / 60) + "時間 " + (m % 60) + "ふんご" : m >= 60 ? "あと 1じかん " + (m % 60) + "ふんご" : "あと " + m + "ふんご"; };
 import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrver.js）：アトラクションを 更新すると ハッシュが かわる
-import {waitMinutes, hasQueue, started as waitStarted} from "./df-wait.js";
+import {waitMinutes, hasQueue, started as waitStarted, fmtWait} from "./df-wait.js";
 import {aheadDyn, pathPose} from "./df-ahead.js";
 import {yawOf, pitchOf} from "./df-path.js";
 import {navRoute} from "./df-nav.js";
@@ -276,7 +276,7 @@ export class Game{
             if(st === 0) cand("entry_tk", "🎫 チケットを うけとる", -6, EZ(57), 9, "entry", {st: 0}); else if(st === 1) cand("entry_bag", "🎒 手荷物けんさ（X線）を うける", 0, EZ(50), 6.5, "entry", {st: 1});
             else if(st === 2) cand("entry_det", "🚪 きんぞくたんちの ゲートを とおる", 0, EZ(45.5), 5.5, "entry", {st: 2}); else cand("entry_gate", "🎫 入園ゲートを とおる", 0, EZ(41), 5.5, "entry", {st: 3});
             this.near = best; return; }
-        for(const a of SHOWN) if(a.board) cand(a.id, (closedOf(a) ? "🚧 " + a.n + "（" + closedOf(a).kind + "）" : (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる") + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + (waitMinutes(a.id) || "0") + "ふん）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
+        for(const a of SHOWN) if(a.board) cand(a.id, (closedOf(a) ? "🚧 " + a.n + "（" + closedOf(a).kind + "）" : (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる") + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + fmtWait(waitMinutes(a.id)) + "）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
         for(const q of QUARTET){ const p = this.npcPos(q); cand(q.id, q.name + " と話す", p[0], p[1], 2.6, "npc", {q}); }
         cand("info", "インフォメーション（スタンプちょう）", 0, -12, 5.2, "info");
         cand("fountain", "噴水に お金を なげる", 0, 0, 5.2, "fountain");
@@ -344,18 +344,10 @@ export class Game{
         this._noBoard = false;
         this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: this._via || null}; this._via = null;
         this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
-        this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id}); this.mkRideSkip(R);
+        this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});
         if(a.kind === "shoot"){ this.yaw = 0; this.pitch = 0; }
         if(a.kind === "wheel") this.yaw = -Math.PI / 4;
     }
-    // ---- 「のりもののシーンをスキップ」ボタン（ぜんぶの のりもの。時短チケット）：2026-12-20 ----
-    mkRideSkip(R){
-        this.rmRideSkip(); if(this.auto.on || !R || R.a.kind === "queue" || typeof document === "undefined") return;
-        const b = document.createElement("div"); b.id = "rideSkipBtn"; b.className = "rsk"; b.innerHTML = "⏩ 乗り物のシーンをスキップ（🎫" + this.skipTag() + "）";
-        const tk = () => { if(R.skipRide || this.ride !== R) return; if(this.useTicket(() => this.ride === R && !R.skipRide && !R.done)) R.skipRide = true; };
-        b.addEventListener("click", tk); b.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); document.body.appendChild(b);
-    }
-    rmRideSkip(){ const b = document.getElementById("rideSkipBtn"); if(b) b.remove(); }
     // ---- のりこみの 演出 ----
     startBoarding(a, bi){
         const bd = this.sv.bd || (this.sv.bd = {}), n = bd[a.id] || 0; bd[a.id] = n + 1;
@@ -374,7 +366,7 @@ export class Game{
         if(this.mode !== "ride"){ this._noBoard = false; try{ this.ui.el.frame.className = ""; this.ui.el.frame.style.opacity = ""; }catch(_e){} }
     }
     endRide(ok, quiet){
-        const R = this.ride; if(!R) return; this.rmRideSkip(); const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
+        const R = this.ride; if(!R) return; const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
         const b = (R.via && R.via.board) || a.board; if(a.kind === "drop"){ this.x = a.board.x; this.z = a.board.z; } else { this.x = b.x; this.z = b.z; } if(a.stand && !(R.via && R.via.board)){ this.x = a.stand.x; this.z = a.stand.z; }
         this.yaw = Math.atan2(this.x - (a.c ? a.c[0] : this.x), this.z - (a.c ? a.c[1] : this.z)) || Math.PI; this.yaw = Math.PI; this.pitch = 0; this.lookYaw = this.lookPitch = 0;
         if(this.auto.on && a.kind !== "queue"){ if(ok){ this.auto.wait = 2.4; this.auto.tgt = null; } else this.setAuto(false); }   // おりたら つぎへ（じぶんで おりたときは オートを とめる）
@@ -418,7 +410,6 @@ export class Game{
     // ---- いちフレーム ----
     update(dt, inp){
         { const lk = this.count() < STAMPS.length; if(this._skLk !== lk){ this._skLk = lk; try{ document.body.classList.toggle("dfSkipLock", lk); }catch(_e){} } }   // 全部☑までは 時短（スキップ）ボタンを 出さない
-        { const b = document.getElementById("rideSkipBtn"), R0 = this.ride; if(b && R0){ const hide = !!(R0.preshow || R0.ph === "lobby" || R0.ph === "walk"); if(b._h !== hide){ b._h = hide; b.style.display = hide ? "none" : ""; } } }   // プレーショー（ナレーション）の あいだは 「プレーショーをスキップ」だけ 出す（ボタンが 2つ ならばない ように）
         if(this.entry && this.z > EZ(38.5)) this.finishEntry(true);   // テスト・ワープなどで すでに なかに いるときは 入園ずみ
         dt = Math.min(dt, .05); this.t += dt; if(this.auto.on) inp = this.autoDrive(dt, inp); this.scan();
         for(const g of this.guests) g.a += g.w * dt;
@@ -477,7 +468,6 @@ export class Game{
 
     updateRide(dt, inp){
         const R = this.ride, a = R.a; R.t += dt; this.ui.rideSet && this.ui.rideSet(R, a); annTick(this, R, a);
-        if(R.skipRide){ R.skipRide = false; R.done = true; this.ui.toast("⏩ 乗り物のシーンを とばしたよ", 1500); return this.endRide(true); }
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
         if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 10 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);

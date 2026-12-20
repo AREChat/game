@@ -21,16 +21,16 @@ export const POPULAR_AT = .75;   // にんきど が これ いじょうなら�
 const popOf = (id) => POP[id] !== undefined ? POP[id] : .35 + .5 * r01("pop" + id);
 export const isPopular = (id) => popOf(id) >= POPULAR_AT;
 // 2026-12-20 のあたらしい きまり（さいだい 6ふん。プレーショーの じかん ふくむ）：
-//   にんきの アトラクション（とくに にんきも ふくむ）＝6ふん／ふつう（すいている ものも）＝3ふん／しんや・そうちょう＝0ふん。
+//   にんきの アトラクション（とくに にんきも ふくむ）＝6ふん／ふつう（すいている ものも）＝3ふん／しんや・そうちょう＝1分15秒（1.25ふん。0ふんは ありえない）。
 //   ひるま・ゆうがた・土日 で かわらない（いつも おなじ）。ゲームの なかでも、ひょうじと おなじ じかんだけ ほんとうに まつ（queueSeconds）。
 //   プレーショーの ある アトラクションは、ショーを みながら あるけば ちょうど のりばに つく（あるく はやさは キューの ながさ ぴったりに あわせる）。
-export const MAX_WAIT = 6;
+export const MAX_WAIT = 6, NIGHT_WAIT = 1.25;   // NIGHT_WAIT：夜・早朝の まち時間（ふん）＝1分15秒
 export const isEmpty = (id) => popOf(id) < .55;
 const tierWait = (id) => isPopular(id) ? 6 : isEmpty(id) ? 2 : 3;   // すいている ものは 2ふん
 export function waitMinutes(id, d){
     d = d || new Date(); if(NOQ[id] || d < LAUNCH) return 0;
     const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(), we = wd === 0 || wd === 6;
-    if(we ? !(h >= 8 && h < 20) : !(h >= 9 && h < 21)) return 0;      // しんや・そうちょうは 0ふん
+    if(we ? !(h >= 8 && h < 20) : !(h >= 9 && h < 21)) return NIGHT_WAIT;      // しんや・そうちょうは 1分15秒（0ふんは ありえない：2026-12-20）
     return tierWait(id);
 }
 // （むかしの あそびごころの ひとことは もう つかわない）
@@ -47,6 +47,8 @@ export function history(id, now){
 }
 // ゲームの なかの キューの ながさ（びょう）。ひょうじの まち時間 ぴったり（ちぢめない）
 export const queueSeconds = (min) => min <= 0 ? 0 : Math.round(min * 60);   // 2026-12-20：ひょうじの まち時間 ＝ ほんとうに まつ じかん（6ふんなら 6ふん）
+// まち時間（ふん）の ひょうじ：3 → 「3分」／1.25 → 「1分15秒」
+export const fmtWait = (m) => { const s = Math.round(m * 60); if(s <= 0) return "0分"; const mm = Math.floor(s / 60), ss = s % 60; return mm ? (ss ? mm + "分" + ss + "秒" : mm + "分") : ss + "秒"; };
 export const mood = (m) => m <= 0 ? ["すぐ乗れる", "#6fe08a"] : m <= 2 ? ["空いている", "#6fe08a"] : m <= 3 ? ["普通", "#ffe27a"] : ["混んでいる", "#ffa050"];
 // セーブに のこす「あなたの きろく」
 export function record(sv, id, min, fast){ const w = sv.waits || (sv.waits = {}), r = w[id] || (w[id] = {n: 0, sum: 0, last: 0, max: 0, fp: 0}); r.n++; r.sum += min; r.last = min; r.max = Math.max(r.max, min); if(fast) r.fp++; }

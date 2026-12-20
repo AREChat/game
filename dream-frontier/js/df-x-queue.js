@@ -4,7 +4,7 @@
 import {propReady} from "./df-props.js";
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip, TICKET_COST, yen} from "./df-xlib.js";
 import {makePath} from "./df-path.js";
-import {waitMinutes, hasQueue, started, queueSeconds, mood, record, jokeNote} from "./df-wait.js";
+import {waitMinutes, hasQueue, started, queueSeconds, mood, record, jokeNote, fmtWait} from "./df-wait.js";
 import {digitPrims} from "./df-x-cheese-art.js";
 
 import {QX0, QZ0, HALLS, THEMES, hallX, YA_X} from "./df-qthemes.js";
@@ -147,7 +147,7 @@ export const queue = {
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + R.w + " 分（" + m + "）" + "。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
+        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + fmtWait(R.w) + "（" + m + "）" + "。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
         R.skipWait = false; R.tk = g.skipTag();
         R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
@@ -162,7 +162,7 @@ export const queue = {
         const t = R.t; let fast = false;
         if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで歓声！", 1200); }
         if(R.show && !fast && t >= R.walk){ const tt = t - R.walk; while(R.li < R.show.lines.length && tt >= R.show.lines[R.li][0]){ const l = R.show.lines[R.li++]; speak(g, R, l[1], l[2], l[3], l[4], false, {keep: true}); } }
-        { const sN = sq(R, t); R.bq = t >= R.walk ? 6 : Math.min(5, Math.floor(sN / (QP.total / 5)));   // BGM：エリアが かわるたび あたらしい きょくに
+        { const sN = sq(R, t); R.bq = Math.min(5, Math.floor(sN / (QP.total / 5)));   // BGM：エリアが かわるたび あたらしい きょくに
           if(!fast && t < R.walk - 4){ let chg = false; if(R.chB !== R.bq){ chg = R.chB !== undefined && R.bq > 0; R.chB = R.bq; } fxTick(g, R, sN, QP, SH, chg); }
           if(!fast && R.pa) while(R.paI < R.pa.length && t >= R.pa[R.paI].t){ const q = R.pa[R.paI++]; if(t < R.walk - 6 && t - q.t < 6){ const l = q.l; speak(g, R, l[0], l[1], l[2], l[3], false, {keep: true}); } } }
         if(R.th && !fast){ const ap = thApproach(R.id), sNow = sq(R, t), ch = sNow >= ap.P.total - 4 ? 5 : Math.min(4, Math.floor(sNow / (ap.P.total / 5)));
@@ -170,7 +170,7 @@ export const queue = {
         if(R.show || (R.pa && R.pa.length)) capShow(R, g);
         if(fast || t >= R.secs){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + m + "</b> 分</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
+        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
     },
     camera(g, R){ const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
@@ -195,7 +195,7 @@ export const queue = {
         // すうじは 1〜3けた（100ふん いじょうの ときも ぜんぶ 出す：2026-12-19）。 見る人の みぎが -x：大きい くらいが +x（ひだり）
         if(!R.yar) ds.forEach((dg, i) => D.push({m: "ch_d" + dg, x: (QX + SH) + (ds.length - 1 - i * 2) * 1.2, y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}));
     },
-    hud(R){ return "キューライン　あと約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " 分"; },
+    hud(R){ return "キューライン　あと約 " + (Number.isInteger(R.w) ? Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " 分" : fmtWait(Math.max(0, Math.ceil(R.secs - R.t)) / 60)); },
     end(g, R){ clearRoot(); bodyOn("queue", false); if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } },
     // ---- 公園を あるく とき：のりばの そばに ならぶ ひとと、まち時間の ひょうじ ----
     // 2026-12-20：「のる」を おす まえの ならぶ ひとは なくした（のりばの そとに 列は つくらない）

@@ -1,7 +1,7 @@
 // ===== 画面（HUD・会話・メニュー）。DOM だけ。エンジンには ふれない =====
 import {medalUrl, inkUrl, openAlbum} from "./df-album.js";
 import {ATTRACTIONS, SHOWN, STAMPS, AREA_NAMES, closedOf} from "./df-data.js";
-import {waitMinutes, hasQueue, dayCurve, history, mood, fmtDate, jokeNote, started, daysSince, OPEN_H, LAUNCH} from "./df-wait.js";
+import {waitMinutes, hasQueue, dayCurve, history, mood, fmtDate, jokeNote, fmtWait, started, daysSince, OPEN_H, LAUNCH} from "./df-wait.js";
 const $ = (id) => document.getElementById(id);
 export class UI{
     constructor(){
@@ -58,14 +58,14 @@ export class UI{
         let mn = 0, ms = 0; for(const k in sv){ mn += sv[k].n; ms += sv[k].sum; }
         const bar = (c) => { const ch = "▁▂▃▄▅▆▇█", cur = Math.min(c.length - 1, Math.max(0, now.getHours() - OPEN_H)); return c.map((v, i) => "<span style='" + (i === cur ? "color:#fff;text-decoration:underline" : "") + "'>" + ch[Math.min(7, Math.floor(v / 6 * 7.99))] + "</span>").join(""); };
         const best = rows.filter((r) => r.w >= 0).slice(0, 3).map((r) => r.a.n.replace(/・/g, "")).join("・");
-        const tr = rows.map((r) => { const [m, col] = mood(r.w), my = r.my; return "<tr><td style='text-align:left'><b>" + r.a.n + "</b></td><td style='color:" + col + ";font-weight:900'>" + (r.w > 0 ? r.w + "ふん" : "0") + "<br><small>" + m + (jokeNote(r.w) ? "<br>" + jokeNote(r.w) : "") + "</small></td><td style='letter-spacing:1px;color:#ffd27a'>" + bar(r.c) + "</td><td>" + Math.round(r.h.avg) + "ふん<br><small>さいだい " + r.h.max + "</small></td><td>" + (my ? my.n + "かい<br><small>へいきん " + Math.round(my.sum / my.n) + "ふん／さいご " + my.last + "</small>" : "<small>まだ</small>") + "</td></tr>"; }).join("");
+        const tr = rows.map((r) => { const [m, col] = mood(r.w), my = r.my; return "<tr><td style='text-align:left'><b>" + r.a.n + "</b></td><td style='color:" + col + ";font-weight:900'>" + (r.w > 0 ? fmtWait(r.w) : "0") + "<br><small>" + m + (jokeNote(r.w) ? "<br>" + jokeNote(r.w) : "") + "</small></td><td style='letter-spacing:1px;color:#ffd27a'>" + bar(r.c) + "</td><td>" + Math.round(r.h.avg) + "ふん<br><small>さいだい " + r.h.max + "</small></td><td>" + (my ? my.n + "かい<br><small>へいきん " + Math.round(my.sum / my.n) + "ふん／さいご " + my.last + "</small>" : "<small>まだ</small>") + "</td></tr>"; }).join("");
         const btn = (k, t) => "<button data-s='" + k + "' style='margin:2px;padding:4px 10px" + (sort === k ? ";outline:2px solid #ffd27a" : "") + "'>" + t + "</button>";
         this.open("<h2>⏱ まち時間ひょう</h2><p class='hint'>" + fmtDate(now) + (ok ? "" : "<br>（2026年11月26日から はじまります。今は まち時間は ありません）") + "</p>"
             + "<p style='margin:4px 0'><b>今公園ぜんたいの へいきん：" + nowAvg + "ふん</b>　／　導入（2026-11-26）いらい " + days + "日ぶんの へいきん：<b>" + allAvg + "ふん</b></p>"
             + "<p style='margin:4px 0'>今一番すいている：" + best + "　／　あなたの きろく：ならんだ " + mn + "かい、へいきん " + (mn ? Math.round(ms / mn) : 0) + "ふん</p>"
             + "<div>" + btn("wait", "まち時間の みじかい じゅん") + btn("name", "アトラクション じゅん") + btn("me", "あなたの きろく じゅん") + "</div>"
             + "<div style='max-height:46vh;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:clamp(11px,2.3vw,14px);text-align:center'><thead><tr><th style='text-align:left'>アトラクション</th><th>今</th><th>今日の うごき<br><small>" + OPEN_H + "じ→23じ</small></th><th>導入いらい<br><small>へいきん</small></th><th>あなたの きろく</th></tr></thead><tbody>" + tr + "</tbody></table></div>"
-            + "<p class='hint'>アトラクションは 24時間やっています。まち時間は プレーショーの時間も ふくめて、にんきの アトラクションが 6分、普通が 3分。待ち時間・プレーショー・乗り物を全部スキップしないと 5万円、☑の ない アトラクションに初めて乗ると 5万円もらえます。平日の夜21じ〜朝9じと、土日の夜20じ〜朝8じは 0ふんです。キューラインでは「時短チケット」で とばせます：ぜんぶの アトラクションを ☑（全制覇）して 100万円を もらうと つかえて、アトラクションごとに 1回目だけ 10万円・2回目から無料です。</p>");
+            + "<p class='hint'>アトラクションは 24時間やっています。まち時間は プレーショーの時間も ふくめて、にんきの アトラクションが 6分、普通が 3分。待ち時間・プレーショー・乗り物を全部スキップしないと 5万円、☑の ない アトラクションに初めて乗ると 5万円もらえます。平日の夜21じ〜朝9じと、土日の夜20じ〜朝8じは 1分15秒です。キューラインでは「時短チケット」で とばせます：ぜんぶの アトラクションを ☑（全制覇）して 100万円を もらうと つかえて、アトラクションごとに 1回目だけ 10万円・2回目から無料です。</p>");
         this.el.modal.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => this.showWaits(g, b.dataset.s));
     }
     cert(g){

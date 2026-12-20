@@ -75,7 +75,7 @@ async function main(){
         { const rid = game.mode === "ride" && game.ride && game.ride.a ? game.ride.a.id : null; if(rid !== window.__dfRailId){ window.__dfRailId = rid; for(const k of ["mine", "sky"]) try{ B.setHidden("rail_" + k, rid !== k); }catch(_e){} } }   // マイン・スカイの レールは のっている あいだだけ 見せる（2026-12-20）
         if(window.__dfYarVis) window.__dfYarVis(B, sg);   // やりすぎアドベンチャーの もよう（3つ）の きりかえ
         if(sg === "cheese" && window.__dfRoomVis){ const rv = game.ride && game.ride.V; window.__dfRoomVis(B, rv && rv.k != null ? rv.k : -1); }   // のっている へや いがいは かくす（となりの みちが みえない）   // 新アトラクションの 舞台は のっている あいだだけ 見せる
-        const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); }
+        const bk = game.bgmKey(); if(bk !== lastBgm){ lastBgm = bk; Snd.setBgm(bk); } Snd.scopeTick && Snd.scopeTick();
         B.frame(game.camera(), game.env(), game.dyn(game.t), game.t);
         // 重い とき（40fps を 下回る）は 解像度を すこしずつ さげ、軽く なれば ゆっくり もどす（ラグの 自動ほせい・2026-12-09）
         if(!document.hidden && dt < .09){ emaDt = emaDt * .94 + dt * .06; frames++; if(frames % 90 === 0){ if(emaDt > .026 && adapt > .5){ adapt = Math.max(.5, adapt - .08); good = 0; resize(); } else if(emaDt < .0185){ if(++good >= 8 && adapt < 1){ adapt = Math.min(1, adapt + .04); good = 0; resize(); } } else good = 0; } }

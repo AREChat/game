@@ -135,10 +135,8 @@ export const ghostTour = {
         R.A = {env: ZKEY, xm: true, tour: true}; R.cap = null; g.lookYaw = 0; g.lookPitch = 0; R.sc = 0;
         stopVoices(R); preloadVoices(Object.keys(LINES)); for(const Q of PORTRAITS) for(const k of [Q.key, Q.ew, Q.ep]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
-        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"),
-            skip: el("div", "xbtn xsk", "⏩ 次の おへやへ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
-        { const tk = () => { if(!R.skipReq && g.useTicket(() => !R.fin && roomAt(R.sea, R.t).n < NR - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
-        for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
+        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
+        for(const k of ["top", "hint"]) r.appendChild(R.h[k]);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 50%,rgba(10,0,20,.6) 100%)"; r.appendChild(vg);
         g.ui.toast(SEASONS[sea].ic + " お屋敷ツアー  10の おへやを 5ふんかけて めぐるよ", 3800);
@@ -146,7 +144,6 @@ export const ghostTour = {
     update(g, R, dt, inp){
         const t = R.t, T = g.t, P = R.pl, sea = R.sea;
         // ---- スキップ（つぎの おへやの はじまりへ）----
-        if(R.skipReq && !R.fin){ R.skipReq = false; const cur = roomAt(sea, t); if(cur.n < NR - 1){ stopVoices(R); R.t = cur.t1 + .01; while(R.evi < R.ev.length && R.ev[R.evi][0] < R.t - .01) R.evi++; return; } }
         // ---- 声 ----
         while(R.evi < R.ev.length && R.ev[R.evi][0] <= t){ const e = R.ev[R.evi++], L = LINES[e[1]]; if(L && t - e[0] < 3.2) speak(g, R, e[1], L[0], L[1], L[2], false, {keep: true}); }
         const rt = route(sea, t), n = rt.n, th = ROOMS[n];
@@ -173,7 +170,6 @@ export const ghostTour = {
         const S = SEASONS[sea];
         R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #b8f0e0;box-shadow:0 0 14px rgba(150,255,220,.6)'>" + S.ic + " " + (n + 1) + "/" + NR + "　" + th.ic + " " + th.n + "</span>";
         R.h.hint.innerHTML = "<span class='xpill'>" + (lookTip() || "指で みまわせる") + "　⏩：つぎの おへやへ</span>";
-        R.h.skip.style.display = n >= NR - 1 ? "none" : "";
         capShow(R, g);
     },
     camera(g, R){
