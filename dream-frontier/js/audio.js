@@ -18,12 +18,15 @@ let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto"
 const RAND_POOL = ["fm_classic", "fm_entrance", "fm_spring", "fm_summer", "fm_xmas", "fm_orch"];
 let randRaw = "", randPick = "", randLast = "";
 // おばけやしき（id: ghost）の BGM：ふゆ＝クリスマスの 曲か チャイコフスキーだけ／ふゆ いがい＝有名な クラシック（オーケストラ・ショパン）だけ（2026-12-10）
+// のりもの（と その ならぶ 場所）に いる あいだは、ドライブの BGM は「いまの きせつの フォルダ」の 曲だけ（ふゆ＝dream-frontier_winter だけ。bgm-classical は まぜない）（2026-12-20）。
+//  チーズいせき と ランダムコースター（その ならぶ 場所・ランダムで えらばれた のりもの）は せんよう BGM／ふつうの 並びの まま
+function rideSeasonOnly(){ try{ const g = window.__df && window.__df.game; if(!g || g.mode !== "ride" || !g.ride) return ""; const r = g.ride, a = r.a || {}, id = a.kind === "queue" && a.orig ? a.orig.id : a.id; if(id === "cheese" || id === "randcoaster" || (r.via && r.via.id === "randcoaster")) return ""; return "season"; }catch(_e){ return ""; } }
 const isGhost = (raw) => typeof raw === "string" && raw.indexOf("rand:ghost:") === 0;
 // きせつに あう 曲だけ：クリスマスは ふゆ だけ／はるの 曲は はる だけ／なつの 曲は なつ だけ（はるに クリスマスが ながれない）
 const randPool = (ghost) => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
     // きせつの 曲だけ：ふゆ＝クリスマス・チャイコフスキー（ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス・オーケストラ
     // 火星・木星の 曲は ジェット・ワールドツアー ぞくよう（ほかでは つかわない）
-    if(s === "winter") return ghost ? ["fm_orch", "fm_classic", "fm_xmas"] : ["fm_xmas", "fm_classic", "fm_orch"];   // 2026-12-20：ふゆも クラシック（bgm-classical ほか）を いつも まぜる
+    if(s === "winter") return ["fm_xmas"];   // 2026-12-20：のりものの ふゆは ふゆの 曲（クリスマス）だけ（クラシックは まぜない）
     if(ghost) return ["fm_orch", "fm_classic"];
     return s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"] : ["fm_classic", "fm_entrance", "fm_orch"]; };
 // 1きょくずつ ながす 曲リスト（シャッフルの ふくろ：ぜんぶ 1まわり するまで おなじ 曲は 出ない。1きょく おわったら つぎの きょくへ）
@@ -337,7 +340,7 @@ export const Snd = {
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
     // バードスプラッシュの 専用曲も、ドライブの 曲より ゆうせん（のっている あいだだけ）
-    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || /^cheeseride\d$/.test(name) || name === "cheeseseason" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.scope) window.AREBgm.scope(rideSeasonOnly()); }catch(_e){} try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || /^cheeseride\d$/.test(name) || name === "cheeseseason" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
     // チーズいせき：エリアごとの 30びょうの 曲（cheeseride1〜8）が おわったあと、1びょうの すきま（曲を とめて おく）

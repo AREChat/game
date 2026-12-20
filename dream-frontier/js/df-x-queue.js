@@ -147,7 +147,7 @@ export const queue = {
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + R.w + " 分（" + m + "）。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
+        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + R.w + " 分（" + m + "）" + "。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
         R.skipWait = false; R.tk = g.skipTag();
         R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす

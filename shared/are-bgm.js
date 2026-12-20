@@ -141,7 +141,7 @@
         manifest: null,          // 一覧（GASの list の かえり）
         tracks: [],              // いま この ゲームで ながせる 曲（ほぞん ずみ）：{id, title, v, size}
         want: [],                // この ゲームの 曲（ほぞん まだ ふくむ）
-        usingCommon: false, season: "", seasonUsed: "",
+        usingCommon: false, season: "", seasonUsed: "", scope: "",
         idx: 0, own: false, started: false, gesture: false, hidden: false,
         dl: null,                // {title, p}
         dlAll: null, dlMsg: "",
@@ -331,6 +331,8 @@
         var sea = S.season && g[KEY + "_" + S.season] && g[KEY + "_" + S.season].length ? g[KEY + "_" + S.season] : null;
         S.seasonUsed = sea ? S.season : "";
         // ドリーム・フロンティア と game17（AREBuild）：フォルダ bgm-classical の 曲は きせつに かかわらず いつも ながす（2026-12-20）。 いまの きせつの 曲（dream-frontier_<きせつ>）と bgm-classical から ランダム
+        // scope === "season"（2026-12-20：ドリフロの のりものの なか）：いまの きせつの フォルダの 曲だけ（bgm-classical・通年の 曲は まぜない）。 きせつの フォルダが ないときは ふつうの 並び
+        if(S.scope === "season" && sea) return {list: sea, common: false};
         var cl = (KEY === "dream-frontier" || KEY === "game17") && g["bgm-classical"] && g["bgm-classical"].length ? g["bgm-classical"] : null;
         if(cl) return {list: sea ? mix(sea, cl) : (g[KEY] && g[KEY].length ? mix(g[KEY], cl) : cl), common: false};
         if(sea) return {list: g[KEY] && g[KEY].length ? mix(sea, g[KEY]) : sea, common: false};
@@ -510,15 +512,13 @@
     var inited = false;
     // きせつ：ゲームが window.ARE_BGM_SEASON = () => "spring"|"summer"|"autumn"|"winter" を 用意 すると、その きせつの フォルダの 曲を まぜる
     function curSeason(){ try{ var f = window.ARE_BGM_SEASON, v = typeof f === "function" ? f() : f; return /^(spring|summer|autumn|winter)$/.test(v) ? v : ""; }catch(_e){ return ""; } }
-    function applySeason(){
-        var s = curSeason(); if(s === S.season) return Promise.resolve();
-        S.season = s;
+    function relist(){
         if(!inited || !S.manifest) return Promise.resolve();
         var before = (S.seasonUsed || "") + "|" + S.want.map(function(t){ return t.id; }).join(",");
         var w = wantFor(S.manifest), after = (S.seasonUsed || "") + "|" + w.list.map(function(t){ return t.id; }).join(",");
         if(before === after) return Promise.resolve();
         return syncGame().then(function(){
-            // いまの 曲が あたらしい 並びに ないときは、あたらしい 並びの さいしょから ながす
+            // いまの 曲が あたらしい 並びに ないときは、あたらしい 並びから（まだ つかって いない 曲を）ランダムに えらんで ながす
             if(S.curId && !S.tracks.some(function(t){ return t.id === S.curId; })){
                 var playing = S.own && S.a && !S.a.paused && !S.paused;
                 S.curId = ""; ready = null; revoke();
@@ -528,6 +528,13 @@
             }
         });
     }
+    function applySeason(){
+        var s = curSeason(); if(s === S.season) return Promise.resolve();
+        S.season = s;
+        return relist();
+    }
+    // ゲームが「いま どの 範囲の 曲を ながすか」を つたえる：scope("season") ＝ いまの きせつの フォルダの 曲だけ／scope("") ＝ ふつう
+    function setScope(v){ v = v === "season" ? "season" : ""; if(S.scope === v) return Promise.resolve(); S.scope = v; return relist(); }
     window.addEventListener("are-dfdate", function(){ applySeason(); });
     setInterval(function(){ applySeason(); }, 60000);
     window.addEventListener("load", function(){ setTimeout(applySeason, 1500); });
@@ -586,6 +593,7 @@
         off: function(){ if(!UI) return; S.userOn = false; lsSet(LSK.on, "0"); refreshOwner(); },
         next: function(){ S.gesture = true; nextTrack(); },
         prev: function(){ S.gesture = true; prevTrack(); },
+        scope: setScope,
         hold: function(v){ v = !!v; if(S.hold === v) return; S.hold = v; refreshOwner(); },
         random: function(){ if(!S.tracks.length || S.tracks.length < 2) return; S.hist.push(S.idx); var j = pickIdx(); S.gesture = true; loadTrack(j, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); },
         audio: function(){ return S.a; },
