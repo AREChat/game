@@ -60,7 +60,7 @@ mk("drop", {
             gl(D, hx + 3.8, 9.4, Z0 + .6, (2.4 + k * 2.6) * big, [1, .95, .6], k * pulse); star(D, hx + 3.8, 9.4, Z0 + .6, (.8 + k * 1.2) * big, [1, 1, .85], k); }
         gl(D, hx - 4.6, 4.2, 22.8, 3.6, [1, .92, .6], .25 + .08 * Math.sin(T * 1.5));
         for(let i = 0; i < 3; i++){ const p = ((tt * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
-        person(D, T, 2, hx - 3.4, Z0 - .6, sp === "bell", 1.3); person(D, T, 5, hx - 1.7, Z0 - .9, sp === "gf", 1.3);
+        person(D, T, 2, hx + 3.4, Z0 - .6, sp === "bell", 1.3); person(D, T, 5, hx - 3.4, Z0 - .9, sp === "gf", 1.3);
     }
 });
 
@@ -107,7 +107,7 @@ mk("safari", {
         walk("sf_elephant", t2 - 1, 9, .45, 1.1, 1, Z0 + .6); walk("sf_giraffe", t2 + 3, 9, .45, 1.0, 1, Z0 - .4); walk("sf_monkey", t3 + 1, 8, .45, 1.2, 1, Z0 - 1.4);
         if(tt > t2 && tt < t2 + 7) for(let i = 0; i < 12; i++){ const a = i / 11, c = rgb(hsl(i * 28, 85, 65)), px = lerp(-3, 3, a); gl(D, hx + px, 2.2 + Math.sin(a * Math.PI) * 2.6, Z0 + .8, .55, c, clamp((tt - t2) * .6, 0, 1) * clamp((t2 + 7 - tt) * .6, 0, 1) * .8); }   // ぞうの にじ
         if(tt > t5 - 1) D.push({m: "sf_car", x: hx + lerp(7, -1, sm((tt - t5 + 1) / 3)), y: .45, z: Z0 - 1.8, yaw: -Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});
-        person(D, T, 0, hx - 3.6, Z0 - 2.2, sp === "gm", 1.3); person(D, T, 5, hx - 2.0, Z0 - 2.2, sp === "gf", 1.3);
+        person(D, T, 0, hx + 3.0, Z0 - 2.2, sp === "gm", 1.3); person(D, T, 5, hx - 3.0, Z0 - 2.2, sp === "gf", 1.3);
     }
 });
 
@@ -124,7 +124,7 @@ mk("ship", {
         const lift = tt > t7 ? Math.pow(clamp((tt - t7) / 3, 0, 1), 2) * 8 : 0;
         D.push({m: "cs3_shuttle", x: hx - 3.6, y: 1.6 + lift + Math.sin(T * 1.3) * .05, z: Z0 + .4, yaw: Math.PI, sx: .3, sy: .3, sz: .3});
         if(lift > 0 || (tt > t6 + 3)) for(let i = 0; i < 6; i++) gl(D, hx - 3.6 + Math.sin(i * 2 + T * 20) * .25, 1.5 + lift - i * .3, Z0 + .4, .7 - i * .08, [1, .6, .2], .8 - i * .1);
-        person(D, T, 0, hx + 1.4, Z0 - .8, sp === "cmd", 1.3); person(D, T, 1, hx + 3.0, Z0 - .8, sp === "pilot", 1.3);
+        person(D, T, 0, hx + 3.0, Z0 - .8, sp === "cmd", 1.3); person(D, T, 1, hx + 1.4, Z0 - .8, sp === "pilot", 1.3);
     }
 });
 
@@ -171,7 +171,7 @@ mk("cheese", {
         const chase = tt > t4 ? ((tt - t4) * .5) % 2 : -1, cx = chase >= 0 ? (chase < 1 ? lerp(4.2, -4.2, chase) : lerp(-4.2, 4.2, chase - 1)) : -3.8;
         D.push({m: "ch_mouse", x: hx + cx, y: .5 + Math.abs(Math.sin(T * 12)) * .12, z: Z0 - .8, yaw: chase >= 0 ? (chase < 1 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sx: 1.4, sy: 1.4, sz: 1.4});
         D.push({m: "ch_cat", x: hx + (chase >= 0 ? cx + (chase < 1 ? 1.8 : -1.8) : 3.8), y: .5 + (chase >= 0 ? Math.abs(Math.sin(T * 10)) * .15 : Math.sin(T * 3) * .05), z: Z0 - .8, yaw: chase >= 0 ? (chase < 1 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sx: .9, sy: .9, sz: .9});
-        person(D, T, 0, hx - 1.4, Z0 - 2.2, sp === "gaku", 1.3); person(D, T, 1, hx + .4, Z0 - 2.2, sp === "mimi", 1.3); person(D, T, 3, hx + 2.2, Z0 - 2.2, sp === "gf", 1.3);
+        person(D, T, 0, hx + 2.2, Z0 - 2.2, sp === "gaku", 1.3); person(D, T, 1, hx - .4, Z0 - 2.2, sp === "mimi", 1.3); person(D, T, 3, hx - 2.2, Z0 - 2.2, sp === "gf", 1.3);
         if(tt > t6) for(let i = 0; i < 10; i++) star(D, hx + Math.sin(i * 2.1 + T) * 5, 2 + (i % 4) * .8, Z0 + 1.0, .6, [1, .9, .4], .8);
     }
 });
@@ -182,7 +182,7 @@ mk("yarisugi", {
     build(){},
     dyn(D, T, tt, hx){
         const sp = speaker("yarisugi", tt), z = 389.0, t5 = LT("yarisugi", 5);
-        person(D, T, 0, hx - 2.6, z, sp === "hiro", 1.3, 0); person(D, T, 4, hx - .6, z, sp === "gm", 1.3, 0); person(D, T, 5, hx + 1.4, z, sp === "gf", 1.3, 0);
+        person(D, T, 0, hx + 2.6, z, sp === "hiro", 1.3, 0); person(D, T, 4, hx + .6, z, sp === "gm", 1.3, 0); person(D, T, 5, hx - 1.4, z, sp === "gf", 1.3, 0);
         D.push({m: "yr_obake", x: hx + 3.4, y: .5 + Math.abs(Math.sin(T * (sp === "obake" ? 8 : 2))) * (sp === "obake" ? .3 : .1), z: z - .4, yaw: Math.PI, sx: 1.3, sy: 1.3, sz: 1.3});
         D.push({m: "yr_therm", x: hx - 4.4, y: 0, z: z - .2, yaw: Math.PI, sx: .45, sy: .45, sz: .45});
         for(let i = 0; i < 6; i++) D.push({m: ["yr_balloon", "yr_balloonY", "yr_balloonB"][i % 3], x: hx - 4.4 + i * 1.8, y: 3.2 + Math.sin(T * 1.2 + i) * .3 + (tt > t5 ? Math.min(2, (tt - t5) * .5) : 0), z: z + 1.4, yaw: T * .4 + i, sx: 1.1, sy: 1.1, sz: 1.1});
