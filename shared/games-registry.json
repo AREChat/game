@@ -325,6 +325,19 @@
       "tags": {"ja": ["3D", "ヒーロー作り", "Kokoro声", "4か国語"], "en": ["3D", "Hero maker", "Kokoro voices", "4 languages"], "zh": ["3D", "角色创建", "Kokoro语音", "四语言"], "ko": ["3D", "히어로 만들기", "Kokoro 음성", "4개 국어"]}
     },
     {
+      "id": "game17", "genre": "rpg", "folder": "game17", "href": "game17/index.html", "emoji": "🧱", "c1": "#5ab04a", "c2": "#3a78d8",
+      "order": 5, "isNew": true, "gamepad": false, "inGameLangs": ["ja"],
+      "name": {"ja": "AREBuild", "en": "AREBuild", "zh": "AREBuild", "ko": "AREBuild"},
+      "sub": {"ja": "ブロックで 家をたてる 3D建築RPG", "en": "A 3D block-building RPG", "zh": "用方块盖房子的3D建造RPG", "ko": "블록으로 집을 짓는 3D 건축 RPG"},
+      "desc": {
+        "ja": "アプリのインストールなしで遊べる、3Dボクセルの建築RPG。ブロックを置いたり壊したりして、高さ2マス以上のかべとドアで囲んで「部屋」を完成させよう。拠点レベルが上がって、体力もアップ。フィールドのスライムをたおして集めた素材で、レンガ・ガラス・ぷるぷるブロックをクラフトできます。絵・音・名前はすべてオリジナル。",
+        "en": "A 3D voxel building RPG that runs in the browser with no install. Place and break blocks, then enclose a space with walls at least 2 blocks high and a door to complete a room. Your base level and max HP go up. Defeat slimes in the field and craft bricks, glass and jelly blocks from the materials. All art, sounds and names are original.",
+        "zh": "无需安装即可游玩的3D体素建造RPG。放置和破坏方块，用至少2格高的墙和门围出空间就能完成“房间”，基地等级和体力随之提升。击败野外的史莱姆，用收集的素材合成砖块、玻璃和果冻方块。画面、声音和名字全部原创。",
+        "ko": "설치 없이 즐기는 3D 복셀 건축 RPG. 블록을 놓고 부수며, 높이 2칸 이상의 벽과 문으로 둘러싸 ‘방’을 완성해 보세요. 거점 레벨과 체력이 올라가요. 필드의 슬라임을 쓰러뜨려 얻은 재료로 벽돌·유리·말랑 블록을 제작할 수 있어요. 그림·소리·이름은 모두 오리지널이에요."
+      },
+      "tags": {"ja": ["3D", "建築", "スライム", "クラフト"], "en": ["3D", "Building", "Slimes", "Crafting"], "zh": ["3D", "建造", "史莱姆", "合成"], "ko": ["3D", "건축", "슬라임", "제작"]}
+    },
+    {
       "id": "game13", "genre": "sim", "folder": "game13", "href": "game13/index.html", "emoji": "🌃", "c1": "#2a2f8a", "c2": "#c0408a",
       "order": 1, "isNew": true, "adult": true, "gamepad": true, "inGameLangs": ["ja", "en", "zh", "ko"],
       "name": {"ja": "20歳の冒険", "en": "Adventure at Twenty", "zh": "二十岁的冒险", "ko": "스무 살의 모험"},
