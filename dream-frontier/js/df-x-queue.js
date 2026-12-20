@@ -15,7 +15,8 @@ import {SHOWS} from "./df-qth-show.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide} from "./df-voice.js";
 import {fxModels, fxState, fxTick, fxDyn} from "./df-qth-fx.js";
 import {PA_LINES} from "./df-qth-pa.js";
-const QX = QX0, QZ = QZ0;   // みちの もとの いち（ホールごとに SH だけ よこに ずらして つかう）
+const QX = QX0, QZ = QZ0;
+const kj = (s) => String(s).replace(/チーズいせき/g, "チーズ遺跡").replace(/大ぼうけん/g, "大冒険");   // 2026-12-20：キューの 表示は 漢字で   // みちの もとの いち（ホールごとに SH だけ よこに ずらして つかう）
 let SH = 0;
 let QP = null, QPW = null, QPY = null, HP = null; const QPT = {};   // QPW：ふつうの ホール／QPY：やりすぎアドベンチャーの 長い みち
 const LANES = 4, LH = 15, LS = 4.2;
@@ -31,6 +32,17 @@ function ensure(){
 const thPath = (id) => QPT[id] || (QPT[id] = makePath([...thApproach(id).pts, ...HP, [-10, 14.6, 0], [0, 15.4, 0]].map((q) => [q[0] + QX, q[1] + QZ, q[2]]), false, 10));
 const hd = (s, d) => { const P = QP, a = P.at(Math.max(0, s - d)), b = P.at(Math.min(P.total - .01, s + d)); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
 const pos = (s, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), y = hd(clamp(s, 0, QP.total - .01), .7); return {x: SH + c[0] - Math.cos(y) * (lat || 0), z: c[2] + Math.sin(y) * (lat || 0), yaw: y, h: c[1] || 0}; };
+const guestOk = (p, acc, cx, cz) => {   // 2026-12-20：人が カメラ（じぶん）や ほかの人と かさなったり、ロープ・かべを すりぬけたり、わく（ホール）の そとに ならないように
+    if((p.x - cx) * (p.x - cx) + (p.z - cz) * (p.z - cz) < 1.9 * 1.9) return false;
+    for(let k = 0; k < acc.length; k++){ const dx = acc[k][0] - p.x, dz = acc[k][1] - p.z; if(dx * dx + dz * dz < .8 * .8) return false; }
+    const lx = p.x - (QX + SH), lz = p.z - QZ;
+    if(lz > (LANES - 1) * LS + 1.3 && lz < (LANES - 1) * LS + 8) return false;   // さいごの 1ほんの みち（プレーショーの へやへ）：のりばの だんの うえ。 ここには ならばない
+    if(lz > -LS / 2 - .3 && lz < (LANES - 1) * LS + LS / 2 + .3){      // ホールの なか：ロープの せんを またがない（ロープの すぐ そば も NG）
+        for(let j = 0; j <= LANES; j++){ const zr = -LS / 2 + j * LS, open = j > 0 && j < LANES ? ((j - 1) % 2 === 0 ? 1 : -1) : 0, x0 = j === LANES ? 3 : open > 0 ? -18 : -13, x1 = open > 0 ? 13 : 18; if(Math.abs(lz - zr) < .55 && lx > x0 - .6 && lx < x1 + .6) return false; }
+        if(lx < -31 + .8 || lx > 31 - .8) return false;                  // よこの かべの そと
+    }
+    return true;
+};
 const sq = (R, t) => R.s0 + (QP.total - 3 - R.s0) * clamp(t / R.walk, 0, 1);   // 2026-12-20：とまらずに ずっと あるきつづける（まち時間の あいだ いっていの はやさ。 とちゅうで たちどまらない）
 
 // ===== コスモクルーズの ホール：うちゅうこう（2026-12-16）=====
@@ -85,7 +97,7 @@ function hall(K, QX, th, L){
         if(!th.space) for(let i = -3; i <= 3; i++) for(const sz of [-1, 1]){ b(S, i * 9, 0, cz + sz * 16, .5, 6.4, .5, "#8a5a2a"); }   // はしら
         if(!th.space) for(let i = 0; i < 14; i++) b(S, -28 + i * 4.3, 6.6, cz, 4.3, .3, 34, i % 2 ? th.stripe : "#fff4e0");                // しましまの やね
         if(!th.space) for(let i = 0; i < 40; i++){ const x = -28 + i * 1.5; cyl(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .12, .12, .1, "#ffe27a", 4); sph(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .2, ["#ffe27a", "#ff9aca", "#9ad8ff"][i % 3], 1, 5); }
-        for(let j = 0; j <= LANES; j++){ const z = -LS / 2 + j * LS, open = j > 0 && j < LANES ? ((j - 1) % 2 === 0 ? 1 : -1) : 0, x0 = open > 0 ? -18 : -13, x1 = open > 0 ? 13 : 18;
+        for(let j = 0; j <= LANES; j++){ const z = -LS / 2 + j * LS, open = j > 0 && j < LANES ? ((j - 1) % 2 === 0 ? 1 : -1) : 0, x0 = j === LANES ? 3 : open > 0 ? -18 : -13, x1 = open > 0 ? 13 : 18;   /* いちばん おくの ロープは、さいごの みち（プレーショーの へやへ）が とおる ところを あける */
             for(let x = x0; x <= x1; x += 3){ cyl(S, QX + x, 0, QZ + z, .1, .12, .9, "#d8d8e8", 6); sph(S, QX + x, 1.0, QZ + z, .15, "#ffd24a", 1, 6); } b(S, (x0 + x1) / 2, .75, z, x1 - x0, .06, .06, "#e83a4a"); }
         for(const sx of [-1, 1]) b(S, sx * 31, 0, cz, .5, 6.4, 34, [th.wall, th.wall][sx > 0 ? 1 : 0]);
         b(S, 0, 0, cz + 17.4, 62, 6.4, .5, th.wall); for(let i = 0; i < 6; i++) b(S, -22 + i * 9, 1.4, cz + 17.1, 5, 3.4, .1, th.ban[i]);   // かべの バナー
@@ -135,37 +147,38 @@ export const queue = {
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ 今の まち時間：約 " + R.w + " ふん（" + m + "）" + "" + "。本当に その時間ならぶよ（ぜんぶスキップしないで楽しむと 5万円もらえるよ！ ⏩ ボタンで待ち時間・プレーショーを とばせるよ）", 4600);
+        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + R.w + " 分（" + m + "）。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
         R.skipWait = false; R.tk = g.skipTag();
         R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
             for(let k = 0; k < cnt; k++){ const idx = cnt <= 1 ? 0 : Math.round(k * (L.length - 1) / (cnt - 1)), l = L[idx], t = cnt <= 1 ? 8 : 8 + (W - 16 - l[3] - 14) * k / (cnt - 1); R.pa.push({t, l}); }
             if(R.pa.length) preloadVoices(R.pa.map((q) => q.l[0])); }
-        if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.pa = []; R.h.skip.style.display = "none"; g.ui.toast("🎭 じどう：まち時間を とばして プレーショーから みるよ（ショーは ⏩ で とばせるよ）", 3600); }
+        if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.pa = []; R.h.skip.style.display = "none"; g.ui.toast("🎭 自動：待ち時間を飛ばしてプレーショーから見るよ（ショーは ⏩ で飛ばせるよ）", 3600); }
     },
     update(g, R, dt, inp){
-        if(R.skipWait && R.show && R.t < R.walk){ R.skipWait = false; R.skipped = true; R.t = R.walk; try{ g.ui.fade(); }catch(_e){} g.ui.toast("⏩ 待ち時間を とばしたよ", 1500); }
+        if(R.skipWait && R.show && R.t < R.walk){ R.skipWait = false; R.skipped = true; R.t = R.walk; try{ g.ui.fade(); }catch(_e){} g.ui.toast("⏩ 待ち時間を飛ばしたよ", 1500); }
         { const lb = R.show && R.t >= R.walk ? "⏩ プレーショーをスキップ" : R.show ? "⏩ 待ち時間をスキップ" : "⏩ 待ち時間をスキップ"; if(R.h.skip._lb !== lb){ R.h.skip._lb = lb; R.h.skip.innerHTML = lb + "（🎫" + R.tk + "）"; } }
         if(R.autoShow) R.h.skip.style.display = R.t >= R.walk && !R.skipReq ? "" : "none";   // 自動でも プレーショーは スキップできる（ショーの あいだだけ ボタンを だす）
         const t = R.t; let fast = false;
-        if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで完成！", 1200); }
+        if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで歓声！", 1200); }
         if(R.show && !fast && t >= R.walk){ const tt = t - R.walk; while(R.li < R.show.lines.length && tt >= R.show.lines[R.li][0]){ const l = R.show.lines[R.li++]; speak(g, R, l[1], l[2], l[3], l[4], false, {keep: true}); } }
         { const sN = sq(R, t); R.bq = t >= R.walk ? 6 : Math.min(5, Math.floor(sN / (QP.total / 5)));   // BGM：エリアが かわるたび あたらしい きょくに
           if(!fast && t < R.walk - 4){ let chg = false; if(R.chB !== R.bq){ chg = R.chB !== undefined && R.bq > 0; R.chB = R.bq; } fxTick(g, R, sN, QP, SH, chg); }
           if(!fast && R.pa) while(R.paI < R.pa.length && t >= R.pa[R.paI].t){ const q = R.pa[R.paI++]; if(t < R.walk - 6 && t - q.t < 6){ const l = q.l; speak(g, R, l[0], l[1], l[2], l[3], false, {keep: true}); } } }
         if(R.th && !fast){ const ap = thApproach(R.id), sNow = sq(R, t), ch = sNow >= ap.P.total - 4 ? 5 : Math.min(4, Math.floor(sNow / (ap.P.total / 5)));
-            if(ch !== R.chPrev){ R.chPrev = ch; if(ch < 5) g.ui.toast("📍 " + R.th.names[ch], 2600); else if(R.show) g.ui.toast("🎭 プレーショーの へやに つきました", 3000); } }
+            if(ch !== R.chPrev){ R.chPrev = ch; if(ch < 5) g.ui.toast("📍 " + R.th.names[ch], 2600); else if(R.show) g.ui.toast("🎭 プレーショーの部屋に着きました", 3000); } }
         if(R.show || (R.pa && R.pa.length)) capShow(R, g);
         if(fast || t >= R.secs){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        set(R.h.top, "<span class='xpill'>⏱ " + R.a.orig.n + "　あと 約 <b>" + m + "</b> ふん</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで完成！" + lookTip() + "　Q：やめる</span>");
+        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + m + "</b> 分</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
     },
     camera(g, R){ const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
         return {eye: [SH + c[0] + showShift(R), 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8 + (R.show && tt > -4 ? .13 * ease(clamp((tt + 4) / 5, 0, 1)) : 0), fov: 72 + (R.show && tt > -4 ? 18 * ease(clamp((tt + 4) / 5, 0, 1)) : 0)}; },
     dyn(g, R, D){
         const T = g.t, t = R.t, s = sq(R, t), cam = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, t + .15) - s > .002, cheer = clamp(1 - (t - R.cheerT) / 1.1, 0, 1), sp = lerp(4.6, 1.5, clamp(R.w / 6, 0, 1));
-        for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 2.2 && off < 6.8; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
+        const acc = [];   // 2026-12-20：もう おいた 人の いち（かさなり・すりぬけ よけ）
+        for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 2.2 && off < 6.8; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat); if(!guestOk(p, acc, SH + cam[0], cam[2])) continue; acc.push([p.x, p.z]);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
             const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015; D.push({m, p: m, x: p.x, y: bob + jump + (p.h || 0), z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035}); }
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
@@ -182,7 +195,7 @@ export const queue = {
         // すうじは 1〜3けた（100ふん いじょうの ときも ぜんぶ 出す：2026-12-19）。 見る人の みぎが -x：大きい くらいが +x（ひだり）
         if(!R.yar) ds.forEach((dg, i) => D.push({m: "ch_d" + dg, x: (QX + SH) + (ds.length - 1 - i * 2) * 1.2, y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}));
     },
-    hud(R){ return "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " ふん"; },
+    hud(R){ return "キューライン　あと約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " 分"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } },
     // ---- 公園を あるく とき：のりばの そばに ならぶ ひとと、まち時間の ひょうじ ----
     // 2026-12-20：「のる」を おす まえの ならぶ ひとは なくした（のりばの そとに 列は つくらない）

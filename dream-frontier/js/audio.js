@@ -101,6 +101,7 @@ const tracks = {}, failedTracks = {}; let gapName = "";
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
 const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride1: 1, cheeseride2: 1, cheeseride3: 1, cheeseride4: 1, cheeseride5: 1, cheeseride6: 1, cheeseride7: 1, cheeseride8: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
+let keepPos = false, keepTimer = 0;   // 画面を はなれて もどった 直後だけ true：いま鳴らしていた 曲は あたまからに しない
 // いま ながれている 曲名を 画面の すみに 小さく 出す（2026-12-20。ドライブの 曲は are-bgm.js が 出す。ここは ゲームが じぶんで ならす 曲）
 const NOW_NAME = {cheeseq: "クシコス・ポスト", cheeseride0: "ハンガリー狂詩曲 第2番", cheeseride: "ハンガリー狂詩曲 第2番", cheeseride2: "ハンガリー狂詩曲 第2番", mars: "火星", jupiter: "木星", fm_classic: "クラシックの 曲", fm_entrance: "エントランスの 曲", fm_spring: "春の 曲", fm_summer: "夏の 曲", fm_xmas: "クリスマスの 曲", fm_orch: "オーケストラの クラシック"};
 function nowName(k){
@@ -226,7 +227,7 @@ async function syncBgm(){
     const token = ++fadeToken, previous = activeAudio, previousVolume = previous ? previous.volume : 0, prevKey = activeKey;
     silenceOthers(next, previous);                                  // 前の前の曲が のこっていたら、ここで 止める
     const fadeMs = (RESTART[requestKey] || RESTART[prevKey]) ? 300 : 800;      // チーズいせきの 曲と ほかの曲は、ほとんど 重ねない
-    pendingAudio = next; next.volume = 0; if(RESTART[requestKey]){ try{ next.currentTime = 0; }catch(_e){} }
+    pendingAudio = next; next.volume = 0; if(RESTART[requestKey] && !(keepPos && next === activeAudio)){ try{ next.currentTime = 0; }catch(_e){} }   // 2026-12-20：ブラウザを はなれて もどった ときは、同じ 曲を つづきから（あたまに もどさない）
     try{ await next.play(); }
     // AbortError＝さいせいが はじまる 前に 別の曲へ かわった だけ（曲は こわれて いない）。こわれた あつかいに すると、ページを ひらきなおすまで その曲が 二度と ならなかった（チーズいせき・2026-12-13）
     catch(error){ if(pendingAudio === next) pendingAudio = null; if(error && (error.name === "NotAllowedError" || error.name === "AbortError")) return; failedTracks[requestKey] = true; startSynthBgm(); return; }
@@ -253,6 +254,12 @@ setInterval(() => {
         if(performance.now() - lastSwitchAt < 1600) return;
         const owns = !!(window.AREBgm && window.AREBgm.owns && window.AREBgm.owns());
         for(const name of Object.keys(tracks)){ const a = tracks[name]; if(!a.paused && (owns || (a !== activeAudio && a !== pendingAudio))){ a.pause(); a.volume = 0; } }
+        // 2026-12-20：チーズいせきの フィナーレで クシコス・ポストが ならなかった 対策。 切りかえの 途中で play() が 中断（AbortError）されると、そのまま 無音に なることが あった → 1びょうごとに「ならす はずの 曲」と くらべて、ちがえば ならしなおす。 フェードが 止まって 音量が 小さい ままに なっても もどす
+        if(on && unlocked && !document.hidden && !owns && !pendingAudio && key.indexOf("score:") !== 0){
+            const want = key.indexOf("rand:") === 0 ? null : getTrack(key);
+            if(want && (want !== activeAudio || want.paused)) syncBgm();
+            else if(activeAudio && !activeAudio.paused && activeAudio.volume < bgmVol - .02) activeAudio.volume = bgmVol;
+        }
     }catch(_e){}
 }, 1000);
 // いま ながれている きょくの いち・ながさ（スカイフォールが「きょくに あわせて おちる」ために よむ）
@@ -265,8 +272,8 @@ export const Snd = {
         try{ window.addEventListener("are-dfdate", () => { const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } }); }catch(_e){}
         if(seBus){ bgmBus.gain.value = bgmVol; seBus.gain.value = seVol; }
         document.addEventListener("visibilitychange", () => {
-            if(document.hidden){ fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; }
-            else syncBgm();
+            if(document.hidden){ keepPos = true; clearTimeout(keepTimer); fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; }
+            else{ syncBgm(); clearTimeout(keepTimer); keepTimer = setTimeout(() => { keepPos = false; }, 4000); }
         });
     },
     resume(){ unlocked = true; if(ensure() && ac.state === "suspended") ac.resume(); syncBgm(); },
