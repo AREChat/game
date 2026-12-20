@@ -2,7 +2,7 @@
 //  まるい エレベーターの へやに みんなで はいる → とびらが しまり、 エレベーターが ひとりでに ちかへ おりていく。
 //  えの おばけたちが めを さます… あかりが きえて… とびらが ひらき、 ガイドの モコが おじぎ。 そのまま のりものへ。
 //  きせつ（ハロウィン 9/1〜10/31／ふつう／クリスマス 11/1〜12/25）で へやの かざり・声が かわる。 声は df-voice.js の 1本道（Kokoro）。 いやな いきものは ひとつも でない。
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, TICKET_COST, yen} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, fxBoom, voiceState} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
@@ -38,7 +38,7 @@ export const ghostPre = {
         stopVoices(R); preloadVoices(R.seq);
         bodyOn("ghostpre", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
-        R.h.skip = el("div", "xbtn xsk", "⏩ ナレーションを とばす（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
+        R.h.skip = el("div", "xbtn xsk", "⏩ ナレーションを とばす（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
         { const tk = () => { if(!R.skipReq && g.useTicket(() => R.preshow && !R.xmEnd && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;

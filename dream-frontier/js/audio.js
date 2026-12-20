@@ -67,7 +67,7 @@ const walkPick = (season) => {
 const walkReset = () => { WB.last = WB.cur; WB.cur = ""; };
 // 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
 //   cheeseq（まちれつ＝クシコス・ポスト・ループ）／cheeseride0／cheeseride／cheeseride2 … チーズいせきだけ（2026-12-20：cheeseride0・2 ＝ cheeseride の さいしょの 30びょう） ／ mars … ジェット・ワールドツアーの 火星の コースターだけ ／ jupiter … 木星の コースターだけ（ランダムコースターの中に出る）
-const OWN_BGM = {cheeseq: "cheese", cheeseride0: "cheese", cheeseride: "cheese", cheeseride2: "cheese", mars: "worldjet", jupiter: "worldjet"};   // cheeseride0＝のりこみ＋さいしょの チーズ（cheeseride の さいしょの 30びょう）／cheeseride＝ふつうの 7エリア（31びょう×7・4ふん）／cheeseride2＝フィナーレ（cheeseride の さいしょの 30びょう）（2026-12-20）。 cheeseseason＝きせつの 2エリア＝きせつげんていの 曲を ランダムで（このあと resolveKey0 で きめる）
+const OWN_BGM = {cheeseq: "cheese", cheeseride1: "cheese", cheeseride2: "cheese", cheeseride3: "cheese", cheeseride4: "cheese", cheeseride5: "cheese", cheeseride6: "cheese", cheeseride7: "cheese", cheeseride8: "cheese", mars: "worldjet", jupiter: "worldjet"};   // cheeseride0＝のりこみ＋さいしょの チーズ（cheeseride の さいしょの 30びょう）／cheeseride＝ふつうの 7エリア（31びょう×7・4ふん）／cheeseride2＝フィナーレ（cheeseride の さいしょの 30びょう）（2026-12-20）。 cheeseseason＝きせつの 2エリア＝きせつげんていの 曲を ランダムで（このあと resolveKey0 で きめる）
 function ownerNow(){ try{ const g = window.__df && window.__df.game; if(!(g && g.mode === "ride" && g.ride && g.ride.a)) return ""; const a = g.ride.a; return a.kind === "queue" && a.orig && a.orig.id === "cheese" ? "cheese" : a.id; }catch(_e){ return ""; } }   // チーズいせきの キューラインも「チーズいせき」あつかい（まちれつBGM）
 // 火星の 曲は 火星の コースター（第1幕）だけ・木星の 曲は 木星の コースター（第2幕）だけ（2026-12-11）：ジェット・ワールドツアーの 中でも 入れかわらない
 function jetActNow(){ try{ const A = window.__df.game.ride.A; return A && (A.id === "jupiter" || A.music === "jupiter") ? "jupiter" : "mars"; }catch(_e){ return "mars"; } }
@@ -97,11 +97,32 @@ function resolveKey0(name){
     return walkPick(season);
 }
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
-const tracks = {}, failedTracks = {};
+const tracks = {}, failedTracks = {}; let gapName = "";
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
-const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
+const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride1: 1, cheeseride2: 1, cheeseride3: 1, cheeseride4: 1, cheeseride5: 1, cheeseride6: 1, cheeseride7: 1, cheeseride8: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
 const hz = (n) => 261.63 * Math.pow(2, n / 12);
+// ---- ぜんたいの 音の 大きさ（2026-12-20）----
+// <audio>（BGM・声）は volume が 1 までなので、WebAudio の マスターに つなぎなおして BOOST ばい。 リミッターで われを ふせぐ。
+// ほかの サイトの 音（CORS なし）は つなぐと 無音に なるので、おなじ サイトの もの（blob: も 含む）だけ。 ac が まだ うごいていない ときは そのまま（あとの 再生で つなぐ）。
+const BOOST = (typeof window !== "undefined" && +window.__DF_BOOST) || 2.2;
+let master = null, limiter = null;
+const hooked = new WeakSet(); let nHooked = 0;
+try{ window.__dfAudioDbg = () => ({boost: BOOST, state: ac && ac.state, hooked: nHooked, master: !!master}); }catch(_e){}
+function hookEl(a){
+    try{
+        if(!a || hooked.has(a) || !ac || ac.state !== "running" || !master) return;
+        const u = a.currentSrc || a.src || ""; if(!u) return;
+        if(!/^(blob:|data:)/.test(u)){ const o = new URL(u, location.href); if(o.origin !== location.origin) { hooked.add(a); return; } }
+        hooked.add(a); const src = ac.createMediaElementSource(a); src.connect(master); nHooked++;
+    }catch(_e){}
+}
+try{
+    if(typeof HTMLMediaElement !== "undefined" && !HTMLMediaElement.prototype.__dfBoost){
+        const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.__dfBoost = 1;
+        HTMLMediaElement.prototype.play = function(){ try{ if(this instanceof HTMLAudioElement){ hookEl(this); if(hooked.has(this) && ac && ac.state !== "running") ac.resume().catch(() => {}); } }catch(_e){} return pl.apply(this, arguments); };
+    }
+}catch(_e){}
 
 function ensure(){
     if(ac) return ac;
@@ -109,8 +130,12 @@ function ensure(){
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if(!AudioContextClass) return null;
         ac = new AudioContextClass();
-        bgmBus = ac.createGain(); bgmBus.gain.value = bgmVol; bgmBus.connect(ac.destination);
-        seBus = ac.createGain(); seBus.gain.value = seVol; seBus.connect(ac.destination);
+        // 2026-12-20：ぜんぶの 音（BGM・声・こうかおん）を さらに 大きく：マスター（BOOST ばい）→ リミッター（われない ように おさえる）→ スピーカー
+        master = ac.createGain(); master.gain.value = BOOST;
+        limiter = ac.createDynamicsCompressor(); limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .002; limiter.release.value = .12;
+        master.connect(limiter); limiter.connect(ac.destination);
+        bgmBus = ac.createGain(); bgmBus.gain.value = bgmVol; bgmBus.connect(master);
+        seBus = ac.createGain(); seBus.gain.value = seVol; seBus.connect(master);
     }catch(_e){ ac = null; }
     return ac;
 }
@@ -157,7 +182,7 @@ function getTrack(name){
         const isX = /^(xmas|orch|spl)_\d\d$/.test(name);
         const rel = isX ? ("../bgm/" + name.split("_")[0] + "/" + name.slice(name.indexOf("_") + 1) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
-        audio.loop = !isX; audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
+        audio.loop = !isX && !/^cheeseride\d$/.test(name); audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
         if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.split("_")[0] === "orch" ? "orch" : name.split("_")[0] === "spl" ? "spl" : "xmas", rawKey)); if(walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
         else if(/^fm_/.test(name)) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} if(key === name && walkShuffleOn(rawKey)){ walkReset(); const k = resolveKey(rawKey); key = k; syncBgm(); } });   // 歩く曲：おわったら つぎの 曲へ（ふだんの 長い曲は ループ） audio.preload = "auto"; audio.volume = 0;
         if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）
@@ -182,7 +207,9 @@ async function syncBgm(){
     if(!next){ startSynthBgm(); return; }
     if(/^fm_/.test(requestKey)) next.loop = !walkShuffleOn(rawKey);   // 歩くときは 1まわりで つぎの 曲へ／のりもの・せっていで えらんだ 曲は ループ
     if(next === activeAudio && !next.paused){ silenceOthers(next, null); next.volume = bgmVol; stopSynthBgm(); return; }
+    if(next === activeAudio && gapName === requestKey && next.paused) return;   // チーズいせきの 1びょうの すきま：とめている あいだは あたまから ながしなおさない
     if(next === pendingAudio) return;
+    gapName = "";
     lastSwitchAt = performance.now();
     const token = ++fadeToken, previous = activeAudio, previousVolume = previous ? previous.volume : 0, prevKey = activeKey;
     silenceOthers(next, previous);                                  // 前の前の曲が のこっていたら、ここで 止める
@@ -291,9 +318,12 @@ export const Snd = {
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
     // バードスプラッシュの 専用曲も、ドライブの 曲より ゆうせん（のっている あいだだけ）
-    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride0" || name === "cheeseride" || name === "cheeseride2" || name === "cheeseseason" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || /^cheeseride\d$/.test(name) || name === "cheeseseason" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
+    // チーズいせき：エリアごとの 30びょうの 曲（cheeseride1〜8）が おわったあと、1びょうの すきま（曲を とめて おく）
+    bgmPre(name){ try{ const a = getTrack(name); if(a){ a.preload = "auto"; a.load(); } }catch(_e){} },   // つぎの エリアの 曲を さきに よみこむ
+    bgmGap(name){ try{ const a = tracks[name]; if(a && a === activeAudio){ gapName = name; if(!a.paused) a.pause(); } }catch(_e){} },
     bgmStyles: () => BGM_STYLES.slice(),
     setBgmStyle(v){ if(BGM_STYLES.indexOf(v) < 0) return; bgmStyle = v; savePrefs(); const k = resolveKey(rawKey); if(k !== key){ key = k; syncBgm(); } },
     cycleBgmStyle(){ this.setBgmStyle(BGM_STYLES[(BGM_STYLES.indexOf(bgmStyle) + 1) % BGM_STYLES.length]); return BGM_LABEL[bgmStyle]; },

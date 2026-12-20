@@ -3,7 +3,7 @@
 //  げんかんホール → ごせんぞの かいろう → としょしつ → ぶとうかい → しょくどう → じっけんしつ → かがみの ま → とけいの ま → おにわ → パーティー。
 //  ハロウィン（9/1〜10/31）／クリスマス（11/1〜12/25）は おへやの かざり・かいせつ・おばけの ようすが かわる。
 //  レールの したに おちる ような ゆれは ない（ゆったり すすむ のりもの）。
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip, TICKET_COST, yen} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {ghostSeason, SEASONS} from "./df-ghost.js";
@@ -136,7 +136,7 @@ export const ghostTour = {
         stopVoices(R); preloadVoices(Object.keys(LINES)); for(const Q of PORTRAITS) for(const k of [Q.key, Q.ew, Q.ep]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"),
-            skip: el("div", "xbtn xsk", "⏩ つぎの おへやへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+            skip: el("div", "xbtn xsk", "⏩ つぎの おへやへ（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         { const tk = () => { if(!R.skipReq && g.useTicket(() => !R.fin && roomAt(R.sea, R.t).n < NR - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
@@ -167,7 +167,7 @@ export const ghostTour = {
         if(R.flicker > 0) b = Math.max(b, Math.random() < .45 ? R.flicker * .55 : 0);
         const tail = P.total - t; if(tail < 2.4) b = Math.max(b, clamp(1 - tail / 2.4, 0, 1));
         R.h.blk.style.opacity = String(b);
-        if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！ +15コイン", 3600); g.sfx("gold"); }
+        if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！ +15円", 3600); g.sfx("gold"); }
         if(R.fin) g.endRide(true, true);
         // ---- ひょうじ ----
         const S = SEASONS[sea];

@@ -6,7 +6,7 @@
 //  ・声は df-voice.js の 1本道（かさならない）／字幕つき／ぜんぶ オリジナル。なまえは ぜんぶ かな（ヒロ・ユウ・アカリ・マユミ）で よみまちがいが ない。むしは ひとつも でない。
 //  ・「A／タップ：いいね」で ハートを おくれる（フォロワーが ふえる）。⏩で つぎの ばめんへ。
 //  ・さいごの ステーションの まえで きねん しゃしん（フラッシュ → ポラロイド 100パターン）。
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip, TICKET_COST, yen} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, WHO_OVR} from "./df-voice.js";
 import {SPLASH_LINES as LINES} from "./df-x-splash-lines.js";
 import {BSTORY, BSTORY_N} from "./df-x-splash-story.js";
@@ -177,7 +177,7 @@ export const splash = {
         R.A.env = "spl_cur"; R.A.music = "splash"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "day", null);
         bodyOn("splash", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"),
-            skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+            skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         { const tk = () => { if(!R.skipReq && g.useTicket(() => !R.fin && nextScene(R.t) > R.t && !(R.t >= ensure().A.holdStart.photo - .6 && R.t < ensure().A.holdEnd.photo + .6))) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         R.h.fol = el("div", "xh xtop xfol", "", "left:10px;top:138px;font-size:clamp(12px,2.6vw,17px)");
         R.h.like = el("div", "xbtn xlk", "❤ いいね！", "right:12px;top:182px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto;background:rgba(255,80,130,.82)");
@@ -226,7 +226,7 @@ export const splash = {
         R.shake = Math.max(0, R.shake - dt * .8); R.wet = Math.max(0, R.wet - dt * .06);
         if(g.hooks && g.hooks.ride) g.hooks.ride({v: clamp(q.v / 18, 0, 1), music: clamp(q.v / 18, 0, 1)});
         // ---- ゴール ----
-        if(t >= Z.total - .2 && !R.fin){ R.fin = 1; R.finT = t; { const bonus = Math.min(30, Math.floor(R.likes / 5)); g.sv.coins += 20 + bonus; g.ui.toast("🎉 ゴール！ ごらんいただき ありがとう！ +" + (20 + bonus) + "コイン　❤ " + R.likes + "こ", 4600); } g.sfx("gold"); }
+        if(t >= Z.total - .2 && !R.fin){ R.fin = 1; R.finT = t; { const bonus = Math.min(30, Math.floor(R.likes / 5)); g.sv.coins += 20 + bonus; g.ui.toast("🎉 ゴール！ ごらんいただき ありがとう！ +" + (20 + bonus) + "円　❤ " + R.likes + "こ", 4600); } g.sfx("gold"); }
         if(R.fin && t - R.finT > 2.0) g.endRide(true, true);
         // ---- がめん ----
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };

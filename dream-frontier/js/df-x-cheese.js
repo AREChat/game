@@ -3,7 +3,7 @@
 //  いたずら ねこ「モフゾー」と ちゃっかり ねずみ「チュッピ」の ドタバタ おいかけっこの なかを ぬけて、おたからの チーズを めざそう。
 //  ① キューライン（6ふん）：ならぶ へやを すこしずつ すすむ。BGM は 曲の 0:00〜6:00。  ② ライド（5ふん17びょう）：BGM は 曲の 6:00〜さいごまで。
 //  E：（ならんでいる とき）みんなで かんせい！／（のって いる とき）← → か A D か スティックで ハンドルを じゆうに まわす（→ みぎまわり・← ひだりまわり）。 虫は ぜったい でてきません。キャラは ぜんぶ オリジナル。
-import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip, TICKET_COST, yen} from "./df-xlib.js";
 import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
@@ -96,10 +96,10 @@ export const cheese = {
         seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0 || g._qDone; g._qDone = false;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
-        R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
+        R.A.music = "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), cap: el("div", "xh xcap", "", "left:50%;transform:translateX(-50%);bottom:19%;width:min(92vw,720px);text-align:center;font-size:clamp(15px,3.4vw,24px);line-height:1.4"),
-            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         { const tk = () => { if(!R.skipReq && g.useTicket(() => R.t < QT - 1 && !R.fast)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         for(const k of ["top", "cap", "cross", "hint", "skip"]) r.appendChild(R.h[k]);
         R.h.cross.style.display = "none";
@@ -125,13 +125,13 @@ export const cheese = {
             if(inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1400); if(R.cap === null || T > R.cap.until) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits++) % 4]); }
         } else {
             if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
-            R.V = rideState(R, t); R.A.music = musicFor(R.V.k); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
+            R.V = rideState(R, t); R.A.music = musicFor(R.V.k, R); rideBgm(g, R, t); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
             { const Vn = R.V, yjn = Vn.yaw + Vn.psi + (Vn.lk || 0);   /* 部屋が かわる しゅんかんに、位置が とぶ／たかさが 26m ちがう（そらから）／むきが 180°ちがう（バックで）ときも くらく して つなぐ：ぱっと 切りかわって 見えていた 2026-12-19 */
     if(R.lastK !== undefined && R.lastK !== Vn.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(Vn.x - R.pv[0], Vn.z - R.pv[1]) : 99, jy = R.pv ? Math.abs(Vn.y - R.pv[2]) : 0, jw = R.pv ? Math.abs(Math.atan2(Math.sin(yjn - R.pv[3]), Math.cos(yjn - R.pv[3]))) : 0; if(jmp > 9 || jy > 5 || jw > 1.2){ try{ g.ui.fade(); }catch(_e){} } }
     R.lastK = Vn.k; R.pv = [Vn.x, Vn.z, Vn.y, yjn]; }   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             steerTick(R, dt, inp);
-            if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30コイン", 5200); g.sfx("gold"); }
+            if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30円", 5200); g.sfx("gold"); }
             if(R.fin && t - R.finT > 3.3) g.endRide(true, true);
         }
         // ---- がめん ----
@@ -203,7 +203,7 @@ export const cheese = {
     // ---- 公園を あるいて いる ときの ならび場（ひとが ならんでいる ふんいき）----
     walkDyn(g, D){
         const T = g.t, dx = g.x - BOARD.x, dz = g.z - BOARD.z, dist = Math.hypot(dx, dz); if(dist > 140) return;
-        if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 25; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  いま まち時間 0ふん！ すぐ のれるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  いまの まち時間 約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
+        if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 6; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  いま まち時間 0ふん！ すぐ のれるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  いまの まち時間 約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
         // 2026-12-20：「のる」を おす まえに ならんでいる 人は なくした（キューラインは のった しゅんかんから）
         // いせきの ゲートの うえの ねこと、あなから のぞく ねずみ
         if(!propReady("prop/cheese_gate")) D.push(SPR({m: "ch_cat", x: -95, y: 11.6, z: 62.8, yaw: Math.PI / 2 + Math.sin(T * 1.2) * .5, sx: .75, sy: .75 + Math.sin(T * 3) * .02, sz: .75}, "ch_cat", 0));
@@ -211,9 +211,18 @@ export const cheese = {
     }
 };
 
-// BGM（2026-12-20）：まちれつ＝クシコス・ポスト（ループ）／のりこみ・さいしょの チーズ（0）＝cheeseride の さいしょの 30びょう／ふつうの エリア（7こ）＝cheeseride（4ふん・1エリア 31びょう）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
+// BGM（2026-12-20）：まちれつ・のりこみ・さいしょの チーズ（0）・フィナーレ＝クシコス・ポスト（cheeseq。まちれつと おなじ 曲）／ふつうの エリア（8こ）＝cheeseride（4ふん）。 1エリア 31びょうの うち 曲は 30びょう（エリアごとに 30びょう×ばんめ から ながす）、さいごの 1びょうは 曲を とめて こうかおんで つなぐ／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
 function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/" + NR + " " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
-const musicFor = (k) => k === 11 || k === 12 ? "cheeseseason" : k === FIN ? "cheeseride2" : k >= 1 ? "cheeseride" : "cheeseride0";   // 11・12＝きせつ
+const musicFor = (k, R) => k === 11 || k === 12 ? "cheeseseason" : (k === FIN || k <= 0) ? "cheeseq" : "cheeseride" + Math.min(8, Math.max(1, R.ro.indexOf(k)));   // 11・12＝きせつ
+// ふつうの エリアごとに、そのエリア ようの 30びょうの 曲（cheeseride1〜8）を ながす。 エリアの さいごの 1びょう（30〜31びょう）は 曲が ない：こうかおんで つなぐ
+function rideBgm(g, R, t){
+    try{
+        const k = R.V.k; if(!isNorm(k)) return;
+        const idx = R.ro.indexOf(k) - 1, ur = t - QT - BT - R.tS[k]; if(idx < 0) return;
+        if(R.bgA !== idx){ R.bgA = idx; R.bgG = false; if(idx < 7) Snd.bgmPre("cheeseride" + (idx + 2)); }
+        if(ur >= 30 && !R.bgG){ R.bgG = true; Snd.bgmGap("cheeseride" + (idx + 1)); g.sfx("whoosh"); setTimeout(() => { try{ g.sfx("sparkle"); }catch(_e){} }, 350); }
+    }catch(_e){}
+}
 const yawOf = (P, s) => hdg(P, clamp(s, 0, P.total - .01), 1.2);
 export const __photo = {pick: pickPhoto, FACES, FRAMES, REACT, flashAt: flashAt8, T8};   // テスト用：しゃしんの パターン
 export const __rp = () => { ensure(); return RP; };   // テスト用：ライドの みち（RP）
@@ -289,7 +298,8 @@ function rideState(R, t){
         case 6: { // レールが ない：チーズの ながれに のって ベルトコンベアみたいに すべる。ぐるぐるは ねこが おたまで かきまぜた うずまきのせい
             const w = E((u - T6.w0) / 3.0), sw = w > 0 && w < 1;
             psi = 2 * Math.PI * w; roll = (sw ? .2 * sn(w * Math.PI) : 0); fov = 72 + (sw ? 6 * sn(w * Math.PI) : 0);
-            shake = sw; break; }
+            shake = sw; if(u > TR.rip - .05 && u < TR.rip + 1.0){ shake = true; kick = Math.max(kick, .9 * Math.exp(-Math.max(0, u - TR.rip) * 3)); fov += 5 * Math.exp(-Math.max(0, u - TR.rip) * 4); }   // いたに ぶつかった！ ガクン と ゆれる
+            break; }
         case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23: { const q = kitState(k, u); psi = q.psi; roll = q.roll; fov = q.fov; pitch += q.pitch; yOff = q.yOff; kick = Math.max(kick, q.kick); shake = q.shake; break; }
         case 7: case 8: case 9: case 10: case 11: case 12: { const q = plusState(k, u, R); psi = q.psi; roll = q.roll; fov = q.fov; yOff = q.yOff; pitch += q.pitch; kick = Math.max(kick, q.kick); shake = q.shake; break; }   // あたらしい 4つの へや（df-x-cheese-plus.js）
         case FIN: { // クラッカーの はんどうで ジープが くるっと 1かい てん（ねこが ひを つけた）。しゃしんの ときは まえを むく
@@ -390,7 +400,7 @@ function wallGags(D, V, T){
 //  ひらけた みちの「えが かかれた いた」が まえに あらわれる → ジープが つっこむと ビリッ！ とやぶれて → びっくりばこが ビヨーン！ と とびだす
 const TR = {a: 26.0, rip: 31.4, end: 33.2};   // 2026-12-20：場面6は「だまし絵」だけ（びっくりばこは フィナーレの クラッカーの まえへ）
 const FJ = {a: 5.5, pop: 5.9, end: 9.3};          // フィナーレ：クラッカーの まえの びっくりばこ   // 場面6は 声が ずっと つづくので、字幕は 出さず「ふきだしの もじ・効果音・演出」だけで あらわす
-const trickS = () => sAt(6, TR.rip) + 1.1;
+const trickS = () => sAt(6, TR.rip) + .2;   // 2026-12-20：ジープの はなさきが いたに ふれた しゅんかんに やぶれる（まえは 1.1m てまえで きえて、すりぬけた ように 見えた）
 function trickGag(D, V, T){
     const u = V.u; if(u < TR.a - 1 || u > TR.end + 1.2) return;
     const sB = trickS();
@@ -606,7 +616,7 @@ const Mouse = (D, x, y, z, yaw, sc) => D.push(SPR({m: "ch_mouse", x, y, z, yaw, 
 const CUP_N = 8, CUP_R = 8.5, CUP_ORD = [0, 4, 2, 6, 1, 5, 3, 7];
 const CUP_W = .95, CUP_SPIN = 3.2;   // コーヒーカップの まわる はやさ（ラジアン/びょう）：ずっと いっていで かえない。 むかしは「じかん×ばいりつ」で、もりあがる ところで かたむきが ひゃくラジアンも とんで ものすごい はやさに なっていた
 function cupsDyn(D, R, T, u, c){
-    const w = Math.max(0, R && R.w0 || 0), seats = CUP_N * 2, fill = w <= 0 ? 1 : Math.max(2, Math.min(seats, Math.round(2 + w / 30 * (seats - 2))));
+    const w = Math.max(0, R && R.w0 || 0), seats = CUP_N * 2, fill = w <= 0 ? 1 : Math.max(2, Math.min(seats, Math.round(2 + w / 9 * (seats - 2))));
     const spin1 = clamp((u - T2.sp1) / 3.2, 0, 1) * (1 - clamp((u - T2.sp1 - 3.2) / 1.6, 0, 1)), spin2 = clamp((u - T2.sp2) / 3.2, 0, 1) * (1 - clamp((u - T2.sp2 - 3.2) / 1.6, 0, 1)), hot = Math.max(spin1, spin2);
     const full = (u - T2.crank) > 0 ? 1 : .35;   // ハンドルを まわしてから ぐんと はげしく
     for(let i = 0; i < CUP_N; i++){

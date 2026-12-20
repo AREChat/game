@@ -1,5 +1,6 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {DF} from "./config.js";
+import {TICKET_COST, yen} from "./df-xlib.js";
 import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
 import {dfNow} from "./df-date.js";
 const paradeNextText = (sec) => { const m = Math.ceil(sec / 60); return m >= 120 ? "あと " + Math.floor(m / 60) + "じかん " + (m % 60) + "ふんご" : m >= 60 ? "あと 1じかん " + (m % 60) + "ふんご" : "あと " + m + "ふんご"; };
@@ -73,7 +74,8 @@ function migrate(sv){
     return sv;
 }
 const DEF = () => ({stamps: {}, coins: 10000, unl: false, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
-export const TICKET_COST = 1000, NEW_COIN = 10000;
+export const NEW_COIN = 10000;
+export {TICKET_COST};
 const jstDay = () => { try{ return new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Tokyo"}); }catch(_e){ return new Date().toISOString().slice(0, 10); } };
 const ENTRY_TK = ["いらっしゃいませ！ チケットうりばへ ようこそ。", "きょうは ドリーム・フロンティアの 1デー パスポートですね。 …はい、どうぞ！ ゲートで タッチして つかうから、なくさないでね。", "つぎは 手荷物けんさです。 おくの テントへ すすんでください。 いってらっしゃい！"];
 const ENTRY_BAG = ["かんぺきです！ あぶない ものは ひとつも ありませんでした。", "…おや？ キラキラが いっぱい はいってる！ ——それは きみの わくわくだね。 OK！", "つぎは きんぞくたんちの ゲートへ どうぞ。"];
@@ -97,15 +99,15 @@ export class Game{
     reset(){ this.sv = DEF(); this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.save(); }
     count(){ return STAMPS.filter((s) => this.sv.stamps[s]).length; }
     // ---- コインと「時短チケット」（2026-12-06）----
-    //  ふつうに のる：コインは いらない。 時短チケット（まち時間・かいせつの スキップ）：1000コイン。 ☑が ない（新）アトラクションに のると 10000コイン。
+    //  ふつうに のる：コインは いらない。 時短チケット（まち時間・かいせつの スキップ）：10万円（100000円）。 ☑が ない（新）アトラクションに のると 10000円。
     //  ぜんぶ ☑ → ふんすいへ いくと「むせいげん」：時短チケットも むりょうで つかいほうだい。 ☑が ひとつでも はずれると、そこへ のりに いくまで ふつうに もどる。
     unlimited(){ return !!this.sv.unl && this.count() >= STAMPS.length; }
     useTicket(can){
         // can：「いま ほんとうに とばせるか」を かえす 関数。とばせない ときは コインを へらさない（ゴールの ちょくぜんなど）
-        if(typeof can === "function" && !can()){ this.ui.toast("ここは もう とばせないよ（コインは へらないよ）", 1800); return false; }
+        if(typeof can === "function" && !can()){ this.ui.toast("ここは もう とばせないよ（おかねは へらないよ）", 1800); return false; }
         if(this.unlimited()) return true;
-        if(this.sv.coins < TICKET_COST){ this.ui.toast("コインが たりないよ…（時短チケットは " + TICKET_COST + "コイン）"); return false; }
-        this.sv.coins -= TICKET_COST; this.ui.toast("🎫 時短チケットを つかったよ（-" + TICKET_COST + "コイン）", 1800); this.sfx("ok"); this.save(); return true;
+        if(this.sv.coins < TICKET_COST){ this.ui.toast("おかねが たりないよ…（時短チケットは " + yen(TICKET_COST) + "）"); return false; }
+        this.sv.coins -= TICKET_COST; this.ui.toast("🎫 時短チケットを つかったよ（-" + TICKET_COST + "円）", 1800); this.sfx("ok"); this.save(); return true;
     }
     grantUnlimited(){
         this.sv.unl = true; this.sv.done = true; this.save(); this.ui.toast("♾ むせいげん！ 時短チケットが ぜんぶ むりょうで つかえるよ", 4200); this.sfx("stamp");
@@ -142,7 +144,7 @@ export class Game{
         if(on && this.entry){ this.finishEntry(true); this.x = 0; this.z = EZ(36); this.yaw = 0; this.ui.toast("🎫 自動：入園ずみに したよ", 2600); }
         A.on = on; A.tgt = null; A.wait = 1.0; A.t = 0; A.side = 0; A.stuck = 0; if(!on && this.ride && this.ride.xm) this.ride.auto = false;
         if(!on && A.certPending){ A.certPending = false; setTimeout(() => { this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()}); }, 1200); }   // とちゅうで とめたら、その場で しょうめいしょ
-        this.ui.toast(on ? "▶ 自動：瞬間移動で つぎつぎ アトラクションに のるよ。 うごかすと とまるよ（コインは いらないよ）" : "■ 自動を とめたよ", 3600);
+        this.ui.toast(on ? "▶ 自動：瞬間移動で つぎつぎ アトラクションに のるよ。 うごかすと とまるよ（おかねは いらないよ）" : "■ 自動を とめたよ", 3600);
         this.emit("auto", {on});
     }
     autoPick(){
@@ -267,7 +269,7 @@ export class Game{
         for(const a of SHOWN) if(a.board) cand(a.id, (closedOf(a) ? "🚧 " + a.n + "（" + closedOf(a).kind + "）" : (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる") + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + (waitMinutes(a.id) || "0") + "ふん）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
         for(const q of QUARTET){ const p = this.npcPos(q); cand(q.id, q.name + " と はなす", p[0], p[1], 2.6, "npc", {q}); }
         cand("info", "インフォメーション（スタンプちょう）", 0, -12, 5.2, "info");
-        cand("fountain", "ふんすいに コインを なげる", 0, 0, 5.2, "fountain");
+        cand("fountain", "ふんすいに おかねを なげる", 0, 0, 5.2, "fountain");
         for(const sh of SHOPS) cand("shop_" + sh.id, sh.icon + " " + sh.name + "（" + KIND_LABEL[sh.kind] + "）に はいる", sh.x, sh.z, SHOP_R, "shop", {s: sh});
         const ps = this.paradeState(); if(ps.on){ const a = Math.atan2(this.x, this.z), r = Math.hypot(this.x, this.z); if(Math.abs(r - 17) < 9) { /* パレードを 見ている */ } }
         this.near = best;
@@ -303,7 +305,7 @@ export class Game{
     stamp(id){
         { const a0 = byId(id); if(a0 && a0.hidden) return false; }   // ランダムコースターの なかまは スタンプを ださない（ランダムコースターで 1こ）
         if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; (this.sv.stampVer || (this.sv.stampVer = {}))[id] = ATTR_VER[id] || 1; (this.sv.stampHash || (this.sv.stampHash = {}))[id] = ATTR_HASH[id] || ""; const a = byId(id); const c = this.count(); const coin = NEW_COIN; this.sv.coins += coin;
-        this.ui.toast("🏅 スタンプ ゲット！「" + (a ? a.n : id) + "」  (" + c + "/" + STAMPS.length + ")  +" + coin + "コイン"); this.sfx("stamp"); this.emit("stamp", {id, count: c, coins: this.sv.coins});
+        this.ui.toast("🏅 スタンプ ゲット！「" + (a ? a.n : id) + "」  (" + c + "/" + STAMPS.length + ")  +" + coin + "円"); this.sfx("stamp"); this.emit("stamp", {id, count: c, coins: this.sv.coins});
         try{ if(window.DfStats) window.DfStats.record({id, area: a ? a.area : "", coin, count: c}); }catch(_e){}
         if(c >= STAMPS.length && !this.sv.unl){   // 全制覇：ふんすいへ いくと「むせいげん」に なる
             this.ui.toast("🎉 ぜんぶ ☑！ ふんすいの まえへ いこう（時短チケットが むせいげんに なるよ）", 5200);
@@ -339,7 +341,7 @@ export class Game{
     // ---- 「のりもののシーンをスキップ」ボタン（ぜんぶの のりもの。時短チケット）：2026-12-20 ----
     mkRideSkip(R){
         this.rmRideSkip(); if(this.auto.on || !R || R.a.kind === "queue" || typeof document === "undefined") return;
-        const b = document.createElement("div"); b.id = "rideSkipBtn"; b.className = "rsk"; b.innerHTML = "⏩ 乗り物のシーンをスキップ（🎫" + (this.unlimited() ? "むりょう" : "1000") + "）";
+        const b = document.createElement("div"); b.id = "rideSkipBtn"; b.className = "rsk"; b.innerHTML = "⏩ 乗り物のシーンをスキップ（🎫" + (this.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）";
         const tk = () => { if(R.skipRide || this.ride !== R) return; if(this.useTicket(() => this.ride === R && !R.skipRide && !R.done)) R.skipRide = true; };
         b.addEventListener("click", tk); b.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); document.body.appendChild(b);
     }
@@ -371,11 +373,11 @@ export class Game{
                 if(a.pass){
                     const sc = R.score, rank = (a.rank || []).filter((q) => sc >= q).length, nm = ["", "ブロンズ", "シルバー", "ゴールド"][rank] || "";
                     this.sv["best_" + a.id] = Math.max(this.sv["best_" + a.id] || 0, sc);
-                    if(sc >= a.pass){ this.ui.toast("スコア " + sc + "！ " + nm + "ランク！  （ヒット " + R.hits + "こ）", 4200); this.stamp(a.id); if(rank >= 3){ this.sv.coins += 40; this.ui.toast("ゴールドランク ボーナス +40コイン"); } }
+                    if(sc >= a.pass){ this.ui.toast("スコア " + sc + "！ " + nm + "ランク！  （ヒット " + R.hits + "こ）", 4200); this.stamp(a.id); if(rank >= 3){ this.sv.coins += 40; this.ui.toast("ゴールドランク ボーナス +40円"); } }
                     else this.ui.toast("スコア " + sc + "！ " + (this.sv.stamps[a.id] ? "もういちど ちょうせん して、ランクを あげよう！" : "あと " + (a.pass - sc) + "てんで ランクイン！"), 4800);
                 } else this.stamp(a.id);
             }
-            else if(a.kind === "shoot"){ this.sv.shoot = Math.max(this.sv.shoot, R.hits); if(R.hits >= 8){ this.ui.toast("ヒット " + R.hits + "こ！ すごい うで まえ！"); this.stamp(a.id); if(R.hits >= 14){ this.sv.coins += 50; this.ui.toast("ぜんぶ ちかく あてた！ ボーナス +50コイン"); } } else this.ui.toast("ヒット " + R.hits + "こ…（8こ いじょうで スタンプ）"); }
+            else if(a.kind === "shoot"){ this.sv.shoot = Math.max(this.sv.shoot, R.hits); if(R.hits >= 8){ this.ui.toast("ヒット " + R.hits + "こ！ すごい うで まえ！"); this.stamp(a.id); if(R.hits >= 14){ this.sv.coins += 50; this.ui.toast("ぜんぶ ちかく あてた！ ボーナス +50円"); } } else this.ui.toast("ヒット " + R.hits + "こ…（8こ いじょうで スタンプ）"); }
             else this.stamp(a.id);
             if(R.via) this.stamp(R.via.id);   // ランダムコースターで のれたら、そのスタンプも もらえる
         } else if(!quiet) this.ui.toast("のりものから おりた。");
@@ -448,11 +450,13 @@ export class Game{
             let x = F[idx], z = F[idx + 1];
             // wasm の しょうがいぶつは 64こ まで（それ いじょうは おぼえられない）。ワールドには 300こ いじょう あるので、のこりを ここで 判定する（かべの すりぬけ たいさく 2026-12-09）
             { const S = this.world.solids, r = .38; if(S.length > 64){ for(let k = 0; k < 2; k++) for(let i = 64; i < S.length; i++){ const s = S[i], ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } } }
+            { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
             this.x = x; this.z = z;
             return;
         }
         const W = this.world, r = .38; let x = this.x + dx, z = this.z + dz;
         for(let k = 0; k < 2; k++) for(const s of W.solids){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } }
+        { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
         if(x > -28 && x < 36 && z > 62.5 && z < 96){ if(this.x > -28 && this.x < 36 && this.z <= 62.5) z = 62.5; else if(this.z >= 96) z = 96; /* みずうみの なかに いるとき（のりものの おりぐち など）は うごける：2026-12-20 ぬけだせなく なった */ } // みずうみ
         const b = W.bounds; x = clamp(x, b.x0, b.x1); z = clamp(z, b.z0, b.z1); this.x = x; this.z = z;
     }
@@ -532,16 +536,18 @@ export class Game{
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
     env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
     stageName(){ return stageName(this); }
-    bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheeseride0" || r.A.music === "cheeseride" || r.A.music === "cheeseride2" || r.A.music === "cheeseseason")) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return "cheeseq";   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
+    bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && (r.A.music === "cheeseq" || /^cheeseride\d$/.test(r.A.music) || r.A.music === "cheeseseason")) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return "cheeseq";   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
         if(r.a && r.a.kind === "queue") return "rand:q_" + (r.a.orig ? r.a.orig.id : "x") + ":" + (r.bq || 0) + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   // 待ち列の BGM：エリアが かわるたびに あたらしい きょく（さいだい 20ふん）
         if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）
         if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
         if(r.a && r.a.id === "cheese" && r.A && r.A.music) return r.A.music;   /* 2026-12-20：まちれつ（cheeseq）＝クシコス・ポストを ループ。のりこみ・フィナーレは cheeseride の さいしょの 30びょう */
         return "rand:" + (r.a ? r.a.id : "x") + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7))); } return "walk:" + (this.zone || "center"); }
 
+    // うごく もの（ゲスト・おばけ・4にん）は 見えている だけでなく ぶつかる（すりぬけ たいさく 2026-12-20）。 dyn() で まいフレーム つくりなおす
+    dynPush(x, z){ const S = this.dynSol; if(S && S.length) for(let k = 0; k < 2; k++) for(const s of S){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + .38; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } return [x, z]; }
     dyn(t){
         if(this.inShop){ const D0 = []; shopDyn(this, D0); return D0; }
-        const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t;
+        const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t; const DS = this.dynSol = [];
         // とおくの ステージで のっている あいだは、ひろばの ゲスト・どうぶつ・のりものを だす ひつようが ない（ラグたいさく：2026-12-07）
         if(R && R.xm && this.mode === "ride" && this.stageName()){
             if(R.a.kind === "coaster") stageDyn(this, D); if(R.xm.dyn) R.xm.dyn(this, R, D);
@@ -552,10 +558,10 @@ export class Game{
         D.push({m: "windmill", x: -14 + 1.1, y: 9, z: -34, rx: T * 1.2});
         // ゲスト
         let wEye = null; if(this.mode === "ride" && this.ride && this.ride.a && this.ride.a.id === "wheel"){ const wa = this.ride.a, wg = this.wheelAng(this.ride.t, wa); wEye = [wa.c[0], wa.c[1] + Math.sin(wg) * wa.R]; }   // かんらんしゃの ゴンドラの したを 通る ゲストは カメラに かぶるので かくす
-        for(const g of this.guests){ const x = Math.cos(g.a) * g.r * 1.7, z = Math.sin(g.a) * g.r * 1.7 + 2; const dir = g.w > 0 ? 1 : -1; if(wEye && Math.hypot(x - wEye[0], z - wEye[1]) < 4.5) continue; D.push({m: g.m, p: g.m, x, y: 0, z, yaw: Math.atan2(-Math.sin(g.a) * dir, Math.cos(g.a) * dir) + (dir > 0 ? 0 : Math.PI) * 0}); }
+        for(const g of this.guests){ const x = Math.cos(g.a) * g.r * 1.7, z = Math.sin(g.a) * g.r * 1.7 + 2; const dir = g.w > 0 ? 1 : -1; if(wEye && Math.hypot(x - wEye[0], z - wEye[1]) < 4.5) continue; DS.push({x, z, r: .5}); D.push({m: g.m, p: g.m, x, y: 0, z, yaw: Math.atan2(-Math.sin(g.a) * dir, Math.cos(g.a) * dir) + (dir > 0 ? 0 : Math.PI) * 0}); }
         for(const k of Object.keys(X)) if(X[k].walkDyn && this.mode === "walk") X[k].walkDyn(this, D, ATTRACTIONS);   // 入口の ならび場など
         // 4人
-        for(const q of QUARTET) D.push({m: "npc_" + q.id, p: q.id, x: q.at[0], y: 0, z: q.at[1], yaw: Math.atan2(this.x - q.at[0], this.z - q.at[1]) });
+        for(const q of QUARTET){ DS.push({x: q.at[0], z: q.at[1], r: .5}); } for(const q of QUARTET) D.push({m: "npc_" + q.id, p: q.id, x: q.at[0], y: 0, z: q.at[1], yaw: Math.atan2(this.x - q.at[0], this.z - q.at[1]) });
         // ナビ
         const ob = this.objective(); if(ob && ob.at && this.mode === "walk"){ const dx = ob.at[0] - this.x, dz = ob.at[1] - this.z, d = Math.hypot(dx, dz) || 1; const nx = this.x + dx / d * 2.4, nz = this.z + dz / d * 2.4; D.push({m: "navi", x: nx, y: 1.9 + Math.sin(T * 3) * .12, z: nz, yaw: T * 2}); }
         // かんらんしゃ
@@ -564,7 +570,7 @@ export class Game{
         { const a = byId("drop"); const rd = riding("drop"); D.push({m: "platform", x: a.c[0], y: rd && R.tw ? R.tw.y : this.dropY(rd ? R.t : (T % 22), a), z: a.c[1]}); }
         // ゴースト
         if(riding("ghost")){ if(!R.xm){ const a = R.a; const frac = R.frac || 0; ghostDyn(this, R, D, T); for(const sc of a.scares) if(Math.abs(frac - sc.s) < .1){ const k = 1 - Math.abs(frac - sc.s) / .1; D.push({m: "gh_cute", x: sc.ghost[0] + Math.sin(T * 2) * .6, y: .3 + k * .6, z: sc.ghost[1], yaw: Math.atan2(this.camPos()[0] - sc.ghost[0], this.camPos()[2] - sc.ghost[1]), sx: .85, sy: .85, sz: .85}); } } }
-        else { const a = byId("ghost"); for(let i = 0; i < 2; i++) D.push({m: "ghost", x: 79 + GO[0] + Math.sin(T * .5 + i * 3) * 6, y: 1.6 + Math.sin(T + i) * .4, z: 28 + GO[1] + Math.cos(T * .4 + i * 2) * 6, yaw: T + i}); }
+        else { const a = byId("ghost"); for(let i = 0; i < 2; i++){ const gx = 79 + GO[0] + Math.sin(T * .5 + i * 3) * 6, gz = 28 + GO[1] + Math.cos(T * .4 + i * 2) * 6; DS.push({x: gx, z: gz, r: 1.05}); D.push({m: "ghost", x: gx, y: 1.6 + Math.sin(T + i) * .4, z: gz, yaw: T + i}); } }
         // （2026-12-20：パークの みちの そばに いた かざりの どうぶつ（キリン・ゾウ・ふわふわ・ライオン）は、じゃまなので なくした）
         // パレード
         { const ps = this.paradeState(); if(ps.on){ for(let i = 0; i < 5; i++){ const a = -(ps.k * 1.5 / 17) - i * (TAU / 5); D.push({m: "float" + i, x: Math.cos(a) * 17, y: 0 + Math.sin(T * 3 + i) * .03, z: Math.sin(a) * 17, yaw: Math.atan2(Math.sin(a) * 1, -Math.cos(a)) + Math.PI / 2 * 0 + Math.PI}); for(let k = 0; k < 4; k++){ const aa = a + (k - 1.5) * .06; D.push({s: "star", x: Math.cos(aa) * 17, y: 3 + Math.sin(T * 4 + k + i) * 1.2 + k * .5, z: Math.sin(aa) * 17, w: .8, h: .8, c: [1, .9, .5], a: .9}); } } } }
