@@ -66,9 +66,9 @@ const walkPick = (season) => {
     return WB.cur; };
 const walkReset = () => { WB.last = WB.cur; WB.cur = ""; };
 // 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
-//   cheeseride0／cheeseride／cheeseride2 … チーズいせきだけ（cheeseq は 2026-12-20 から ランダムBGMに した。 cheeseride0・2 ＝ cheeseride の さいしょの 30びょう） ／ mars … ジェット・ワールドツアーの 火星の コースターだけ ／ jupiter … 木星の コースターだけ（ランダムコースターの中に出る）
-const OWN_BGM = {cheeseride0: "cheese", cheeseride: "cheese", cheeseride2: "cheese", mars: "worldjet", jupiter: "worldjet"};   // cheeseride0＝のりこみ＋さいしょの チーズ（cheeseride の さいしょの 30びょう）／cheeseride＝ふつうの 7エリア（31びょう×7・4ふん）／cheeseride2＝フィナーレ（cheeseride の さいしょの 30びょう）（2026-12-20）。 cheeseseason＝きせつの 2エリア＝きせつげんていの 曲を ランダムで（このあと resolveKey0 で きめる）
-function ownerNow(){ try{ const g = window.__df && window.__df.game; return g && g.mode === "ride" && g.ride && g.ride.a ? g.ride.a.id : ""; }catch(_e){ return ""; } }
+//   cheeseq（まちれつ＝クシコス・ポスト・ループ）／cheeseride0／cheeseride／cheeseride2 … チーズいせきだけ（2026-12-20：cheeseride0・2 ＝ cheeseride の さいしょの 30びょう） ／ mars … ジェット・ワールドツアーの 火星の コースターだけ ／ jupiter … 木星の コースターだけ（ランダムコースターの中に出る）
+const OWN_BGM = {cheeseq: "cheese", cheeseride0: "cheese", cheeseride: "cheese", cheeseride2: "cheese", mars: "worldjet", jupiter: "worldjet"};   // cheeseride0＝のりこみ＋さいしょの チーズ（cheeseride の さいしょの 30びょう）／cheeseride＝ふつうの 7エリア（31びょう×7・4ふん）／cheeseride2＝フィナーレ（cheeseride の さいしょの 30びょう）（2026-12-20）。 cheeseseason＝きせつの 2エリア＝きせつげんていの 曲を ランダムで（このあと resolveKey0 で きめる）
+function ownerNow(){ try{ const g = window.__df && window.__df.game; if(!(g && g.mode === "ride" && g.ride && g.ride.a)) return ""; const a = g.ride.a; return a.kind === "queue" && a.orig && a.orig.id === "cheese" ? "cheese" : a.id; }catch(_e){ return ""; } }   // チーズいせきの キューラインも「チーズいせき」あつかい（まちれつBGM）
 // 火星の 曲は 火星の コースター（第1幕）だけ・木星の 曲は 木星の コースター（第2幕）だけ（2026-12-11）：ジェット・ワールドツアーの 中でも 入れかわらない
 function jetActNow(){ try{ const A = window.__df.game.ride.A; return A && (A.id === "jupiter" || A.music === "jupiter") ? "jupiter" : "mars"; }catch(_e){ return "mars"; } }
 function resolveKey(name){
@@ -99,8 +99,8 @@ function resolveKey0(name){
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
 const tracks = {}, failedTracks = {};
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
-const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
-const RESTART = {cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
+const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
+const RESTART = {cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
 const hz = (n) => 261.63 * Math.pow(2, n / 12);
 
 function ensure(){
@@ -291,7 +291,7 @@ export const Snd = {
     rideStop(){ if(wind && ac) wind.gn.gain.setTargetAtTime(0, ac.currentTime, .12); score.setIntensity(0); },
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
     // バードスプラッシュの 専用曲も、ドライブの 曲より ゆうせん（のっている あいだだけ）
-    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseride0" || name === "cheeseride" || name === "cheeseride2" || name === "cheeseseason" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheeseride0" || name === "cheeseride" || name === "cheeseride2" || name === "cheeseseason" || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
     bgmStyles: () => BGM_STYLES.slice(),

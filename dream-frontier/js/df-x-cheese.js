@@ -211,7 +211,7 @@ export const cheese = {
     }
 };
 
-// BGM（2026-12-20）：まちれつ＝ランダムBGM／のりこみ・さいしょの チーズ（0）＝cheeseride の さいしょの 30びょう／ふつうの エリア（7こ）＝cheeseride（4ふん・1エリア 31びょう）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
+// BGM（2026-12-20）：まちれつ＝クシコス・ポスト（ループ）／のりこみ・さいしょの チーズ（0）＝cheeseride の さいしょの 30びょう／ふつうの エリア（7こ）＝cheeseride（4ふん・1エリア 31びょう）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
 function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/" + NR + " " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
 const musicFor = (k) => k === 11 || k === 12 ? "cheeseseason" : k === FIN ? "cheeseride2" : k >= 1 ? "cheeseride" : "cheeseride0";   // 11・12＝きせつ
 const yawOf = (P, s) => hdg(P, clamp(s, 0, P.total - .01), 1.2);
