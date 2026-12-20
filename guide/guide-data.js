@@ -181,6 +181,20 @@
     ex: []
   };
 
+  G["game17"] = {
+    goal: T("AREBuild：3Dのフィールドでブロックを置いたり壊したりして家をつくる建築RPGです。かべとドアで囲んで部屋を完成させ、拠点レベルを上げましょう。", "AREBuild: a 3D building RPG where you place and break blocks to build a home. Enclose a space with walls and a door to complete a room and raise your base level.", "AREBuild：在3D场地中放置和破坏方块来盖房子的建造RPG。用墙和门围出空间完成房间，提升基地等级。", "AREBuild: 3D 필드에서 블록을 놓고 부수며 집을 짓는 건축 RPG예요. 벽과 문으로 둘러싸 방을 완성하고 거점 레벨을 올려 보세요."),
+    ctl: [
+      T("移動：W A S D（スマホは左下のスティック）。ジャンプ：スペース（スマホは「ジャンプ」ボタン）。", "Move: W A S D (on phones, the stick at bottom left). Jump: Space (the Jump button on phones).", "移动：W A S D（手机用左下角摇杆）。跳跃：空格键（手机用“跳跃”按钮）。", "이동: W A S D(스마트폰은 왼쪽 아래 스틱). 점프: 스페이스(스마트폰은 ‘점프’ 버튼)."),
+      T("左クリックでブロックを置く、右クリックで壊す。マウスをドラッグするとカメラが回り、ホイールでズームします。スマホは「おく／こわす」ボタンで切りかえてタップ。", "Left-click to place a block, right-click to break it. Drag the mouse to rotate the camera and use the wheel to zoom. On phones, switch with the Place/Break button and tap.", "左键放置方块，右键破坏。拖动鼠标旋转视角，滚轮缩放。手机用“放置/破坏”按钮切换后点击。", "왼쪽 클릭으로 블록 놓기, 오른쪽 클릭으로 부수기. 마우스를 드래그하면 카메라가 돌고 휠로 확대/축소해요. 스마트폰은 ‘놓기/부수기’ 버튼으로 바꾸고 탭해요.")
+    ],
+    tips: [
+      T("高さ2マス以上のかべとドアで、床のある空間を囲むと「部屋が完成した！」と表示され、拠点レベルと最大HPが上がります（屋根はなくてもOK）。", "Enclose a floored space with walls at least 2 blocks high and a door to see “Room complete!”. Your base level and max HP go up (a roof is optional).", "用至少2格高的墙和门围住带地板的空间，就会显示“房间完成！”，基地等级和最大HP提升（屋顶可有可无）。", "높이 2칸 이상의 벽과 문으로 바닥이 있는 공간을 둘러싸면 ‘방이 완성됐다!’가 표시되고, 거점 레벨과 최대 HP가 올라요(지붕은 없어도 돼요)."),
+      T("スライムをクリックでこうげき。たおすと「スライムのかけら」が手に入ります。ぶつかられるとHPが減るので、近づきすぎないでね。", "Click a slime to attack it. Defeating one drops slime shards. Contact hurts, so keep your distance.", "点击史莱姆进行攻击，击败后获得“史莱姆碎片”。被撞到会损失HP，请保持距离。", "슬라임을 클릭해 공격해요. 쓰러뜨리면 ‘슬라임 조각’을 얻어요. 부딪히면 HP가 줄어드니 너무 가까이 가지 마세요."),
+      T("「🔨 クラフト」（Cキー）で、ドア・たいまつ・レンガ・ガラス・ぷるぷるブロック・つよいつるぎを作れます。作ったブロックは下のバーに増えます。", "Use “🔨 Craft” (C key) to make doors, torches, bricks, glass, jelly blocks and a stronger sword. New blocks appear in the bar at the bottom.", "在“🔨 合成”（C键）中可制作门、火把、砖块、玻璃、果冻方块和强力剑。制作的方块会出现在下方栏中。", "‘🔨 제작’(C 키)에서 문·횃불·벽돌·유리·말랑 블록·강한 검을 만들 수 있어요. 만든 블록은 아래 바에 늘어나요.")
+    ],
+    ex: []
+  };
+
   G["game15"] = {
     goal: T("ポコポコ太鼓：流れてくる音符に合わせて、たいこをたたくリズムゲームです。魂ゲージが旗（クリアライン）をこえたらクリア。", "Poko-Poko Drum is a rhythm game: hit the drum in time with incoming notes. Clear by pushing the soul gauge past the flag (clear line).", "咚咚太鼓：配合流动而来的音符敲鼓的节奏游戏。魂槽超过旗子（通关线）就算通关。", "포코포코 북: 흘러오는 음표에 맞춰 북을 치는 리듬 게임이에요. 혼 게이지가 깃발(클리어 라인)을 넘으면 클리어예요."),
     ctl: [

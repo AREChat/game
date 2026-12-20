@@ -12,6 +12,7 @@
 | 2 | 📖 ARE QUEST 2・3 | `game2/` | ARE QUEST 2 & 3 | ARE QUEST 2・3 | ARE QUEST 2·3 | 日本語 | ○ |
 | 3 | ⭐ 星紡ぎの旅人 | `game4/starweaver/` | Star Weaver | 织星旅人 | 별을 잇는 나그네 | 日本語 | ○ |
 | 4 | 🆕 🦸 ヒーローコレクションRPG | `game16/` | Hero Collection RPG | 英雄收藏RPG | 히어로 컬렉션 RPG | 日本語・English・中文・한국어 | － |
+| 5 | 🆕 🧱 AREBuild | `game17/` | AREBuild | AREBuild | AREBuild | 日本語 | － |
 
 ## 🔍 推理（Mystery）
 
