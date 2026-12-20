@@ -24,8 +24,13 @@ export function extraByHall(placed){
 }
 const FLOOR_X = [-21.6, 21.6, -25.9, 25.9], FLOOR_ROWS = 11;   // 2026-12-20：内がわの 列を ±19.8 → ±21.6（ならぶ みちの ロープ・ターンと かさなって すりぬけて 見えた）
 // ならぶ みちと かさならない ように（ホールの 入口の みち：x=-24 を z=-9〜0 で たて／z=0 を x=-24〜-16 で よこ に あるく）。 みちから 3.4m いない の 絵は、よこへ ずらす
+// みちから よけて x=-28.2 の 列に あつまった 立て絵どうしが ちかすぎない ように、z を 1.3m 以上 あける（props：ホール1つぶん）
+export function spreadCol(props, ox, gap = 1.3){
+    const col = props.filter((p) => p.img.startsWith("pk/") && !p.y && Math.abs(p.x - (ox - 28.2)) < .05).sort((a, b) => a.z - b.z);
+    for(let i = 1; i < col.length; i++) if(col[i].z - col[i - 1].z < gap) col[i].z = col[i - 1].z + gap;
+}
 export function offPath(x, z){
-    if(Math.abs(x + 24) < 3.4 && z < 1.6) x = -28.2;
+    if(Math.abs(x + 24) < 3.4 && z < 1.6)x = -28.2;
     if(x > -27.4 && x < -14 && Math.abs(z) < 3.4) z = z >= 0 ? 3.8 : -3.8;
     return [x, z];
 }

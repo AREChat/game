@@ -75,7 +75,7 @@ function migrate(sv){
 }
 const DEF = () => ({stamps: {}, coins: 10000, unl: false, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
 export const NEW_COIN = 50000;   // ☑の ない アトラクションに はじめて のる（5万円）
-export const FULL_BONUS = 100000;   // 待ち時間・プレーショー・乗り物を ぜんぶ スキップせずに 楽しむ（10万円）
+export const FULL_BONUS = 50000;   // 待ち時間・プレーショー・乗り物を 自動（オート）でも スキップせずに ぜんぶ 楽しむ（5万円）
 export {TICKET_COST};
 const jstDay = () => { try{ return new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Tokyo"}); }catch(_e){ return new Date().toISOString().slice(0, 10); } };
 const ENTRY_TK = ["いらっしゃいませ！ チケットうりばへ ようこそ。", "今日は ドリーム・フロンティアの 1デー パスポートですね。 …はい、どうぞ！ ゲートで タッチして つかうから、なくさないでね。", "次は手荷物けんさです。 おくの テントへ すすんでください。 いってらっしゃい！"];
@@ -100,7 +100,7 @@ export class Game{
     reset(){ this.sv = DEF(); this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.save(); }
     count(){ return STAMPS.filter((s) => this.sv.stamps[s]).length; }
     // ---- コインと「時短チケット」（2026-12-06）----
-    //  ふつうに のる：おかねは いらない。 ☑が ない（新）アトラクションに のると 5万円。 ぜんぶ スキップせずに 楽しむと 10万円。
+    //  ふつうに のる：おかねは いらない。 ☑が ない（新）アトラクションに のると 5万円。 ぜんぶ スキップせずに 楽しむと 5万円。
     //  時短チケット（まち時間・かいせつの スキップ）：ぜんぶの アトラクションを ☑（全制覇）してから つかえる。 ぜんぶ ☑ → ふんすいで 100万円。
     //   スキップは アトラクションごとに「1かいめだけ 10万円」、2かいめ いこうは むりょう（sv.skipFree[id]）。 ☑が ひとつでも はずれると、また ぜんぶ ☑ するまで つかえない。
     unlimited(){ return !!this.sv.unl && this.count() >= STAMPS.length; }   // ♾：おみせが むりょう
