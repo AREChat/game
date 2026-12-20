@@ -7,10 +7,10 @@
 //  ・⚙ せっていの「うごきを へらす」では ほとんど うごかさず、「省エネ」では だしません。 いきものは でません。
 import {dfSeason, dfMode} from "./df-date.js";
 export const SEAFX = {
-    spring: {jp: "はる", ic: "🌸", mul: [1.05, .99, 1.04], add: [.012, .0, .008], amb: [1.04, 1.0, 1.03], say: "🌸 はるの えんしゅつ：さくらの はなびらが ひらひら まいおりるよ", cols: ["#ffc3d8", "#ffadc8", "#ffe0ea", "#ff9ec0"]},
-    summer: {jp: "なつ", ic: "🌻", mul: [1.06, 1.03, .92], add: [.018, .012, -.01], amb: [1.07, 1.04, .95], say: "🌻 なつの えんしゅつ：まぶしい おひさまの ひかりが きらきら ゆれるよ", cols: ["#fff2a8", "#ffe070", "#ffffff", "#ffd24a"]},
-    autumn: {jp: "あき", ic: "🍁", mul: [1.10, .96, .80], add: [.02, .0, -.02], amb: [1.08, .97, .84], say: "🍁 あきの えんしゅつ：あかや きいろの おちばが かぜに のって まうよ", cols: ["#e8601a", "#d83a1a", "#f0b020", "#b8480a"]},
-    winter: {jp: "ふゆ", ic: "❄️", mul: [.95, 1.0, 1.10], add: [.0, .012, .035], amb: [.93, 1.0, 1.1], say: "❄️ ふゆの えんしゅつ：しんしんと ゆきが ふって くるよ", cols: ["#ffffff", "#eaf6ff", "#cfe8ff", "#ffffff"]}
+    spring: {jp: "春", ic: "🌸", mul: [1.05, .99, 1.04], add: [.012, .0, .008], amb: [1.04, 1.0, 1.03], say: "🌸 春の えんしゅつ：さくらの はなびらが ひらひら まいおりるよ", cols: ["#ffc3d8", "#ffadc8", "#ffe0ea", "#ff9ec0"]},
+    summer: {jp: "夏", ic: "🌻", mul: [1.06, 1.03, .92], add: [.018, .012, -.01], amb: [1.07, 1.04, .95], say: "🌻 夏の えんしゅつ：まぶしい おひさまの光が きらきら ゆれるよ", cols: ["#fff2a8", "#ffe070", "#ffffff", "#ffd24a"]},
+    autumn: {jp: "秋", ic: "🍁", mul: [1.10, .96, .80], add: [.02, .0, -.02], amb: [1.08, .97, .84], say: "🍁 秋の えんしゅつ：あかや きいろの おちばが風に乗って まうよ", cols: ["#e8601a", "#d83a1a", "#f0b020", "#b8480a"]},
+    winter: {jp: "冬", ic: "❄️", mul: [.95, 1.0, 1.10], add: [.0, .012, .035], amb: [.93, 1.0, 1.1], say: "❄️ 冬の えんしゅつ：しんしんと雪が ふって くるよ", cols: ["#ffffff", "#eaf6ff", "#cfe8ff", "#ffffff"]}
 };
 const OWN = new Set(["cheese", "cheeseq", "ghost", "gh_pre", "gh_tour", "ghost_tour"]);      // じぶんの きせつが ある ゾーン
 const SPACE = new Set(["space", "cosspace", "cos2cor", "ironbay", "cosbay", "mars", "jupiter", "aurora"]);   // うちゅう・おほしさま系

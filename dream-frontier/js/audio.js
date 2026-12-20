@@ -11,7 +11,7 @@ let bgmVol = 1, seVol = 1;   // 音量は いつも 最大（2026-12-07）：ス
 // ===== 歩きまわる ときの BGM（フリー素材：Musopen CC0 ショパン・米海軍バンド（パブリックドメイン）。2026-12-06）=====
 //  スタイル：おまかせ（きせつ）／クラシック／エントランス／はる／なつ／クリスマス／いままでの曲。 メニューで きりかえ。
 const BGM_STYLES = ["auto", "classic", "orch", "entrance", "spring", "summer", "xmas", "old"];
-const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", orch: "オーケストラ", entrance: "エントランス", spring: "はる", summer: "なつ", xmas: "クリスマス", old: "いままでの曲"};
+const BGM_LABEL = {auto: "おまかせ（きせつ）", classic: "クラシック", orch: "オーケストラ", entrance: "エントランス", spring: "春", summer: "夏", xmas: "クリスマス", old: "いままでの曲"};
 const WALK_OLD = {center: "town", grove: "cave", sky: "field", lagoon: "sea"};
 let bgmStyle = BGM_STYLES.indexOf(prefs.bgmStyle) >= 0 ? prefs.bgmStyle : "auto", rawKey = "town";
 // アトラクションの BGM：チーズいせき（ならぶ間・ライド）だけ 固定の 曲。 ほかの ぜんぶは「乗るたびに ランダム」（チーズの曲は ここに 入れない）

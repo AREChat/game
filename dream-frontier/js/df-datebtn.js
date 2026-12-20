@@ -5,7 +5,7 @@ import {dfNow, dfSeason, dfMode} from "./df-date.js";
 const S = () => window.AREsettings;
 // ドライブの BGM（are-bgm.js）に 「いまの きせつ」を 教える（フォルダ dream-frontier_spring／summer／autumn／winter の 曲を まぜる）。 ひづけを かえると are-dfdate で すぐ きりかわる
 try{ window.ARE_BGM_SEASON = () => dfSeason(null); }catch(_e){}
-const NAME = {spring: ["はる", "Spring", "春", "봄"], summer: ["なつ", "Summer", "夏", "여름"], autumn: ["あき", "Autumn", "秋", "가을"], winter: ["ふゆ", "Winter", "冬", "겨울"]};
+const NAME = {spring: ["春", "Spring", "春", "봄"], summer: ["夏", "Summer", "夏", "여름"], autumn: ["秋", "Autumn", "秋", "가을"], winter: ["冬", "Winter", "冬", "겨울"]};
 const LI = () => { try{ const l = localStorage.getItem("are_lang") || "ja"; const i = ["ja", "en", "zh", "ko"].indexOf(l); return i < 0 ? 0 : i; }catch(_e){ return 0; } };
 const ICON = {spring: "🌸", summer: "🌻", autumn: "🍁", winter: "⛄"};
 function label(){
@@ -23,7 +23,7 @@ function build(){
     const b = document.createElement("button"); b.type = "button"; b.id = "dfDateBtn"; b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false"); b.setAttribute("data-fl-block", "1");
     const p = document.createElement("div"); p.id = "dfDatePanel"; p.setAttribute("role", "menu"); p.setAttribute("data-fl-block", "1");
     document.body.appendChild(b); document.body.appendChild(p);
-    const names = () => { const a = (S() && S().text) ? S().text("dfdv") : null; return Array.isArray(a) ? a : ["いまの ひづけ", "はる", "なつ", "あき", "ふゆ"]; };
+    const names = () => { const a = (S() && S().text) ? S().text("dfdv") : null; return Array.isArray(a) ? a : ["今の ひづけ", "春", "夏", "秋", "冬"]; };
     const REPD = ["", "4/15", "7/20", "10/20", "12/15"];
     const paint = () => {
         b.textContent = "📅 " + label();

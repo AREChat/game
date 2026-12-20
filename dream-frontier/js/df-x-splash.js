@@ -139,7 +139,7 @@ export const schedule = () => events(null).map((e) => ({t: e[0], id: e[1], who: 
 // ---------- 3. しゃしん（ポラロイド）：かお 10 × わく 10 ＝ 100パターン ----------
 const FACES = [["😆", "🤣"], ["😝", "😜"], ["🥶", "😱"], ["😎", "🤩"], ["😵‍💫", "🤪"], ["😂", "😍"], ["🙃", "🥳"], ["😲", "😆"], ["🤭", "😋"], ["🥴", "😄"]];
 const FRAMES = [["#8ae0ff", "💦"], ["#ffe27a", "💬"], ["#ffb0e0", "❤️"], ["#c8ffb0", "🐦"], ["#d8c0ff", "📸"], ["#ffc08a", "🌈"], ["#ffffff", "⭐"], ["#9affd8", "👍"], ["#ff9a9a", "🎉"], ["#f0f0a0", "🐤"]];
-const CAPS = ["ずぶぬれ！", "びしょびしょ！", "いいねが いっぱい！", "さいこうの かお", "かみが ぐしゃぐしゃ", "ふたりとも ニコニコ", "はい、ポーズ！ …スプラッシュ！", "めが まんまる", "いい しゃしんだ！", "ずっと ともだち"];
+const CAPS = ["ずぶぬれ！", "びしょびしょ！", "いいねが いっぱい！", "最高の顔", "かみが ぐしゃぐしゃ", "ふたりとも ニコニコ", "はい、ポーズ！ …スプラッシュ！", "めが まんまる", "いい しゃしんだ！", "ずっと友達"];
 export function pickPhoto(g){ const last = g && g.sv ? (g.sv.splPho | 0) : -1; let id = Math.floor(Math.random() * 100); if(id === last) id = (id + 1 + Math.floor(Math.random() * 98)) % 100; if(g && g.sv) g.sv.splPho = id; return id; }
 export const __photo = {pick: pickPhoto, FACES, FRAMES, CAPS};
 
@@ -177,7 +177,7 @@ export const splash = {
         R.A.env = "spl_cur"; R.A.music = "splash"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "day", null);
         bodyOn("splash", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"),
-            skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+            skip: el("div", "xbtn xsk", "⏩ 次へ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         { const tk = () => { if(!R.skipReq && g.useTicket(() => !R.fin && nextScene(R.t) > R.t && !(R.t >= ensure().A.holdStart.photo - .6 && R.t < ensure().A.holdEnd.photo + .6))) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         R.h.fol = el("div", "xh xtop xfol", "", "left:10px;top:138px;font-size:clamp(12px,2.6vw,17px)");
         R.h.like = el("div", "xbtn xlk", "❤ いいね！", "right:12px;top:182px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto;background:rgba(255,80,130,.82)");
@@ -188,7 +188,7 @@ export const splash = {
         { const w = document.createElement("div"); w.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(circle at 12% 18%,rgba(190,235,255,.55) 0 3%,transparent 3.4%),radial-gradient(circle at 78% 24%,rgba(190,235,255,.5) 0 4%,transparent 4.4%),radial-gradient(circle at 34% 62%,rgba(190,235,255,.5) 0 2.6%,transparent 3%),radial-gradient(circle at 88% 70%,rgba(190,235,255,.55) 0 3.6%,transparent 4%),radial-gradient(circle at 56% 40%,rgba(190,235,255,.4) 0 2.2%,transparent 2.6%),radial-gradient(circle at 20% 84%,rgba(190,235,255,.5) 0 3%,transparent 3.4%),linear-gradient(rgba(120,190,240,.18),rgba(120,190,240,.05))"; r.appendChild(w); R.h.wet = w; }
         dropInit(r, R); R.slA = 0; R.bpm = 72;
         { const ph = document.createElement("div"); ph.className = "splpho"; ph.style.cssText = "position:absolute;left:3%;top:calc(94px + 44px);width:min(42vw,240px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:5;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
-        g.ui.toast("🐦 バードスプラッシュ  チャットの せかいを めぐる 7ふん45びょうの ものがたり（おちるのは 3かい！）", 4200);
+        g.ui.toast("🐦 バードスプラッシュ  チャットの世界を めぐる 7分45びょうの ものがたり（おちるのは 3回！）", 4200);
     },
     update(g, R, dt, inp){
         const Z = ensure(), t = R.t, T = g.t;

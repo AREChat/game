@@ -109,7 +109,7 @@ export function coasterUpdate(g, dt, inp){
     R.gfx = {fade: Math.max(fi, fo), vig};
     // ひょうじ
     const kmh = Math.round(Math.abs(S.u) * 3.6), tot = rideTotal(R.a), left = Math.max(0, Math.ceil(tot - R.before - R.ct));
-    R.hud = A.shoot ? ("スコア " + R.score + "　コンボ ×" + mult(R) + "　" + kmh + " km/h　のこり " + left + "びょう") : ((R.a.acts.length > 1 ? "第" + (R.ai + 1) + "幕「" + A.label.replace(/^第\d幕：/, "") + "」　" : "") + kmh + " km/h　" + cc.G.toFixed(1) + "G　のこり " + left + "びょう");
+    R.hud = A.shoot ? ("スコア " + R.score + "　コンボ ×" + mult(R) + "　" + kmh + " km/h　のこり " + left + "秒") : ((R.a.acts.length > 1 ? "第" + (R.ai + 1) + "幕「" + A.label.replace(/^第\d幕：/, "") + "」　" : "") + kmh + " km/h　" + cc.G.toFixed(1) + "G　のこり " + left + "秒");
     // おと（かぜ・レールの おと）
     const v01 = clamp(Math.abs(S.u) / Math.max(10, tb.peakV * .85), 0, 1);
     R.clackAcc += Math.abs(S.s - R.lastS); R.lastS = S.s;

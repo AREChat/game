@@ -16,31 +16,31 @@ export const LOOK_SEC = 10.2;                // てっぺんの みわたし（�
 export const PAT = [
     {n: "いっきに てっぺん！ ロケット", mv: "rush", st: [], d: [8, 14], bn: 9, F: 1.7, th: "storm"},
     {n: "ガタガタ ステップ ロケット", mv: "tens", st: [], d: [6, 12], bn: 9, F: 1.8, th: "calm"},
-    {n: "1かい⇔50かい ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [12, 22, 10], bn: 11, F: 1.7, th: "fireworks", sync: 1},
+    {n: "1回⇔50回ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [12, 22, 10], bn: 11, F: 1.7, th: "fireworks", sync: 1},
     {n: "さんだん ロケット ジャンプ", mv: "hop", st: [], d: [8, 12], bn: 8, F: 1.7, th: "storm"},
-    {n: "ふいうちの おおきな ガクン", mv: "chaos", st: [66], d: [20, 6], bn: 10, F: 1.6, th: "blackout"},
-    {n: "レベル88の ふしぎな ひかり", mv: "hop", st: [88], d: [10, 16], bn: 8, F: 1.8, th: "aurora"},
+    {n: "ふいうちの大きな ガクン", mv: "chaos", st: [66], d: [20, 6], bn: 10, F: 1.6, th: "blackout"},
+    {n: "レベル88の不思議な光", mv: "hop", st: [88], d: [10, 16], bn: 8, F: 1.8, th: "aurora"},
     {n: "ふわふわ バウンド ヨーヨー", mv: "yoyo", st: [], d: [5, 9], bn: 16, F: 2.0, th: "rainbow"},
     {n: "ぜんりょく ドロップ ふりこ", mv: "pend", st: [], d: [16, 26], bn: 12, F: 1.5, th: "storm"},
-    {n: "ひみつの レベル42", mv: "chaos", st: [42], d: [9, 18], bn: 9, F: 1.7, th: "aurora"},
+    {n: "秘密の レベル42", mv: "chaos", st: [42], d: [9, 18], bn: 9, F: 1.7, th: "aurora"},
     {n: "ラッキー ジグザグ ステップ", mv: "tens", st: [], d: [14, 8], bn: 13, F: 1.7, th: "gold"},
-    {n: "ほしふる ながれぼし ふりこ（きょくに あわせて）", mv: "pend", st: [], d: [7, 12], bn: 10, F: 1.8, th: "comet", sync: 1},
+    {n: "ほしふる流れ星ふりこ（きょくに あわせて）", mv: "pend", st: [], d: [7, 12], bn: 10, F: 1.8, th: "comet", sync: 1},
     {n: "はなびの よる ジャンプ（きょくに あわせて）", mv: "hop", st: [], d: [6, 10], bn: 9, F: 1.8, th: "fireworks", sync: 1},
-    {n: "とちゅうで ひっかかる ドロップ", mv: "rush", st: [], d: [9, 15], bn: 9, F: 1.6, th: "calm", hang: 40},
+    {n: "途中で ひっかかる ドロップ", mv: "rush", st: [], d: [9, 15], bn: 9, F: 1.6, th: "calm", hang: 40},
     {n: "にじいろの ステップ", mv: "tens", st: [], d: [6, 10], bn: 12, F: 1.9, th: "rainbow"},
-    {n: "みっつの ストップ ジャンプ", mv: "hop", st: [45], d: [9, 15], bn: 9, F: 1.7, th: "fireworks"},
+    {n: "三つの ストップ ジャンプ", mv: "hop", st: [45], d: [9, 15], bn: 9, F: 1.7, th: "fireworks"},
     {n: "まっくらやみの おおぶり", mv: "pend", st: [], d: [18], bn: 8, F: 2.0, th: "blackout"},
     {n: "ランタンの そら ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [5, 8], bn: 10, F: 2.0, th: "lantern", sync: 1},
     {n: "いなずまの シンフォニー（きょくに あわせて）", mv: "chaos", st: [], d: [10, 14, 8], bn: 11, F: 1.6, th: "storm", sync: 1},
-    {n: "きらきら ひかりの ステップ", mv: "tens", st: [], d: [6, 11], bn: 10, F: 1.8, th: "glitter"},
-    {n: "ぐるぐる おおあばれ", mv: "chaos", st: [], d: [4, 7], bn: 7, F: 2.0, th: "aurora"},
+    {n: "きらきら光の ステップ", mv: "tens", st: [], d: [6, 11], bn: 10, F: 1.8, th: "glitter"},
+    {n: "ぐるぐる大暴れ", mv: "chaos", st: [], d: [4, 7], bn: 7, F: 2.0, th: "aurora"},
     // ---- クリスマス せんよう（12月）----
     {n: "ホワイト クリスマス ステップ", mv: "tens", st: [], d: [7, 12], bn: 10, F: 1.8, th: "xsnow", xm: 1},
-    {n: "ほしの ツリー ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [8, 14], bn: 10, F: 1.8, th: "xstar", xm: 1, sync: 1},
+    {n: "星の ツリー ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [8, 14], bn: 10, F: 1.8, th: "xstar", xm: 1, sync: 1},
     {n: "プレゼントの あめ ジャンプ", mv: "hop", st: [], d: [6, 10], bn: 12, F: 1.9, th: "xgift", xm: 1},
     {n: "サンタの そり ふりこ（きょくに あわせて）", mv: "pend", st: [], d: [9, 13], bn: 10, F: 1.7, th: "xsleigh", xm: 1, sync: 1},
-    {n: "ジングル ベル おおあばれ", mv: "chaos", st: [], d: [5, 9, 7], bn: 11, F: 1.8, th: "xbells", xm: 1},
-    {n: "ひかりの ガーランド ロケット", mv: "rush", st: [30], d: [8, 12], bn: 9, F: 1.7, th: "xlights", xm: 1, hang: 45}
+    {n: "ジングル ベル大暴れ", mv: "chaos", st: [], d: [5, 9, 7], bn: 11, F: 1.8, th: "xbells", xm: 1},
+    {n: "光の ガーランド ロケット", mv: "rush", st: [30], d: [8, 12], bn: 9, F: 1.7, th: "xlights", xm: 1, hang: 45}
 ];
 export const PAT_N = PAT.length;
 
@@ -360,6 +360,6 @@ export function planShow(P, T, xmasOn, seed){
     return cues;
 }
 export const CUE_TEXT = {
-    salvo: "🎆 はなび！", aurora: "🌌 オーロラ", snow: "❄️ ふぶき", comet: "🌠 ながれぼし", lantern: "🏮 ランタンが のぼるよ", rainbow: "🌈 にじ", dark: "", gifts: "🎁 プレゼントの あめ！", star: "⭐ ほしの ツリー", sleigh: "🎅 サンタの そりが とおるよ", bells: "🔔 リンリン リン", garland: "🎄 ひかりの ガーランド", glitter: "✨ きらきら", gold: "🎊 きんいろの かみふぶき"
+    salvo: "🎆 はなび！", aurora: "🌌 オーロラ", snow: "❄️ ふぶき", comet: "🌠 流れ星", lantern: "🏮 ランタンが のぼるよ", rainbow: "🌈 虹", dark: "", gifts: "🎁 プレゼントの あめ！", star: "⭐ 星の ツリー", sleigh: "🎅 サンタの そりが とおるよ", bells: "🔔 リンリン リン", garland: "🎄 光の ガーランド", glitter: "✨ きらきら", gold: "🎊 金色の かみふぶき"
 };
 export const isXmasDate = (d) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 && day <= 26; };

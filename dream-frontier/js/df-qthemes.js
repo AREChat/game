@@ -1,7 +1,7 @@
 // ===== アトラクションごとの キューラインの かざり（2026-12-07）=====
 import {BOARDS} from "./df-boards.js";
 import {thProps, hasTheme} from "./df-qth.js";
-import {placedSet, extraByHall, hallArt, cheeseArt, allPkNames} from "./df-art.js";   // ぜんぶの 絵を ホールに 1まいずつ かざる（2026-12-15）   // 画面に ならんで いなかった えを あつめた「コレクション ボード」（tools/make-boards.py）
+import {placedSet, extraByHall, hallArt, cheeseArt, allPkNames, offPath} from "./df-art.js";   // ぜんぶの 絵を ホールに 1まいずつ かざる（2026-12-15）   // 画面に ならんで いなかった えを あつめた「コレクション ボード」（tools/make-boards.py）
 //  のりばの ひとつひとつに、テーマの いろ・おおきな かんばん・その アトラクションの キャラや ものの たちえ（img/pk/）を ならべた 専用の ホール。
 //  ホールは x=2600 から 100 ずつ よこに ならぶ（HALLS の じゅん）。
 export const QX0 = 2600, HALL_DX = 100, QZ0 = 0;
@@ -25,7 +25,7 @@ export function queueProps(has){
         let k = 0;
         for(const sx of [-1, 1]) for(let r = 0; r < 2; r++) for(let i = 0; i < 6; i++){
             const nm = S[(k++) % n]; if(!nm || !has(nm)) continue;
-            out.push({img: nm, x: ox + sx * (r ? 28.2 : 23.6), y: 0, z: -8.5 + i * 5.7 + r * 2.5, h: 2.3 + (i % 3) * .3});
+            { const q = offPath(sx * (r ? 28.2 : 23.6), -8.5 + i * 5.7 + r * 2.5); out.push({img: nm, x: ox + q[0], y: 0, z: q[1], h: 2.3 + (i % 3) * .3}); }
         }
         if(hasTheme(id)) out.push(...thProps(has, id, ox, (th.stand || []).concat(th.poster || [])));   // 2026-12-20：ながい 待ち列の みちばたに 絵を ならべる
         // 2026-12-15：まだ ならんで いない 絵も、ぜんぶ 1まいずつ ここへ（ゆかの 立て絵・かべの タイル）

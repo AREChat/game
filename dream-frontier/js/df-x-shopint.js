@@ -203,7 +203,7 @@ export function enterShop(g, s){
     const R = INT[s.id]; if(!R) return false;
     g.inShop = {id: s.id, ret: [g.x, g.z, g.yaw], name: s.name};
     g.x = R.start.x; g.z = R.start.z; g.yaw = Math.PI; g.pitch = .04; g.bob = 0; g.near = null;
-    g.ui.fade(); g.sfx("fan"); g.ui.area(s.name); g.ui.toast("🛎 カウンターの まえで［E］を おすと ちゅうもん できるよ", 3200);
+    g.ui.fade(); g.sfx("fan"); g.ui.area(s.name); g.ui.toast("🛎 カウンターの まえで［E］を押すと ちゅうもん できるよ", 3200);
     return true;
 }
 export function exitShop(g, silent){
@@ -216,7 +216,7 @@ export function shopScan(g){
     const s = SHOPS.find((q) => q.id === g.inShop.id); let best = null, bd = 1e9;
     const cand = (id, label, x, z, r, kind) => { const d = Math.hypot(x - g.x, z - g.z); if(d < r && d < bd){ bd = d; best = {id, label, x, z, kind, s}; } };
     cand("sh_counter", "🛎 カウンターで ちゅうもん", R.counter.x, R.counter.z, 4.2, "shopcounter");
-    cand("sh_exit", "🚪 おみせから でる", R.door.x, R.door.z, 2.6, "shopexit");
+    cand("sh_exit", "🚪 おみせから出る", R.door.x, R.door.z, 2.6, "shopexit");
     g.near = best;
 }
 // へやの なかの ひと

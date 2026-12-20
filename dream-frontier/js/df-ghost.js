@@ -74,7 +74,7 @@ export function ghostSeason(g){
     return (m === 9 || m === 10) ? "halloween" : (m === 11 || (m === 12 && dd <= 25)) ? "christmas" : "normal";
 }
 export const SEASONS = {
-    normal: {jp: "ふつう", ic: "👻", map: {}, ride: null},
+    normal: {jp: "普通", ic: "👻", map: {}, ride: null},
     halloween: {jp: "ハロウィン", ic: "🎃", map: {cute: "witch", pink: "witch", blue: "witch"}, ride: {fog: [.12, .05, .12], amb: [.38, .27, .4], c1: [1, .55, .15], c2: [.7, .35, 1]}},
     christmas: {jp: "クリスマス", ic: "🎄", map: {cute: "santa", pink: "santa", blue: "santa", pump: "gift"}, ride: {fog: [.04, .08, .14], amb: [.3, .34, .5], c1: [1, .3, .3], c2: [.3, 1, .5]}}
 };

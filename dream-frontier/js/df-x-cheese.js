@@ -26,7 +26,7 @@ import {impactFx} from "./df-x-impactfx.js";
 export const QT = 360, BT = 7, RT = BT + SCN[0].dr + NR * 31 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
 export const BOARD = {x: -72, z: 56};
 const VOICE = new URL("../voice/", import.meta.url).href;
-const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", gov: "せきぞう"};
+const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの お姉さん", gm: "ガイドの お兄さん", cat: "モフゾー", mouse: "チュッピ", gov: "せきぞう"};
 const WCOL = {gaku: "#6ab8ff", mimi: "#ff8ac0", gf: "#ffe27a", gm: "#9affc0", cat: "#ffb060", mouse: "#d8c0ff", gov: "#e0c8a0"};
 // 絵が そろって いれば 1枚絵、まだなら 手作りモデル（e：モデル用の 描画データ、off：モデルの 足もとの ずれ。"c" は 中心が 原点のもの）
 const SPR = (e, name, off) => { if(!spriteReady(name)) return e; const ss = e.sy || 1; let y = e.y; if(off === "c"){ const im = spriteImage(name, "f").img; y -= SPRITE_H[name] * ss * im.naturalHeight / 256 / 2; } else y -= off * ss; return {m: e.m, p: name, x: e.x, y, z: e.z, yaw: e.yaw, ss}; };
@@ -99,7 +99,7 @@ export const cheese = {
         R.A.music = "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), cap: el("div", "xh xcap", "", "left:50%;transform:translateX(-50%);bottom:19%;width:min(92vw,720px);text-align:center;font-size:clamp(15px,3.4vw,24px);line-height:1.4"),
-            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ 次へ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         { const tk = () => { if(!R.skipReq && g.useTicket(() => R.t < QT - 1 && !R.fast)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         for(const k of ["top", "cap", "cross", "hint", "skip"]) r.appendChild(R.h[k]);
         R.h.cross.style.display = "none";
@@ -107,8 +107,8 @@ export const cheese = {
         { const f = document.createElement("div"); f.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8d8;opacity:0;pointer-events:none;z-index:3"; r.appendChild(f); R.h.flash = f;
           const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
         dropInit(r, R); R.slA = 0;
-        if(noQ){ R.t = QT; g.ui.toast("🟢 チーズいせき  いま まち時間 0ふん！ すぐ のれるよ", 3200); }
-        else g.ui.toast("🧀 チーズいせき  いまの まち時間 約" + R.w0 + "ふん（ほんとうに その じかん ならぶよ。⏩ で とばせるよ）", 4200);
+        if(noQ){ R.t = QT; g.ui.toast("🟢 チーズいせき  今まち時間 0分！ すぐ乗れるよ", 3200); }
+        else g.ui.toast("🧀 チーズいせき  今の まち時間約" + R.w0 + "ふん（本当に その時間ならぶよ。⏩ で とばせるよ）", 4200);
         if(R.auto && !noQ){ R.t = QT - .5; R.fast = true; }
     },
     update(g, R, dt, inp){
@@ -137,8 +137,8 @@ export const cheese = {
         // ---- がめん ----
         if(R.phoShown && R.h.photo && R.V && R.V.k === FIN && R.V.u > flashAt8() + 4.6){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; }
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと 約 <b>" + m + "</b> ふん</span>"); set(h.hint, "<span class='xpill'>E：みんなで かんせい！" + lookTip() + "</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
-        else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀" + SEA[R.csea || "winter"].ic + " " + (R.V.k >= 0 ? hudName(R, k) : "しゅっぱつ！") + "</span>"); set(h.hint, "<span class='xpill'>← →：ハンドルを まわす" + lookTip() + "</span>"); h.skip.style.display = "none"; h.cross.style.display = "none"; }
+        if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと 約 <b>" + m + "</b> ふん</span>"); set(h.hint, "<span class='xpill'>E：みんなで完成！" + lookTip() + "</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
+        else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀" + SEA[R.csea || "winter"].ic + " " + (R.V.k >= 0 ? hudName(R, k) : "出発！") + "</span>"); set(h.hint, "<span class='xpill'>← →：ハンドルを まわす" + lookTip() + "</span>"); h.skip.style.display = "none"; h.cross.style.display = "none"; }
         if(R.cap && T < R.cap.until) set(h.cap, "<span style='display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(20,14,40,.72);border:2px solid " + WCOL[R.cap.who] + "'><b style='color:" + WCOL[R.cap.who] + "'>" + WHO[R.cap.who] + "</b>　" + R.cap.text + "</span>"); else set(h.cap, "");
     },
     camera(g, R){
@@ -203,7 +203,7 @@ export const cheese = {
     // ---- 公園を あるいて いる ときの ならび場（ひとが ならんでいる ふんいき）----
     walkDyn(g, D){
         const T = g.t, dx = g.x - BOARD.x, dz = g.z - BOARD.z, dist = Math.hypot(dx, dz); if(dist > 140) return;
-        if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 6; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  いま まち時間 0ふん！ すぐ のれるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  いまの まち時間 約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
+        if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 6; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  今まち時間 0分！ すぐ乗れるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  今の まち時間約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
         // 2026-12-20：「のる」を おす まえに ならんでいる 人は なくした（キューラインは のった しゅんかんから）
         // いせきの ゲートの うえの ねこと、あなから のぞく ねずみ
         if(!propReady("prop/cheese_gate")) D.push(SPR({m: "ch_cat", x: -95, y: 11.6, z: 62.8, yaw: Math.PI / 2 + Math.sin(T * 1.2) * .5, sx: .75, sy: .75 + Math.sin(T * 3) * .02, sz: .75}, "ch_cat", 0));
@@ -456,7 +456,7 @@ function scene0fx(g, R, V){
 // ---------- 場面ごとの 効果音・フラッシュ（ガクと ミミの いる 場面の ひとつずつ）----------
 const FX = {};
 function sceneFx(g, R, V){
-    { const u0 = V.u, X0 = R.sx || (R.sx = {}); if(V.k >= 0 && V.k < 14 && exitBack(V.k) && !X0[V.k + "_exb"] && u0 >= SCN[V.k].d - 3.6){ X0[V.k + "_exb"] = 1; g.sfx("whoosh"); boom(R, "つぎは バックで はいるよ！ くるっ！"); flash(R, .22, "#ffffff"); } }   // つぎの へやへ「うしろむきで」入ることを、さきに おしえる
+    { const u0 = V.u, X0 = R.sx || (R.sx = {}); if(V.k >= 0 && V.k < 14 && exitBack(V.k) && !X0[V.k + "_exb"] && u0 >= SCN[V.k].d - 3.6){ X0[V.k + "_exb"] = 1; g.sfx("whoosh"); boom(R, "次は バックで はいるよ！ くるっ！"); flash(R, .22, "#ffffff"); } }   // つぎの へやへ「うしろむきで」入ることを、さきに おしえる
     if(V.k === 0) return scene0fx(g, R, V);
     const u = V.u, X = R.sx || (R.sx = {}), once = (key, at, fn) => { const kk = V.k + "_" + key; if(!X[kk] && u >= at){ X[kk] = 1; fn(); } };
     dropFx(g, R, V, u, once);
@@ -541,7 +541,7 @@ FX[4] = (g, R, V, u, once) => {
 // 場面6（フォンデュの かわ）：レールが ない。チーズの ながれに のって ぬるぬる すべる
 FX[6] = (g, R, V, u, once) => {
     // だまし絵 → びっくりばこ
-    once("tr0", TR.a, () => { g.sfx("sparkle"); g.sfx("chime"); boom(R, "あれっ？ でぐち！？"); });
+    once("tr0", TR.a, () => { g.sfx("sparkle"); g.sfx("chime"); boom(R, "あれっ？ 出口！？"); });
     once("tr1", TR.a + 3.0, () => { g.sfx("clue"); boom(R, "なんだか ぺったんこ…？"); });
     once("tr2", TR.rip - 1.6, () => { g.sfx("alarm"); });
     once("tr3", TR.rip, () => { g.sfx("crash"); g.sfx("pop"); impactFx(g, "cheese", "crash", {noWord: true}); flash(R, .85, "#ffffff"); boom(R, "ビリビリッ！ だまし絵だー！"); try{ if(navigator.vibrate) navigator.vibrate([50, 30, 90]); }catch(_e){} });

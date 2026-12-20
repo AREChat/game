@@ -9,17 +9,17 @@ const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return
 const rgb = (hex) => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
 // テーマごとの いろ（3つ）・しかけの しゅるい・ふわふわの うごき・ふむ ひかりの ことば
 export const FX = {
-    wheel:      {c: ["#ffe9a0", "#9ad8ff", "#c8a8ff"], kinds: ["pin", "gate", "pad", "dance", "fire", "comet"], amb: "up", pad: ["🌙 つきの ひかりが ひろがった！", "✨ ほしくずが ふってきた！"], gate: "🌟 ほしの ゲートを くぐったよ！", jack: "ぴょーん！"},
-    drop:       {c: ["#ffd24a", "#7aa8ff", "#ff9ad8"], kinds: ["gate", "pad", "search", "comet", "fire", "pin"], amb: "up", pad: ["🔭 かんそくの ひかり！", "☄ ながれぼしが とんだ！"], gate: "🛰 かんそくの ゲートを つうか！", jack: "びっくり！"},
-    ghost:      {c: ["#b8a0ff", "#5ad8b8", "#ffb860"], kinds: ["jack", "pad", "gate", "search", "dance", "fire"], amb: "swirl", pad: ["👻 ひとだまが ふわっと ひかった！", "🕯 ろうそくが ぱっと ともった！"], gate: "🚪 ふしぎな とびらを くぐったよ！", jack: "わっ！ おどろいた？"},
-    splash:     {c: ["#7affd8", "#ffd24a", "#ff7ab0"], kinds: ["pin", "pad", "gate", "dance", "fire", "comet"], amb: "up", pad: ["💦 みずしぶきが はじけた！", "🌈 にじいろの あわが ひろがった！"], gate: "🌊 にじの ゲートを くぐったよ！", jack: "ぱしゃっ！"},
-    safari:     {c: ["#ffd24a", "#7aff9a", "#ff9a5a"], kinds: ["pin", "jack", "dance", "pad", "gate", "fire"], amb: "swirl", pad: ["🌿 もりの ひかりが ひろがった！", "☀ ひなたの きらきら！"], gate: "🌴 ジャングルの ゲートを つうか！", jack: "がおーっ！（ぬいぐるみだよ）"},
-    ship:       {c: ["#7ad8ff", "#ffd24a", "#ff8a8a"], kinds: ["gate", "search", "fire", "pad", "jack", "comet"], amb: "down", pad: ["⚓ いかりの ひかりが きらめいた！", "🚢 ふなでの ファンファーレ！"], gate: "🧭 こうかいの ゲートを つうか！", jack: "どーん！"},
-    cosmo:      {c: ["#9ad8ff", "#c8a8ff", "#7affd8"], kinds: ["gate", "pad", "search", "comet", "fire", "pin"], amb: "swirl", pad: ["🪐 わくせいの ひかりが ひろがった！", "🚀 ロケットの ひが ともった！"], gate: "🌌 うちゅうの ゲートを つうか！", jack: "ぴこーん！"},
-    sweets:     {c: ["#ff9ad8", "#ffe08a", "#9affd0"], kinds: ["pin", "jack", "dance", "pad", "gate", "fire"], amb: "down", pad: ["🍬 キャンディが はじけた！", "🎂 ケーキの ろうそくが ともった！"], gate: "🍭 おかしの ゲートを くぐったよ！", jack: "ぽんっ！ あまいよ！"},
-    cheese:     {c: ["#ffd24a", "#ffb84a", "#fff2a8"], kinds: ["jack", "pad", "pin", "gate", "dance", "fire"], amb: "up", pad: ["🧀 チーズの ひかりが ひろがった！", "🗝 いせきの しかけが ひかった！"], gate: "🏛 いせきの ゲートを つうか！", jack: "ちゅーっ！（おもちゃだよ）"},
-    randcoaster:{c: ["#ff7ab0", "#7affd8", "#ffd24a"], kinds: ["pin", "gate", "pad", "fire", "search", "dance"], amb: "swirl", pad: ["🎲 サイコロの ひかり！ なにが でるかな？", "🎢 ドキドキの ファンファーレ！"], gate: "🎰 ランダムの ゲートを つうか！", jack: "どっきり！"},
-    yarisugi:   {c: ["#ff7ab0", "#ffd24a", "#7affd8"], kinds: ["pin", "gate", "pad", "jack", "dance", "search", "fire", "comet"], amb: "swirl", pad: ["🎉 やりすぎ ファンファーレ！", "🎆 どっかーん！ やりすぎだーっ！"], gate: "🎊 やりすぎの ゲートを つうか！", jack: "やりすぎ びっくり！"},
+    wheel:      {c: ["#ffe9a0", "#9ad8ff", "#c8a8ff"], kinds: ["pin", "gate", "pad", "dance", "fire", "comet"], amb: "up", pad: ["🌙 月の光が広がった！", "✨ 星くずが ふってきた！"], gate: "🌟 星の ゲートを くぐったよ！", jack: "ぴょーん！"},
+    drop:       {c: ["#ffd24a", "#7aa8ff", "#ff9ad8"], kinds: ["gate", "pad", "search", "comet", "fire", "pin"], amb: "up", pad: ["🔭 観測の光！", "☄ 流れ星が とんだ！"], gate: "🛰 観測の ゲートを通過！", jack: "びっくり！"},
+    ghost:      {c: ["#b8a0ff", "#5ad8b8", "#ffb860"], kinds: ["jack", "pad", "gate", "search", "dance", "fire"], amb: "swirl", pad: ["👻 ひとだまが ふわっと光った！", "🕯 ろうそくが ぱっと ともった！"], gate: "🚪 不思議な扉を くぐったよ！", jack: "わっ！ おどろいた？"},
+    splash:     {c: ["#7affd8", "#ffd24a", "#ff7ab0"], kinds: ["pin", "pad", "gate", "dance", "fire", "comet"], amb: "up", pad: ["💦 みずしぶきが はじけた！", "🌈 にじいろの あわが広がった！"], gate: "🌊 虹の ゲートを くぐったよ！", jack: "ぱしゃっ！"},
+    safari:     {c: ["#ffd24a", "#7aff9a", "#ff9a5a"], kinds: ["pin", "jack", "dance", "pad", "gate", "fire"], amb: "swirl", pad: ["🌿 森の光が広がった！", "☀ ひなたの きらきら！"], gate: "🌴 ジャングルの ゲートを通過！", jack: "がおーっ！（ぬいぐるみだよ）"},
+    ship:       {c: ["#7ad8ff", "#ffd24a", "#ff8a8a"], kinds: ["gate", "search", "fire", "pad", "jack", "comet"], amb: "down", pad: ["⚓ いかりの光が きらめいた！", "🚢 ふなでの ファンファーレ！"], gate: "🧭 こうかいの ゲートを通過！", jack: "どーん！"},
+    cosmo:      {c: ["#9ad8ff", "#c8a8ff", "#7affd8"], kinds: ["gate", "pad", "search", "comet", "fire", "pin"], amb: "swirl", pad: ["🪐 惑星の光が広がった！", "🚀 ロケットの ひが ともった！"], gate: "🌌 宇宙の ゲートを通過！", jack: "ぴこーん！"},
+    sweets:     {c: ["#ff9ad8", "#ffe08a", "#9affd0"], kinds: ["pin", "jack", "dance", "pad", "gate", "fire"], amb: "down", pad: ["🍬 キャンディが はじけた！", "🎂 ケーキの ろうそくが ともった！"], gate: "🍭 お菓子の ゲートを くぐったよ！", jack: "ぽんっ！ あまいよ！"},
+    cheese:     {c: ["#ffd24a", "#ffb84a", "#fff2a8"], kinds: ["jack", "pad", "pin", "gate", "dance", "fire"], amb: "up", pad: ["🧀 チーズの光が広がった！", "🗝 遺跡の仕掛けが光った！"], gate: "🏛 遺跡の ゲートを通過！", jack: "ちゅーっ！（おもちゃだよ）"},
+    randcoaster:{c: ["#ff7ab0", "#7affd8", "#ffd24a"], kinds: ["pin", "gate", "pad", "fire", "search", "dance"], amb: "swirl", pad: ["🎲 サイコロの光！ 何が でるかな？", "🎢 ドキドキの ファンファーレ！"], gate: "🎰 ランダムの ゲートを通過！", jack: "どっきり！"},
+    yarisugi:   {c: ["#ff7ab0", "#ffd24a", "#7affd8"], kinds: ["pin", "gate", "pad", "jack", "dance", "search", "fire", "comet"], amb: "swirl", pad: ["🎉 やりすぎ ファンファーレ！", "🎆 どっかーん！ やりすぎだーっ！"], gate: "🎊 やりすぎの ゲートを通過！", jack: "やりすぎ びっくり！"},
 };
 // ---- かたちの とうろく（いちどだけ）----
 export function fxModels(K){
