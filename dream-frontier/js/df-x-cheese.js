@@ -18,12 +18,12 @@ import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks, exitBack, exit
 import {propReady} from "./df-props.js";
 import {dropInit, speedLines, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
 import {speak, stopVoices, voiceTick, preloadVoices, voiceState} from "./df-voice.js";
-import {moodTick, pickRide, isNorm, variName, variKick, variFx, variDyn, VLINES, GIM} from "./df-x-cheese-vari.js";
+import {moodTick, pickRide, isNorm, variName, variKick, variFx, variDyn, VLINES, GIM, NR} from "./df-x-cheese-vari.js";
 import {chSeason, seasonBuild, seasonInit, seasonDyn, seasonFx, SEA} from "./df-x-cheese-season.js";
 import {TL, plan, at as chaosAt, fire as chaosFire, shout, CHEESE_SHOUT} from "./df-x-thrill.js";
 import {impactFx} from "./df-x-impactfx.js";
 
-export const QT = 360, BT = 7, RT = BT + SCN[0].dr + 10 * 31 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
+export const QT = 360, BT = 7, RT = BT + SCN[0].dr + NR * 31 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
 export const BOARD = {x: -72, z: 56};
 const VOICE = new URL("../voice/", import.meta.url).href;
 const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの おねえさん", gm: "ガイドの おにいさん", cat: "モフゾー", mouse: "チュッピ", gov: "せきぞう"};
@@ -211,9 +211,8 @@ export const cheese = {
     }
 };
 
-// BGM：5ふん17びょうの 曲（のりこみ〜9つめ／フィナーレ）と、10・11こめの へやだけ きせつげんてい（ランダム）
-// BGM：のりこみ・さいしょの チーズ（0）＝まちれつBGM／1〜10（ふつうの エリア）＝5ふん17びょうの 曲（ループなし・1エリア 31びょう）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝まちれつBGM
-function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/10 " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
+// BGM（2026-12-20）：まちれつ＝ランダムBGM／のりこみ・さいしょの チーズ（0）＝cheeseride の さいしょの 30びょう／ふつうの エリア（7こ）＝cheeseride（4ふん・1エリア 31びょう）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
+function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/" + NR + " " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
 const musicFor = (k) => k === 11 || k === 12 ? "cheeseseason" : k === FIN ? "cheeseride2" : k >= 1 ? "cheeseride" : "cheeseride0";   // 11・12＝きせつ
 const yawOf = (P, s) => hdg(P, clamp(s, 0, P.total - .01), 1.2);
 export const __photo = {pick: pickPhoto, FACES, FRAMES, REACT, flashAt: flashAt8, T8};   // テスト用：しゃしんの パターン

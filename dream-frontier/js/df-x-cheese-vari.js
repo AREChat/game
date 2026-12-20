@@ -23,13 +23,14 @@ const glow = (D, x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a}
 const star = (D, x, y, z, w, c, a) => D.push({s: "star", x, y, z, w, h: w, c, a});
 
 // ライドの はじめに ぜんぶ ランダムで きめる：ベースの へや（20しゅるい）から 10こ（ならびも ランダム）、へやごとに しかけ（10しゅるい）も ランダム。
-//  200エリア（20へや × 10しかけ）の なかから 10エリア。 テスト用：g._chRo（へやの ばんごうの はいれつ）／g._chVr（しかけの ばんごう）で きめうち
+//  200エリア（20へや × 10しかけ）の なかから 7エリア（2026-12-20：10→7。エリアは けさず、1回の ライドで 通る 数だけ 7に した）。 テスト用：g._chRo（へやの ばんごうの はいれつ）／g._chVr（しかけの ばんごう）で きめうち
 export const NORM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];   // ふつうの エリアに なれる ベースの へや（ばんごうは SCN の じゅんばん）
+export const NR = 7;   // 1回の ライドで 通る ふつうの エリアの 数（31びょう × 7 ＝ 217びょう ＜ 曲 240びょう）
 export const isNorm = (k) => (k >= 1 && k <= 10) || (k >= 14 && k <= 23);
 const shuffle = (a) => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function pickRide(g, SCN){
     const avail = NORM.filter((k) => k < SCN.length);
-    let mid = Array.isArray(g._chRo) && g._chRo.length === 10 ? g._chRo.slice() : shuffle(avail.slice()).slice(0, 10);
+    let mid = Array.isArray(g._chRo) && g._chRo.length === NR ? g._chRo.slice() : shuffle(avail.slice()).slice(0, NR);
     if(!Array.isArray(g._chRo) && avail.includes(5) && !mid.includes(5)) mid[Math.floor(Math.random() * mid.length)] = 5;   // 写真撮影の場面（5 トロッコ きゅうこうか）は かならず 入れる（フィナーレで 写真が ひょうじ される）
     const ro = [0, ...mid, 11, 12, 13], vr = [], prev = g._chVrPrev || [];
     for(const k of avail){ let v = Array.isArray(g._chVr) ? g._chVr[k] : (typeof g._chVr === "number" ? g._chVr : -1);
