@@ -332,10 +332,18 @@ export class Game{
         this._noBoard = false;
         this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: this._via || null}; this._via = null;
         this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
-        this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});
+        this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id}); this.mkRideSkip(R);
         if(a.kind === "shoot"){ this.yaw = 0; this.pitch = 0; }
         if(a.kind === "wheel") this.yaw = -Math.PI / 4;
     }
+    // ---- 「のりもののシーンをスキップ」ボタン（ぜんぶの のりもの。時短チケット）：2026-12-20 ----
+    mkRideSkip(R){
+        this.rmRideSkip(); if(this.auto.on || !R || R.a.kind === "queue" || typeof document === "undefined") return;
+        const b = document.createElement("div"); b.id = "rideSkipBtn"; b.className = "rsk"; b.innerHTML = "⏩ 乗り物のシーンをスキップ（🎫" + (this.unlimited() ? "むりょう" : "1000") + "）";
+        const tk = () => { if(R.skipRide || this.ride !== R) return; if(this.useTicket(() => this.ride === R && !R.skipRide && !R.done)) R.skipRide = true; };
+        b.addEventListener("click", tk); b.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); document.body.appendChild(b);
+    }
+    rmRideSkip(){ const b = document.getElementById("rideSkipBtn"); if(b) b.remove(); }
     // ---- のりこみの 演出 ----
     startBoarding(a, bi){
         const bd = this.sv.bd || (this.sv.bd = {}), n = bd[a.id] || 0; bd[a.id] = n + 1;
@@ -354,10 +362,10 @@ export class Game{
         if(this.mode !== "ride"){ this._noBoard = false; try{ this.ui.el.frame.className = ""; this.ui.el.frame.style.opacity = ""; }catch(_e){} }
     }
     endRide(ok, quiet){
-        const R = this.ride; if(!R) return; const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
+        const R = this.ride; if(!R) return; this.rmRideSkip(); const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
         const b = (R.via && R.via.board) || a.board; if(a.kind === "drop"){ this.x = a.board.x; this.z = a.board.z; } else { this.x = b.x; this.z = b.z; } if(a.stand && !(R.via && R.via.board)){ this.x = a.stand.x; this.z = a.stand.z; }
         this.yaw = Math.atan2(this.x - (a.c ? a.c[0] : this.x), this.z - (a.c ? a.c[1] : this.z)) || Math.PI; this.yaw = Math.PI; this.pitch = 0; this.lookYaw = this.lookPitch = 0;
-        if(this.auto.on){ if(ok){ this.auto.wait = 2.4; this.auto.tgt = null; } else this.setAuto(false); }   // おりたら つぎへ（じぶんで おりたときは オートを とめる）
+        if(this.auto.on && a.kind !== "queue"){ if(ok){ this.auto.wait = 2.4; this.auto.tgt = null; } else this.setAuto(false); }   // おりたら つぎへ（じぶんで おりたときは オートを とめる）
         if(ok){
             if(a.kind === "coaster"){
                 if(a.pass){
@@ -451,6 +459,7 @@ export class Game{
 
     updateRide(dt, inp){
         const R = this.ride, a = R.a; R.t += dt; this.ui.rideSet && this.ui.rideSet(R, a); annTick(this, R, a);
+        if(R.skipRide){ R.skipRide = false; R.done = true; this.ui.toast("⏩ 乗り物のシーンを とばしたよ", 1500); return this.endRide(true); }
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
         if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 10 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);

@@ -116,23 +116,28 @@ export const queue = {
         for(const id of Object.keys(TH)){ const L2 = K.mk("ql_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); thBuild(K, id, hallX(id), L2); if(SHOWS[id]) SHOWS[id].build(K, hallX(id), L2); STAGE_LAYERS["ql_" + id] = STAGE_LAYERS["ql_" + id].concat(STAGE_LAYERS.qline); } },
     // E の えんしゅつ や うしろに ならぶ ひとの かず などは dyn で
     begin(g, a){
-        if(!started() || !hasQueue(a.id) || g.auto.on || g.mode !== "walk" || a.kind === "quest" || a.kind === "show") return false;
-        const w = waitMinutes(a.id); if(w <= 0){ g.ui.toast("🟢 いま まち時間 0ふん！ すぐ のれるよ"); return false; }
-        if(a.coin && g.sv.coins < a.coin){ return false; }   // コインが たりない 表示は ふつうの のりこみに まかせる
+        if(!started() || !hasQueue(a.id) || g.mode !== "walk" || a.kind === "quest" || a.kind === "show") return false;
+        if(g.auto.on && !(SHOWS[a.id] && (a.id === "yarisugi" || hasTheme(a.id)))) return false;   // 自動：プレーショーが ある アトラクションだけ（待ち時間は とばして ショーから 自動再生）
+        const w = waitMinutes(a.id); if(w <= 0 && !g.auto.on){ g.ui.toast("🟢 いま まち時間 0ふん！ すぐ のれるよ"); return false; }
+        if(a.coin && !g.auto.on && g.sv.coins < a.coin){ return false; }   // コインが たりない 表示は ふつうの のりこみに まかせる
         ensure(); QP = a.id === "yarisugi" ? QPY : hasTheme(a.id) ? thPath(a.id) : QPW; SH = hallX(a.id) - QX0; const fa = {id: "q_" + a.id, n: a.n + "の キューライン", kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: ""};
         const R = {a: fa, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1};
         R.xm = queue; R.A = {stage: a.id === "yarisugi" ? "qya" : hasTheme(a.id) ? "ql_" + a.id : "qline", env: hasTheme(a.id) ? TH[a.id].env : "qline", xm: true}; R.auto = false; g.ride = R; g.mode = "ride"; g.lookYaw = 0; g.lookPitch = 0; g.pitch = 0;
         g.ui.rideStart(fa); queue.init(g, R, fa); return true;
     },
     init(g, R, fa){
-        ensure(); const a = fa.orig; R.w = waitMinutes(a.id); R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
+        ensure(); const a = fa.orig; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
         const r = root(); clearRoot(); bodyOn("queue", true);
-        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
-        const tk = () => { if(!R.skipReq && !R.fin && g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
+        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+        const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ いまの まち時間：約 " + R.w + " ふん（" + m + "）" + (jokeNote(R.w) ? "　" + jokeNote(R.w) : "") + "。ほんとうに その じかん ならぶよ（⏩ つぎへ で とばせるよ）", 4600);
+        const [m] = mood(R.w); g.ui.toast("⏱ いまの まち時間：約 " + R.w + " ふん（" + m + "）" + (jokeNote(R.w) ? "　" + jokeNote(R.w) : "") + "。ほんとうに その じかん ならぶよ（⏩ ボタンで 待ち時間・プレーショーを とばせるよ）", 4600);
+        R.skipWait = false; R.tk = g.unlimited() ? "むりょう" : "1000";
+        if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.h.skip.style.display = "none"; g.ui.toast("🎭 じどう：まち時間を とばして プレーショーから みるよ", 3200); }
     },
     update(g, R, dt, inp){
+        if(R.skipWait && R.show && R.t < R.walk){ R.skipWait = false; R.t = R.walk; try{ g.ui.fade(); }catch(_e){} g.ui.toast("⏩ 待ち時間を とばしたよ", 1500); }
+        { const lb = R.show && R.t >= R.walk ? "⏩ プレーショーをスキップ" : R.show ? "⏩ 待ち時間をスキップ" : "⏩ 待ち時間をスキップ"; if(R.h.skip._lb !== lb){ R.h.skip._lb = lb; R.h.skip.innerHTML = lb + "（🎫" + R.tk + "）"; } }
         const t = R.t; let fast = false;
         if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1200); }
         if(R.show && !fast && t >= R.walk){ const tt = t - R.walk; while(R.li < R.show.lines.length && tt >= R.show.lines[R.li][0]){ const l = R.show.lines[R.li++]; speak(g, R, l[1], l[2], l[3], l[4], false, {keep: true}); } }

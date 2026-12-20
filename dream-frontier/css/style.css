@@ -251,3 +251,9 @@ body:not(.touch).riding .xhint{max-width:calc(100vw - 300px);margin-left:auto;ma
 @media(max-height:520px){.xrScreen{height:100px}.xrItem{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.xrBelt,.xrScan{animation:none}}
 body:has(#modal.on) #arePwaUpdBtn{opacity:0!important;pointer-events:none!important}   /* ちゅうもん画面・メニューの うえに 更新ボタンが かさならない */
+
+/* のりもの シーンを スキップ ボタン（2026-12-20） */
+#rideSkipBtn{position:fixed;right:12px;top:190px;z-index:40;pointer-events:auto;border:3px solid #fff;border-radius:16px;background:rgba(40,30,90,.72);color:#fff;font:900 clamp(13px,2.8vw,17px) sans-serif;padding:6px 14px;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+body.touch #rideSkipBtn{top:96px;right:70px;font-size:13px;padding:5px 12px}
+@media (max-width:700px){ body.touch #rideSkipBtn{top:100px} }
+body:not(.riding) #rideSkipBtn{display:none}
