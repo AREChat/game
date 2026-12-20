@@ -33,7 +33,7 @@ const thPath = (id) => QPT[id] || (QPT[id] = makePath([...thApproach(id).pts, ..
 const hd = (s, d) => { const P = QP, a = P.at(Math.max(0, s - d)), b = P.at(Math.min(P.total - .01, s + d)); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
 const pos = (s, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), y = hd(clamp(s, 0, QP.total - .01), .7); return {x: SH + c[0] - Math.cos(y) * (lat || 0), z: c[2] + Math.sin(y) * (lat || 0), yaw: y, h: c[1] || 0}; };
 const guestOk = (p, acc, cx, cz) => {   // 2026-12-20：人が カメラ（じぶん）や ほかの人と かさなったり、ロープ・かべを すりぬけたり、わく（ホール）の そとに ならないように
-    if((p.x - cx) * (p.x - cx) + (p.z - cz) * (p.z - cz) < 1.9 * 1.9) return false;
+    if((p.x - cx) * (p.x - cx) + (p.z - cz) * (p.z - cz) < 3.4 * 3.4) return false;   // 2026-12-20：じぶんの まわり 3.4m は 人を おかない（まえから くる ように 見える 人と ぶつかる）
     for(let k = 0; k < acc.length; k++){ const dx = acc[k][0] - p.x, dz = acc[k][1] - p.z; if(dx * dx + dz * dz < .8 * .8) return false; }
     const lx = p.x - (QX + SH), lz = p.z - QZ;
     if(lz > (LANES - 1) * LS + 1.3 && lz < (LANES - 1) * LS + 8) return false;   // さいごの 1ほんの みち（プレーショーの へやへ）：のりばの だんの うえ。 ここには ならばない
@@ -178,7 +178,7 @@ export const queue = {
     dyn(g, R, D){
         const T = g.t, t = R.t, s = sq(R, t), cam = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, t + .15) - s > .002, cheer = clamp(1 - (t - R.cheerT) / 1.1, 0, 1), sp = lerp(4.6, 1.5, clamp(R.w / 6, 0, 1));
         const acc = [];   // 2026-12-20：もう おいた 人の いち（かさなり・すりぬけ よけ）
-        for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 2.2 && off < 6.8; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat); if(!guestOk(p, acc, SH + cam[0], cam[2])) continue; acc.push([p.x, p.z]);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
+        for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 1.2 && off < 8.2; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat); if(!guestOk(p, acc, SH + cam[0], cam[2])) continue; acc.push([p.x, p.z]);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
             const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015; D.push({m, p: m, x: p.x, y: bob + jump + (p.h || 0), z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035}); }
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ

@@ -11,7 +11,7 @@ export const THEMES = {"wheel": {"carpet": "#696dad", "stripe": "#7a8aff", "wall
 const _U = (k) => { const o = []; for(const id of ["mine", "sky", "worldjet", "aurora", "loop"]) for(const n of (THEMES[id][k] || [])) if(o.indexOf(n) < 0) o.push(n); return o; };
 THEMES.randcoaster = {carpet: "#7a5aa8", stripe: "#c8a8ff", wall: "#ece0ff", ban: ["#c8a8ff", "#ffd24a", "#46e6ff", "#ff9aca", "#9affc0", "#ffffff"], acc: [0.85, 0.65, 1], stand: _U("stand"), poster: _U("poster")};
 
-if(THEMES.cosmo){ Object.assign(THEMES.cosmo, {space: 1, carpet: "#1c2a5a", stripe: "#46d8ff", wall: "#18224c", ban: ["#46d8ff", "#ffb04a", "#c8a0ff", "#ff7ab8", "#7affd8", "#ffd24a"], acc: [.5, .85, 1]}); }   // 2026-12-16：うちゅうこう ホール
+if(THEMES.cosmo){ THEMES.cosmo.stand = (THEMES.cosmo.stand || []).filter((n) => n !== "pk/item19/11"); Object.assign(THEMES.cosmo, {space: 1, carpet: "#1c2a5a", stripe: "#46d8ff", wall: "#18224c", ban: ["#46d8ff", "#ffb04a", "#c8a0ff", "#ff7ab8", "#7affd8", "#ffd24a"], acc: [.5, .85, 1]}); }   // 2026-12-16：うちゅうこう ホール
 THEMES.cheese = {carpet: "#e8b84a", stripe: "#ffd24a", wall: "#fff0c0", ban: ["#ffd24a", "#ff9a3a", "#fff0b0", "#e8b84a", "#ffe27a", "#ffffff"], acc: [1, .85, .3], stand: [], poster: []};   // チーズいせきの ホール（2026-12-20：キューラインを ぜんアトラクションと そろえた）
 export const YA_X = QX0 + 10 * HALL_DX;   // やりすぎアドベンチャーの 待ち列（専用の 長い みち：df-x-queue-ya.js）
 export const hallX = (id) => id === "yarisugi" ? YA_X : QX0 + Math.max(0, HALL_SLOTS.indexOf(id)) * HALL_DX;
