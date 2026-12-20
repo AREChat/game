@@ -139,11 +139,12 @@ export const queue = {
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
             for(let k = 0; k < cnt; k++){ const idx = cnt <= 1 ? 0 : Math.round(k * (L.length - 1) / (cnt - 1)), l = L[idx], t = cnt <= 1 ? 8 : 8 + (W - 16 - l[3] - 14) * k / (cnt - 1); R.pa.push({t, l}); }
             if(R.pa.length) preloadVoices(R.pa.map((q) => q.l[0])); }
-        if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.pa = []; R.h.skip.style.display = "none"; g.ui.toast("🎭 じどう：まち時間を とばして プレーショーから みるよ", 3200); }
+        if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.pa = []; R.h.skip.style.display = "none"; g.ui.toast("🎭 じどう：まち時間を とばして プレーショーから みるよ（ショーは ⏩ で とばせるよ）", 3600); }
     },
     update(g, R, dt, inp){
         if(R.skipWait && R.show && R.t < R.walk){ R.skipWait = false; R.t = R.walk; try{ g.ui.fade(); }catch(_e){} g.ui.toast("⏩ 待ち時間を とばしたよ", 1500); }
         { const lb = R.show && R.t >= R.walk ? "⏩ プレーショーをスキップ" : R.show ? "⏩ 待ち時間をスキップ" : "⏩ 待ち時間をスキップ"; if(R.h.skip._lb !== lb){ R.h.skip._lb = lb; R.h.skip.innerHTML = lb + "（🎫" + R.tk + "）"; } }
+        if(R.autoShow) R.h.skip.style.display = R.t >= R.walk && !R.skipReq ? "" : "none";   // 自動でも プレーショーは スキップできる（ショーの あいだだけ ボタンを だす）
         const t = R.t; let fast = false;
         if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1200); }
         if(R.show && !fast && t >= R.walk){ const tt = t - R.walk; while(R.li < R.show.lines.length && tt >= R.show.lines[R.li][0]){ const l = R.show.lines[R.li++]; speak(g, R, l[1], l[2], l[3], l[4], false, {keep: true}); } }
