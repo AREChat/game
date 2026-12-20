@@ -6,7 +6,7 @@ try{ require("child_process").execFileSync(process.execPath, [path.join(__dirnam
 // だけ そのとき 読みこむ（遅延ロード）ので、ふだんの ゲームの起動は 重くならない。
 const SKIP_DIR = new Set([".git", "node_modules", "docs", "tools", ".github", "sql", "edge-functions", "desktop", "3ds", "csharp-achievements"]);
 const SHELL = /\.(html|js|css|json|webmanifest|txt|wasm)$/i;
-const MEDIA = /\.(webp|png|jpg|jpeg|gif|svg|ico)$/i, AUDIO = /\.(mp3|ogg|wav|m4a)$/i;
+const MEDIA = /\.(webp|png|jpg|jpeg|gif|svg|ico|glb)$/i, AUDIO = /\.(mp3|ogg|wav|m4a)$/i;
 const SKIP_FILE = /^(sw\.js|precache-manifest\.js|precache\.json|googlea.*\.html|robots\.txt|sitemap\.xml)$/;
 const shell = [], image = [], audio = [], voice = [], size = {};
 (function walk(d){

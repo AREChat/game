@@ -125,8 +125,23 @@ const FACES = [
 ];
 const UVS = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
+// ---- C++ → WebAssembly（cpp/abworld.cpp。よみこめない ときは JS の 版で うごく）----
+let WASM = null;
+export const engine = () => WASM ? "wasm" : "js";
+export async function initWasm(){
+    try{
+        if(typeof WebAssembly !== "object") return false;
+        const r = await fetch(new URL("./abworld.wasm", import.meta.url));
+        if(!r.ok) return false;
+        const {instance} = await WebAssembly.instantiate(await r.arrayBuffer(), {});
+        const x = instance.exports; if(!x.ab_gen || !x.ab_build || !x.memory) return false;
+        WASM = x; return true;
+    }catch(_e){ WASM = null; return false; }
+}
+
 export class World {
-    constructor(){
+    constructor(opts){
+        this.useWasm = !!WASM && !(opts && opts.noWasm);
         this.cells = new Uint8Array(SX * SY * SZ);
         this.edits = {};      // "x,y,z" -> id （地形とちがう所だけ）
         this.doors = new Set(); // 下のドアのキー "x,y,z"
@@ -151,6 +166,7 @@ export class World {
         return B.STONE;
     }
     gen(){
+        if(this.useWasm){ WASM.ab_gen(); this.cells = new Uint8Array(WASM.memory.buffer, WASM.ab_cells(), SX * SY * SZ); for(let cz = 0; cz < SZ / CH; cz++) for(let cx = 0; cx < SX / CH; cx++) this.dirty.add(cx + "," + cz); return; }
         for(let y = 0; y < SY; y++) for(let z = 0; z < SZ; z++) for(let x = 0; x < SX; x++) this.cells[this.idx(x, y, z)] = this.base(x, y, z);
         for(let cz = 0; cz < SZ / CH; cz++) for(let cx = 0; cx < SX / CH; cx++) this.dirty.add(cx + "," + cz);
     }
@@ -183,6 +199,21 @@ export class World {
     }
     // ---- チャンクのメッシュを作る ----
     buildChunk(cx, cz){
+        if(this.useWasm){
+            if(this.cells.buffer !== WASM.memory.buffer) this.cells = new Uint8Array(WASM.memory.buffer, WASM.ab_cells(), SX * SY * SZ);
+            if(WASM.ab_build(cx, cz) === 0){
+                const mk = (g) => {
+                    const nv = WASM.ab_nv(g), ni = WASM.ab_ni(g); if(!ni) return null;
+                    const buf = WASM.memory.buffer, geo = new THREE.BufferGeometry();
+                    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buf, WASM.ab_p(g), nv * 3).slice(), 3));
+                    geo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(buf, WASM.ab_n(g), nv * 3).slice(), 3));
+                    geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(buf, WASM.ab_u(g), nv * 2).slice(), 2));
+                    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(buf, WASM.ab_c(g), nv * 3).slice(), 3));
+                    geo.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, WASM.ab_i(g), ni).slice(), 1)); geo.computeBoundingSphere(); return geo;
+                };
+                return {opaque: mk(0), glass: mk(1)};
+            }
+        }
         const opq = {p: [], n: [], u: [], c: [], i: []}, gls = {p: [], n: [], u: [], c: [], i: []};
         const x0 = cx * CH, z0 = cz * CH;
         for(let y = 0; y < SY; y++) for(let z = z0; z < z0 + CH; z++) for(let x = x0; x < x0 + CH; x++){
