@@ -1,7 +1,26 @@
 // ===== AREBuild：ゲーム本体 =====
 import * as THREE from "../vendor/three/build/three.module.min.js";
-import {World, B, NAMES, SX, SZ, SY, CH, makeAtlas, solidP, solidW} from "./ab-world.js";
+import {World, B, NAMES, SX, SZ, SY, CH, makeAtlas, solidP, solidW, initWasm, engine} from "./ab-world.js";
+import {GLTFLoader} from "../vendor/three/examples/jsm/loaders/GLTFLoader.js";
+await initWasm();   // C++（WebAssembly）の 世界づくり。つかえない ときは JS の 版
+// ---- 3Dモデル（GLB）：game17/models/manifest.json に 名前を 書いた ものだけ よみこむ。 なければ 今までの ブロックの 見た目 ----
+const MODELS = {};
+async function loadModels(){
+    try{
+        const r = await fetch("models/manifest.json", {cache: "no-cache"}); if(!r.ok) return;
+        const list = (await r.json()).models || [], L = new GLTFLoader();
+        for(const n of list){ if(!/^(hero|slime|slime_green|slime_king)$/.test(n)) continue; try{ MODELS[n] = (await L.loadAsync("models/" + n + ".glb")).scene; }catch(_e){} }
+    }catch(_e){}
+}
+// モデルを 大きさ・足もとに あわせて 1つ つくる（足もとが y=0、まんなかが x=0,z=0、たかさが h）
+function fitModel(src, h){
+    const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    const k = sz.y > 0 ? h / sz.y : 1; m.scale.multiplyScalar(k);
+    m.position.set(-c.x * k, -bb.min.y * k, -c.z * k);
+    const g = new THREE.Group(); g.add(m); return g;
+}
 
+await loadModels();
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = "arebuild-save-v1";
 const REACH = 8, ATTACK_RANGE = 3.4;
@@ -192,6 +211,7 @@ const pGroup = new THREE.Group();
     const l2 = l1.clone(); l2.position.x = 0.13; pGroup.add(l2); pGroup.userData.legs = [l1, l2];
     const sw = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), mat(0xdfe6ee)); sw.position.set(0.36, 0.85, 0.18); sw.rotation.x = 0.5; pGroup.add(sw); pGroup.userData.sword = sw;
 })();
+if(MODELS.hero){ pGroup.children.slice().forEach((c) => { c.visible = false; }); pGroup.add(fitModel(MODELS.hero, 1.8)); }   // GLB の 主人公（あれば）
 shade(pGroup, false); scene.add(pGroup);
 
 function collides(x, y, z){ // プレイヤーの はこ（足もと x,y,z）
@@ -217,10 +237,12 @@ function makeSlime(type, x, z){
     const T = SLIME_TYPES[type], grp = new THREE.Group();
     const body = new THREE.Mesh(new THREE.SphereGeometry(T.r, 16, 12), new THREE.MeshStandardMaterial({color: T.color, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.9, emissive: T.color, emissiveIntensity: 0.14}));
     body.scale.y = 0.82; body.position.y = T.r * 0.82; grp.add(body);
+    const mdl = MODELS[type === "king" ? "slime_king" : (type === "green" ? "slime_green" : "slime")] || MODELS.slime;
+    if(mdl){ body.material.visible = false; const f = fitModel(mdl, T.r * 2 / 0.82); f.position.y = -T.r; body.add(f); }   // GLB の スライム（あれば）：からだの はねる動きは そのまま つかう
     const eg = new THREE.SphereGeometry(T.r * 0.11, 8, 6), em = new THREE.MeshBasicMaterial({color: 0x15152a});
     const e1 = new THREE.Mesh(eg, em); e1.position.set(-T.r * 0.34, T.r * 0.95, T.r * 0.82); grp.add(e1);
     const e2 = e1.clone(); e2.position.x = T.r * 0.34; grp.add(e2);
-    if(type === "king"){ const cr = new THREE.Mesh(new THREE.ConeGeometry(T.r * 0.35, T.r * 0.5, 4), new THREE.MeshLambertMaterial({color: 0xffd23a})); cr.position.y = T.r * 1.75; grp.add(cr); }
+    if(type === "king" && !MODELS.slime_king){ const cr = new THREE.Mesh(new THREE.ConeGeometry(T.r * 0.35, T.r * 0.5, 4), new THREE.MeshLambertMaterial({color: 0xffd23a})); cr.position.y = T.r * 1.75; grp.add(cr); }
     shade(grp, false); scene.add(grp);
     const m = {type, T, grp, body, x, z, y: world.surfaceY(Math.floor(x), Math.floor(z)), vy: 0, hp: T.hp, vx: 0, vz: 0, wander: Math.random() * 6, dir: Math.random() * 6.28, hop: Math.random() * 3, cool: 0, hurt: 0, kx: 0, kz: 0};
     monsters.push(m); return m;
@@ -707,7 +729,7 @@ function start(){
     $("loading").hidden = true;
 }
 function screenOf(x, y, z){ const v = new THREE.Vector3(x, y, z).project(camera); return {x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight}; }
-window.AREBUILD = {dbg: () => ({sh: renderer.shadowMap.enabled, cs: sun.castShadow, ms: sun.shadow.mapSize.x, map: !!sun.shadow.map, pos: sun.position.toArray(), tgt: sun.target.position.toArray(), q: qLevel, comp: !!composer, int: sun.intensity}), setClock: (v) => { tClock = v; }, setQ: (q) => { qLevel = q; qAuto = false; applyQuality(); }, screenOf, S, world, player, monsters, get rooms(){ return rooms; }, cam, doAction: onAction, pick: pickRay, craft, level, checkRooms, rebuild: rebuildChunks, afterEdit};
+window.AREBUILD = {engine, World, dbg: () => ({sh: renderer.shadowMap.enabled, cs: sun.castShadow, ms: sun.shadow.mapSize.x, map: !!sun.shadow.map, pos: sun.position.toArray(), tgt: sun.target.position.toArray(), q: qLevel, comp: !!composer, int: sun.intensity}), setClock: (v) => { tClock = v; }, setQ: (q) => { qLevel = q; qAuto = false; applyQuality(); }, screenOf, S, world, player, monsters, get rooms(){ return rooms; }, cam, doAction: onAction, pick: pickRay, craft, level, checkRooms, rebuild: rebuildChunks, afterEdit};
 applyQuality();
 start();
 requestAnimationFrame(frame);
