@@ -115,7 +115,7 @@ export function makeLinks(ro, force){
     for(let i = 1; i < ro.length; i++){
         const B = ro[i], A = ro[i - 1]; if(!isKit(B)) continue;
         let t = typeof force === "number" ? force : (() => { const r = Math.random(); return r < .42 ? 1 : r < .8 ? 2 : 0; })();
-        if(t === 2 && !SKYOK.has(B)) t = 1;
+        if(t === 2 && (!SKYOK.has(B) || !SKYOK.has(A))) t = 1;   // 「そらから まいおりる」は、まえの へやも「そらへ とびだせる」へやの ときだけ（ふつうの へやから いきなり うかんで はじまるのを やめた。かわりに バックの つなぎ：まえの へやの おわりで ちゃんと よこく する）
         (m[B] = m[B] || {en: 0, ex: 0}).en = t;
         if(t) (m[A] = m[A] || {en: 0, ex: 0}).ex = (t === 2 && !SKYOK.has(A)) ? 0 : t;   // まえの へやが ふつうの へや（コーヒーカップ など）でも、おわりで うしろむきに なって つなぐ（2026-12-19：とつぜん バックに なって いた）
     }

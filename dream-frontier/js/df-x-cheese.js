@@ -150,8 +150,8 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
-        if(t >= QT && R.V) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y + .05, z: V2.z, yaw: V2.yaw + V2.psi, pit: 0}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
-        const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y + .05 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj}); };
+        if(t >= QT && R.V) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s)}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
+        const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y - .02 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj, rx: -slopeAt(V.s)}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
         const spk = (w) => R.cap && T < R.cap.until && R.cap.who === w;
@@ -237,6 +237,8 @@ const PAL = {fire: [1, .35, .1], heat: [1, .15, .08], spin: [.72, .42, 1], ice: 
 const statKind = (R) => STK[(R && R.st) | 0] || "fire";
 function setStat(R){ const n = (R.st | 0), d = LINES["st" + n][2]; T4.fire0 = 15.6 + (n === 0 ? 3.0 : Math.max(2.4, d - 1.9)); T4.fire1 = T4.fire0 + 3; }                                                                       // フォンデュ：ねこの おたまの うずまき
 const yo3 = (u) => u < T3.fall0 ? 0 : u < T3.bot ? -9 * Math.pow((u - T3.fall0) / (T3.bot - T3.fall0), 2) : u < T3.rise0 ? -9 + .1 * Math.sin((u - T3.bot) * 3) : -9 * (1 - ease((u - T3.rise0) / (T3.rise1 - T3.rise0)));
+// レールの のぼり・くだりの かたむき（のぼりが プラス）。ジープの タイヤが レールから うかない ように、車体も おなじだけ かたむける
+function slopeAt(sv){ if(!(sv >= 0)) return 0; const P = RP.P, a = P.at(Math.max(0, sv - 1.2)), b = P.at(Math.min(P.total - .01, sv + 1.2)); return Math.atan2(b[1] - a[1], Math.max(.05, Math.hypot(b[0] - a[0], b[2] - a[2]))); }
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
     if(rt >= 0){ k = FIN; for(const i of R.ro) if(rt < R.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - R.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.eb[k] - RP.sb[k]) * prog(k, tau); }
@@ -682,7 +684,7 @@ function gags(g, R, D, V, T){
         for(let i = 0; i < 4; i++){ const p = pp(sb + (.12 + i * .22) * sl, (i % 2 ? -1 : 1) * 4.6, 5); D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (i % 2 ? -1 : 1) * .9, sx: 1.4, sy: 1.4, sz: 1.4}); }
         for(let i = 0; i < 3; i++){ const p = pp(sb + (.2 + i * .28) * sl, 0, 9.4); D.push({m: "ch_hammer", x: p.x, y: p.y, z: p.z, yaw: p.yaw, rx: Math.sin(T * 2 + i * 1.6) * .9, sx: 1.3, sy: 1.3, sz: 1.3}); }
         // しゃべる 石像（10パターン）：ほのお・あつさ・まわれ・こおり・きょだいチーズ。 いたずらネズミが あたまの うえで チーズを かかえて ひとり しゃべる
-        { const hs = RP.sb[4] + sl * prog(4, .4), st = pp(hs + 11.5, -3.9, 0), yw = Math.atan2(V.x - st.x, V.z - st.z), fx = Math.sin(yw), fz = Math.cos(yw), f0 = T4.fire0, f1 = T4.fire1, K = statKind(R), pc = PAL[K];
+        { const hs = RP.sb[4] + sl * prog(4, .4), st = pp(hs + 11.5, -7.6, 0), yw = Math.atan2(V.x - st.x, V.z - st.z), fx = Math.sin(yw), fz = Math.cos(yw), f0 = T4.fire0, f1 = T4.fire1, K = statKind(R), pc = PAL[K];
             const warn = clamp((u - (f0 - 1.6)) / 1.2, 0, 1) * (1 - clamp((u - f1) / 1.2, 0, 1)), I = u > f0 && u < f1 ? Math.sin(clamp((u - f0) / (f1 - f0), 0, 1) * Math.PI) : 0, mx = st.x + fx * 2.1, mz = st.z + fz * 2.1, my = 6.7;
             D.push({m: "ch_statue", x: st.x, y: 0, z: st.z, yaw: yw, sx: 1, sy: 1, sz: 1});
             for(const sd of [-1, 1]) D.push({s: "glow", x: st.x + fx * 2.0 + fz * sd * .95, y: 8.25, z: st.z + fz * 2.0 - fx * sd * .95, w: .8 + warn * .9 + I * .6, h: .8 + warn * .9 + I * .6, c: pc, a: .45 + .5 * warn});   // 目が ひかる
