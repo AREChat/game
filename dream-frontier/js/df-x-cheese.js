@@ -7,7 +7,8 @@ import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip, TI
 import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
-import {aheadDynTimed, behindDynTimed} from "./df-ahead.js";
+import {beatFx} from "./df-x-cheese-beat.js";
+import {aheadDynTimed, behindDynTimed, aheadCount, behindCount, AHEAD_DT} from "./df-ahead.js";
 import {waitMinutes, started, record, fmtWait} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER} from "./df-x-cheese-art.js";
@@ -154,9 +155,11 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
+        if(t >= QT && R.V && isNorm(R.V.k) && R.ro){ const ix = R.ro.indexOf(R.V.k) - 1; if(ix >= 0) beatFx(g, R, D, Object.assign({}, R.V, {yaw: R.V.yaw + (R.V.psi || 0)}), T, ix * 30 + (t - QT - BT - R.tS[R.V.k])); }   // 曲に あわせた みせば（1エリア 4〜5こ）
         if(t >= QT && R.V){
             // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）。 そらの へやでは ふうせんも つける。 まえ・うしろの りょうほう
-            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; if(off !== 0 && (LG[V2.k] || V2.k) === 7 && V2.u > P7.pass - .8) return null;   /* 2026-12-20：みっつの とびら：まえ・うしろの 車は、とびらの かべを すぎる ところで 見せない（とびらが とじている あいだに すりぬけて 見えた） */ return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
+            { const no = []; for(let q = 1; q <= aheadCount(R); q++) no.push(AHEAD_DT * q); for(let q = 1; q <= behindCount(R); q++) no.push(-AHEAD_DT * q); R._nbOff = no; }   /* 2026-12-20：まえ・うしろの 車の ぶんも、みっつの とびらを ひらく（とびらの かべで すりぬけて 見えた） */
+            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; if(off !== 0 && (LG[V2.k] || V2.k) === 7 && V2.u > P7.pass - .8 && (LG[R.V.k] || R.V.k) !== 7) return null;   /* 2026-12-20：みっつの とびら：まえ・うしろの 車は、とびらの かべを すぎる ところで 見せない（とびらが とじている あいだに すりぬけて 見えた） */ return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
             const op = {model: "ch_jeep", deco: (D2, g2, p) => { if(p.sky) skyBalloons(D2, g2.t, p.x, p.y, p.z, p.u); }};
             aheadDynTimed(g, R, D, stAt, op); behindDynTimed(g, R, D, stAt, op);
         }
@@ -212,15 +215,17 @@ export const cheese = {
     }
 };
 
-// BGM（2026-12-20）：まちれつ・のりこみ・さいしょの チーズ（0）・フィナーレ＝クシコス・ポスト（cheeseq。まちれつと おなじ 曲）／ふつうの エリア（8こ）＝cheeseride（4ふん）。 1エリア 30びょう（2026-12-20：31→30）＝曲 30びょう ちょうど（エリアごとに 30びょう×ばんめ から ながす）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
+// BGM（2026-12-20）：まちれつ・のりこみ・さいしょの チーズ（0）・フィナーレ＝クシコス・ポスト（cheeseq。まちれつと おなじ 曲）／ふつうの エリア（8こ）＝cheeseride（4ふん・1きょく ぶっとおし）。 1エリア 30びょう×8 ＝ 240びょう ＝ 曲の ながさ ぴったり／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
 function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/" + NR + " " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
-const musicFor = (k, R) => k === 11 || k === 12 ? "cheeseseason" : (k === FIN || k <= 0) ? "cheeseq" : "cheeseride" + Math.min(8, Math.max(1, R.ro.indexOf(k)));   // 11・12＝きせつ
-// ふつうの エリアごとに、そのエリア ようの 30びょうの 曲（cheeseride1〜8）を ながす。 エリアの おわりぎわ（29.3びょう）に こうかおん（つなぎ）だけ いれる
+const musicFor = (k, R) => k === 11 || k === 12 ? "cheeseseason" : (k === FIN || k <= 0) ? "cheeseq" : "cheeseride";   // 11・12＝きせつ
+// 8エリアの あいだ、4ふんの 曲（cheeseride）を 1きょくで ながす（のこり・ずれは bgmSync で あわせる）。 エリアの おわりぎわ（29.3びょう）に こうかおん（つなぎ）だけ いれる
 function rideBgm(g, R, t){
     try{
-        const k = R.V.k; if(!isNorm(k)) return;
+        const k = R.V.k; if(k === 0 && !R.bgP){ R.bgP = true; Snd.bgmPre("cheeseride"); }
+        if(!isNorm(k)) return;
         const idx = R.ro.indexOf(k) - 1, ur = t - QT - BT - R.tS[k]; if(idx < 0) return;
-        if(R.bgA !== idx){ R.bgA = idx; R.bgG = false; if(idx < 7) Snd.bgmPre("cheeseride" + (idx + 2)); }
+        Snd.bgmSync && Snd.bgmSync("cheeseride", idx * 30 + ur);   // 4ふんの 1きょく（240びょう）＝ 30びょう×8エリア ぴったり。 とちゅうで きらない
+        if(R.bgA !== idx){ R.bgA = idx; R.bgG = false; }
         if(ur >= 29.3 && !R.bgG){ R.bgG = true; g.sfx("whoosh"); setTimeout(() => { try{ g.sfx("sparkle"); }catch(_e){} }, 350); }
     }catch(_e){}
 }

@@ -153,15 +153,17 @@ function doors(C, g, R, D, V, T){
     // かべ・わく・とびら
     const wl = []; for(let j = 0; j < 3; j++){ const a1 = Math.min(...lats) - 8.7 - 9 * j, a2 = Math.max(...lats) + 8.7 + 9 * j; if(Math.abs(a1) < 27) wl.push(a1); if(Math.abs(a2) < 27) wl.push(a2); }
     for(const lat of wl){ const p = pp(sW, lat, 0); D.push({m: "ch_dwallp", x: p.x, y: 0, z: p.z, yaw: face(p), sx: 1, sy: 1, sz: 1}); }
+    let nb = 0; for(const o of R._nbOff || []){ const un = u + o * 1.2; nb = Math.max(nb, sm((un - (P7.pass - 5.5)) / 1.1) * (1 - sm((un - (P7.pass + 2.2)) / .8))); }   // ほかの 車の くるじかん（1びょう＝へやの ものさし 1.2）
     for(let i = 0; i < 3; i++){
         const lat = lats[i], pf = pp(sW, lat, 0), ph = pp(sW, lat - 3, 0);
         D.push({m: "ch_dframe", x: pf.x, y: 0, z: pf.z, yaw: face(pf)});
         let op = 0;
         if(i === dr){ const o = sm((u - P7.open) / 1.1), c = dr === 2 ? 0 : sm((u - P7.shut) / .5); op = 1.75 * o * (1 - c); }
         else if(i === 2 && dr !== 2){ op = 1.75 * sm((u - P7.cen) / 1.3); }   // はずれの あと：ほんものの とびら（まんなか）が ひらく
+        if(i === 2 && nb > 0) op = Math.max(op, 1.75 * nb);   // まえ・うしろの 車が とおる ときも、ほんものの とびらが ひらく
         D.push({m: "ch_dleaf" + i, x: ph.x, y: 0, z: ph.z, yaw: face(ph) + op});
         // あかりの ランプ
-        const lit = u < P7.pick ? (u > P7.spot0 && Math.floor((u - P7.spot0) / .5) % 3 === i) : (i === dr || (dr !== 2 && i === 2 && u > P7.cen)), hi = u >= P7.pick && (i === dr || (dr !== 2 && i === 2 && u > P7.cen));
+        const lit = (i === 2 && nb > .05) || (u < P7.pick ? (u > P7.spot0 && Math.floor((u - P7.spot0) / .5) % 3 === i) : (i === dr || (dr !== 2 && i === 2 && u > P7.cen))), hi = u >= P7.pick && (i === dr || (dr !== 2 && i === 2 && u > P7.cen));
         glow(D, pf.x, 11.7, pf.z, 1.3 + (lit ? .6 : 0), 1.3 + (lit ? .6 : 0), rgb[i], lit ? .95 : .3);
         if(lit && u > P7.spot0 - .3 && (u < P7.shut + 1.5 || (i === 2 && dr !== 2))){ const pc = pp(sW - 3, lat, 0); glow(D, pc.x, 4.8, pc.z, 8, 10.5, rgb[i], (hi ? .3 : .22) + (hi ? .1 * sn(T * 9) : 0)); }   // スポットライト
     }
