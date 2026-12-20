@@ -2,7 +2,7 @@
 //  まち時間が 5ふん いじょう のとき、じぶんの 30m まえ・60m まえ・90m まえ を ほかの おきゃくさんが のっている
 //  （「ひとりじめ」に みえないように）。まち時間が ながい ほど、まえに ならぶ だい数が ふえる。
 //  どの のりものも「いま じぶんが いる みちのり s から、いくつ まえに いるか」を 出せる さえあれば つかえる：
-//    aheadDyn(g, R, D, poseAt)   poseAt(offsetメートル) → {x, y, z, yaw, pit} か null（そこに みちが ない）
+//    aheadDyn(g, R, D, poseAt)（2026-12-20：うしろの のりものも だす。 poseAt(マイナスの きょり) は みちが なければ null）   poseAt(offsetメートル) → {x, y, z, yaw, pit} か null（そこに みちが ない）
 //  ・ふつうの のりもの（ライドの かたちは 変えない）。ガイド用の 絵・声には さわらない。
 import {waitMinutes, started} from "./df-wait.js";
 export const AHEAD_MIN = 5;          // この まち時間（ふん）いじょうで 出す
@@ -47,6 +47,18 @@ export function aheadDyn(g, R, D, poseAt, opt){
         E[k] = e;
         const p = poseAt(base + e, k); if(!p) continue;
         placed.push(p); pushCar(D, g, p, k, opt);
+    }
+    // 2026-12-20：うしろにも のりものが いる（チーズいせきと おなじ。まち時間 15ふん〜＝2だい／それまでは 1だい）。 みちが ない ばしょ（のりはじめ）では 出ない
+    const nb = n >= 2 ? 2 : 1;
+    for(let j = 1; j <= nb; j++){
+        const kk = 10 + j, base = -AHEAD_GAP * j, clear = (e) => { const p = poseAt(base - e, kk); if(!p) return null; for(const q of placed) if(near(p, q)) return false; return true; };
+        if(clear(0) === null && clear(10) === null) continue;
+        let want = 0; if(clear(0) === false){ for(want = .5; want <= 40; want += .5) if(clear(want) !== false) break; }
+        let e = E[kk] || 0;
+        if(e < want) e = Math.min(want, e + 20 * dt); else if(e > want){ const ne = Math.max(want, e - 4 * dt); if(clear(ne) !== false) e = ne; }
+        E[kk] = e;
+        const p = poseAt(base - e, kk); if(!p) continue;
+        placed.push(p); pushCar(D, g, p, kk, opt);
     }
 }
 // ---- みちのり s で みちを たどる のりもの（makePath の path.at(s) → [x, y, z]）----

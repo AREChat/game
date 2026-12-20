@@ -260,7 +260,7 @@ export const splash = {
               const sx = p.x - Math.cos(p.yaw) * lat + f[0] * .35, sz = p.z + Math.sin(p.yaw) * lat + f[2] * .35, sy = p.y + .22 + f[1] * .35 + (hap ? Math.abs(Math.sin(T * 8 + ph)) * .12 : Math.sin(T * 2 + ph) * .01);
               D.push({m, x: sx, y: sy, z: sz, yaw: p.yaw + (hap ? Math.sin(T * 6 + ph) * .5 : (q.v > 9 ? 0 : Math.sin(T * 1.1 + ph) * .12)), rx: -pit, sx: .66, sy: .66, sz: .66}); } }
         // ---- ほかの おきゃくさんの ボート（まち時間 5ふん いじょう。30m まえ・60m まえ…）----
-        aheadDyn(g, R, D, (off) => { const P0 = path(); if(q.s + off > (P0.total || 1e9) - 3) return null; const p2 = pose(q.s + off + 1.25, 0); return {x: p2.x, y: p2.y, z: p2.z, yaw: p2.yaw, pit: p2.pit}; }, {model: "sp_log", up: -.04});
+        aheadDyn(g, R, D, (off) => { const P0 = path(); if(q.s + off > (P0.total || 1e9) - 3 || q.s + off < 2) return null; const p2 = pose(q.s + off + 1.25, 0); return {x: p2.x, y: p2.y, z: p2.z, yaw: p2.yaw, pit: p2.pit}; }, {model: "sp_log", up: -.04});
         // ---- ピヨ（ボートの あたまに のって ガイド）----
         { const PIYO_F = 1.5, PIYO_U = .26;   // ピヨは ボートの ゆかの いちばん まえ（まえの てすりの てまえ）に ちょこんと。先頭の とりの あたまに うまらず、ちへいせんの うえに つきでない たかさ
           const sp = R.cap && R.cap.who === "piyo" && T < R.cap.until, bt = boatT;   // ひよこは とばない：ボートの あたまの くぼみに ちょこんと すわって（たかさ 1.32→1.0。みきれない ていど）、ゆれは ボートと いっしょ
