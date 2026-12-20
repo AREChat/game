@@ -72,7 +72,7 @@
 
     // ---------- GAS の URL ----------
     var CONFIG = window.ARE_BGM_URL ? "" : (window.ARE_PWA_CONFIG_URL || (location.hostname === "arechat.github.io" ? "https://arechat.github.io/ARE/pwa-config.json" : ""));
-    var LSK = {on: "are_bgm_on", now: "are_bgm_now", vol: "are_bgm_vol", listAt: "are_bgm_listat", st: "are_bgm_st_" + KEY, url: "are_bgm_url"};
+    var LSK = {on: "are_bgm_on", now: "are_bgm_now", vol: "are_bgm_vol", listAt: "are_bgm_listat", st: "are_bgm_st_" + KEY, played: "are_bgm_played_" + KEY, url: "are_bgm_url"};
     function lsGet(k){ try{ return localStorage.getItem(k); }catch(_e){ return null; } }
     function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(_e){} }
     function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(_e){ return null; } }
@@ -209,32 +209,42 @@
         return idbGet("blob", t.id).then(function(rec){
             if(!rec || !rec.blob){ S.bad[t.id] = 1; return loadTrack(i + 1, 0); }
             var a = audio(); revoke();
-            S.idx = i; S.curId = t.id; S.curUrl = URL.createObjectURL(rec.blob); a.src = S.curUrl; a.loop = list.length === 1; applyVol();
+            S.idx = i; S.curId = t.id; S.curUrl = URL.createObjectURL(rec.blob); a.src = S.curUrl; a.loop = list.length === 1; applyVol(); markPlayed(t.id);
             if(seek > 0){ try{ a.currentTime = seek; }catch(_e){} a.addEventListener("loadedmetadata", function f(){ a.removeEventListener("loadedmetadata", f); try{ a.currentTime = seek; }catch(_e){} }); }
             paintPanel();
             return true;
         });
     }
-    // ---------- ランダム再生（2026-12-09）：名前の じゅんに ならべず、シャッフルの「ふくろ」から 1きょくずつ 出す ----------
-    //  ・ふくろの 曲を ぜんぶ ながすまで 同じ 曲は でない／ふくろが からに なって つめなおす ときも、いま ながれている 曲は ふくろに 入れない（つづけて 同じ 曲が ながれない）
+    // ---------- ランダム再生（2026-12-09 → 2026-12-20 作りなおし）：「つかった曲」を きおくして、ぜんぶ つかうまで 同じ曲を ながさない ----------
+    //  ・「つかった曲」は localStorage に ほぞん（ページを きりかえても・アプリを とじても わすれない）。 ふるい 曲から じゅんに ならんだ 名前（id）の 一覧
+    //  ・つぎの 曲は「まだ つかって いない 曲」から ランダム。 ぜんぶ つかったら 記録を まっさらに して（いま ながれている 曲だけ のこす）また はじめから
+    //  ・いま ほぞん ずみの 曲が ぜんぶ つかい終わった けれど、まだ ほぞん中の 曲が のこって いる ときは、いちばん ふるく つかった 曲から ながす（ほぞんが すすめば あたらしい 曲を ながす）
     //  ・はじめの 1きょくも ランダム（いつも 1きょくめから ではない）
-    S.bag = []; S.hist = [];
+    S.hist = [];
+    function playedGet(){ try{ var a = JSON.parse(lsGet(LSK.played) || "[]"); return Array.isArray(a) ? a.filter(function(x){ return typeof x === "string"; }) : []; }catch(_e){ return []; } }
+    function playedSet(a){ lsSet(LSK.played, JSON.stringify(a.slice(-400))); }
+    function markPlayed(id){ if(!id) return; var a = playedGet().filter(function(x){ return x !== id; }); a.push(id); playedSet(a); }
     function pickIdx(){
         var n = S.tracks.length; if(n < 2) return 0;
         var ok = function(i){ var t = S.tracks[i]; return !!t && !S.bad[t.id]; };
-        var bag = S.bag.filter(function(i){ return i < n && i !== S.idx && ok(i); });
-        if(!bag.length){
-            for(var i = 0; i < n; i++) if(i !== S.idx && ok(i)) bag.push(i);
-            for(var k = bag.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)), t = bag[k]; bag[k] = bag[j]; bag[j] = t; }
+        var cand = []; for(var i = 0; i < n; i++) if(i !== S.idx && ok(i)) cand.push(i);
+        if(!cand.length) return S.idx;
+        var pl = playedGet(), at = {}; pl.forEach(function(id, k){ at[id] = k; });
+        var fresh = cand.filter(function(i){ return !(S.tracks[i].id in at); });
+        if(!fresh.length){
+            var pending = S.want.some(function(t){ return !(t.id in at) && allowed(t) && !S.bad[t.id]; });     // まだ ほぞん中で ながせない 曲が ある
+            if(pending){ cand.sort(function(a, b){ return at[S.tracks[a].id] - at[S.tracks[b].id]; }); return cand[0]; }
+            var cur = S.tracks[S.idx]; playedSet(cur ? [cur.id] : []);       // ぜんぶ つかった：まっさらに もどす
+            fresh = cand;
         }
-        var pick = bag.shift(); S.bag = bag; return pick === undefined ? S.idx : pick;
+        return fresh[Math.floor(Math.random() * fresh.length)];
     }
     var ready = null;          // さいしょの 曲の じゅんび（ゆびを さわった しゅんかんに すぐ play できるように）
     function prepare(){
         if(ready || !S.tracks.length) return ready;
         var st = null; try{ st = JSON.parse(ssGet(LSK.st) || "null"); }catch(_e){}
         if(!st){ try{ var ls = JSON.parse(lsGet(LSK.st) || "null"); if(ls && Date.now() - (ls.at || 0) < 30 * 60 * 1000) st = ls; }catch(_e){} }
-        var i = S.tracks.length > 1 ? Math.floor(Math.random() * S.tracks.length) : 0, seek = 0; if(st && S.tracks[st.i] && S.tracks[st.i].id === st.id){ i = st.i; seek = st.t || 0; }
+        var i = 0, seek = 0; if(S.tracks.length > 1){ S.idx = -1; i = pickIdx(); S.idx = 0; } if(st && st.id){ var si = -1; for(var q = 0; q < S.tracks.length; q++) if(S.tracks[q].id === st.id){ si = q; break; } if(si >= 0){ i = si; seek = st.t || 0; } }
         ready = loadTrack(i, seek);
         return ready;
     }
@@ -367,15 +377,18 @@
             // 通信量を おさえたい 設定（Save-Data）のときは さいしょの 1曲だけ
             var saver = false; try{ saver = !!(navigator.connection && navigator.connection.saveData); }catch(_e){}
             if(saver && tracks.length) return paintPanel();
+            for(var q = todo.length - 1; q > 0; q--){ var r2 = Math.floor(Math.random() * (q + 1)), tmp = todo[q]; todo[q] = todo[r2]; todo[r2] = tmp; }   // ほぞんの じゅんも ランダム（いつも おなじ 曲から ほぞん → 1曲めばかり ながれる のを ふせぐ）
             var chain = Promise.resolve();
             todo.forEach(function(t){ chain = chain.then(function(){ if(saver && S.tracks.length) return; S.dl = {title: t.title, p: 0}; paintPanel(); return downloadTrack(t, function(p){ S.dl = {title: t.title, p: p}; paintPanel(); }).then(function(ok){ if(ok){ return idbGet("blob", t.id).then(function(rec){ if(rec) addTrack(t); }); } }); }); });
             return chain.then(function(){ S.dl = null; paintPanel(); });
         });
     }
+    // 1曲しか ほぞんできて いない あいだは くりかえす。 ふえたら すぐ くりかえしを やめて、つぎの 曲へ すすむ（2026-12-20：1曲めが ずっと ループする ふぐあいの しゅうせい）
+    function fixLoop(){ try{ if(S.a) S.a.loop = S.tracks.length === 1; }catch(_e){} }
     function setTracks(list){
         var curId = S.curId; S.tracks = list.filter(allowed); S.dead = false; ready = null;
         if(curId){ var k = S.tracks.map(function(t){ return t.id; }).indexOf(curId); if(k >= 0) S.idx = k; }
-        refreshOwner(); paintBtn(); paintPanel();
+        fixLoop(); refreshOwner(); paintBtn(); paintPanel();
     }
     function addTrack(t){
         if(!allowed(t)) return;
@@ -386,7 +399,7 @@
         var cur = S.curId; S.tracks.splice(pos, 0, t); S.dead = false;
         if(cur){ var k = S.tracks.map(function(x){ return x.id; }).indexOf(cur); if(k >= 0) S.idx = k; }
         if(S.tracks.length === 1){ ready = null; }
-        refreshOwner(); paintBtn(); paintPanel();
+        fixLoop(); refreshOwner(); paintBtn(); paintPanel();
     }
     // 一覧から きえた 曲・古くなった 曲を けす（ほかの ゲームの 分は のこす）
     function gc(){
@@ -510,8 +523,8 @@
                 var playing = S.own && S.a && !S.a.paused && !S.paused;
                 S.curId = ""; ready = null; revoke();
                 if(S.a){ try{ S.a.pause(); S.a.removeAttribute("src"); S.a.load(); }catch(_e){} }
-                S.started = false; S.idx = 0;
-                if(playing && S.tracks.length) return loadTrack(0, 0).then(function(ok){ if(ok && S.own){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); S.started = true; } });
+                S.started = false; S.idx = -1; var pk = S.tracks.length > 1 ? pickIdx() : 0; S.idx = 0;
+                if(playing && S.tracks.length) return loadTrack(pk, 0).then(function(ok){ if(ok && S.own){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); S.started = true; } });
             }
         });
     }
