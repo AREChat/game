@@ -7,11 +7,12 @@ import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, lookTip} fr
 import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
-import {aheadDynTimed} from "./df-ahead.js";
+import {aheadDynTimed, behindDynTimed} from "./df-ahead.js";
 import {waitMinutes, started, record} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER} from "./df-x-cheese-art.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
+import {LG} from "./df-x-cheese-plusart.js";
 import {ZONES} from "./df-data.js";
 import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks, exitBack, exitPsi} from "./df-x-cheese-kits.js";
 import {propReady} from "./df-props.js";
@@ -92,7 +93,7 @@ export const cheese = {
     build(K){ layoutRooms(null); RP = null; ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
-        seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
@@ -152,8 +153,13 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
-        if(t >= QT && R.V) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s)}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
-        const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y - .02 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj, rx: -slopeAt(V.s)}); };
+        if(t >= QT && R.V){
+            // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）。 そらの へやでは ふうせんも つける。 まえ・うしろの りょうほう
+            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
+            const op = {model: "ch_jeep", deco: (D2, g2, p) => { if(p.sky) skyBalloons(D2, g2.t, p.x, p.y, p.z, p.u); }};
+            aheadDynTimed(g, R, D, stAt, op); behindDynTimed(g, R, D, stAt, op);
+        }
+        const jeepAt = (V, yj, mdl) => { D.push({m: mdl || "ch_jeep", x: V.x, y: V.y - .02 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj, rx: -slopeAt(V.s)}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
         const spk = (w) => R.cap && T < R.cap.until && R.cap.who === w;
@@ -189,7 +195,7 @@ export const cheese = {
             return;
         }
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi;
-        jeepAt(V, yj); seat("ch_boy", V, yj, 1, spk("gaku")); seat("ch_girl", V, yj, -1, spk("mimi"));
+        jeepAt(V, yj, "ch_jeepo"); seat("ch_boy", V, yj, 1, spk("gaku")); seat("ch_girl", V, yj, -1, spk("mimi"));
         gags(g, R, D, V, T); boulderDraw(D, V, T);
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
@@ -241,6 +247,10 @@ function setStat(R){ const n = (R.st | 0), d = LINES["st" + n][2]; T4.fire0 = 15
 const yo3 = (u) => u < T3.fall0 ? 0 : u < T3.bot ? -9 * Math.pow((u - T3.fall0) / (T3.bot - T3.fall0), 2) : u < T3.rise0 ? -9 + .1 * Math.sin((u - T3.bot) * 3) : -9 * (1 - ease((u - T3.rise0) / (T3.rise1 - T3.rise0)));
 // レールの のぼり・くだりの かたむき（のぼりが プラス）。ジープの タイヤが レールから うかない ように、車体も おなじだけ かたむける
 function slopeAt(sv){ if(!(sv >= 0)) return 0; const P = RP.P, a = P.at(Math.max(0, sv - 1.2)), b = P.at(Math.min(P.total - .01, sv + 1.2)); return Math.atan2(b[1] - a[1], Math.max(.05, Math.hypot(b[0] - a[0], b[2] - a[2]))); }
+// そらの へやで、のりものを もちあげる ふうせん（じぶんの ジープも ほかの のりものも おなじ）。 ひとつ われたら のこりも そのまま
+function skyBalloons(D, T, x0, y0, z0, u){
+    for(let i = 0; i < 5; i++){ if(i === 2 && u > P10.pop0) continue; const a = i / 5 * TAU + .4, bob = Math.sin(T * 1.3 + i) * .18, x = x0 + Math.cos(a) * 1.5, z = z0 + Math.sin(a) * 1.5; D.push(SPR({m: "ch_bal", x, y: y0 + 3.6 + bob + (i % 2) * .3, z, yaw: T * .3 + i, sx: 2.8, sy: 2.8, sz: 2.8}, "ch_bal" + (i % 3), "c")); }
+}
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
     if(rt >= 0){ k = FIN; for(const i of R.ro) if(rt < R.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - R.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.eb[k] - RP.sb[k]) * prog(k, tau); }

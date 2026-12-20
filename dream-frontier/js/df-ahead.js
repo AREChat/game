@@ -21,6 +21,7 @@ const FWD = (yaw) => [Math.sin(yaw), Math.cos(yaw)], RGT = (yaw) => [-Math.cos(y
 export function pushCar(D, g, p, k, opt){
     const T = g.t, o = opt || {}, f = FWD(p.yaw), r = RGT(p.yaw), pit = p.pit || 0, up = o.up || 0, model = o.model || "ahcar" + (k % 3), sc = o.sc || 1;
     D.push({m: model, x: p.x, y: p.y + up, z: p.z, yaw: p.yaw, rx: -pit, sx: sc, sy: sc, sz: sc});
+    if(o.deco) o.deco(D, g, p, k);   // そらの へやの ふうせん など、のりものに くっつく かざり
     if(o.noRiders) return;
     const SS = o.seats || SEATS;
     for(let i = 0; i < SS.length; i++){
@@ -72,5 +73,25 @@ export function aheadDynTimed(g, R, D, stateAt, opt){
         E[k] = e;
         const p = stateAt(base + e, k); if(!p) continue;
         placed.push(p); pushCar(D, g, p, k, o);
+    }
+    R._ahPlaced = placed.filter((q) => q !== me);
+}
+
+// ---- うしろの のりもの（2026-12-20）：「すこし まえの じかんの じぶん」が うしろに ついてくる ----
+//  まえの のりもの（aheadDynTimed）と おなじ しくみで、じかんを おくらせる。 かさなる ときは もっと うしろへ ずらす（ふんわり）。
+export function behindCount(R){ const n = aheadCount(R); return n ? (n >= 2 ? 2 : 1) : 0; }
+export function behindDynTimed(g, R, D, stateAt, opt){
+    const n = behindCount(R); if(!n || !stateAt) return;
+    const o = R.ahEmpty ? Object.assign({}, opt, {noRiders: true}) : (opt || {}), dt0 = o.dt || AHEAD_DT, me = stateAt(0, 0), front = R._ahPlaced || [], T = g.t, E = R._ahE3 || (R._ahE3 = []), dt = Math.max(0, Math.min(.1, T - (R._ahT3 === undefined ? T : R._ahT3))); R._ahT3 = T;
+    const placed = (me ? [me] : []).concat(front);
+    for(let k = 1; k <= n; k++){
+        const base = -dt0 * k, clear = (e) => { const p = stateAt(base - e, 10 + k); if(!p) return null; for(const q of placed) if(near(p, q)) return false; return true; };
+        let want = 0; if(clear(0) === false){ for(want = .25; want <= 25; want += .25) if(clear(want) !== false) break; }
+        let e = E[k] || 0;
+        if(e < want) e = Math.min(want, e + 8 * dt);
+        else if(e > want){ const ne = Math.max(want, e - 3 * dt); if(clear(ne) !== false) e = ne; }
+        E[k] = e;
+        const p = stateAt(base - e, 10 + k); if(!p) continue;
+        placed.push(p); pushCar(D, g, p, 10 + k, o);
     }
 }

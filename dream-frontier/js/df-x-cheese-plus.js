@@ -142,13 +142,17 @@ export function plusGags(C, k, g, R, D, V, T){
     else if(lk === 12) forest(C, g, R, D, V, T);
 }
 
+// 3つの とびら（0＝ねこ・1＝ねずみの パーティ・2＝ほんもの）の よこの ならび方（ジープの いる ところが 0）。 ほんものは いつも ジープの まえ。
+//  まんなか／ひだりはし／みぎはし の 3つの かたち × ねこ・ねずみの いれかえ ＝ 6とおり（2026-12-20）
+export const DOOR_LAYOUT = [[-9, 9, 0], [9, -9, 0], [9, 18, 0], [18, 9, 0], [-18, -9, 0], [-9, -18, 0]];
 function doors(C, g, R, D, V, T){
     const {pp, sAt, Cat, Mouse, stars} = C, u = V.u, dr = R.dr | 0, sW = sAt(7, P7.hold0) + P7.ahead, face = (p) => p.yaw + Math.PI;
-    const lats = [-9, 9, 0], cols = ["#ff7a9a", "#ffb83a", "#5ab8ff"], rgb = [[1, .45, .6], [1, .75, .2], [.4, .72, 1]];
+    const lats = DOOR_LAYOUT[R.dl | 0] || DOOR_LAYOUT[0], cols = ["#ff7a9a", "#ffb83a", "#5ab8ff"], rgb = [[1, .45, .6], [1, .75, .2], [.4, .72, 1]];
     // ゆかの タイルが ジープの まえで じゅんばんに ひかる
     { const base = Math.floor(V.s / 4) * 4; for(let q = -1; q < 7; q++){ const sP = base + q * 4; for(const sz of [-1, 0, 1]){ const p = pp(sP, sz * 3.4, .08), on = ((q + sz + Math.floor(T * 2)) % 3 + 3) % 3 === 0; glow(D, p.x, p.y, p.z, 2.4, 2.4, on ? [1, .8, .95] : [.7, .55, .9], on ? .5 : .16); } } }
     // かべ・わく・とびら
-    for(const lat of [-17.7, 17.7, -26.7, 26.7]){ const p = pp(sW, lat, 0); D.push({m: "ch_dwallp", x: p.x, y: 0, z: p.z, yaw: face(p), sx: 1, sy: 1, sz: 1}); }
+    const wl = []; for(let j = 0; j < 3; j++){ const a1 = Math.min(...lats) - 8.7 - 9 * j, a2 = Math.max(...lats) + 8.7 + 9 * j; if(Math.abs(a1) < 27) wl.push(a1); if(Math.abs(a2) < 27) wl.push(a2); }
+    for(const lat of wl){ const p = pp(sW, lat, 0); D.push({m: "ch_dwallp", x: p.x, y: 0, z: p.z, yaw: face(p), sx: 1, sy: 1, sz: 1}); }
     for(let i = 0; i < 3; i++){
         const lat = lats[i], pf = pp(sW, lat, 0), ph = pp(sW, lat - 3, 0);
         D.push({m: "ch_dframe", x: pf.x, y: 0, z: pf.z, yaw: face(pf)});
@@ -165,12 +169,12 @@ function doors(C, g, R, D, V, T){
     const open0 = P7.open;
     if(dr === 0){   // ねこの おおきな かお：ばあー！
         const e = sm((u - open0 - .2) / .5) * (1 - sm((u - P7.shut + .2) / .6));
-        if(e > .01){ const p = pp(sW + 2.8, -9, 0); Cat(D, p.x, -3.2 + 4.2 * e + Math.abs(sn(T * 7)) * .12, p.z, p.yaw + Math.PI, 1.55, false, [1, 1]); stars(D, p.x, 5.8, p.z, T, 6, 1.6, .5);
+        if(e > .01){ const p = pp(sW + 2.8, lats[0], 0); Cat(D, p.x, -3.2 + 4.2 * e + Math.abs(sn(T * 7)) * .12, p.z, p.yaw + Math.PI, 1.55, false, [1, 1]); stars(D, p.x, 5.8, p.z, T, 6, 1.6, .5);
             for(let q = 0; q < 12; q++){ const a = q / 12 * TAU, tt = (u - open0) % 3; star(D, p.x + cs(a) * 1.4 * (tt + .4), 2.4 + sn(a) * 1.4 * (tt + .4) - tt * tt * .6, p.z + sn(a) * .6, .5, RAIN[q % 4], Math.max(0, 1 - tt / 2.6) * e); } }
     } else if(dr === 1){   // ねずみの パーティー
         const e = sm((u - open0 - .2) / .6) * (1 - sm((u - P7.shut - 2) / .6) * 0);   // パーティーは とびらの むこうに のこる
-        if(e > .01){ const p = pp(sW + 4.2, 9, 0); D.push({m: "ch_table", x: p.x, y: 0, z: p.z, yaw: p.yaw, sx: .85 * e, sy: .85 * e, sz: .85 * e});
-            for(let q = 0; q < 6; q++){ const a = q / 6 * TAU + T * .5, r = 3.4, m = pp(sW + 4.2 + cs(a) * r * .8, 9 + sn(a) * r, 0); Mouse(D, m.x, Math.abs(sn(T * 8 + q * 1.3)) * .55 * e, m.z, a + Math.PI, 1.05 * e); glow(D, m.x, 2.2 + Math.abs(sn(T * 8 + q)) * .6, m.z, .6, .6, RAIN[q % 4], .5 * e); }
+        if(e > .01){ const p = pp(sW + 4.2, lats[1], 0); D.push({m: "ch_table", x: p.x, y: 0, z: p.z, yaw: p.yaw, sx: .85 * e, sy: .85 * e, sz: .85 * e});
+            for(let q = 0; q < 6; q++){ const a = q / 6 * TAU + T * .5, r = 3.4, m = pp(sW + 4.2 + cs(a) * r * .8, lats[1] + sn(a) * r, 0); Mouse(D, m.x, Math.abs(sn(T * 8 + q * 1.3)) * .55 * e, m.z, a + Math.PI, 1.05 * e); glow(D, m.x, 2.2 + Math.abs(sn(T * 8 + q)) * .6, m.z, .6, .6, RAIN[q % 4], .5 * e); }
             for(let q = 0; q < 30; q++){ const f = (T * .35 + q * .137) % 1, a = q * 2.1; star(D, p.x + cs(a) * 4, 8.5 - f * 8, p.z + sn(a) * 3.4, .34, RAIN[q % 4], .9 * e * sn(f * 3.14)); } }
     } else {   // チーズの たき（とびらの りょうがわ）：ジープは まんなかを とおる
         const e = sm((u - (dr === 2 ? open0 : P7.cen) - .1) / .8);   // だいせいかいは すぐ／はずれの ときは ほんものの とびらが ひらいてから
@@ -202,13 +206,13 @@ function drum(C, g, R, D, V, T){
             for(let q = 0; q < 6; q++) glow(D, p.x - sn(p.yaw) * (.8 + q * .4), .3 + q % 2 * .2, p.z - cs(p.yaw) * (.8 + q * .4), 1.0 + q * .15, .5, [1, .95, .8], .35 - q * .05);
         } else if(tr < 5.2){   // ころんで ごろごろ → めを まわす
             const t1 = clamp(tr / .9, 0, 1);
-            const sc = sAt(8, P8.trip) + 13 + 1.6 * ease(t1), lat = 5.4 * ease(clamp(tr / 1.1, 0, 1)), p = pp(sc, lat, 0), spinA = t1 < 1 ? tr * 11 : 0;
+            const sc = sAt(8, P8.trip) + 13 + 1.6 * ease(t1), lat = 4.5 * ease(clamp(tr / 1.1, 0, 1)), p = pp(sc, lat, 0), spinA = t1 < 1 ? tr * 11 : 0;
             Cat(D, p.x, Math.abs(sn(tr * 9)) * (1 - t1) * 1.2, p.z, p.yaw + spinA, .62, false, t1 >= 1 ? [1.06, .92] : [1, 1]); if(t1 >= 1) stars(D, p.x, 1.7, p.z, T, 5, .7, .4);
         }
     }
     // ねずみと ボタン
-    { const sB = sAt(8, P8.btn) + 3.2, pb = pp(sB, -5.2, 0), down = u > P8.btn && u < P8.btn + .5 ? .78 : 1, vis = u > 3;
-        if(vis){ D.push({m: "ch_btn", x: pb.x, y: 0, z: pb.z, yaw: pb.yaw + Math.PI * .5, sx: 1.2, sy: 1.2 * down, sz: 1.2}); const hop = u > P8.btn - 3 && u < P8.btn + 1 ? Math.abs(sn(T * 9)) * .4 : .06; Mouse(D, pb.x + cs(pb.yaw) * 1.2, hop, pb.z - sn(pb.yaw) * 1.2, pb.yaw - 1.2, 1.15);
+    { const sB = sAt(8, P8.btn) + 3.2, pb = pp(sB, -4.0, 0), down = u > P8.btn && u < P8.btn + .5 ? .78 : 1, vis = u > 3;
+        if(vis){ D.push({m: "ch_btn", x: pb.x, y: 0, z: pb.z, yaw: pb.yaw + Math.PI * .5, sx: 1.2, sy: 1.2 * down, sz: 1.2}); const hop = u > P8.btn - 3 && u < P8.btn + 1 ? Math.abs(sn(T * 9)) * .4 : .06; Mouse(D, pb.x - cs(pb.yaw) * 1.3, hop, pb.z + sn(pb.yaw) * 1.3, pb.yaw + 1.2, 1.15);
             if(u > P8.btn - .4 && u < P8.btn + 2) for(let q = 0; q < 10; q++){ const a = q / 10 * TAU, t = u - P8.btn + .4; star(D, pb.x + cs(a) * t * 3, 3.6 + sn(a) * t * 2, pb.z + sn(a) * t * 3, .5, [1, .5, .3], Math.max(0, 1 - t / 2)); } } }
     // シャボンだま（チーズの）：ぷかぷか → ひとつ ぱちん
     if(u > P8.bub - .5 && u < P8.slide0 + .5){ const e = sm((u - P8.bub + .5) / 1.2) * (1 - sm((u - P8.slide0 + .4) / 1.2));

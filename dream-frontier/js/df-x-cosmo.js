@@ -198,7 +198,8 @@ function dynAll(g, R, D){
     // ワープの すじ
     if(warp > 0){ for(let i = 0; i < 90; i++){ const a = i * 2.399, rr = 3 + (i % 9) * 1.4, p0 = ((Tm * 90 + i * 17) % 320); for(let k = 0; k < 4; k++) glow(D, [E[0] + cs(a) * rr, E[1] + sn(a) * rr, E[2] + p0 - k * 5], 1.1, k % 2 ? S.pal.c1 : [1, 1, 1], (.9 - k * .15) * Math.min(1, warp * 1.6), 1.1); } }
     // コックピット：つくえ・ドロイド・ピコ（ふねの じくに くっついている）
-    const asp = (typeof window !== "undefined" ? window.innerWidth / Math.max(1, window.innerHeight) : 1.6), fovR = R.fov * PI / 180, tv = Math.tan(fovR / 2), th = tv * asp, d = DASH_Z, xo = clamp(d * th * .6, .5, 1.3), yb = E[1] - d * tv * .88, sc = clamp(.42 + .08 * (asp - .5), .42, .56), tk = sn(Tm * 15) * .5 + .5, speaking = (who) => cap === who ? 1 : 0;
+    const asp = (typeof window !== "undefined" ? window.innerWidth / Math.max(1, window.innerHeight) : 1.6), fovR = R.fov * PI / 180, tv = Math.tan(fovR / 2), th = tv * asp, d = DASH_Z, xo = clamp(d * th * .6, .5, 1.3), yb = E[1] - d * tv * (R.cabOn !== false ? .56 : .84),   // ポンコ／ドスコの かお が まどの したの わくに かくれない ように、きゃくしつの ときは たかめに（2026-12-20）
+         sc = clamp(.42 + .08 * (asp - .5), .42, .56), tk = sn(Tm * 15) * .5 + .5, speaking = (who) => cap === who ? 1 : 0;
     const CH = R.ch || {roll: 0, pitch: 0, shake: 0}, ra = Math.max(Math.abs(Math.atan2(Math.sin(CH.roll), Math.cos(CH.roll))), Math.abs(Math.atan2(Math.sin(CH.pitch), Math.cos(CH.pitch))) * 1.3), ck = ra < .3 ? 1 : Math.max(0, 1 - (ra - .3) / .35), wob = CH.shake * .5;   // ぐるぐる ちゅうは コックピットが ふっとんで みえなくなる
     D.push({m: "cs3_dash", x: E[0], y: yb - .35, z: E[2] + d + .35, yaw: 0, sx: 1.1 * clamp(asp / 1.6, .5, 1.3) * ck, sy: ck, sz: ck});
     const poS = speaking("po"), doS = speaking("do");
