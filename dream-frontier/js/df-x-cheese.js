@@ -93,6 +93,7 @@ export const cheese = {
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
         seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
@@ -106,10 +107,11 @@ export const cheese = {
           const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
         dropInit(r, R); R.slA = 0;
         if(noQ){ R.t = QT; g.ui.toast("🟢 チーズいせき  いま まち時間 0ふん！ すぐ のれるよ", 3200); }
-        else g.ui.toast("🧀 チーズいせき  いまの まち時間 約" + R.w0 + "ふん（ここでは 6ふんに ぎゅっと ちぢめているよ）", 4200);
+        else g.ui.toast("🧀 チーズいせき  いまの まち時間 約" + R.w0 + "ふん（ほんとうに その じかん ならぶよ。⏩ で とばせるよ）", 4200);
         if(R.auto && !noQ){ R.t = QT - .5; R.fast = true; }
     },
     update(g, R, dt, inp){
+        if(R.t < QT && R.qk < 1) R.t -= dt * (1 - R.qk);   // キューは まち時間ぴったり（20ふんなら 20ふん）：しんこうを おそくして、ひょうじの ぶんだけ ほんとうに まつ
         const t = R.t, T = g.t;
         voiceTick(g);   // 声の 1本道を すすめる（おわった せりふの 字幕を 消し、つぎを 鳴らす）
         if(R.skipReq && t < QT - 1){ R.skipReq = false; R.fast = true; R.t = QT - .01; return; }
@@ -198,7 +200,7 @@ export const cheese = {
         if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 25; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  いま まち時間 0ふん！ すぐ のれるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  いまの まち時間 約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
         const segs = []; let L = 0; for(let i = 0; i < OUTQ.length - 1; i++){ const a = OUTQ[i], b = OUTQ[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push([a, b, l, L]); L += l; }
         const at = (s) => { for(const [a, b, l, s0] of segs) if(s <= s0 + l){ const u = (s - s0) / l; return {x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), yaw: Math.atan2(b[0] - a[0], b[1] - a[1])}; } return null; };
-        const wq = started() ? waitMinutes("cheese") : 25, step = 1.55 + (1 - Math.min(1, wq / 70)) * 2.6, per = 16, sh = (Math.floor(T / per) + ease(clamp((T % per - 11) / 3, 0, 1))) * step % step;
+        const wq = started() ? waitMinutes("cheese") : 25, step = 1.55 + (1 - Math.min(1, wq / 20)) * 2.6, per = 16, sh = (Math.floor(T / per) + ease(clamp((T % per - 11) / 3, 0, 1))) * step % step;
         for(let i = 0, s = -sh; s < L && wq > 0; i++, s += step){ if(s < 0) continue;      // まち時間 0ふん：ならんでいる人は いない
             const p = at(s); if(!p) continue; const m = "guest" + (i % 6), wave = (i % 9 === 4), lat = ((i * 5) % 3 - 1) * .35, nx = Math.cos(p.yaw) * lat, nz = -Math.sin(p.yaw) * lat;
             D.push({m, p: m, x: p.x + nx, y: Math.abs(Math.sin(T * 2.2 + i)) * (wave ? .12 : .02), z: p.z + nz, yaw: p.yaw + Math.PI + (((i * 37) % 7) - 3) * .035}); }   // 列は 入口（OUTQ の はじめ）へ むかって すすむので、入口の ほうを むく

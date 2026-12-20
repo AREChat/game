@@ -8,12 +8,12 @@ import {waitMinutes, started} from "./df-wait.js";
 export const AHEAD_MIN = 5;          // この まち時間（ふん）いじょうで 出す
 export const AHEAD_GAP = 30;         // 30m かんかく
 export function aheadWaitId(R){ return R && R.via ? R.via.id : (R && R.a ? R.a.id : ""); }
-// なんだい まえに いるか（0〜3）。まち時間：5ふん〜＝1だい／15ふん〜＝2だい／30ふん〜＝3だい
+// なんだい まえに いるか（0〜3）。まち時間：5ふん〜＝1だい／15ふん〜＝2だい／20ふん〜＝3だい
 export function aheadCount(R){
     if(!R || R.noAhead || window.__dfNoAhead) return 0;
     let w = R.aw; if(w === undefined){ w = started() ? waitMinutes(aheadWaitId(R)) : 0; R.aw = w; }   // のりはじめの まち時間で きめる（のっている あいだは かわらない）
     R.ahEmpty = w < AHEAD_MIN;       // 0ふん まち：ひとは のせず、のりものだけ 1だい はしらせる（さみしく ならない ように）
-    return w >= 30 ? 3 : w >= 15 ? 2 : 1;
+    return w >= 20 ? 3 : w >= 15 ? 2 : 1;
 }
 const SEATS = [[-.42, .15], [.42, .15], [-.42, -.85], [.42, -.85]];   // よこ・まえうしろ（クルマの なか）
 const FWD = (yaw) => [Math.sin(yaw), Math.cos(yaw)], RGT = (yaw) => [-Math.cos(yaw), Math.sin(yaw)];
