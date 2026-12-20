@@ -195,7 +195,7 @@ export const cheese = {
             return;
         }
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi;
-        jeepAt(V, yj, R.noBody ? "ch_jeepn" : "ch_jeepo");   // 2026-12-20：じぶんの のりものは「のりものだけ」（ガク・ミミは えがかない：すりぬけ・よこむき ふせぎ）
+        // 2026-12-20：自分の のりもの（ジープ）は 最初から 最後まで 出さない（車体も 前の とっきも なし。レールの うえを はしっている 見え方に する）
         gags(g, R, D, V, T); boulderDraw(D, V, T);
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
@@ -467,7 +467,6 @@ function sceneFx(g, R, V){
 // きゅうこうかの はくりょく（スピード線・パシャッと しゃしん・チーズの かけら）：場面3（つりばしから おちる）と 場面5（ずどーんと おちる）
 function dropFx(g, R, V, u, once){
     const w = V.k === 3 ? [T3.fall0, T3.bot] : V.k === 5 ? [T5.drop0, T5.bot] : V.k === 8 ? [P8.slide0 + .3, P8.slide1] : null, on = w && u > w[0] && u < w[1];
-    R.noBody = !!(w && u > w[0] - .25 && u < w[1] + .5);   // おちる あいだ（と その すこし まえ・あと）は じぶんの 車体を かくす
     R.slA += ((on ? 1 : 0) - R.slA) * .22; speedLines(R, R.slA, "rgba(255,226,120,.8)");
     if(!w) return;
     // しゃしんは ライドで 1回だけ：さいごの おおきな 「ずどーん」の おちる しゅんかん（場面5）。 へんがお 100パターンの どれかが でる
