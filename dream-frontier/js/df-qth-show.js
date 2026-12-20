@@ -1,0 +1,171 @@
+// ===== 待ち列の さいごの プレーショー（2026-12-20）=====
+//  ホールの おくの ステージで ガイドが しゃべる 30〜60びょうの おしばい。 待ち時間に ふくまれる（かんせいした しゅんかんに おわる）。
+//  ステージの ざひょうは ホールの ローカル（みる ひとは (0, 16.2) から +z を みる）。 ステージは z=19〜22.6、 うしろの かべは z=23.2。
+//  せりふの ファイルは voice/qs_<id>_<n>.mp3（tools/qshow_lines.py と build-qshow.py）。 せりふの 時間は df-qth-lines.js。
+import {QS_LINES} from "./df-qth-lines.js";
+import {makeKit, hash, hsl} from "./df-qth-kit.js";
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const Z0 = 20.8;
+// いま しゃべって いる 人（ガイドの からだを ゆらす）
+const speaker = (id, tt) => { for(const l of QS_LINES[id].lines) if(tt >= l[0] && tt < l[0] + l[4]) return l[2]; return null; };
+const LT = (id, n) => QS_LINES[id].lines[n - 1][0];   // n ばんめの せりふの はじまり
+const gl = (D, x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a});
+const star = (D, x, y, z, w, c, a) => D.push({s: "star", x, y, z, w, h: w, c, a});
+const rgb = (hex) => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
+// ガイド（おきゃくさんと おなじ からだに ふくを かえた もの）を ステージに たたせる
+const person = (D, T, n, x, z, speaking, sc, y0) => D.push({m: "guest" + (n % 6), p: "guest" + (n % 6), x, y: (y0 || 0) + (speaking ? Math.abs(Math.sin(T * 9)) * .09 : Math.sin(T * 1.6 + n) * .01), z, yaw: Math.PI + (speaking ? Math.sin(T * 3) * .15 : 0), sx: sc || 1.25, sy: sc || 1.25, sz: sc || 1.25});
+function stage(K, QX, L, c){   // ステージの だい・かべ・カーテン
+    const kit = makeKit(K, QX, L), {b, cy, sp, S, GL} = kit;
+    b(S, 0, 0, Z0, 19, .45, 5.4, c.floor); b(GL, 0, .46, Z0 - 2.72, 19, .06, .12, c.edge);
+    b(S, 0, .45, 23.1, 18, 5.6, .2, c.back);
+    for(const sx of [-1, 1]){ b(S, sx * 9.6, .45, Z0, .7, 5.8, 5.2, c.curtain); b(S, sx * 8.7, .45, Z0 - 2.4, .5, 5.6, .5, c.curtain2 || c.curtain); }
+    b(S, 0, 6.0, Z0, 20, .9, 5.4, c.curtain); b(GL, 0, 6.0, Z0 - 2.6, 18, .1, .1, c.edge);
+    return kit;
+}
+const starfield = (kit, n, seed, ymin, ymax, col) => { for(let i = 0; i < n; i++){ const h1 = hash(i * 3 + seed), h2 = hash(i * 5 + seed + 7); kit.b(kit.GL, (h1 - .5) * 16, ymin + h2 * (ymax - ymin), 23.0, .12 + h1 * .1, .12 + h2 * .1, .05, col || "#ffffff"); } };
+export const SHOWS = {};
+const mk = (id, o) => { SHOWS[id] = Object.assign({dur: QS_LINES[id].dur, lines: QS_LINES[id].lines}, o); };
+
+// ---------- スターゲイザー・スカイフォール：かんそくじょ。 おおきな わっかが ほしぞらまで のぼって、ストンと おちる ----------
+mk("drop", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#2a3466", edge: "#ffd24a", back: "#0c1238", curtain: "#3a2a7a", curtain2: "#5a3aa0"}), {b, cy, sp, S, GL} = kit;
+        starfield(kit, 60, 3, 1.2, 5.6, "#fff0b0"); sp(S, -4.6, 4.2, 23.0, 1.1, "#fff6d0", 1); sp(GL, -4.6, 4.2, 22.9, 1.5, "#ffe8a0", 1);
+        cy(S, 3.8, .45, Z0 + .6, .28, .34, 8.6, "#cfd6f0", 10); cy(S, 3.8, 9.0, Z0 + .6, .0, .4, .5, "#ffd24a", 8); sp(GL, 3.8, 9.4, Z0 + .6, .35, "#ffe8a0", 1);
+        cy(S, 3.8, .45, Z0 + .6, .9, 1.0, .35, "#6a76b0", 12);
+        const M = K.h.model("qs_ring").prims, {box, cyl} = K.h; cyl(M, 0, 0, 0, 1.15, 1.15, .3, "#ffd24a", 14); cyl(M, 0, .3, 0, .6, .6, .2, "#9ad8ff", 12); for(let i = 0; i < 6; i++){ const a = i * TAU / 6; box(M, Math.cos(a) * .9, .3, Math.sin(a) * .9, .35, .45, .35, ["#ff7ab0", "#7affd8", "#ffd24a"][i % 3], a); cyl(M, Math.cos(a) * .9, .75, Math.sin(a) * .9, .03, .03, .5, "#e8e8ff", 4); } },
+    dyn(D, T, tt, hx){
+        const sp = speaker("drop", tt), up0 = LT("drop", 4), dn = LT("drop", 5) + 3.6; let y = .75;
+        if(tt >= up0 && tt < dn) y = lerp(.75, 8.3, sm((tt - up0) / 6.2)); else if(tt >= dn && tt < dn + .9) y = lerp(8.3, 1.0, Math.pow(clamp((tt - dn) / .6, 0, 1), 2)) + (tt > dn + .6 ? Math.sin((tt - dn - .6) * 18) * .15 * (1 - (tt - dn - .6) / .3) : 0); else if(tt >= dn + .9) y = 1.0 - sm((tt - dn - 1.5) / 4) * .25;
+        D.push({m: "qs_ring", x: hx + 3.8, y, z: Z0 + .6, yaw: T * .6, sx: 1, sy: 1, sz: 1});
+        for(let i = 0; i < 4; i++) gl(D, hx + 3.8 + Math.cos(T * 2 + i * 1.6) * 1.2, y + .6, Z0 + .6 + Math.sin(T * 2 + i * 1.6) * 1.2, .7, [1, .85, .4], .5 + .3 * Math.sin(T * 5 + i));
+        for(let i = 0; i < 3; i++){ const p = ((tt * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
+        person(D, T, 2, hx - 2.8, Z0 - .6, sp === "bell", 1.3); person(D, T, 4, hx - .9, Z0 - .9, sp === "gf", 1.3);
+        gl(D, hx - 4.6, 4.2, 22.8, 3.6, [1, .92, .6], .25 + .08 * Math.sin(T * 1.5));
+    }
+});
+
+// ---------- ゴースト・ギャラリー：えの なかの おばけが のぞく ギャラリー ----------
+mk("ghost", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#3a2e4a", edge: "#b8a0ff", back: "#1a1428", curtain: "#4a2a5a", curtain2: "#6a3a7a"}), {b, cy, sp, S, GL} = kit;
+        for(const [x, w, h, c] of [[-5.5, 2.6, 3.4, "#5a3a7a"], [0, 3.4, 3.8, "#2a5a6a"], [5.5, 2.6, 3.4, "#7a4a3a"]]){ b(S, x, 1.2, 23.0, w + .5, h + .5, .12, "#c89a3a"); b(S, x, 1.45, 22.95, w, h, .14, c); b(GL, x, 1.5, 22.88, w * .8, h * .8, .05, "#241a36"); }
+        for(const x of [-7.5, 7.5]){ cy(S, x, .45, Z0 - 1.5, .4, .45, 1.4, "#e8d8b0", 8); sp(GL, x, 2.1, Z0 - 1.5, .35, "#ffb860", 1.3); }
+        for(let i = 0; i < 5; i++){ cy(S, -6 + i * 3, .45, Z0 - 2.2, .09, .09, .7 + (i % 2) * .3, "#f4ecd8", 6); sp(GL, -6 + i * 3, 1.25 + (i % 2) * .3, Z0 - 2.2, .13, "#ffb860", 1.3); } },
+    dyn(D, T, tt, hx){
+        const sp = speaker("ghost", tt);
+        for(const [x, y, c] of [[-5.5, 3.0, "#b8a0ff"], [0, 3.4, "#5ad8b8"], [5.5, 3.0, "#ffb860"]]){   // えの なかの め（ときどき まばたき・のぞく）
+            const open = (Math.sin(tt * .9 + x) > -.2) ? 1 : .15, col = rgb(c);
+            for(const sx of [-.45, .45]) gl(D, hx + x + sx, y, 22.82, .5 * open + .1, col, .7); }
+        D.push({m: "gh_cute", x: hx - 2.2 + Math.sin(T * .8) * .6, y: 1.5 + Math.sin(T * 1.7) * .25 + (sp === "ghost" ? Math.abs(Math.sin(T * 8)) * .1 : 0), z: Z0 - .6, yaw: Math.PI, sx: .8, sy: .8, sz: .8});
+        D.push({m: "ghost", x: hx + 2.4 + Math.sin(T * 1.1 + 1) * .8, y: 1.3 + Math.sin(T * 2.1) * .3 + (sp === "obake" ? Math.abs(Math.sin(T * 8)) * .12 : 0), z: Z0 - .9, yaw: Math.PI + Math.sin(T) * .3, sx: 1.2, sy: 1.2, sz: 1.2});
+        for(let i = 0; i < 7; i++) gl(D, hx - 7.5 + i * 2.5, 1.0 + Math.sin(T * 2 + i) * .4 + 1.6, Z0 - 2.0, .5, [.5, 1, .8], .35 + .2 * Math.sin(T * 3 + i));   // ひとだま
+    }
+});
+
+// ---------- バードスプラッシュ：ふんすいの ステージ ----------
+mk("splash", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#3aa0c8", edge: "#ffffff", back: "#8ad8f8", curtain: "#2a8ac8", curtain2: "#4ab0e0"}), {b, cy, sp, S, GL} = kit;
+        for(let i = 0; i < 7; i++) b(GL, 0, 1.2 + i * .35, 23.0, 13 - i * .5, .12, .05, hsl(i * 50, 80, 70));
+        for(const x of [-4.5, -2.25, 0, 2.25, 4.5]){ cy(S, x, .45, Z0 - 1.0, .55, .7, .4, "#e8f6ff", 10); cy(S, x, .85, Z0 - 1.0, .12, .12, .5, "#cfeaff", 6); } sp(S, -8, 1.0, 23.0, .8, "#ffe27a", .8); },
+    dyn(D, T, tt, hx){
+        const sp = speaker("splash", tt), big = LT("splash", 6), burst = tt > big - .5 && tt < big + 5 ? 1 : 0;
+        for(const [j, x] of [-4.5, -2.25, 0, 2.25, 4.5].entries()) for(let i = 0; i < (burst ? 9 : 5); i++){ const ph = (T * (burst ? .9 : .5) + i / (burst ? 9 : 5) + j * .21) % 1, h = (burst ? 4.2 : 2.6) * (1 - Math.pow(2 * ph - 1, 2)), dx = (j - 2) * .5 * ph;
+            gl(D, hx + x + dx, 1.2 + h, Z0 - 1.0, .45, [.7, .9, 1], .75 * Math.sin(ph * Math.PI)); }
+        const bx = ((tt * .5) % 6) * 1.6 - 4.8; D.push({m: "sp_log", x: hx + bx, y: .55 + Math.sin(T * 2) * .05, z: Z0 + 1.2, yaw: Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});
+        person(D, T, 4, hx - 2.6, Z0 - 2.4, sp === "gf", 1.3); person(D, T, 3, hx + 2.6, Z0 - 2.4, sp === "gm", 1.3);
+        if(burst) for(let i = 0; i < 10; i++) star(D, hx + Math.sin(i * 2.1 + T) * 7, 2.5 + (i % 4) * .9 + Math.sin(T * 3 + i) * .3, Z0 + 1.0, .6, [1, .95, .6], .8);
+    }
+});
+
+// ---------- ふしぎサファリ：どうぶつが よこぎる ----------
+mk("safari", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#c8a05a", edge: "#ffd24a", back: "#ffcf80", curtain: "#8a4a22", curtain2: "#a8602a"}), {b, cy, sp, S, GL} = kit;
+        sp(GL, 0, 2.6, 23.0, 1.9, "#ff8a3a", 1); sp(S, 0, 2.6, 23.05, 1.6, "#ffb040", 1); b(S, 0, .45, 23.0, 18, .9, .1, "#d8903a");
+        for(const [x, s] of [[-6.5, 1.0], [6.0, 1.2], [-2.8, .8]]){ cy(S, x, .45, 22.4, .16 * s, .26 * s, 2.8 * s, "#5a3a22", 6); sp(S, x, 3.4 * s, 22.4, 1.9 * s, "#5a7a2a", .3); } },
+    dyn(D, T, tt, hx){
+        const sp = speaker("safari", tt), t2 = LT("safari", 2), t3 = LT("safari", 3), t5 = LT("safari", 5);
+        const walk = (m, t0, dur, y0, sc, yaw, z) => { const u = (tt - t0) / dur; if(u < 0 || u > 1) return; const x = lerp(-9, 9, u) * (yaw > 0 ? 1 : -1) * (yaw > 0 ? 1 : -1); D.push({m, x: hx + lerp(-7, 7, u), y: y0 + Math.abs(Math.sin(T * 5)) * .08, z, yaw: Math.PI / 2, sx: sc, sy: sc, sz: sc}); };
+        walk("sf_elephant", t2 - 1, 9, .45, 1.1, 1, Z0 + .6); walk("sf_giraffe", t2 + 3, 9, .45, 1.0, 1, Z0 - .4); walk("sf_monkey", t3 + 1, 8, .45, 1.2, 1, Z0 - 1.4);
+        if(tt > t2 && tt < t2 + 7) for(let i = 0; i < 12; i++){ const a = i / 11, c = rgb(hsl(i * 28, 85, 65)), px = lerp(-3, 3, a); gl(D, hx + px, 2.2 + Math.sin(a * Math.PI) * 2.6, Z0 + .8, .55, c, clamp((tt - t2) * .6, 0, 1) * clamp((t2 + 7 - tt) * .6, 0, 1) * .8); }   // ぞうの にじ
+        if(tt > t5 - 1) D.push({m: "sf_car", x: hx + lerp(7, -1, sm((tt - t5 + 1) / 3)), y: .45, z: Z0 - 1.8, yaw: -Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});
+        person(D, T, 3, hx - 3.6, Z0 - 2.2, sp === "gm", 1.3); person(D, T, 4, hx - 2.0, Z0 - 2.2, sp === "gf", 1.3);
+    }
+});
+
+// ---------- ムーンシップ・フライト：ミッション ブリーフィング。 カウントダウン ----------
+mk("ship", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#4a4c6a", edge: "#9ad8ff", back: "#05061a", curtain: "#2a3050", curtain2: "#3a4466"}), {b, cy, sp, S, GL} = kit;
+        starfield(kit, 70, 9, 1.0, 5.8, "#ffffff"); sp(S, 4.4, 3.6, 23.0, 1.6, "#8a8c9c", 1); sp(S, -4.6, 4.4, 23.0, 1.1, "#3a7ad8", 1); sp(GL, -4.6, 4.4, 22.9, 1.5, "#6ab8ff", 1);
+        b(S, 0, .45, Z0 + 1.2, 6, 1.0, 1.2, "#3a4466"); b(GL, 0, 1.46, Z0 + .6, 5.4, .05, .05, "#46d8ff"); },
+    dyn(D, T, tt, hx){
+        const sp = speaker("ship", tt), t6 = LT("ship", 6), t7 = LT("ship", 7);
+        D.push({m: "moon", x: hx + 4.4, y: 3.9, z: 22.5, yaw: T * .1, sx: .22, sy: .22, sz: .22});
+        const secs = QS_LINES.ship.lines[5][4], per = secs / 6;   // 「ごー、よん、さん、にー、いち」
+        for(let i = 0; i < 5; i++){ const d = 5 - i, t0 = t6 + .7 + i * per * .95; if(tt >= t0 && tt < t0 + per * .95) D.push({m: "ch_d" + d, x: hx, y: 2.3, z: Z0 + 1.2, yaw: Math.PI, sx: 2.2, sy: 2.2, sz: 1.2}); }
+        const lift = tt > t7 ? Math.pow(clamp((tt - t7) / 3, 0, 1), 2) * 8 : 0;
+        D.push({m: "cs3_shuttle", x: hx - 3.6, y: 1.6 + lift + Math.sin(T * 1.3) * .05, z: Z0 + .4, yaw: Math.PI, sx: .3, sy: .3, sz: .3});
+        if(lift > 0 || (tt > t6 + 3)) for(let i = 0; i < 6; i++) gl(D, hx - 3.6 + Math.sin(i * 2 + T * 20) * .25, 1.5 + lift - i * .3, Z0 + .4, .7 - i * .08, [1, .6, .2], .8 - i * .1);
+        person(D, T, 0, hx + 1.4, Z0 - .8, sp === "cmd", 1.3); person(D, T, 1, hx + 3.0, Z0 - .8, sp === "pilot", 1.3);
+    }
+});
+
+// ---------- コスモクルーズ：ポンコと ドスコの あんない ----------
+mk("cosmo", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#232e62", edge: "#46d8ff", back: "#080c24", curtain: "#18224c", curtain2: "#2a3a7a"}), {b, cy, sp, S, GL} = kit;
+        starfield(kit, 80, 4, 1.0, 5.8, "#cfeaff"); for(let i = 0; i < 4; i++) b(GL, -6 + i * 4, 1.0, 23.0, 3, .08, .05, ["#46d8ff", "#ffb04a", "#c8a0ff", "#7affd8"][i]); },
+    dyn(D, T, tt, hx){
+        const sp = speaker("cosmo", tt);
+        D.push({m: "cs3_po", x: hx - 2.0, y: .5 + (sp === "po" ? Math.abs(Math.sin(T * 8)) * .25 : Math.sin(T * 2) * .05), z: Z0 - .4, yaw: Math.PI + .2, sx: 3, sy: 3, sz: 3});
+        D.push({m: "cs3_do", x: hx + 2.2, y: .5 + (sp === "do" ? Math.abs(Math.sin(T * 8)) * .25 : Math.sin(T * 2 + 1) * .05), z: Z0 - .4, yaw: Math.PI - .2, sx: 3, sy: 3, sz: 3});
+        D.push({m: "cs2_pico", x: hx + Math.sin(T * .7) * 3.5, y: 3.0 + Math.sin(T * 1.9) * .3, z: Z0 + .8, yaw: Math.PI + Math.sin(T * .7), sx: 1.0, sy: 1.0, sz: 1.0});
+        D.push({m: "cs3_planet", x: hx - 4.4, y: 3.2, z: 22.0, yaw: T * .3, sx: 1.0, sy: 1.0, sz: 1.0});
+        D.push({m: "cs3_shuttle", x: hx + 4.4 - Math.max(0, tt - LT("cosmo", 6)) * 1.2, y: 3.6 + Math.sin(T) * .1, z: 22.0, yaw: Math.PI + .6, sx: .25, sy: .25, sz: .25});
+        for(let i = 0; i < 14; i++){ const p = (T * .25 + i * .31) % 1; gl(D, hx - 8 + (i * 37 % 16), 5.6 - p * 4.6, Z0 + 1 + Math.sin(i) * 1.2, .4, [.7, .9, 1], Math.sin(p * Math.PI) * .8); }
+    }
+});
+
+// ---------- キラキラ・スイーツ・ブラスター：おかしの きかい ----------
+mk("sweets", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#ffd8e8", edge: "#ff7ab0", back: "#ffe8f4", curtain: "#ff9ac4", curtain2: "#ffb6d6"}), {b, cy, sp, S, GL} = kit;
+        for(let i = 0; i < 6; i++) sp(S, -7.5 + i * 3, 4.6 + (i % 2) * .7, 23.0, 1.0 + (i % 3) * .2, ["#ffffff", "#ffd0e0", "#d0f0ff"][i % 3], .6);
+        cy(S, 3.6, .45, Z0 + .4, 1.5, 1.8, 2.4, "#ff7ab0", 14); cy(S, 3.6, 2.85, Z0 + .4, .5, 1.5, .9, "#ffd24a", 12); cy(S, 3.6, 3.75, Z0 + .4, .5, .5, .8, "#c8a0ff", 10); sp(GL, 3.6, 1.6, Z0 - 1.2, .4, "#fff0b0", 1);
+        b(S, -3.2, .45, Z0 + .6, 2.6, 1.0, 1.4, "#ffe8c8"); b(GL, -3.2, 1.47, Z0 - .12, 2.4, .05, .05, "#ff7ab0"); },
+    dyn(D, T, tt, hx){
+        const sp = speaker("sweets", tt), t3 = LT("sweets", 3), t7 = LT("sweets", 7), items = ["cs3_g_cupcake", "cs3_g_donut", "cs3_g_icecream", "cake", "cs3_g_pizza"];
+        const on = tt > t3 - .5, n = on ? 6 : 2;
+        for(let i = 0; i < n; i++){ const ph = (T * .55 + i / n) % 1, x0 = hx + 3.6, x = x0 - ph * 8.5 * ((i % 2) ? 1 : .6), y = 3.9 + 5 * ph * (1 - ph) * 2.6 - ph * 3.2 + .2; D.push({m: items[(i + Math.floor(T * .55 + i / n)) % items.length], x, y: Math.max(.6, y), z: Z0 + .4 + Math.sin(i) * .6, yaw: T * 2 + i, sx: .9, sy: .9, sz: .9}); gl(D, x, Math.max(.6, y), Z0 + .4, .7, [1, .8, .9], .5); }
+        for(let i = 0; i < 12; i++){ const p = (T * .4 + i * .13) % 1; star(D, hx + 3.6 + Math.cos(i * 2.4) * 1.6, 4.8 + p * 1.6, Z0 + .4 + Math.sin(i * 2.4) * 1.6, .5, rgb(hsl(i * 31, 85, 70)), Math.sin(p * Math.PI) * .9); }
+        if(tt > t7 - .5) for(let i = 0; i < 16; i++) star(D, hx + Math.sin(i * 1.7 + T * 2) * 7.5, 1.5 + (i % 5) * .9 + Math.sin(T * 3 + i) * .3, Z0 + 1.2, .7, rgb(hsl(i * 22 + T * 40, 90, 70)), .85);
+        person(D, T, 5, hx - 1.0, Z0 - 1.0, sp === "lulu", 1.3); person(D, T, 2, hx + 0.9, Z0 - 1.0, sp === "hakase", 1.4);
+    }
+});
+export const hasShow = (id) => !!SHOWS[id];
+
+// ---------- チーズいせき：ガクと ミミと、ねこと ねずみの おいかけっこ ----------
+mk("cheese", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#d8b868", edge: "#ffd24a", back: "#a87a3a", curtain: "#8a5a22", curtain2: "#a8702a"}), {b, cy, sp, S, GL} = kit;
+        for(const x of [-4.6, 4.6]){ cy(S, x, .45, 22.5, .6, .7, 4.0, "#e8d8a8", 10); b(S, x, 4.4, 22.5, 1.6, .4, 1.6, "#a89060"); }
+        b(S, 0, .45, 22.9, 5.0, 3.6, .3, "#7a5018"); b(GL, 0, .8, 22.7, 3.4, 2.4, .05, "#ffcf3a"); },
+    dyn(D, T, tt, hx){
+        const sp = speaker("cheese", tt), t4 = LT("cheese", 4), t6 = LT("cheese", 6);
+        D.push({m: "ch_cheese", x: hx, y: 1.0 + Math.sin(T * 2) * .08, z: Z0 + .4, yaw: T * .8, sx: 1.6, sy: 1.6, sz: 1.6});
+        const chase = tt > t4 ? ((tt - t4) * .5) % 2 : -1, cx = chase >= 0 ? (chase < 1 ? lerp(4.2, -4.2, chase) : lerp(-4.2, 4.2, chase - 1)) : -3.8;
+        D.push({m: "ch_mouse", x: hx + cx, y: .5 + Math.abs(Math.sin(T * 12)) * .12, z: Z0 - .8, yaw: chase >= 0 ? (chase < 1 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sx: 1.4, sy: 1.4, sz: 1.4});
+        D.push({m: "ch_cat", x: hx + (chase >= 0 ? cx + (chase < 1 ? 1.8 : -1.8) : 3.8), y: .5 + (chase >= 0 ? Math.abs(Math.sin(T * 10)) * .15 : Math.sin(T * 3) * .05), z: Z0 - .8, yaw: chase >= 0 ? (chase < 1 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sx: .9, sy: .9, sz: .9});
+        person(D, T, 0, hx - 1.4, Z0 - 2.2, sp === "gaku", 1.3); person(D, T, 4, hx + .4, Z0 - 2.2, sp === "mimi", 1.3); person(D, T, 3, hx + 2.2, Z0 - 2.2, sp === "gf", 1.3);
+        if(tt > t6) for(let i = 0; i < 10; i++) star(D, hx + Math.sin(i * 2.1 + T) * 5, 2 + (i % 4) * .8, Z0 + 1.0, .6, [1, .9, .4], .8);
+    }
+});
+
+// ---------- やりすぎアドベンチャー：さいごの へやの おくの ステージ（ケーキの アーチの てまえ） ----------
+mk("yarisugi", {
+    ox: 56,
+    build(){},
+    dyn(D, T, tt, hx){
+        const sp = speaker("yarisugi", tt), z = 389.0, t5 = LT("yarisugi", 5);
+        person(D, T, 1, hx - 2.0, z, sp === "hiro", 1.3, 0); person(D, T, 4, hx + 1.2, z, sp === "gf" || sp === "gm", 1.3, 0);
+        D.push({m: "yr_obake", x: hx + 3.4, y: .5 + Math.abs(Math.sin(T * (sp === "obake" ? 8 : 2))) * (sp === "obake" ? .3 : .1), z: z - .4, yaw: Math.PI, sx: 1.3, sy: 1.3, sz: 1.3});
+        D.push({m: "yr_therm", x: hx - 4.4, y: 0, z: z - .2, yaw: Math.PI, sx: .45, sy: .45, sz: .45});
+        for(let i = 0; i < 6; i++) D.push({m: ["yr_balloon", "yr_balloonY", "yr_balloonB"][i % 3], x: hx - 4.4 + i * 1.8, y: 3.2 + Math.sin(T * 1.2 + i) * .3 + (tt > t5 ? Math.min(2, (tt - t5) * .5) : 0), z: z + 1.4, yaw: T * .4 + i, sx: 1.1, sy: 1.1, sz: 1.1});
+        if(tt > t5) for(let i = 0; i < 12; i++) star(D, hx + Math.sin(i * 1.9 + T * 1.5) * 4.5, 1.5 + (i % 5) * .7 + Math.sin(T * 3 + i) * .3, z + .6, .6, rgb(hsl(i * 29, 90, 70)), .85);
+    }
+});

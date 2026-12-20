@@ -9,21 +9,27 @@ import {digitPrims} from "./df-x-cheese-art.js";
 
 import {QX0, QZ0, HALLS, THEMES, hallX, YA_X} from "./df-qthemes.js";
 import {YA_PTS, YA_DARK_Z, YA_SPD, yaBuild, yaDyn} from "./df-x-queue-ya.js";
+import {STAGE_LAYERS} from "./df-stages.js";
+import {hasTheme, thApproach, thBuild, thDyn, TH, TH_SPD} from "./df-qth.js";
+import {SHOWS} from "./df-qth-show.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide} from "./df-voice.js";
 const QX = QX0, QZ = QZ0;   // みちの もとの いち（ホールごとに SH だけ よこに ずらして つかう）
 let SH = 0;
-let QP = null, QPW = null, QPY = null;   // QPW：ふつうの ホール／QPY：やりすぎアドベンチャーの 長い みち
+let QP = null, QPW = null, QPY = null, HP = null; const QPT = {};   // QPW：ふつうの ホール／QPY：やりすぎアドベンチャーの 長い みち
 const LANES = 4, LH = 15, LS = 4.2;
 function ensure(){
     if(QPW) return;
     const P = [[-24, 0, 0], [-16, 0, 0]];
     for(let k = 0; k < LANES; k++){ const d = k % 2 ? -1 : 1, z = k * LS, ex = d * LH; P.push([(-d * LH + ex) / 2, z, 0], [ex, z, 0]); if(k < LANES - 1) P.push([ex + d * 2.4, z + LS / 2, 0]); P.push([k < LANES - 1 ? ex : ex, z + (k < LANES - 1 ? LS : 0), 0]); }
     P.splice(P.length - 1, 1); P.push([-20, (LANES - 1) * LS, 0]);
+    HP = P.map((q) => q.slice());
     QPW = QP = makePath(P.map((q) => [q[0] + QX, q[1] + QZ, q[2]]), false, 10);
     QPY = makePath(YA_PTS.map((q) => [q[0] + QX, q[1] + QZ, q[2]]), false, 10);
 }
+const thPath = (id) => QPT[id] || (QPT[id] = makePath([...thApproach(id).pts, ...HP, [-10, 14.6, 0], [0, 15.4, 0]].map((q) => [q[0] + QX, q[1] + QZ, q[2]]), false, 10));
 const hd = (s, d) => { const P = QP, a = P.at(Math.max(0, s - d)), b = P.at(Math.min(P.total - .01, s + d)); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
 const pos = (s, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), y = hd(clamp(s, 0, QP.total - .01), .7); return {x: SH + c[0] - Math.cos(y) * (lat || 0), z: c[2] + Math.sin(y) * (lat || 0), yaw: y, h: c[1] || 0}; };
-const sq = (R, t) => { const N = Math.max(4, Math.round(R.secs / 5)), per = R.secs / N, k = Math.min(N, Math.floor(t / per)), u = (t - k * per) / per, f = (k + (k >= N ? 0 : ease(clamp((u - .25) / .6, 0, 1)))) / N; return R.s0 + (QP.total - 3 - R.s0) * f; };
+const sq = (R, t) => { const N = Math.max(4, Math.round(R.walk / 5)), per = R.walk / N, k = Math.min(N, Math.floor(t / per)), u = (t - k * per) / per, f = (k + (k >= N ? 0 : ease(clamp((u - .25) / .6, 0, 1)))) / N; return R.s0 + (QP.total - 3 - R.s0) * f; };
 
 // ===== コスモクルーズの ホール：うちゅうこう（2026-12-16）=====
 //  くらい はがねの ゆか・ひかる すじ・てんじょうの ライト・まるい まど・おくに ならぶ コスモ・シャトルの ディスプレイ・ひだりに ロボの こうぼう・みぎに ブリーフィングの モニター
@@ -106,19 +112,20 @@ function hall(K, QX, th, L){
 }
 
 export const queue = {
-    build(K){ ensure(); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], L)); yaBuild(K, YA_X, L); },
+    build(K){ ensure(); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], L)); yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
+        for(const id of Object.keys(TH)){ const L2 = K.mk("ql_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); thBuild(K, id, hallX(id), L2); if(SHOWS[id]) SHOWS[id].build(K, hallX(id), L2); STAGE_LAYERS["ql_" + id] = STAGE_LAYERS["ql_" + id].concat(STAGE_LAYERS.qline); } },
     // E の えんしゅつ や うしろに ならぶ ひとの かず などは dyn で
     begin(g, a){
-        if(!started() || !hasQueue(a.id) || a.id === "cheese" || g.auto.on || g.mode !== "walk" || a.kind === "quest" || a.kind === "show") return false;
+        if(!started() || !hasQueue(a.id) || g.auto.on || g.mode !== "walk" || a.kind === "quest" || a.kind === "show") return false;
         const w = waitMinutes(a.id); if(w <= 0){ g.ui.toast("🟢 いま まち時間 0ふん！ すぐ のれるよ"); return false; }
         if(a.coin && g.sv.coins < a.coin){ return false; }   // コインが たりない 表示は ふつうの のりこみに まかせる
-        ensure(); QP = a.id === "yarisugi" ? QPY : QPW; SH = hallX(a.id) - QX0; const fa = {id: "q_" + a.id, n: a.n + "の キューライン", kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: ""};
+        ensure(); QP = a.id === "yarisugi" ? QPY : hasTheme(a.id) ? thPath(a.id) : QPW; SH = hallX(a.id) - QX0; const fa = {id: "q_" + a.id, n: a.n + "の キューライン", kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: ""};
         const R = {a: fa, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1};
-        R.xm = queue; R.A = {stage: "qline", env: "qline", xm: true}; R.auto = false; g.ride = R; g.mode = "ride"; g.lookYaw = 0; g.lookPitch = 0; g.pitch = 0;
+        R.xm = queue; R.A = {stage: a.id === "yarisugi" ? "qya" : hasTheme(a.id) ? "ql_" + a.id : "qline", env: hasTheme(a.id) ? TH[a.id].env : "qline", xm: true}; R.auto = false; g.ride = R; g.mode = "ride"; g.lookYaw = 0; g.lookPitch = 0; g.pitch = 0;
         g.ui.rideStart(fa); queue.init(g, R, fa); return true;
     },
     init(g, R, fa){
-        ensure(); const a = fa.orig; R.w = waitMinutes(a.id); R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.s0 = Math.max(0, QP.total - 3 - R.secs * (R.yar ? YA_SPD : 1.45)); R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id;
+        ensure(); const a = fa.orig; R.w = waitMinutes(a.id); R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
         const r = root(); clearRoot(); bodyOn("queue", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ つぎへ（🎫" + (g.unlimited() ? "むりょう" : "1000") + "）", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(!R.skipReq && !R.fin && g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
@@ -128,19 +135,26 @@ export const queue = {
     update(g, R, dt, inp){
         const t = R.t; let fast = false;
         if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1200); }
-        if(fast || t >= R.secs){ if(!R.fin){ R.fin = 1; const a = R.a.orig; record(g.sv, a.id, R.w, fast); g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
+        if(R.show && !fast && t >= R.walk){ const tt = t - R.walk; while(R.li < R.show.lines.length && tt >= R.show.lines[R.li][0]){ const l = R.show.lines[R.li++]; speak(g, R, l[1], l[2], l[3], l[4], false, {keep: true}); } }
+        if(R.th && !fast){ const ap = thApproach(R.id), sNow = sq(R, t), ch = sNow >= ap.P.total - 4 ? 5 : Math.min(4, Math.floor(sNow / (ap.P.total / 5)));
+            if(ch !== R.chPrev){ R.chPrev = ch; if(ch < 5) g.ui.toast("📍 " + R.th.names[ch], 2600); else if(R.show) g.ui.toast("🎭 プレーショーの へやに つきました", 3000); } }
+        if(R.show) capShow(R, g);
+        if(fast || t >= R.secs){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        set(R.h.top, "<span class='xpill'>⏱ " + R.a.orig.n + "　あと 約 <b>" + m + "</b> ふん</span>"); set(R.h.hint, "<span class='xpill'>E：みんなで かんせい！" + lookTip() + "　Q：やめる</span>");
+        set(R.h.top, "<span class='xpill'>⏱ " + R.a.orig.n + "　あと 約 <b>" + m + "</b> ふん</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで かんせい！" + lookTip() + "　Q：やめる</span>");
     },
     camera(g, R){ const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
-        return {eye: [SH + c[0], 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: hd(clamp(s, 0, QP.total - .01), 1.4) + g.lookYaw, pitch: g.lookPitch * .8, fov: 72}; },
+        const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
+        return {eye: [SH + c[0], 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8 + (R.show && tt > -4 ? .13 * ease(clamp((tt + 4) / 5, 0, 1)) : 0), fov: 72 + (R.show && tt > -4 ? 18 * ease(clamp((tt + 4) / 5, 0, 1)) : 0)}; },
     dyn(g, R, D){
         const T = g.t, t = R.t, s = sq(R, t), cam = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, t + .15) - s > .002, cheer = clamp(1 - (t - R.cheerT) / 1.1, 0, 1), sp = lerp(4.6, 1.5, clamp(R.w / 20, 0, 1));
         for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 2.2 && off < 6.8; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
             const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015; D.push({m, p: m, x: p.x, y: bob + jump + (p.h || 0), z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035}); }
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
-        if(R.yar) yaDyn(D, T, QX + SH, SH + cam[0], cam[2]); else if(THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space) spaceDyn(D, T, QX + SH); else { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
+        if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0], cam[2]);
+        if(R.show) R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0));
+        if(R.yar) yaDyn(D, T, QX + SH, SH + cam[0], cam[2]); else if(THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space){ if(!(R.show && t >= R.walk - 8)) spaceDyn(D, T, QX + SH); } else { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
             for(const zq of [-2, cz2, 14.6]) for(let a = 0; a < 8; a++){ const an = a / 8 * TAU; D.push({s: "glow", x: (QX + SH) + Math.cos(an) * 2.0, y: 5.2, z: QZ + zq + Math.sin(an) * 2.0, w: 1.2, h: 1.2, c: [1, .92, .6], a: .3 + .25 * Math.sin(T * 3.2 + a * 1.3 + zq)}); }
             for(let i = 0; i < 6; i++) D.push({s: "glow", x: (QX + SH) - 25 + i * 10, y: 5.6, z: QZ + cz2, w: 6, h: 3, c: col, a: .2 + .08 * Math.sin(T * 1.5 + i)});
             for(let i = 0; i < 6; i++){ const sd = i % 2 ? -1 : 1, bob = Math.sin(T * 1.4 + i * 1.7); D.push({m: "ch_bal", x: (QX + SH) + sd * 27, y: 4.7 + bob * .3, z: QZ - 7 + (i >> 1) * 11, yaw: T * .6 + i, sx: 1.6, sy: 1.6, sz: 1.6}); }
@@ -151,7 +165,7 @@ export const queue = {
         if(!R.yar) ds.forEach((dg, i) => D.push({m: "ch_d" + dg, x: (QX + SH) + (ds.length - 1 - i * 2) * 1.2, y: yD, z: zc, yaw: Math.PI, sx: 2, sy: 2, sz: 1}));
     },
     hud(R){ return "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " ふん"; },
-    end(g, R){ clearRoot(); bodyOn("queue", false); },
+    end(g, R){ clearRoot(); bodyOn("queue", false); if(R.show){ stopVoices(R); capHide(); } },
     // ---- 公園を あるく とき：のりばの そばに ならぶ ひとと、まち時間の ひょうじ ----
     // 2026-12-20：「のる」を おす まえの ならぶ ひとは なくした（のりばの そとに 列は つくらない）
     walkDyn(){}

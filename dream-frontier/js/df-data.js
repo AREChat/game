@@ -21,6 +21,14 @@ export const ZONES = {
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     qwood: {fog: [.74, .87, .92], near: 34, far: 120, amb: [.88, .88, .84], light: [.3, .85, .4]},   // やりすぎアドベンチャーの 待ち列：そと・ろうか
     qdark: {fog: [.03, .025, .035], near: 4, far: 38, amb: [.5, .44, .4], light: [.2, .6, .2]},   // 同：くらい たてものの なか
+    ql_night: {fog: [.1, .12, .3], near: 40, far: 150, amb: [.52, .56, .8], light: [.3, .8, .4]},   // テーマ別の 長い 待ち列（2026-12-20）
+    ql_ghost: {fog: [.1, .07, .16], near: 10, far: 70, amb: [.5, .44, .62], light: [.2, .6, .3]},
+    ql_lagoon: {fog: [.66, .88, .98], near: 50, far: 170, amb: [.9, .92, .95], light: [.4, .85, .45]},
+    ql_savanna: {fog: [.98, .84, .6], near: 50, far: 170, amb: [.98, .9, .78], light: [.4, .85, .4]},
+    ql_moon: {fog: [.05, .05, .1], near: 60, far: 200, amb: [.66, .66, .76], light: [.5, .7, .4]},
+    ql_space: {fog: [.03, .05, .14], near: 40, far: 150, amb: [.62, .68, .92], light: [.4, .8, .4]},
+    ql_candy: {fog: [1, .84, .92], near: 50, far: 170, amb: [.96, .86, .9], light: [.3, .9, .5]},
+    ql_neon: {fog: [.08, .04, .16], near: 40, far: 140, amb: [.62, .52, .82], light: [.3, .8, .4]},
     cheeseq: {fog: [.42, .3, .16], near: 30, far: 120, amb: [.86, .74, .56], light: [.3, .8, .4]},
     cheese: {fog: [.5, .36, .2], near: 40, far: 170, amb: [.84, .72, .56], light: [.3, .85, .4]},
     splash: {fog: [.62, .84, .98], near: 46, far: 190, amb: [.8, .84, .92], light: [.4, .85, .45]}   // バードスプラッシュ（ライドの なかは df-x-splash.js が spl_cur を ゾーンごとに かえる）
