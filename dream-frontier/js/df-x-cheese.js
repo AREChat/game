@@ -8,7 +8,7 @@ import {makePath} from "./df-path.js";
 import {Snd} from "./audio.js";
 import {LINES} from "./df-x-cheese-lines.js";
 import {aheadDynTimed, behindDynTimed} from "./df-ahead.js";
-import {waitMinutes, started, record} from "./df-wait.js";
+import {waitMinutes, started, record, fmtWait} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER} from "./df-x-cheese-art.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
@@ -23,7 +23,7 @@ import {chSeason, seasonBuild, seasonInit, seasonDyn, seasonFx, SEA} from "./df-
 import {TL, plan, at as chaosAt, fire as chaosFire, shout, CHEESE_SHOUT} from "./df-x-thrill.js";
 import {impactFx} from "./df-x-impactfx.js";
 
-export const QT = 360, BT = 7, RT = BT + SCN[0].dr + NR * 31 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
+export const QT = 360, BT = 7, RT = BT + SCN[0].dr + NR * 30 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
 export const BOARD = {x: -72, z: 56};
 const VOICE = new URL("../voice/", import.meta.url).href;
 const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの お姉さん", gm: "ガイドの お兄さん", cat: "モフゾー", mouse: "チュッピ", gov: "せきぞう"};
@@ -108,7 +108,8 @@ export const cheese = {
           const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
         dropInit(r, R); R.slA = 0;
         if(noQ){ R.t = QT; g.ui.toast("🟢 チーズいせき  今まち時間 0分！ すぐ乗れるよ", 3200); }
-        else g.ui.toast("🧀 チーズいせき  今の まち時間約" + R.w0 + "ふん（本当に その時間ならぶよ。⏩ で とばせるよ）", 4200);
+        else g.ui.toast("🧀 チーズいせき  今の まち時間約" + fmtWait(R.w0) + "（本当に その時間ならぶよ。⏩ で とばせるよ）", 4200);
+        if(!noQ && R.w0 * 60 < QT - 1) R.t = Math.max(R.t, QT - R.w0 * 60);   // まち時間が QT（6ふん）より みじかい とき（よる・そうちょうの 1分15秒）：キューの うしろの ほうから はじめて、ひょうじの じかんだけ ならぶ
         if(R.auto && !noQ){ R.t = QT - .5; R.fast = true; }
     },
     update(g, R, dt, inp){
@@ -203,7 +204,7 @@ export const cheese = {
     // ---- 公園を あるいて いる ときの ならび場（ひとが ならんでいる ふんいき）----
     walkDyn(g, D){
         const T = g.t, dx = g.x - BOARD.x, dz = g.z - BOARD.z, dist = Math.hypot(dx, dz); if(dist > 140) return;
-        if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 6; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  今まち時間 0分！ すぐ乗れるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  今の まち時間約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
+        if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 6; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  今まち時間 0分！ すぐ乗れるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  今の まち時間約" + fmtWait(w), 3600); } } } else if(dist > 24) cheese._near = false;
         // 2026-12-20：「のる」を おす まえに ならんでいる 人は なくした（キューラインは のった しゅんかんから）
         // いせきの ゲートの うえの ねこと、あなから のぞく ねずみ
         if(!propReady("prop/cheese_gate")) D.push(SPR({m: "ch_cat", x: -95, y: 11.6, z: 62.8, yaw: Math.PI / 2 + Math.sin(T * 1.2) * .5, sx: .75, sy: .75 + Math.sin(T * 3) * .02, sz: .75}, "ch_cat", 0));
@@ -211,16 +212,16 @@ export const cheese = {
     }
 };
 
-// BGM（2026-12-20）：まちれつ・のりこみ・さいしょの チーズ（0）・フィナーレ＝クシコス・ポスト（cheeseq。まちれつと おなじ 曲）／ふつうの エリア（8こ）＝cheeseride（4ふん）。 1エリア 31びょうの うち 曲は 30びょう（エリアごとに 30びょう×ばんめ から ながす）、さいごの 1びょうは 曲を とめて こうかおんで つなぐ／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
+// BGM（2026-12-20）：まちれつ・のりこみ・さいしょの チーズ（0）・フィナーレ＝クシコス・ポスト（cheeseq。まちれつと おなじ 曲）／ふつうの エリア（8こ）＝cheeseride（4ふん）。 1エリア 30びょう（2026-12-20：31→30）＝曲 30びょう ちょうど（エリアごとに 30びょう×ばんめ から ながす）／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
 function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/" + NR + " " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
 const musicFor = (k, R) => k === 11 || k === 12 ? "cheeseseason" : (k === FIN || k <= 0) ? "cheeseq" : "cheeseride" + Math.min(8, Math.max(1, R.ro.indexOf(k)));   // 11・12＝きせつ
-// ふつうの エリアごとに、そのエリア ようの 30びょうの 曲（cheeseride1〜8）を ながす。 エリアの さいごの 1びょう（30〜31びょう）は 曲が ない：こうかおんで つなぐ
+// ふつうの エリアごとに、そのエリア ようの 30びょうの 曲（cheeseride1〜8）を ながす。 エリアの おわりぎわ（29.3びょう）に こうかおん（つなぎ）だけ いれる
 function rideBgm(g, R, t){
     try{
         const k = R.V.k; if(!isNorm(k)) return;
         const idx = R.ro.indexOf(k) - 1, ur = t - QT - BT - R.tS[k]; if(idx < 0) return;
         if(R.bgA !== idx){ R.bgA = idx; R.bgG = false; if(idx < 7) Snd.bgmPre("cheeseride" + (idx + 2)); }
-        if(ur >= 30 && !R.bgG){ R.bgG = true; Snd.bgmGap("cheeseride" + (idx + 1)); g.sfx("whoosh"); setTimeout(() => { try{ g.sfx("sparkle"); }catch(_e){} }, 350); }
+        if(ur >= 29.3 && !R.bgG){ R.bgG = true; g.sfx("whoosh"); setTimeout(() => { try{ g.sfx("sparkle"); }catch(_e){} }, 350); }
     }catch(_e){}
 }
 const yawOf = (P, s) => hdg(P, clamp(s, 0, P.total - .01), 1.2);

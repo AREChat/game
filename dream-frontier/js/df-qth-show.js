@@ -104,9 +104,9 @@ mk("safari", {
     dyn(D, T, tt, hx){
         const sp = speaker("safari", tt), t2 = LT("safari", 2), t3 = LT("safari", 3), t5 = LT("safari", 5);
         const walk = (m, t0, dur, y0, sc, yaw, z) => { const u = (tt - t0) / dur; if(u < 0 || u > 1) return; const x = lerp(-9, 9, u) * (yaw > 0 ? 1 : -1) * (yaw > 0 ? 1 : -1); D.push({m, x: hx + lerp(-7, 7, u), y: y0 + Math.abs(Math.sin(T * 5)) * .08, z, yaw: Math.PI / 2, sx: sc, sy: sc, sz: sc}); };
-        walk("sf_elephant", t2 - 1, 9, .45, 1.1, 1, Z0 + .6); walk("sf_giraffe", t2 + 3, 9, .45, 1.0, 1, Z0 - .4); walk("sf_monkey", t3 + 1, 8, .45, 1.2, 1, Z0 - 1.4);
+        walk("sf_elephant", t2 - 1, 9, .45, 1.1, 1, Z0 + .6); walk("sf_giraffe", t2 + 3, 9, .45, 1.0, 1, Z0 - .4); walk("sf_monkey", t3 + 1, 8, .45, 1.2, 1, Z0 - 1.0);
         if(tt > t2 && tt < t2 + 7) for(let i = 0; i < 12; i++){ const a = i / 11, c = rgb(hsl(i * 28, 85, 65)), px = lerp(-3, 3, a); gl(D, hx + px, 2.2 + Math.sin(a * Math.PI) * 2.6, Z0 + .8, .55, c, clamp((tt - t2) * .6, 0, 1) * clamp((t2 + 7 - tt) * .6, 0, 1) * .8); }   // ぞうの にじ
-        if(tt > t5 - 1) D.push({m: "sf_car", x: hx + lerp(7, -1, sm((tt - t5 + 1) / 3)), y: .45, z: Z0 - 1.8, yaw: -Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});
+        if(tt > t5 - 1) D.push({m: "sf_car", x: hx + lerp(7, -1, sm((tt - t5 + 1) / 3)), y: .45, z: Z0 + .9, yaw: -Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});   // 車は ガイドの うしろを とおる（まえを とおると ガイド（Z0-2.2）に めりこむ：2026-12-20）
         person(D, T, 0, hx + 3.0, Z0 - 2.2, sp === "gm", 1.3); person(D, T, 5, hx - 3.0, Z0 - 2.2, sp === "gf", 1.3);
     }
 });

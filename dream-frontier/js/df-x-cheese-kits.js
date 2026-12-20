@@ -29,7 +29,7 @@ const KPTS = [
     [[38, 0, 0], [26, -6, 2], [14, -12, 4], [2, -6, 2], [-10, 6, 0], [-20, 12, 2], [-30, 6, 4], [-42, 0, 0]],              // 22 かいてい：なみ
     [[38, 0, 0], [30, 0, 1], [22, -10, 5], [12, -12, 10], [4, -4, 16], [-4, 10, 19], [-14, 13, 15], [-24, 4, 8], [-34, -6, 2], [-42, 0, 0]]  // 23 ネオンがい：ビルの うえまで かけのぼる
 ];
-export const KIT_SCN = KIT.map((t, i) => ({n: t.n, d: 31, dr: 31, holds: [], pts: KPTS[i]}));
+export const KIT_SCN = KIT.map((t, i) => ({n: t.n, d: 31, dr: 30, holds: [], pts: KPTS[i]}));
 export const KIT_PAL = KIT.map((t) => t.pal);
 export const KIT_OUT = new Set(KIT.filter((t) => t.out).map((t) => t.k));
 export const KIT_LINES = Object.fromEntries(KIT.flatMap((t) => t.L.map((x, i) => ["k" + t.k + "abc"[i], [t.who[i], x]])));
