@@ -6,6 +6,7 @@
 <title>AREBuild｜ブロックで 家をたてる 3D 建築RPG</title>
 <meta name="theme-color" content="#7ec8f0">
 <meta name="description" content="ブロックを置いたり こわしたりして、部屋と家をつくる 3D 建築RPG。スライムをたおして 素材をあつめ、クラフトで あたらしいブロックを つくろう。インストール不要。">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js"}}</script>
 <script src="../shared/are-fnkey.js"></script>
 <script src="../shared/are-dock.js"></script>
 <script src="../shared/are-say.js"></script>
@@ -14,6 +15,7 @@
 <script src="../shared/are-offline.js" defer></script>
 </head>
 <body>
+<div id="vig"></div>
 <canvas id="cv" aria-label="3D"></canvas>
 <button id="exitBtn" type="button" aria-label="back">← もどる</button>
 
@@ -24,9 +26,13 @@
 <div id="tools">
   <button id="bCraft" type="button" aria-label="クラフト">🔨<span class="t"> クラフト</span></button>
   <button id="bHelp" type="button" aria-label="あそびかた">❓</button>
+  <button id="bQual" type="button" aria-label="画質">🎨</button>
   <button id="bMute" type="button" aria-label="音">🔊</button>
 </div>
 <div id="bar" role="toolbar" aria-label="ブロック"></div>
+<div id="padcur" hidden aria-hidden="true"></div>
+<div id="pname" aria-hidden="true">主人公</div>
+<div id="talk" hidden aria-live="polite"><i id="tkFace">🌟</i><div><b id="tkName">ミミ</b><span id="tkText"></span></div></div>
 <div id="toast" role="status"></div>
 <div id="banner" role="status"></div>
 
@@ -53,6 +59,7 @@
       <li><b>カメラ</b>：マウスを ドラッグ（Q・E でも まわせる）／ホイールで ズーム</li>
       <li><b>ブロックを おく</b>：左クリック　<b>こわす</b>：右クリック（スマホは「おく／こわす」ボタンで きりかえて タップ）</li>
       <li><b>えらぶ</b>：画面の下の バー、または 数字キー 1〜9</li>
+      <li><b>プロコン</b>：左スティック＝うごく／右スティック＝カーソル／A＝ジャンプ／ZR・B＝おく・たたく／ZL・Y＝こわす／L・R＝カメラ／十字 左右＝ブロックえらび／十字 上下＝ズーム／X＝クラフト／＋＝この画面</li>
       <li><b>部屋づくり</b>：高さ2マス以上の かべと ドアで かこむと「部屋が完成した！」拠点レベルが あがるよ</li>
       <li><b>スライム</b>：クリックで こうげき。たおすと「スライムのかけら」。素材は <b>🔨 クラフト</b>（C キー）で あたらしい ブロックに</li>
     </ul>
@@ -63,6 +70,8 @@
 
 <div id="loading"><span>よみこみ中…</span></div>
 <div id="noGl" hidden><p>この ブラウザでは 3D（WebGL）が つかえません。<br>ほかの ブラウザで ひらいてみてね。</p></div>
+<script src="../shared/kokoro-voice.js?v=1"></script>
+<script src="./js/ab-lines.js"></script>
 <script type="module" src="./js/ab-main.js"></script>
 </body>
 </html>

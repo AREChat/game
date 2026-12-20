@@ -71,7 +71,7 @@ if a.morae:
         if k % pn != pi: continue
         d = os.path.join(a.out, f); os.makedirs(d, exist_ok=True); dest = os.path.join(d, m + ".mp3")
         if os.path.exists(dest): skip += 1; continue
-        r = make(m, v["kv"], 1.0, 1.0, dest); print("mora", f, m, r, flush=True); done += (r == "ok"); bad += (r != "ok")
+        r = make(m.translate({c: c + 96 for c in range(0x3041, 0x3097)}), v["kv"], 1.0, 1.0, dest); print("mora", f, m, r, flush=True); done += (r == "ok"); bad += (r != "ok")
 else:
     clips = P["clips"]
     for k, c in enumerate(clips):

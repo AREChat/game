@@ -47,17 +47,76 @@ const cv = $("cv");
 let renderer;
 try{ renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: "high-performance"}); }
 catch(e){ $("noGl").hidden = false; throw e; }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x88ccff, 40, 90);
-const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 160);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x9fd2f0, 55, 120);
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 220);
 const hemi = new THREE.HemisphereLight(0xdff0ff, 0x6a5a40, 1.0); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.5); sun.position.set(0.6, 1, 0.4); scene.add(sun);
+const sun = new THREE.DirectionalLight(0xfff2d8, 1.5); sun.position.set(0.6, 1, 0.4); scene.add(sun, sun.target);
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2.5;
+{ const c = sun.shadow.camera; c.left = c.bottom = -30; c.right = c.top = 30; c.near = 1; c.far = 150; }
 const tl = []; for(let i = 0; i < 4; i++){ const p = new THREE.PointLight(0xffa850, 0, 9, 1.6); p.position.set(0, -50, 0); scene.add(p); tl.push(p); }
+// 空：グラデーション・太陽・くも・夜の星（シェーダー）
+const skyU = {top: {value: new THREE.Color(0x3a78d8)}, hor: {value: new THREE.Color(0x9fd2f0)}, sunDir: {value: new THREE.Vector3(0.5, 0.8, 0.3)}, day: {value: 1}, time: {value: 0}};
+const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+    vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `varying vec3 vD; uniform vec3 top, hor, sunDir; uniform float day, time;
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1,0)), f.x), mix(h2(i + vec2(0,1)), h2(i + vec2(1,1)), f.x), f.y); }
+        float fbm(vec2 p){ return vn(p) * 0.5 + vn(p * 2.1) * 0.27 + vn(p * 4.3) * 0.15 + vn(p * 8.7) * 0.08; }
+        void main(){
+            vec3 d = normalize(vD); float up = max(d.y, 0.0);
+            vec3 col = mix(hor, top, pow(up, 0.55));
+            float sd = max(dot(d, normalize(sunDir)), 0.0), sv = smoothstep(0.0, 0.35, day);
+            col += vec3(1.0, 0.85, 0.55) * (pow(sd, 6.0) * 0.22 + pow(sd, 48.0) * 0.45) * sv;
+            col = mix(col, vec3(1.0, 0.97, 0.88) * 2.2, smoothstep(0.9993, 0.9998, sd) * sv);
+            if(d.y > 0.01){
+                vec2 uv = d.xz / (d.y + 0.28) * 1.7 + vec2(time * 0.012, time * 0.004);
+                float c = smoothstep(0.52, 0.82, fbm(uv)); float edge = smoothstep(0.01, 0.22, d.y);
+                vec3 cc = mix(vec3(0.34, 0.38, 0.5), vec3(1.0), 0.25 + 0.75 * day) * (0.8 + 0.4 * smoothstep(0.55, 0.9, fbm(uv + 3.1)));
+                col = mix(col, cc, c * 0.88 * edge);
+                float st = (1.0 - day) * step(0.9975, h2(floor(d.xz / (d.y + 0.2) * 70.0))) * smoothstep(0.05, 0.3, d.y) * (1.0 - c);
+                col += vec3(st) * 1.4;
+            }
+            gl_FragColor = vec4(col, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+        }`
+}));
+skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
+function shade(o, recv){ o.traverse((c) => { if(c.isMesh && !(c.material && c.material.isMeshBasicMaterial)){ c.castShadow = true; c.receiveShadow = recv !== false; } }); return o; }
+
+// ---- 画質（1 ふつう／2 高＝かげ・くも／3 最高＝かげ高精細＋ブルーム＋なめらか）----
+const QUAL = [null, {name: "ふつう", pr: 1.5, shadow: 0, bloom: false}, {name: "高", pr: 2, shadow: 2048, bloom: false}, {name: "最高", pr: 2.5, shadow: 4096, bloom: true}];
+let qLevel = 2, qAuto = true, composer = null, bloomPass = null, qBusy = 0;
+try{ const q = parseInt(localStorage.getItem("arebuild-q") || "0", 10); if(q >= 1 && q <= 3){ qLevel = q; qAuto = false; } }catch(_e){}
+function applyQuality(){
+    const Q = QUAL[qLevel], was = renderer.shadowMap.enabled;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
+    renderer.shadowMap.enabled = Q.shadow > 0; sun.castShadow = Q.shadow > 0;
+    if(Q.shadow > 0 && sun.shadow.mapSize.x !== Q.shadow){ sun.shadow.mapSize.set(Q.shadow, Q.shadow); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    if(was !== renderer.shadowMap.enabled) scene.traverse((o) => { if(o.material){ (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); } });
+    if(Q.bloom){
+        const my = ++qBusy;
+        Promise.all([import("../vendor/three/examples/jsm/postprocessing/EffectComposer.js"), import("../vendor/three/examples/jsm/postprocessing/RenderPass.js"), import("../vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js"), import("../vendor/three/examples/jsm/postprocessing/OutputPass.js")]).then(([EC, RP, UB, OP]) => {
+            if(my !== qBusy || qLevel !== 3) return;
+            const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
+            const rt = new THREE.WebGLRenderTarget(sz.x, sz.y, {type: THREE.HalfFloatType, samples: 4});
+            composer = new EC.EffectComposer(renderer, rt); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+            composer.addPass(new RP.RenderPass(scene, camera));
+            bloomPass = new UB.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.92); composer.addPass(bloomPass);
+            composer.addPass(new OP.OutputPass());
+        }).catch(() => { composer = null; });
+    } else { qBusy++; if(composer){ try{ composer.dispose(); }catch(_e){} composer = null; } }
+    document.body.classList.toggle("q1", qLevel === 1);
+    if(typeof resize === "function") resize();
+}
 
 const atlas = makeAtlas();
-const matO = new THREE.MeshLambertMaterial({map: atlas});
-const matG = new THREE.MeshLambertMaterial({map: atlas, transparent: true, opacity: 0.8, depthWrite: false});
+const matO = new THREE.MeshStandardMaterial({map: atlas, vertexColors: true, roughness: 0.93, metalness: 0});
+const matG = new THREE.MeshStandardMaterial({map: atlas, vertexColors: true, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.82, depthWrite: false});
 
 const world = new World();
 const chunkMesh = {};   // "cx,cz" -> {o, g}
@@ -66,8 +125,8 @@ function rebuildChunks(){
         const [cx, cz] = k.split(",").map(Number), m = chunkMesh[k];
         if(m){ if(m.o){ scene.remove(m.o); m.o.geometry.dispose(); } if(m.g){ scene.remove(m.g); m.g.geometry.dispose(); } }
         const r = world.buildChunk(cx, cz), e = {o: null, g: null};
-        if(r.opaque){ e.o = new THREE.Mesh(r.opaque, matO); scene.add(e.o); }
-        if(r.glass){ e.g = new THREE.Mesh(r.glass, matG); e.g.renderOrder = 2; scene.add(e.g); }
+        if(r.opaque){ e.o = new THREE.Mesh(r.opaque, matO); e.o.castShadow = e.o.receiveShadow = true; scene.add(e.o); }
+        if(r.glass){ e.g = new THREE.Mesh(r.glass, matG); e.g.renderOrder = 2; e.g.receiveShadow = true; scene.add(e.g); }
         chunkMesh[k] = e;
     }
     world.dirty.clear();
@@ -88,7 +147,7 @@ const doorMeshes = new Map();     // "x,y,z" -> {grp, open, base}
 const torchMeshes = new Map();    // "x,y,z" -> {grp, flame}
 const geoDoor = new THREE.BoxGeometry(0.94, 1, 0.14); geoDoor.translate(0.47, 0, 0);
 const geoStick = new THREE.BoxGeometry(0.12, 0.5, 0.12), geoFlame = new THREE.BoxGeometry(0.2, 0.2, 0.2);
-const matStick = new THREE.MeshLambertMaterial({color: 0x7a5028}), matFlame = new THREE.MeshBasicMaterial({color: 0xffb040});
+const matStick = new THREE.MeshStandardMaterial({color: 0x7a5028, roughness: 0.9}), matFlame = new THREE.MeshBasicMaterial({color: 0xffffff}); matFlame.color.setRGB(2.6, 1.45, 0.45);
 
 function addDoorPart(x, y, z, upper){
     const k = x + "," + y + "," + z, grp = new THREE.Group();
@@ -98,13 +157,13 @@ function addDoorPart(x, y, z, upper){
     const base = wallX ? 0 : Math.PI / 2;
     const hx = wallX ? x + 0.03 : x + 0.5, hz = wallX ? z + 0.5 : z + 0.03;
     grp.position.set(hx, y + 0.5, hz); grp.rotation.y = base;
-    scene.add(grp); doorMeshes.set(k, {grp, open: 0, base});
+    shade(grp); scene.add(grp); doorMeshes.set(k, {grp, open: 0, base});
 }
 function removeDoorPart(x, y, z){ const k = x + "," + y + "," + z, d = doorMeshes.get(k); if(d){ scene.remove(d.grp); doorMeshes.delete(k); } }
 function addTorch(x, y, z){
     const grp = new THREE.Group(); const s = new THREE.Mesh(geoStick, matStick); s.position.y = -0.2; grp.add(s);
     const f = new THREE.Mesh(geoFlame, matFlame); f.position.y = 0.16; grp.add(f);
-    grp.position.set(x + 0.5, y + 0.5, z + 0.5); scene.add(grp); torchMeshes.set(x + "," + y + "," + z, {grp, flame: f});
+    shade(grp); grp.position.set(x + 0.5, y + 0.5, z + 0.5); scene.add(grp); torchMeshes.set(x + "," + y + "," + z, {grp, flame: f});
 }
 function removeTorch(x, y, z){ const k = x + "," + y + "," + z, t = torchMeshes.get(k); if(t){ scene.remove(t.grp); torchMeshes.delete(k); } }
 function syncProps(){ // 読みこみ直後：ドア・たいまつの見た目を作る
@@ -133,7 +192,7 @@ const pGroup = new THREE.Group();
     const l2 = l1.clone(); l2.position.x = 0.13; pGroup.add(l2); pGroup.userData.legs = [l1, l2];
     const sw = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), mat(0xdfe6ee)); sw.position.set(0.36, 0.85, 0.18); sw.rotation.x = 0.5; pGroup.add(sw); pGroup.userData.sword = sw;
 })();
-scene.add(pGroup);
+shade(pGroup, false); scene.add(pGroup);
 
 function collides(x, y, z){ // プレイヤーの はこ（足もと x,y,z）
     const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW), y0 = Math.floor(y + 0.001), y1 = Math.floor(y + PH - 0.001), z0 = Math.floor(z - PW), z1 = Math.floor(z + PW);
@@ -156,19 +215,20 @@ const SLIME_TYPES = {
 };
 function makeSlime(type, x, z){
     const T = SLIME_TYPES[type], grp = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(T.r, 16, 12), new THREE.MeshLambertMaterial({color: T.color, transparent: true, opacity: 0.86}));
+    const body = new THREE.Mesh(new THREE.SphereGeometry(T.r, 16, 12), new THREE.MeshStandardMaterial({color: T.color, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.9, emissive: T.color, emissiveIntensity: 0.14}));
     body.scale.y = 0.82; body.position.y = T.r * 0.82; grp.add(body);
     const eg = new THREE.SphereGeometry(T.r * 0.11, 8, 6), em = new THREE.MeshBasicMaterial({color: 0x15152a});
     const e1 = new THREE.Mesh(eg, em); e1.position.set(-T.r * 0.34, T.r * 0.95, T.r * 0.82); grp.add(e1);
     const e2 = e1.clone(); e2.position.x = T.r * 0.34; grp.add(e2);
     if(type === "king"){ const cr = new THREE.Mesh(new THREE.ConeGeometry(T.r * 0.35, T.r * 0.5, 4), new THREE.MeshLambertMaterial({color: 0xffd23a})); cr.position.y = T.r * 1.75; grp.add(cr); }
-    scene.add(grp);
+    shade(grp, false); scene.add(grp);
     const m = {type, T, grp, body, x, z, y: world.surfaceY(Math.floor(x), Math.floor(z)), vy: 0, hp: T.hp, vx: 0, vz: 0, wander: Math.random() * 6, dir: Math.random() * 6.28, hop: Math.random() * 3, cool: 0, hurt: 0, kx: 0, kz: 0};
     monsters.push(m); return m;
 }
 function killMonster(m){
     scene.remove(m.grp); const i = monsters.indexOf(m); if(i >= 0) monsters.splice(i, 1);
     S.inv.jelly += m.T.jelly; SFX.kill(); burst(m.x, m.y + 0.5, m.z, m.T.color, 10); toast("スライムのかけら ×" + m.T.jelly + " ゲット！"); refreshUI(); saveSoon();
+    if(!say("jelly", 2, true) && Math.random() < 0.3) say("sl" + (1 + Math.floor(Math.random() * 3)), 1);
 }
 function spawnSlimes(){
     let n = monsters.length, tries = 0;
@@ -212,7 +272,7 @@ function updateMonster(m, dt){
 }
 function hurtPlayer(n, kx, kz){
     S.hp = Math.max(0, S.hp - n); player.hurtT = 1.0; player.vx = -kx * 5; player.vz = -kz * 5; player.vy = 4.5; SFX.hurt(); refreshUI();
-    if(S.hp <= 0){ toast("たおれちゃった…！ もどって やりなおそう"); S.hp = maxHP(); placePlayerAtSpawn(); refreshUI(); }
+    if(S.hp <= 0){ toast("たおれちゃった…！ もどって やりなおそう"); say("down", 4); S.hp = maxHP(); placePlayerAtSpawn(); refreshUI(); }
 }
 const maxHP = () => 10 + 2 * rooms.size;
 
@@ -246,8 +306,8 @@ function checkRooms(silent){
     for(const k of before.keys()) if(!now.has(k)) lost++;
     rooms = now;
     if(!silent){
-        if(newOnes > 0){ banner("🏠 部屋が完成した！", "拠点レベル " + level() + " にアップ！"); SFX.room(); const f = [...now.values()].pop(); if(f){ const c = f.cells[0].split(",").map(Number); burst(c[0] + 0.5, f.y0 + 0.5, c[1] + 0.5, 0xffe070, 24, true); } S.hp = maxHP(); }
-        else if(lost > 0){ toast("部屋がこわれちゃった（拠点レベル " + level() + "）"); }
+        if(newOnes > 0){ banner("🏠 部屋が完成した！", "拠点レベル " + level() + " にアップ！"); SFX.room(); const f = [...now.values()].pop(); if(f){ const c = f.cells[0].split(",").map(Number); burst(c[0] + 0.5, f.y0 + 0.5, c[1] + 0.5, 0xffe070, 24, true); } S.hp = maxHP(); say("room" + (1 + (rooms.size - 1) % 3), 3); }
+        else if(lost > 0){ toast("部屋がこわれちゃった（拠点レベル " + level() + "）"); say("roomLost", 2, true); }
     }
     refreshUI();
 }
@@ -384,7 +444,7 @@ let toastT = 0;
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2200); }
 let bannerT = 0;
 function banner(a, b){ const el = $("banner"); el.innerHTML = "<b>" + a + "</b><span>" + b + "</span>"; el.classList.add("on"); clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove("on"), 3200); }
-function toggleCraft(v){ const el = $("craft"); el.hidden = v === undefined ? !el.hidden : !v; if(!el.hidden) renderCraft(); }
+function toggleCraft(v){ const el = $("craft"); el.hidden = v === undefined ? !el.hidden : !v; if(!el.hidden){ renderCraft(); say("craft", 1, true); } }
 function canCraft(r){ for(const k in r.cost) if((S.inv[k] || 0) < r.cost[k]) return false; return !(r.once && S.sword); }
 function renderCraft(){
     $("recipes").innerHTML = RECIPES.map((r) => '<div class="rec"><span class="ic">' + r.icon + '</span><span class="tx"><b>' + r.name + '</b><small>' + r.note + (r.once && S.sword ? "（もっている）" : "") + '</small></span><button type="button" data-r="' + r.id + '"' + (canCraft(r) ? "" : " disabled") + '>つくる</button></div>').join("");
@@ -394,13 +454,14 @@ function renderCraft(){
 function craft(id){
     const r = RECIPES.find((x) => x.id === id); if(!r || !canCraft(r)){ SFX.no(); return; }
     for(const k in r.cost) S.inv[k] -= r.cost[k];
-    for(const k in r.give){ if(k === "sword"){ S.sword = true; pGroup.userData.sword.scale.set(1.4, 1.4, 1.4); toast("つよいつるぎが できた！ こうげき 2ばい"); } else { S.inv[k] = (S.inv[k] || 0) + r.give[k]; S.seen[k] = true; toast(NAMES[k] + " ×" + r.give[k] + " を つくった！"); } }
+    for(const k in r.give){ if(k === "sword"){ S.sword = true; pGroup.userData.sword.scale.set(1.4, 1.4, 1.4); toast("つよいつるぎが できた！ こうげき 2ばい"); say("sword", 3); } else { S.inv[k] = (S.inv[k] || 0) + r.give[k]; S.seen[k] = true; toast(NAMES[k] + " ×" + r.give[k] + " を つくった！"); } }
     SFX.craft(); refreshUI(); saveSoon();
 }
 $("bCraft").onclick = () => { ac(); toggleCraft(); };
 $("craftClose").onclick = () => toggleCraft(false);
 $("bHelp").onclick = () => { $("help").hidden = !$("help").hidden; };
 $("helpOk").onclick = () => { ac(); $("help").hidden = true; helpShown = true; try{ localStorage.setItem("arebuild-help", "1"); }catch(_e){} };
+$("bQual").onclick = () => { ac(); qLevel = qLevel % 3 + 1; qAuto = false; try{ localStorage.setItem("arebuild-q", String(qLevel)); }catch(_e){} applyQuality(); toast("画質：" + QUAL[qLevel].name + (qLevel === 1 ? "（かるい）" : qLevel === 2 ? "（かげ・くも）" : "（かげ高精細・ひかり・なめらか）")); };
 $("bMute").onclick = () => { S.mute = !S.mute; $("bMute").textContent = S.mute ? "🔇" : "🔊"; saveSoon(); };
 $("exitBtn").onclick = () => { saveNow(); try{ const b = new URLSearchParams(location.search).get("back"); if(b && /^https:\/\/arechat\.github\.io\//.test(b)){ location.href = b; return; } }catch(_e){} location.href = "../index.html"; };
 $("bReset").onclick = () => { if(!confirm("さいしょから やりなおしますか？（つくった ものは きえます）")) return; try{ localStorage.removeItem(SAVE_KEY); }catch(_e){} location.reload(); };
@@ -442,20 +503,55 @@ world.onChange = (x, y, z, id, old) => {
 };
 
 // ---------- ゲームのループ ----------
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if(composer){ composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } }
 addEventListener("resize", resize); resize();
 
 let tClock = 0, lightT = 0, regenT = 0, spawnT = 0;
+// ---------- プロコン（ゲームパッド）----------
+//   左スティック＝うごく／右スティック＝カーソル／A＝ジャンプ／ZR・B＝おく・たたく／ZL・Y＝こわす／L・R＝カメラ／十字 左右＝ブロックえらび／十字 上下＝ズーム／X＝クラフト／＋＝あそびかた
+//   ボタン配置の入れかえは 共通の「ボタン設定」（are-padmap.js）が とどける番号に したがう（A=1 B=0 X=3 Y=2）
+const pad = {on: false, lx: 0, lz: 0, jump: false, cx: 0, cy: 0, prev: [], foc: 0};
+const padDz = (v) => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82;
+function padFocusList(){ return [...$("recipes").querySelectorAll("button")]; }
+function padFocusShow(){ const l = padFocusList(); l.forEach((b, i) => b.classList.toggle("pf", i === pad.foc)); const b = l[pad.foc]; if(b && b.scrollIntoView) b.scrollIntoView({block: "nearest"}); }
+function pollPad(dt){
+    let g = null; try{ const a = navigator.getGamepads ? navigator.getGamepads() : []; for(const x of a){ if(x && x.connected){ g = x; break; } } }catch(_e){}
+    if(!g){ if(pad.on){ pad.on = false; pad.lx = pad.lz = 0; pad.jump = false; $("padcur").hidden = true; document.body.classList.remove("pad"); } return; }
+    if(!pad.on){ pad.on = true; pad.cx = innerWidth / 2; pad.cy = innerHeight * 0.55; document.body.classList.add("pad"); toast("🎮 コントローラーを つないだよ（＋ボタンで あそびかた）"); }
+    const ax = (i) => g.axes[i] || 0, bt = (i) => !!(g.buttons[i] && g.buttons[i].pressed), hit = (i) => bt(i) && !pad.prev[i];
+    const craftOpen = !$("craft").hidden, helpOpen = !$("help").hidden;
+    if(hit(9)){ ac(); if(craftOpen) toggleCraft(false); $("help").hidden = !$("help").hidden; }
+    else if(helpOpen){ if(hit(1) || hit(0)){ $("helpOk").click(); } }
+    else if(craftOpen){
+        const l = padFocusList(); if(pad.foc >= l.length) pad.foc = 0;
+        if(hit(13)){ pad.foc = (pad.foc + 1) % l.length; padFocusShow(); } if(hit(12)){ pad.foc = (pad.foc + l.length - 1) % l.length; padFocusShow(); }
+        if(hit(1) && l[pad.foc]) l[pad.foc].click();
+        if(hit(0) || hit(3)) toggleCraft(false);
+    } else {
+        if(hit(3)){ toggleCraft(true); pad.foc = 0; setTimeout(padFocusShow, 30); }
+        if(hit(14) || hit(15)){ S.sel = (S.sel + (hit(15) ? 1 : BAR.length - 1)) % BAR.length; refreshUI(); }
+        if(bt(12)) cam.dist = Math.max(7, cam.dist - 12 * dt); if(bt(13)) cam.dist = Math.min(24, cam.dist + 12 * dt);
+        if(bt(4)) cam.yaw += 1.8 * dt; if(bt(5)) cam.yaw -= 1.8 * dt;
+        pad.cx = Math.max(8, Math.min(innerWidth - 8, pad.cx + padDz(ax(2)) * dt * 640)); pad.cy = Math.max(8, Math.min(innerHeight - 8, pad.cy + padDz(ax(3)) * dt * 640));
+        mouse.x = pad.cx; mouse.y = pad.cy; mouse.has = true;
+        const pc = $("padcur"); pc.hidden = false; pc.style.transform = "translate(" + pad.cx.toFixed(1) + "px," + pad.cy.toFixed(1) + "px) translate(-50%,-50%)";
+        if(S.started){ if(hit(7) || hit(0)) onAction(0); if(hit(6) || hit(2)) onAction(2); }
+    }
+    if(craftOpen || helpOpen) $("padcur").hidden = true;
+    pad.lx = (craftOpen || helpOpen) ? 0 : padDz(ax(0)); pad.lz = (craftOpen || helpOpen) ? 0 : padDz(ax(1));
+    pad.jump = !craftOpen && !helpOpen && bt(1);
+    g.buttons.forEach((b, i) => { pad.prev[i] = !!(b && b.pressed); });
+}
 function updatePlayer(dt){
     if(keys.KeyQ) cam.yaw += 1.8 * dt; if(keys.KeyE) cam.yaw -= 1.8 * dt;
-    let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x, iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + stick.z;
+    let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x + pad.lx, iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + stick.z + pad.lz;
     const l = Math.hypot(ix, iz); if(l > 1){ ix /= l; iz /= l; }
     const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
     // 前 = (-sin, -cos)、右 = (cos, -sin)
     const wx = ix * cy + iz * sy, wz = -ix * sy + iz * cy, sp = 5.2;
     const k = player.on ? 14 : 5, tvx = wx * sp, tvz = wz * sp;
     player.vx += (tvx - player.vx) * Math.min(1, k * dt); player.vz += (tvz - player.vz) * Math.min(1, k * dt);
-    if(keys.Space && player.on){ player.vy = 9.4; player.on = false; SFX.jump(); }
+    if((keys.Space || pad.jump) && player.on){ player.vy = 9.4; player.on = false; SFX.jump(); }
     player.vy -= 28 * dt; if(player.vy < -40) player.vy = -40;
     // 軸ごとに動かす
     let nx = player.x + player.vx * dt; if(collides(nx, player.y, player.z)){ nx = player.x; player.vx = 0; } player.x = nx;
@@ -489,17 +585,25 @@ function updateLights(dt){
     for(let i = 0; i < tl.length; i++){ const a = arr[i]; if(a && a.d < 20){ tl[i].position.copy(a.t.grp.position); tl[i].position.y += 0.4; tl[i].userData.on = 1; } else { tl[i].userData.on = 0; } }
 }
 function updateSky(){
-    const t = (tClock % 300) / 300, day = 0.5 + 0.5 * Math.cos(t * Math.PI * 2);   // 1=ひる 0=よる
+    const t = (tClock % 300) / 300, ang = t * Math.PI * 2, day = 0.5 + 0.5 * Math.cos(ang);   // 1=ひる 0=よる
     const k = 0.4 + 0.6 * day;
-    hemi.intensity = 1.1 + 1.3 * k; sun.intensity = 0.7 + 2.3 * day;
-    const sky = new THREE.Color().setHSL(0.57 - 0.03 * (1 - day), 0.55 - 0.15 * (1 - day), 0.35 + 0.35 * day);
-    scene.background = sky; scene.fog.color.copy(sky);
+    hemi.intensity = 0.42 + 0.62 * k; sun.intensity = 0.25 + 3.0 * Math.pow(day, 0.8);
+    const sy = Math.max(0.16, Math.cos(ang) * 0.5 + 0.42), dir = new THREE.Vector3(Math.sin(ang) * 1.0 + 0.35, sy, 0.55).normalize();   // ひるでも ななめから ひかって、はっきり かげが でる
+    sun.position.set(sun.target.position.x + dir.x * 70, sun.target.position.y + dir.y * 70, sun.target.position.z + dir.z * 70);
+    sun.color.setHex(0xfff2d8).lerp(new THREE.Color(0xff9a58), 1 - THREE.MathUtils.smoothstep(sy, 0.16, 0.7));
+    if(day < 0.25) sun.color.lerp(new THREE.Color(0x8aa4ff), 1 - day / 0.25);   // よる：月あかり
+    const hor = new THREE.Color().setHSL(0.56 - 0.03 * (1 - day), 0.55 - 0.2 * (1 - day), 0.2 + 0.5 * day);
+    const topc = new THREE.Color().setHSL(0.6, 0.6 - 0.15 * (1 - day), 0.12 + 0.34 * day);
+    if(day > 0.25 && day < 0.55){ const g = 1 - Math.abs(day - 0.4) / 0.15; hor.lerp(new THREE.Color(0xff9a5a), g * 0.55); }   // ゆうやけ・あさやけ
+    skyU.hor.value.copy(hor); skyU.top.value.copy(topc); skyU.sunDir.value.copy(dir); skyU.day.value = day; skyU.time.value = tClock;
+    scene.fog.color.copy(hor);
     for(const p of tl) p.intensity = (p.userData.on ? 1 : 0) * (0.9 + 1.4 * (1 - day));
     for(const t of torchMeshes.values()){ const s = 1 + Math.sin(tClock * 6 + t.grp.position.x * 3) * 0.08; t.flame.scale.set(s, s, s); }
 }
-let last = performance.now(), fps = 0;
+let last = performance.now(), fps = 0, ftEma = 0.016, slowN = 0;
 function frame(now){
     const dt = Math.min(0.05, (now - last) / 1000); last = now; tClock += dt;
+    pollPad(dt);
     if(S.started){
         updatePlayer(dt);
         for(const m of monsters) updateMonster(m, dt);
@@ -514,7 +618,12 @@ function frame(now){
     camera.position.set(tx + Math.sin(cam.yaw) * cp * cam.dist, ty + sp * cam.dist, tz + Math.cos(cam.yaw) * cp * cam.dist);
     camera.lookAt(tx, ty, tz);
     updateTarget();
-    renderer.render(scene, camera);
+    skyMesh.position.copy(camera.position);
+    { const pn = $("pname"); if(pn){ const v = new THREE.Vector3(player.x, player.y + 2.15, player.z).project(camera); const ok = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; pn.style.display = ok ? "block" : "none"; if(ok) pn.style.transform = "translate(" + ((v.x * 0.5 + 0.5) * innerWidth).toFixed(1) + "px," + ((-v.y * 0.5 + 0.5) * innerHeight).toFixed(1) + "px) translate(-50%,-100%)"; } }
+    sun.target.position.set(Math.round(player.x * 2) / 2, player.y, Math.round(player.z * 2) / 2); sun.target.updateMatrixWorld();
+    if(composer) composer.render(); else renderer.render(scene, camera);
+    // 動きが おもい とき（じどうモード）は 画質を ひとつ さげる
+    ftEma += (dt - ftEma) * 0.05; if(S.started && tClock > 6){ slowN = ftEma > 0.042 ? slowN + 1 : 0; if(qAuto && slowN > 120 && qLevel > 1){ qLevel--; slowN = 0; ftEma = 0.02; applyQuality(); toast("うごきが おもいので 画質を「" + QUAL[qLevel].name + "」に したよ"); } }
     requestAnimationFrame(frame);
 }
 // 狙っているブロックの わく
@@ -529,6 +638,58 @@ function updateTarget(){
     const b = r.block; hl.position.set(b.x + 0.5, b.y + 0.5, b.z + 0.5); hl.visible = inReach(b.x, b.y, b.z);
     if(hl.visible && b.id !== 0){ ghost.position.set(b.px + 0.5, b.py + 0.5, b.pz + 0.5); ghost.visible = true; }
 }
+
+// ---------- 会話（ミミ）：ふきだし ＋ Kokoro の声 ----------
+const LINES = window.AB_LINES || {};
+let said = {}; try{ said = JSON.parse(localStorage.getItem("arebuild-said") || "{}") || {}; }catch(_e){}
+const talk = {until: 0, pri: 0, min: 0};
+try{ if(window.AREVoice) AREVoice.init({base: "voice/", moraBase: "../shared/voice-mora/", muted: () => S.mute}); }catch(_e){}
+const isTouchDev = () => document.body.classList.contains("touch");
+// key のせりふを いう。 pri が 大きいほど だいじ（いま はなしている せりふを ゆうせん）。 once＝いちどだけ。 いえたら true
+function say(key, pri, once){
+    const ln = LINES[key]; if(!ln || !S.started) return false;
+    if(once && said[key]) return false;
+    const now = performance.now(), busy = now < talk.until;
+    if(busy && (pri || 1) <= talk.pri) return false;
+    if(once){ said[key] = 1; try{ localStorage.setItem("arebuild-said", JSON.stringify(said)); }catch(_e){} }
+    const txt = ln.show || ln.text; let ok = false;
+    try{ if(window.AREVoice && !S.mute) ok = AREVoice.speak(ln.text, ln.who, {vid: ln.vid}); }catch(_e){}
+    const el = $("talk"); $("tkFace").textContent = ln.face || "🌟"; $("tkName").textContent = ln.who; $("tkText").textContent = txt; el.hidden = false; el.classList.add("on");
+    talk.pri = pri || 1; talk.min = now + Math.max(2600, txt.length * 85); talk.until = talk.min + (ok ? 4000 : 0); talk.voice = ok;
+    return true;
+}
+function talkTick(){   // 声が おわるか、読む時間が たったら ふきだしを しまう
+    const now = performance.now(); if(!talk.until) return;
+    const done = now >= talk.min && !(talk.voice && window.AREVoice && AREVoice.speaking());
+    if(done || now > talk.until + 3000){ talk.until = 0; talk.pri = 0; $("talk").classList.remove("on"); setTimeout(() => { if(!talk.until) $("talk").hidden = true; }, 350); }
+}
+// さいしょの あんない（はじめて あそぶ ときだけ じゅんばんに）
+const tutor = {i: 0, wait: 0, go: false, seq: ["hello", "move", "build", "room"]};
+try{ tutor.i = Math.min(tutor.seq.length, parseInt(localStorage.getItem("arebuild-tut") || "0", 10) || 0); }catch(_e){}
+const kTutor = (k) => k === "move" ? (isTouchDev() ? "move_touch" : "move_pc") : k === "build" ? (isTouchDev() ? "build_touch" : "build_pc") : k;
+function onGesture(){ tutor.go = true; removeEventListener("pointerdown", onGesture, true); removeEventListener("keydown", onGesture, true); }
+addEventListener("pointerdown", onGesture, true); addEventListener("keydown", onGesture, true);
+let evT = 0, nightSaid = false, lowT = 0;
+setInterval(() => {
+    talkTick(); if(!S.started) return;
+    const now = performance.now();
+    if(tutor.go && tutor.i < tutor.seq.length && $("help").hidden && now > talk.until + (tutor.i ? 2500 : 600) && now > tutor.wait){
+        const k = tutor.seq[tutor.i], ok = say(kTutor(k), 1);
+        if(ok){ tutor.i++; tutor.wait = now + (k === "room" ? 0 : 9000); try{ localStorage.setItem("arebuild-tut", String(tutor.i)); }catch(_e){} }
+    }
+    // できごと
+    const t = (tClock % 300) / 300, day = 0.5 + 0.5 * Math.cos(t * Math.PI * 2);
+    if(tutor.i >= tutor.seq.length || tutor.go){
+        if(day < 0.3 && !nightSaid){ nightSaid = true; say("night", 1, false); } else if(day > 0.6) nightSaid = false;
+        if(S.hp <= 3 && S.hp > 0 && now > lowT){ lowT = now + 60000; say("lowhp", 3); }
+        for(const m of monsters){
+            if(Math.hypot(m.x - player.x, m.z - player.z) < 13){
+                if(m.type === "king"){ if(say("king", 2, true)) break; }
+                else if(tutor.i >= 3 && say(isTouchDev() ? "slime1_touch" : "slime1", 2, true)) break;
+            }
+        }
+    }
+}, 500);
 
 // ---------- はじめる ----------
 function start(){
@@ -546,6 +707,7 @@ function start(){
     $("loading").hidden = true;
 }
 function screenOf(x, y, z){ const v = new THREE.Vector3(x, y, z).project(camera); return {x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight}; }
-window.AREBUILD = {screenOf, S, world, player, monsters, get rooms(){ return rooms; }, cam, doAction: onAction, pick: pickRay, craft, level, checkRooms, rebuild: rebuildChunks, afterEdit};
+window.AREBUILD = {dbg: () => ({sh: renderer.shadowMap.enabled, cs: sun.castShadow, ms: sun.shadow.mapSize.x, map: !!sun.shadow.map, pos: sun.position.toArray(), tgt: sun.target.position.toArray(), q: qLevel, comp: !!composer, int: sun.intensity}), setClock: (v) => { tClock = v; }, setQ: (q) => { qLevel = q; qAuto = false; applyQuality(); }, screenOf, S, world, player, monsters, get rooms(){ return rooms; }, cam, doAction: onAction, pick: pickRay, craft, level, checkRooms, rebuild: rebuildChunks, afterEdit};
+applyQuality();
 start();
 requestAnimationFrame(frame);
