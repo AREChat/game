@@ -155,7 +155,7 @@ export const cheese = {
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
         if(t >= QT && R.V){
             // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）。 そらの へやでは ふうせんも つける。 まえ・うしろの りょうほう
-            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
+            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; if(off !== 0 && (LG[V2.k] || V2.k) === 7 && V2.u > P7.pass - .8) return null;   /* 2026-12-20：みっつの とびら：まえ・うしろの 車は、とびらの かべを すぎる ところで 見せない（とびらが とじている あいだに すりぬけて 見えた） */ return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
             const op = {model: "ch_jeep", deco: (D2, g2, p) => { if(p.sky) skyBalloons(D2, g2.t, p.x, p.y, p.z, p.u); }};
             aheadDynTimed(g, R, D, stAt, op); behindDynTimed(g, R, D, stAt, op);
         }
