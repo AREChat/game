@@ -257,3 +257,5 @@ body:has(#modal.on) #arePwaUpdBtn{opacity:0!important;pointer-events:none!import
 body.touch #rideSkipBtn{top:96px;right:70px;font-size:13px;padding:5px 12px}
 @media (max-width:700px){ body.touch #rideSkipBtn{top:100px} }
 body:not(.riding) #rideSkipBtn{display:none}
+/* 全部☑までは 時短チケットの スキップボタンを 出さない（2026-12-20） */
+body.dfSkipLock .xsk,body.dfSkipLock #rideSkipBtn{display:none!important}
