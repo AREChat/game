@@ -1,0 +1,606 @@
+{
+ "count": 100,
+ "size": 512,
+ "monsters": [
+  {
+   "id": 1,
+   "file": "mon001.webp",
+   "name": "ぽよりん",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 2,
+   "file": "mon002.webp",
+   "name": "みかんぜりー",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 3,
+   "file": "mon003.webp",
+   "name": "ぶどうぜりー",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 4,
+   "file": "mon004.webp",
+   "name": "さくらもち",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 5,
+   "file": "mon005.webp",
+   "name": "ソーダぜりー",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 6,
+   "file": "mon006.webp",
+   "name": "ほのおぜりー",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 7,
+   "file": "mon007.webp",
+   "name": "おうごんぜりー",
+   "family": "スライムの なかま"
+  },
+  {
+   "id": 8,
+   "file": "mon008.webp",
+   "name": "おばけん",
+   "family": "おばけ"
+  },
+  {
+   "id": 9,
+   "file": "mon009.webp",
+   "name": "まじょおばけ",
+   "family": "おばけ"
+  },
+  {
+   "id": 10,
+   "file": "mon010.webp",
+   "name": "ねむおばけ",
+   "family": "おばけ"
+  },
+  {
+   "id": 11,
+   "file": "mon011.webp",
+   "name": "ゆきおばけ",
+   "family": "おばけ"
+  },
+  {
+   "id": 12,
+   "file": "mon012.webp",
+   "name": "ほしおばけ",
+   "family": "おばけ"
+  },
+  {
+   "id": 13,
+   "file": "mon013.webp",
+   "name": "かぼちゃおばけ",
+   "family": "おばけ"
+  },
+  {
+   "id": 14,
+   "file": "mon014.webp",
+   "name": "りぼんおばけ",
+   "family": "おばけ"
+  },
+  {
+   "id": 15,
+   "file": "mon015.webp",
+   "name": "ころりん",
+   "family": "いわの ゴーレム"
+  },
+  {
+   "id": 16,
+   "file": "mon016.webp",
+   "name": "こけいわん",
+   "family": "いわの ゴーレム"
+  },
+  {
+   "id": 17,
+   "file": "mon017.webp",
+   "name": "すなごろ",
+   "family": "いわの ゴーレム"
+  },
+  {
+   "id": 18,
+   "file": "mon018.webp",
+   "name": "くろいわ",
+   "family": "いわの ゴーレム"
+  },
+  {
+   "id": 19,
+   "file": "mon019.webp",
+   "name": "ひすいごーれむ",
+   "family": "いわの ゴーレム"
+  },
+  {
+   "id": 20,
+   "file": "mon020.webp",
+   "name": "こおりいわ",
+   "family": "いわの ゴーレム"
+  },
+  {
+   "id": 21,
+   "file": "mon021.webp",
+   "name": "きのこん",
+   "family": "きのこ"
+  },
+  {
+   "id": 22,
+   "file": "mon022.webp",
+   "name": "しいたん",
+   "family": "きのこ"
+  },
+  {
+   "id": 23,
+   "file": "mon023.webp",
+   "name": "あおきのこ",
+   "family": "きのこ"
+  },
+  {
+   "id": 24,
+   "file": "mon024.webp",
+   "name": "むらさきのこ",
+   "family": "きのこ"
+  },
+  {
+   "id": 25,
+   "file": "mon025.webp",
+   "name": "しろきのこ",
+   "family": "きのこ"
+  },
+  {
+   "id": 26,
+   "file": "mon026.webp",
+   "name": "ひまわりん",
+   "family": "はな"
+  },
+  {
+   "id": 27,
+   "file": "mon027.webp",
+   "name": "ばらりん",
+   "family": "はな"
+  },
+  {
+   "id": 28,
+   "file": "mon028.webp",
+   "name": "すみれん",
+   "family": "はな"
+  },
+  {
+   "id": 29,
+   "file": "mon029.webp",
+   "name": "ひなぎく",
+   "family": "はな"
+  },
+  {
+   "id": 30,
+   "file": "mon030.webp",
+   "name": "さぼてん",
+   "family": "さぼてん"
+  },
+  {
+   "id": 31,
+   "file": "mon031.webp",
+   "name": "ぴんくさぼ",
+   "family": "さぼてん"
+  },
+  {
+   "id": 32,
+   "file": "mon032.webp",
+   "name": "まるさぼ",
+   "family": "さぼてん"
+  },
+  {
+   "id": 33,
+   "file": "mon033.webp",
+   "name": "かぶりん",
+   "family": "やさい"
+  },
+  {
+   "id": 34,
+   "file": "mon034.webp",
+   "name": "にんじん",
+   "family": "やさい"
+  },
+  {
+   "id": 35,
+   "file": "mon035.webp",
+   "name": "たまねぎん",
+   "family": "やさい"
+  },
+  {
+   "id": 36,
+   "file": "mon036.webp",
+   "name": "きりかぶん",
+   "family": "きの"
+  },
+  {
+   "id": 37,
+   "file": "mon037.webp",
+   "name": "もりのぬし",
+   "family": "きの"
+  },
+  {
+   "id": 38,
+   "file": "mon038.webp",
+   "name": "かぼちゃん",
+   "family": "かぼちゃ"
+  },
+  {
+   "id": 39,
+   "file": "mon039.webp",
+   "name": "ジャックかぼ",
+   "family": "かぼちゃ"
+  },
+  {
+   "id": 40,
+   "file": "mon040.webp",
+   "name": "りんごん",
+   "family": "くだもの"
+  },
+  {
+   "id": 41,
+   "file": "mon041.webp",
+   "name": "ももこ",
+   "family": "くだもの"
+  },
+  {
+   "id": 42,
+   "file": "mon042.webp",
+   "name": "ふわりん",
+   "family": "てんき"
+  },
+  {
+   "id": 43,
+   "file": "mon043.webp",
+   "name": "あめふらし",
+   "family": "てんき"
+  },
+  {
+   "id": 44,
+   "file": "mon044.webp",
+   "name": "かみなりん",
+   "family": "てんき"
+  },
+  {
+   "id": 45,
+   "file": "mon045.webp",
+   "name": "ゆきだるまん",
+   "family": "ゆき"
+  },
+  {
+   "id": 46,
+   "file": "mon046.webp",
+   "name": "ゆきだま",
+   "family": "ゆき"
+  },
+  {
+   "id": 47,
+   "file": "mon047.webp",
+   "name": "おひさまん",
+   "family": "そら"
+  },
+  {
+   "id": 48,
+   "file": "mon048.webp",
+   "name": "おつきん",
+   "family": "そら"
+  },
+  {
+   "id": 49,
+   "file": "mon049.webp",
+   "name": "ほしのこ",
+   "family": "そら"
+  },
+  {
+   "id": 50,
+   "file": "mon050.webp",
+   "name": "きらぼし",
+   "family": "そら"
+  },
+  {
+   "id": 51,
+   "file": "mon051.webp",
+   "name": "ひのこ",
+   "family": "ほのお"
+  },
+  {
+   "id": 52,
+   "file": "mon052.webp",
+   "name": "ほむらん",
+   "family": "ほのお"
+  },
+  {
+   "id": 53,
+   "file": "mon053.webp",
+   "name": "あおび",
+   "family": "ほのお"
+  },
+  {
+   "id": 54,
+   "file": "mon054.webp",
+   "name": "こおりん",
+   "family": "こおり"
+  },
+  {
+   "id": 55,
+   "file": "mon055.webp",
+   "name": "ひょうが",
+   "family": "こおり"
+  },
+  {
+   "id": 56,
+   "file": "mon056.webp",
+   "name": "みけにゃん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 57,
+   "file": "mon057.webp",
+   "name": "くろねこん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 58,
+   "file": "mon058.webp",
+   "name": "とらにゃん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 59,
+   "file": "mon059.webp",
+   "name": "ころわん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 60,
+   "file": "mon060.webp",
+   "name": "ぶちわん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 61,
+   "file": "mon061.webp",
+   "name": "うさもち",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 62,
+   "file": "mon062.webp",
+   "name": "ぴんくうさ",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 63,
+   "file": "mon063.webp",
+   "name": "くろうさ",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 64,
+   "file": "mon064.webp",
+   "name": "ゆきうさ",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 65,
+   "file": "mon065.webp",
+   "name": "くまごろ",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 66,
+   "file": "mon066.webp",
+   "name": "しろくまん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 67,
+   "file": "mon067.webp",
+   "name": "きつねっこ",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 68,
+   "file": "mon068.webp",
+   "name": "ゆきぎつね",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 69,
+   "file": "mon069.webp",
+   "name": "ちゅーた",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 70,
+   "file": "mon070.webp",
+   "name": "ねずみん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 71,
+   "file": "mon071.webp",
+   "name": "ぶたまる",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 72,
+   "file": "mon072.webp",
+   "name": "ぶちぶた",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 73,
+   "file": "mon073.webp",
+   "name": "けろりん",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 74,
+   "file": "mon074.webp",
+   "name": "あまがえる",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 75,
+   "file": "mon075.webp",
+   "name": "ぺんた",
+   "family": "とり"
+  },
+  {
+   "id": 76,
+   "file": "mon076.webp",
+   "name": "きんぺん",
+   "family": "とり"
+  },
+  {
+   "id": 77,
+   "file": "mon077.webp",
+   "name": "こおりぺん",
+   "family": "とり"
+  },
+  {
+   "id": 78,
+   "file": "mon078.webp",
+   "name": "ひよこん",
+   "family": "とり"
+  },
+  {
+   "id": 79,
+   "file": "mon079.webp",
+   "name": "ことりん",
+   "family": "とり"
+  },
+  {
+   "id": 80,
+   "file": "mon080.webp",
+   "name": "ふくろん",
+   "family": "とり"
+  },
+  {
+   "id": 81,
+   "file": "mon081.webp",
+   "name": "もりふく",
+   "family": "とり"
+  },
+  {
+   "id": 82,
+   "file": "mon082.webp",
+   "name": "おさかなん",
+   "family": "さかな"
+  },
+  {
+   "id": 83,
+   "file": "mon083.webp",
+   "name": "きんぎょん",
+   "family": "さかな"
+  },
+  {
+   "id": 84,
+   "file": "mon084.webp",
+   "name": "ふぐりん",
+   "family": "さかな"
+  },
+  {
+   "id": 85,
+   "file": "mon085.webp",
+   "name": "かめきち",
+   "family": "どうぶつ"
+  },
+  {
+   "id": 86,
+   "file": "mon086.webp",
+   "name": "どくろん",
+   "family": "ガイコツ"
+  },
+  {
+   "id": 87,
+   "file": "mon087.webp",
+   "name": "ほねっこ",
+   "family": "ガイコツ"
+  },
+  {
+   "id": 88,
+   "file": "mon088.webp",
+   "name": "ぼうしどくろ",
+   "family": "ガイコツ"
+  },
+  {
+   "id": 89,
+   "file": "mon089.webp",
+   "name": "ろぼた",
+   "family": "ロボット"
+  },
+  {
+   "id": 90,
+   "file": "mon090.webp",
+   "name": "まるろぼ",
+   "family": "ロボット"
+  },
+  {
+   "id": 91,
+   "file": "mon091.webp",
+   "name": "ちびろぼ",
+   "family": "ロボット"
+  },
+  {
+   "id": 92,
+   "file": "mon092.webp",
+   "name": "ちびどら",
+   "family": "ドラゴン"
+  },
+  {
+   "id": 93,
+   "file": "mon093.webp",
+   "name": "あおどら",
+   "family": "ドラゴン"
+  },
+  {
+   "id": 94,
+   "file": "mon094.webp",
+   "name": "みどりどら",
+   "family": "ドラゴン"
+  },
+  {
+   "id": 95,
+   "file": "mon095.webp",
+   "name": "たからばこん",
+   "family": "たから"
+  },
+  {
+   "id": 96,
+   "file": "mon096.webp",
+   "name": "ぎんばこ",
+   "family": "たから"
+  },
+  {
+   "id": 97,
+   "file": "mon097.webp",
+   "name": "たまごん",
+   "family": "たまご"
+  },
+  {
+   "id": 98,
+   "file": "mon098.webp",
+   "name": "ひびたま",
+   "family": "たまご"
+  },
+  {
+   "id": 99,
+   "file": "mon099.webp",
+   "name": "きらいし",
+   "family": "ほうせき"
+  },
+  {
+   "id": 100,
+   "file": "mon100.webp",
+   "name": "ルビーん",
+   "family": "ほうせき"
+  }
+ ]
+}

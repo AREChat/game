@@ -14,6 +14,7 @@ const shell = [], image = [], audio = [], voice = [], size = {};
     const p = path.join(d, n.name), rel = p.split(path.sep).join("/");
     if(n.isDirectory()){ if(!SKIP_DIR.has(n.name)) walk(p); continue; }
     if(SKIP_FILE.test(n.name) || /\/sw\.js$/.test(rel)) continue;
+    if(/game17\/sprites\/monsters\//.test(rel)) continue;   // モンスター絵 100体（素材置き場）は オフライン用の 一覧に 入れない
     const s = fs.statSync(p).size; size[rel] = s;
     if(AUDIO.test(n.name) && /^(game\/voice|game2\/quest\d\/voice|shared\/voice-mora)\//.test(rel)){ voice.push(rel); continue; }   // 声（Kokoro）の 音声ファイルは 多いので、事前キャッシュには 入れない（使うときに 読みこむ）
     if(AUDIO.test(n.name)) audio.push(rel); else if(MEDIA.test(n.name)) image.push(rel); else if(SHELL.test(n.name)) shell.push(rel);
