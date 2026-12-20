@@ -93,7 +93,7 @@ export function buildModels(K){
     // ジープ（ふたり のり：さいごの せきに あなた）
     // 「ch_jeepo」＝じぶんが のる ジープ（1にんしょう：さく・てすりが しかいに はいらない ように はぶく）／「ch_jeep」＝そとから みる ジープ
     for(const own of [false, true]){ const P = M(own ? "ch_jeepo" : "ch_jeep");
-        box(P, 0, .45, 0, 1.9, .5, 3.8, "#ff9a3a"); box(P, 0, .78, 1.55, 1.7, .3, 1.2, "#ffb44a"); box(P, 0, .7, -1.85, 1.9, .7, .15, "#e8802a");
+        box(P, 0, .45, 0, 1.9, .5, 3.8, "#ff9a3a"); box(P, 0, .78, 1.55, 1.7, .3, 1.2, "#ffb44a"); box(P, 0, .7, -1.85, 1.86, .7, .15, "#e8802a");
         box(P, -.96, .9, -.4, .1, .5, 2.2, "#e8802a"); box(P, .96, .9, -.4, .1, .5, 2.2, "#e8802a");
         box(P, 0, .62, -.55, 1.6, .3, .7, "#7a3a2a"); box(P, 0, 1.0, -.88, 1.6, .55, .12, "#7a3a2a");
         for(const s of [-1, 1]){ box(P, s * .5, .62, .85, .62, .3, .6, "#7a3a2a"); box(P, s * .5, 1.0, .56, .62, .6, .12, "#7a3a2a");
@@ -357,13 +357,14 @@ export function buildStage(K, P, X){
         for(let i = 0; i < n; i++){ const s0 = i * step, A = P.at(s0), B = P.at(s0 + step), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), c = Math.cos(yaw), sn = Math.sin(yaw), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .05, pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2]));
             { const lx6 = mx - SX - cx6; if(lx6 < 34 && lx6 > -36 && Math.abs(mz - SZ - HALL.zb) < 40) continue; }
             { const l8 = mx - SX - cx8, l10 = mx - SX - cx10; if((l8 < 50 && l8 > -50 || l10 < 50 && l10 > -50) && Math.abs(mz - SZ - HALL.zb) < 40) continue; }   // まわしぐるま（ガラスの とおり）と ふうせんの そら（レールが ない）   // フォンデュの かわの なかは レールが ない（チーズの ながれに のって すべる）
+            if(my > 4.5) continue;   // 2026-12-20：そらを とぶ ところ（たかさ 4.5 より うえ）は レールを おかない
             for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
             if(i % 1 === 0) box(S, mx, my + .02, mz, 2.6, .1, .3, "#6a4a2a", yaw); } }
 }
 
 // ---- 公園の ならび場（入口）：いせきの ゲート、さく、かんばん、のりば ----
 // 絵の ゲートと かんばんの おき場所（img/prop/cheese_gate.webp・cheese_sign.webp）。かんばんの パネルの 中心が (0.5, 地面から 0.633 の たかさ)
-export const GATE = {x: -95, z: 62.8, h: 11.5, w: 9.8, yaw: Math.PI / 2};
+export const GATE = {x: -80, z: 57.6, h: 11.5, w: 9.8, yaw: Math.PI / 2};
 export const SIGN = {x: -70.2, z: 52.8, h: 5.2, w: 4.05, yaw: 2.56, py: .633 * 5.2};
 export function buildPark(K, B){
     const {box, cyl, sph, sol} = K.h, S = K.h.layer("solid").prims, GL = K.h.layer("glow").prims;

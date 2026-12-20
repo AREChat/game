@@ -23,7 +23,7 @@ const isGhost = (raw) => typeof raw === "string" && raw.indexOf("rand:ghost:") =
 const randPool = (ghost) => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
     // きせつの 曲だけ：ふゆ＝クリスマス・チャイコフスキー（ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス・オーケストラ
     // 火星・木星の 曲は ジェット・ワールドツアー ぞくよう（ほかでは つかわない）
-    if(s === "winter") return ["fm_xmas"];
+    if(s === "winter") return ghost ? ["fm_orch", "fm_classic", "fm_xmas"] : ["fm_xmas", "fm_classic", "fm_orch"];   // 2026-12-20：ふゆも クラシック（bgm-classical ほか）を いつも まぜる
     if(ghost) return ["fm_orch", "fm_classic"];
     return s === "spring" ? ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"] : s === "summer" ? ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"] : ["fm_classic", "fm_entrance", "fm_orch"]; };
 // 1きょくずつ ながす 曲リスト（シャッフルの ふくろ：ぜんぶ 1まわり するまで おなじ 曲は 出ない。1きょく おわったら つぎの きょくへ）
@@ -53,10 +53,10 @@ const plName = (L) => {
 const plReset = (L) => { L.last = L.cur; L.cur = 0; };
 // 歩くときの BGM（はる・なつ・あき）も、ふゆと おなじ シャッフルの ふくろ（2026-12-11）：1きょく おわるごとに つぎの きょくへ。ふくろの 曲を ぜんぶ 1まわり するまで おなじ 曲は 出ない。ばしょ（ゾーン）が かわっても 曲は かえない
 //  はる＝はる・クラシック・エントランス・オーケストラ／なつ＝なつ・クラシック・エントランス・オーケストラ／あき＝クラシック・エントランス・オーケストラ（ふゆは クリスマスの ふくろ）
-const WALK_POOL = {spring: ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"], summer: ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"], autumn: ["fm_classic", "fm_entrance", "fm_orch"]};
+const WALK_POOL = {spring: ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"], summer: ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"], autumn: ["fm_classic", "fm_entrance", "fm_orch"], winter: ["fm_xmas", "fm_classic", "fm_entrance", "fm_orch"]};
 const WB = {season: "", bag: [], cur: "", last: ""};
 const seasonNow = () => { try{ return dfSeason(window.__df && window.__df.game); }catch(_e){ return "autumn"; } };
-const walkShuffleOn = (raw) => bgmStyle === "auto" && typeof raw === "string" && raw.indexOf("walk:") === 0 && seasonNow() !== "winter";
+const walkShuffleOn = (raw) => bgmStyle === "auto" && typeof raw === "string" && raw.indexOf("walk:") === 0;
 const walkPick = (season) => {
     const pool = WALK_POOL[season] || WALK_POOL.autumn;
     if(WB.season !== season){ WB.season = season; WB.bag = []; WB.cur = ""; }
@@ -94,7 +94,6 @@ function resolveKey0(name){
     if(bgmStyle === "old") return WALK_OLD[zone] || "town";
     if(bgmStyle !== "auto") return {classic: "fm_classic", entrance: "fm_entrance", spring: "fm_spring", summer: "fm_summer", xmas: "fm_xmas", orch: "fm_orch"}[bgmStyle];
     const season = seasonNow();
-    if(season === "winter") return "fm_xmas";
     return walkPick(season);
 }
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
@@ -159,7 +158,7 @@ function getTrack(name){
         const rel = isX ? ("../bgm/" + name.split("_")[0] + "/" + name.slice(name.indexOf("_") + 1) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
         audio.loop = !isX; audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
-        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.split("_")[0] === "orch" ? "orch" : name.split("_")[0] === "spl" ? "spl" : "xmas", rawKey)); if(name.slice(0, 4) === "orch" && walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
+        if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.split("_")[0] === "orch" ? "orch" : name.split("_")[0] === "spl" ? "spl" : "xmas", rawKey)); if(walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
         else if(/^fm_/.test(name)) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} if(key === name && walkShuffleOn(rawKey)){ walkReset(); const k = resolveKey(rawKey); key = k; syncBgm(); } });   // 歩く曲：おわったら つぎの 曲へ（ふだんの 長い曲は ループ） audio.preload = "auto"; audio.volume = 0;
         if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）
         audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });

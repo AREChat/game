@@ -256,9 +256,8 @@ export const splash = {
           D.push({m: "sp_log", x: p.x, y: p.y - .04 + bob, z: p.z, yaw: p.yaw, rx: -pit});
           boatT = {x: p.x, y: p.y - .04 + bob, z: p.z, yaw: p.yaw, pit};
           const f = [Math.sin(p.yaw) * Math.cos(pit), Math.sin(pit), Math.cos(p.yaw) * Math.cos(pit)], hap = R.flashT !== undefined && t > R.flashT && t < R.flashT + 9;
-          for(const [m, lat, ph] of [["ch_boy", .5, 0], ["ch_girl", -.5, 1.7]]){
-              const sx = p.x - Math.cos(p.yaw) * lat + f[0] * .35, sz = p.z + Math.sin(p.yaw) * lat + f[2] * .35, sy = p.y + .22 + f[1] * .35 + (hap ? Math.abs(Math.sin(T * 8 + ph)) * .12 : Math.sin(T * 2 + ph) * .01);
-              D.push({m, x: sx, y: sy, z: sz, yaw: p.yaw + (hap ? Math.sin(T * 6 + ph) * .5 : (q.v > 9 ? 0 : Math.sin(T * 1.1 + ph) * .12)), rx: -pit, sx: .66, sy: .66, sz: .66}); } }
+          // 2026-12-20：じぶんの ボートは「ボートだけ」（ガク・ミミは えがかない：すりぬけ・よこむき ふせぎ）
+          void f; void hap; }
         // ---- ほかの おきゃくさんの ボート（まち時間 5ふん いじょう。30m まえ・60m まえ…）----
         aheadDyn(g, R, D, (off) => { const P0 = path(); if(q.s + off > (P0.total || 1e9) - 3 || q.s + off < 2) return null; const p2 = pose(q.s + off + 1.25, 0); return {x: p2.x, y: p2.y, z: p2.z, yaw: p2.yaw, pit: p2.pit}; }, {model: "sp_log", up: -.04});
         // ---- ピヨ（ボートの あたまに のって ガイド）----

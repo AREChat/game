@@ -13,7 +13,8 @@ const gl = (D, x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a});
 const star = (D, x, y, z, w, c, a) => D.push({s: "star", x, y, z, w, h: w, c, a});
 const rgb = (hex) => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
 // ガイド（おきゃくさんと おなじ からだに ふくを かえた もの）を ステージに たたせる
-const person = (D, T, n, x, z, speaking, sc, y0) => D.push({m: "guest" + (n % 6), p: "guest" + (n % 6), x, y: (y0 || 0) + (speaking ? Math.abs(Math.sin(T * 9)) * .09 : Math.sin(T * 1.6 + n) * .01), z, yaw: Math.PI + (speaking ? Math.sin(T * 3) * .15 : 0), sx: sc || 1.25, sy: sc || 1.25, sz: sc || 1.25});
+let CAMX = null, CAMZ = 16.2;   // いま えんしゅつ している ホールの カメラの x（ステージ用：ガイドを カメラの ほうへ むけて、よこむきの 絵に ならない ように する）
+const person = (D, T, n, x, z, speaking, sc, y0) => D.push({m: "guest" + (n % 6), p: "guest" + (n % 6), x, y: (y0 || 0) + (speaking ? Math.abs(Math.sin(T * 9)) * .09 : Math.sin(T * 1.6 + n) * .01), z, yaw: (CAMX === null ? Math.PI : Math.atan2(CAMX - x, CAMZ - z)) + (speaking ? Math.sin(T * 3) * .15 : 0), sx: sc || 1.25, sy: sc || 1.25, sz: sc || 1.25});
 function stage(K, QX, L, c){   // ステージの だい・かべ・カーテン
     const kit = makeKit(K, QX, L), {b, cy, sp, S, GL} = kit;
     b(S, 0, 0, Z0, 19, .45, 5.4, c.floor); b(GL, 0, .46, Z0 - 2.72, 19, .06, .12, c.edge);
@@ -24,23 +25,42 @@ function stage(K, QX, L, c){   // ステージの だい・かべ・カーテン
 }
 const starfield = (kit, n, seed, ymin, ymax, col) => { for(let i = 0; i < n; i++){ const h1 = hash(i * 3 + seed), h2 = hash(i * 5 + seed + 7); kit.b(kit.GL, (h1 - .5) * 16, ymin + h2 * (ymax - ymin), 23.0, .12 + h1 * .1, .12 + h2 * .1, .05, col || "#ffffff"); } };
 export const SHOWS = {};
-const mk = (id, o) => { SHOWS[id] = Object.assign({dur: QS_LINES[id].dur, lines: QS_LINES[id].lines}, o); };
+const mk = (id, o) => { const d0 = o.dyn; if(d0 && id !== "yarisugi") o.dyn = function(D, T, tt, hx, ex, ez){ CAMX = ex === undefined ? hx : ex; CAMZ = ez === undefined ? 16.2 : ez; return d0.call(this, D, T, tt, hx); }; SHOWS[id] = Object.assign({dur: QS_LINES[id].dur, lines: QS_LINES[id].lines}, o); };
 
-// ---------- スターゲイザー・スカイフォール：かんそくじょ。 おおきな わっかが ほしぞらまで のぼって、ストンと おちる ----------
+// ---------- スターゲイザー・スカイフォール：かんそくじょ。 きんいろの おまもり「ルルナ」が ひかって、うかんで、ぱっと きえる → とうの てっぺんで ほしに なる ----------
+//  （2026-12-20：ふしぎな ものが きえる、という しかけの おしばい。 なまえ・セリフ・すがたは ぜんぶ オリジナル）
 mk("drop", {
     build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#2a3466", edge: "#ffd24a", back: "#0c1238", curtain: "#3a2a7a", curtain2: "#5a3aa0"}), {b, cy, sp, S, GL} = kit;
         starfield(kit, 60, 3, 1.2, 5.6, "#fff0b0"); sp(S, -4.6, 4.2, 23.0, 1.1, "#fff6d0", 1); sp(GL, -4.6, 4.2, 22.9, 1.5, "#ffe8a0", 1);
         cy(S, 3.8, .45, Z0 + .6, .28, .34, 8.6, "#cfd6f0", 10); cy(S, 3.8, 9.0, Z0 + .6, .0, .4, .5, "#ffd24a", 8); sp(GL, 3.8, 9.4, Z0 + .6, .35, "#ffe8a0", 1);
         cy(S, 3.8, .45, Z0 + .6, .9, 1.0, .35, "#6a76b0", 12);
-        const M = K.h.model("qs_ring").prims, {box, cyl} = K.h; cyl(M, 0, 0, 0, 1.15, 1.15, .3, "#ffd24a", 14); cyl(M, 0, .3, 0, .6, .6, .2, "#9ad8ff", 12); for(let i = 0; i < 6; i++){ const a = i * TAU / 6; box(M, Math.cos(a) * .9, .3, Math.sin(a) * .9, .35, .45, .35, ["#ff7ab0", "#7affd8", "#ffd24a"][i % 3], a); cyl(M, Math.cos(a) * .9, .75, Math.sin(a) * .9, .03, .03, .5, "#e8e8ff", 4); } },
+        // だいざ（ルルナの いた ばしょ）と、りょうわきの ランプ
+        cy(S, 0, .45, Z0 + .5, 1.0, 1.15, 1.0, "#6a76b0", 14); cy(S, 0, 1.45, Z0 + .5, 1.2, 1.2, .18, "#ffd24a", 14);
+        for(const sx of [-1, 1]){ cy(S, sx * 6.6, .45, Z0 - .2, .12, .16, 3.0, "#cfd6f0", 8); sp(S, sx * 6.6, 3.55, Z0 - .2, .3, "#fff6d0", 1); }
+        const M = K.h.model("qs_luna").prims, {box, cyl, sph} = K.h; cyl(M, 0, 0, 0, .1, .46, .95, "#ffd24a", 10); sph(M, 0, 1.2, 0, .36, "#ffe27a", 1, 10);
+        for(let i = 0; i < 5; i++){ const a = i * TAU / 5; box(M, Math.sin(a) * .5, 1.2 + Math.cos(a) * .5, 0, .14, .34, .14, "#ffd24a", 0, 0, -a); }
+        sph(M, -.12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(M, .12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(M, 0, .55, .38, .12, "#7affd8", 1, 6); },
     dyn(D, T, tt, hx){
-        const sp = speaker("drop", tt), up0 = LT("drop", 4), dn = LT("drop", 5) + 3.6; let y = .75;
-        if(tt >= up0 && tt < dn) y = lerp(.75, 8.3, sm((tt - up0) / 6.2)); else if(tt >= dn && tt < dn + .9) y = lerp(8.3, 1.0, Math.pow(clamp((tt - dn) / .6, 0, 1), 2)) + (tt > dn + .6 ? Math.sin((tt - dn - .6) * 18) * .15 * (1 - (tt - dn - .6) / .3) : 0); else if(tt >= dn + .9) y = 1.0 - sm((tt - dn - 1.5) / 4) * .25;
-        D.push({m: "qs_ring", x: hx + 3.8, y, z: Z0 + .6, yaw: T * .6, sx: 1, sy: 1, sz: 1});
-        for(let i = 0; i < 4; i++) gl(D, hx + 3.8 + Math.cos(T * 2 + i * 1.6) * 1.2, y + .6, Z0 + .6 + Math.sin(T * 2 + i * 1.6) * 1.2, .7, [1, .85, .4], .5 + .3 * Math.sin(T * 5 + i));
-        for(let i = 0; i < 3; i++){ const p = ((tt * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
-        person(D, T, 2, hx - 2.8, Z0 - .6, sp === "bell", 1.3); person(D, T, 4, hx - .9, Z0 - .9, sp === "gf", 1.3);
+        const sp = speaker("drop", tt), t4 = LT("drop", 4), t5 = LT("drop", 5), t6 = LT("drop", 6), t7 = LT("drop", 7), tv = t5 + 3.4;   // tv：きえる しゅんかん
+        const fl = tt > t4 && tt < tv + 1.6 ? Math.min(1, (tt - t4) / 4) : 0, off = tt > tv - .05 && tt < tv + 1.1;   // ランプの ちかちか／きえた あとの くらやみ
+        const lampA = off ? .02 : fl > 0 ? (Math.sin(tt * 23) * Math.sin(tt * 9.7) > -.2 + fl * .7 ? .75 : .08) : .75;
+        for(const sx of [-1, 1]) gl(D, hx + sx * 6.6, 3.55, Z0 - .2, 2.6, [1, .93, .65], lampA);
+        // ルルナ：だいざで ひかる → うかんで まわる → ぱっと きえる
+        const lx = hx, lz = Z0 + .5;
+        if(tt < tv){ const k = sm((tt - t5 + .3) / 2.6), rise = k * 1.9, spin = T * .5 + k * k * 14;
+            D.push({m: "qs_luna", x: lx, y: 1.63 + rise + Math.sin(T * 3) * .05 * k, z: lz, yaw: spin, sx: 1.2, sy: 1.2, sz: 1.2});
+            gl(D, lx, 2.5 + rise, lz, 2.0 + k * 3.2 + Math.sin(T * 12) * .2 * k, [1, .9, .5], .3 + .5 * k);
+            if(k > 0) for(let i = 0; i < 8; i++){ const a = T * (2 + k * 3) + i * .785, r = 1.0 + k * .8; star(D, lx + Math.cos(a) * r, 2.2 + rise + Math.sin(a * 1.3) * .5, lz + Math.sin(a) * r * .6, .35, [1, .95, .6], .4 + .5 * k); } }
+        else if(tt < tv + 3){ const u = tt - tv;   // きえた しゅんかん：まぶしい ひかり ＋ ほしの つぶが ひろがる
+            gl(D, lx, 3.2, lz, 14 * Math.max(0, 1 - u / .5), [1, 1, .95], Math.max(0, 1 - u / .5));
+            for(let i = 0; i < 30; i++){ const a = i * 2.399, v = 2.5 + (i % 5) * 1.1, r = u * v; star(D, lx + Math.cos(a) * r, 3.5 + Math.sin(a * 1.7) * r * .7 + u * 1.2, lz + Math.sin(a) * r * .4, .5, [1, .9, .55], Math.max(0, 1 - u / 3)); }
+            gl(D, lx, 1.9, lz, 1.6, [.7, 1, .9], .3 * Math.max(0, 1 - u / 1.6)); }
+        // とうの てっぺん：きえた あと、ほしが ひとつ ひかりはじめる
+        if(tt > t6 - .5){ const k = sm((tt - t6 + .5) / 2.2), pulse = .7 + .3 * Math.sin(T * 4), big = tt > t7 ? 1.4 : 1;
+            gl(D, hx + 3.8, 9.4, Z0 + .6, (2.4 + k * 2.6) * big, [1, .95, .6], k * pulse); star(D, hx + 3.8, 9.4, Z0 + .6, (.8 + k * 1.2) * big, [1, 1, .85], k); }
         gl(D, hx - 4.6, 4.2, 22.8, 3.6, [1, .92, .6], .25 + .08 * Math.sin(T * 1.5));
+        for(let i = 0; i < 3; i++){ const p = ((tt * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
+        person(D, T, 2, hx + 3.4, Z0 - .6, sp === "bell", 1.3); person(D, T, 5, hx - 3.4, Z0 - .9, sp === "gf", 1.3);
     }
 });
 
@@ -71,7 +91,7 @@ mk("splash", {
         for(const [j, x] of [-4.5, -2.25, 0, 2.25, 4.5].entries()) for(let i = 0; i < (burst ? 9 : 5); i++){ const ph = (T * (burst ? .9 : .5) + i / (burst ? 9 : 5) + j * .21) % 1, h = (burst ? 4.2 : 2.6) * (1 - Math.pow(2 * ph - 1, 2)), dx = (j - 2) * .5 * ph;
             gl(D, hx + x + dx, 1.2 + h, Z0 - 1.0, .45, [.7, .9, 1], .75 * Math.sin(ph * Math.PI)); }
         const bx = ((tt * .5) % 6) * 1.6 - 4.8; D.push({m: "sp_log", x: hx + bx, y: .55 + Math.sin(T * 2) * .05, z: Z0 + 1.2, yaw: Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});
-        person(D, T, 4, hx - 2.6, Z0 - 2.4, sp === "gf", 1.3); person(D, T, 3, hx + 2.6, Z0 - 2.4, sp === "gm", 1.3);
+        person(D, T, 1, hx - 2.6, Z0 - 2.4, sp === "gf", 1.3); person(D, T, 4, hx + 2.6, Z0 - 2.4, sp === "gm", 1.3);
         if(burst) for(let i = 0; i < 10; i++) star(D, hx + Math.sin(i * 2.1 + T) * 7, 2.5 + (i % 4) * .9 + Math.sin(T * 3 + i) * .3, Z0 + 1.0, .6, [1, .95, .6], .8);
     }
 });
@@ -87,7 +107,7 @@ mk("safari", {
         walk("sf_elephant", t2 - 1, 9, .45, 1.1, 1, Z0 + .6); walk("sf_giraffe", t2 + 3, 9, .45, 1.0, 1, Z0 - .4); walk("sf_monkey", t3 + 1, 8, .45, 1.2, 1, Z0 - 1.4);
         if(tt > t2 && tt < t2 + 7) for(let i = 0; i < 12; i++){ const a = i / 11, c = rgb(hsl(i * 28, 85, 65)), px = lerp(-3, 3, a); gl(D, hx + px, 2.2 + Math.sin(a * Math.PI) * 2.6, Z0 + .8, .55, c, clamp((tt - t2) * .6, 0, 1) * clamp((t2 + 7 - tt) * .6, 0, 1) * .8); }   // ぞうの にじ
         if(tt > t5 - 1) D.push({m: "sf_car", x: hx + lerp(7, -1, sm((tt - t5 + 1) / 3)), y: .45, z: Z0 - 1.8, yaw: -Math.PI / 2, sx: 1.2, sy: 1.2, sz: 1.2});
-        person(D, T, 3, hx - 3.6, Z0 - 2.2, sp === "gm", 1.3); person(D, T, 4, hx - 2.0, Z0 - 2.2, sp === "gf", 1.3);
+        person(D, T, 0, hx + 3.0, Z0 - 2.2, sp === "gm", 1.3); person(D, T, 5, hx - 3.0, Z0 - 2.2, sp === "gf", 1.3);
     }
 });
 
@@ -104,7 +124,7 @@ mk("ship", {
         const lift = tt > t7 ? Math.pow(clamp((tt - t7) / 3, 0, 1), 2) * 8 : 0;
         D.push({m: "cs3_shuttle", x: hx - 3.6, y: 1.6 + lift + Math.sin(T * 1.3) * .05, z: Z0 + .4, yaw: Math.PI, sx: .3, sy: .3, sz: .3});
         if(lift > 0 || (tt > t6 + 3)) for(let i = 0; i < 6; i++) gl(D, hx - 3.6 + Math.sin(i * 2 + T * 20) * .25, 1.5 + lift - i * .3, Z0 + .4, .7 - i * .08, [1, .6, .2], .8 - i * .1);
-        person(D, T, 0, hx + 1.4, Z0 - .8, sp === "cmd", 1.3); person(D, T, 1, hx + 3.0, Z0 - .8, sp === "pilot", 1.3);
+        person(D, T, 0, hx + 3.0, Z0 - .8, sp === "cmd", 1.3); person(D, T, 1, hx + 1.4, Z0 - .8, sp === "pilot", 1.3);
     }
 });
 
@@ -151,7 +171,7 @@ mk("cheese", {
         const chase = tt > t4 ? ((tt - t4) * .5) % 2 : -1, cx = chase >= 0 ? (chase < 1 ? lerp(4.2, -4.2, chase) : lerp(-4.2, 4.2, chase - 1)) : -3.8;
         D.push({m: "ch_mouse", x: hx + cx, y: .5 + Math.abs(Math.sin(T * 12)) * .12, z: Z0 - .8, yaw: chase >= 0 ? (chase < 1 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sx: 1.4, sy: 1.4, sz: 1.4});
         D.push({m: "ch_cat", x: hx + (chase >= 0 ? cx + (chase < 1 ? 1.8 : -1.8) : 3.8), y: .5 + (chase >= 0 ? Math.abs(Math.sin(T * 10)) * .15 : Math.sin(T * 3) * .05), z: Z0 - .8, yaw: chase >= 0 ? (chase < 1 ? -Math.PI / 2 : Math.PI / 2) : Math.PI, sx: .9, sy: .9, sz: .9});
-        person(D, T, 0, hx - 1.4, Z0 - 2.2, sp === "gaku", 1.3); person(D, T, 4, hx + .4, Z0 - 2.2, sp === "mimi", 1.3); person(D, T, 3, hx + 2.2, Z0 - 2.2, sp === "gf", 1.3);
+        person(D, T, 0, hx + 2.2, Z0 - 2.2, sp === "gaku", 1.3); person(D, T, 1, hx - .4, Z0 - 2.2, sp === "mimi", 1.3); person(D, T, 3, hx - 2.2, Z0 - 2.2, sp === "gf", 1.3);
         if(tt > t6) for(let i = 0; i < 10; i++) star(D, hx + Math.sin(i * 2.1 + T) * 5, 2 + (i % 4) * .8, Z0 + 1.0, .6, [1, .9, .4], .8);
     }
 });
@@ -162,7 +182,7 @@ mk("yarisugi", {
     build(){},
     dyn(D, T, tt, hx){
         const sp = speaker("yarisugi", tt), z = 389.0, t5 = LT("yarisugi", 5);
-        person(D, T, 1, hx - 2.0, z, sp === "hiro", 1.3, 0); person(D, T, 4, hx + 1.2, z, sp === "gf" || sp === "gm", 1.3, 0);
+        person(D, T, 0, hx + 2.6, z, sp === "hiro", 1.3, 0); person(D, T, 4, hx + .6, z, sp === "gm", 1.3, 0); person(D, T, 5, hx - 1.4, z, sp === "gf", 1.3, 0);
         D.push({m: "yr_obake", x: hx + 3.4, y: .5 + Math.abs(Math.sin(T * (sp === "obake" ? 8 : 2))) * (sp === "obake" ? .3 : .1), z: z - .4, yaw: Math.PI, sx: 1.3, sy: 1.3, sz: 1.3});
         D.push({m: "yr_therm", x: hx - 4.4, y: 0, z: z - .2, yaw: Math.PI, sx: .45, sy: .45, sz: .45});
         for(let i = 0; i < 6; i++) D.push({m: ["yr_balloon", "yr_balloonY", "yr_balloonB"][i % 3], x: hx - 4.4 + i * 1.8, y: 3.2 + Math.sin(T * 1.2 + i) * .3 + (tt > t5 ? Math.min(2, (tt - t5) * .5) : 0), z: z + 1.4, yaw: T * .4 + i, sx: 1.1, sy: 1.1, sz: 1.1});
