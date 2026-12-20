@@ -101,7 +101,7 @@ export function buildWorld(){
     let treeI = 0; const TN = ["tree_round", "tree_puff", "tree_cone", "tree_bloom", "tree_slim", "tree_round", "tree_puff"], GN = ["tree_indigo", "tree_teal", "tree_glow", "tree_fruit"];
     const tree = (x, z, s, col) => { const ti = treeI++, nm = col ? (col === "#5a58c8" ? GN[hv(ti) < .85 ? 0 : 2] : GN[hv(ti) < .85 ? 1 : 3]) : TN[(hv(ti) * TN.length) | 0];
         if(has(nm)){ prop(nm, x, z, (nm === "tree_slim" ? 6.2 : 5.4) * s); shadow(x, z, 1.5 * s); sol(x, z, .6 * s); return; }
-        box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, .6 * s); };
+        box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, 1.55 * s); };   // かさの はば（半径 1.9s）が 目の たかさに くるので、かさの なかへ はいれない ように あたりを ひろく（2026-12-20）
     // 木を うえない ばしょ：のりばの まわり（あたらしい はいち）と みち
     const NOTREE = [[-55, -14, 16], [44, -16, 8], [70, -24, 12], [92, -62, 30], [-81, -46, 26], [80, 30, 28], [-27, -27, 9], [-39, -21, 13], [-32, -66, 11], [8, -72, 11], [48, -64, 11], [-72, 56, 14], [-48, 68, 13], [-38, 20, 8], [122, 4, 36]];
     const roadDist = (x, z) => { let m = 1e9; for(const r of ROADS){ const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - r[0]) * dx + (z - r[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(x - (r[0] + dx * t), z - (r[1] + dz * t)) - r[4] / 2); } return m; };   // みちの ふちまでの きょり（みちの なかは マイナス）

@@ -96,7 +96,7 @@ export const safari = {
         // おわり
         if(!R.fin && R.s >= S.N - .8){
             R.fin = 1; R.finT = t; const n = R.nf, bonus = n * 2 + (n >= FIND.length ? 30 : 0); g.sv.coins += bonus; g.sv.best_safari = Math.max(g.sv.best_safari || 0, n);
-            g.ui.toast("🦒 おつかれさま！ みつけた どうぶつ " + n + "/" + FIND.length + (bonus ? "　ボーナス +" + bonus + "コイン" : ""), 6000); g.sfx(n >= 10 ? "gold" : "cheer");
+            g.ui.toast("🦒 おつかれさま！ みつけた どうぶつ " + n + "/" + FIND.length + (bonus ? "　ボーナス +" + bonus + "円" : ""), 6000); g.sfx(n >= 10 ? "gold" : "cheer");
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
         capShow(R, g);   // 声の 1本道を すすめて 字幕を 出す（これが なくて、1本目いがいの せりふが 鳴らず 字幕も 出なかった：2026-12-19）

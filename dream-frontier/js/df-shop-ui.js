@@ -1,6 +1,6 @@
 // ===== お店の 画面（レストラン・おもちゃ屋）：カウンターで ちゅうもん → 食べる／買う → あそぶ =====
 //   ・コインは 公園の コイン（スタンプで もらえる）。ごはんは なんども 食べられる。おもちゃ・おみやげは ひとつずつ（もっている ✓）。
-//   ・ぜんぶの メニューを ためすと ボーナス 1000コイン（1どだけ）。
+//   ・ぜんぶの メニューを ためすと ボーナス 1000円（1どだけ）。
 //   ・「きょうの おすすめ」は 2わり びき（にちじで かわる）。
 import {KIND_LABEL, recOf, triedOf, todayPick, priceOf} from "./df-x-shops.js"; import {pfxBurst} from "./df-x-parkfx.js";
 const day = () => { try{ return new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Tokyo"}); }catch(_e){ return new Date().toISOString().slice(0, 10); } };
@@ -32,9 +32,9 @@ function render(g, s, msg){
 function buy(g, s, id){
     const it = s.items.find((x) => x.id === id); if(!it) return; const sv = g.sv, d = day(), price = priceOf(s, it, d), rec = recOf(sv, s), toy = s.kind === "toy" || s.kind === "goods";
     if(toy && rec[id] > 0) return play(g, s, id);
-    if(!g.unlimited() && sv.coins < price){ g.sfx("boo"); return render(g, s, {e: "💦", t: "コインが たりないよ…（" + price + "コイン）", s: "スタンプを あつめると コインが もらえるよ。"}); }
+    if(!g.unlimited() && sv.coins < price){ g.sfx("boo"); return render(g, s, {e: "💦", t: "コインが たりないよ…（" + price + "円）", s: "スタンプを あつめると コインが もらえるよ。"}); }
     if(!g.unlimited()) sv.coins -= price; const before = triedOf(sv, s); rec[id] = (rec[id] || 0) + 1; g.sfx("coin"); try{ pfxBurst(g, "coin", s.x, s.z + 3.4, {y: 1.2}); if(toy) pfxBurst(g, "pop", s.x, s.z + 3, {y: 4}); }catch(_e){}
-    let bonus = ""; if(before < s.items.length && triedOf(sv, s) >= s.items.length){ const k = toy ? "goodsDone" : "mealsDone"; const done = (sv[k] || (sv[k] = {})); if(!done[s.id]){ done[s.id] = true; sv.coins += 1000; bonus = "🎉 「" + s.name + "」の メニューを ぜんぶ ためした！ ボーナス +1000コイン"; g.sfx("stamp"); } }
+    let bonus = ""; if(before < s.items.length && triedOf(sv, s) >= s.items.length){ const k = toy ? "goodsDone" : "mealsDone"; const done = (sv[k] || (sv[k] = {})); if(!done[s.id]){ done[s.id] = true; sv.coins += 1000; bonus = "🎉 「" + s.name + "」の メニューを ぜんぶ ためした！ ボーナス +1000円"; g.sfx("stamp"); } }
     g.save(); try{ g.emit && g.emit("shop", {shop: s.id, item: id, coins: sv.coins}); }catch(_e){}
     render(g, s, {e: it.e, t: toy ? "「" + it.n + "」を かったよ！" : "いただきます！　" + it.say, s: (toy ? it.say + "　" : "") + (bonus || "")});
 }

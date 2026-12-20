@@ -2,7 +2,7 @@
 //  2026年11月26日から 導入。のりばに ちかづいて「のる」を おすと、まず キューラインに ならぶ（まち時間が みじかければ すぐ のれる）。
 //  E：みんなで かんせい！／時短チケット：とばして すぐ のる。ならんでいる ひとの かずは、まち時間に あわせて ふえたり へったり する。
 import {propReady} from "./df-props.js";
-import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip, TICKET_COST, yen} from "./df-xlib.js";
 import {makePath} from "./df-path.js";
 import {waitMinutes, hasQueue, started, queueSeconds, mood, record, jokeNote} from "./df-wait.js";
 import {digitPrims} from "./df-x-cheese-art.js";
@@ -135,8 +135,8 @@ export const queue = {
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ いまの まち時間：約 " + R.w + " ふん（" + m + "）" + (jokeNote(R.w) ? "　" + jokeNote(R.w) : "") + "。ほんとうに その じかん ならぶよ（⏩ ボタンで 待ち時間・プレーショーを とばせるよ）", 4600);
-        R.skipWait = false; R.tk = g.unlimited() ? "むりょう" : "1000";
+        const [m] = mood(R.w); g.ui.toast("⏱ いまの まち時間：約 " + R.w + " ふん（" + m + "）" + "" + "。ほんとうに その じかん ならぶよ（⏩ ボタンで 待ち時間・プレーショーを とばせるよ）", 4600);
+        R.skipWait = false; R.tk = g.unlimited() ? "むりょう" : yen(TICKET_COST);
         R.fx = fxState(R.id, QP); R.bq = 0;
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
             for(let k = 0; k < cnt; k++){ const idx = cnt <= 1 ? 0 : Math.round(k * (L.length - 1) / (cnt - 1)), l = L[idx], t = cnt <= 1 ? 8 : 8 + (W - 16 - l[3] - 14) * k / (cnt - 1); R.pa.push({t, l}); }
@@ -164,7 +164,7 @@ export const queue = {
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
         return {eye: [SH + c[0] + showShift(R), 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8 + (R.show && tt > -4 ? .13 * ease(clamp((tt + 4) / 5, 0, 1)) : 0), fov: 72 + (R.show && tt > -4 ? 18 * ease(clamp((tt + 4) / 5, 0, 1)) : 0)}; },
     dyn(g, R, D){
-        const T = g.t, t = R.t, s = sq(R, t), cam = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, t + .15) - s > .002, cheer = clamp(1 - (t - R.cheerT) / 1.1, 0, 1), sp = lerp(4.6, 1.5, clamp(R.w / 20, 0, 1));
+        const T = g.t, t = R.t, s = sq(R, t), cam = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, t + .15) - s > .002, cheer = clamp(1 - (t - R.cheerT) / 1.1, 0, 1), sp = lerp(4.6, 1.5, clamp(R.w / 6, 0, 1));
         for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 2.2 && off < 6.8; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
             const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015; D.push({m, p: m, x: p.x, y: bob + jump + (p.h || 0), z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035}); }
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }

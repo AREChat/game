@@ -126,7 +126,7 @@ export const yarisugi = {
         // おわり
         if(!R.fin && R.s >= S.N - .8){
             R.fin = 1; R.finT = t; const bonus = 25 + R.gates * 2; g.sv.coins += bonus;
-            g.ui.toast("🎂 おつかれさま！ さいあくで さいこうの たんじょうび！　ボーナス +" + bonus + "コイン", 6000); g.sfx("cheer");
+            g.ui.toast("🎂 おつかれさま！ さいあくで さいこうの たんじょうび！　ボーナス +" + bonus + "円", 6000); g.sfx("cheer");
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
         try{ g.hooks.ride && g.hooks.ride({v: clamp(R.v / 15, 0, 1), music: clamp(.25 + R.v / 16, 0, 1)}); }catch(_e){}

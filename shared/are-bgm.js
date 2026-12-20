@@ -232,6 +232,7 @@
     function prepare(){
         if(ready || !S.tracks.length) return ready;
         var st = null; try{ st = JSON.parse(ssGet(LSK.st) || "null"); }catch(_e){}
+        if(!st){ try{ var ls = JSON.parse(lsGet(LSK.st) || "null"); if(ls && Date.now() - (ls.at || 0) < 30 * 60 * 1000) st = ls; }catch(_e){} }
         var i = S.tracks.length > 1 ? Math.floor(Math.random() * S.tracks.length) : 0, seek = 0; if(st && S.tracks[st.i] && S.tracks[st.i].id === st.id){ i = st.i; seek = st.t || 0; }
         ready = loadTrack(i, seek);
         return ready;
@@ -250,10 +251,14 @@
         loadTrack(pickIdx(), 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } });
     }
     function prevTrack(){ if(!S.tracks.length) return; loadTrack(S.hist.length ? S.hist.pop() : S.idx - 1, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); }
-    setInterval(function(){ try{ if(S.a && !S.a.paused && S.curId) sessionStorage.setItem(LSK.st, JSON.stringify({id: S.curId, i: S.idx, t: S.a.currentTime})); }catch(_e){} }, 4000);
+    // 曲の いちを きおく（2026-12-20：ページを きりかえても 曲が あたまから に もどらない ように）。
+    //  ・1びょうごと／ページを はなれる しゅんかん（pagehide・かくれた とき）に ほぞん。 sessionStorage（このタブ）と localStorage（べつの タブ・開きなおし。30ぷん いないだけ）の りょうほう
+    function saveState(){ try{ if(S.a && S.curId && S.a.currentTime > 0){ var v = JSON.stringify({id: S.curId, i: S.idx, t: S.a.currentTime, at: Date.now()}); try{ sessionStorage.setItem(LSK.st, v); }catch(_e){} try{ localStorage.setItem(LSK.st, v); }catch(_e){} } }catch(_e){} }
+    setInterval(function(){ if(S.a && !S.a.paused) saveState(); }, 1000);
+    window.addEventListener("pagehide", saveState);
     document.addEventListener("visibilitychange", function(){
         S.hidden = document.hidden;
-        if(document.hidden) pauseOwn(); else if(S.own){ S.gesture = true; startPlay(); }
+        if(document.hidden){ saveState(); pauseOwn(); } else if(S.own){ S.gesture = true; startPlay(); }
     });
     ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function(ev){
         window.addEventListener(ev, function(){

@@ -85,3 +85,7 @@ export function circleRects(x, z, r, rects){   // 円(x,z,r) が 長方形 {x0,x
 
 // 「ドラッグ：みまわす」の ヒントは、スマホ（タッチ）か「マウスで見渡す」が オンの ときだけ 出す（さきに ＋ 区切りの ぜんかくスペースを つける）
 export const lookTip = () => { let on = false; try{ on = (window.AREsettings && window.AREsettings.get().mlook === true) || navigator.maxTouchPoints > 0; }catch(_e){} return on ? "　ドラッグ：みまわす" : ""; };
+
+// 時短チケットの ねだん（2026-12-20：10万円）。ひょうじは 円
+export const TICKET_COST = 100000;
+export const yen = (n) => n >= 10000 && n % 10000 === 0 ? (n / 10000) + "万円" : n + "円";   // 100000 → 「10万円」
