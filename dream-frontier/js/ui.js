@@ -13,7 +13,7 @@ export class UI{
     toast(t, ms){ const e = this.el.toast; e.textContent = t; e.classList.add("on"); clearTimeout(this.toastT); this.toastT = setTimeout(() => e.classList.remove("on"), ms || 3400); }
     area(n){ const e = this.el.area; e.textContent = n; e.classList.remove("show"); void e.offsetWidth; e.classList.add("show"); }
     hud(g){
-        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + (g.unlimited() ? " ♾" : "");
+        this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + "円" + (g.unlimited() ? " ♾" : "");
         const o = g.objective(); this.el.obj.textContent = o ? "▶ " + o.text : "";
         const n = g.near; this.el.prompt.textContent = (!this.busy() && n && g.mode === "walk") ? "［E］ " + n.label : ""; this.el.prompt.classList.toggle("on", !!this.el.prompt.textContent);
         const ba = $("bAuto"); if(ba){ const on = !!g.auto.on; if(ba.dataset.on !== (on ? "1" : "0")){ ba.dataset.on = on ? "1" : "0"; ba.classList.toggle("on", on); ba.textContent = on ? "⏸ 自動中" : "▶ 自動"; } }

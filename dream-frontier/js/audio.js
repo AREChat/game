@@ -101,6 +101,17 @@ const tracks = {}, failedTracks = {}; let gapName = "";
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
 const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride1: 1, cheeseride2: 1, cheeseride3: 1, cheeseride4: 1, cheeseride5: 1, cheeseride6: 1, cheeseride7: 1, cheeseride8: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
+// いま ながれている 曲名を 画面の すみに 小さく 出す（2026-12-20。ドライブの 曲は are-bgm.js が 出す。ここは ゲームが じぶんで ならす 曲）
+const NOW_NAME = {cheeseq: "クシコス・ポスト", cheeseride0: "ハンガリー狂詩曲 第2番", cheeseride: "ハンガリー狂詩曲 第2番", cheeseride2: "ハンガリー狂詩曲 第2番", mars: "火星", jupiter: "木星", fm_classic: "クラシックの 曲", fm_entrance: "エントランスの 曲", fm_spring: "春の 曲", fm_summer: "夏の 曲", fm_xmas: "クリスマスの 曲", fm_orch: "オーケストラの クラシック"};
+function nowName(k){
+    if(!k) return "";
+    if(NOW_NAME[k]) return NOW_NAME[k];
+    let m = /^(xmas|orch|spl)_(\d\d)$/.exec(k);
+    if(m) return (m[1] === "xmas" ? "クリスマスの 曲 " : m[1] === "orch" ? "オーケストラの クラシック " : "バードスプラッシュの 曲 ") + (+m[2]);
+    if(k.indexOf("score:") === 0) return k === "score:yarisugi" ? "やりすぎアドベンチャーの 曲" : "アトラクションの 曲";
+    return "ひろばの 曲";
+}
+const dfNow = (k) => { try{ if(window.AREBgm && window.AREBgm.setNow) window.AREBgm.setNow(nowName(k)); }catch(_e){} };
 const hz = (n) => 261.63 * Math.pow(2, n / 12);
 // ---- ぜんたいの 音の 大きさ（2026-12-20）----
 // <audio>（BGM・声）は volume が 1 までなので、WebAudio の マスターに つなぎなおして BOOST ばい。 リミッターで われを ふせぐ。
@@ -199,12 +210,13 @@ function silenceOthers(keepA, keepB){
     for(const name of Object.keys(tracks)){ const a = tracks[name]; if(a !== keepA && a !== keepB && !a.paused){ try{ a.pause(); }catch(_e){} a.volume = 0; } }
 }
 async function syncBgm(){
+    if(!on){ dfNow(""); }
     if(!on || document.hidden){ fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); return; }
     if(!unlocked) return;
-    if(key.indexOf("score:") === 0){ fadeToken++; pendingAudio = null; if(activeAudio){ activeAudio.pause(); activeAudio = null; activeKey = ""; } stopSynthBgm(); score.start(key.slice(6)); return; }
+    if(key.indexOf("score:") === 0){ dfNow(key); fadeToken++; pendingAudio = null; if(activeAudio){ activeAudio.pause(); activeAudio = null; activeKey = ""; } stopSynthBgm(); score.start(key.slice(6)); return; }
     score.stop();
     const requestKey = key, next = getTrack(requestKey);
-    if(!next){ startSynthBgm(); return; }
+    if(!next){ dfNow("synth"); startSynthBgm(); return; }
     if(/^fm_/.test(requestKey)) next.loop = !walkShuffleOn(rawKey);   // 歩くときは 1まわりで つぎの 曲へ／のりもの・せっていで えらんだ 曲は ループ
     if(next === activeAudio && !next.paused){ silenceOthers(next, null); next.volume = bgmVol; stopSynthBgm(); return; }
     if(next === activeAudio && gapName === requestKey && next.paused) return;   // チーズいせきの 1びょうの すきま：とめている あいだは あたまから ながしなおさない
@@ -219,7 +231,7 @@ async function syncBgm(){
     // AbortError＝さいせいが はじまる 前に 別の曲へ かわった だけ（曲は こわれて いない）。こわれた あつかいに すると、ページを ひらきなおすまで その曲が 二度と ならなかった（チーズいせき・2026-12-13）
     catch(error){ if(pendingAudio === next) pendingAudio = null; if(error && (error.name === "NotAllowedError" || error.name === "AbortError")) return; failedTracks[requestKey] = true; startSynthBgm(); return; }
     if(token !== fadeToken){ next.pause(); next.volume = 0; if(pendingAudio === next) pendingAudio = null; return; }
-    pendingAudio = null; activeAudio = next; activeKey = key; stopSynthBgm();
+    pendingAudio = null; activeAudio = next; activeKey = key; dfNow(key); stopSynthBgm();
     const startedAt = performance.now();
     const fade = (now) => {
         if(token !== fadeToken) return;

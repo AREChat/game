@@ -4,6 +4,7 @@
 //  ・はしる ひかり／サーチライト／はなび／ながれぼし／ふわふわ ひかり ・エリアの はじめに ファンファーレ
 //  ぜんぶ ひかりの つぶ（glow・star）と かんたんな かたちで つくる。 虫・魚・鳥・うさぎは だしません。
 import {fxFlashSoft} from "./df-voice.js";
+import {fx2Models, fx2Plan, fx2Init, fx2Fire, fx2Draw, isNew2, isSky, rangeOf} from "./df-qth-fx2.js";
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const rgb = (hex) => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
@@ -23,7 +24,7 @@ export const FX = {
 };
 // ---- かたちの とうろく（いちどだけ）----
 export function fxModels(K){
-    const {box, cyl, sph} = K.h; let M;
+    const {box, cyl, sph} = K.h; let M; fx2Models(K);
     M = K.h.model("qf_pole").prims; cyl(M, 0, 0, 0, .06, .09, 3.2, "#d8d8ee", 6); sph(M, 0, 3.2, 0, .14, "#ffe9a0", 1, 6);
     M = K.h.model("qf_blade").prims; cyl(M, 0, 0, 0, .12, .12, .18, "#ffffff", 8); ["#ff7ab0", "#ffd24a", "#7affd8", "#9a8aff"].forEach((c, i) => { const a = i * TAU / 4; box(M, Math.cos(a) * .6, .04, Math.sin(a) * .6, 1.2, .05, .38, c, -a); });
     M = K.h.model("qf_post").prims; cyl(M, 0, 0, 0, .32, .38, .5, "#6a5ac8", 10); cyl(M, 0, .5, 0, .2, .24, 4.4, "#f4f0ff", 10); for(const y of [1.2, 2.4, 3.6]) cyl(M, 0, y, 0, .27, .27, .12, "#ffd24a", 10); sph(M, 0, 5.15, 0, .36, "#fff2b0", 1, 8);
@@ -33,28 +34,34 @@ export function fxModels(K){
     M = K.h.model("qf_spring").prims; for(let i = 0; i < 6; i++) cyl(M, 0, i * .16, 0, .22, .22, .06, "#c8c8e8", 8);
     M = K.h.model("qf_stage").prims; box(M, 0, 0, 0, 4.6, .4, 3.0, "#5a4aa8", 0); box(M, 0, .4, 0, 4.2, .05, 2.6, "#ffe9a0", 0); box(M, 0, .1, 1.52, 4.6, .12, .08, "#ff7ab0", 0); for(const x of [-2.1, 2.1]){ cyl(M, x, .4, -1.2, .1, .1, 3.0, "#d8d8ee", 6); sph(M, x, 3.4, -1.2, .22, "#fff2b0", 1, 6); }
 }
-// ---- ならべる ばしょ（道の いちを きめる）----
-const CACHE = {};
-function items(id, QP){
-    const key = id + QP.total; if(CACHE[key]) return CACHE[key];
-    const F = FX[id], T = QP.total, it = [], has = (k) => F.kinds.includes(k);
-    const loop = (kind, step, s0, f) => { if(!has(kind)) return; let n = 0; for(let s = s0; s < T - 80; s += step, n++) it.push(Object.assign({kind, s, n, side: n % 2 ? -1 : 1, i: it.length}, f ? f(n) : null)); };
-    loop("pin", 34, 28); loop("gate", 140, 95); loop("pad", 85, 55); loop("jack", 76, 66); loop("dance", 120, 105); loop("search", 52, 20);
+// ---- ならべる ばしょ：ならぶ たびに ランダム（df-qth-fx2.js が きめる）----
+export function fxState(id, QP, s0, capZ){
+    const T = QP.total; let hiMax = T - 48, hallLo = null; if(capZ !== undefined && capZ !== null){ for(let s = 0; s < T; s += 2){ if(QP.at(s)[2] > capZ){ hiMax = Math.min(hiMax, s - 8); hallLo = s; break; } } }   // まっすぐな 道には ぜんぶ、ホールの くねくね レーンには ホールでも あんぜんな しかけだけ
+    const it = fx2Plan(QP, s0 || 0, T, hiMax, hallLo);
     const hd = (s) => { const a = QP.at(Math.max(0, s - .8)), b = QP.at(Math.min(T - .01, s + .8)); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
-    for(const q of it){ q.c = QP.at(clamp(q.s, 0, T - .01)); q.psi = hd(q.s); }
-    return CACHE[key] = it;
+    it.forEach((q, i) => { q.i = i; q.c = QP.at(clamp(q.s, 0, T - .01)); q.psi = hd(q.s); fx2Init(q); });
+    return {id, F: FX[id] || FX.yarisugi, it, t: {}, f: {}, bursts: [], fs: {}, last: 0, prevS: -1, lastChT: -99};
 }
-export function fxState(id, QP){ return {id, F: FX[id] || FX.yarisugi, it: items(FX[id] ? id : "yarisugi", QP), t: {}, bursts: [], fs: {}, last: 0, prevS: -1, lastChT: -99}; }
 // 道の ほうこうで ならべる：lat＝よこ（＋が ひだり）
 const W = (q, SH, lat) => ({x: SH + q.c[0] - Math.cos(q.psi) * lat, z: q.c[2] + Math.sin(q.psi) * lat});
 const paw = (QP, s, SH, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), a = QP.at(clamp(s - .8, 0, QP.total - .01)), b = QP.at(clamp(s + .8, 0, QP.total - .01)), psi = Math.atan2(b[0] - a[0], b[2] - a[2]); return {x: SH + c[0] - Math.cos(psi) * lat, z: c[2] + Math.sin(psi) * lat, psi, h: c[1] || 0}; };
 const burst = (R, x, y, z, cols, n) => R.fx.bursts.push({x, y, z, t0: R.fx.now, cols, n: n || 30, seed: Math.floor(R.fx.now * 97) + R.fx.bursts.length * 13});
+// しかけ（その2）に わたす どうぐばこ
+function mkH(g, R, F, q, sNow, QP, SH, T, D, cols){
+    const t0 = F.t[q.i], mv = (m, x, y, z, yaw, sx, sy, sz, p, rx) => { if(!D) return; const o = {m, x, y, z, yaw: yaw || 0}; if(sx !== undefined){ o.sx = sx; o.sy = sy === undefined ? sx : sy; o.sz = sz === undefined ? sx : sz; } if(p) o.p = p; if(rx) o.rx = rx; D.push(o); };
+    return {g, R, F, q, sNow, QP, SH, T, D, u: sNow - q.s, n: q.n, side: q.side, seed: q.seed, now: F.now, age: t0 === undefined ? -1 : F.now - t0,
+        P: (off, lat) => paw(QP, q.s + off, SH, lat), C: (i) => cols[((i % 3) + 3) % 3],
+        gl: (x, y, z, w, c, a) => { if(D) D.push({s: "glow", x, y, z, w, h: w, c, a}); }, st: (x, y, z, w, c, a) => { if(D) D.push({s: "star", x, y, z, w, h: w, c, a}); }, M: mv,
+        mark: () => { F.t[q.i] = F.now; }, toast: (m, ms) => g.ui.toast(m, ms), sfx: (n) => g.sfx(n), flash: (a, c) => { try{ fxFlashSoft(a, c); }catch(_e){} },
+        burst: (p, y, n) => burst(R, p.x, y, p.z, cols, n)};
+}
 // ---- しかけの はっどう（ふんだ・くぐった・ちかづいた）----
 export function fxTick(g, R, sNow, QP, SH, chChanged){
     const F = R.fx; if(!F) return; F.now = g.t; const prev = F.prevS < 0 ? sNow : F.prevS; F.prevS = sNow;
     F.bursts = F.bursts.filter((b) => F.now - b.t0 < 2.2);
     const cols = F.F.c.map(rgb);
     for(const q of F.it){
+        if(isNew2(q.kind)){ if(Math.abs(sNow - q.s) < 34) fx2Fire(mkH(g, R, F, q, sNow, QP, SH, 0, null, cols)); continue; }
         if(F.t[q.i] !== undefined) continue;
         if(q.kind === "jack"){ if(sNow > q.s - 6 && sNow < q.s + 10){ F.t[q.i] = F.now; const p = W(q, SH, q.side * 3.2); burst(R, p.x, 1.6, p.z, cols, 22); g.sfx("boo"); g.ui.toast("🎁 " + F.F.jack, 1800); } continue; }
         if(q.kind === "pad" || q.kind === "gate"){ if(prev < q.s + .3 && sNow >= q.s - .3 || (sNow > q.s - .3 && sNow < q.s + 3)){ F.t[q.i] = F.now; const p = W(q, SH, 0); burst(R, p.x, q.kind === "gate" ? 4.5 : .6, p.z, cols, q.kind === "gate" ? 44 : 34); g.sfx(q.kind === "gate" ? "stamp" : "ok"); g.ui.toast(q.kind === "gate" ? F.F.gate : F.F.pad[q.n % F.F.pad.length], 2200); try{ fxFlashSoft(.22, F.F.c[q.n % 3]); }catch(_e){} } }
@@ -71,18 +78,22 @@ export function fxDyn(D, g, R, T, QP, SH, sNow){
     // ふわふわ ひかり
     { const base = Math.floor((sNow - 20) / 120) * 120, m = F.F.amb; for(let i = 0; i < 38; i++){ let s = base + hash(i) * 120; if(s < sNow - 20) s += 120; const lat = (hash(i + 7) - .5) * 20, p = paw(QP, s, SH, lat), ph = (T * (.18 + hash(i + 3) * .15) + hash(i + 11)) % 1, y = m === "down" ? 8 - ph * 8 : ph * 8, sw = m === "swirl" ? Math.sin(T * 1.3 + i) * 1.2 : Math.sin(T + i) * .4;
         gl(p.x + sw, y + .3, p.z + (m === "swirl" ? Math.cos(T * 1.3 + i) * 1.2 : 0), .45 + hash(i + 5) * .4, C(i), Math.sin(ph * Math.PI) * .8); } }
+    // いま「そらの しかけ」の ちかくに いる ときは、ふだんの はなび・ながれぼしは おやすみ（かぶらない ように）
+    const skyBusy = F.it.some((q) => isSky(q.kind) && Math.abs(sNow - q.s) < rangeOf(q.kind) + 4);
     // はなび（そらで ときどき）
-    for(let q = 0; q < 2; q++){ const per = 2.2, slot = Math.floor((T + q * 1.1) / per), age = (T + q * 1.1) - slot * per; if(age > 1.7) continue; const key = slot * 2 + q; if(!F.fs[key]){ F.fs[key] = {s: clamp(sNow + 22 + hash(key) * 36, 0, QP.total - 6), lat: (hash(key + 4) - .5) * 26, y: 11 + hash(key + 9) * 7}; if(Object.keys(F.fs).length > 12) delete F.fs[Object.keys(F.fs)[0]]; }
+    for(let q = 0; q < (skyBusy ? 0 : 2); q++){ const per = 2.2, slot = Math.floor((T + q * 1.1) / per), age = (T + q * 1.1) - slot * per; if(age > 1.7) continue; const key = slot * 2 + q; if(!F.fs[key]){ F.fs[key] = {s: clamp(sNow + 22 + hash(key) * 36, 0, QP.total - 6), lat: (hash(key + 4) - .5) * 26, y: 11 + hash(key + 9) * 7}; if(Object.keys(F.fs).length > 12) delete F.fs[Object.keys(F.fs)[0]]; }
         const o = F.fs[key], p = paw(QP, o.s, SH, o.lat), n = 26, col = C(key); if(age < .25) gl(p.x, o.y, p.z, 5 * (1 - age / .25) + 1, [1, 1, .9], .8 * (1 - age / .25));
         for(let i = 0; i < n; i++){ const a = i * 2.39996, b = Math.acos(1 - 2 * (i + .5) / n), sp = 6.5 + hash(i + key) * 2.2, k = age * (1 - age * .18); st(p.x + Math.cos(a) * Math.sin(b) * sp * k, o.y + Math.cos(b) * sp * k - 2.2 * age * age, p.z + Math.sin(a) * Math.sin(b) * sp * k, .55, i % 3 ? col : [1, 1, .9], clamp(1.2 - age / 1.7, 0, 1)); } }
     // ながれぼし
-    { const per = 2.6, slot = Math.floor(T / per), age = T - slot * per; if(age < 1.3){ const key = 500 + slot; if(!F.fs[key]) F.fs[key] = {s: clamp(sNow + 10 + hash(key) * 40, 0, QP.total - 6), lat: (hash(key + 2) - .5) * 24, y: 12 + hash(key + 5) * 6}; const o = F.fs[key], p = paw(QP, o.s, SH, o.lat);
+    { const per = 2.6, slot = Math.floor(T / per), age = T - slot * per; if(age < 1.3 && !skyBusy){ const key = 500 + slot; if(!F.fs[key]) F.fs[key] = {s: clamp(sNow + 10 + hash(key) * 40, 0, QP.total - 6), lat: (hash(key + 2) - .5) * 24, y: 12 + hash(key + 5) * 6}; const o = F.fs[key], p = paw(QP, o.s, SH, o.lat);
             for(let k = 0; k < 7; k++){ const u = age - k * .045; if(u < 0) continue; st(p.x - u * 16, o.y - u * 8, p.z + u * 5, .9 - k * .1, [1, .96, .8], (1 - age / 1.3) * (1 - k * .13)); } } }
     // ふんだ・くぐった ときの はじけ
     for(const b of F.bursts){ const age = F.now - b.t0; for(let i = 0; i < b.n; i++){ const a = hash(i + b.seed) * TAU, v = 2 + hash(i * 3 + b.seed) * 5, up = 3 + hash(i * 5 + b.seed) * 5; st(b.x + Math.cos(a) * v * age, b.y + up * age - 5 * age * age, b.z + Math.sin(a) * v * age, .4 + hash(i) * .3, b.cols[i % 3], clamp(1.4 - age / 1.6, 0, 1)); } }
     // ちかくの しかけ
     for(const q of F.it){
-        if(q.s < sNow - 25 || q.s > sNow + 62) continue; const k = q.kind;
+        if(q.s < sNow - 40 || q.s > sNow + 62) continue; const k = q.kind;
+        if(isNew2(k)){ if(Math.abs(sNow - q.s) <= rangeOf(k) + 6) fx2Draw(mkH(g, R, F, q, sNow, QP, SH, T, D, cols)); continue; }
+        if(q.s < sNow - 25) continue;
         if(k === "pin"){ const p = W(q, SH, q.side * 4.8), y0 = q.c[1] || 0; D.push({m: "qf_pole", x: p.x, y: y0, z: p.z, yaw: 0}); D.push({m: "qf_blade", x: p.x, y: y0 + 3.2, z: p.z, yaw: T * (3.2 + (q.n % 3)) * (q.side)}); for(let j = 0; j < 4; j++){ const a = T * 3.2 * q.side + j * TAU / 4; gl(p.x + Math.cos(a) * 1.2, y0 + 3.3, p.z + Math.sin(a) * 1.2, .5, C(j), .8); } }
         else if(k === "pad"){ const p = W(q, SH, 0), fired = F.t[q.i] !== undefined, pulse = .5 + .5 * Math.sin(T * 4 + q.n); D.push({m: "qf_pad", x: p.x, y: (q.c[1] || 0) + .02, z: p.z, yaw: T * .6}); gl(p.x, .7, p.z, 2.4 + pulse * .8, C(q.n), .35 + pulse * .3 + (fired ? 0 : .15));
             for(let j = 0; j < 8; j++){ const a = T * 1.6 + j * TAU / 8; st(p.x + Math.cos(a) * 1.25, .8 + Math.sin(T * 3 + j) * .15, p.z + Math.sin(a) * 1.25, .35, C(j), .85); }

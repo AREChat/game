@@ -76,6 +76,9 @@ function migrate(sv){
 const DEF = () => ({stamps: {}, coins: 10000, unl: false, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
 export const NEW_COIN = 10000;
 export {TICKET_COST};
+// 2026-12-20：みずうみ（ブルー・ラグーン）の なかには はいれない。 ちょうど みずうみの なかに いる ときは、いちばん ちかい きしへ でる（桟橋〔さんばし〕の うえは あるける）
+export const lakeIn = (x, z) => x > -28 && x < 36 && z > 60.4 && z < 96 && !(Math.abs(x) < 4.8 && z < 62.6);
+export function lakeFix(ox, oz, x, z){ if(!lakeIn(x, z)) return [x, z]; if(lakeIn(ox, oz)){ const d = [[ox + 28, -1, 0], [36 - ox, 1, 0], [oz - 60.4, 0, -1], [96 - oz, 0, 1]].sort((a, b) => a[0] - b[0])[0]; return [d[1] ? (d[1] < 0 ? -28.4 : 36.4) : ox, d[2] ? (d[2] < 0 ? 60.0 : 96.4) : oz]; } if(!lakeIn(x, oz)) return [x, oz]; if(!lakeIn(ox, z)) return [ox, z]; return [ox, oz]; }
 const jstDay = () => { try{ return new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Tokyo"}); }catch(_e){ return new Date().toISOString().slice(0, 10); } };
 const ENTRY_TK = ["いらっしゃいませ！ チケットうりばへ ようこそ。", "きょうは ドリーム・フロンティアの 1デー パスポートですね。 …はい、どうぞ！ ゲートで タッチして つかうから、なくさないでね。", "つぎは 手荷物けんさです。 おくの テントへ すすんでください。 いってらっしゃい！"];
 const ENTRY_BAG = ["かんぺきです！ あぶない ものは ひとつも ありませんでした。", "…おや？ キラキラが いっぱい はいってる！ ——それは きみの わくわくだね。 OK！", "つぎは きんぞくたんちの ゲートへ どうぞ。"];
@@ -357,7 +360,7 @@ export class Game{
         if(inp.act) B.skipReq = true;
         if(B.update(dt, true) || this.auto.on) this.finishBoard();
     }
-    cancelBoard(){ this._via = null; if(this.bd){ this.bd.destroy(false); this.bd = null; } this.mode = "walk"; this.ui.toast("のりばから もどったよ（コインは へってないよ）"); }
+    cancelBoard(){ this._via = null; if(this.bd){ this.bd.destroy(false); this.bd = null; } this.mode = "walk"; this.ui.toast("のりばから もどったよ（おかねは へってないよ）"); }
     finishBoard(){
         const a = this.bdA; if(this.bd){ this.bd.destroy(true); this.bd = null; } this.mode = "walk"; this._noBoard = true; this._noQueue = true;
         this.board(a);
@@ -439,7 +442,7 @@ export class Game{
         if(this.entry){ const lim = EZ([54.0, 48, 46.4, 40.2][this.entry.st]); if(this.z > lim && oz <= lim) this.z = lim; }   // 入園まえは ゲートの なかへ すすめない
     }
     move0(dx, dz){
-        if(DFW.ready && !(this.x > -28 && this.x < 36 && this.z > 62.5 && this.z < 96)){   // みずうみの なかに いる ときは wasm（池の中では うごけない）を つかわず、下の JS で あるく：2026-12-20
+        if(DFW.ready && !lakeIn(this.x, this.z)){   // みずうみの なかに いる ときは wasm（池の中では うごけない）を つかわず、下の JS で あるく：2026-12-20
             if(!this._dfwSolidsLoaded){
                 const W = this.world; DFW.resetSolids();
                 for(const s of W.solids) DFW.addSolid(s.x, s.z, s.r);
@@ -451,13 +454,14 @@ export class Game{
             // wasm の しょうがいぶつは 64こ まで（それ いじょうは おぼえられない）。ワールドには 300こ いじょう あるので、のこりを ここで 判定する（かべの すりぬけ たいさく 2026-12-09）
             { const S = this.world.solids, r = .38; if(S.length > 64){ for(let k = 0; k < 2; k++) for(let i = 64; i < S.length; i++){ const s = S[i], ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } } }
             { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
+            { const f = lakeFix(this.x, this.z, x, z); x = f[0]; z = f[1]; }
             this.x = x; this.z = z;
             return;
         }
         const W = this.world, r = .38; let x = this.x + dx, z = this.z + dz;
         for(let k = 0; k < 2; k++) for(const s of W.solids){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } }
         { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
-        if(x > -28 && x < 36 && z > 62.5 && z < 96){ if(this.x > -28 && this.x < 36 && this.z <= 62.5) z = 62.5; else if(this.z >= 96) z = 96; /* みずうみの なかに いるとき（のりものの おりぐち など）は うごける：2026-12-20 ぬけだせなく なった */ } // みずうみ
+        { const f = lakeFix(this.x, this.z, x, z); x = f[0]; z = f[1]; }   // みずうみには はいれない（なかに いたら きしへ）
         const b = W.bounds; x = clamp(x, b.x0, b.x1); z = clamp(z, b.z0, b.z1); this.x = x; this.z = z;
     }
 

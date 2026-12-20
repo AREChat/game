@@ -26,7 +26,7 @@ export const isPopular = (id) => popOf(id) >= POPULAR_AT;
 //   プレーショーの ある アトラクションは、ショーを みながら あるけば ちょうど のりばに つく（あるく はやさは キューの ながさ ぴったりに あわせる）。
 export const MAX_WAIT = 6;
 export const isEmpty = (id) => popOf(id) < .55;
-const tierWait = (id) => isPopular(id) ? 6 : 3;
+const tierWait = (id) => isPopular(id) ? 6 : isEmpty(id) ? 2 : 3;   // すいている ものは 2ふん
 export function waitMinutes(id, d){
     d = d || new Date(); if(NOQ[id] || d < LAUNCH) return 0;
     const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(), we = wd === 0 || wd === 6;
@@ -47,7 +47,7 @@ export function history(id, now){
 }
 // ゲームの なかの キューの ながさ（びょう）。ひょうじの まち時間 ぴったり（ちぢめない）
 export const queueSeconds = (min) => min <= 0 ? 0 : Math.round(min * 60);   // 2026-12-20：ひょうじの まち時間 ＝ ほんとうに まつ じかん（6ふんなら 6ふん）
-export const mood = (m) => m <= 0 ? ["すぐ のれる", "#6fe08a"] : m <= 3 ? ["ふつう", "#ffe27a"] : ["こんでいる", "#ffa050"];
+export const mood = (m) => m <= 0 ? ["すぐ のれる", "#6fe08a"] : m <= 2 ? ["すいている", "#6fe08a"] : m <= 3 ? ["ふつう", "#ffe27a"] : ["こんでいる", "#ffa050"];
 // セーブに のこす「あなたの きろく」
 export function record(sv, id, min, fast){ const w = sv.waits || (sv.waits = {}), r = w[id] || (w[id] = {n: 0, sum: 0, last: 0, max: 0, fp: 0}); r.n++; r.sum += min; r.last = min; r.max = Math.max(r.max, min); if(fast) r.fp++; }
 export const fmtDate = (d) => d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + "日月火水木金土"[d.getDay()] + "）" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
