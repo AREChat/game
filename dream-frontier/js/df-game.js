@@ -417,6 +417,7 @@ export class Game{
 
     // ---- いちフレーム ----
     update(dt, inp){
+        { const lk = this.count() < STAMPS.length; if(this._skLk !== lk){ this._skLk = lk; try{ document.body.classList.toggle("dfSkipLock", lk); }catch(_e){} } }   // 全部☑までは 時短（スキップ）ボタンを 出さない
         { const b = document.getElementById("rideSkipBtn"), R0 = this.ride; if(b && R0){ const hide = !!(R0.preshow || R0.ph === "lobby" || R0.ph === "walk"); if(b._h !== hide){ b._h = hide; b.style.display = hide ? "none" : ""; } } }   // プレーショー（ナレーション）の あいだは 「プレーショーをスキップ」だけ 出す（ボタンが 2つ ならばない ように）
         if(this.entry && this.z > EZ(38.5)) this.finishEntry(true);   // テスト・ワープなどで すでに なかに いるときは 入園ずみ
         dt = Math.min(dt, .05); this.t += dt; if(this.auto.on) inp = this.autoDrive(dt, inp); this.scan();

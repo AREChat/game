@@ -107,6 +107,10 @@ export function buildTower(K){
         B(P, W - .12, 1.2, D - .6, .12, .9, .3, "#c8a030"); for(let i = 0; i < 4; i++) sph(P, W - .2, .9 + i * .2, D - .6, .05, i === 3 ? "#ff6a6a" : "#fff0a0", 1, 5);
         for(const s of [-1, 1]){ B(P, s * (W + .1), Ht / 2, D, .5, Ht, .4, "#e8c050"); } B(P, 0, Ht + .02, D, W * 2 + .6, .3, .4, "#e8c050"); }
     { const P = M("door"); B(P, 0, 1.4, 0, 1.75, 2.8, .12, "#3a2218"); B(P, 0, 1.4, .07, 1.5, 2.55, .04, "#5a3424"); B(P, 0, 1.4, .1, 1.2, 2.2, .03, "#c8a030"); B(P, 0, 1.4, .115, 1.1, 2.1, .03, "#3a2218"); B(P, 0, 2.2, .135, .5, .5, .03, "#e8c050"); for(const s of [-1, 1]) B(P, s * .8, 1.4, .1, .06, 2.7, .08, "#e8c050"); }
+    // ルルナ：プレーショーで きえた きんいろの おまもり（のりものの なかの てんじょうに ひもで つるして ある）
+    { const P = M("luna"); cyl(P, 0, 1.7, 0, .02, .02, 1.6, "#d8d0b0", 5); cyl(P, 0, 0, 0, .1, .46, .95, "#ffd24a", 10); sph(P, 0, 1.2, 0, .36, "#ffe27a", 1, 10);
+        for(let i = 0; i < 5; i++){ const a = i * TAU / 5; B(P, Math.sin(a) * .5, 1.2 + Math.cos(a) * .5 - .17, 0, .14, .34, .14, "#ffd24a", 0, 0, -a); }
+        sph(P, -.12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(P, .12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(P, 0, .55, .38, .12, "#7affd8", 1, 6); }
     // クリスマス：プレゼント（3いろ）・ツリー（ロビーと そらの ショーで つかう）
     for(const [i, c] of [["0", ["#d8202a", "#f0cc50"]], ["1", ["#1f9a48", "#d8202a"]], ["2", ["#2a64d0", "#e8ecf4"]]]){ const P = M("gift" + i); B(P, 0, 0, 0, 1, 1, 1, c[0]); B(P, 0, .56, 0, 1.1, .2, 1.1, c[0]); B(P, 0, 0, 0, .22, 1.02, 1.02, c[1]); B(P, 0, 0, 0, 1.02, 1.02, .22, c[1]); B(P, 0, .67, 0, .22, .06, 1.12, c[1]); B(P, 0, .67, 0, 1.12, .06, .22, c[1]); sph(P, -.2, .8, 0, .17, c[1], 1, 6); sph(P, .2, .8, 0, .17, c[1], 1, 6); }
     { const P = M("tree"); cyl(P, 0, 0, 0, .28, .28, .7, "#6a4020", 8); for(let j = 0; j < 5; j++) cyl(P, 0, .6 + j * .95, 0, 2.0 - j * .38, 2.0 - j * .38, .95, j % 2 ? "#1f7a3a" : "#26904a", 12); sph(P, 0, 5.6, 0, .3, "#ffe27a", 1, 8); }
@@ -179,7 +183,7 @@ function turnGear(g, R){
     R.turns++; R.tw.turns = R.turns; R.canTurn = false; R.gTgt += PI / 2; R.gV += 7; R.hand += 1; R.light = 1; R.shk = Math.max(R.shk, .5);
     g.sfx("clack"); g.sfx("door"); g.sfx("sparkle"); fxFlash(.38, "#ffe9a0"); fxBoom(R.turns === 1 ? "ガチャン！" : "ゴゴゴゴ…！", 1.2);
     R.rings.push({t: g.t}); confetti(R, ["✨", "⭐", "🎊", "✨"], 26, "burst");
-    if(R.turns === 1){ R.vq = ["tw_02", "tw_03", "tw_04", "tw_05"]; R.F.story = R.t; }
+    if(R.turns === 1){ R.vq = ["tw_03", "tw_05"]; R.F.story = R.t;   /* 2026-12-20：プレーショーを 1分30秒に（ナレーションを ぎゅっと みじかく） */ }
     else if(R.turns === 2){ R.vq = ["tw_06"]; g.sfx("bell"); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 360); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 760); }
 }
 function lobbyStep(g, R, a, dt, T, press){
@@ -262,7 +266,7 @@ function startCar(g, R, a){
     R.cues = planShow(R.P, TM, R.xmas, (Math.random() * 1e6) | 0); R.ci = 0; R.act = []; R.thq = []; R.bolt = null; R.fw = [];
     if(R.h && R.h.skip) R.h.skip.style.display = "none";
     R.ph = "car"; R.tw.ph = "car"; R.e0 = R.t; R.E = 0; R.A.env = "tower_cur"; setSlotEnv(R); R.F = {}; R.vq = []; R.pa = true; g.lookYaw = 0; g.lookPitch = 0; R.shk = .6;
-    preloadVoices([]); g.ui.toast("🛗 星空天文台ごじょうしゃ ありがとう ございます（のりじかん 3分）", 3000);
+    preloadVoices([]); g.ui.toast("🛗 星空天文台ごじょうしゃ ありがとう ございます（のりじかん 1分30秒）", 3000);
 }
 
 // ---------------------------------------------------------------------------------
@@ -293,6 +297,16 @@ function carStep(g, R, a, dt, T){
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
     at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : "⚡ ") + P.n, 3000); });
     if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
+    // ---- ルルナの おしゃべり（のりものの なか）----
+    at(5.2, "l01", () => say(g, R, "tw_l01"));
+    at(Math.max(TM.rise1 + 9, TM.top - 4), "l02", () => say(g, R, "tw_l02"));
+    at(TM.view + 3.6, "l03", () => say(g, R, "tw_l03"));
+    at(TM.warn - 3.0, "l04", () => say(g, R, "tw_l04"));
+    at(TM.drops[0].t + .15, "l05", () => say(g, R, "tw_l05"));
+    at(TM.drops[TM.drops.length - 1].t + (TM.drops.length > 1 ? .2 : 1.6), "l06", () => say(g, R, "tw_l06"));
+    at(TM.fall + 1.3, "l07", () => say(g, R, "tw_l07"));
+    if(TM.hang) at(TM.hangT0 + .5, "l08", () => say(g, R, "tw_l08"));
+    at(TM.open2 + .1, "l09", () => say(g, R, "tw_l09"));
     at(TM.warn, "v12", () => { say(g, R, "tw_12"); g.sfx("alarm"); R.flick = 1; });
     at(TM.close, "cl", () => { g.sfx("door"); g.sfx("alarm"); R.shk = .6; });
     at(TM.close + 2.2, "cl2", () => { g.sfx("door"); fxFlash(.5, "#ffffff"); R.shk = .5; });
@@ -401,6 +415,21 @@ function carDyn(D, px, py, pz, yaw, open, S, flick, g){
     for(const sg of [-1, 1]){ const lx = sg * 1.5, lz = -.4; glow(D, [px + lx * c + lz * s, py + 1.6, pz - lx * s + lz * c], 1.1, mix3(col, [1, .8, .4], .5), .5 * la, 1.4); }
 }
 
+// ---- ルルナ：てんじょうの ひもに つるされた きんいろの おまもり。 のぼる ほど わくわく／ひもが ゆるんで ガクンで うかび／らっかで てんじょうへ ぷかぷか ----
+function lunaDyn(D, eye, y, E, T, R, S){
+    const TMx = R.TM; if(!TMx) return;
+    const sw = Math.sin(T * 1.7) * .05, sw2 = Math.cos(T * 1.3) * .04;
+    let up = 0, shake = 0;
+    if(E > TMx.warn){ shake = .03 + clamp((E - TMx.warn) / 6, 0, 1) * .05; up += clamp((E - TMx.warn - 2) / 3, 0, 1) * .12; }    // ひもが ゆるんで さがる／ふるえる
+    for(const d of TMx.drops){ const u = (E - d.t) / (d.dur + .6); if(u > 0 && u < 1) up += Math.sin(u * PI) * .5; }                // ガクンで ふわっと うく
+    const fe = E - TMx.fall; if(fe > -.3 && E < TMx.landStart + .9){ const k = clamp((fe + .3) / 1.3, 0, 1); up += k * .8; shake += .06 * k; }   // らっかで てんじょうまで ういて ぶるぶる
+    if(TMx.hang && E >= TMx.hangT0 && E < TMx.fall2){ up = .25 + Math.sin((E - TMx.hangT0) * 5) * .1; shake = .04; }               // ひっかかって ぷらんぷらん
+    if(E > TMx.landStart + .9) up = Math.max(0, .8 * Math.exp(-(E - TMx.landStart - .9) * 4)) - 0;
+    const jx = shake * Math.sin(T * 43), jz = shake * Math.cos(T * 37), sc = .44, base = y + 3.02 - 3.3 * sc;
+    const x = eye[0] - .8 + sw + jx, yy = base + up * .7, z = eye[2] + 1.4 + sw2 + jz;
+    mdl(D, "tw_luna", x, yy, z, PI + .45 + Math.sin(T * .9) * .35 + (up > .3 ? Math.sin(T * 9) * .3 : 0), sc);
+    glow(D, [x, yy + 1.2 * sc, z], 1.0 + up * .8, [1, .9, .5], .28 + .35 * Math.min(1, up + shake * 6), 1.0);
+}
 function towerDyn(g, R, D){
     if(R.ph === "car") carScene(g, R, D); else lobbyScene(g, R, D);
 }
@@ -455,6 +484,7 @@ function carScene(g, R, D){
     const a = R.a, T = g.t, E = R.E, y = yAt(E, a, R.P), S = SLOTS[R.slot], eye = [a.c[0], y + 1.38, a.c[1] + 4.4];
     TM = R.TM || TM; const open = doorOpen(E);   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）
     carDyn(D, eye[0], y, eye[2], 0, open, S, R.flick > .3, g);
+    lunaDyn(D, eye, y, E, T, R, S);
     sky(g, R, D, eye, S, T, E); seaOutside(D, eye, R, T);
     stormFx(g, R, D, eye, T, E);
     rushFx(g, R, D, eye, T, E, a);

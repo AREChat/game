@@ -7,9 +7,13 @@
 //  ・いやな いきものは ひとつも でない。 ぜんぶ ひかり・ゆき・プレゼント・ほしの えんしゅつ。
 import {clamp, lerp, ease} from "./df-xlib.js";
 
-export const RIDE_END = 180;                 // エレベーターの なかの のりじかん（びょう）
+export const RIDE_END = 90;                  // エレベーターの なかの のりじかん（びょう）：1分30秒（2026-12-20：さいごの むだな 20びょうを けして 90びょうに）
 export const TOP_FLOOR = 100;
-export const LOOK_SEC = 10.2;                // てっぺんの みわたし（びょう）
+export const LOOK_SEC = 8;                   // てっぺんの みわたし（びょう）
+export const fallDur = (F) => 4.6 + (F || 1.7) * 1.9;   // さいごの らっかの ながさ（びょう）：ゆっくり 7〜8びょうで おちる（2026-12-20）
+export const preOf = (nd) => 1.0 + 2.2 + 3.0 * nd + 1.4;   // warn → fall（ガクンの かんかく 3びょう）
+export const tailOf = (P) => { const FD = fallDur(P.F), nd = (P.d || []).length || 2; return FD + 10.7 + (P.hang ? FD * .24 + 4.45 : 0); };   // fall → end（ちゃくち・ドア・ひとこと）
+export const LO_TF = 38;                     // らっかの はじまりの いちばん はやい じかん（pre を のぞく）
 
 // ---- パターン：n＝なまえ ／ mv＝うごきの タイプ ／ st＝とちゅうで ガクンと とまる かい（0〜1こ）／ d＝ガクンの ふかさ（m）／ bn＝さいごの バウンド（m）／ F＝らっかの びょう
 //   hang＝らっかの とちゅうで ひっかかって とまる かい（0＝なし）／ th＝えんしゅつの テーマ ／ sync＝1 なら きょくに あわせる ／ xm＝1 は クリスマス せんよう
@@ -81,8 +85,8 @@ export function pickPatIndex(last, xmasOn, forced){
 // ---- じかんわり：1かい → （のぼる・おちる・とまる…を くりかえす）→ てっぺん 10びょう → また うごく → ガクン → 100かいから 1かいへ らっか → フィナーレ ----
 //  musicTf＝きょくに あわせた「らっかの はじまり」（びょう・なければ null）／ seed＝まいかい ちがう うごきの たね
 const MV_A = {rush: 1, tens: 1, yoyo: 1, hop: 1, pend: 1, chaos: 1};
-const upDur = (d) => clamp(.7 + d / 30, 1.0, 3.8);          // のぼる じかん（1びょうに 30かい ちかく）
-const dnDur = (d) => clamp(.6 + d / 38, 1.1, 3.0);          // おちる じかん
+const upDur = (d) => clamp(1.4 + d / 9, 1.6, 12.5);         // のぼる じかん（ゆっくり：1びょうに 9かい ほど）
+const dnDur = (d) => clamp(1.4 + d / 9, 1.6, 12.5);         // おりる じかん（ゆっくり）
 const mvDur = (a, b) => b >= a ? upDur(b - a) : dnDur(a - b);
 const fin = (f, end) => f === end ? 0 : mvDur(f, end);        // さいごの しあげに かかる じかん
 const PAUSE = 0.45;
@@ -99,8 +103,8 @@ function jolt(C, legs, ev, depth){ const dur = 1.5; legs.push({t0: C.t, t1: C.t 
 // ---- 「10かいずつ」が バレバレに ならないよう、 1だんの はばも じかんも バラバラ（10の ばいすうは さける）。 おなじ f から はじめれば おなじ ならび ----
 const STEP_SZ = [13, 8, 17, 11, 9, 15, 12, 7, 14, 18, 6, 16];
 const stepSz = (f, i) => STEP_SZ[(Math.floor(f) + i * 5) % STEP_SZ.length];
-const stepDur = (i) => .34 + (i % 3) * .12;
-const stepHold = (i) => .16 + (i % 4) * .07;
+const stepDur = (i) => .8 + (i % 3) * .25;
+const stepHold = (i) => .25 + (i % 4) * .08;
 const nextStep = (x, g, dir, i) => { const sz = stepSz(x, i); let n = dir > 0 ? Math.min(g, x + sz) : Math.max(g, x - sz); if(Math.abs(g - n) < 5) n = g; return n; };
 function stepsTo(C, legs, ev, g){                              // バラバラの はばで カチカチ（g まで）
     const dir = g >= C.f ? 1 : -1, f0 = C.f; let i = 0;
@@ -163,7 +167,7 @@ function openSeg(C, legs, ev, stops, P, avail, r){
     if(mv === "rush" || mv === "pend"){ mover(C, legs, ev, TOP_FLOOR, upDur(99), "big"); return; }          // いきなり 1かい → 100かい！
     if(mv === "tens"){ stepsTo(C, legs, ev, TOP_FLOOR); return; }                                          // 10かいずつ 100かいまで
     if(mv === "yoyo"){                                                                                      // 1かい ⇔ 50かい を じょうげ
-        const hi = 42 + Math.floor(r() * 16), n = 4 + Math.floor(r() * 3);
+        const hi = 40 + Math.floor(r() * 10), n = avail < 44 ? 1 : 2;
         for(let i = 0; i < n; i++){ mover(C, legs, ev, hi, upDur(hi - 1), "big"); holdFor(C, legs, .25, .04, 14); mover(C, legs, ev, 1, dnDur(hi - 1), "big"); holdFor(C, legs, .25, .04, 14); }
         mover(C, legs, ev, TOP_FLOOR, upDur(100 - 1), "big"); return;
     }
@@ -182,12 +186,12 @@ export function buildTM(P, musicTf, seed){
     T.rise1 = C.t;
     // ---- さいごの ぶぶんを うしろから つめる（らっかの はじまり tf を きめる）----
     const nd = (P.d || []).length || 2, drops = P.d && P.d.length ? P.d : [8, 14];
-    const pre = 1.0 + 2.2 + 2.0 * nd + 1.4;                   // warn → fall
-    const hang = P.hang ? 4.6 : 0, F = P.F || 1.7;
-    const tail = 13.2 + (F - 1.7);                            // fall → end（ふつう）
-    const lo = 62 + pre;
-    let tf = RIDE_END - tail - hang - 12;                     // フィナーレに 12びょう のこす
-    if(musicTf != null && isFinite(musicTf)) tf = clamp(musicTf, lo, RIDE_END - tail - hang - 2);
+    const pre = preOf(nd);                                    // warn → fall
+    const F = fallDur(P.F), hang = 0;
+    const tail = tailOf(P);                                   // fall → end（ちゃくち・ドア・ひとこと。 フィナーレは なし）
+    const lo = LO_TF + pre;
+    let tf = RIDE_END - tail;
+    if(musicTf != null && isFinite(musicTf)) tf = clamp(musicTf, lo, RIDE_END - tail);
     tf = Math.max(tf, lo);
     T.warn = tf - pre; T.close = T.warn + 1.0;
     const avail = T.warn - C.t - LOOK_SEC;                    // てっぺんの みわたし いがいの うごきの じかん
@@ -204,12 +208,12 @@ export function buildTM(P, musicTf, seed){
     T.stops = stops; T.stop1 = stops.length ? stops[0].t0 : -1; T.durA = durA;
     // ---- らっかの まえ：ドアが しまり、 ガクン ガクン ----
     T.drops = []; let dt = T.close + 2.2;
-    for(let i = 0; i < nd; i++){ T.drops.push({t: dt, d: drops[i], dur: 1.6 + i * .1}); dt += 2.0; }
+    for(let i = 0; i < nd; i++){ T.drops.push({t: dt, d: drops[i], dur: 2.3 + i * .1}); dt += 3.0; }
     T.d1 = T.drops[0].t; T.d2 = T.drops[Math.min(1, nd - 1)].t;
-    T.fall = tf; T.shout = tf - 2.0; T.F = F;
+    T.fall = tf; T.shout = tf - 2.0; T.F = F; T.FD = F;
     legs.push({t0: T.warn, t1: T.drops[0].t, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .07, fq: 3.3});
-    for(const dd of T.drops){ legs.push({t0: dd.t, t1: dd.t + dd.dur, k: "gk", a: TOP_FLOOR, depth: dd.d}); legs.push({t0: dd.t + dd.dur, t1: dd.t + 2.0, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: 0, fq: 1}); }
-    legs.push({t0: T.drops[nd - 1].t + 2.0, t1: tf - .8, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .03, fq: 9});
+    for(const dd of T.drops){ legs.push({t0: dd.t, t1: dd.t + dd.dur, k: "gk", a: TOP_FLOOR, depth: dd.d}); legs.push({t0: dd.t + dd.dur, t1: dd.t + 3.0, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: 0, fq: 1}); }
+    legs.push({t0: T.drops[nd - 1].t + 3.0, t1: tf - .8, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .03, fq: 9});
     legs.push({t0: tf - .8, t1: tf, k: "up", a: TOP_FLOOR, b: TOP_FLOOR + .9});                // ちょっと のぼる（ためる）
     // ---- らっか：100かい → 1かい ----
     T.hang = 0;
@@ -227,7 +231,7 @@ export function buildTM(P, musicTf, seed){
         T.landStart = tf + F;
     }
     const L0 = T.landStart;
-    T.photo = (P.hang ? T.fall2 : tf) + .9;
+    T.photo = (P.hang ? T.fall2 : tf) + F * (P.hang ? .62 : 1) * .6;
     T.land = L0 + 1.2; T.bounce = T.land + 1.3; T.rest = T.bounce + 1.2; T.open2 = T.rest + .5; T.bye = T.open2 + .5; T.again = T.bye + 4.7;
     legs.push({t0: L0, t1: T.land, k: "brake", a: "m6", b: "m0"});
     legs.push({t0: T.land, t1: T.bounce, k: "brake", a: "m0", b: "bn"});
@@ -277,7 +281,7 @@ export function doorShuts(T){
     return s;
 }
 // ---- らっかの あいだ ドアが「ばたん！ ぱかっ！」と ひらいたり しまったり（ぜんぶ らっか・おおきな ドロップ）----
-const FLAP_HZ = 1.6;                           // 1びょうに 1.6かい ひらいて しまる
+const FLAP_HZ = 1.1;                           // 1びょうに 1.1かい（ゆっくりに あわせて） ひらいて しまる
 export function flapWindows(T){
     if(T._flap) return T._flap;
     const w = [];
@@ -305,8 +309,8 @@ export function doorOpenAt(E, T){
 export function musicDropTime(mus, T0, P){
     try{
         if(!mus || !isFinite(mus.dur) || !isFinite(mus.pos) || mus.dur < 60) return null;
-        const nd = (P.d || []).length || 2, pre = 1.0 + 2.2 + 2.0 * nd + 1.4;
-        const lo = 62 + pre, hi = RIDE_END - 13.2 - (P.hang ? 4.6 : 0) - 2;
+        const nd = (P.d || []).length || 2, pre = preOf(nd);
+        const lo = LO_TF + pre, hi = RIDE_END - tailOf(P);
         const cand = [.5, .625, .75, .875].map((q) => mus.dur * q).concat([mus.dur - 9]);
         const rem = (c) => c - mus.pos - T0;                                // いま からの のこり
         let best = null;
