@@ -367,11 +367,7 @@ export const GATE = {x: -95, z: 62.8, h: 11.5, w: 9.8, yaw: Math.PI / 2};
 export const SIGN = {x: -70.2, z: 52.8, h: 5.2, w: 4.05, yaw: 2.56, py: .633 * 5.2};
 export function buildPark(K, B){
     const {box, cyl, sph, sol} = K.h, S = K.h.layer("solid").prims, GL = K.h.layer("glow").prims;
-    const lane = OUTQ;
-    for(let i = 0; i < lane.length - 1; i++){ const a = lane[i], c = lane[i + 1], len = Math.hypot(c[0] - a[0], c[1] - a[1]), yaw = Math.atan2(c[0] - a[0], c[1] - a[1]);
-        for(const sd of [-1.7, 1.7]){ const nx = Math.cos(yaw) * sd, nz = -Math.sin(yaw) * sd;   // みちの りょうがわに さく
-            for(let t = 0; t <= len; t += 3){ const x = a[0] + (c[0] - a[0]) * t / len + nx, z = a[1] + (c[1] - a[1]) * t / len + nz; cyl(S, x, 0, z, .1, .12, .9, "#d8d8e8", 6); sph(S, x, 1.0, z, .15, "#ffd24a", 1, 6); }
-            box(S, (a[0] + c[0]) / 2 + nx, .72, (a[1] + c[1]) / 2 + nz, .06, .06, len, "#e83a4a", yaw); } }
+    // 2026-12-20：「のる」を おす まえの ならび場（さく・ひと）は なくした。 キューラインは「のる」を おした しゅんかんに はじまる
     // いせきの ゲート（にしがわ）：いしの はしら ＋ チーズの かお
     const gx = -95, gz = 62.8, yaw = Math.PI / 2, gateImg = propReady("prop/cheese_gate"), signImg = propReady("prop/cheese_sign");
     if(!gateImg) for(const sz of [-1, 1]){ box(S, gx, 0, gz + sz * 3.2, 2.4, 8, 2.4, "#a89060"); box(S, gx, 8, gz + sz * 3.2, 3.2, .8, 3.2, "#8a7a50"); sph(GL, gx + 1.3, 9.0, gz + sz * 3.2, .5, "#ffb040", 1, 6); }

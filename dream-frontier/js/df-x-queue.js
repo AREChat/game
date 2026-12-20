@@ -153,13 +153,6 @@ export const queue = {
     hud(R){ return "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w * (1 - R.t / R.secs))) + " ふん"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); },
     // ---- 公園を あるく とき：のりばの そばに ならぶ ひとと、まち時間の ひょうじ ----
-    walkDyn(g, D, atts){
-        const T = g.t; if(!started()) return;
-        for(const a of atts){ if(!hasQueue(a.id) || !a.board) continue; const bx = a.board.x, bz = a.board.z, dx = g.x - bx, dz = g.z - bz, dist = Math.hypot(dx, dz); if(dist > 46) continue;
-            const w = waitMinutes(a.id), n = Math.min(14, Math.round(w / 1.5)), h0 = Math.hypot(bx, bz) < 22 ? [0, 1] : [bx / Math.hypot(bx, bz), bz / Math.hypot(bx, bz)], yaw = Math.atan2(-h0[0], -h0[1]);
-            if(a.id !== "cheese") for(let i = 0; i < n; i++){ const back = 2.8 + i * 1.25, lat = (i % 2 ? .6 : -.6) + Math.sin(i * 1.7) * .3, rx = -Math.cos(Math.atan2(h0[0], h0[1])), rz = Math.sin(Math.atan2(h0[0], h0[1])), m = "guest" + ((i + a.id.length) % 6);
-                D.push({m, p: m, x: bx + h0[0] * back + rx * lat, y: Math.abs(Math.sin(T * 2 + i)) * .02, z: bz + h0[1] * back + rz * lat, yaw}); }
-            // （のりばの うえの まち時間の すうじ（25 など）は 2026-12-07 に やめた：のる とき「まち時間」は 文字で わかるので）
-        }
-    }
+    // 2026-12-20：「のる」を おす まえの ならぶ ひとは なくした（のりばの そとに 列は つくらない）
+    walkDyn(){}
 };
