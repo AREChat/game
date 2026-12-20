@@ -88,7 +88,8 @@ export async function create(canvas, opts){
         if(B.propsOn){   // たてえ（木・花・岩・街灯・雲・山・建物の正面）：近くの ものだけ ひょうじ。カメラの 方を 向く（正面の 絵は 向き 固定）
             const kk = Math.max(env.pmin === undefined ? .45 : env.pmin, Math.min(1, (env.amb[0] + env.amb[1] + env.amb[2]) / 3 * 1.5)); for(const mt of Object.values(B.propMat)) mt.color.setRGB(kk, kk, kk);
             const fr = (env.far || 150) * 1.12, ex = cam.eye[0], ez = cam.eye[2];
-            for(const p of B.props){ const d = p.d, dx = ex - d.x, dz = ez - d.z; if(!d.far && dx * dx + dz * dz > fr * fr){ p.m.visible = false; continue; }
+            const qs3 = B.qOnly ? Math.floor((ex - 2600 + 65) / 100) : null;
+            for(const p of B.props){ const d = p.d, dx = ex - d.x, dz = ez - d.z; if(qs3 !== null && Math.floor((d.x - 2600 + 65) / 100) !== qs3){ p.m.visible = false; continue; } if(!d.far && dx * dx + dz * dz > fr * fr){ p.m.visible = false; continue; }
                 if(p.near){   // のりばの かんばん：近づくと うすく なって きえる（画面いっぱいに ならない）
                     const k = nearFadeK(Math.hypot(dx, dz), d.img, d.h); if(k <= 0){ p.m.visible = false; continue; }
                     if(k < 1){ if(!p.mt){ p.mt = p.sh.clone(); p.mt.transparent = true; p.mt.alphaTest = .02; } p.mt.color.copy(p.sh.color); p.mt.opacity = k; if(p.m.material !== p.mt) p.m.material = p.mt; } else if(p.m.material !== p.sh) p.m.material = p.sh; }

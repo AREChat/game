@@ -314,6 +314,9 @@
         var g = (man && man.games) || {};
         var sea = S.season && g[KEY + "_" + S.season] && g[KEY + "_" + S.season].length ? g[KEY + "_" + S.season] : null;
         S.seasonUsed = sea ? S.season : "";
+        // ドリーム・フロンティア：フォルダ bgm-classical の 曲は きせつに かかわらず いつも ながす（2026-12-20）。 いまの きせつの 曲（dream-frontier_<きせつ>）と bgm-classical から ランダム
+        var cl = KEY === "dream-frontier" && g["bgm-classical"] && g["bgm-classical"].length ? g["bgm-classical"] : null;
+        if(cl) return {list: sea ? mix(sea, cl) : (g[KEY] && g[KEY].length ? mix(g[KEY], cl) : cl), common: false};
         if(sea) return {list: g[KEY] && g[KEY].length ? mix(sea, g[KEY]) : sea, common: false};
         if(g[KEY] && g[KEY].length) return {list: g[KEY], common: false};
         if(g._all && g._all.length) return {list: g._all, common: true};

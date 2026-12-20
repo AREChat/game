@@ -195,7 +195,7 @@ export const cheese = {
             return;
         }
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi;
-        jeepAt(V, yj, "ch_jeepo"); seat("ch_boy", V, yj, 1, spk("gaku")); seat("ch_girl", V, yj, -1, spk("mimi"));
+        jeepAt(V, yj, "ch_jeepo");   // 2026-12-20：じぶんの のりものは「のりものだけ」（ガク・ミミは えがかない：すりぬけ・よこむき ふせぎ）
         gags(g, R, D, V, T); boulderDraw(D, V, T);
     },
     hud(R){ return R.t < QT ? "キューライン　あと 約 " + Math.max(0, Math.ceil(R.w0 * (1 - R.t / QT))) + " ふん" : ""; },
@@ -389,7 +389,8 @@ function wallGags(D, V, T){
 // ---- 場面4：おとしあな（ジープは ジャンプで とびこえる）----
 // ---- だまし絵 → びっくりばこ（場面6 フォンデュの かわ・2026-12-09）----
 //  ひらけた みちの「えが かかれた いた」が まえに あらわれる → ジープが つっこむと ビリッ！ とやぶれて → びっくりばこが ビヨーン！ と とびだす
-const TR = {a: 26.0, rip: 31.4, end: 37.4};   // 場面6は 声が ずっと つづくので、字幕は 出さず「ふきだしの もじ・効果音・演出」だけで あらわす
+const TR = {a: 26.0, rip: 31.4, end: 33.2};   // 2026-12-20：場面6は「だまし絵」だけ（びっくりばこは フィナーレの クラッカーの まえへ）
+const FJ = {a: 5.5, pop: 5.9, end: 9.3};          // フィナーレ：クラッカーの まえの びっくりばこ   // 場面6は 声が ずっと つづくので、字幕は 出さず「ふきだしの もじ・効果音・演出」だけで あらわす
 const trickS = () => sAt(6, TR.rip) + 1.1;
 function trickGag(D, V, T){
     const u = V.u; if(u < TR.a - 1 || u > TR.end + 1.2) return;
@@ -400,13 +401,18 @@ function trickGag(D, V, T){
         if(k > .2) for(let q = 0; q < 6; q++){ const a = T * 1.4 + q / 6 * TAU; D.push({s: "star", x: p.x + Math.cos(a) * 4.4, y: p.y + 2.3 + Math.sin(a * 1.3) * 1.5, z: p.z + Math.sin(a) * 1.4, w: .45, h: .45, c: [1, .9, .5], a: .8 * k}); }
         return;
     }
-    const tt = u - TR.rip, p = pp(sB + 12.5, 3.2, 0), up = ease(clamp((tt - .25) / .5, 0, 1)), dn = ease(clamp((u - (TR.end - 1.6)) / 1.5, 0, 1)), sc = 1.3 * (1 - dn * .85);
+    const tt = u - TR.rip;
     if(tt < 1.4) for(let i = 0; i < 16; i++){ const a = i / 16 * TAU + i, r = tt * (3 + (i % 4)), q = pp(sB, Math.cos(a) * r * .9, 1.6 + Math.sin(a * 2) * r * .5 - tt * tt * .6); D.push({s: i % 2 ? "star" : "glow", x: q.x, y: q.y, z: q.z, w: .5 + (i % 3) * .15, h: .5 + (i % 3) * .15, c: i % 3 === 0 ? [1, .85, .3] : i % 3 === 1 ? [.6, .85, 1] : [1, .6, .8], a: Math.max(0, 1 - tt / 1.4)}); }   // やぶれた かみ ふぶき
-    const x = clamp((tt - .3) / 1.1, 0, 1), el = x <= 0 ? 0 : 1 - Math.exp(-5.2 * x) * Math.cos(x * 12.5), ext = (.15 + 1.75 * Math.max(0, el)) * (1 - dn * .9);   // ビヨーン（のびて ちぢんで ゆらゆら）
+}
+// びっくりばこ（フィナーレ・クラッカーの まえ）：はこの ふたが ぱかっ → ばねが ビヨーン！ → チーズおじさんが ぴょこぴょこ → ひっこむ
+function jackGag(D, p, tt, dn, T){
+    const sc = 1.3 * (1 - dn * .85), up = ease(clamp((tt - .25) / .5, 0, 1));
+    const x = clamp((tt - .3) / 1.1, 0, 1), el = x <= 0 ? 0 : 1 - Math.exp(-5.2 * x) * Math.cos(x * 12.5), ext = (.15 + 1.75 * Math.max(0, el)) * (1 - dn * .9);
     D.push({m: "ch_jackbox", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, sx: sc, sy: sc, sz: sc});
     D.push({m: "ch_jackspring", x: p.x, y: p.y + .98 * sc, z: p.z, yaw: p.yaw, sx: sc, sy: sc * ext, sz: sc});
     const hy = p.y + .98 * sc + .96 * sc * ext + .72 * sc, wig = Math.sin(T * 6.5) * .14 * up * (1 - dn);
     D.push({m: "ch_jackhead", x: p.x + Math.cos(p.yaw) * wig * 3, y: hy, z: p.z - Math.sin(p.yaw) * wig * 3, yaw: p.yaw + Math.PI + wig * 1.6, sx: sc * 1.1, sy: sc * 1.1, sz: sc * 1.1});
+    if(tt > 0 && tt < 1.4) for(let i = 0; i < 12; i++){ const a = i / 12 * TAU + i, r = tt * (2 + (i % 4)); D.push({s: i % 2 ? "star" : "glow", x: p.x + Math.cos(a) * r, y: p.y + 1.2 + Math.sin(a * 2) * r * .4 - tt * tt * .6, z: p.z + Math.sin(a) * r, w: .5, h: .5, c: i % 3 === 0 ? [1, .85, .3] : [1, .6, .8], a: Math.max(0, 1 - tt / 1.4)}); }
     if(up > .6 && dn < .8) for(let i = 0; i < 6; i++){ const a = T * 3 + i / 6 * TAU; D.push({s: "star", x: p.x + Math.cos(a) * 1.5 * sc, y: hy + .2 + Math.sin(a * 2) * .3, z: p.z + Math.sin(a) * 1.5 * sc, w: .4, h: .4, c: [1, .9, .4], a: 1}); }
 }
 function pitGag(D, V, T){
@@ -531,10 +537,7 @@ FX[6] = (g, R, V, u, once) => {
     once("tr2", TR.rip - 1.6, () => { g.sfx("alarm"); });
     once("tr3", TR.rip, () => { g.sfx("crash"); g.sfx("pop"); impactFx(g, "cheese", "crash", {noWord: true}); flash(R, .85, "#ffffff"); boom(R, "ビリビリッ！ だまし絵だー！"); try{ if(navigator.vibrate) navigator.vibrate([50, 30, 90]); }catch(_e){} });
     once("tr4", TR.rip + .45, () => { g.sfx("boing"); g.sfx("whoosh"); });
-    once("tr5", TR.rip + .85, () => { g.sfx("boing"); g.sfx("sparkle"); impactFx(g, "cheese", "jolt", {noWord: true}); flash(R, .5, "#ffe27a"); boom(R, "びっくりばこ！ ビヨーン！"); });
-    once("tr6", TR.rip + 2.2, () => { g.sfx("boing"); g.sfx("cheer"); });
-    once("tr7", TR.rip + 3.6, () => { g.sfx("cheer"); g.sfx("sparkle"); boom(R, "いっぱい くわされた！"); });
-    once("tr8", TR.end - 1.4, () => { g.sfx("plop"); g.sfx("pop"); });
+    once("tr7", TR.rip + .9, () => { g.sfx("cheer"); g.sfx("sparkle"); boom(R, "いっぱい くわされた！"); });
     for(let q = 0; q < 14; q++) once("sl" + q, .6 + q * 2.4, () => g.sfx("slide"));
     for(let q = 0; q < 5; q++) once("pl" + q, 3 + q * 5.3, () => g.sfx("plop"));
     once("stir", T6.w0 - 2.4, () => { g.sfx("thunk"); g.sfx("rumble"); });
@@ -542,6 +545,9 @@ FX[6] = (g, R, V, u, once) => {
 };
 // 場面7（フィナーレ）：クラッカー！ → フォトスポットで フラッシュ しゃしん → でぐち
 FX[FIN] = (g, R, V, u, once) => {
+    once("jb0", FJ.pop, () => { g.sfx("boing"); g.sfx("sparkle"); impactFx(g, "cheese", "jolt", {noWord: true}); flash(R, .4, "#ffe27a"); boom(R, "びっくりばこ！ ビヨーン！"); });
+    once("jb1", FJ.pop + 1.3, () => g.sfx("boing")); once("jb2", FJ.pop + 2.2, () => { g.sfx("cheer"); });
+    once("jb3", FJ.end - .9, () => { g.sfx("plop"); g.sfx("pop"); });
     for(let q = 0; q < 5; q++) once("fz" + q, T8.fuse + q * .24, () => g.sfx("tick"));
     once("boom", T8.fire, () => { g.sfx("smash"); g.sfx("crash"); flash(R, .8); boom(R, "どかーん！"); try{ if(navigator.vibrate) navigator.vibrate([100, 40, 180]); }catch(_e){} });
     once("conf", T8.fire + .25, () => g.sfx("sparkle")); once("sp", T8.sp + .3, () => g.sfx("whoosh")); once("sp2", T8.sp + 1.6, () => g.sfx("whoosh"));
@@ -685,8 +691,8 @@ function gags(g, R, D, V, T){
         // ひかりの レール（ぱっと あらわれて、ジープが ふわふわ のぼる みちを しめす）
         if(u > T3.trk && u < T3.rise1 + 3.4){ const ap = clamp((u - T3.trk) / .8, 0, 1), fade = 1 - clamp((u - T3.rise1) / 3.2, 0, 1);
             for(let q = 0; q < 30; q++){ if(q / 30 > ap) break; const sx = sv - 3.5 + q * 1.4; if(sx < sb + .5 || sx > sb + sl - 1) continue; const yo = sx < sv ? V.yOff : yo3(Math.max(u, uAt(sx))), a = fade * (.55 + .45 * Math.sin(T * 7 - q * .8));
-                for(const lat of [-.8, .8]){ const p = pp(sx, lat, yo - .12); D.push({s: "glow", x: p.x, y: p.y, z: p.z, w: 1.05, h: .5, c: [.55, .88, 1], a}); }
-                if(q % 2 === 0){ const p = pp(sx, 0, yo - .2); D.push({s: "glow", x: p.x, y: p.y, z: p.z, w: 2.2, h: .32, c: [1, 1, 1], a: a * .6}); } } }
+                for(const lat of [-.8, .8]){ const p = pp(sx, lat, yo - .12); if(p.y > 4.5) continue; D.push({s: "glow", x: p.x, y: p.y, z: p.z, w: 1.05, h: .5, c: [.55, .88, 1], a}); }
+                if(q % 2 === 0){ const p = pp(sx, 0, yo - .2); if(p.y <= 4.5) D.push({s: "glow", x: p.x, y: p.y, z: p.z, w: 2.2, h: .32, c: [1, 1, 1], a: a * .6}); } } }
     } else if(k === 4){   // ねずみの ひみつこうじょう：ハンマーで ぺしゃんこ → ぽん！
         for(let i = 0; i < 4; i++){ const p = pp(sb + (.12 + i * .22) * sl, (i % 2 ? -1 : 1) * 4.6, 5); D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (i % 2 ? -1 : 1) * .9, sx: 1.4, sy: 1.4, sz: 1.4}); }
         for(let i = 0; i < 3; i++){ const p = pp(sb + (.2 + i * .28) * sl, 0, 9.4); D.push({m: "ch_hammer", x: p.x, y: p.y, z: p.z, yaw: p.yaw, rx: Math.sin(T * 2 + i * 1.6) * .9, sx: 1.3, sy: 1.3, sz: 1.3}); }
@@ -770,6 +776,8 @@ function gags(g, R, D, V, T){
         for(let i = 0; i < 40; i++){ const a = (i * 53) % 100 / 100 * TAU, r = 3 + (i * 7) % 11; D.push({s: "star", x: V.x + Math.cos(a) * r, y: 11 - ((T * 1.4 + i * .73) % 11), z: V.z + Math.sin(a) * r - 4, w: .45, h: .45, c: [[1, .5, .8], [.4, .8, 1], [1, .9, .3], [.6, 1, .6]][i % 4], a: .9}); }
         for(let i = 0; i < 4; i++){ const e = (T * .5 + i * .27) % 1, a = i * 1.7, p = pp(sb + (.25 + i * .18) * sl, (i % 2 ? -1 : 1) * 10, 9 + Math.sin(a) * 2); for(let q = 0; q < 10; q++){ const b = q / 10 * TAU; D.push({s: "star", x: p.x + Math.cos(b) * e * 5, y: p.y + Math.sin(b) * e * 5, z: p.z, w: .8 * (1 - e), h: .8 * (1 - e), c: [[1, .6, .3], [.5, .8, 1], [1, .5, .8]][i % 3], a: 1 - e}); } }
         for(const sz of [-1, 1]) for(let i = 0; i < 6; i++){ const p = pp(sb + (.12 + i * .12) * sl, sz * 15 + sz * 0, 1.6 + (i % 2) * 1); const m = "guest" + ((i + (sz > 0 ? 3 : 0)) % 6); D.push({m, p: m, x: p.x, y: p.y + Math.abs(Math.sin(T * 5 + i * 1.3)) * .5, z: p.z, yaw: p.yaw + sz * Math.PI / 2}); }
+        // ---- びっくりばこ（クラッカーの まえ）----
+        if(u > FJ.a - .3 && u < FJ.end + 1.2){ const sJ = sb + sl * prog(FIN, (FJ.pop + 1.2) / SCN[FIN].d) + 9; jackGag(D, pp(sJ, 3.6, 0), u - FJ.pop, ease(clamp((u - (FJ.end - 1.3)) / 1.2, 0, 1)), T); }
         // ---- ねこの クラッカー：ひを つけて… どかーん！（はんどうで ジープが くるっと まわる）----
         { const sF = sb + sl * prog(FIN, T8.fire / SCN[FIN].d), jp = pp(sF, 0, 0), cn = pp(sF + 8.5, -5.4, 0), yw = Math.atan2(jp.x - cn.x, jp.z - cn.z), fx = Math.sin(yw), fz = Math.cos(yw), uf = u - T8.fire;
             if(u > T8.fuse - 2.2 && u < T8.fire + 6){
