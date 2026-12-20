@@ -1,26 +1,71 @@
 // ===== AREBuild：ゲーム本体 =====
 import * as THREE from "../vendor/three/build/three.module.min.js";
 import {World, B, NAMES, SX, SZ, SY, CH, makeAtlas, solidP, solidW, initWasm, engine} from "./ab-world.js";
-import {GLTFLoader} from "../vendor/three/examples/jsm/loaders/GLTFLoader.js";
 await initWasm();   // C++（WebAssembly）の 世界づくり。つかえない ときは JS の 版
-// ---- 3Dモデル（GLB）：game17/models/manifest.json に 名前を 書いた ものだけ よみこむ。 なければ 今までの ブロックの 見た目 ----
-const MODELS = {};
-async function loadModels(){
+// ---- 絵（PNG）：game17/sprites/manifest.json に 名前を 書いた ものだけ よみこむ。 なければ 今までの ブロックの 見た目 ----
+// 1キャラ＝正面 _f・横 _s・うしろ _b の 3まい（たとえば hero_f.png）。 むきに あわせて きりかえる。 _f だけ／名前.png 1まい だけでも OK。
+// 透明な PNG なら そのまま。 白・ベタぬりの 背景なら ふちから つながる 背景を じどうで 透明に して、よけいな よはくも きりとる。
+const SPR = {}, SPR_TINT = new THREE.Color(1, 1, 1), SIDE_RIGHT = {hero: true};   // 横むきの 絵が 右むきなら true（スライムは 左むき）
+let TILE_IMG = null;
+function loadImg(url){ return new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = url; }); }
+function prepSprite(im){
+    const k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(im, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h), p = d.data, op = (i) => p[i * 4 + 3] > 240;
+    let keyed = false;
+    if(op(0) && op(w - 1) && op(w * (h - 1)) && op(w * h - 1)){   // 四すみが 不透明＝背景つき
+        keyed = true;
+        const r0 = p[0], g0 = p[1], b0 = p[2], bg = new Uint8Array(w * h), st = [];
+        const isBg = (i) => { const r = p[i * 4], g = p[i * 4 + 1], b = p[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            return (mx >= 185 && mx - mn <= 16) || Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0) <= 60; };
+        const push = (i) => { if(!bg[i] && isBg(i)){ bg[i] = 1; st.push(i); } };
+        for(let xx = 0; xx < w; xx++){ push(xx); push(w * (h - 1) + xx); } for(let yy = 0; yy < h; yy++){ push(yy * w); push(yy * w + w - 1); }
+        while(st.length){ const i = st.pop(), xx = i % w; if(xx > 0) push(i - 1); if(xx < w - 1) push(i + 1); if(i >= w) push(i - w); if(i < w * (h - 1)) push(i + w); }
+        for(let i = 0; i < w * h; i++){ if(bg[i]) p[i * 4 + 3] = 0; }
+        for(let i = 0; i < w * h; i++){ if(!bg[i]){ const xx = i % w; if((xx > 0 && bg[i - 1]) || (xx < w - 1 && bg[i + 1]) || (i >= w && bg[i - w]) || (i < w * (h - 1) && bg[i + w])) p[i * 4 + 3] = Math.min(p[i * 4 + 3], 120); } }
+    }
+    let x0 = 0, y0 = 0, x1 = w - 1, y1 = h - 1;
+    if(keyed){   // 背景を ぬいた ときだけ よはくを きりとる（ぬき ずみの 絵は 足もとの そろえを こわさない）
+        x0 = w; y0 = h; x1 = y1 = -1;
+        for(let yy = 0; yy < h; yy++) for(let xx = 0; xx < w; xx++){ if(p[(yy * w + xx) * 4 + 3] > 16){ if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; } }
+        if(x1 < 0) return null;   // まっ白・まっ透明
+        x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(w - 1, x1 + 2); y1 = Math.min(h - 1, y1 + 2);
+    }
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, o = document.createElement("canvas"); o.width = cw; o.height = ch; const ox = o.getContext("2d");
+    x.putImageData(d, 0, 0); ox.drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+    const tex = new THREE.CanvasTexture(o); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    return {tex, aspect: cw / ch};
+}
+async function loadSprites(){
     try{
-        const r = await fetch("models/manifest.json", {cache: "no-cache"}); if(!r.ok) return;
-        const list = (await r.json()).models || [], L = new GLTFLoader();
-        for(const n of list){ if(!/^(hero|slime|slime_green|slime_king)$/.test(n)) continue; try{ MODELS[n] = (await L.loadAsync("models/" + n + ".glb")).scene; }catch(_e){} }
+        const r = await fetch("sprites/manifest.json", {cache: "no-cache"}); if(!r.ok) return;
+        const man = await r.json(), list = man.sprites || [];
+        const get = async (u) => { try{ return prepSprite(await loadImg("sprites/" + u + ".png")); }catch(_e){ return null; } };
+        for(const n of list){
+            if(!/^(hero|slime|slime_green|slime_king|torch)$/.test(n)) continue;
+            const f = (await get(n + "_f")) || (await get(n)); if(!f) continue;
+            const one = n === "torch";   // たいまつは 1まい だけ
+            SPR[n] = {f, s: one ? f : (await get(n + "_s")) || f, b: one ? f : (await get(n + "_b")) || f, sideRight: !!SIDE_RIGHT[n]};
+        }
+        if(man.tiles){ try{ TILE_IMG = await loadImg("sprites/" + man.tiles); }catch(_e){} }
     }catch(_e){}
 }
-// モデルを 大きさ・足もとに あわせて 1つ つくる（足もとが y=0、まんなかが x=0,z=0、たかさが h）
-function fitModel(src, h){
-    const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-    const k = sz.y > 0 ? h / sz.y : 1; m.scale.multiplyScalar(k);
-    m.position.set(-c.x * k, -bb.min.y * k, -c.z * k);
-    const g = new THREE.Group(); g.add(m); return g;
+// むきに あう 絵を えらぶ：ry＝キャラの むき（y まわり）。 カメラに むかって いれば 正面、せなかなら うしろ、よこなら 横（右・左は 反転で あわせる）
+function viewOf(S, ry){
+    const fx = Math.sin(ry), fz = Math.cos(ry), dot = fx * Math.sin(cam.yaw) + fz * Math.cos(cam.yaw), sr = fx * Math.cos(cam.yaw) - fz * Math.sin(cam.yaw);
+    if(dot > 0.55) return {v: S.f, flip: 1}; if(dot < -0.55) return {v: S.b, flip: 1};
+    return {v: S.s, flip: (sr >= 0) === S.sideRight ? 1 : -1};
 }
+// 絵を 1まい 立たせる（足もとが y=0、まんなかが x=0。 いつも カメラの ほうを むく）。 h＝たかさ、wk＝よこ はばの もと（よこ はば＝wk×絵の たて・よこ比）
+function mkSprite(n, h, wk){
+    const S = SPR[n], sp = new THREE.Sprite(new THREE.SpriteMaterial({map: S.f.tex, transparent: true, alphaTest: 0.05, depthWrite: true}));
+    sp.center.set(0.5, 0); sp.userData = {S, bh: h, wk: wk === undefined ? h : wk, flip: 1}; setView(sp, S.f, 1); return sp;
+}
+function setView(sp, v, flip){ const u = sp.userData; sp.material.map = v.tex; u.flip = flip; sp.scale.set(u.wk * v.aspect * flip, u.bh, 1); }
+function faceSprite(sp, ry){ const w = viewOf(sp.userData.S, ry); setView(sp, w.v, w.flip); }
+function blobShadow(r){ const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.y = 0.03; return m; }
 
-await loadModels();
+await loadSprites();
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = "arebuild-save-v1";
 const REACH = 8, ATTACK_RANGE = 3.4;
@@ -29,6 +74,12 @@ const REACH = 8, ATTACK_RANGE = 3.4;
 const START_INV = {1: 30, 2: 30, 3: 30, 4: 40, 5: 2, 7: 6, 8: 0, 9: 0, 10: 0, jelly: 0};
 const BAR = [1, 2, 3, 4, 5, 7, 8, 9, 10];   // 1〜6は さいしょから、7〜9は クラフトで ふえる
 const ICON = {1: "#60b240", 2: "#88603c", 3: "#8e9298", 4: "#c49658", 5: "#a06a34", 7: "#f0a030", 8: "#b65440", 9: "#60d696", 10: "#bee8f8"};
+// ブロックの 絵（PNG タイル）が あれば、バーの 四角に つかう（くさ→よこ・つち・いし・もくざい・レンガ・ぷるぷる・ガラス）
+if(TILE_IMG){
+    const T = TILE_IMG.naturalHeight, TILE_OF = {1: 1, 2: 2, 3: 3, 4: 4, 8: 5, 9: 6, 10: 7}, st = document.createElement("style"); document.head.appendChild(st);
+    for(const id in TILE_OF){ const c = document.createElement("canvas"); c.width = c.height = 64; c.getContext("2d").drawImage(TILE_IMG, TILE_OF[id] * T, 0, T, T, 0, 0, 64, 64);
+        c.toBlob((bl) => { if(bl) st.appendChild(document.createTextNode(".slot .sw.t" + id + "{background-image:url(" + URL.createObjectURL(bl) + ")!important;background-size:cover}")); }); }
+}
 const RECIPES = [
     {id: "door", name: "ドア", icon: "🚪", cost: {4: 3}, give: {5: 1}, note: "もくざい ×3"},
     {id: "torch", name: "たいまつ ×2", icon: "🔥", cost: {4: 1, jelly: 1}, give: {7: 2}, note: "もくざい ×1・スライムのかけら ×1"},
@@ -133,7 +184,7 @@ function applyQuality(){
     if(typeof resize === "function") resize();
 }
 
-const atlas = makeAtlas();
+const atlas = makeAtlas(TILE_IMG);
 const matO = new THREE.MeshStandardMaterial({map: atlas, vertexColors: true, roughness: 0.93, metalness: 0});
 const matG = new THREE.MeshStandardMaterial({map: atlas, vertexColors: true, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.82, depthWrite: false});
 
@@ -180,8 +231,9 @@ function addDoorPart(x, y, z, upper){
 }
 function removeDoorPart(x, y, z){ const k = x + "," + y + "," + z, d = doorMeshes.get(k); if(d){ scene.remove(d.grp); doorMeshes.delete(k); } }
 function addTorch(x, y, z){
-    const grp = new THREE.Group(); const s = new THREE.Mesh(geoStick, matStick); s.position.y = -0.2; grp.add(s);
-    const f = new THREE.Mesh(geoFlame, matFlame); f.position.y = 0.16; grp.add(f);
+    const grp = new THREE.Group(); let f;
+    if(SPR.torch){ const sp = mkSprite("torch", 0.95); sp.position.y = -0.48; grp.add(sp); f = new THREE.Object3D(); grp.add(f); }   // PNG の たいまつ（あれば）
+    else { const s = new THREE.Mesh(geoStick, matStick); s.position.y = -0.2; grp.add(s); f = new THREE.Mesh(geoFlame, matFlame); f.position.y = 0.16; grp.add(f); }
     shade(grp); grp.position.set(x + 0.5, y + 0.5, z + 0.5); scene.add(grp); torchMeshes.set(x + "," + y + "," + z, {grp, flame: f});
 }
 function removeTorch(x, y, z){ const k = x + "," + y + "," + z, t = torchMeshes.get(k); if(t){ scene.remove(t.grp); torchMeshes.delete(k); } }
@@ -211,7 +263,8 @@ const pGroup = new THREE.Group();
     const l2 = l1.clone(); l2.position.x = 0.13; pGroup.add(l2); pGroup.userData.legs = [l1, l2];
     const sw = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.08), mat(0xdfe6ee)); sw.position.set(0.36, 0.85, 0.18); sw.rotation.x = 0.5; pGroup.add(sw); pGroup.userData.sword = sw;
 })();
-if(MODELS.hero){ pGroup.children.slice().forEach((c) => { c.visible = false; }); pGroup.add(fitModel(MODELS.hero, 1.8)); }   // GLB の 主人公（あれば）
+let heroSpr = null;
+if(SPR.hero){ pGroup.children.slice().forEach((c) => { c.visible = false; }); heroSpr = mkSprite("hero", 1.8); pGroup.add(heroSpr, blobShadow(0.42)); }   // PNG の 主人公（あれば）
 shade(pGroup, false); scene.add(pGroup);
 
 function collides(x, y, z){ // プレイヤーの はこ（足もと x,y,z）
@@ -228,6 +281,7 @@ function placePlayerAtSpawn(){
 
 // ---------- モンスター（スライム系だけ）----------
 const monsters = [];
+const HURT_TINT = new THREE.Color(1, 0.55, 0.55);
 const SLIME_TYPES = {
     slime: {name: "スライム", hp: 3, color: 0x58a8ff, r: 0.45, jelly: 1, dmg: 1, speed: 2.2},
     green: {name: "グリーンスライム", hp: 5, color: 0x6ad060, r: 0.5, jelly: 2, dmg: 1, speed: 2.4},
@@ -237,14 +291,15 @@ function makeSlime(type, x, z){
     const T = SLIME_TYPES[type], grp = new THREE.Group();
     const body = new THREE.Mesh(new THREE.SphereGeometry(T.r, 16, 12), new THREE.MeshStandardMaterial({color: T.color, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.9, emissive: T.color, emissiveIntensity: 0.14}));
     body.scale.y = 0.82; body.position.y = T.r * 0.82; grp.add(body);
-    const mdl = MODELS[type === "king" ? "slime_king" : (type === "green" ? "slime_green" : "slime")] || MODELS.slime;
-    if(mdl){ body.material.visible = false; const f = fitModel(mdl, T.r * 2 / 0.82); f.position.y = -T.r; body.add(f); }   // GLB の スライム（あれば）：からだの はねる動きは そのまま つかう
+    const sn = SPR[type === "king" ? "slime_king" : (type === "green" ? "slime_green" : "slime")] ? (type === "king" ? "slime_king" : (type === "green" ? "slime_green" : "slime")) : (SPR.slime ? "slime" : null);
+    let spr = null;
+    if(sn){ body.material.visible = false; spr = mkSprite(sn, T.r * 2 / 0.82, T.r * 2.1); spr.position.y = -T.r; body.add(spr); grp.add(blobShadow(T.r * 0.85)); }   // PNG の スライム（あれば）：からだの はねる動きは そのまま つかう
     const eg = new THREE.SphereGeometry(T.r * 0.11, 8, 6), em = new THREE.MeshBasicMaterial({color: 0x15152a});
     const e1 = new THREE.Mesh(eg, em); e1.position.set(-T.r * 0.34, T.r * 0.95, T.r * 0.82); grp.add(e1);
-    const e2 = e1.clone(); e2.position.x = T.r * 0.34; grp.add(e2);
-    if(type === "king" && !MODELS.slime_king){ const cr = new THREE.Mesh(new THREE.ConeGeometry(T.r * 0.35, T.r * 0.5, 4), new THREE.MeshLambertMaterial({color: 0xffd23a})); cr.position.y = T.r * 1.75; grp.add(cr); }
+    const e2 = e1.clone(); e2.position.x = T.r * 0.34; grp.add(e2); if(spr){ e1.visible = e2.visible = false; }
+    if(type === "king" && !spr){ const cr = new THREE.Mesh(new THREE.ConeGeometry(T.r * 0.35, T.r * 0.5, 4), new THREE.MeshLambertMaterial({color: 0xffd23a})); cr.position.y = T.r * 1.75; grp.add(cr); }
     shade(grp, false); scene.add(grp);
-    const m = {type, T, grp, body, x, z, y: world.surfaceY(Math.floor(x), Math.floor(z)), vy: 0, hp: T.hp, vx: 0, vz: 0, wander: Math.random() * 6, dir: Math.random() * 6.28, hop: Math.random() * 3, cool: 0, hurt: 0, kx: 0, kz: 0};
+    const m = {type, T, grp, body, spr, x, z, y: world.surfaceY(Math.floor(x), Math.floor(z)), vy: 0, hp: T.hp, vx: 0, vz: 0, wander: Math.random() * 6, dir: Math.random() * 6.28, hop: Math.random() * 3, cool: 0, hurt: 0, kx: 0, kz: 0};
     monsters.push(m); return m;
 }
 function killMonster(m){
@@ -291,6 +346,7 @@ function updateMonster(m, dt){
     m.body.scale.y += (sq - m.body.scale.y) * Math.min(1, dt * 10); m.body.position.y = T.r * m.body.scale.y;
     m.grp.position.set(m.x, m.y, m.z); if(tx || tz) m.grp.rotation.y = Math.atan2(tx, tz);
     m.body.material.opacity = m.hurt > 0 ? 0.55 : 0.86;
+    if(m.spr){ faceSprite(m.spr, m.grp.rotation.y); m.spr.material.color.copy(SPR_TINT); if(m.hurt > 0) m.spr.material.color.multiply(HURT_TINT); }
 }
 function hurtPlayer(n, kx, kz){
     S.hp = Math.max(0, S.hp - n); player.hurtT = 1.0; player.vx = -kx * 5; player.vz = -kz * 5; player.vy = 4.5; SFX.hurt(); refreshUI();
@@ -450,7 +506,7 @@ addEventListener("blur", () => { for(const k in keys) keys[k] = false; });
 function slotHtml(i){
     const id = BAR[i], n = S.inv[id] || 0, show = i < 6 || n > 0 || S.seen[id];
     if(!show) return "";
-    return '<button type="button" class="slot' + (i === S.sel ? " on" : "") + (n <= 0 ? " empty" : "") + '" data-i="' + i + '"><i class="sw" style="background:' + ICON[id] + '"></i><span class="nm">' + NAMES[id] + '</span><b>' + n + '</b><em>' + (i + 1) + '</em></button>';
+    return '<button type="button" class="slot' + (i === S.sel ? " on" : "") + (n <= 0 ? " empty" : "") + '" data-i="' + i + '"><i class="sw t' + id + '" style="background:' + ICON[id] + '"></i><span class="nm">' + NAMES[id] + '</span><b>' + n + '</b><em>' + (i + 1) + '</em></button>';
 }
 S.seen = {};
 function refreshUI(){
@@ -594,6 +650,13 @@ function updatePlayer(dt){
     const mv = Math.hypot(player.vx, player.vz), ph = tClock * 11, legs = pGroup.userData.legs;
     legs[0].rotation.x = Math.sin(ph) * Math.min(1, mv / 4) * 0.8; legs[1].rotation.x = -legs[0].rotation.x;
     const sw = pGroup.userData.sword; sw.rotation.x += (0.5 - sw.rotation.x) * Math.min(1, dt * 12);
+    if(heroSpr){   // 絵の 主人公：むきで 正面・横・うしろを きりかえ／あるくと はねる／こうげきで ぐっと のびる
+        faceSprite(heroSpr, pGroup.rotation.y);
+        const a = Math.max(0, Math.min(1, (0.5 - sw.rotation.x) / 1.7)), u = heroSpr.userData;
+        heroSpr.position.y = Math.abs(Math.sin(ph * 0.5)) * 0.07 * Math.min(1, mv / 4);
+        heroSpr.scale.x *= 1 + 0.14 * a; heroSpr.scale.y = u.bh * (1 - 0.07 * a);
+        heroSpr.material.color.copy(SPR_TINT);
+    }
 }
 function updateDoors(dt){
     for(const [k, d] of doorMeshes){
@@ -609,6 +672,7 @@ function updateLights(dt){
 function updateSky(){
     const t = (tClock % 300) / 300, ang = t * Math.PI * 2, day = 0.5 + 0.5 * Math.cos(ang);   // 1=ひる 0=よる
     const k = 0.4 + 0.6 * day;
+    { const tn = 0.42 + 0.58 * Math.pow(day, 0.7); SPR_TINT.setRGB(tn * 0.94, tn * 0.97, tn); }   // 絵は あかりに あたらないので、よるは くらく する
     hemi.intensity = 0.42 + 0.62 * k; sun.intensity = 0.25 + 3.0 * Math.pow(day, 0.8);
     const sy = Math.max(0.16, Math.cos(ang) * 0.5 + 0.42), dir = new THREE.Vector3(Math.sin(ang) * 1.0 + 0.35, sy, 0.55).normalize();   // ひるでも ななめから ひかって、はっきり かげが でる
     sun.position.set(sun.target.position.x + dir.x * 70, sun.target.position.y + dir.y * 70, sun.target.position.z + dir.z * 70);
