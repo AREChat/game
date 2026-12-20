@@ -45,14 +45,21 @@ function peakWait(id, d, h, wd){
     const k = Math.floor(r01("w" + ymd(d) + Math.floor(h * 3) + id) * 5), v = pk * f * (we ? 1.05 : 1) + PK_J[k] * (pk / 60) * (f >= .99 ? 1 : f);
     return Math.max(5, Math.round(v / 5) * 5);
 }
+// 2026-12-20 のあたらしい きまり（さいだい 20ふん。5ふん きざみ）：
+//   にんきの アトラクション＝15ふん／ふつう＝10ふん／すいている＝5ふん／しんや・そうちょう＝0ふん。
+//   いちばん こむ じかん（土日の ひるま・とくに にんきの アトラクションの ひるま）は 20ふん。 ゆうがたは ひとつ へる（5ふん いかには ならない）。
+//   ゲームの なかでも、ひょうじと おなじ じかんだけ ほんとうに まつ（queueSeconds）。
+export const MAX_WAIT = 20;
+export const isEmpty = (id) => popOf(id) < .55;
+const tierWait = (id) => isPopular(id) ? 15 : isEmpty(id) ? 5 : 10;
 export function waitMinutes(id, d){
     d = d || new Date(); if(NOQ[id] || d < LAUNCH) return 0;
-    const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay();
-    if(PEAK[id]) return peakWait(id, d, h, wd);
-    if(wd === 0 || wd === 6) return h >= 8 && h < 20 ? 20 : 0;
-    if(h < 9 || h >= 21) return 0;
-    const P = patterns(id), k = Math.floor(r01("w" + ymd(d) + Math.floor(h * 3) + id) * 5);   // 20分ごとに 5パターンの どれかに かわる
-    return h >= 18 ? P.eve[k] : P.day[k];
+    const h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(), we = wd === 0 || wd === 6;
+    if(we ? !(h >= 8 && h < 20) : !(h >= 9 && h < 21)) return 0;      // しんや・そうちょうは 0ふん
+    if(PEAK[id]){ const f = we ? Math.max(PK_F(h), h < 9 ? .5 : h >= 18 ? .5 : 1) : PK_F(h); return f <= 0 ? 0 : f >= .99 ? 20 : f >= .8 ? 15 : 10; }   // とくに にんき：ひるまは 20ふん
+    const base = tierWait(id), eve = !we && h >= 18;
+    if(we && isPopular(id) && h >= 10 && h < 17) return 20;           // 土日の ひるま：にんきの アトラクションは 20ふん
+    return eve ? Math.max(5, base - 5) : base;
 }
 // あそびごころの ひとこと（13・25・29 のとき）
 export const jokeNote = (m) => m === 13 ? "13ふん…ふきつな かず！？" : m === 25 ? "25ふん＝に・こっ♪" : m === 29 ? "29ふん＝に・く！ おなか すくね" : "";
@@ -66,9 +73,9 @@ export function history(id, now){
     for(let k = 0; k < days; k++){ const day = new Date(LAUNCH.getFullYear(), LAUNCH.getMonth(), LAUNCH.getDate() + k); for(let h = OPEN_H; h < CLOSE_H; h++){ const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, 30); if(t > now) break; const w = waitMinutes(id, t); sum += w; n++; if(w > max) max = w; } }
     return {days, avg: n ? sum / n : 0, max, n};
 }
-// ゲームの なかの キューの ながさ（びょう）。ほんとうの まち時間を ぎゅっと ちぢめる
-export const queueSeconds = (min) => min <= 0 ? 0 : Math.max(10, Math.min(70, Math.round(min * 1.1)));
-export const mood = (m) => m <= 0 ? ["すぐ のれる", "#6fe08a"] : m <= 10 ? ["すいている", "#6fe08a"] : m <= 30 ? ["ふつう", "#ffe27a"] : m <= 60 ? ["こんでいる", "#ffa050"] : ["とても こんでいる", "#ff6a6a"];
+// ゲームの なかの キューの ながさ（びょう）。ひょうじの まち時間 ぴったり（ちぢめない）
+export const queueSeconds = (min) => min <= 0 ? 0 : Math.round(min * 60);   // 2026-12-20：ひょうじの まち時間 ＝ ほんとうに まつ じかん（20ふんなら 20ふん）
+export const mood = (m) => m <= 0 ? ["すぐ のれる", "#6fe08a"] : m <= 5 ? ["すいている", "#6fe08a"] : m <= 10 ? ["ふつう", "#ffe27a"] : m <= 15 ? ["こんでいる", "#ffa050"] : ["とても こんでいる", "#ff6a6a"];
 // セーブに のこす「あなたの きろく」
 export function record(sv, id, min, fast){ const w = sv.waits || (sv.waits = {}), r = w[id] || (w[id] = {n: 0, sum: 0, last: 0, max: 0, fp: 0}); r.n++; r.sum += min; r.last = min; r.max = Math.max(r.max, min); if(fast) r.fp++; }
 export const fmtDate = (d) => d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + "日月火水木金土"[d.getDay()] + "）" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");

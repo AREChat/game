@@ -252,6 +252,8 @@ function arrStep(g, R, dt, inp){
 // ---------- むらさき ふねの きおく：もちもの ----------
 const CSS_ID = "dfCosCss";
 const CSS = "body.x-cosmo #hud #areaName{display:none}" +
+    // 字幕は 画面の うえがわへ（したの ポンコ／ドスコと かさならない・ずっと はなす。2026-12-20）
+    "body.x-cosmo #dfCap{top:max(54px,9vh)!important;bottom:auto!important}" +
     ".dfwash{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen;background:radial-gradient(ellipse 85% 70% at 50% 38%,var(--c1a) 0%,transparent 72%),radial-gradient(ellipse 60% 48% at 18% 100%,var(--c2a) 0%,transparent 72%),radial-gradient(ellipse 60% 48% at 86% 96%,var(--c1a) 0%,transparent 72%);animation:dfWash 5.5s ease-in-out infinite}" +
     "@keyframes dfWash{0%,100%{opacity:.25}50%{opacity:.62}}" +
     ".dfcard{position:absolute;left:50%;top:max(24%,142px);width:max-content;max-width:94vw;text-align:center;pointer-events:none;z-index:4;transform:translateX(-50%);animation:dfCard 3.9s cubic-bezier(.2,.9,.2,1) both}" +
@@ -455,7 +457,7 @@ function enter(g, R, si){ R.pend = null;
     const S = R.S = {id, name: row[0], pal: PAL[R.pals[si]], sky: R.skies[si], pl: row[2], kind, K, V, Z: V * 54, o: gen.o, gag: row[4] || GAG_NAMES[id % 25], gside: ((id * 7) % 2) ? 1 : -1, side: ((id * 5 + 1) % 2) ? 1 : -1, last: si === R.n - 1, F: {}, si: 0};
     const sc = schedule(R, si, id, rng); S.sched = sc.list.sort((a, b) => a.t - b.t); S.tg = sc.ls[2] + .5; S.hatchT = sc.hatchT;
     // パイロット（ドスコ）の あばれ：1シーンに 8〜10回（ぐるぐる・ストンと おちる・ひっくりかえる は 3〜4回まで）。 ゆれの せりふは 声ぞいに ひめい
-    S.evs = plan(id * 31 + si * 7 + 5, 6, 54, 5.4, {drop: 3, spin: 2, loop: 1, lurch: 3, whip: 3, jolt: 3, bank: 2}, 4);
+    S.evs = plan(id * 31 + si * 7 + 5, 6, 54, 5.4, {drop: 3, loop: 1, lurch: 3, whip: 3, jolt: 3, bank: 2}, 4);
     R.si = si; R.px = R.py = R.pvx = R.pvy = 0; R.u = R.t - si * ST; R.z = 0;
     const m = g.sv.cs3Seen && g.sv.cs3Seen.length === N_POOL ? g.sv.cs3Seen : "0".repeat(N_POOL); if(id >= N_POOL){ g.sv.cs3Seen = m; } else if(m[id] !== "1"){ R.newSc++; g.sv.cs3Seen = m.slice(0, id) + "1" + m.slice(id + 1); } else g.sv.cs3Seen = m;
     ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace)); setEnv(S, null);

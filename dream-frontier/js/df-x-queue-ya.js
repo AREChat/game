@@ -4,16 +4,23 @@
 import {makePath} from "./df-path.js";
 const TAU = Math.PI * 2;
 // ローカル座標：[x, z, ほこうの たかさ]
-export const YA_PTS = [
+const OLD_PTS = [
     [0, -8, .3], [0, 6, .3], [-4, 18, .7], [-12, 32, 1.1], [-14, 46, 1.5], [-6, 60, 1.9], [8, 72, 2.3], [16, 86, 2.4], [12, 100, 2.4], [-2, 112, 2.4], [-10, 124, 2.4], [-10, 136, 2.4],
     [-10, 150, 2.4], [-10, 190, 2.4], [-10, 230, 2.4],
     [-10, 244, 2.0], [-9, 254, 1.2], [-7, 264, .5], [-4, 274, 0], [0, 286, 0], [4, 296, 0],
     [8, 306, 0], [18, 312, 0], [32, 313, 0], [46, 312, 0], [58, 310, 0],
     [66, 316, 0], [72, 328, 0], [70, 342, 0], [62, 354, 0], [56, 364, 0], [56, 376, 0], [56, 386, 0]
 ];
+// ---- 2026-12-20：まち時間 20ふんぶん あるける ように、いりぐちの てまえに 長い「ならびの みち」を つなげた ----
+//  みなみ（z がマイナス）から くねくね まがりながら もんの まえ（z=-8）まで 1350mくらい。 4つの ブロック（もりの こみち／はなの みち／いしの アーチ／ほしぞらの みち）。 おなじ ところは ぐるぐる しない。
+export const EXT_Z0 = -1070;
+const EXT_PTS = []; for(let z = EXT_Z0; z < -14; z += 10){ const tp = Math.min(1, Math.max(0, (-40 - z) / 120)); EXT_PTS.push([55 * Math.sin((z - EXT_Z0) / 45) * tp, z, .3]); }
+export const YA_PTS = [...EXT_PTS, ...OLD_PTS];
 export const YA_DARK_Z = 233;   // これより おくは くらい たてものの なか
-export const YA_SPD = 4.0;      // 待ち列の 中での すすむ はやさ（ほかの ホールより はやい：ぜんぶの ばめんを みせるため）
+export const YA_SPD = 1.5;      // 待ち列の 中での すすむ はやさ（ふつうに 歩く はやさ。20ふん あるくと 1800mくらい）
 export const YA_LAMPS = [];
+// gl.js は "#rrggbb" だけ よめる（"hsl(...)" だと まっくろに なる）ので、いろあいを "#rrggbb" に かえる
+const hsl = (h, sa, li) => { h = ((h % 360) + 360) % 360; sa /= 100; li /= 100; const k = (n) => (n + h / 30) % 12, a = sa * Math.min(li, 1 - li), f = (n) => li - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return "#" + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join(""); };
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export function yaBuild(K, QX, L){
     const {box, cyl, sph} = K.h, S = L.solid, GL = L.glow; YA_LAMPS.length = 0;
@@ -27,6 +34,7 @@ export function yaBuild(K, QX, L){
 
     // ---- ゆか（草の ひろば）----
     b(S, 0, -.3, 100, 150, .3, 280, "#4f7a45");
+    b(S, 0, -.3, (EXT_Z0 - 40 - 10) / 2, 260, .3, -10 - (EXT_Z0 - 40), "#4f7a45");   // ながい ならびの みちの くさ原
     // ---- 入口の もん（z=7）----
     for(const sx of [-1, 1]){ b(S, sx * 3.4, 0, 7, 1.6, 5.4, 1.6, "#8d8a84"); b(S, sx * 3.4, 5.4, 7, 2.0, .4, 2.0, "#6e6b66"); sp(S, sx * 3.4, 6.0, 7, .38, "#ffd24a"); sp(GL, sx * 3.4, 6.0, 7, .6, "#ffe8a0");
         b(S, sx * 10, 0, 7, 12, 1.5, .8, "#8d8a84"); b(S, sx * 10, 1.5, 7, 12.4, .22, 1.0, "#6e6b66");
@@ -38,9 +46,38 @@ export function yaBuild(K, QX, L){
     for(let i = 0; i < 26; i++){ const x = -28 - (i * 7 % 11), z = -10 + i * 3.1, rb = 4 + (i % 3) * 1.6, h = 7 + (i % 5) * 3.2; cy(S, x, 0, z, 1.1 + (i % 2) * .7, rb, h, i % 2 ? "#8a8478" : "#7a7468", 6); b(S, x + 2, 0, z + 1, rb * .9, h * .5, rb * .8, "#8f897c", i * .7); }
     for(let i = 0; i < 16; i++){ const x = 34 + (i * 5 % 9), z = 66 + i * 4.2, rb = 4 + (i % 3) * 1.4, h = 6 + (i % 4) * 3; cy(S, x, 0, z, 1 + (i % 2) * .6, rb, h, i % 2 ? "#85806f" : "#7a7468", 6); }
     // ---- 1本道に そって つくる ----
+    let EXT_S = 0; for(let q = 0; q < T; q += 1.5){ if(at(q)[2] >= -8.5){ EXT_S = q; break; } }
     for(let s = 0; s <= T; s += 1.5){
         const c = at(s), psi = hd(s), h = c[1], x = c[0], z = c[2], k = Math.round(s / 1.5);
-        if(z < 138){   // ===== そとの 高い 通路 =====
+        if(z < -8.5){   // ===== ならびの みち（おくから もんまで。4つの ブロック）=====
+            const ch = Math.min(3, Math.floor(s / (EXT_S / 4))), sd2 = (k >> 2) % 2 ? -1 : 1;
+            b(S, x, h - .25, z, 3.6, .25, 1.9, ch === 2 ? "#a29c90" : "#9a9488", psi);
+            if(k % 3 === 0) for(const sd of [-1, 1]){ const [px, pz] = side(c, psi, sd * 1.65); b(S, px, h + .55, pz, .06, .06, 4.6, "#1a1a20", psi); cy(S, px, h, pz, .05, .05, 1.1, "#1a1a20", 6); }
+            if(ch === 0){   // もりの こみち
+                if(k % 3 === 0) for(const sd of [-1, 1]){ const dist = 6 + hash(k * 3 + sd) * 11, [tx, tz] = side(c, psi, sd * dist), sc = .8 + hash(k + sd * 7) * .7;
+                    cy(S, tx, 0, tz, .2, .28, 2.2, "#5a3e2a", 6); cy(S, tx, 1.4 * sc, tz, 0, 2.3 * sc, 3.6 * sc, "#2c6a3a", 7); cy(S, tx, 3.2 * sc, tz, 0, 1.8 * sc, 3.2 * sc, "#357a44", 7); cy(S, tx, 4.8 * sc, tz, 0, 1.3 * sc, 2.8 * sc, "#2a5f36", 7); }
+                if(k % 10 === 4){ const [px, pz] = side(c, psi, sd2 * 2.0); cy(S, px, 0, pz, .06, .08, 3.0, "#1a1a20", 6); b(S, px, 2.95, pz, .5, .12, .5, "#1a1a20"); lamp(px, 3.25, pz, "#ffd890", .22); }
+            } else if(ch === 1){   // はなの みち
+                if(k % 2 === 0) for(const sd of [-1, 1]){ const dist = 2.7 + hash(k * 5 + sd) * 1.7, [fx, fz] = side(c, psi, sd * dist), hue = (k * 41 + (sd > 0 ? 130 : 0)) % 360, hh = .5 + hash(k + sd) * .5;
+                    cy(S, fx, 0, fz, .03, .03, hh, "#3a8a3a", 5); sp(S, fx, hh + .1, fz, .2 + hash(k * 9 + sd) * .12, hsl(hue, 75, 62), .8); }
+                if(k % 4 === 1) for(const sd of [-1, 1]){ const [hx, hz] = side(c, psi, sd * 2.3); b(S, hx, 0, hz, .8, .8, 2.6, "#3f9a4a", psi); }
+                if(k % 10 === 4){ const [px, pz] = side(c, psi, sd2 * 2.2); cy(S, px, 0, pz, .06, .08, 3.2, "#6a4a2a", 6); lamp(px, 3.45, pz, "#ffb6d6", .26); }
+                if(k % 6 === 2) for(const sd of [-1, 1]){ const [tx, tz] = side(c, psi, sd * (8 + hash(k + sd * 3) * 8)); cy(S, tx, 0, tz, .2, .26, 2.0, "#6a4a3a", 6); sp(S, tx, 3.0, tz, 1.9, hsl((k * 17) % 360, 60, 72), 1); }
+            } else if(ch === 2){   // いしの アーチ どおり
+                if(k % 6 === 0){ for(const sd of [-1, 1]){ const [px, pz] = side(c, psi, sd * 2.6); cy(S, px, 0, pz, .3, .38, 4.2, "#8d8a84", 8); sp(S, px, 4.3, pz, .38, "#ffd24a", 1); }
+                    b(S, x, 4.2, z, 6.6, .45, .6, "#6e6b66", psi); lamp(x, 3.7, z, "#ffe8a0", .26); }
+                if(k % 12 === 6){ const [px, pz] = side(c, psi, sd2 * 3.4); cy(S, px, 0, pz, .05, .05, 3.6, "#1a1a20", 6); b(S, px, 2.2, pz, .06, 1.2, .9, hsl((k * 29) % 360, 65, 55), psi); }
+                if(k % 6 === 3) for(const sd of [-1, 1]){ const [tx, tz] = side(c, psi, sd * (8 + hash(k + sd) * 7)); cy(S, tx, 0, tz, .2, .28, 2.2, "#5a3e2a", 6); cy(S, tx, 1.4, tz, 0, 2.3, 3.6, "#3a7a4a", 7); cy(S, tx, 3.2, tz, 0, 1.8, 3.2, "#44884f", 7); }
+            } else {   // ほしぞらの みち
+                if(k % 4 === 0) for(const sd of [-1, 1]){ const [px, pz] = side(c, psi, sd * (2.1 + (k % 8 ? 0 : .6))), hh = 3.2 + hash(k + sd * 2) * 1.2; cy(S, px, 0, pz, .05, .06, hh, "#1a1a20", 6); lamp(px, hh + .3, pz, hsl((k * 53 + (sd > 0 ? 160 : 0)) % 360, 80, 70), .3); }
+                if(k % 6 === 3) for(const sd of [-1, 1]){ const [tx, tz] = side(c, psi, sd * (7 + hash(k + sd * 5) * 8)); cy(S, tx, 0, tz, .2, .26, 2.0, "#2a3a4a", 6); cy(S, tx, 1.4, tz, 0, 2.2, 3.6, "#1f4a5a", 7); cy(S, tx, 3.2, tz, 0, 1.7, 3.2, "#26606f", 7); }
+                if(k % 3 === 0) b(GL, x, h - .02, z, 1.0, .03, .5, "#8ad8ff", psi);
+            }
+            // ブロックの はじまりの おおきな アーチ（ここから あたらしい ばしょ）
+            if(Math.abs(s - Math.floor(s / (EXT_S / 4)) * (EXT_S / 4)) < .75 && s > 2 || s < .75){ const col = ["#3a8a4a", "#ff7ab0", "#8d8a84", "#4a6ad8"][ch];
+                for(const sd of [-1, 1]){ const [px, pz] = side(c, psi, sd * 3.3); cy(S, px, 0, pz, .45, .55, 6.6, col, 8); sp(GL, px, 6.9, pz, .6, "#ffe8a0", 1); }
+                b(S, x, 6.4, z, 8.4, .9, .9, col, psi); lamp(x, 5.8, z, "#ffe8a0", .3); lamp(x, 7.3, z, "#ffd05a", .3); }
+        } else if(z < 138){   // ===== そとの 高い 通路 =====
             b(S, x, h - .25, z, 3.6, .25, 1.9, "#9a9488", psi);
             for(const sd of [-1, 1]){ const [px, pz] = side(c, psi, sd * 1.65);
                 b(S, px - (Math.cos(psi) * 0), h + 1.05, pz, .07, .07, 1.8, "#1a1a20", psi); b(S, px, h + .55, pz, .05, .05, 1.8, "#1a1a20", psi);
@@ -76,7 +113,7 @@ export function yaBuild(K, QX, L){
                 const [sx2, sz2] = side(c, psi, sd * (Wd / 2 - .15)); lamp(sx2, h + 4.2, sz2, "#ffcf80", .2);
             }
             if(region === "p" && k % 2 === 0){   // おもいでの え：かべ いちめんの ひろい 額ぶち
-                for(const sd of [-1, 1]){ const hue = (k * 37 + (sd > 0 ? 90 : 0)) % 360, col = `hsl(${hue},45%,38%)`;
+                for(const sd of [-1, 1]){ const hue = (k * 37 + (sd > 0 ? 90 : 0)) % 360, col = hsl(hue, 45, 38);
                     const [fx, fz] = side(c, psi, sd * (Wd / 2 - .0)); const yy = h + 2.0 + (hash(k + sd) > .5 ? .9 : 0), ww = 1.0 + hash(k * 2 + sd) * .9, hh = 1.2 + hash(k * 5 + sd) * 1.0;
                     b(S, fx, yy, fz, .1, hh + .3, ww + .3, "#c89a3a", psi); const [cx2, cz2] = side(c, psi, sd * (Wd / 2 - .06)); b(S, cx2, yy + .15, cz2, .1, hh, ww, col, psi);
                     const [ix, iz] = side(c, psi, sd * (Wd / 2 - .13)); b(S, ix, yy + .25, iz, .08, hh * .28, ww * .6, "#fff1f6", psi); b(S, ix, yy + .25 + hh * .28, iz, .08, hh * .18, ww * .4, "#ff9ac4", psi); b(S, ix, yy + .25 + hh * .46, iz, .08, hh * .16, .05, "#ffe27a", psi); lamp(ix, yy + .25 + hh * .64, iz, "#ffd05a", .05);
@@ -84,7 +121,7 @@ export function yaBuild(K, QX, L){
             }
             if(region === "l"){   // としょしつ：青い まど と 本だな
                 const [wx, wz] = side(c, psi, -(Wd / 2 - .05)); if(k % 3 === 1) b(GL, wx, h + 1.4, wz, .1, 5.0, 1.3, "#5aa0ff", psi);
-                const [bx, bz] = side(c, psi, (Wd / 2 - .9)); if(k % 2 === 0){ b(S, bx, h, bz, 1.2, 5.2, 2.0, "#3a2a22", psi); for(let r = 0; r < 4; r++) for(let q = 0; q < 5; q++){ const [sx3, sz3] = side(c, psi, (Wd / 2 - .28)); b(S, sx3, h + .4 + r * 1.2, sz3 + 0, .3, .9, .26, `hsl(${(r * 70 + q * 53 + k * 31) % 360},45%,42%)`, psi); } }
+                const [bx, bz] = side(c, psi, (Wd / 2 - .9)); if(k % 2 === 0){ b(S, bx, h, bz, 1.2, 5.2, 2.0, "#3a2a22", psi); for(let r = 0; r < 4; r++) for(let q = 0; q < 5; q++){ const [sx3, sz3] = side(c, psi, (Wd / 2 - .28)); b(S, sx3, h + .4 + r * 1.2, sz3 + 0, .3, .9, .26, hsl((r * 70 + q * 53 + k * 31) % 360, 45, 42), psi); } }
                 if(k % 6 === 0){ const [tx, tz] = side(c, psi, -1.5); b(S, tx, h, tz, 1.4, .95, 3.4, "#4a3626", psi); lamp(tx, h + 1.3, tz, "#ffcf80", .13); }
             }
         }

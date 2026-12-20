@@ -93,6 +93,7 @@ export const cheese = {
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
         seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheeseride" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
@@ -106,10 +107,11 @@ export const cheese = {
           const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
         dropInit(r, R); R.slA = 0;
         if(noQ){ R.t = QT; g.ui.toast("🟢 チーズいせき  いま まち時間 0ふん！ すぐ のれるよ", 3200); }
-        else g.ui.toast("🧀 チーズいせき  いまの まち時間 約" + R.w0 + "ふん（ここでは 6ふんに ぎゅっと ちぢめているよ）", 4200);
+        else g.ui.toast("🧀 チーズいせき  いまの まち時間 約" + R.w0 + "ふん（ほんとうに その じかん ならぶよ。⏩ で とばせるよ）", 4200);
         if(R.auto && !noQ){ R.t = QT - .5; R.fast = true; }
     },
     update(g, R, dt, inp){
+        if(R.t < QT && R.qk < 1) R.t -= dt * (1 - R.qk);   // キューは まち時間ぴったり（20ふんなら 20ふん）：しんこうを おそくして、ひょうじの ぶんだけ ほんとうに まつ
         const t = R.t, T = g.t;
         voiceTick(g);   // 声の 1本道を すすめる（おわった せりふの 字幕を 消し、つぎを 鳴らす）
         if(R.skipReq && t < QT - 1){ R.skipReq = false; R.fast = true; R.t = QT - .01; return; }
@@ -150,8 +152,8 @@ export const cheese = {
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
-        if(t >= QT && R.V) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y + .05, z: V2.z, yaw: V2.yaw + V2.psi, pit: 0}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
-        const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y + .05 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj}); };
+        if(t >= QT && R.V) aheadDynTimed(g, R, D, (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s)}; }, {model: "ch_jeep"});   // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）
+        const jeepAt = (V, yj) => { D.push({m: "ch_jeep", x: V.x, y: V.y - .02 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj, rx: -slopeAt(V.s)}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
         const spk = (w) => R.cap && T < R.cap.until && R.cap.who === w;
@@ -198,7 +200,7 @@ export const cheese = {
         if(dist < 15){ if(!cheese._near){ cheese._near = true; { const w = started() ? waitMinutes("cheese") : 25; g.ui.toast(w <= 0 ? "🧀 チーズいせきの ドタバタ大ぼうけん  いま まち時間 0ふん！ すぐ のれるよ" : "🧀 チーズいせきの ドタバタ大ぼうけん  いまの まち時間 約" + w + "ふん", 3600); } } } else if(dist > 24) cheese._near = false;
         const segs = []; let L = 0; for(let i = 0; i < OUTQ.length - 1; i++){ const a = OUTQ[i], b = OUTQ[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push([a, b, l, L]); L += l; }
         const at = (s) => { for(const [a, b, l, s0] of segs) if(s <= s0 + l){ const u = (s - s0) / l; return {x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), yaw: Math.atan2(b[0] - a[0], b[1] - a[1])}; } return null; };
-        const wq = started() ? waitMinutes("cheese") : 25, step = 1.55 + (1 - Math.min(1, wq / 70)) * 2.6, per = 16, sh = (Math.floor(T / per) + ease(clamp((T % per - 11) / 3, 0, 1))) * step % step;
+        const wq = started() ? waitMinutes("cheese") : 25, step = 1.55 + (1 - Math.min(1, wq / 20)) * 2.6, per = 16, sh = (Math.floor(T / per) + ease(clamp((T % per - 11) / 3, 0, 1))) * step % step;
         for(let i = 0, s = -sh; s < L && wq > 0; i++, s += step){ if(s < 0) continue;      // まち時間 0ふん：ならんでいる人は いない
             const p = at(s); if(!p) continue; const m = "guest" + (i % 6), wave = (i % 9 === 4), lat = ((i * 5) % 3 - 1) * .35, nx = Math.cos(p.yaw) * lat, nz = -Math.sin(p.yaw) * lat;
             D.push({m, p: m, x: p.x + nx, y: Math.abs(Math.sin(T * 2.2 + i)) * (wave ? .12 : .02), z: p.z + nz, yaw: p.yaw + Math.PI + (((i * 37) % 7) - 3) * .035}); }   // 列は 入口（OUTQ の はじめ）へ むかって すすむので、入口の ほうを むく
@@ -237,6 +239,8 @@ const PAL = {fire: [1, .35, .1], heat: [1, .15, .08], spin: [.72, .42, 1], ice: 
 const statKind = (R) => STK[(R && R.st) | 0] || "fire";
 function setStat(R){ const n = (R.st | 0), d = LINES["st" + n][2]; T4.fire0 = 15.6 + (n === 0 ? 3.0 : Math.max(2.4, d - 1.9)); T4.fire1 = T4.fire0 + 3; }                                                                       // フォンデュ：ねこの おたまの うずまき
 const yo3 = (u) => u < T3.fall0 ? 0 : u < T3.bot ? -9 * Math.pow((u - T3.fall0) / (T3.bot - T3.fall0), 2) : u < T3.rise0 ? -9 + .1 * Math.sin((u - T3.bot) * 3) : -9 * (1 - ease((u - T3.rise0) / (T3.rise1 - T3.rise0)));
+// レールの のぼり・くだりの かたむき（のぼりが プラス）。ジープの タイヤが レールから うかない ように、車体も おなじだけ かたむける
+function slopeAt(sv){ if(!(sv >= 0)) return 0; const P = RP.P, a = P.at(Math.max(0, sv - 1.2)), b = P.at(Math.min(P.total - .01, sv + 1.2)); return Math.atan2(b[1] - a[1], Math.max(.05, Math.hypot(b[0] - a[0], b[2] - a[2]))); }
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
     if(rt >= 0){ k = FIN; for(const i of R.ro) if(rt < R.tS[i] + SCN[i].dr){ k = i; break; } const ur = Math.min(rt - R.tS[k], SCN[k].dr); u = ur * SCN[k].d / SCN[k].dr; tau = clamp(ur / SCN[k].dr, 0, 1); s = RP.sb[k] + (RP.eb[k] - RP.sb[k]) * prog(k, tau); }
@@ -682,7 +686,7 @@ function gags(g, R, D, V, T){
         for(let i = 0; i < 4; i++){ const p = pp(sb + (.12 + i * .22) * sl, (i % 2 ? -1 : 1) * 4.6, 5); D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (i % 2 ? -1 : 1) * .9, sx: 1.4, sy: 1.4, sz: 1.4}); }
         for(let i = 0; i < 3; i++){ const p = pp(sb + (.2 + i * .28) * sl, 0, 9.4); D.push({m: "ch_hammer", x: p.x, y: p.y, z: p.z, yaw: p.yaw, rx: Math.sin(T * 2 + i * 1.6) * .9, sx: 1.3, sy: 1.3, sz: 1.3}); }
         // しゃべる 石像（10パターン）：ほのお・あつさ・まわれ・こおり・きょだいチーズ。 いたずらネズミが あたまの うえで チーズを かかえて ひとり しゃべる
-        { const hs = RP.sb[4] + sl * prog(4, .4), st = pp(hs + 11.5, -3.9, 0), yw = Math.atan2(V.x - st.x, V.z - st.z), fx = Math.sin(yw), fz = Math.cos(yw), f0 = T4.fire0, f1 = T4.fire1, K = statKind(R), pc = PAL[K];
+        { const hs = RP.sb[4] + sl * prog(4, .4), st = pp(hs + 11.5, -7.6, 0), yw = Math.atan2(V.x - st.x, V.z - st.z), fx = Math.sin(yw), fz = Math.cos(yw), f0 = T4.fire0, f1 = T4.fire1, K = statKind(R), pc = PAL[K];
             const warn = clamp((u - (f0 - 1.6)) / 1.2, 0, 1) * (1 - clamp((u - f1) / 1.2, 0, 1)), I = u > f0 && u < f1 ? Math.sin(clamp((u - f0) / (f1 - f0), 0, 1) * Math.PI) : 0, mx = st.x + fx * 2.1, mz = st.z + fz * 2.1, my = 6.7;
             D.push({m: "ch_statue", x: st.x, y: 0, z: st.z, yaw: yw, sx: 1, sy: 1, sz: 1});
             for(const sd of [-1, 1]) D.push({s: "glow", x: st.x + fx * 2.0 + fz * sd * .95, y: 8.25, z: st.z + fz * 2.0 - fx * sd * .95, w: .8 + warn * .9 + I * .6, h: .8 + warn * .9 + I * .6, c: pc, a: .45 + .5 * warn});   // 目が ひかる
