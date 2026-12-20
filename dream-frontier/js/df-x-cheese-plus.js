@@ -120,7 +120,7 @@ export function plusFx(C){
         once("pop", P10.pop0, () => { g.sfx("pop"); g.sfx("boing"); boom(R, "ぷすっ！ ぱん！"); flash(R, .25, "#ffe2a8"); vib([60, 30, 90]); });
         once("pop1", P10.pop1, () => { g.sfx("pop"); });
         once("umb", P10.umb, () => g.sfx("whoosh"));
-        once("star", P10.star, () => { g.sfx("chime"); g.sfx("sparkle"); boom(R, "ほし キャッチ！"); flash(R, .3, "#ffe27a"); });
+        once("star", P10.star, () => { g.sfx("chime"); g.sfx("sparkle"); boom(R, "星キャッチ！"); flash(R, .3, "#ffe27a"); });
         once("dn", 29.0, () => g.sfx("lift")); once("end", 33.2, () => { g.sfx("plop"); g.sfx("chime"); });
     };
     // ---- 9（ろんり11）ほしぞらの トンネル／ろんり12 おかしの もりの みち ----

@@ -77,5 +77,5 @@ export const ANN_LINES = {
 export const ANN_END = {
     end_a: {who: "gf", tx: "おつかれさま！ ごじょうせん ありがとう！"},
     end_b: {who: "gm", tx: "たのしかったね！ また のりにきてね。"},
-    end_c: {who: "gf", tx: "あしもとに ちゅうい して おりてね。"},
+    end_c: {who: "gf", tx: "足元に注意して おりてね。"},
 };

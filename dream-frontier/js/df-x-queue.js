@@ -122,7 +122,7 @@ export const queue = {
     begin(g, a){
         if(!started() || !hasQueue(a.id) || g.mode !== "walk" || a.kind === "quest" || a.kind === "show") return false;
         if(g.auto.on && !(SHOWS[a.id] && (a.id === "yarisugi" || hasTheme(a.id)))) return false;   // 自動：プレーショーが ある アトラクションだけ（待ち時間は とばして ショーから 自動再生）
-        const w = waitMinutes(a.id); if(w <= 0 && !g.auto.on){ g.ui.toast("🟢 いま まち時間 0ふん！ すぐ のれるよ"); return false; }
+        const w = waitMinutes(a.id); if(w <= 0 && !g.auto.on){ g.ui.toast("🟢 今まち時間 0分！ すぐ乗れるよ"); return false; }
         if(a.coin && !g.auto.on && g.sv.coins < a.coin){ return false; }   // コインが たりない 表示は ふつうの のりこみに まかせる
         ensure(); QP = a.id === "yarisugi" ? QPY : hasTheme(a.id) ? thPath(a.id) : QPW; SH = hallX(a.id) - QX0; const fa = {id: "q_" + a.id, n: a.n + "の キューライン", kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: ""};
         const R = {a: fa, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1};
@@ -130,13 +130,13 @@ export const queue = {
         g.ui.rideStart(fa); queue.init(g, R, fa); return true;
     },
     init(g, R, fa){
-        ensure(); const a = fa.orig; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.qt = QP.total; R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
+        ensure(); const a = fa.orig; g._wk = {id: a.id, q: false, skip: false}; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(60, R.secs - R.pre); R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.qt = QP.total; R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
         const r = root(); clearRoot(); bodyOn("queue", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ いまの まち時間：約 " + R.w + " ふん（" + m + "）" + "" + "。ほんとうに その じかん ならぶよ（⏩ ボタンで 待ち時間・プレーショーを とばせるよ）", 4600);
-        R.skipWait = false; R.tk = g.unlimited() ? "むりょう" : yen(TICKET_COST);
+        const [m] = mood(R.w); g.ui.toast("⏱ 今の まち時間：約 " + R.w + " ふん（" + m + "）" + "" + "。本当に その時間ならぶよ（ぜんぶスキップしないで楽しむと 5万円もらえるよ！ ⏩ ボタンで待ち時間・プレーショーを とばせるよ）", 4600);
+        R.skipWait = false; R.tk = g.skipTag();
         R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
         { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
             for(let k = 0; k < cnt; k++){ const idx = cnt <= 1 ? 0 : Math.round(k * (L.length - 1) / (cnt - 1)), l = L[idx], t = cnt <= 1 ? 8 : 8 + (W - 16 - l[3] - 14) * k / (cnt - 1); R.pa.push({t, l}); }
@@ -144,11 +144,11 @@ export const queue = {
         if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.pa = []; R.h.skip.style.display = "none"; g.ui.toast("🎭 じどう：まち時間を とばして プレーショーから みるよ（ショーは ⏩ で とばせるよ）", 3600); }
     },
     update(g, R, dt, inp){
-        if(R.skipWait && R.show && R.t < R.walk){ R.skipWait = false; R.t = R.walk; try{ g.ui.fade(); }catch(_e){} g.ui.toast("⏩ 待ち時間を とばしたよ", 1500); }
+        if(R.skipWait && R.show && R.t < R.walk){ R.skipWait = false; R.skipped = true; R.t = R.walk; try{ g.ui.fade(); }catch(_e){} g.ui.toast("⏩ 待ち時間を とばしたよ", 1500); }
         { const lb = R.show && R.t >= R.walk ? "⏩ プレーショーをスキップ" : R.show ? "⏩ 待ち時間をスキップ" : "⏩ 待ち時間をスキップ"; if(R.h.skip._lb !== lb){ R.h.skip._lb = lb; R.h.skip.innerHTML = lb + "（🎫" + R.tk + "）"; } }
         if(R.autoShow) R.h.skip.style.display = R.t >= R.walk && !R.skipReq ? "" : "none";   // 自動でも プレーショーは スキップできる（ショーの あいだだけ ボタンを だす）
         const t = R.t; let fast = false;
-        if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで かんせい！", 1200); }
+        if(R.skipReq){ fast = true; } if(!fast && inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで完成！", 1200); }
         if(R.show && !fast && t >= R.walk){ const tt = t - R.walk; while(R.li < R.show.lines.length && tt >= R.show.lines[R.li][0]){ const l = R.show.lines[R.li++]; speak(g, R, l[1], l[2], l[3], l[4], false, {keep: true}); } }
         { const sN = sq(R, t); R.bq = t >= R.walk ? 6 : Math.min(5, Math.floor(sN / (QP.total / 5)));   // BGM：エリアが かわるたび あたらしい きょくに
           if(!fast && t < R.walk - 4){ let chg = false; if(R.chB !== R.bq){ chg = R.chB !== undefined && R.bq > 0; R.chB = R.bq; } fxTick(g, R, sN, QP, SH, chg); }
@@ -156,9 +156,9 @@ export const queue = {
         if(R.th && !fast){ const ap = thApproach(R.id), sNow = sq(R, t), ch = sNow >= ap.P.total - 4 ? 5 : Math.min(4, Math.floor(sNow / (ap.P.total / 5)));
             if(ch !== R.chPrev){ R.chPrev = ch; if(ch < 5) g.ui.toast("📍 " + R.th.names[ch], 2600); else if(R.show) g.ui.toast("🎭 プレーショーの へやに つきました", 3000); } }
         if(R.show || (R.pa && R.pa.length)) capShow(R, g);
-        if(fast || t >= R.secs){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
+        if(fast || t >= R.secs){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        set(R.h.top, "<span class='xpill'>⏱ " + R.a.orig.n + "　あと 約 <b>" + m + "</b> ふん</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで かんせい！" + lookTip() + "　Q：やめる</span>");
+        set(R.h.top, "<span class='xpill'>⏱ " + R.a.orig.n + "　あと 約 <b>" + m + "</b> ふん</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで完成！" + lookTip() + "　Q：やめる</span>");
     },
     camera(g, R){ const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;

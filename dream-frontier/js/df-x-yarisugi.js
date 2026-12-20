@@ -60,12 +60,12 @@ function events(){
     at("meal", 2, "06"); at("meal", 14, "07"); at("meal", 26, "08"); fx("meal", 30, "munch");
     at("gale", 4, "09"); fx("gale", 2, "gust"); at("gale", 60, "10"); fx("gale", 36, "gust"); fx("gale", 78, "gust"); at("gale", 92, "11"); fx("gale", 120, "gust"); at("gale", 140, "12"); fx("gale", 170, "gust"); fx("gale", 200, "gust");
     at("tummy", 3, "13"); fx("tummy", 20, "gurgle"); at("tummy", 34, "14"); fx("tummy", 64, "gurgle"); at("tummy", 76, "15"); fx("tummy", 110, "gurgle");
-    at("office", 3, "16"); fx("office", 26, "type"); at("office", 30, "17"); fx("office", 42, "word", "ぜんぶ せいかい！ 💯"); at("office", 54, "18"); at("office", 70, "19"); at("office", 86, "20"); at("office", 102, "21"); at("office", 116, "22"); fx("office", 126, "laugh"); at("office", 130, "23");
+    at("office", 3, "16"); fx("office", 26, "type"); at("office", 30, "17"); fx("office", 42, "word", "全部正解！ 💯"); at("office", 54, "18"); at("office", 70, "19"); at("office", 86, "20"); at("office", 102, "21"); at("office", 116, "22"); fx("office", 126, "laugh"); at("office", 130, "23");
     at("riddle", 2, "24"); GATES.forEach((off, i) => { fx("riddle", off, "gate", i); if(i === 0) at("riddle", off + 1, "25"); if(i === 2) at("riddle", off + 1, "26"); if(i === 5) at("riddle", off + 1, "27"); if(i === 9) at("riddle", off + 1, "28"); });
     at("cake", 3, "29"); fx("cake", 40, "candle"); at("cake", 44, "30"); at("cake", 52, "31"); fx("cake", 60, "gurgle");
     at("dash", 40, "32"); fx("dash", 6, "word", "ダッシュ！"); fx("dash", 100, "door"); at("dash", 70, "33"); at("dash", 106, "34");
     at("bath", 3, "35"); at("bath", 20, "36"); fx("bath", 18, "throb"); at("bath", 38, "37");
-    fx("gale", 0, "dome", "そらへ とびだせ！"); fx("storm", 0, "dome", "よぞらへ！"); fx("finale", 0, "dome", "ぱぁーっ！");
+    fx("gale", 0, "dome", "空へ とびだせ！"); fx("storm", 0, "dome", "よぞらへ！"); fx("finale", 0, "dome", "ぱぁーっ！");
     at("movie", 2, "61"); at("movie", 50, "62"); at("movie", 94, "63");
     at("storm", 3, "38"); fx("storm", 24, "thunder"); at("storm", 52, "39"); fx("storm", 66, "thunder"); fx("storm", 82, "reveal"); at("storm", 112, "40"); fx("storm", 108, "thunder"); at("storm", 140, "41"); fx("storm", 150, "thunder"); fx("storm", 176, "thunder"); fx("storm", 198, "sunrise");
     at("finale", 3, "42"); fx("finale", 4, "party"); at("finale", 36, "43"); at("finale", 58, "44"); fx("finale", 64, "party"); fx("finale", 78, "party");
@@ -84,7 +84,7 @@ function setEnv(R, k, dt){
     for(let i = 0; i < 3; i++) Zc.amb[i] = Math.min(1, Zc.ambB[i] * fl);
 }
 const say = (g, R, id) => { const L = LINES[id]; if(L) speak(g, R, "yar_" + id, L[0], L[1], L[2], false, {keep: true}); };
-const NAMES = {hiro: "ぼく", yuna: "ユウ", joe: "ジョー", baaya: "おかあさん", hakase: "おとうさん", obake: "たいりょくおばけ", gf: "ナビの おねえさん", gm: "ナビの おにいさん", bon: "ねつおに"};
+const NAMES = {hiro: "ぼく", yuna: "ユウ", joe: "ジョー", baaya: "おかあさん", hakase: "おとうさん", obake: "たいりょくおばけ", gf: "ナビの お姉さん", gm: "ナビの お兄さん", bon: "ねつおに"};
 let SAVE_OVR = null;
 
 export const yarisugi = {
@@ -99,7 +99,7 @@ export const yarisugi = {
         h.vig = el("div", "xvig", "", "position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,var(--vc,#000) 128%)"); R.vig = 0; R.vigC = "#000";
         for(const e of [h.big, h.stat, h.bar, h.vig]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🎂 やりすぎアドベンチャー　ぼくの いちばん ながい たんじょうびを まるごと たいけん！（約5ふん）　もよう：" + PAL[PAT].name, 4600);
+        g.ui.toast("🎂 やりすぎアドベンチャー　ぼくの一番長い誕生日を まるごと たいけん！（約5分）　もよう：" + PAL[PAT].name, 4600);
     },
     update(g, R, dt, inp){
         const S = ensure(), Z = S.Z, t = R.t; R.rt = Math.max(0, t - START_WAIT);
@@ -126,7 +126,7 @@ export const yarisugi = {
         // おわり
         if(!R.fin && R.s >= S.N - .8){
             R.fin = 1; R.finT = t; const bonus = 25 + R.gates * 2; g.sv.coins += bonus;
-            g.ui.toast("🎂 おつかれさま！ さいあくで さいこうの たんじょうび！　ボーナス +" + bonus + "円", 6000); g.sfx("cheer");
+            g.ui.toast("🎂 おつかれさま！ さいあくで最高の誕生日！　ボーナス +" + bonus + "円", 6000); g.sfx("cheer");
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
         try{ g.hooks.ride && g.hooks.ride({v: clamp(R.v / 15, 0, 1), music: clamp(.25 + R.v / 16, 0, 1)}); }catch(_e){}
@@ -277,7 +277,7 @@ function movieFilm(D, T, R){
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0, w = R.word;
-    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (w ? w.text : (R.rt < 1 ? "しゅっぱつ！" : ""))); h.big.style.opacity = (cd > 0 && cd <= 3) || w || R.rt < 1 ? 1 : 0;
+    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (w ? w.text : (R.rt < 1 ? "出発！" : ""))); h.big.style.opacity = (cd > 0 && cd <= 3) || w || R.rt < 1 ? 1 : 0;
     const z = R.zone; h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>🌡️ " + R.temp.toFixed(1) + "℃　🕒 " + (z ? z.clock : "") + "</small>" + (z && z.id === "riddle" ? "<small>　🧩 " + R.gates + "/10</small>" : "");   /* 3ぎょうめに しない（スマホ よこで 「ボタン設定」に かさなった） */
     h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%";
 }

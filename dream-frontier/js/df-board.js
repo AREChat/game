@@ -7,20 +7,20 @@
 
 // ic：絵文字／veh：のりものの よびかた／tail：しゅっぱつ前の ひとこと
 export const BOARD = {
-    ghost:    {s: "move", ic: "🕯️", veh: "ゴンドラ", tail: "くらい おやしきへ ゆっくり すすむよ…"},
-    splash:   {s: "move", ic: "🐦", veh: "ことりの ボート", tail: "みずしぶきに ちゅうい！ ピヨが あんない するよ"},
-    yarisugi: {s: "move", ic: "🎂", veh: "やりすぎベンチ（ぶらさがり）", tail: "ぼくの いちばん ながい たんじょうびへ しゅっぱつ！"},
-    safari:   {s: "move", ic: "🦒", veh: "サファリ・トレイン", tail: "ふしぎな いきものたちに あいに いこう（📷で しゃしん！）"},
-    ship:     {s: "move", ic: "🚀", veh: "ムーンシップ", tail: "ふわっと ういて、つきの みちへ"},
-    wheel:    {s: "move", ic: "🎡", veh: "ゴンドラ", tail: "ゆっくり ゆっくり、そらへ のぼるよ"},
-    sky:      {s: "move", ic: "🚠", veh: "スカイ・ゴンドラ", tail: "そらの さんぽに しゅっぱつ！"},
-    drop:     {s: "stop", ic: "🗼", veh: "かんそく エレベーター", tail: "ゆっくり うえへ…（まんなかで ドキドキ！）"},
-    mine:     {s: "stop", ic: "💎", veh: "トロッコ", tail: "クリスタルの どうくつへ ガタンゴトン！"},
-    worldjet: {s: "stop", ic: "✈️", veh: "ジェット", tail: "せかいの そらへ テイクオフ！"},
-    sweets:   {s: "stop", ic: "🍬", veh: "ブラスター・カー", tail: "あまい まちへ しゅっぱつ！"},
-    aurora:   {s: "stop", ic: "🌌", veh: "ウイング", tail: "オーロラの そらを とぶよ"},
-    cosmo:    {s: "move", ic: "🛰️", veh: "コスモ・シャトル", tail: "ワープの じゅんび、いいかな？"},
-    loop:     {s: "stop", ic: "🌀", veh: "ループの せき", tail: "ぐるりと まわる じゅんび、いいかな？"}
+    ghost:    {s: "move", ic: "🕯️", veh: "ゴンドラ", tail: "くらい お屋敷へ ゆっくり すすむよ…"},
+    splash:   {s: "move", ic: "🐦", veh: "ことりの ボート", tail: "みずしぶきに注意！ ピヨが案内するよ"},
+    yarisugi: {s: "move", ic: "🎂", veh: "やりすぎベンチ（ぶらさがり）", tail: "ぼくの一番長い誕生日へ出発！"},
+    safari:   {s: "move", ic: "🦒", veh: "サファリ・トレイン", tail: "不思議な いきものたちに あいに行こう（📷で しゃしん！）"},
+    ship:     {s: "move", ic: "🚀", veh: "ムーンシップ", tail: "ふわっと浮いて、月の道へ"},
+    wheel:    {s: "move", ic: "🎡", veh: "ゴンドラ", tail: "ゆっくり ゆっくり、空へ のぼるよ"},
+    sky:      {s: "move", ic: "🚠", veh: "スカイ・ゴンドラ", tail: "そらの さんぽに出発！"},
+    drop:     {s: "stop", ic: "🗼", veh: "観測エレベーター", tail: "ゆっくり上へ…（真ん中で ドキドキ！）"},
+    mine:     {s: "stop", ic: "💎", veh: "トロッコ", tail: "クリスタルの洞窟へ ガタンゴトン！"},
+    worldjet: {s: "stop", ic: "✈️", veh: "ジェット", tail: "世界の空へ テイクオフ！"},
+    sweets:   {s: "stop", ic: "🍬", veh: "ブラスター・カー", tail: "甘い まちへ出発！"},
+    aurora:   {s: "stop", ic: "🌌", veh: "ウイング", tail: "オーロラの空を とぶよ"},
+    cosmo:    {s: "move", ic: "🛰️", veh: "コスモ・シャトル", tail: "ワープの準備、いいかな？"},
+    loop:     {s: "stop", ic: "🌀", veh: "ループの せき", tail: "ぐるりと回る準備、いいかな？"}
 };
 export const boardInfo = (a) => (a && BOARD[a.id]) || null;
 export const BOARD_IDS = Object.keys(BOARD);
@@ -65,7 +65,7 @@ export class BoardScene{
         if(c && Math.hypot(c[0] - g.x, c[1] - g.z) < 2) this.faceYaw = g.yaw;           // ほとんど 同じ場所なら 向きは かえない
         css();
         const r = this.root = el(""); r.id = "dfBoard";
-        this.title = el("bt", info.ic + "  " + a.n + "  の のりば");
+        this.title = el("bt", info.ic + "  " + a.n + "  の乗り場");
         this.cap = el("bc"); this.num = el("bn");
         r.appendChild(this.title);
         if(info.s === "move"){ this.belt = el("belt"); r.appendChild(this.belt); }
@@ -79,10 +79,10 @@ export class BoardScene{
         const v = info.veh, ev = [];
         if(info.s === "stop"){
             if(this.short) ev.push([.2, "say", v + "が ぴたっと とまったよ！"], [.3, "sfx", "bell"], [1.0, "doors"], [1.6, "say", "せきに すわって… バーが おりるよ"], [1.9, "seat"], [2.2, "bar"], [3.2, "say", info.tail], [3.9, "end"]);
-            else ev.push([.2, "say", v + "が ゆっくり ちかづいて きたよ…"], [.4, "sfx", "bell"], [2.0, "say", "ぴたっ！ と のりばに とまったよ（1だいずつ とまるから あわてなくて だいじょうぶ）"], [2.0, "brake"], [3.0, "doors"], [3.1, "say", "とびらが ひらいた！ さあ、のりこもう"], [4.4, "say", "せきに すわって… あんぜんバーが おりるよ"], [4.6, "seat"], [4.9, "bar"], [6.0, "say", "「いってらっしゃい！」  " + info.tail], [7.1, "end"]);
+            else ev.push([.2, "say", v + "が ゆっくり近づいてきたよ…"], [.4, "sfx", "bell"], [2.0, "say", "ぴたっ！ と乗り場に とまったよ（1だいずつ止まるから あわてなくて大丈夫）"], [2.0, "brake"], [3.0, "doors"], [3.1, "say", "扉が ひらいた！ さあ、のりこもう"], [4.4, "say", "せきに すわって… あんぜんバーが おりるよ"], [4.6, "seat"], [4.9, "bar"], [6.0, "say", "「いってらっしゃい！」  " + info.tail], [7.1, "end"]);
         }else{
             if(this.short) ev.push([.2, "belt"], [.3, "say", v + "は とまらずに うごいているよ"], [1.2, "n", "1"], [1.8, "n", "2"], [2.4, "n", "3"], [2.9, "hop"], [3.3, "seat"], [3.5, "say", info.tail], [4.2, "end"]);
-            else ev.push([.2, "belt"], [.3, "say", v + "は とまらずに ゆっくり うごきつづけているよ！"], [2.4, "say", "うごく ゆかに あわせて、あしもとを みて… 「1、2の 3！」で のりこもう"], [4.0, "n", "1"], [4.7, "n", "2"], [5.4, "n", "3"], [5.9, "hop"], [6.3, "seat"], [6.5, "say", "のれた！  " + info.tail], [7.6, "end"]);
+            else ev.push([.2, "belt"], [.3, "say", v + "は とまらずに ゆっくり うごきつづけているよ！"], [2.4, "say", "動く床に あわせて、足元を見て… 「1、2の 3！」で のりこもう"], [4.0, "n", "1"], [4.7, "n", "2"], [5.4, "n", "3"], [5.9, "hop"], [6.3, "seat"], [6.5, "say", "のれた！  " + info.tail], [7.6, "end"]);
         }
         this.ev = ev; this.endAt = ev[ev.length - 1][0];
     }
@@ -137,14 +137,14 @@ export class BoardScene{
 //   ・1・2回目は ぜんぶ、3回目から（と オートプレイ）は みじかい版。E / ⏩ で とばせる。
 // BOARD に ない アトラクション（チーズいせき）の ぶん
 const DM_EXTRA = {
-    cheese: {s: "stop", ic: "🧀", veh: "チーズ・ジープ", own: true, tail: "おたからの チーズ、また あいに きてね"},
+    cheese: {s: "stop", ic: "🧀", veh: "チーズ・ジープ", own: true, tail: "お宝の チーズ、また あいに きてね"},
 };
 // おりる ときの ひとこと（BOARD の tail は「しゅっぱつ」の ひとこと なので つかわない）／ステージから うごかない ゲームは「でぐち型」
-const DM_TAIL = {wheel: "いい けしきだったね！", mine: "キラキラの どうくつ、すごかったね！", ghost: "こわかった？ また おいでね…ひひひ", splash: "びしょぬれ？ かぜを ひかないでね！", safari: "どうぶつたち、またね！",
-    ship: "つきの みち、ありがとう！", spinner: "めが まわった〜！", cosmo: "ワープの たび、おつかれさま！", worldjet: "せかい いっしゅう、おつかれさま！", sweets: "あまい まちを ありがとう！",
+const DM_TAIL = {wheel: "いい けしきだったね！", mine: "キラキラの洞窟、すごかったね！", ghost: "こわかった？ また おいでね…ひひひ", splash: "びしょぬれ？ 風を ひかないでね！", safari: "どうぶつたち、またね！",
+    ship: "月の道、ありがとう！", spinner: "めが まわった〜！", cosmo: "ワープの たび、おつかれさま！", worldjet: "世界いっしゅう、おつかれさま！", sweets: "甘い まちを ありがとう！",
     aurora: "オーロラの そら、また とぼうね", loop: "ぐるぐる、すごかったね！"};
 const DM_OWN = {splash: true};
-export const dismountInfo = (a) => { const b = BOARD[a.id] || DM_EXTRA[a.id] || {}; const o = Object.assign({s: "stop", ic: "🎢", veh: "のりもの"}, b); o.tail = DM_TAIL[a.id] || (DM_EXTRA[a.id] && DM_EXTRA[a.id].tail) || "ありがとう！"; if(DM_OWN[a.id]) o.own = true; return o; };
+export const dismountInfo = (a) => { const b = BOARD[a.id] || DM_EXTRA[a.id] || {}; const o = Object.assign({s: "stop", ic: "🎢", veh: "乗り物"}, b); o.tail = DM_TAIL[a.id] || (DM_EXTRA[a.id] && DM_EXTRA[a.id].tail) || "ありがとう！"; if(DM_OWN[a.id]) o.own = true; return o; };
 export const DM_IDS = Object.keys(BOARD).concat(Object.keys(DM_EXTRA));
 
 // のりばへ はいって くる ほうこう（のりものが きた ほうから、のりばの 中心へ むかう）。かべ・みずうみ・まわりの たてものを さけて えらぶ
@@ -189,7 +189,7 @@ export class DismountScene{
         this.Ta = this.L > 0 ? (this.short ? 2.2 : 4.0) : .01;      // のりばに はいって くる じかん（いきおいは だんだん おそく）
         css();
         const r = this.root = el(""); r.id = "dfBoard"; r.classList.add("dm");
-        this.title = el("bt", info.ic + "  " + a.n + "  の のりば");
+        this.title = el("bt", info.ic + "  " + a.n + "  の乗り場");
         this.cap = el("bc"); this.num = el("bn"); this.white = el("wh");
         r.appendChild(this.title);
         if(move){ this.belt = el("belt on"); r.appendChild(this.belt); }
@@ -203,12 +203,12 @@ export class DismountScene{
         try{ g.ui.el.frame.className = "veh-" + (a.vehicle || a.kind || a.mode || ""); g.ui.el.frame.style.opacity = "1"; }catch(_e){}
         const v = info.veh, Ta = this.Ta, ev = [[.02, "unwhite"]];
         if(own){
-            ev.push([.3, "say", this.ok ? "でぐちから そとへ でるよ。 おつかれさま！" : "でぐちから そとへ でるよ"], [.4, "sfx", "door"], [1.4, "out"], [1.6, "say", info.tail], [2.9, "end"]);
+            ev.push([.3, "say", this.ok ? "出口から そとへ でるよ。 おつかれさま！" : "出口から そとへ でるよ"], [.4, "sfx", "door"], [1.4, "out"], [1.6, "say", info.tail], [2.9, "end"]);
         }else if(move){
-            ev.push([.2, "say", this.ok ? "おつかれさま！ " + v + "が のりばに もどってきたよ" : v + "が のりばに もどるよ"], [.6, "sfx", "belt"], [Ta + .2, "say", "うごく ゆかに あわせて、あしもとを みて おりよう"], [Ta + 1.6, "hop"], [Ta + 1.7, "sfx", "door"], [Ta + 1.9, "out"], [Ta + 2.3, "say", info.tail], [Ta + 3.0, "end"]);
+            ev.push([.2, "say", this.ok ? "おつかれさま！ " + v + "が乗り場に もどってきたよ" : v + "が乗り場に戻るよ"], [.6, "sfx", "belt"], [Ta + .2, "say", "動く床に あわせて、足元を見て おりよう"], [Ta + 1.6, "hop"], [Ta + 1.7, "sfx", "door"], [Ta + 1.9, "out"], [Ta + 2.3, "say", info.tail], [Ta + 3.0, "end"]);
         }else{
-            if(this.short) ev.push([.2, "say", this.ok ? "おつかれさま！ のりばに もどってきたよ" : "のりばに もどるよ"], [.5, "sfx", "bell"], [Ta - .1, "sfx", "door"], [Ta + .3, "say", v + "が ぴたっと とまったよ"], [Ta + .7, "barup"], [Ta + 1.5, "hop"], [Ta + 1.6, "sfx", "door"], [Ta + 1.8, "out"], [Ta + 2.6, "end"]);
-            else ev.push([.2, "say", this.ok ? "おつかれさま！ " + v + "が ゆっくり のりばに もどってきたよ…" : v + "が ゆっくり のりばに もどるよ…"], [.5, "sfx", "bell"], [Ta - .2, "say", "ぴたっ…！ ぶじ とうちゃく！"], [Ta - .1, "sfx", "door"], [Ta + .8, "barup"], [Ta + 1.5, "say", "バーが あがったよ。 あしもとに ちゅうい して おりてね"], [Ta + 2.8, "hop"], [Ta + 2.9, "sfx", "door"], [Ta + 3.1, "out"], [Ta + 3.4, "say", info.tail], [Ta + 4.6, "end"]);
+            if(this.short) ev.push([.2, "say", this.ok ? "おつかれさま！ 乗り場に もどってきたよ" : "乗り場に戻るよ"], [.5, "sfx", "bell"], [Ta - .1, "sfx", "door"], [Ta + .3, "say", v + "が ぴたっと とまったよ"], [Ta + .7, "barup"], [Ta + 1.5, "hop"], [Ta + 1.6, "sfx", "door"], [Ta + 1.8, "out"], [Ta + 2.6, "end"]);
+            else ev.push([.2, "say", this.ok ? "おつかれさま！ " + v + "が ゆっくり乗り場に もどってきたよ…" : v + "が ゆっくり乗り場に戻るよ…"], [.5, "sfx", "bell"], [Ta - .2, "say", "ぴたっ…！ ぶじ到着！"], [Ta - .1, "sfx", "door"], [Ta + .8, "barup"], [Ta + 1.5, "say", "バーが あがったよ。 足元に注意して おりてね"], [Ta + 2.8, "hop"], [Ta + 2.9, "sfx", "door"], [Ta + 3.1, "out"], [Ta + 3.4, "say", info.tail], [Ta + 4.6, "end"]);
         }
         this.ev = ev; this.endAt = ev[ev.length - 1][0];
     }

@@ -71,10 +71,10 @@ export const safari = {
         bodyOn("safari", true); const r = root(); clearRoot(); const h = R.hud;
         h.big = el("div", "xbig", "", "top:20%;font-size:clamp(42px,11vw,100px);color:#ffe27a"); h.stat = el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px);line-height:1.25"); h.bar = el("div", "xbar", "<i></i>", "top:6px");
         h.btn = el("div", "xbtn", "📷", "right:14px;bottom:calc(9vh + 8px);width:72px;height:72px"); h.btn.addEventListener("pointerdown", (e) => { e.preventDefault(); R.photoReq = true; h.btn.classList.add("on"); }); h.btn.addEventListener("pointerup", () => h.btn.classList.remove("on")); h.btn.addEventListener("pointercancel", () => h.btn.classList.remove("on"));
-        h.hint = el("div", "xh xhint", "📷 E／タップで しゃしん：ふしぎな どうぶつを さがそう！", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)");
+        h.hint = el("div", "xh xhint", "📷 E／タップで しゃしん：ふしぎな動物を さがそう！", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)");
         for(const e of [h.big, h.stat, h.bar, h.btn, h.hint]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🦒 ふしぎサファリ・トレイン　📷で ふしぎな どうぶつを みつけよう（" + FIND.length + "しゅるい）", 4600);
+        g.ui.toast("🦒 ふしぎサファリ・トレイン　📷で不思議な動物を みつけよう（" + FIND.length + "しゅるい）", 4600);
     },
     update(g, R, dt, inp){
         const S = ensure(), Z = S.Z, t = R.t, T = g.t; R.rt = Math.max(0, t - START_WAIT);
@@ -96,7 +96,7 @@ export const safari = {
         // おわり
         if(!R.fin && R.s >= S.N - .8){
             R.fin = 1; R.finT = t; const n = R.nf, bonus = n * 2 + (n >= FIND.length ? 30 : 0); g.sv.coins += bonus; g.sv.best_safari = Math.max(g.sv.best_safari || 0, n);
-            g.ui.toast("🦒 おつかれさま！ みつけた どうぶつ " + n + "/" + FIND.length + (bonus ? "　ボーナス +" + bonus + "円" : ""), 6000); g.sfx(n >= 10 ? "gold" : "cheer");
+            g.ui.toast("🦒 おつかれさま！ 見つけた動物 " + n + "/" + FIND.length + (bonus ? "　ボーナス +" + bonus + "円" : ""), 6000); g.sfx(n >= 10 ? "gold" : "cheer");
         }
         if(R.fin && t - R.finT > 3.4) g.endRide(true, true);
         capShow(R, g);   // 声の 1本道を すすめて 字幕を 出す（これが なくて、1本目いがいの せりふが 鳴らず 字幕も 出なかった：2026-12-19）
@@ -159,7 +159,7 @@ function photo(g, R){
     R.lastShot = R.t; fxFlash(.5, "#ffffff"); g.sfx("shot");
     const f = findNear(g, R, false);
     if(f >= 0){ const d = DOLLS[f]; if(!R.found[f]){ R.found[f] = 1; R.nf++; g.ui.toast("📷 パシャ！ " + d.find + " を みつけた！（" + R.nf + "/" + FIND.length + "）", 2600); g.sfx("coin"); if(R.nf === FIND.length){ g.sfx("gold"); confetti(R, ["🌟", "🦒", "🐘", "🦁", "🎉"], 40, "burst"); } } else g.ui.toast("📷 パシャ！ " + d.find + "（もう みつけているよ）", 1800); }
-    else g.ui.toast("📷 パシャ！ ちかくに ふしぎな どうぶつは いないみたい", 1500);
+    else g.ui.toast("📷 パシャ！ 近くに不思議な動物は いないみたい", 1500);
 }
 // ---- ふりつけの うごき ----
 function fire(g, R, e){
@@ -202,7 +202,7 @@ function fxDyn(g, R, D, T, cam){
 }
 function updateHud(R){
     const h = R.hud; if(!h.big) return; const S = ensure(), cd = R.t < START_WAIT ? Math.ceil(START_WAIT - R.t) : 0;
-    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "しゅっぱつ！" : "")); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
-    h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>📷 みつけた " + R.nf + " / " + FIND.length + "</small>";
-    h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%"; if(h.hint){ if(R.near){ h.hint.textContent = "✨ ふしぎな どうぶつが ちかくに いるよ！ 📷 を おそう！"; h.hint.style.opacity = "1"; R.hintOn = true; } else if(R.hintOn || R.t > 9){ h.hint.style.opacity = "0"; } }
+    setBig(h.big, cd > 0 && cd <= 3 ? String(cd) : (R.rt < 1 ? "出発！" : "")); h.big.style.opacity = (cd > 0 && cd <= 3) || R.rt < 1 ? 1 : 0;
+    h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>📷 見つけた " + R.nf + " / " + FIND.length + "</small>";
+    h.bar.firstChild.style.width = Math.round(R.s / S.N * 100) + "%"; if(h.hint){ if(R.near){ h.hint.textContent = "✨ 不思議な動物が近くに いるよ！ 📷 を おそう！"; h.hint.style.opacity = "1"; R.hintOn = true; } else if(R.hintOn || R.t > 9){ h.hint.style.opacity = "0"; } }
 }

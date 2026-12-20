@@ -14,15 +14,15 @@ const paw = (QP, s, SH, lat) => { const c = QP.at(clamp(s, 0, QP.total - .01)), 
 
 // ---- クイズ・なぞなぞ（ぜんぶ オリジナルの ひとこと）----
 const QUIZ = [
-    ["1ねんは ふつう なんにち？", "365にち！"], ["にじは なん しょくに わけて よぶ？", "7しょく！"], ["みずは なん℃で こおる？", "0℃！"], ["1しゅうかんは なんにち？", "7にち！"],
-    ["1じかんは なんぷん？", "60ぷん！"], ["9 × 9 は？", "81！"], ["ゆきの けっしょうは なんかく？", "6かく（ろっかっけい）！"], ["ピアノの けんばんは ぜんぶで いくつ？", "88こ！"],
-    ["サイコロの うらと おもてを たすと？", "7！"], ["1メートルは なん センチ？", "100センチ！"], ["ちきゅうは 1にちに 1かい なにを してる？", "じてん（じぶんで くるっと まわる）！"],
-    ["すいそと さんそが くっつくと なにに なる？", "みず！"], ["2を 10かい かけると？", "1024！"], ["さんかくけいの かどは いくつ？", "3つ！"], ["つきの みちかけは ひとまわり なんにち くらい？", "30にち くらい！"],
+    ["1ねんは普通なんにち？", "365にち！"], ["虹は なん しょくに わけて よぶ？", "7しょく！"], ["水は なん℃で こおる？", "0℃！"], ["1しゅうかんは なんにち？", "7にち！"],
+    ["1じかんは なんぷん？", "60ぷん！"], ["9 × 9 は？", "81！"], ["雪の けっしょうは なんかく？", "6かく（ろっかっけい）！"], ["ピアノの けんばんは全部で いくつ？", "88こ！"],
+    ["サイコロの うらと おもてを足すと？", "7！"], ["1メートルは なん センチ？", "100センチ！"], ["地球は 1にちに 1回何を してる？", "じてん（自分で くるっと回る）！"],
+    ["すいそと さんそが くっつくと何に なる？", "水！"], ["2を 10回かけると？", "1024！"], ["さんかくけいの かどは いくつ？", "3つ！"], ["月の みちかけは ひとまわり なんにち くらい？", "30にち くらい！"],
     ["12 ÷ 4 は？", "3！"], ["1ねんは なんかげつ？", "12かげつ！"], ["えんぴつの しんの おもな ざいりょうは？", "こくえん（と つち）！"]];
 const RIDDLE = [
-    ["たべられない パンは？", "フライパン！"], ["ふゆに みんなが だいすきな、あったかい だいこうぶつ（ちゅうしょくの ものは）？", "こたつ！"], ["くるくる まわるのに どこにも いかない のりものは？", "メリーゴーランド！"],
-    ["ドアに ついていて、にぎって まわす ものは？", "ドアノブ！"], ["いつも あたまに ひを ともしている ものは？", "ろうそく！"], ["かたちが かわる ふしぎな おおぞらの わたは？", "くも！"],
-    ["きると なみだが でる やさいは？", "たまねぎ！"], ["のぼると いつも くだりの みちは？", "かいだん（のぼりの ときも）…うそ！ ほんとうは「すべりだい」！"], ["よるに なると かならず みんなの うえに ひろがる ものは？", "よぞら！"]];
+    ["たべられない パンは？", "フライパン！"], ["冬に みんなが だいすきな、あったかい だいこうぶつ（ちゅうしょくの物は）？", "こたつ！"], ["くるくる まわるのに どこにも いかない乗り物は？", "メリーゴーランド！"],
+    ["ドアに ついていて、握って まわす物は？", "ドアノブ！"], ["いつも頭に ひを ともしている物は？", "ろうそく！"], ["形が かわる不思議な おおぞらの わたは？", "雲！"],
+    ["きると なみだが出る やさいは？", "たまねぎ！"], ["のぼると いつも くだりの道は？", "階段（のぼりの時も）…うそ！ 本当は「すべりだい」！"], ["よるに なると必ず みんなの上に広がる物は？", "よぞら！"]];
 const bag = (a, seed) => { let i = Math.floor(hash(seed) * a.length); return a[i % a.length]; };
 
 // ---- モデル ----
@@ -48,7 +48,7 @@ const K2 = {};
 const def = (id, o) => { K2[id] = Object.assign({grp: "x", rng: 18, trig: []}, o); };
 const P7 = (j) => PAL[((j % PAL.length) + PAL.length) % PAL.length];
 
-def("ringrun", {rng: 20, trig: [[-12, (h) => { h.toast("💍 ひかりの わっかの トンネルを くぐるよ！", 2200); h.sfx("whoosh"); }]], draw(h){
+def("ringrun", {rng: 20, trig: [[-12, (h) => { h.toast("💍 光の わっかの トンネルを くぐるよ！", 2200); h.sfx("whoosh"); }]], draw(h){
     for(let j = 0; j < 10; j++){ const off = -10 + j * 2.6, lit = clamp(1 - Math.abs(h.u - off) / 6, 0, 1), col = h.C(j + Math.floor(h.T * 3)), n = 14;
         for(let k = 0; k < n; k++){ const a = k / n * TAU, p = h.P(off, Math.cos(a) * 3.1); h.st(p.x, p.h + 2.5 + Math.sin(a) * 2.5, p.z, .3 + lit * .45, k % 4 === 0 ? WHITE : col, .22 + lit * .78); } } }});
 def("lanterns", {rng: 20, trig: [[-14, (h) => { h.toast("🏮 ちょうちんが ふわふわ のぼっていくよ", 2200); h.sfx("sparkle"); }]], draw(h){
@@ -58,7 +58,7 @@ def("confetti", {rng: 16, trig: [[0, (h) => { h.mark(); h.toast("🎊 ぱーん�
     for(const sd of [-1, 1]){ const p = h.P(0, sd * 4.4); h.M("qf_cannon", p.x, p.h, p.z, 0);
         if(h.age >= 0 && h.age < 3.4){ for(let j = 0; j < 44; j++){ const a = hash(j + sd * 9) * TAU, v = 2.5 + hash(j * 3 + sd) * 5, up = 4 + hash(j * 5) * 6, t = h.age, wob = Math.sin(t * 6 + j) * .3;
             h.st(p.x - sd * v * Math.min(t, 1.6) * .75 + Math.cos(a) * .6 * t, p.h + 2.3 + up * t - 4.2 * t * t + wob, p.z + Math.sin(a) * v * .5 * t, .3, P7(j + (sd > 0 ? 3 : 0)), clamp(1.3 - t / 3.4, 0, 1)); } } } }});
-def("springrow", {rng: 18, trig: [[-12, (h) => { h.toast("⬆ ぴょんぴょん ばねの みち！", 2000); h.sfx("boing"); }]], draw(h){
+def("springrow", {rng: 18, trig: [[-12, (h) => { h.toast("⬆ ぴょんぴょん ばねの道！", 2000); h.sfx("boing"); }]], draw(h){
     for(let j = 0; j < 7; j++){ const off = -9 + j * 3, sd = j % 2 ? -1 : 1, p = h.P(off, sd * 3.0), lit = clamp(1 - Math.abs(h.u - off) / 5, 0, 1), pr = Math.abs(Math.sin(h.T * 9 + j)) * lit, top = .9 + pr * 1.7;
         h.M("qf_spring", p.x, p.h, p.z, 0, 1, 1.0 + pr * 5, 1); h.gl(p.x, p.h + top, p.z, 1.2 + lit, h.C(j), .6); h.st(p.x, p.h + top + .4, p.z, .45, WHITE, .5 + lit * .5);
         h.M("guest" + ((h.n + j) % 6), p.x, p.h + top, p.z, p.psi + (sd > 0 ? -1 : 1), 1, 1, 1, "guest" + ((h.n + j) % 6)); } }});
@@ -78,16 +78,16 @@ def("riddle", {grp: "txt", rng: 16, init(q, seed){ q.qa = bag(RIDDLE, seed + 5);
 def("aurora", {grp: "sky", sky: true, rng: 26, trig: [[-18, (h) => { h.toast("🌌 そらに オーロラが ひろがったよ", 2400); h.sfx("chime"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u + 2) / 26, 0, 1); const cols = [[.3, 1, .6], [.2, .9, .8], [.6, .5, 1], [1, .5, .9], [.4, 1, .7]];
     for(let k = 0; k < 5; k++) for(let j = 0; j < 22; j++){ const off = -24 + j * 2.2, lat = Math.sin(j * .35 + h.T * .7 + k) * 10, y = 14 + k * 1.7 + Math.sin(h.T * .9 + j * .5 + k) * 1.4, p = h.P(off, lat); h.gl(p.x, p.h + y, p.z, 5.2, cols[k], (.14 + .1 * Math.sin(h.T * 1.3 + j + k * 2)) * fade); } }});
-def("meteors", {grp: "sky", sky: true, rng: 24, trig: [[-14, (h) => { h.toast("☄ りゅうせいぐん！ ねがいごとを どうぞ", 2400); h.sfx("whoosh"); }]], draw(h){
+def("meteors", {grp: "sky", sky: true, rng: 24, trig: [[-14, (h) => { h.toast("☄ りゅうせいぐん！ 願い事を どうぞ", 2400); h.sfx("whoosh"); }]], draw(h){
     for(let k = 0; k < 10; k++){ const ph = (h.u + 16 - k * 2.6) / 9; if(ph < 0 || ph > 1) continue; const lat0 = (hash(k + h.seed) - .5) * 30, off0 = -6 + hash(k + 2) * 18;
         for(let j = 0; j < 7; j++){ const f = ph - j * .035; if(f < 0) continue; const p = h.P(off0 + f * 14, lat0 * (1 - f * .8)); h.st(p.x, p.h + 24 - f * 20, p.z, .95 - j * .1, [1, .96, .8], (1 - ph * .4) * (1 - j * .13)); } } }});
-def("paradewalk", {grp: "crowd", rng: 28, trig: [[-18, (h) => { h.toast("🚶 むこうの みちを ならぶ 人たちが てを ふってるよ", 2400); h.sfx("cheer"); }]], draw(h){
+def("paradewalk", {grp: "crowd", rng: 28, trig: [[-18, (h) => { h.toast("🚶 向こうの道を並ぶ人たちが手を ふってるよ", 2400); h.sfx("cheer"); }]], draw(h){
     for(let j = 0; j < 6; j++){ const off = 24 - ((h.T * 1.8 + j * 2.3 + h.seed) % 56) + j * 0, p = h.P(off, 5.6 + (j % 2) * .9), hop = Math.abs(Math.sin(h.T * 6 + j * 1.3)) * .2;
         if(Math.abs(off - h.u) > 40) continue; h.M("guest" + ((h.n + j) % 6), p.x, p.h + hop, p.z, p.psi + Math.PI + Math.sin(h.T * 3 + j) * .4, 1, 1, 1, "guest" + ((h.n + j) % 6)); h.st(p.x, p.h + 2.1 + Math.abs(Math.sin(h.T * 6 + j)) * .5, p.z, .3, h.C(j), .8); } }});
 def("wave", {grp: "crowd", rng: 18, trig: [[-14, (h) => { h.toast("🙌 ウェーブ！ みんなで ジャンプ！", 2000); h.sfx("cheer"); }]], draw(h){
     const front = h.u + 7; for(const sd of [-1, 1]) for(let j = 0; j < 10; j++){ const off = -13 + j * 2.9, p = h.P(off, sd * 5.4), up = clamp(1 - Math.abs(off - front) / 3.2, 0, 1), y = Math.sin(up * Math.PI) * 1.3, cam = h.P(h.u, 0), yaw = Math.atan2(cam.x - p.x, cam.z - p.z);
         h.M("guest" + ((h.n + j + (sd > 0 ? 1 : 3)) % 6), p.x, p.h + y, p.z, yaw, 1.05, 1.05, 1.05, "guest" + ((h.n + j + (sd > 0 ? 1 : 3)) % 6)); if(up > .1) h.st(p.x, p.h + y + 2.2, p.z, .35 + up * .3, h.C(j), up); } }});
-def("jets", {rng: 18, trig: [[-14, (h) => { h.toast("⛲ ひかりの ふんすいの アーチを くぐるよ", 2200); h.sfx("sparkle"); }]], draw(h){
+def("jets", {rng: 18, trig: [[-14, (h) => { h.toast("⛲ 光の噴水の アーチを くぐるよ", 2200); h.sfx("sparkle"); }]], draw(h){
     for(const sd of [-1, 1]){ const b = h.P(0, sd * 5.2); h.M("qf_pole", b.x, b.h, b.z, 0, 1.4, .4, 1.4); for(let k = 0; k < 5; k++) for(let i = 0; i < 12; i++){ const ph = ((h.T * .8 + k * .2 + i * .045) % 1), lat = sd * 5.2 * (1 - 2 * ph), off = (k - 2) * 1.5 + Math.sin(h.T + k) * .3, y = 1.2 + 5.8 * 4 * ph * (1 - ph), p = h.P(off, lat);
         h.st(p.x, p.h + y, p.z, .38, h.C(k + i), .9 * Math.sin(ph * Math.PI * .98 + .05)); } } }});
 def("disco", {rng: 16, trig: [[-12, (h) => { h.toast("🪩 ディスコタイム！ はっぴー！", 2000); h.sfx("fan"); }]], draw(h){
@@ -103,39 +103,39 @@ def("photo", {grp: "crowd", rng: 14, trig: [[-.5, (h) => { h.mark(); h.toast("�
 def("spots", {rng: 20, trig: [[-12, (h) => { h.toast("🔦 スポットライトが てらしてくれるよ", 2000); h.sfx("start"); }]], draw(h){
     for(let j = 0; j < 4; j++){ const sd = j % 2 ? -1 : 1, b = h.P(-9 + j * 6, sd * 7), col = h.C(j), sw = Math.sin(h.T * 1.1 + j * 1.9) * 4; for(let i = 0; i < 12; i++){ const f = i / 11, p = h.P(-9 + j * 6 + sw * f * .6, sd * (7 - 7 * f * .9 - Math.sin(h.T + j) * 1.2 * f)); h.gl(p.x, p.h + .8 + f * 7.5, p.z, 1.0 + f * .6, col, .45 - f * .2); } h.gl(b.x, b.h + .6, b.z, 1.6, col, .8);
         const pool = h.P(-9 + j * 6 + sw * .6, sd * (.7 + Math.sin(h.T + j) * 1.2)); h.gl(pool.x, pool.h + .06, pool.z, 4.4, col, .4); } }});
-def("snow", {rng: 22, trig: [[-14, (h) => { h.toast("❄ ひかりの ゆきが ふってきたよ", 2200); h.sfx("chime"); }]], draw(h){
+def("snow", {rng: 22, trig: [[-14, (h) => { h.toast("❄ 光の雪が ふってきたよ", 2200); h.sfx("chime"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u) / 20, 0, 1); for(let i = 0; i < 64; i++){ const ph = (h.T * (.16 + hash(i) * .1) + hash(i + 4)) % 1, off = h.u - 14 + hash(i + 8) * 28, lat = (hash(i + 3) - .5) * 16 + Math.sin(h.T + i) * .6, p = h.P(off, lat);
         h.st(p.x, p.h + 9 * (1 - ph), p.z, .28 + hash(i + 1) * .2, [.85, .95, 1], fade * .9 * clamp(Math.sin(ph * Math.PI) * 2, 0, 1)); } }});
-def("balloons", {rng: 16, trig: [[-3, (h) => { h.toast("🎈 ふうせんの アーチを くぐるよ", 1800); h.sfx("start"); }], [-1.4, (h) => h.sfx("pop")], [.2, (h) => h.sfx("pop")], [1.8, (h) => h.sfx("pop")], [3.4, (h) => { h.sfx("pop"); h.mark(); }]], draw(h){
+def("balloons", {rng: 16, trig: [[-3, (h) => { h.toast("🎈 風船の アーチを くぐるよ", 1800); h.sfx("start"); }], [-1.4, (h) => h.sfx("pop")], [.2, (h) => h.sfx("pop")], [1.8, (h) => h.sfx("pop")], [3.4, (h) => { h.sfx("pop"); h.mark(); }]], draw(h){
     for(let j = 0; j < 13; j++){ const a = j / 12 * Math.PI, popU = -3.6 + j * .62, p = h.P(0, Math.cos(a) * 4.0), y = .8 + Math.sin(a) * 4.2 + Math.sin(h.T * 2 + j) * .12;
         if(h.u < popU) { h.M("ch_bal", p.x, p.h + y, p.z, h.T * .5 + j, 1.5, 1.5, 1.5); h.gl(p.x, p.h + y + .7, p.z, 1.4, P7(j), .3); } else { const t = (h.u - popU) / 3; if(t < 1) for(let i = 0; i < 8; i++){ const aa = i / 8 * TAU; h.st(p.x + Math.cos(aa) * t * 2.4, p.h + y + .7 + Math.sin(aa) * t * 2.4 - t * t * 2, p.z, .3, P7(j + i), 1 - t); } } } }});
-def("rainbow", {grp: "sky", sky: true, rng: 22, trig: [[-12, (h) => { h.toast("🌈 にじの アーチを くぐるよ！", 2200); h.sfx("chime"); }]], draw(h){
+def("rainbow", {grp: "sky", sky: true, rng: 22, trig: [[-12, (h) => { h.toast("🌈 虹の アーチを くぐるよ！", 2200); h.sfx("chime"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u) / 18, 0, 1) * .95; for(let k = 0; k < 7; k++) for(let j = 0; j <= 20; j++){ const a = j / 20 * Math.PI, R = 6.2 + k * .55, p = h.P(0, Math.cos(a) * R); h.gl(p.x, p.h + Math.sin(a) * R * .85, p.z, .95, RAIN[k], .55 * fade); } }});
 def("countdown", {grp: "txt", rng: 16, trig: [[-12, (h) => { h.toast("⏱ カウントダウン！ いくよー", 1500); h.sfx("tick"); }], [-9.5, (h) => h.sfx("tick")], [-5.5, (h) => h.sfx("tick")], [-1.5, (h) => h.sfx("tick")], [2.5, (h) => h.sfx("tick")], [6.5, (h) => { h.mark(); h.toast("🎉 ゴー！！", 1400); h.sfx("fan"); h.flash(.3, "#ffe9a0"); h.burst(h.P(8, 0), 4.2, 40); }]], draw(h){
     for(let j = 0; j < 5; j++){ const off = -10 + j * 4, lit = clamp(1 - Math.abs(h.u - off) / 3, 0, 1), p = h.P(off, 0), sc = 1.7 + lit * .7; h.M("ch_d" + (5 - j), p.x, p.h + 5.2, p.z, p.psi + Math.PI, sc, sc, sc * .6); h.gl(p.x, p.h + 5.5, p.z, 3 + lit * 2, h.C(j), .3 + lit * .5); } }});
 def("drumpads", {rng: 14, trig: [[-10, (h) => { h.toast("🥁 リズムパッドを ふんで あそぼう！", 2000); }], [-8.4, (h) => h.sfx("ok")], [-4.4, (h) => h.sfx("coin")], [-.4, (h) => h.sfx("start")], [3.6, (h) => h.sfx("bell")], [7.6, (h) => h.sfx("gold")]], draw(h){
     for(let j = 0; j < 5; j++){ const off = -8 + j * 4, lit = clamp(1 - Math.abs(h.u - off - 1.3) / 2.2, 0, 1), p = h.P(off, 0); h.M("qf_pad", p.x, p.h + .03, p.z, h.T * .3, 1.0 + lit * .12, 1, 1.0 + lit * .12); h.gl(p.x, p.h + .3, p.z, 2.4 + lit * 2.6, h.C(j), .3 + lit * .6);
         if(lit > .1) for(let k = 0; k < 8; k++){ const a = k / 8 * TAU; h.st(p.x + Math.cos(a) * (1.4 + lit), p.h + .5 + lit * 1.5, p.z + Math.sin(a) * (1.4 + lit), .35, h.C(k), lit); } } }});
-def("door", {grp: "crowd", rng: 14, trig: [[-8, (h) => { h.toast("🚪 とびらが ゆっくり ひらくよ…", 2000); h.sfx("door"); }], [0, (h) => { h.mark(); h.toast("✨ まぶしい！ ひかりが あふれたよ", 2000); h.sfx("chime"); h.flash(.3, "#ffffff"); }]], draw(h){
+def("door", {grp: "crowd", rng: 14, trig: [[-8, (h) => { h.toast("🚪 扉が ゆっくり ひらくよ…", 2000); h.sfx("door"); }], [0, (h) => { h.mark(); h.toast("✨ まぶしい！ 光が あふれたよ", 2000); h.sfx("chime"); h.flash(.3, "#ffffff"); }]], draw(h){
     const sd = h.side, p = h.P(0, sd * 6.2), open = clamp((h.u + 8) / 8, 0, 1) * 1.7, yaw = p.psi + sd * Math.PI / 2; h.M("qf_doorf", p.x, p.h, p.z, yaw); h.M("qf_doorp", p.x, p.h, p.z, yaw + (sd > 0 ? 1 : -1) * 0 + open * .0 + (sd > 0 ? open : -open), 1, 1, 1);
     h.gl(p.x, p.h + 1.8, p.z, 2.5 + open * 6, [1, .95, .7], .25 + open * .35); if(open > .6) for(let k = 0; k < 18; k++){ const ph = (h.T * .6 + k / 18) % 1, q2 = h.P(Math.sin(k * 2.7) * 1.2, sd * (6.2 - ph * 5)); h.st(q2.x, q2.h + .6 + hash(k) * 3, q2.z, .4, h.C(k), Math.sin(ph * Math.PI) * (open - .5)); } }});
-def("lasers", {grp: "sky", sky: true, rng: 16, trig: [[-12, (h) => { h.toast("🔆 ひかりの あみが ゆらゆら…", 2000); h.sfx("warp"); }]], draw(h){
+def("lasers", {grp: "sky", sky: true, rng: 16, trig: [[-12, (h) => { h.toast("🔆 光の あみが ゆらゆら…", 2000); h.sfx("warp"); }]], draw(h){
     for(let k = 0; k < 3; k++) for(let b = 0; b < 3; b++){ const off = -6 + k * 6, y0 = 3 + 2.5 * Math.sin(h.T * 1.3 + k + b * 2), y1 = 3 + 2.5 * Math.sin(h.T * 1.7 + k * 2 + b), col = [[1, .3, .4], [.3, 1, .9], [.6, 1, .3]][b];
         for(let i = 0; i <= 14; i++){ const f = i / 14, p = h.P(off + b * .5, lerp(-8, 8, f)); h.gl(p.x, p.h + lerp(y0, y1, f), p.z, .7, col, .55); } } }});
 def("thanks", {grp: "txt", rng: 16, trig: [[-8, (h) => { h.mark(); const m = Math.max(0, Math.ceil(h.R.w * (1 - h.R.t / h.R.secs))); h.toast("💛 ならんでくれて ありがとう！ あと 約 " + m + " ふんだよ", 2800); h.sfx("cheer"); }]], draw(h){
     for(const sd of [-1, 1]) for(let i = 0; i < 18; i++){ const ph = (h.T * .45 + hash(i + sd) ) % 1, p = h.P(-6 + hash(i + 4) * 12, sd * (3 + hash(i + 7) * 3)); h.st(p.x, p.h + .4 + ph * 6, p.z, .4, h.C(i), Math.sin(ph * Math.PI) * .9); h.gl(p.x, p.h + .4 + ph * 6, p.z, .9, [1, .55, .75], Math.sin(ph * Math.PI) * .35); } }});
-def("orbs", {rng: 18, trig: [[-12, (h) => { h.toast("⭐ ひかる たまを 5つ あつめよう！", 2000); h.sfx("sparkle"); }], [-4.6, (h) => { h.sfx("coin"); h.toast("⭐ 1/5", 900); h.burst(h.P(-4, 1.2), 1.8, 16); }], [-.6, (h) => { h.sfx("coin"); h.toast("⭐ 2/5", 900); h.burst(h.P(0, -1.2), 1.8, 16); }], [3.4, (h) => { h.sfx("coin"); h.toast("⭐ 3/5", 900); h.burst(h.P(4, 1.2), 1.8, 16); }], [7.4, (h) => { h.sfx("coin"); h.toast("⭐ 4/5", 900); h.burst(h.P(8, -1.2), 1.8, 16); }], [11.4, (h) => { h.sfx("gold"); h.toast("🎉 ぜんぶ あつめた！ すごい！", 1800); h.mark(); h.burst(h.P(12, 0), 2.6, 40); }]], draw(h){
+def("orbs", {rng: 18, trig: [[-12, (h) => { h.toast("⭐ 光る たまを 5つ あつめよう！", 2000); h.sfx("sparkle"); }], [-4.6, (h) => { h.sfx("coin"); h.toast("⭐ 1/5", 900); h.burst(h.P(-4, 1.2), 1.8, 16); }], [-.6, (h) => { h.sfx("coin"); h.toast("⭐ 2/5", 900); h.burst(h.P(0, -1.2), 1.8, 16); }], [3.4, (h) => { h.sfx("coin"); h.toast("⭐ 3/5", 900); h.burst(h.P(4, 1.2), 1.8, 16); }], [7.4, (h) => { h.sfx("coin"); h.toast("⭐ 4/5", 900); h.burst(h.P(8, -1.2), 1.8, 16); }], [11.4, (h) => { h.sfx("gold"); h.toast("🎉 全部あつめた！ すごい！", 1800); h.mark(); h.burst(h.P(12, 0), 2.6, 40); }]], draw(h){
     for(let j = 0; j < 5; j++){ const off = -4 + j * 4, lat = j % 2 ? -1.2 : 1.2; if(h.u > off - .4 + 0.0 && j >= 0 && h.u > off) continue; const p = h.P(off, lat), y = 1.8 + Math.sin(h.T * 3 + j) * .25; h.gl(p.x, p.h + y, p.z, 1.5, [1, .9, .4], .8); h.st(p.x, p.h + y, p.z, .75, WHITE, 1); } }});
 def("floaters", {rng: 20, trig: [[-14, (h) => { h.toast("🫧 ぷかぷか… むじゅうりょく ゾーン！", 2200); h.sfx("boing"); }]], draw(h){
     for(let i = 0; i < 9; i++){ const off = -12 + hash(i + h.seed) * 26, lat = (hash(i + 3) - .5) * 12, p = h.P(off, lat), y = 2.2 + Math.sin(h.T * .7 + i) * 1.3; h.M("ch_bal", p.x, p.h + y, p.z, h.T * .8 + i, 1.4, 1.4, 1.4); h.gl(p.x, p.h + y + .7, p.z, 1.6, P7(i), .3); }
     for(let i = 0; i < 16; i++){ const p = h.P(-12 + hash(i + 11) * 26, (hash(i + 13) - .5) * 14); h.st(p.x, p.h + 1 + ((h.T * .3 + hash(i)) % 1) * 5, p.z, .36, h.C(i), .75); } }});
-def("wind", {rng: 18, trig: [[-14, (h) => { h.toast("💨 かぜの トンネル！ ぴゅーっ", 2000); h.sfx("gale"); }]], draw(h){
+def("wind", {rng: 18, trig: [[-14, (h) => { h.toast("💨 風の トンネル！ ぴゅーっ", 2000); h.sfx("gale"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u) / 17, 0, 1); for(let i = 0; i < 42; i++){ const lat = (hash(i) - .5) * 7, y = .4 + hash(i + 3) * 4, f = ((h.T * 1.8 + hash(i + 6)) % 1), off = h.u + 18 - f * 34;
         for(let k = 0; k < 3; k++){ const p = h.P(off + k * .8, lat); h.st(p.x, p.h + y, p.z, .28, [.85, .95, 1], fade * (1 - k * .3) * .8); } } }});
 def("mist", {rng: 18, trig: [[-14, (h) => { h.toast("☁ ひんやり きりの ゾーン…", 2000); h.sfx("chime"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u) / 16, 0, 1); for(let i = 0; i < 16; i++){ const off = -13 + hash(i + h.seed) * 26, lat = (hash(i + 3) - .5) * 11, p = h.P(off + Math.sin(h.T * .3 + i) * 1.5, lat); h.gl(p.x, p.h + .7 + Math.sin(h.T * .6 + i) * .3, p.z, 6, [.7, .82, 1], .2 * fade); }
     for(let i = 0; i < 8; i++){ const p = h.P(-10 + i * 2.8, Math.sin(h.T * .8 + i) * 3); h.gl(p.x, p.h + 1.4 + Math.sin(h.T + i) * .4, p.z, .9, P7(i), .5 * fade); } }});
-def("starcarpet", {rng: 16, trig: [[-12, (h) => { h.toast("⭐ ほしの じゅうたん！ あしもとが きらきら", 2000); h.sfx("sparkle"); }]], draw(h){
+def("starcarpet", {rng: 16, trig: [[-12, (h) => { h.toast("⭐ 星の じゅうたん！ 足元が きらきら", 2000); h.sfx("sparkle"); }]], draw(h){
     const cam = h.P(h.u, 0); for(let i = 0; i < 64; i++){ const p = h.P(-14 + hash(i) * 28, (hash(i + 5) - .5) * 8), d = Math.hypot(p.x - cam.x, p.z - cam.z), wv = Math.sin(d * .9 - h.T * 4) * .5 + .5; h.st(p.x, p.h + .08, p.z, .3 + wv * .3, h.C(i), clamp(.25 + wv * .75 - d * .015, 0, 1)); } }});
 def("treasure", {grp: "crowd", rng: 14, trig: [[-1.2, (h) => { h.mark(); h.toast("🎁 たからばこが ひらいた！ ぴかーっ！", 2000); h.sfx("gold"); }]], draw(h){
     const sd = h.side, p = h.P(0, sd * 4.8), yaw = p.psi + sd * Math.PI / 2, ao = h.age >= 0 ? clamp(h.age / .7, 0, 1) : 0; h.M("qf_chest", p.x, p.h, p.z, yaw); h.M("qf_lid", p.x, p.h + .9, p.z, yaw, 1, 1, 1, null, -ao * 1.25);

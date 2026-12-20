@@ -24,9 +24,9 @@ const SEGS = [
     ["exit", 30, 0, 0]
 ];
 // ゾーン：[id, ひょうじ名, かんきょう]
-export const ZN = [["gate", "のりば", "day"], ["jungle", "ジャングルの いりぐち", "jungle"], ["river", "おおきな かわ", "river"], ["falls", "たきの うらの どうくつ", "cave"], ["savanna", "ひろい サバンナ", "savanna"],
-    ["climb", "ながい のぼりざか", "savanna"], ["bridge", "ゆれる つりばし", "canyon"], ["canyon", "ふしぎな たに", "canyon"], ["jump", "ジャンプ！", "canyon"], ["lake", "みずうみ", "river"],
-    ["geyser", "ふんすいの たに", "ember"], ["night", "ほしぞらの ふしぎの もり", "night"], ["fest", "おまつりの ひろば", "fest"], ["exit", "でぐち", "fest"]];
+export const ZN = [["gate", "乗り場", "day"], ["jungle", "ジャングルの入口", "jungle"], ["river", "大きな川", "river"], ["falls", "たきの うらの洞窟", "cave"], ["savanna", "広い サバンナ", "savanna"],
+    ["climb", "長い のぼりざか", "savanna"], ["bridge", "揺れる つりばし", "canyon"], ["canyon", "不思議な たに", "canyon"], ["jump", "ジャンプ！", "canyon"], ["lake", "湖", "river"],
+    ["geyser", "噴水の たに", "ember"], ["night", "星空の不思議の森", "night"], ["fest", "おまつりの広場", "fest"], ["exit", "出口", "fest"]];
 let C = null;
 export function course(){
     if(C) return C;
@@ -174,7 +174,7 @@ export function buildStage(K){
         for(let s = c0; s < c1; s += 2.6){ const lat = R_(-5, 5); if(Math.abs(lat) < 1.4) continue; cyl(S, W(s, lat).x, R_(5.5, 7.6), W(s, lat).z, .02, R_(.2, .4), R_(1.2, 2.8), "#566a7a", 5); }   // つらら（いわ）
         for(let k = 0; k < 40; k++){ const s = R_(c0, c1), lat = (rnd() < .5 ? -1 : 1) * R_(3.2, 6.2), c = pick(["#6af0ff", "#b88aff", "#ff8ad8", "#8affc0"]), h = R_(.8, 2.6), p = W(s, lat); cyl(GL, p.x, 0, p.z, 0, R_(.2, .4), h, c, 5); cyl(GL, p.x + .3, 0, p.z + .2, 0, .2, h * .7, c, 5); }   // ひかる クリスタル
         for(let k = 0; k < 26; k++){ const s = R_(c0, c1), lat = (rnd() < .5 ? -1 : 1) * R_(2.8, 6), c = pick(["#6aa8ff", "#ff8ac8", "#8aff9a"]), p = W(s, lat); cyl(S, p.x, 0, p.z, .06, .09, R_(.5, 1.1), "#e8e0d0", 5); sph(GL, p.x, R_(.9, 1.4), p.z, R_(.3, .55), c, .6, 7); }   // ひかる きのこ
-        doll("sf_mouse", c0 + 26, 3.1, {y: .3, an: "peek", sc: 1.8, find: "ちいさな ねずみ"}); doll("sf_cat", c0 + 46, -3.4, {y: .3, an: "idle", sc: 1.3, find: "ほしの しっぽの ねこ"}); doll("sf_flufM", c0 + 36, -3.8, {an: "hop", sc: 1}); doll("sf_flufL", c0 + 58, 3.9, {an: "peek", sc: 1}); }
+        doll("sf_mouse", c0 + 26, 3.1, {y: .3, an: "peek", sc: 1.8, find: "小さな ねずみ"}); doll("sf_cat", c0 + 46, -3.4, {y: .3, an: "idle", sc: 1.3, find: "星の しっぽの猫"}); doll("sf_flufM", c0 + 36, -3.8, {an: "hop", sc: 1}); doll("sf_flufL", c0 + 58, 3.9, {an: "peek", sc: 1}); }
     // ---- ひろい サバンナ ----
     { const z = Z.savanna;
         for(let k = 0; k < 7; k++){ const s = z.s0 + 12 + k * 20, lat = (k % 2 ? 1 : -1) * R_(13, 20); cy_(S, s, lat, 0, 1.4, 2.0, 7.5, "#b8825a", 10); for(let q = 0; q < 5; q++){ const a = q / 5 * TAU, p = W(s, lat); box(S, p.x + Math.cos(a) * 1.8, 7.2, p.z + Math.sin(a) * 1.8, .5, 3.4, .5, "#9a6a46", a, .6, 0); sph(S, p.x + Math.cos(a) * 3.4, 10, p.z + Math.sin(a) * 3.4, 1.6, "#4aa040", .7, 7); } }   // バオバブ
@@ -222,7 +222,7 @@ export function buildStage(K){
         for(let k = 0; k < 120; k++){ const p = W(R_(z.s0 - 40, z.s1 + 40), R_(-60, 60)); sph(GL, p.x, R_(20, 70), p.z, R_(.3, .8), pick(["#ffffff", "#fff0b0", "#cfe4ff"]), 1, 4); }   // ほし
         { const p = W(z.s0 + 70, -40); sph(GL, p.x, 46, p.z, 9, "#fff4c8", 1, 12); sph(GL, p.x, 46, p.z, 12, "#ffe49a", 1, 10); }   // おつきさま
         for(let k = 0; k < 3; k++) for(let q = 0; q < 14; q++){ const p = W(z.s0 + 10 + q * 7 + k * 12, -30 + k * 18); box(GL, p.x, 30 + k * 6 + Math.sin(q * .6) * 4, p.z, 7.5, 3.6, .4, ["#5affb0", "#8a7aff", "#ff7ad8"][k], W(z.s0 + 10 + q * 7, 0).yaw, 0, 0); }   // オーロラ
-        [[8, 5.4, "sf_stag", "ほしじか"], [30, -6.2, "sf_stag", 0], [58, 6.0, "sf_stag", "ひかる ツノの しか"], [86, -5.4, "sf_stag", 0]].forEach(([s, lat, m, f], i) => doll(m, z.s0 + s, lat, {an: "dance", sc: 1.0 + i * .05, find: f}));
+        [[8, 5.4, "sf_stag", "ほしじか"], [30, -6.2, "sf_stag", 0], [58, 6.0, "sf_stag", "光る ツノの しか"], [86, -5.4, "sf_stag", 0]].forEach(([s, lat, m, f], i) => doll(m, z.s0 + s, lat, {an: "dance", sc: 1.0 + i * .05, find: f}));
         [[16, -5.0], [46, 5.6], [92, -5.0]].forEach(([s, lat], i) => doll("sf_cat", z.s0 + s, lat, {y: 0, an: i === 1 ? "dance" : "idle", sc: 1.3, find: i === 0 ? "ほしの ねこ" : i === 2 ? "ほしぞらの ねこ" : 0}));
         [[22, 8.5], [60, -9], [94, 9]].forEach(([s, lat], i) => doll("sf_cloudy", z.s0 + s, lat, {y: 3.4 + i, an: "float", sc: 1.15}));
         [[38, -4.2, "sf_flufL"], [70, 4.6, "sf_flufM"], [104, -4.6, "sf_flufL"]].forEach(([s, lat, m], i) => doll(m, z.s0 + s, lat, {an: "sleep", sc: 1.1})); }

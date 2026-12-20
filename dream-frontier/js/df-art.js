@@ -22,7 +22,18 @@ export function extraByHall(placed){
     for(const hall of Object.keys(SHEET_HALL)){ out[hall] = []; for(const sh of SHEET_HALL[hall]) for(const e of PK_INDEX[sh]){ const nm = pkName(sh, e[0]); if(!placed.has(nm)) out[hall].push(nm); } }
     return out;
 }
-const FLOOR_X = [-19.8, 19.8, -25.9, 25.9], FLOOR_ROWS = 11;
+const FLOOR_X = [-21.6, 21.6, -25.9, 25.9], FLOOR_ROWS = 11;   // 2026-12-20：内がわの 列を ±19.8 → ±21.6（ならぶ みちの ロープ・ターンと かさなって すりぬけて 見えた）
+// ならぶ みちと かさならない ように（ホールの 入口の みち：x=-24 を z=-9〜0 で たて／z=0 を x=-24〜-16 で よこ に あるく）。 みちから 3.4m いない の 絵は、よこへ ずらす
+// みちから よけて x=-28.2 の 列に あつまった 立て絵どうしが ちかすぎない ように、z を 1.3m 以上 あける（props：ホール1つぶん）
+export function spreadCol(props, ox, gap = 1.3){
+    const col = props.filter((p) => p.img.startsWith("pk/") && !p.y && Math.abs(p.x - (ox - 28.2)) < .05).sort((a, b) => a.z - b.z);
+    for(let i = 1; i < col.length; i++) if(col[i].z - col[i - 1].z < gap) col[i].z = col[i - 1].z + gap;
+}
+export function offPath(x, z){
+    if(Math.abs(x + 24) < 3.4 && z < 1.6)x = -28.2;
+    if(x > -27.4 && x < -14 && Math.abs(z) < 3.4) z = z >= 0 ? 3.8 : -3.8;
+    return [x, z];
+}
 function wallSlots(zFrom, zStep, nCol, skip){
     const rows = [.8, 2.7, 4.6, 6.5], out = [];
     for(let c = 0; c < nCol; c++){ const z = zFrom + zStep * c; if(skip && skip(z)) continue; for(const y of rows) out.push({z, y}); }
@@ -33,7 +44,7 @@ export function hallArt(has, ox, names, cz){
     const out = [], floor = [], wall = [];
     for(const nm of names){ if(!has(nm)) continue; (WIDE.has(sheetOf(nm)) || aspectOf(nm) > 1.45 ? wall : floor).push(nm); }
     while(floor.length > FLOOR_X.length * FLOOR_ROWS) wall.push(floor.pop());
-    floor.forEach((nm, j) => { const c = j % FLOOR_X.length, r = (j / FLOOR_X.length) | 0, a = aspectOf(nm), h = Math.min(2.1, 2.3 / Math.max(1, a)); out.push({img: nm, x: ox + FLOOR_X[c], y: 0, z: -9 + 2.9 * r + (c >> 1) * 1.1, h}); });
+    floor.forEach((nm, j) => { const c = j % FLOOR_X.length, r = (j / FLOOR_X.length) | 0, a = aspectOf(nm), h = Math.min(2.1, 2.3 / Math.max(1, a)); { const q = offPath(FLOOR_X[c], -9 + 2.9 * r + (c >> 1) * 1.1); out.push({img: nm, x: ox + q[0], y: 0, z: q[1], h}); } });
     const slots = wallSlots(-8.5, 2.35, 15, (z) => Math.abs(z - cz) < 4.6);
     wall.forEach((nm, k) => { const sl = slots[(k >> 1)]; if(!sl) return; const sx = k % 2 ? -1 : 1, a = aspectOf(nm), h = Math.min(1.7, 2.2 / Math.max(1, a)); out.push({img: nm, x: ox + sx * 30.1, y: sl.y, z: sl.z, h, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, two: true}); });
     return out;

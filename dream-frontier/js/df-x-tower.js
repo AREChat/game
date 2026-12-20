@@ -23,7 +23,7 @@ export const LB = [7000, 0, 7000];                 // ロビーの ばしょ（�
 const CAB_Z = 9.4;                                 // ロビーの エレベーターの ちゅうしん（LB から の z）
 // ---- いまの じかん：あさ 5〜10じ／ひる 10〜16じ／ゆうがた 16〜19じ／よる 19〜5じ ----
 export const SLOTS = {
-    morning: {jp: "あさ", ic: "🌅", fog: [.98, .8, .66], amb: [.78, .7, .66], sun: 1.15, sunc: [1, .82, .62], envk: .9, light: [.7, .7, .3], near: 70, far: 330, lamp: [1, .86, .55], voice: "tw_20", faces: ["😆", "😲"], bg: "#ffe9b8"},
+    morning: {jp: "朝", ic: "🌅", fog: [.98, .8, .66], amb: [.78, .7, .66], sun: 1.15, sunc: [1, .82, .62], envk: .9, light: [.7, .7, .3], near: 70, far: 330, lamp: [1, .86, .55], voice: "tw_20", faces: ["😆", "😲"], bg: "#ffe9b8"},
     day: {jp: "ひる", ic: "☀️", fog: [.6, .84, 1], amb: [.66, .7, .82], sun: 1.45, sunc: [1, .94, .82], envk: 1, light: [.4, .9, .4], near: 90, far: 360, lamp: [1, 1, .95], voice: "tw_21", faces: ["🤣", "😱"], bg: "#cdeaff"},
     evening: {jp: "ゆうがた", ic: "🌇", fog: [.98, .5, .36], amb: [.74, .46, .48], sun: .85, sunc: [1, .55, .32], envk: .55, light: [.8, .5, .2], near: 60, far: 320, lamp: [1, .66, .36], voice: "tw_22", faces: ["😍", "😨"], bg: "#ffc8a0"},
     night: {jp: "よる", ic: "🌃", fog: [.02, .035, .13], amb: [.055, .07, .16], sun: .32, sunc: [.5, .62, 1], envk: .03, pmin: .12, light: [.3, .6, .5], near: 80, far: 360, lamp: [.7, .78, 1], voice: "tw_23", faces: ["🥳", "😵"], bg: "#2a2a5a"}
@@ -38,10 +38,10 @@ const ALL = ["tw_00", "tw_01", "tw_02", "tw_03", "tw_04", "tw_05", "tw_06", "tw_
 
 // ---- きせつ（はる・なつ・あき・ふゆ）：ロビーの かざり・ふってくる もの・まどの そと・しゃしんの わく ----
 export const SEA = {
-    spring: {jp: "はる", ic: "🌸", tint: [1, .86, .92], k: .2, c1: [1, .72, .82], c2: [1, .92, .95], fall: "petal", bg: "#ffd3e2", ban: "はるの さくら まつり"},
-    summer: {jp: "なつ", ic: "🌻", tint: [.84, 1, 1.06], k: .18, c1: [1, .88, .3], c2: [.5, .95, 1], fall: "spark", bg: "#cfeaff", ban: "なつの ほしぞら まつり"},
-    autumn: {jp: "あき", ic: "🍁", tint: [1.06, .88, .7], k: .22, c1: [1, .55, .2], c2: [.9, .3, .15], fall: "leaf", bg: "#ffe9a8", ban: "あきの おつきみ"},
-    winter: {jp: "ふゆ", ic: "❄️", tint: [.86, .94, 1.08], k: .22, c1: [.9, .97, 1], c2: [.7, .85, 1], fall: "snow", bg: "#e6d8ff", ban: "ふゆの イルミネーション"}
+    spring: {jp: "春", ic: "🌸", tint: [1, .86, .92], k: .2, c1: [1, .72, .82], c2: [1, .92, .95], fall: "petal", bg: "#ffd3e2", ban: "春の さくら まつり"},
+    summer: {jp: "夏", ic: "🌻", tint: [.84, 1, 1.06], k: .18, c1: [1, .88, .3], c2: [.5, .95, 1], fall: "spark", bg: "#cfeaff", ban: "夏の星空まつり"},
+    autumn: {jp: "秋", ic: "🍁", tint: [1.06, .88, .7], k: .22, c1: [1, .55, .2], c2: [.9, .3, .15], fall: "leaf", bg: "#ffe9a8", ban: "秋の おつきみ"},
+    winter: {jp: "冬", ic: "❄️", tint: [.86, .94, 1.08], k: .22, c1: [.9, .97, 1], c2: [.7, .85, 1], fall: "snow", bg: "#e6d8ff", ban: "冬の イルミネーション"}
 };
 // ---- パターン（20しゅ＋クリスマス せんよう6しゅ・のるたびに ランダム）と 3分の じかんわりは df-x-tower-plan.js ----
 //   ・エレベーターの なかの のりじかんは 3分。 1かい → 100かい（てっぺん）→ ガクン → 100かいから 1かいへ らっか → フィナーレ。
@@ -132,14 +132,14 @@ export const tower = {
         stopVoices(R); preloadVoices(ALL.filter((k) => !/^tw_2/.test(k) || k === SLOTS[slot].voice));
         bodyOn("tower", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh xfl", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
-        R.h.skip = el("div", "xbtn xsk", "⏩ ナレーションを とばす（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
+        R.h.skip = el("div", "xbtn xsk", "⏩ プレーショーをスキップ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
         { const tk = () => { if(!R.skipReq && g.useTicket(() => (R.ph === "lobby" || R.ph === "walk") && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
         dropInit(r, R);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 55%,rgba(30,10,0,.55) 100%)"; r.appendChild(vg);
         g.lookYaw = 0; g.lookPitch = 0;
-        g.ui.toast("🔭 ほしぞら てんもんだい（" + SEA[R.sea].ic + SEA[R.sea].jp + "）へ ようこそ。 はぐるまを まわして みよう！", 3600);
+        g.ui.toast("🔭 星空天文台（" + SEA[R.sea].ic + SEA[R.sea].jp + "）へ ようこそ。 はぐるまを まわしてみよう！", 3600);
     },
     update(g, R, dt, inp){
         const a = R.a, T = R.t;
@@ -168,7 +168,7 @@ export const tower = {
         return {eye: [a.c[0] + (Math.random() - .5) * shk, y + 1.38 + (Math.random() - .5) * shk * .8, a.c[1] + 4.4], yaw: pan + g.lookYaw + (Math.random() - .5) * shk * .5, pitch: g.lookPitch - .1 * top - k * .08, roll: (Math.random() - .5) * shk * 1.2 + k * .04 * sn(E * 33), fov: (74 + k * 26 + clamp(vy / 14, 0, 1) * 9 + (E > TM.fall - .8 && E < TM.fall ? -3 : 0)) * pf};
     },
     dyn(g, R, D){ towerDyn(g, R, D); },
-    hud(R){ return TW_NAME + "  ほしぞら てんもんだい" + (R && R.slot ? "（" + SEA[R.sea].jp + "・" + SLOTS[R.slot].jp + "）" : ""); },
+    hud(R){ return TW_NAME + "  星空天文台" + (R && R.slot ? "（" + SEA[R.sea].jp + "・" + SLOTS[R.slot].jp + "）" : ""); },
     end(g, R){ dropReset(R); stopVoices(R); capHide(); clearRoot(); bodyOn("tower", false); }
 };
 
@@ -229,11 +229,11 @@ function runCue(g, R, c, E){
     if(k === "gifts") g.sfx("pop");
 }
 // ---- うごきの ばめん（のぼる・おちる・カチッ・ガクン）の こうか ----
-const BOOM_UP = ["ぐんぐん のぼる！", "ビューン！", "ロケット はっしゃ！", "うえへ うえへ！", "ぐいーん！"];
+const BOOM_UP = ["ぐんぐん のぼる！", "ビューン！", "ロケット はっしゃ！", "上へ上へ！", "ぐいーん！"];
 const BOOM_STEP = ["ガシャン！", "ドーン！", "ピカーン！", "ズバーン！", "カッ！", "バシーン！", "キラーン！"];
-const BOOM_FLAP = ["バタバタ！ とびらが ばたばた！", "ひらいて しまって ひらいて…！", "かぜが ふきこむ！", "とびらが とまらない！", "ばたん！ ばたん！", "おちながら ぱかぱか！"];
+const BOOM_FLAP = ["バタバタ！ 扉が ばたばた！", "開いて しまって開いて…！", "風が ふきこむ！", "扉が とまらない！", "ばたん！ ばたん！", "おちながら ぱかぱか！"];
 const pk2 = (a, k) => a[k % a.length];
-const BOOM_DN = ["ストーン！", "おちる おちる！", "ヒュルルル！", "ふわっ…ストン！", "すとーん！"];
+const BOOM_DN = ["ストーン！", "落ちる落ちる！", "ヒュルルル！", "ふわっ…ストン！", "すとーん！"];
 function evStart(g, R, q, i){
     const span = Math.abs(q.b - q.a), big = span >= 35, pk = (a) => a[(i * 7 + (R.pat | 0)) % a.length];
     if(q.k === "rush"){ g.sfx("whoosh"); R.shk = Math.max(R.shk, big ? .55 : .3); if(big){ fxFlash(.18, "#fff6d0"); fxBoom(pk(BOOM_UP), .9); for(let j = 0; j < 3; j++) R.fw.push({t: g.t, az: (Math.random() - .5) * 2.6, el: .15 + Math.random() * .5, c: [[1, .85, .3], [.4, .9, 1], [1, .4, .7]][j], rad: 110 + Math.random() * 60}); } R.light = Math.max(R.light, .6); }
@@ -262,7 +262,7 @@ function startCar(g, R, a){
     R.cues = planShow(R.P, TM, R.xmas, (Math.random() * 1e6) | 0); R.ci = 0; R.act = []; R.thq = []; R.bolt = null; R.fw = [];
     if(R.h && R.h.skip) R.h.skip.style.display = "none";
     R.ph = "car"; R.tw.ph = "car"; R.e0 = R.t; R.E = 0; R.A.env = "tower_cur"; setSlotEnv(R); R.F = {}; R.vq = []; R.pa = true; g.lookYaw = 0; g.lookPitch = 0; R.shk = .6;
-    preloadVoices([]); g.ui.toast("🛗 ほしぞら てんもんだい ごじょうしゃ ありがとう ございます（のりじかん 3ふん）", 3000);
+    preloadVoices([]); g.ui.toast("🛗 星空天文台ごじょうしゃ ありがとう ございます（のりじかん 3分）", 3000);
 }
 
 // ---------------------------------------------------------------------------------
@@ -289,9 +289,9 @@ function carStep(g, R, a, dt, T){
         at(q.t, "e" + i, () => evStart(g, R, q, i));
         if(q.k === "rush" && Math.abs(q.b - q.a) >= 35) at(q.t1 - .05, "ea" + i, () => evArrive(g, R, q, i));
     });
-    at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100かい！ てっぺん！", 1.8); });
+    at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100回！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
-    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の ほしぞら てんもんだい！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : "⚡ ") + P.n, 3000); });
+    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : "⚡ ") + P.n, 3000); });
     if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
     at(TM.warn, "v12", () => { say(g, R, "tw_12"); g.sfx("alarm"); R.flick = 1; });
     at(TM.close, "cl", () => { g.sfx("door"); g.sfx("alarm"); R.shk = .6; });
@@ -306,7 +306,7 @@ function carStep(g, R, a, dt, T){
     TM.drops.forEach((dd, i) => at(dd.t, "d" + i, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(i % 2 ? "ガクン！！" : "ガクン！", 1.0); }));
     at(TM.shout, "v30", () => { say(g, R, "tw_30"); });
     at(TM.fall - .6, "wk", () => { g.sfx("alarm"); R.flick = 1; });
-    at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("100かい から 1かい へ！！", 1.8); });
+    at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("100回から 1回へ！！", 1.8); });
     at(TM.fall + .25, "v13", () => say(g, R, "tw_13", {pri: 0}));
     if(TM.hang){
         at(TM.hangT0, "hg", () => { g.sfx("crash"); g.sfx("alarm"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom(TM.hang + "かいで ガクン！ ひっかかった！？", 1.6); });
@@ -351,12 +351,12 @@ function carStep(g, R, a, dt, T){
 
 function hudTick(g, R, a){
     const S = SLOTS[R.slot];
-    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 ほしぞら てんもんだい　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + (R.xmas ? " 🎄" : "") + "</span>";
+    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 星空天文台　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + (R.xmas ? " 🎄" : "") + "</span>";
     if(R.ph === "car"){
         const E = R.E, y = yAt(E, a, R.P), fl = floorOf(y, a), left = Math.max(0, Math.ceil(TM.end - E)), mm = Math.floor(left / 60), ss = ("0" + (left % 60)).slice(-2);
         const falling = E >= TM.fall - .1 && E < TM.landStart + 1, vyH = (yAt(E + .06, a, R.P) - yAt(E - .06, a, R.P)) / .12 / ((a.H - a.y0) / 99);
         R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "かい／100" + (fl >= 100 && E >= TM.top && E < TM.lkEnd ? " ★てっぺん" : falling || vyH < -6 ? " ↓" : vyH > 6 ? " ↑" : "") + "　⏱ " + mm + ":" + ss + "</span>";
-        R.h.hint.innerHTML = E > TM.drops[0].t - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.lkEnd ? "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>" : "";
+        R.h.hint.innerHTML = E > TM.drops[0].t - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.lkEnd ? "<span class='xpill'>まわりを みわたしてみよう（指で みまわせる）</span>" : "";
     } else {
         R.h.fl.innerHTML = "<span class='xpill'>" + (R.turns >= 2 ? "⚙️⚙️" : R.turns === 1 ? "⚙️▫️" : "▫️▫️") + "</span>";
         R.h.hint.innerHTML = R.canTurn ? "<span class='xpill' style='border-color:#ffd86a;animation:none'>⚙️ A ボタン：はぐるまを まわす！（" + (R.turns + 1) + "/2）</span>" : R.turns >= 2 ? "" : "<span class='xpill'>…ナレーションを きこう</span>";

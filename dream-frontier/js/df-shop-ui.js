@@ -16,9 +16,9 @@ function render(g, s, msg){
     const tried = triedOf(sv, s), all = s.items.length;
     const rows = s.items.map((it) => {
         const n = rec[it.id] || 0, price = priceOf(s, it, d), sale = pick === it.id, own = toy && n > 0;
-        const tag = sale ? "<span class='shTag'>⭐ きょうの おすすめ 2わりびき</span>" : "";
+        const tag = sale ? "<span class='shTag'>⭐ 今日の おすすめ 2わりびき</span>" : "";
         const state = toy ? (own ? "<span class='shOwn'>✓ もっている</span>" : "") : (n ? "<span class='shOwn'>✓ たべた ×" + n + "</span>" : "");
-        const btn = own ? "<button type='button' class='shBuy shPlay' data-play='" + it.id + "'>あそぶ</button>"
+        const btn = own ? "<button type='button' class='shBuy shPlay' data-play='" + it.id + "'>遊ぶ</button>"
             : "<button type='button' class='shBuy' data-buy='" + it.id + "'" + (sv.coins < price && !g.unlimited() ? " disabled" : "") + ">" + (toy ? "かう" : "たべる") + "　" + (sale ? "<s>" + it.p + "</s> " : "") + price + "円</button>";
         return "<li class='shIt'><span class='shE'>" + it.e + "</span><div class='shT'><b>" + esc(it.n) + "</b>" + tag + state + "<small>" + esc(it.d) + "</small></div>" + btn + (own && !toy ? "" : "") + "</li>";
     }).join("");

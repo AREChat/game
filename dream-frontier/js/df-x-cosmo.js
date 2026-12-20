@@ -38,7 +38,7 @@ const PAL = [
 ];
 const FOGK = .72;      // そらの あかるさ（いろは そのまま）
 const KIND_EMO = {slalom: "🌠", ring: "💫", nebula: "🌌", comet: "☄️", dogfight: "🚀", trench: "🛸", gates: "🎯", wormhole: "🌀", blackhole: "🕳️", junkyard: "🛠️", whales: "🐋", candy: "🍭", lava: "🌋", iceCanyon: "❄️", bazaar: "🏮", meteors: "🪨", parade: "🎈", station: "🛰️", sun: "☀️", garden: "🌸"};
-const SKY_NAMES = ["オーロラ", "おおきな たいよう", "リングの わくせい", "いなずま あらし", "うずまき ぎんが"];
+const SKY_NAMES = ["オーロラ", "大きな太陽", "リングの惑星", "いなずま あらし", "うずまき銀河"];
 const BOOM = ["きらきら！", "わーい！", "すごーい！", "ぴかーっ！", "どどーん！", "ひゅーっ！"];
 const hex = (c) => "#" + [0, 1, 2].map((i) => Math.round(clamp(c[i], 0, 1) * 255).toString(16).padStart(2, "0")).join("");
 const rgba = (c, a) => "rgba(" + [0, 1, 2].map((i) => Math.round(clamp(c[i], 0, 1) * 255)).join(",") + "," + a + ")";
@@ -216,7 +216,7 @@ function dynAll(g, R, D){
 // ---------- のりこみ まえ：かくのうこ → カウントダウン → だいはっしん → ワープ（2026-12-16）----------
 function preStep(g, R, dt, inp){
     const P = R.pre, X = CS3.X; P.t += dt; const t = P.t;
-    if(!P.act0 && !inp.act) P.act0 = 1; if(P.act0 && inp.act && t > 1.5) R.skipReq = true;   // A／E の おしっぱなしで かってに とばさない
+    if(!P.act0 && !inp.act) P.act0 = 1; if(P.act0 && inp.act && t > 1.5){ R.skipReq = true; if(g && g._wk) g._wk.skip = true; }   // A／E の おしっぱなしで かってに とばさない
     if(R.skipReq){ R.skipReq = false; stopVoices(R); return finishPre(g, R, true); }
     for(const q of P.Q){ if(!q.f && t >= q.t){ q.f = 1; if(t - q.t < .8){ const L = X[q.k]; speak(g, R, "cs3_x_" + q.k, L[0], L[1], L[2], false, {keep: true}); } } }
     if(!P.lk && t >= P.tLock){ P.lk = 1; g.sfx("crash"); cabinShake(R.cab, .9); }
@@ -228,7 +228,7 @@ function preStep(g, R, dt, inp){
     if(sp > .2) cabinShake(R.cab, .12 + .22 * sp);
     drawHangar(R.pctx, 800, 450, {t, door, scroll: P.scroll, speed: sp, red, wave: 0});
     const wk = clamp((t - P.tWarp) / (P.dur - P.tWarp), 0, 1); if(wk > .005){ R.h.warp.style.opacity = "1"; drawWarp(R.wctx, 480, 270, ease(wk), t, [.7, .55, 1]); if(!P.wp){ P.wp = 1; g.sfx("warp"); } }
-    R.h.hint.innerHTML = "<span class='xpill'>しゅっぱつ まえ…　⏩：とばす　Fn：おりる</span>"; R.h.top.innerHTML = "<span class='xpill'>🛰️ コスモ・シャトル　かくのうこ</span>";
+    R.h.hint.innerHTML = "<span class='xpill'>出発前…　⏩：とばす　Fn：おりる</span>"; R.h.top.innerHTML = "<span class='xpill'>🛰️ コスモ・シャトル　かくのうこ</span>";
     cabinTick(R.cab, g.t, dt, R.cap && g.t < R.cap.until ? R.cap.who : ""); capShow(R, g);
     if(t >= P.dur) finishPre(g, R, false);
 }
@@ -239,7 +239,7 @@ function finishPre(g, R, skipped){
 // ---------- おわり：うちゅうこうへ ちゃくりく → ロボたちが おむかえ → きゃくしつの あかりが つく ----------
 function arrStep(g, R, dt, inp){
     const A = R.arr, X = CS3.X; A.t += dt; const t = A.t, k = clamp((t - .6) / 6.6, 0, 1);
-    if(!A.on){ A.on = 1; R.h.card.style.display = "none"; R.h.shk.innerHTML = ""; R.h.pre.style.display = "block"; R.h.warp.style.opacity = "0"; R.h.skip.style.display = ""; R.h.skip.textContent = "⏩ おわる"; R.h.top.innerHTML = ""; R.h.hint.innerHTML = "<span class='xpill'>うちゅうこうに ちゃくりく…</span>"; A.v = [["ar0", 1.2], ["ar1", 7.5], ["ar2", 9.8]]; }
+    if(!A.on){ A.on = 1; R.h.card.style.display = "none"; R.h.shk.innerHTML = ""; R.h.pre.style.display = "block"; R.h.warp.style.opacity = "0"; R.h.skip.style.display = ""; R.h.skip.textContent = "⏩ 終わる"; R.h.top.innerHTML = ""; R.h.hint.innerHTML = "<span class='xpill'>うちゅうこうに着陸…</span>"; A.v = [["ar0", 1.2], ["ar1", 7.5], ["ar2", 9.8]]; }
     if(R.skipReq){ R.skipReq = false; stopVoices(R); if(!A.end){ A.end = 1; g.endRide(true, true); } return; }
     for(const q of A.v){ if(!q[2] && t >= q[1]){ q[2] = 1; const L = X[q[0]]; speak(g, R, "cs3_x_" + q[0], L[0], L[1], L[2], false, {keep: true}); } }
     const wv = ease(clamp((t - 7.6) / 1.2, 0, 1));
@@ -353,7 +353,7 @@ export const cosmo = {
           const pre = document.createElement("canvas"); pre.className = "dfpre"; pre.width = 800; pre.height = 450; r.insertBefore(pre, r.firstChild); R.h.pre = pre; R.pctx = pre.getContext("2d");
           const wp = document.createElement("canvas"); wp.className = "dfwarp"; wp.width = 480; wp.height = 270; r.insertBefore(wp, pre.nextSibling); R.h.warp = wp; R.wctx = wp.getContext("2d");
           const cnt = el("div", "", "", "position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(60px,20vmin,170px);color:#fff;text-shadow:0 0 24px #7ad8ff,0 0 60px #3a8aff,0 5px 0 rgba(0,0,0,.5);pointer-events:none;z-index:3;opacity:0"); r.appendChild(cnt); R.h.cnt = cnt;
-          const sk = el("div", "dfskip", "⏩ とばす"); const tk = () => { R.skipReq = true; }; sk.addEventListener("click", tk); sk.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); r.appendChild(sk); R.h.skip = sk;
+          const sk = el("div", "dfskip", "⏩ とばす"); const tk = () => { R.skipReq = true; if(g && g._wk) g._wk.skip = true; }; sk.addEventListener("click", tk); sk.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); r.appendChild(sk); R.h.skip = sk;
           const cb = el("div", "dfcabbtn", on ? "🪟 きゃくしつ：オン" : "🪟 きゃくしつ：オフ"); const tg = () => { R.cabOn = !(R.cabOn !== false); g.sv.cosCab = R.cabOn ? 1 : 0; cabinShow(R.cab, R.cabOn); cb.textContent = R.cabOn ? "🪟 きゃくしつ：オン" : "🪟 きゃくしつ：オフ"; }; R.cabOn = on;
           cb.addEventListener("click", tg); cb.addEventListener("touchstart", (e) => { tg(); e.preventDefault(); }, {passive: false}); r.appendChild(cb); R.h.cabBtn = cb;
           // のりこみ まえの かくのうこ：1・2かいめは ぜんぶ、3かいめからは「ロックから」の みじかい ばん（とばす ボタンも ある）
@@ -364,7 +364,7 @@ export const cosmo = {
           R.pre = {t: t0, Q, tLock: Q[4].t + 3.1, tCount, tGo, tWarp, dur: tWarp + 2.3, scroll: 0, sp: 0, n: -1, lk: short ? 1 : 0};
           g.sv.cosPre = (g.sv.cosPre | 0) + 1; blk.style.opacity = "0"; }
         R.A.env = "cos3_cur"; R.A.music = "cosmo"; ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace));
-        g.ui.toast(P.ic + " " + P.name + "　" + P.n + "シーンの たび、しゅっぱつ！", 3600);   // 画面の はばが せまくても HUD に かさならない みじかさ
+        g.ui.toast(P.ic + " " + P.name + "　" + P.n + "シーンの たび、出発！", 3600);   // 画面の はばが せまくても HUD に かさならない みじかさ
         enter(g, R, 0);
     },
     update(g, R, dt, inp){

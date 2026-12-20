@@ -30,7 +30,7 @@ export const SEC = [], LF = {};
 }
 export const XE = SEC[SEC.length - 1].x1;
 export const sec = (k) => SEC.find((s) => s.k === k);
-export const NAMES = {sta: "バードスプラッシュの のりば", gate: "ふきだしの もん", meadow: "とうこうの もり", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの うみ", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "よるの まち", cave: "しょうこの ほらあな", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（いちばん たかい！）", fin: "なかよしの おまつり", exit: "でぐち", lift4: "いいねの トンネル", lift5: "スタンプの ひろば", lift6: "ほしぞらの ライブかい", lift7: "ひかりの フォト ギャラリー"};
+export const NAMES = {sta: "バードスプラッシュの乗り場", gate: "ふきだしの もん", meadow: "とうこうの森", snow: "チャレンジの ゆきやま", desert: "フォロワーの オアシス", sea: "いいねの海", story: "アカリの おうち", lift1: "のぼり ①（ばくはつ！）", chase: "夜の まち", cave: "しょうこの洞穴", lift2: "のぼり ②（しんじつへ）", thorn: "ぜんこう しゅうかい", lift3: "のぼり ③（一番高い！）", fin: "なかよしの おまつり", exit: "出口", lift4: "いいねの トンネル", lift5: "スタンプの広場", lift6: "星空の ライブかい", lift7: "光の フォト ギャラリー"};
 export function secAt(x){ for(const s of SEC) if(x < s.x1) return s; return SEC[SEC.length - 1]; }
 // ふつうの ゾーンの なかで「どの ゾーンの なかま」か（空・霧の いろの もと）
 export const LOOK = {sta: "day", gate: "day", meadow: "day", snow: "snow", desert: "desert", sea: "sea", story: "day", lift1: "day", chase: "night", cave: "cave", lift2: "day", thorn: "hall", lift3: "sky", fin: "dusk", exit: "dusk", lift4: "heart", lift5: "mint", lift6: "live", lift7: "gallery"};

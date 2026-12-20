@@ -38,7 +38,7 @@ export const ghostPre = {
         stopVoices(R); preloadVoices(R.seq);
         bodyOn("ghostpre", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"), fl: el("div", "xh", "", "right:12px;top:94px;font-size:clamp(12px,3vw,20px);text-align:right")};
-        R.h.skip = el("div", "xbtn xsk", "⏩ ナレーションを とばす（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
+        R.h.skip = el("div", "xbtn xsk", "⏩ プレーショーをスキップ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
         { const tk = () => { if(!R.skipReq && g.useTicket(() => R.preshow && !R.xmEnd && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
@@ -76,8 +76,8 @@ export const ghostPre = {
         // ---- ひょうじ ----
         const S = SEASONS[R.sea];
         R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #b8f0e0;box-shadow:0 0 14px rgba(150,255,220,.6)'>" + S.ic + " ゴースト・ギャラリー" + (R.sea === "normal" ? "" : "　" + R.th.name) + "</span>";
-        R.h.fl.innerHTML = P.stretch > 0 && P.stretch < 1 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🛗 エレベーターが おりて います…</span>" : "";
-        R.h.hint.innerHTML = P.dark > .5 ? "<span class='xpill'>…</span>" : "<span class='xpill'>まわりを みわたして みよう（ゆびで みまわせる）</span>";
+        R.h.fl.innerHTML = P.stretch > 0 && P.stretch < 1 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🛗 エレベーターが降りて います…</span>" : "";
+        R.h.hint.innerHTML = P.dark > .5 ? "<span class='xpill'>…</span>" : "<span class='xpill'>まわりを みわたしてみよう（指で みまわせる）</span>";
         capShow(R, g);
         if(fin > .9 && !R.xmEnd){ R.xmEnd = true; endPre(g, R); }
     },

@@ -35,7 +35,7 @@ export class UI{
     // 瞬間移動：行き先（すべてのアトラクションの 入口）を えらぶ
     showTeleport(g, go){
         const groups = {}; g.tpList().forEach((a) => { (groups[a.area] = groups[a.area] || []).push(a); });
-        let h = "<h2>🌀 瞬間移動</h2><p class='hint'>行き先を えらぶと、そのアトラクションの 入口まで 一しゅんで とぶよ。（✓＝スタンプ ずみ）</p><div class='tp'>";
+        let h = "<h2>🌀 瞬間移動</h2><p class='hint'>行き先を選ぶと、そのアトラクションの入口まで一しゅんで とぶよ。（✓＝スタンプ ずみ）</p><div class='tp'>";
         Object.keys(AREA_NAMES).forEach((k) => {
             if(!groups[k]) return;
             h += "<h3>" + AREA_NAMES[k] + "</h3><div class='tpg'>" + groups[k].map((a) => "<button type='button' data-tp='" + a.id + "'>" + (closedOf(a) ? "🚧 " : (g.sv.stamps[a.id] ? "✓ " : "")) + a.n + (closedOf(a) ? "（" + closedOf(a).kind + "）" : "") + "</button>").join("") + "</div>";
@@ -46,7 +46,7 @@ export class UI{
     showStamps(g){
         const STAMPIMG = {cheese: "cheese_stamp", cosmo: "cos_stamp"}, CARDIMG = {cheese: "cheese_card", cosmo: "cos_card"};
         const rows = SHOWN.filter((a) => a.kind !== "show").map((a) => "<li class='" + (g.sv.stamps[a.id] ? "got" : "") + "'><b>" + (medalUrl(a.id) ? "<img src='" + medalUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;" + (g.sv.stamps[a.id] ? "" : "filter:grayscale(1) opacity(.4)") + "'>" + (g.sv.stamps[a.id] && inkUrl(a.id) ? "<img src='" + inkUrl(a.id) + "' alt='' style='height:2.1em;vertical-align:middle;margin-left:2px'>" : "") : (g.sv.stamps[a.id] ? "🏅" : "⬜")) + " " + a.n + (closedOf(a) ? " 🚧 " + closedOf(a).text : "") + "</b><small>" + AREA_NAMES[a.area] + " ／ " + a.desc + "</small>" + (CARDIMG[a.id] ? "<img src='img/bld/" + CARDIMG[a.id] + ".webp' alt='' style='width:100%;max-width:320px;border-radius:10px;margin-top:4px'>" : "") + "</li>").join("");
-        this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>ぜんぶ そろえると「全制覇しょうめいしょ」が もらえるよ。</p><p><button id='dfAlbumBtn' class='btn'>📖 ずかんを ひらく</button></p>");
+        this.open("<h2>スタンプちょう　" + g.count() + " / " + STAMPS.length + "</h2><ul class='stamps'>" + rows + "</ul><p class='hint'>全部そろえると「全制覇しょうめいしょ」が もらえるよ。</p><p><button id='dfAlbumBtn' class='btn'>📖 ずかんを開く</button></p>");
         { const bt = this.el.modal.querySelector("#dfAlbumBtn"); if(bt) bt.onclick = () => openAlbum(this, g); }
     }
     // まち時間ひょう：いまの まち時間・きょうの うごき・導入（2026-11-26）いらいの へいきん・あなたの きろく
@@ -60,17 +60,17 @@ export class UI{
         const best = rows.filter((r) => r.w >= 0).slice(0, 3).map((r) => r.a.n.replace(/・/g, "")).join("・");
         const tr = rows.map((r) => { const [m, col] = mood(r.w), my = r.my; return "<tr><td style='text-align:left'><b>" + r.a.n + "</b></td><td style='color:" + col + ";font-weight:900'>" + (r.w > 0 ? r.w + "ふん" : "0") + "<br><small>" + m + (jokeNote(r.w) ? "<br>" + jokeNote(r.w) : "") + "</small></td><td style='letter-spacing:1px;color:#ffd27a'>" + bar(r.c) + "</td><td>" + Math.round(r.h.avg) + "ふん<br><small>さいだい " + r.h.max + "</small></td><td>" + (my ? my.n + "かい<br><small>へいきん " + Math.round(my.sum / my.n) + "ふん／さいご " + my.last + "</small>" : "<small>まだ</small>") + "</td></tr>"; }).join("");
         const btn = (k, t) => "<button data-s='" + k + "' style='margin:2px;padding:4px 10px" + (sort === k ? ";outline:2px solid #ffd27a" : "") + "'>" + t + "</button>";
-        this.open("<h2>⏱ まち時間ひょう</h2><p class='hint'>" + fmtDate(now) + (ok ? "" : "<br>（2026年11月26日から はじまります。いまは まち時間は ありません）") + "</p>"
-            + "<p style='margin:4px 0'><b>いま 公園ぜんたいの へいきん：" + nowAvg + "ふん</b>　／　導入（2026-11-26）いらい " + days + "日ぶんの へいきん：<b>" + allAvg + "ふん</b></p>"
-            + "<p style='margin:4px 0'>いま いちばん すいている：" + best + "　／　あなたの きろく：ならんだ " + mn + "かい、へいきん " + (mn ? Math.round(ms / mn) : 0) + "ふん</p>"
+        this.open("<h2>⏱ まち時間ひょう</h2><p class='hint'>" + fmtDate(now) + (ok ? "" : "<br>（2026年11月26日から はじまります。今は まち時間は ありません）") + "</p>"
+            + "<p style='margin:4px 0'><b>今公園ぜんたいの へいきん：" + nowAvg + "ふん</b>　／　導入（2026-11-26）いらい " + days + "日ぶんの へいきん：<b>" + allAvg + "ふん</b></p>"
+            + "<p style='margin:4px 0'>今一番すいている：" + best + "　／　あなたの きろく：ならんだ " + mn + "かい、へいきん " + (mn ? Math.round(ms / mn) : 0) + "ふん</p>"
             + "<div>" + btn("wait", "まち時間の みじかい じゅん") + btn("name", "アトラクション じゅん") + btn("me", "あなたの きろく じゅん") + "</div>"
-            + "<div style='max-height:46vh;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:clamp(11px,2.3vw,14px);text-align:center'><thead><tr><th style='text-align:left'>アトラクション</th><th>いま</th><th>きょうの うごき<br><small>" + OPEN_H + "じ→23じ</small></th><th>導入いらい<br><small>へいきん</small></th><th>あなたの きろく</th></tr></thead><tbody>" + tr + "</tbody></table></div>"
-            + "<p class='hint'>アトラクションは 24時間 やっています。まち時間は プレーショーの じかんも ふくめて、にんきの アトラクションが 6ふん、ふつうが 3ふん。平日の 夜21じ〜朝9じと、土日の 夜20じ〜朝8じは 0ふんです。キューラインでは「時短チケット」（10万円。ぜんぶ ☑で むせいげん）で とばせます。</p>");
+            + "<div style='max-height:46vh;overflow:auto'><table style='width:100%;border-collapse:collapse;font-size:clamp(11px,2.3vw,14px);text-align:center'><thead><tr><th style='text-align:left'>アトラクション</th><th>今</th><th>今日の うごき<br><small>" + OPEN_H + "じ→23じ</small></th><th>導入いらい<br><small>へいきん</small></th><th>あなたの きろく</th></tr></thead><tbody>" + tr + "</tbody></table></div>"
+            + "<p class='hint'>アトラクションは 24時間やっています。まち時間は プレーショーの時間も ふくめて、にんきの アトラクションが 6分、普通が 3分。待ち時間・プレーショー・乗り物を全部スキップしないと 5万円、☑の ない アトラクションに初めて乗ると 5万円もらえます。平日の夜21じ〜朝9じと、土日の夜20じ〜朝8じは 0ふんです。キューラインでは「時短チケット」で とばせます：ぜんぶの アトラクションを ☑（全制覇）して 100万円を もらうと つかえて、アトラクションごとに 1回目だけ 10万円・2回目から無料です。</p>");
         this.el.modal.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => this.showWaits(g, b.dataset.s));
     }
     cert(g){
         const name = (new URLSearchParams(location.search).get("name")) || "あなた"; const d = new Date(); const ds = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
-        this.open("<div class='cert'><div class='ct'>全制覇しょうめいしょ</div><p class='cn'>" + name.replace(/[<>&]/g, "") + " さま</p><p>ドリーム・フロンティアの アトラクション ぜんぶ（" + STAMPS.length + "こ）を 制覇しました。<br>ここに その ゆうきと すきな きもちを たたえます。</p><p class='cd'>" + ds + "　ドリーム・フロンティア</p><div class='are'>A R E</div></div>", () => this.toast("ふんすいの うえで「A R E」が かがやいている…"));
+        this.open("<div class='cert'><div class='ct'>全制覇しょうめいしょ</div><p class='cn'>" + name.replace(/[<>&]/g, "") + " さま</p><p>ドリーム・フロンティアの アトラクション全部（" + STAMPS.length + "こ）を制覇しました。<br>ここに その ゆうきと すきな気持ちを たたえます。</p><p class='cd'>" + ds + "　ドリーム・フロンティア</p><div class='are'>A R E</div></div>", () => this.toast("噴水の上で「A R E」が かがやいている…"));
     }
     keypad(check){
         let v = ""; this.open("<h2>きんこ</h2><div id='kpv' class='kpv'>_ _ _</div><div class='kp'>" + [1, 2, 3, 4, 5, 6, 7, 8, 9, "←", 0, "OK"].map((k) => "<button data-k='" + k + "'>" + k + "</button>").join("") + "</div><p class='hint'>3けたの ばんごう。 やかたの てがかりを おもいだそう。</p>");
@@ -78,12 +78,12 @@ export class UI{
         this.el.modal.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { const k = b.dataset.k; if(k === "←") v = v.slice(0, -1); else if(k === "OK"){ if(v.length === 3){ const ok = check(v); if(ok){ this.close(); return; } else { v = ""; } } } else if(v.length < 3) v += k; upd(); });
     }
     menu(g, cb){
-        this.open("<h2>メニュー</h2><div class='mn'><button data-m='stamps'>🏅 スタンプちょう</button><button data-m='waits'>⏱ まち時間ひょう</button><button data-m='pystats'>📊 らいえん分析（Python）</button><button data-m='help'>🎮 そうさ せつめい</button><button data-m='snd'>🔊 おと：" + (cb.sndOn() ? "ON" : "OFF") + "</button><button data-m='bgms'>🎼 BGM：" + cb.bgmStyleLabel() + "</button><button data-m='q'>🖼 がしつ：" + cb.quality() + "</button><button data-m='diag'>🛠 しんだん（おかしい時）</button><button data-m='save'>💾 セーブ</button><button data-m='reset'>🗑 はじめから</button>" + (cb.back ? "<button data-m='back'>↩ ARE QUEST 2 に もどる</button>" : "") + "</div><p class='hint'>ひょうじ中の えんじん：" + cb.engine() + "</p>");
+        this.open("<h2>メニュー</h2><div class='mn'><button data-m='stamps'>🏅 スタンプちょう</button><button data-m='waits'>⏱ まち時間ひょう</button><button data-m='pystats'>📊 らいえん分析（Python）</button><button data-m='help'>🎮 そうさ説明</button><button data-m='snd'>🔊 おと：" + (cb.sndOn() ? "ON" : "OFF") + "</button><button data-m='bgms'>🎼 BGM：" + cb.bgmStyleLabel() + "</button><button data-m='q'>🖼 がしつ：" + cb.quality() + "</button><button data-m='diag'>🛠 しんだん（おかしい時）</button><button data-m='save'>💾 セーブ</button><button data-m='reset'>🗑 はじめから</button>" + (cb.back ? "<button data-m='back'>↩ ARE QUEST 2 に もどる</button>" : "") + "</div><p class='hint'>ひょうじ中の えんじん：" + cb.engine() + "</p>");
         this.el.modal.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { const m = b.dataset.m; this.close(); cb[m] && cb[m](); });
     }
-    help(){ this.open("<h2>そうさ せつめい</h2><ul class='help'><li><b>T</b>（または 🌀ボタン）瞬間移動：行き先を えらぶと 入口まで とぶ／<b>P</b>（または ▶ボタン）自動：瞬間移動で つぎつぎ アトラクションに のってくれる</li><li>PC：<b>W A S D</b> いどう／<b>マウス</b> 視点（クリックで ロック）／<b>Shift</b> はしる</li><li><b>E</b>（または Space）しらべる・のる・はなす・はっしゃ</li><li>のりもの中：<b>Q</b> or <b>Fn</b> で おりる／<b>マウス</b> で まわりを みる</li><li>スカイ・ライナー：<b>W</b> かそく ／<b>S</b> ブレーキ。バルーン：<b>W S</b> で たかさ。</li><li><b>Fn / M</b> メニュー</li><li>スマホ：左の スティック いどう／画面ドラッグ 視点／右の ボタン</li></ul>"); }
+    help(){ this.open("<h2>そうさ説明</h2><ul class='help'><li><b>T</b>（または 🌀ボタン）瞬間移動：行き先を選ぶと入口まで とぶ／<b>P</b>（または ▶ボタン）自動：瞬間移動で つぎつぎ アトラクションに のってくれる</li><li>PC：<b>W A S D</b> いどう／<b>マウス</b> 視点（クリックで ロック）／<b>Shift</b> はしる</li><li><b>E</b>（または Space）しらべる・乗る・話す・はっしゃ</li><li>のりもの中：<b>Q</b> or <b>Fn</b> で おりる／<b>マウス</b> で まわりを見る</li><li>スカイ・ライナー：<b>W</b> かそく ／<b>S</b> ブレーキ。バルーン：<b>W S</b> で たかさ。</li><li><b>Fn / M</b> メニュー</li><li>スマホ：左の スティック いどう／画面ドラッグ視点／右の ボタン</li></ul>"); }
     // のりもの
-    rideStart(a){ document.body.classList.add("riding"); this.el.ride.classList.add("on"); this.el.rideName.textContent = a.n; this.el.frame.className = "veh-" + (a.vehicle || a.kind || a.mode || ""); this.fade(); this.toast(a.n + "！  （Q / Fn で おりる）", 2600); }
+    rideStart(a){ document.body.classList.add("riding"); this.el.ride.classList.add("on"); this.el.rideName.textContent = a.n; this.el.frame.className = "veh-" + (a.vehicle || a.kind || a.mode || ""); this.fade(); this.toast(a.n + "！  （Q / Fn で降りる）", 2600); }
     rideSet(R, a){ if(R.xm){ this.el.rideInfo.textContent = R.xm.hud ? R.xm.hud(R) : ""; return; } if(a.kind === "coaster"){ this.el.rideInfo.textContent = R.hud || ""; this.gfx(R.gfx); return; } let s = ""; if(a.kind === "track") s = "スピード " + Math.round((R.v || 0) * 3.6) + " km/h" + (a.laps > 1 ? "　周 " + (R.lap + 1) + "/" + a.laps : ""); else if(a.kind === "shoot") s = "ヒット " + R.hits + "　のこり " + Math.max(0, Math.ceil(a.dur - R.t)) + "びょう"; else if(a.kind === "drop") s = R.t < 9 ? "じょうしょう中…" : "…"; else if(a.mode === "balloon" || a.mode === "horse") s = (R.lap1 ? "✓ 1しゅう たっせい" : "1しゅうまで " + Math.min(99, Math.round((R.ang || 0) / 6.2832 * 100)) + "%") + "　のこり " + Math.max(0, Math.ceil((R.lim || a.dur) - R.t)) + "びょう" + (a.mode === "balloon" ? "　W/S で たかさ" : ""); else s = "のこり " + Math.max(0, Math.ceil((a.dur || 0) - R.t)) + "びょう"; this.el.rideInfo.textContent = s; }
     // 画面の くろ（ふぇーど／G で まわりが くらくなる）
     gfx(o){ const e = this.el.gfx; if(!e) return; const f = o ? Math.round(o.fade * 50) / 50 : 0, v = o ? Math.round(o.vig * 50) / 50 : 0, k = f + "," + v; if(k === this.gfxKey) return; this.gfxKey = k;

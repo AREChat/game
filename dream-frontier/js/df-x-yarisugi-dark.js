@@ -14,13 +14,13 @@ export const STONE = "#5a524a", STONE_D = "#2c2622", FLOOR_D = "#3a3632";
 // ctx = {W(s, lat), Z, P, pick, R_}
 // ---- もよう（3つ）：のるたびに ランダムで かわる。かべの かたち・かず・いろ・ひかりの いろが ちがう ----
 export const PAL = [
-    {name: "ふかい よるの おしろ", win: "#3a64d8", win2: "#4a8ae8", lamp: "#ffb25a", mist: "#36ff9a", mist2: "#1fcf6a", lava: ["#ff5a1a", "#ff8a2a", "#ff7a2a", "#ffd84a"], rock: ["#5a2418", "#2a1010"],
+    {name: "ふかい夜の お城", win: "#3a64d8", win2: "#4a8ae8", lamp: "#ffb25a", mist: "#36ff9a", mist2: "#1fcf6a", lava: ["#ff5a1a", "#ff8a2a", "#ff7a2a", "#ffd84a"], rock: ["#5a2418", "#2a1010"],
         ice: ["#5ab4ff", "#8ad0ff", "#6a8aff", "#a8e4ff"], iceWall: ["#1a2e5a", "#0a1230"], iceFloor: "#22407a", iceMid: "#2a4a8a", sky: ["#0e2018", "#1e3a2a", "#6a8aa8", "#34405c", "#1a2036"],
         ring: ["#ffd24a", "#ff6aa8"], lan: ["#ffb25a", "#ffd08a", "#ff9a4a"], cas: ["#ffb868", "#ff8aa8", "#2a2050", "#3a1c46"], gapAdd: 0, dens: 1},
-    {name: "ゆうやけの おしろ", win: "#ff9a3a", win2: "#ffc060", lamp: "#ffd08a", mist: "#ffb040", mist2: "#e08a20", lava: ["#ffb02a", "#ff7a1a", "#ffd24a", "#fff0a0"], rock: ["#5a3a18", "#2a1a08"],
+    {name: "ゆうやけの お城", win: "#ff9a3a", win2: "#ffc060", lamp: "#ffd08a", mist: "#ffb040", mist2: "#e08a20", lava: ["#ffb02a", "#ff7a1a", "#ffd24a", "#fff0a0"], rock: ["#5a3a18", "#2a1a08"],
         ice: ["#ff9ac8", "#ffc0e0", "#e08aff", "#ffd0f0"], iceWall: ["#4a1a4a", "#200a2a"], iceFloor: "#6a2a6a", iceMid: "#8a3a8a", sky: ["#2a1408", "#5a3a1a", "#e0904a", "#8a3a4a", "#2a1020"],
         ring: ["#ff7a3a", "#ffe27a"], lan: ["#ff8a3a", "#ffd24a", "#ff6a4a"], cas: ["#ffd070", "#ff7a5a", "#40204a", "#6a2a3a"], gapAdd: 3, dens: .8},
-    {name: "ふしぎの もりの おしろ", win: "#4aff9a", win2: "#8affc8", lamp: "#c8a0ff", mist: "#a070ff", mist2: "#7a4ae0", lava: ["#a040ff", "#ff4adf", "#6a5aff", "#ffa0ff"], rock: ["#3a1858", "#180a2a"],
+    {name: "不思議の森の お城", win: "#4aff9a", win2: "#8affc8", lamp: "#c8a0ff", mist: "#a070ff", mist2: "#7a4ae0", lava: ["#a040ff", "#ff4adf", "#6a5aff", "#ffa0ff"], rock: ["#3a1858", "#180a2a"],
         ice: ["#4affc8", "#8affe0", "#5ad0ff", "#c0fff0"], iceWall: ["#0a3a3a", "#041a22"], iceFloor: "#1a6a6a", iceMid: "#2a8a8a", sky: ["#0a1a18", "#1a4a3a", "#5ac8a8", "#2a4060", "#10182a"],
         ring: ["#4aff9a", "#c8a0ff"], lan: ["#c8a0ff", "#8affc8", "#ff9adf"], cas: ["#7affc0", "#c88aff", "#1a2a50", "#2a4a60"], gapAdd: -2, dens: 1.25}
 ];

@@ -73,7 +73,7 @@
         return JSON.parse(analyzeFn(JSON.stringify(log)));
     }
 
-    const AREA_JA = {sky: "そら", lagoon: "みずうみ", grove: "もり", center: "ちゅうおう"};
+    const AREA_JA = {sky: "そら", lagoon: "湖", grove: "森", center: "ちゅうおう"};
     function areaName(k){ return AREA_JA[k] || k; }
 
     function ensurePanel(){
@@ -98,7 +98,7 @@
         body.textContent = "Python（Pyodide）で解析中…";
         try{
             const r = await analyze();
-            if(!r.n){ body.textContent = "まだスタンプがありません。アトラクションに のると、ここにPythonで計算した統計が表示されます。"; return; }
+            if(!r.n){ body.textContent = "まだスタンプがありません。アトラクションに乗ると、ここにPythonで計算した統計が表示されます。"; return; }
             const areaLines = Object.keys(r.areas).sort((a, b) => r.areas[b] - r.areas[a])
                 .map((k) => areaName(k) + ": " + "■".repeat(Math.min(r.areas[k], 24)) + " " + r.areas[k]).join("\n");
             body.textContent =

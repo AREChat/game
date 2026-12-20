@@ -17,10 +17,10 @@ export const ROOMS = [
     {n: "ごせんぞの かいろう", ic: "🖼️", f: "slabr", w: "slab", fog: [.07, .04, .10], amb: [.40, .32, .46], H: 5.2},
     {n: "としょしつ", ic: "📚", f: "f_wood", w: "s_wood", fog: [.09, .06, .04], amb: [.46, .38, .30], H: 6.0},
     {n: "ダンスの ま", ic: "💃", f: "f_marble", w: "slab", fog: [.10, .06, .13], amb: [.50, .42, .56], H: 7.4},
-    {n: "しょくどう", ic: "🍰", f: "f_wood", w: "s_stone", fog: [.10, .06, .06], amb: [.50, .40, .36], H: 5.8},
+    {n: "食堂", ic: "🍰", f: "f_wood", w: "s_stone", fog: [.10, .06, .06], amb: [.50, .40, .36], H: 5.8},
     {n: "じっけんしつ", ic: "🧪", f: "f_green", w: "s_green", fog: [.04, .09, .08], amb: [.34, .46, .44], H: 5.6},
-    {n: "かがみの ま", ic: "🪞", f: "f_blue", w: "s_blue", fog: [.05, .08, .16], amb: [.38, .44, .62], H: 5.8},
-    {n: "とけいの ま", ic: "🕰️", f: "f_wood", w: "s_wood", fog: [.08, .06, .03], amb: [.44, .36, .26], H: 6.8},
+    {n: "鏡の ま", ic: "🪞", f: "f_blue", w: "s_blue", fog: [.05, .08, .16], amb: [.38, .44, .62], H: 5.8},
+    {n: "時計の ま", ic: "🕰️", f: "f_wood", w: "s_wood", fog: [.08, .06, .03], amb: [.44, .36, .26], H: 6.8},
     {n: "おにわ", ic: "🌙", f: "f_grass", w: "s_night", fog: [.03, .05, .13], amb: [.30, .38, .56], H: 0},
     {n: "パーティー", ic: "🎉", f: "f_marble", w: "slab", fog: [.12, .07, .15], amb: [.56, .48, .60], H: 7.0}
 ];
@@ -136,12 +136,12 @@ export const ghostTour = {
         stopVoices(R); preloadVoices(Object.keys(LINES)); for(const Q of PORTRAITS) for(const k of [Q.key, Q.ew, Q.ep]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)"),
-            skip: el("div", "xbtn xsk", "⏩ つぎの おへやへ（🎫" + (g.unlimited() ? "むりょう" : yen(TICKET_COST)) + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+            skip: el("div", "xbtn xsk", "⏩ 次の おへやへ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         { const tk = () => { if(!R.skipReq && g.useTicket(() => !R.fin && roomAt(R.sea, R.t).n < NR - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
         const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 50%,rgba(10,0,20,.6) 100%)"; r.appendChild(vg);
-        g.ui.toast(SEASONS[sea].ic + " おやしき ツアー  10の おへやを 5ふんかけて めぐるよ", 3800);
+        g.ui.toast(SEASONS[sea].ic + " お屋敷ツアー  10の おへやを 5ふんかけて めぐるよ", 3800);
     },
     update(g, R, dt, inp){
         const t = R.t, T = g.t, P = R.pl, sea = R.sea;
@@ -172,7 +172,7 @@ export const ghostTour = {
         // ---- ひょうじ ----
         const S = SEASONS[sea];
         R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #b8f0e0;box-shadow:0 0 14px rgba(150,255,220,.6)'>" + S.ic + " " + (n + 1) + "/" + NR + "　" + th.ic + " " + th.n + "</span>";
-        R.h.hint.innerHTML = "<span class='xpill'>" + (lookTip() || "ゆびで みまわせる") + "　⏩：つぎの おへやへ</span>";
+        R.h.hint.innerHTML = "<span class='xpill'>" + (lookTip() || "指で みまわせる") + "　⏩：つぎの おへやへ</span>";
         R.h.skip.style.display = n >= NR - 1 ? "none" : "";
         capShow(R, g);
     },
@@ -182,7 +182,7 @@ export const ghostTour = {
         return {eye: [rt.x + jr(), 1.42 + rt.fy + .025 * sn(T * 1.1) + jr(), rt.z + jr()], yaw: PI / 2 + gaze(n, rt.u, T) + g.lookYaw, pitch: g.lookPitch + .01 * sn(T * .8), roll: .012 * sn(T * .7), fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
     },
     dyn(g, R, D){ tourDyn(g, R, D); },
-    hud(R){ return "ゴースト・ギャラリー  おやしき ツアー"; },
+    hud(R){ return "ゴースト・ギャラリー  お屋敷ツアー"; },
     end(g, R){ stopVoices(R); capHide(); clearRoot(); bodyOn("ghosttour", false); }
 };
 
