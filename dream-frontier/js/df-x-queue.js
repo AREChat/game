@@ -113,6 +113,8 @@ function hall(K, QX, th, L){
     
 }
 
+// プレーショーの ステージは ホールの まんなか（hx）に つくって あるので、みる ひとの カメラも ショーが はじまる まえに ゆっくり まんなかへ（2026-12-20：ガイドが かたよって よこむきに みえた）
+const showShift = (R) => R.show && !R.yar ? 3 * ease(clamp((R.t - R.walk + 4) / 5, 0, 1)) : 0;
 export const queue = {
     build(K){ ensure(); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], K.mk("qh_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}))); fxModels(K); yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
         for(const id of Object.keys(TH)){ const L2 = K.mk("ql_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); thBuild(K, id, hallX(id), L2); if(SHOWS[id]) SHOWS[id].build(K, hallX(id), L2); STAGE_LAYERS["ql_" + id] = STAGE_LAYERS["ql_" + id].concat(STAGE_LAYERS["qh_" + id] || STAGE_LAYERS.qline); } },
@@ -160,16 +162,16 @@ export const queue = {
     },
     camera(g, R){ const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
-        return {eye: [SH + c[0], 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8 + (R.show && tt > -4 ? .13 * ease(clamp((tt + 4) / 5, 0, 1)) : 0), fov: 72 + (R.show && tt > -4 ? 18 * ease(clamp((tt + 4) / 5, 0, 1)) : 0)}; },
+        return {eye: [SH + c[0] + showShift(R), 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8 + (R.show && tt > -4 ? .13 * ease(clamp((tt + 4) / 5, 0, 1)) : 0), fov: 72 + (R.show && tt > -4 ? 18 * ease(clamp((tt + 4) / 5, 0, 1)) : 0)}; },
     dyn(g, R, D){
         const T = g.t, t = R.t, s = sq(R, t), cam = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, t + .15) - s > .002, cheer = clamp(1 - (t - R.cheerT) / 1.1, 0, 1), sp = lerp(4.6, 1.5, clamp(R.w / 20, 0, 1));
         for(let i = 0, off = -26; off < Math.min(QP.total - s + 6, 90); i++, off += sp){ const ahead = off > 2.2 && off < 6.8; if(ahead || Math.abs(off) < 1.6) continue; const sP = s + off; if(sP < 0 || sP > QP.total - 1.5) continue; const lat = ((i * 7) % 5 - 2) * .35 + (((i * 7) % 5 - 2) === 0 ? .55 : 0), p = pos(sP, lat);   /* 人は カメラと いっしょに すすむ。みんな すすむ ほうを むく（よこむき・うしろむきで あるかない） */ if(Math.hypot(p.x - (SH + cam[0]), p.z - cam[2]) > 36) continue;
             const m = "guest" + (i % 6), jump = cheer * Math.abs(Math.sin(T * 12 + i)) * .5, bob = mv ? Math.abs(Math.sin(T * 7 + i)) * .06 : Math.sin(T * 2 + i) * .015; D.push({m, p: m, x: p.x, y: bob + jump + (p.h || 0), z: p.z, yaw: p.yaw + (((i * 37) % 7) - 3) * .035}); }
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
-        if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0], cam[2]);
+        if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0] + showShift(R), cam[2]);
         if(R.fx && t < R.walk - 4) fxDyn(D, g, R, T, QP, SH, s);
-        if(R.show) R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0));
+        if(R.show) R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0), SH + cam[0] + showShift(R), cam[2]);
         if(R.yar) yaDyn(D, T, QX + SH, SH + cam[0], cam[2]); else if(THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space){ if(!(R.show && t >= R.walk - 8)) spaceDyn(D, T, QX + SH); } else { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
             for(const zq of [-2, cz2, 14.6]) for(let a = 0; a < 8; a++){ const an = a / 8 * TAU; D.push({s: "glow", x: (QX + SH) + Math.cos(an) * 2.0, y: 5.2, z: QZ + zq + Math.sin(an) * 2.0, w: 1.2, h: 1.2, c: [1, .92, .6], a: .3 + .25 * Math.sin(T * 3.2 + a * 1.3 + zq)}); }
             for(let i = 0; i < 6; i++) D.push({s: "glow", x: (QX + SH) - 25 + i * 10, y: 5.6, z: QZ + cz2, w: 6, h: 3, c: col, a: .2 + .08 * Math.sin(T * 1.5 + i)});
