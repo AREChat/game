@@ -29,7 +29,11 @@ export function terrainHeight(x, z){
 }
 
 // ---- 見た目のタイル（32×32・ノイズと影づけで 質感を だす）----
-export function makeAtlas(){
+export function makeAtlas(img){
+    if(img){   // PNG の タイル行（よこ 8まい）：くさ上・くさ横・つち・いし・もくざい・レンガ・ぷるぷる・ガラス
+        const T = img.naturalHeight, N = 8, c2 = document.createElement("canvas"); c2.width = c2.height = T * N; c2.getContext("2d").drawImage(img, 0, 0);
+        const t2 = new THREE.CanvasTexture(c2); t2.magFilter = THREE.LinearFilter; t2.minFilter = THREE.LinearMipmapLinearFilter; t2.generateMipmaps = true; t2.anisotropy = 8; t2.colorSpace = THREE.SRGBColorSpace; return t2;
+    }
     const T = 32, N = 8, cv = document.createElement("canvas"); cv.width = cv.height = T * N;
     const g = cv.getContext("2d");
     const clamp = (v) => Math.max(0, Math.min(255, v));
