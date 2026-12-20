@@ -219,7 +219,8 @@ export function buildStage(K){
             for(const dx of [-9, 0, 9]) cy_(S, z.x0 + 15 + dx, sd * 5.7, 0, .18, .22, 2.8, "#8aa0d8", 6); }
         bx(S, z.x0 + 15, 0, 7.4, 22, 4.8, .4, "#cfe0ff"); bx(S, z.x0 + 15, 0, -7.4, 22, 4.8, .4, "#cfe0ff");
         bunting(z.x0 + 4, z.x0 + 26, 5.9, 2.5); bunting(z.x0 + 4, z.x0 + 26, -5.9, 2.5);
-        doll("sp_birdB", z.x0 + 6, 5.6, "bob", 2.6, {y: 3.0}); doll("sp_birdY", z.x0 + 24, -5.6, "bob", 2.6, {y: 3.0});
+        // のりばの でぐち（やねの すぐ さき）：じめんに ちょこんと たつ。はじめから ボートの まえに 見える（やねの うえ・なかは ボートから 見えない）
+        doll("sp_birdB", z.x0 + 28.5, 5.4, "bob", 2.6); doll("sp_birdY", z.x0 + 31.5, -5.4, "bob", 2.6);
         // ふきだしの もん：おおきな ふきだし ＋ 「…」（にゅうりょう ちゅう）
         for(const sd of [-1, 1]){ cy_(S, g.x0 + 8, sd * 6.2, 0, .9, 1.05, 7.0, "#3a8ae8", 10); sp_(GL, g.x0 + 8, sd * 6.2, 7.2, .6, "#ff9ac8", 1, 7); }
         { const p = P_(g.x0 + 8, 0); box(S, p.x, 8.6, p.z, 1.4, 3.0, 15.6, "#ffffff"); sph(S, p.x, 8.6, p.z - 7.8, 1.5, "#ffffff", 1, 10); sph(S, p.x, 8.6, p.z + 7.8, 1.5, "#ffffff", 1, 10);

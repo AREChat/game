@@ -202,13 +202,13 @@ function drum(C, g, R, D, V, T){
             for(let q = 0; q < 6; q++) glow(D, p.x - sn(p.yaw) * (.8 + q * .4), .3 + q % 2 * .2, p.z - cs(p.yaw) * (.8 + q * .4), 1.0 + q * .15, .5, [1, .95, .8], .35 - q * .05);
         } else if(tr < 5.2){   // ころんで ごろごろ → めを まわす
             const t1 = clamp(tr / .9, 0, 1);
-            const sc = sAt(8, P8.trip) + 13 + 1.6 * ease(t1), lat = 5.4 * ease(clamp(tr / 1.1, 0, 1)), p = pp(sc, lat, 0), spinA = t1 < 1 ? tr * 11 : 0;
+            const sc = sAt(8, P8.trip) + 13 + 1.6 * ease(t1), lat = 4.5 * ease(clamp(tr / 1.1, 0, 1)), p = pp(sc, lat, 0), spinA = t1 < 1 ? tr * 11 : 0;
             Cat(D, p.x, Math.abs(sn(tr * 9)) * (1 - t1) * 1.2, p.z, p.yaw + spinA, .62, false, t1 >= 1 ? [1.06, .92] : [1, 1]); if(t1 >= 1) stars(D, p.x, 1.7, p.z, T, 5, .7, .4);
         }
     }
     // ねずみと ボタン
-    { const sB = sAt(8, P8.btn) + 3.2, pb = pp(sB, -5.2, 0), down = u > P8.btn && u < P8.btn + .5 ? .78 : 1, vis = u > 3;
-        if(vis){ D.push({m: "ch_btn", x: pb.x, y: 0, z: pb.z, yaw: pb.yaw + Math.PI * .5, sx: 1.2, sy: 1.2 * down, sz: 1.2}); const hop = u > P8.btn - 3 && u < P8.btn + 1 ? Math.abs(sn(T * 9)) * .4 : .06; Mouse(D, pb.x + cs(pb.yaw) * 1.2, hop, pb.z - sn(pb.yaw) * 1.2, pb.yaw - 1.2, 1.15);
+    { const sB = sAt(8, P8.btn) + 3.2, pb = pp(sB, -4.0, 0), down = u > P8.btn && u < P8.btn + .5 ? .78 : 1, vis = u > 3;
+        if(vis){ D.push({m: "ch_btn", x: pb.x, y: 0, z: pb.z, yaw: pb.yaw + Math.PI * .5, sx: 1.2, sy: 1.2 * down, sz: 1.2}); const hop = u > P8.btn - 3 && u < P8.btn + 1 ? Math.abs(sn(T * 9)) * .4 : .06; Mouse(D, pb.x - cs(pb.yaw) * 1.3, hop, pb.z + sn(pb.yaw) * 1.3, pb.yaw + 1.2, 1.15);
             if(u > P8.btn - .4 && u < P8.btn + 2) for(let q = 0; q < 10; q++){ const a = q / 10 * TAU, t = u - P8.btn + .4; star(D, pb.x + cs(a) * t * 3, 3.6 + sn(a) * t * 2, pb.z + sn(a) * t * 3, .5, [1, .5, .3], Math.max(0, 1 - t / 2)); } } }
     // シャボンだま（チーズの）：ぷかぷか → ひとつ ぱちん
     if(u > P8.bub - .5 && u < P8.slide0 + .5){ const e = sm((u - P8.bub + .5) / 1.2) * (1 - sm((u - P8.slide0 + .4) / 1.2));
