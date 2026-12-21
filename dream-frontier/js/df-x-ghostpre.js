@@ -51,6 +51,13 @@ export function boardPose(R, P){
     return [x, 1.6 + .03 * sn(R.t * 6.5) * (P.walk > 0 && P.walk < 1 ? 1 : 0), z, yaw, .0, cz];
 }
 
+// 待ち列の ホールの そとに おなじ エレベーターの へやを えがく（とびらの さきを あるいて そのまま はいる：2026-12-21）
+export const GQ = {off: 42.9, start: 31.3};   // ホールの ひがしの かべから へやの まんなかまで（x）
+export function ghostRoomDyn(g, D, org, sea){
+    const R = {sea, th: themeOf({sea}), st: {}, F: {}, pre: {stretch: 0, dark: 0, door: 0, walk: 0, step2: 0, bar: 0, dep: 0}};
+    preDyn(g, R, D, Object.assign([org[0], 0, org[2]], {open: 1}));
+}
+export function ghostRoomZone(sea){ const th = themeOf({sea}); return {fog: th.fog.slice(), near: 9, far: 34, amb: th.amb.slice(), light: [.2, .7, .2]}; }
 function themeOf(R){
     const sea = R.sea, S = SEASONS[sea];
     return sea === "halloween" ? {c1: [1, .55, .15], c2: [.75, .4, 1], fog: [.09, .04, .11], amb: [.42, .32, .44], wall: "gh_slab", name: "ハロウィン"} :
@@ -60,7 +67,7 @@ function themeOf(R){
 
 export const ghostPre = {
     init(g, R, a){
-        R.sea = ghostSeason(g); R.th = themeOf(R); R.seq = SEQ[R.sea].slice(); R.intro = g._qIntro === "ghost"; g._qIntro = null; if(R.intro) R.seq = R.seq.filter((k) => k !== "gh_00");   /* 2026-12-21：ホールの ショーで モコが あいさつ ずみなら、エレベーターでは くりかえさない */ R.si = 0; R.st = {}; R.tl = 0; R.preshow = true; R.F = {}; R.pre = {step: 0, dark: 0, door: 0, stretch: 0, walk: 0, step2: 0, bar: 0, dep: 0, season: R.sea};
+        R.sea = ghostSeason(g); R.th = themeOf(R); if(g._qGhostIn){ g._qGhostIn = false; R.t = ENT; }   /* 待ち列から ずっと あるいて きた：へやの まんなかから はじまる */ R.seq = SEQ[R.sea].slice(); R.intro = g._qIntro === "ghost"; g._qIntro = null; if(R.intro) R.seq = R.seq.filter((k) => k !== "gh_00");   /* 2026-12-21：ホールの ショーで モコが あいさつ ずみなら、エレベーターでは くりかえさない */ R.si = 0; R.st = {}; R.tl = 0; R.preshow = true; R.F = {}; R.pre = {step: 0, dark: 0, door: 0, stretch: 0, walk: 0, step2: 0, bar: 0, dep: 0, season: R.sea};
         ZONES.gh_pre = {fog: R.th.fog.slice(), near: 9, far: 34, amb: R.th.amb.slice(), light: [.2, .7, .2]};
         applySeason(g, ZONES);
         R.A = {env: "gh_pre", xm: true, pre: true}; R.xmEnd = false;
@@ -135,8 +142,8 @@ function endPre(g, R){
     ghostTour.init(g, R, R.a);   // ここから 10の おへやを めぐる 5ふんの ツアー
 }
 
-function preDyn(g, R, D){
-    const T = g.t, P = R.pre, th = R.th, [X, , Z] = GP, H = 4.8, sea = R.sea;
+function preDyn(g, R, D, org){
+    const T = g.t, P = R.pre, th = R.th, [X, , Z] = org || GP, H = 4.8, sea = R.sea;
     // ---- へや：かべ（8まい）・ゆか・てんじょう ----
     const n = 8, side = 2 * RAD * Math.tan(PI / n) + .12, door = 0;
     for(let i = 0; i < n; i++){
@@ -155,7 +162,7 @@ function preDyn(g, R, D){
     { const cx = X - RAD, len = 7.2, mx = cx - len / 2 + .2, sl = (m, x, y, z, sx, sy, sz) => D.push({m: GH(m), x, y, z, yaw: 0, sx, sy, sz}), s1 = R.st.gh_01, close = s1 === undefined ? 0 : ease((T - s1) / 1.1);
       sl("slab", mx, -.3, Z, len, .3, 4.0); sl("slabr", mx, 0, Z, len - .6, .04, 2.4);
       for(const sd of [-1, 1]){ sl("slab", mx, 0, Z + sd * 2.2, len, H, .5); sl("slabg", mx, 1.0, Z + sd * 1.93, len - .2, .12, .1); }
-      sl("slab", mx, H, Z, len, .5, 4.6); sl("slab", cx - len + .1, 0, Z, .5, H, 4.4);
+      sl("slab", mx, H, Z, len, .5, 4.6); if(!(org && org.open)) sl("slab", cx - len + .1, 0, Z, .5, H, 4.4);
       for(let i = 0; i < 3; i++){ const lx = cx - 1.3 - i * 2.3, f = .8 + .2 * sn(T * 7 + i * 2); for(const sd of [-1, 1]) glow(D, lx, 2.8, Z + sd * 1.6, 1.5, sd < 0 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .8), 1.5); glow(D, lx, H - .6, Z, 3.2, [.8, .7, 1], .22 * (1 - P.dark * .8), 3); }
       if(sea === "christmas"){ for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.45 : 1.45); D.push({m: GH("xtree"), x: lx, y: 0, z: zz, yaw: i, sx: .85, sy: .85, sz: .85}); glow(D, lx, 2.5, zz, 1.2, [1, .9, .4], .8, 1.2); } }
       else if(festPer(R.g || g, sea)){ const F = FEST[festPer(R.g || g, sea)]; for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.45 : 1.45); D.push({m: F.tree[0], x: lx, y: 0, z: zz, yaw: i, sx: .85 * F.tree[1], sy: .85 * F.tree[1], sz: .85 * F.tree[1]}); glow(D, lx, F.tree[2] * .85 + .3, zz, 1.1, F.cols[i % 2], .8, 1.2); } }

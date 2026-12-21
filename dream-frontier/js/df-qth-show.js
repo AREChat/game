@@ -65,20 +65,9 @@ mk("drop", {
 });
 
 // ---------- ゴースト・ギャラリー：えの なかの おばけが のぞく ギャラリー ----------
-mk("ghost", {
-    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#3a2e4a", edge: "#b8a0ff", back: "#1a1428", curtain: "#4a2a5a", curtain2: "#6a3a7a"}), {b, cy, sp, S, GL} = kit;
-        for(const [x, w, h, c] of [[-5.5, 2.6, 3.4, "#5a3a7a"], [0, 3.4, 3.8, "#2a5a6a"], [5.5, 2.6, 3.4, "#7a4a3a"]]){ b(S, x, 1.2, 23.0, w + .5, h + .5, .12, "#c89a3a"); b(S, x, 1.45, 22.95, w, h, .14, c); b(GL, x, 1.5, 22.88, w * .8, h * .8, .05, "#241a36"); }
-        for(const x of [-7.5, 7.5]){ cy(S, x, .45, Z0 - 1.5, .4, .45, 1.4, "#e8d8b0", 8); sp(GL, x, 2.1, Z0 - 1.5, .35, "#ffb860", 1.3); }
-        for(let i = 0; i < 5; i++){ cy(S, -6 + i * 3, .45, Z0 - 2.2, .09, .09, .7 + (i % 2) * .3, "#f4ecd8", 6); sp(GL, -6 + i * 3, 1.25 + (i % 2) * .3, Z0 - 2.2, .13, "#ffb860", 1.3); } },
-    dyn(D, T, tt, hx){
-        const sp = speaker("ghost", tt);
-        for(const [x, y, c] of [[-5.5, 3.0, "#b8a0ff"], [0, 3.4, "#5ad8b8"], [5.5, 3.0, "#ffb860"]]){   // えの なかの め（ときどき まばたき・のぞく）
-            const open = (Math.sin(tt * .9 + x) > -.2) ? 1 : .15, col = rgb(c);
-            for(const sx of [-.45, .45]) gl(D, hx + x + sx, y, 22.82, .5 * open + .1, col, .7); }
-        D.push({m: "gh_cute", x: hx - 2.2 + Math.sin(T * .8) * .6, y: 1.5 + Math.sin(T * 1.7) * .25 + (sp === "ghost" ? Math.abs(Math.sin(T * 8)) * .1 : 0), z: Z0 - .6, yaw: Math.PI, sx: .8, sy: .8, sz: .8});
-        D.push({m: "ghost", x: hx + 2.4 + Math.sin(T * 1.1 + 1) * .8, y: 1.3 + Math.sin(T * 2.1) * .3 + (sp === "obake" ? Math.abs(Math.sin(T * 8)) * .12 : 0), z: Z0 - .9, yaw: Math.PI + Math.sin(T) * .3, sx: 1.2, sy: 1.2, sz: 1.2});
-        for(let i = 0; i < 7; i++) gl(D, hx - 7.5 + i * 2.5, 1.0 + Math.sin(T * 2 + i) * .4 + 1.6, Z0 - 2.0, .5, [.5, 1, .8], .35 + .2 * Math.sin(T * 3 + i));   // ひとだま
-    }
+mk("ghost", {   // 2026-12-21：まちれつの あとの プレーショーを なくしたので、 ステージも おばけも ださない（ふつうの まちれつ）
+    build(){},
+    dyn(){}
 });
 
 // ---------- バードスプラッシュ：ふんすいの ステージ ----------

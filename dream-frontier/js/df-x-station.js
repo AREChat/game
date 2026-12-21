@@ -7,6 +7,7 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
 import {THEMES} from "./df-qthemes.js";
+import {vestDyn, VEST} from "./df-x-vest.js";
 import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
@@ -24,7 +25,8 @@ const L0 = -6, L1 = 34, ZN = -9, ZS = 9, HH = 7;             // ホーム：lx -
 const TZ = 4.0, EDGE = 1.6, CX = 18;          // レールの lz／ホームの ふち／のりものの ちゅうしん lx／カメラの すわる ところ（ちゅうしんから）
 const LANE = -0.8, XLANE = -2.6, CORR_END = 70;               // ホームを あるく lz／出口の ろうかを あるく lz／出口の とびらの lx
 const EYE = 1.6, STEP_UP = .45;
-const W0 = -4.6, WALK_V = 2.7, XWALK_V = 2.8;
+const W0 = L0 - .3 - VEST.len + VEST.dH, WALK_V = 2.7, XWALK_V = 2.8;   // 2026-12-21：ホールの とびらを でた つうろ（dH の ところ）から あるきはじめる
+const VOPEN = (lx) => clamp((lx - (W0 + .6)) / 2.4, 0, 1);   // つうろの おくの とびらが ひらく ぐあい
 
 // きせつの ひとこと（のりば／出口）：[ファイル, はなす ひと, 字幕, 秒]
 const SEAV = {
@@ -205,6 +207,7 @@ export const station = {
             if(R.u >= T.walk + .4) say("b3", "stn_b3", "gm", "手や ものは、しっかり もっていてね。 いってらっしゃい！", 2.8);
             if(R.u >= T.sit + .5) say("b2", "stn_b2", "gf", "安全バーを おろして… いってらっしゃーい！", 1.9);
             if(R.u >= T.sit - .05 && !R.said.sit){ R.said.sit = 1; g.sfx("clack"); setTimeout(() => g.sfx("bell"), 400); R.seat = true; try{ g.ui.el.frame.className = "veh-" + (R.orig.vehicle || R.orig.kind || R.orig.mode || ""); g.ui.el.frame.style.opacity = "1"; }catch(_e){} }
+            if(!R.said.vd && pose(R).lx > W0 + 1.0){ R.said.vd = 1; g.sfx("door"); }
             if(R.u >= T.step - .2 && !R.said.door){ R.said.door = 1; g.sfx("door"); }
             if(R.u >= T.go - .1 && !R.said.go){ R.said.go = 1; g.sfx("start"); }
             if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; try{ g.ui.fade(); }catch(_e){} }
@@ -235,6 +238,7 @@ export const station = {
         // のりもの
         D.push({m: "stn_v_" + id, x: X0 + car, y: .45, z: STZ + TZ, yaw: PI / 2});
         if(STY[id] === "cart" || STY[id] === "train" || STY[id] === "seat"){ /* 連結は モデルに ふくむ */ }
+        if(mode === "board"){ const lx = pose(R).lx; vestDyn(D, T, X0 + L0 - .3 - VEST.len, STZ + LANE, THEMES[id] && THEMES[id].acc, VOPEN(lx), true); }   // ホールから つづく つうろ
         // ひかり
         for(let i = 0; i < 6; i++) D.push({s: "glow", x: X0 + L0 + 4 + i * 6.4, y: HH - 2.0, z: STZ - 5.8, w: 2.2, h: 2.2, c: [1, .88, .55], a: .3 + .08 * sn(T * 2 + i)});
         for(let i = 0; i < 6; i++) D.push({s: "glow", x: X0 + L0 + 4 + i * 6.4, y: HH - 2.0, z: STZ + 5.9, w: 2.2, h: 2.2, c: [1, .88, .55], a: .3 + .08 * sn(T * 2 + i + 1)});

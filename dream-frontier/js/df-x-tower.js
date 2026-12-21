@@ -8,6 +8,7 @@
 //   ・きせつ（はる／なつ／あき／ふゆ）→ ロビーの かざり・まどの そと・ふってくる もの（さくら／ひかりの つぶ／おちば／ゆき）・しゃしんの わく
 //   ・パターン（10しゅるい。のるたびに ランダム）→ 1〜100かいの どこで とまるか・ガクンの おおきさ・さいごの バウンド（「レベル13で ちらちら」など）
 //  声は df-voice.js の 1本道。 いやな いきものは ひとつも でない。
+import {vestDyn, VEST} from "./df-x-vest.js";
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, TICKET_COST, yen} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
 import {dropInit, dropPhoto, dropReset, speedLines, confetti} from "./df-x-dropfx.js";
@@ -25,6 +26,8 @@ const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 
 export const TW_NAME = "スターゲイザー・スカイフォール";
 export const LB = [7000, 0, 7000];                 // ロビーの ばしょ（ぬけがけ ようの とおい ぶたい）
+const ENTW = 5.5, TV_OX = -9.5 - VEST.len;   // ホールの とびらから つづく つうろ（west の かべの そと）を あるく じかん
+const entX = (t) => { const v = 2.7, td = 1.0, L = -(TV_OX + VEST.dH), sc = L - v * td / 2, tc = sc / v; return TV_OX + VEST.dH + (t < tc ? v * t : sc + v * (Math.min(t - tc, td) - Math.pow(Math.min(t - tc, td), 2) / (2 * td))); };
 const CAB_Z = 9.4;                                 // ロビーの エレベーターの ちゅうしん（LB から の z）
 // ---- いまの じかん：あさ 5〜10じ／ひる 10〜16じ／ゆうがた 16〜19じ／よる 19〜5じ ----
 export const SLOTS = {
@@ -78,7 +81,8 @@ export function buildTower(K){
     { const P = M("lobby");
         for(let i = -5; i <= 5; i++) for(let j = -5; j <= 5; j++) B(P, 2 + i * 2, -.1, j * 2, 2, .2, 2, (i + j) & 1 ? "#1c1830" : "#ece4d0");
         B(P, 2, .03, 0, 22, .06, 3.4, "#8a1030"); for(const s of [-1, 1]) B(P, 2, .07, s * 1.75, 22, .05, .12, "#e8c050");
-        B(P, 13.25, 3.75, 0, .5, 7.5, 22.5, "#2a1f3a"); B(P, -9.25, 3.75, 0, .5, 7.5, 22.5, "#2a1f3a");
+        B(P, 13.25, 3.75, 0, .5, 7.5, 22.5, "#2a1f3a");
+        B(P, -9.25, 3.75, -6.375, .5, 7.5, 9.75, "#2a1f3a"); B(P, -9.25, 3.75, 6.375, .5, 7.5, 9.75, "#2a1f3a"); B(P, -9.25, 3.4, 0, .5, 4.1, 3.0, "#2a1f3a");   // 西の かべ：まちれつの ホールから つづく とびらの ところは あけた（2026-12-21）
         for(const s of [-1, 1]) B(P, 2, 3.75, s * 11.25, 22.5, 7.5, .5, "#2a1f3a");
         B(P, 2, 7.75, 0, 22.5, .5, 22.5, "#1a1428");
         for(let z = -10; z <= 10; z += 2.5){ B(P, 12.9, 1.3, z, .2, 2.2, 2.1, "#4a2438"); B(P, 12.78, 1.3, z, .06, 1.9, 1.8, "#6a3050"); B(P, 12.78, 2.5, z, .08, .12, 2.3, "#e8c050"); }
@@ -138,6 +142,7 @@ export const tower = {
     init(g, R, a){
         const slot = R.slot = slotNow(g); R.sea = dfSeason(g); R.pat = pickPat(g); R.P = PAT[R.pat]; R.tw = {slot, sea: R.sea, pat: R.pat, y: a.y0, ph: "lobby", turns: 0, photo: 0, E: -1};
         R.ph = "lobby"; R.turns = 0; R.canTurn = false; R.canT = 0; R.gA = 0; R.gTgt = 0; R.gV = 0; R.vq = []; R.said = []; R.F = {}; R.pa = true; R.tl = 0; R.rings = []; R.tw0 = -1; R.e0 = -1; R.fw = []; R.act = []; R.xmas = isXmasDate(dfNow(g)); R.per = R.xmas ? "christmas" : dfPeriod(g); R.done = false;
+        R.came = !!g._qDropIn; g._qDropIn = false; R.enT = R.came ? 0 : ENTW;   /* ホールの とびらから あるいて きた ばあい：つうろを あるく */
         R.A.env = "tower_lobby"; R.A.music = "tower"; R.skipReq = false; R.bolt = null; R.thq = []; R.flick = 0; R.shk = 0; R.fov = 74; R.hand = 0; R.light = 0;
         stopVoices(R); preloadVoices(ALL.filter((k) => !/^tw_2/.test(k) || k === SLOTS[slot].voice));
         bodyOn("tower", true); const r = root(); clearRoot();
@@ -146,7 +151,7 @@ export const tower = {
         { const tk = () => { if(!R.skipReq && g.useTicket(() => (R.ph === "lobby" || R.ph === "walk") && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
         dropInit(r, R);
-        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
+        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:" + (R.came ? 0 : 1) + ";pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 55%,rgba(30,10,0,.55) 100%)"; r.appendChild(vg);
         g.lookYaw = 0; g.lookPitch = 0;
         g.ui.toast("🔭 星空天文台（" + SEA[R.sea].ic + SEA[R.sea].jp + "）へ ようこそ。 はぐるまを まわしてみよう！", 3600);
@@ -154,6 +159,7 @@ export const tower = {
     update(g, R, dt, inp){
         const a = R.a, T = R.t;
         if(R.done){ if(T > R.doneT + 1.2) g.endRide(true, true); return; }
+        if(R.enT < ENTW){ R.enT += dt; R.t = 0; R.h.blk.style.opacity = "0"; if(!R.F.vd && entX(R.enT) > TV_OX + VEST.dH + 1.0){ R.F.vd = 1; g.sfx("door"); } capShow(R, g); return; }
         const press = !!inp.act && !R.pa; R.pa = !!inp.act;
         if(!laneIdle()) R.tl = T;
         if(R.ph === "lobby" || R.ph === "walk") lobbyStep(g, R, a, dt, T, press);
@@ -165,6 +171,7 @@ export const tower = {
     camera(g, R){
         const pf = (typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1;   // たて画面は 画角を ひろげる
         const a = R.a, T = R.t, sh = R.shk * .06 + .002, jr = () => (Math.random() - .5) * sh;
+        if(R.enT < ENTW) return {eye: [LB[0] + entX(R.enT), 1.55 + .03 * sn(g.t * 9) * (R.enT < 4.5 ? 1 : 0), LB[2] + 0], yaw: PI / 2 + g.lookYaw * (1 - clamp((R.enT - 3.8) / 1.4, 0, 1)), pitch: g.lookPitch * .8, roll: 0, fov: 74 * pf};
         if(R.ph === "lobby" || R.ph === "walk"){
             const w = R.tw0 >= 0 ? T - R.tw0 : -1;
             let x = 0, z = 0, yaw = PI / 2;
@@ -213,7 +220,7 @@ function lobbyStep(g, R, a, dt, T, press){
     }
     if(R.F.story && T - R.F.story < 3 && Math.random() < dt * 6) R.flick = .6;     // はなしの さいしょは あかりが ちらつく
     // まくの ふぇーど
-    const b = w >= 5.0 ? clamp((w - 5.0) / .7, 0, 1) : T < 1.4 ? 1 - T / 1.4 : Math.max(0, R.flick * .5);
+    const b = w >= 5.0 ? clamp((w - 5.0) / .7, 0, 1) : T < 1.4 && !R.came ? 1 - T / 1.4 : Math.max(0, R.flick * .5);
     R.h.blk.style.opacity = String(b);
 }
 // ---- えんしゅつ（cue）：てっぺんの ショーと らっかの あいだの ひかり ----
@@ -437,7 +444,7 @@ function lunaDyn(D, eye, y, E, T, R, S){
     glow(D, [x, yy + 1.2 * sc, z], 1.0 + up * .8, [1, .9, .5], .28 + .35 * Math.min(1, up + shake * 6), 1.0);
 }
 function towerDyn(g, R, D){
-    if(R.ph === "car") carScene(g, R, D); else lobbyScene(g, R, D);
+    if(R.ph === "car") carScene(g, R, D); else{ lobbyScene(g, R, D); vestDyn(D, g.t, LB[0] + TV_OX, LB[2], [1, .85, .5], R.enT < ENTW ? clamp((entX(R.enT) - (TV_OX + VEST.dH + .6)) / 2.4, 0, 1) : 1, true); }
 }
 function lobbyScene(g, R, D){
     const T = g.t, X = LB[0], Z = LB[2], S = SLOTS[R.slot], tr = R.t, r = rs(7);
