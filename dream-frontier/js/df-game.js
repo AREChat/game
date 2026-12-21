@@ -338,6 +338,7 @@ export class Game{
         if(a.kind === "random"){ if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false; return this.boardRandom(a); }
         if(a.kind === "show"){ const ps = this.paradeState(); return this.ui.say("ドリーム・パレード", [ps.on ? "いま パレードの まっさいちゅう！ ひろばの ふんすいの ちかくで みていよう。" : "つぎの パレードは " + paradeNextText(ps.next) + "（あさ10じ・ひる12じ・よる19じ）。 ひろばで まっていよう！", "（ひろばの ふんすいの まわりを パレードが とおるよ）"]); }
         if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false;   // まち時間（キューライン）：2026-11-26 から
+        if(this._stnSkip === a.id){ this._stnSkip = null; } else if(X.station && X.station.begin(this, a, "board", this._via)) return;   // 2026-12-21：のりば（あるいて のりこむ）。おわったら _stnSkip を たてて もういちど board
         const free = !!this.auto.on;   // 自動中は コインなしで のれる（おまかせ見物）
         // のりこみの 演出（動く床／1台ずつ停止）：2026-11-27 から。オートプレイ中・まち列から出たあとの 2回目は、ここで一度だけ 見せる
         if(false && !free && !this._noBoard && this.mode === "walk"){ const bi = boardInfo(a); if(bi){ this._noQueue = false; return this.startBoarding(a, bi); } }
@@ -385,7 +386,8 @@ export class Game{
             if(R.via) this.stamp(R.via.id);   // ランダムコースターで のれたら、そのスタンプも もらえる
         } else if(!quiet) this.ui.toast("乗り物から おりた。");
         this.save();
-        // （のる／おりる シーンは 2026-12-07 に やめた：まち列を ゴージャスに）
+        // 2026-12-21：ゴールしたら のりばに とまって おりて、出口列を あるいて そとへ（ワープなし）
+        if(ok && a.kind !== "queue" && !a.hidden_ && X.station && X.station.begin(this, a, "exit", R.via)) return;
     }
     // ---- おりる ときの 演出（ゴール → のりばに もどる → とまる → バー あがる → おりる）：2026-11-29 ----
     startDismount(a, ok, R){
@@ -471,6 +473,7 @@ export class Game{
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
         if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 1 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);
+        if((inp.esc || inp.act2) && R.a.stn === "exit"){ R.skipReq = true; inp.esc = 0; inp.act2 = 0; }   // 出口列：Q・Fn は「とばす」
         if(inp.esc || inp.act2){ const wasQ = R.a.kind === "queue"; const r0 = this.endRide(false); if(wasQ && this.auto.on) this.setAuto(false); return r0; }   // キューを じぶんで やめたら オートも とめる（また すぐ ならびなおさない）
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
         const free = (R.a.kind === "shoot") || !!(R.A && R.A.shoot);
