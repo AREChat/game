@@ -227,7 +227,7 @@ function getTrack(name){
         const isX = /^(xmas|orch|spl)_\d\d$/.test(name);
         const rel = isX ? ("../bgm/" + name.split("_")[0] + "/" + name.slice(name.indexOf("_") + 1) + ".mp3") : LOCAL_BGM[name] ? ("../bgm/" + name + ".mp3") : ("../../game2/quest2/bgm/" + name + ".mp3");
         const audio = new Audio(new URL(rel, import.meta.url).href);
-        audio.loop = !isX && !/^cheeseride\d?$/.test(name); audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
+        audio.loop = !isX; audio.setAttribute("data-df-bgm", "1");   // ドライブの BGM（are-bgm.js）が 鳴っている あいだは、この目印の 曲を すべて とめる（ループしない クリスマスの 曲が 重なっていた）
         if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.split("_")[0] === "orch" ? "orch" : name.split("_")[0] === "spl" ? "spl" : "xmas", rawKey)); if(walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
         else if(/^fm_/.test(name)) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} if(key === name && walkShuffleOn(rawKey)){ walkReset(); const k = resolveKey(rawKey); key = k; syncBgm(); } });   // 歩く曲：おわったら つぎの 曲へ（ふだんの 長い曲は ループ） audio.preload = "auto"; audio.volume = 0;
         if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）

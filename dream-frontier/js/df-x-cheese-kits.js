@@ -118,14 +118,19 @@ let LINK = {};
 export const setLinks = (m) => { LINK = m || {}; };
 export const SKYOK = new Set([15, 17, 19, 21, 23]);
 export function makeLinks(ro, force){
-    const m = {}, isKit = (k) => k >= 14 && k <= 23;
-    for(let i = 1; i < ro.length; i++){
-        const B = ro[i], A = ro[i - 1]; if(!isKit(B)) continue;
-        let t = typeof force === "number" ? force : (() => { const r = Math.random(); return r < .42 ? 1 : r < .8 ? 2 : 0; })();
-        if(t === 2 && (!SKYOK.has(B) || !SKYOK.has(A))) t = 1;   // 「そらから まいおりる」は、まえの へやも「そらへ とびだせる」へやの ときだけ（ふつうの へやから いきなり うかんで はじまるのを やめた。かわりに バックの つなぎ：まえの へやの おわりで ちゃんと よこく する）
-        (m[B] = m[B] || {en: 0, ex: 0}).en = t;
-        if(t) (m[A] = m[A] || {en: 0, ex: 0}).ex = (t === 2 && !SKYOK.has(A)) ? 0 : t;   // まえの へやが ふつうの へや（コーヒーカップ など）でも、おわりで うしろむきに なって つなぐ（2026-12-19：とつぜん バックに なって いた）
-    }
+    const m = {}, isKit = (k) => k >= 14 && k <= 23, put = (i, t) => { const B = ro[i], A = ro[i - 1]; (m[B] = m[B] || {en: 0, ex: 0}).en = t; (m[A] = m[A] || {en: 0, ex: 0}).ex = t; };
+    if(typeof force === "number"){   // テスト用：ぜんぶ おなじ つなぎ
+        for(let i = 1; i < ro.length; i++){ const B = ro[i], A = ro[i - 1]; if(!isKit(B)) continue; let t = force; if(t === 2 && (!SKYOK.has(B) || !SKYOK.has(A))) t = 1; (m[B] = m[B] || {en: 0, ex: 0}).en = t; if(t) (m[A] = m[A] || {en: 0, ex: 0}).ex = t; }
+        return m; }
+    // 2026-12-21：「バックで つぎの エリアへ」は 1ライドに 1か2回（ランダム）まで。「そらから つぎへ」も おなじ 回数。 ホームラン（トロッコ きゅうこうか＝5）の あとは かならず バック
+    const n = Math.random() < .5 ? 1 : 2, back = new Set(), cand = [];
+    for(let i = 1; i < ro.length; i++) if(isKit(ro[i])) cand.push(i);
+    const i5 = ro.indexOf(5), home = i5 >= 0 && i5 + 1 < ro.length && isKit(ro[i5 + 1]) ? i5 + 1 : -1;
+    if(home >= 0) back.add(home);
+    const sky = new Set(), shuf = (a) => a.sort(() => Math.random() - .5);
+    for(const i of shuf(cand.filter((i) => i !== home && SKYOK.has(ro[i]) && SKYOK.has(ro[i - 1])))){ if(sky.size >= n) break; sky.add(i); }   // そらは バックと おなじ 回数（ならびを pickRide が そろえる）
+    for(const i of shuf(cand.filter((i) => i !== home && !sky.has(i)))){ if(back.size >= n) break; back.add(i); }
+    back.forEach((i) => put(i, 1)); sky.forEach((i) => put(i, 2));
     return m;
 }
 const linkOf = (k) => LINK[k] || NOL;
