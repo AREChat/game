@@ -29,7 +29,7 @@ export const NR = 8;   // 1回の ライドで 通る ふつうの エリアの 
 export const isNorm = (k) => (k >= 1 && k <= 10) || (k >= 14 && k <= 23);
 const shuffle = (a) => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function pickRide(g, SCN){
-    const avail = NORM.filter((k) => k < SCN.length && k !== 16 && k !== 22);   // 2026-12-21：うしろむきの まま すすむ へや（16・22）は だす かいすうを おさえる ため はずす（バックは 1ライドで 1〜2回まで）
+    const avail = NORM.filter((k) => k < SCN.length);   // 2026-12-21：バックは「トロッコ きゅうこうか（ホームラン）」と「ぜんまいの とけいとう（時間が まきもどる）」の 2エリアだけ。 空は「つりばし」と「ふうせんの そら」だけ
     let mid = Array.isArray(g._chRo) && g._chRo.length === NR ? g._chRo.slice() : shuffle(avail.slice()).slice(0, NR);
     if(!Array.isArray(g._chRo) && avail.includes(5) && !mid.includes(5)) mid[Math.floor(Math.random() * mid.length)] = 5;   // 写真撮影の場面（5 トロッコ きゅうこうか）は かならず 入れる（フィナーレで 写真が ひょうじ される）
     if(!Array.isArray(g._chRo)){   // ホームラン（5）の あとは バックで つぎの エリアへ ＝ 5の となりは 「そとの へや（14〜23）」に する
@@ -37,13 +37,6 @@ export function pickRide(g, SCN){
         if(i5 >= 0){ let kj = mid.findIndex(kit);
             if(kj < 0){ const ks = avail.filter((k) => kit(k) && !mid.includes(k)), slot = mid.findIndex((k) => k !== 5); if(ks.length && slot >= 0){ mid[slot] = ks[Math.floor(Math.random() * ks.length)]; kj = slot; } }
             if(kj >= 0 && !(i5 + 1 < mid.length && kit(mid[i5 + 1]))){ const kv = mid.splice(kj, 1)[0]; i5 = mid.indexOf(5); mid.splice(i5 + 1, 0, kv); } } }
-    if(!Array.isArray(g._chRo)){   // 「そらから つぎへ」を バックと おなじ 回数 つくれるよう、そらへ とびだせる へや（15・17・19・21・23）を 3つ つなげて ならべる
-        const SK = (k) => k === 15 || k === 17 || k === 19 || k === 21 || k === 23, i5 = mid.indexOf(5), nx = i5 >= 0 ? mid[i5 + 1] : undefined, need = SK(nx) ? 2 : 3, protect = new Set([5, nx]);
-        for(let guard = 0; guard < 8 && mid.filter((k) => k >= 14 && k <= 23).length < 5; guard++){ const c = avail.filter((k) => k >= 14 && k <= 23 && !mid.includes(k)), slot = mid.findIndex((q) => !protect.has(q) && !(q >= 14 && q <= 23)); if(!c.length || slot < 0) break; mid[slot] = c[Math.floor(Math.random() * c.length)]; }   // バック・そらの つなぎを つくる ための 「そとの へや」を 5つ いじょう
-        let others = mid.filter((k) => SK(k) && k !== nx);
-        while(others.length < need){ const c = avail.filter((k) => SK(k) && !mid.includes(k)), slot = mid.findIndex((q) => !protect.has(q) && !SK(q)); if(!c.length || slot < 0) break; const k = c[Math.floor(Math.random() * c.length)]; mid[slot] = k; others.push(k); }
-        others = others.slice(0, need);
-        if(others.length === need){ for(const k of others) mid.splice(mid.indexOf(k), 1); const at = (nx !== undefined ? mid.indexOf(nx) : mid.indexOf(5)) + 1; mid.splice(at, 0, ...others); } }
     const ro = [0, ...mid, 11, 12, 13], vr = [], prev = g._chVrPrev || [];
     for(const k of avail){ let v = Array.isArray(g._chVr) ? g._chVr[k] : (typeof g._chVr === "number" ? g._chVr : -1);
         if(!(v >= 0 && v < GIM.length)){ do v = Math.floor(Math.random() * GIM.length); while(v === prev[k] && GIM.length > 1); } vr[k] = v; }

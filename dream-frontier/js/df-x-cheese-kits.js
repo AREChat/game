@@ -7,7 +7,7 @@ const sn = Math.sin, cs = Math.cos, sm = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x 
 const KIT = [
     {k: 14, n: "氷の洞窟", pal: ["#bfeaff", "#4a8ab8"], out: false, pat: "fall", col: [[.8, .95, 1], [.6, .85, 1], [1, 1, 1]], sfx: "chime", boom: "パキーン！", fl: "#c8f0ff", L: ["寒い！ でも きれいー！ 氷の どうくつだ！", "つららが きらきら！ 落ちて こないでー！", "雪の けっしょうが ふってくるわ。 ゆめみたい。"], who: ["gaku", "gaku", "mimi"]},
     {k: 15, n: "溶岩の たに", pal: ["#4a1a14", "#c8501a"], out: true, pat: "rise", col: [[1, .5, .1], [1, .8, .2], [1, .3, .1]], sfx: "rumble", boom: "ボコッ！", fl: "#ffa060", L: ["あつい あつい！ 溶岩の たにだー！", "ぼこぼこ ふんかしてるにゃー！ こわいにゃー！", "大丈夫。 ジープは チーズで できてるから あつくないわ。"], who: ["gaku", "cat", "mimi"]},
-    {k: 16, n: "ぜんまいの とけいとう", pal: ["#6a7a4a", "#3a4a2a"], out: false, pat: "orbit", col: [[1, .85, .4], [.8, .7, .3]], sfx: "tick", boom: "ゴーン！", fl: "#ffe8a0", L: ["大きな はぐるまが ぐるぐる まわってる！", "チクタク チクタク。 時間が とまりそうだちゅー！", "ゴーン。 時計の かねが なったわ。"], who: ["gaku", "mouse", "mimi"]},
+    {k: 16, n: "ぜんまいの とけいとう", pal: ["#6a7a4a", "#3a4a2a"], out: false, pat: "orbit", col: [[1, .85, .4], [.8, .7, .3]], sfx: "tick", boom: "ゴーン！", fl: "#ffe8a0", L: ["あっ！ 時計の はりが ぎゃくまわり！ 時間が まきもどるぞ！", "ジープも いっしょに まきもどって、バックだちゅー！", "ゴーン。 かねが なったら、また 前に すすむわ。"], who: ["gaku", "mouse", "mimi"]},
     {k: 17, n: "にじいろの湖", pal: ["#bff0ff", "#3a9ab0"], out: true, pat: "ring", col: [[.5, .9, 1], [1, .8, .9], [.8, 1, .8]], sfx: "plop", boom: "ぽちゃん！", fl: "#c8f4ff", L: ["湖の上を はしってるみたい！", "ぽちゃん ぽちゃん。 音が きれいね。", "はすの はっぱが虹色に ひかってる！"], who: ["gaku", "mimi", "gaku"]},
     {k: 18, n: "本の としょかん", pal: ["#3a6a4a", "#1a3a2a"], out: false, pat: "rise", col: [[1, 1, .8], [1, .9, .5]], sfx: "tick", boom: "ぱらぱら！", fl: "#fff0c0", L: ["本が いっぱい！ ここは としょかんだね。", "しーっ。 大きな声は だめだにゃー。", "ページが光って ふわふわ とんでるわ。"], who: ["gaku", "cat", "mimi"]},
     {k: 19, n: "さばくの オアシス", pal: ["#ffe0a0", "#d89a4a"], out: true, pat: "swirl", col: [[1, .85, .5], [1, .95, .7], [.9, .7, .4]], sfx: "whoosh", boom: "ざざーっ！", fl: "#ffe0a0", L: ["すなの さばくだー！ ピラミッドが見えるよ！", "すなあらしが くるちゅー！ ひゃー！", "あそこに オアシスが あるわ。 水が きらきら。"], who: ["gaku", "mouse", "mimi"]},
@@ -122,20 +122,14 @@ export function makeLinks(ro, force){
     if(typeof force === "number"){   // テスト用：ぜんぶ おなじ つなぎ
         for(let i = 1; i < ro.length; i++){ const B = ro[i], A = ro[i - 1]; if(!isKit(B)) continue; let t = force; if(t === 2 && (!SKYOK.has(B) || !SKYOK.has(A))) t = 1; (m[B] = m[B] || {en: 0, ex: 0}).en = t; if(t) (m[A] = m[A] || {en: 0, ex: 0}).ex = t; }
         return m; }
-    // 2026-12-21：「バックで つぎの エリアへ」は 1ライドに 1か2回（ランダム）まで。「そらから つぎへ」も おなじ 回数。 ホームラン（トロッコ きゅうこうか＝5）の あとは かならず バック
-    const n = Math.random() < .5 ? 1 : 2, back = new Set(), cand = [];
-    for(let i = 1; i < ro.length; i++) if(isKit(ro[i])) cand.push(i);
+    // 2026-12-21：バックは「トロッコ きゅうこうか」（ねずみの ホームランで うしろむきに とばされる）だけ ここで つなぐ。 もう1つは ぜんまいの とけいとう（BACKWARD）。 「そらから つぎへ」は やめた（空は つりばしと ふうせんの そらだけ）
     const i5 = ro.indexOf(5), home = i5 >= 0 && i5 + 1 < ro.length && isKit(ro[i5 + 1]) ? i5 + 1 : -1;
-    if(home >= 0) back.add(home);
-    const sky = new Set(), shuf = (a) => a.sort(() => Math.random() - .5);
-    for(const i of shuf(cand.filter((i) => i !== home && SKYOK.has(ro[i]) && SKYOK.has(ro[i - 1])))){ if(sky.size >= n) break; sky.add(i); }   // そらは バックと おなじ 回数（ならびを pickRide が そろえる）
-    for(const i of shuf(cand.filter((i) => i !== home && !sky.has(i)))){ if(back.size >= n) break; back.add(i); }
-    back.forEach((i) => put(i, 1)); sky.forEach((i) => put(i, 2));
+    if(home >= 0) put(home, 1);
     return m;
 }
 const linkOf = (k) => LINK[k] || NOL;
 // ---- うしろむきで すすむ へや（くるっと うしろを むいて すすむ）----
-export const BACKWARD = new Set([16, 22]);
+export const BACKWARD = new Set([16]);   // 2026-12-21：うしろむきの まま すすむ のは ぜんまいの とけいとう（時間が まきもどる）だけ
 export const psiOf = (k, u) => {
     const L = linkOf(k), P = Math.PI;
     if(BACKWARD.has(k)){ const a = L.en === 1 ? 1 : ES((u - 1) / 2.2), b = L.ex === 1 ? 1 : 1 - ES((u - 28) / 2.2); return P * a * b; }
@@ -166,6 +160,8 @@ export function kitFx(C){
         for(let q = 0; q < 4; q++) once("a" + q, 4 + q * 6.5, () => g.sfx(t.sfx));
         once("ev", 9.0, () => { g.sfx("sparkle"); boom(R, t.boom); flash(R, .3, t.fl); });
         const L = LINK[t.k] || NOL;   // つなぎめ えんしゅつ
+        if(t.k === 16 && L.en !== 1) once("rw0", .8, () => { g.sfx("whoosh"); g.sfx("tick"); boom(R, "時計の はりが ぎゃくまわり！ 時間が まきもどる〜！"); flash(R, .25, "#cfe8ff"); });
+        if(t.k === 16 && L.ex !== 1) once("rw1", 27.5, () => { g.sfx("whoosh"); g.sfx("chime"); boom(R, "ゴーン！ 時間が もとに もどったよ"); flash(R, .25, "#fff0c0"); });
         if(L.en === 1) once("en1", .9, () => { g.sfx("whoosh"); boom(R, "くるっ！ バックで とうちゃく！"); flash(R, .25, "#ffffff"); });
         if(L.en === 2){ once("en2a", .2, () => { g.sfx("whoosh"); boom(R, "ヒュルルル〜〜ッ！ そらから まいおりる！"); flash(R, .3, "#cfe8ff"); }); once("en2b", 4.6, () => { g.sfx("thunk"); g.sfx("sparkle"); boom(R, "ドスーン！ とうちゃく！"); flash(R, .4, "#ffffff"); }); }
         if(L.ex === 1) once("ex1", 27.4, () => { g.sfx("whoosh"); boom(R, "バックで つぎの エリアへ！"); flash(R, .25, "#ffffff"); });
@@ -204,6 +200,12 @@ function kitMech(k, X){
         for(let n = 0; n < 8; n++){ const s = A(.08 + n * .11); if(!vis(s)) continue; const side = n % 2 ? 1 : -1, p = P(s, side * 10.5, 5.5); D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (n % 2 ? -.8 : .8), sx: 2.6, sy: 2.6, sz: 2.6}); }
         // ② ふりこ：ゆっくり ゆれる（きちんと チクタク）
         for(let n = 0; n < 7; n++){ const s = A(.1 + n * .12); if(!vis(s)) continue; const side = n % 2 ? 1 : -1, p = P(s, side * 8.2, 12); D.push({m: "ch_hammer", x: p.x, y: p.y, z: p.z, yaw: p.yaw, rx: Math.sin(T * 2.1 + n * 1.1) * .8, sx: 2.6, sy: 2.6, sz: 2.6}); tk("p" + n + Math.round(Math.sin(T * 2.1 + n * 1.1)), 99, () => {}); }
+        // ③ 時間が まきもどる：おおきな 時計の はりが ぎゃくまわり（これで ジープも うしろむきに まきもどる）
+        for(let n = 0; n < 4; n++){ const s = A(.07 + n * .21); if(!vis(s)) continue; const R0 = 4.6, cy = 8.6, hand = (ang, len, w, col) => { for(let i = 1; i <= len; i++){ const p = P(s, cs(ang) * i * 1.0, cy + sn(ang) * i * 1.0); glow(p.x, p.y, p.z, w, col, .9); } };
+            for(let j = 0; j < 12; j++){ const a = j / 12 * TAU, p = P(s, cs(a) * R0, cy + sn(a) * R0); glow(p.x, p.y, p.z, j % 3 ? 1.3 : 2.2, RGB.gold, .9); }
+            for(let j = 0; j < 36; j++){ const a = j / 36 * TAU, p = P(s, cs(a) * (R0 + .5), cy + sn(a) * (R0 + .5)); glow(p.x, p.y, p.z, .6, RGB.white, .45); }
+            hand(Math.PI / 2 + T * 2.4 + n, 4, 1.7, RGB.cyan); hand(Math.PI / 2 + T * .5 + n, 3, 2.4, RGB.gold);
+            { const p = P(s, 0, cy); glow(p.x, p.y, p.z, 3.2, RGB.white, .9); } }
         // ③ チクタクの ひかりの なみ（1びょうごとに ひろがる）
         { const ph = T % 1, f = ph, rr = 1.5 + f * 8; if(ph < .02) tk("tk" + (T | 0), 1, () => g.sfx("thunk")); for(let j = 0; j < 24; j++){ const a = j / 24 * TAU, p = PF(sv + 12 + cs(a) * 0, cs(a) * rr, 2.6 + sn(a) * rr * .9); star(p.x, p.y, p.z, .5 * (1 - f * .5), RGB.gold, .9 * (1 - f)); } }
     } else if(k === 17){
