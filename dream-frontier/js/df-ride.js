@@ -25,7 +25,7 @@ export function actData(A){
 export const rideTotal = (a) => a.acts.reduce((t, A) => t + actData(A).tb.dur, 0);
 
 export function coasterInit(g, R){
-    Object.assign(R, {ai: -1, score: 0, combo: 0, comboT: 0, hits: 0, shots: 0, bolts: [], fire: 0, hud: "", gfx: {fade: 1, vig: 0}, camOut: null, clackAcc: 0, doneT: 0, before: 0, S: null});
+    Object.assign(R, {ai: -1, score: 0, combo: 0, comboT: 0, hits: 0, shots: 0, bolts: [], fire: 0, hud: "", gfx: {fade: 0, vig: 0}, camOut: null, clackAcc: 0, doneT: 0, before: 0, S: null});
     nextAct(g, R);
 }
 function nextAct(g, R){
@@ -105,7 +105,7 @@ export function coasterUpdate(g, dt, inp){
         R.bolts = R.bolts.filter((b) => R.ct - b.t < .3);
     }
     // 画面の くろ（G・ふぇーど）
-    const fi = clamp(1 - R.ct / .9, 0, 1), fo = clamp((R.ct - (tb.dur - .9)) / .9, 0, 1), vig = clamp((cc.G - 3.2) * .45, 0, .72);
+    const fi = 0, fo = clamp((R.ct - (tb.dur - .9)) / .9, 0, 1), vig = clamp((cc.G - 3.2) * .45, 0, .72);
     R.gfx = {fade: Math.max(fi, fo), vig};
     // ひょうじ
     const kmh = Math.round(Math.abs(S.u) * 3.6), tot = rideTotal(R.a), left = Math.max(0, Math.ceil(tot - R.before - R.ct));

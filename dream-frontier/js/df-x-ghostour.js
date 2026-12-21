@@ -12,7 +12,9 @@ import {GHOUR_LINES as LINES} from "./df-x-ghostour-lines.js";
 import {spriteReady} from "./df-sprites.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const GT0 = [6000, 5200];         // ツアーの ばしょ（とおい ところ）
-const SP = 34, RL = 24, RWH = 8, GM = "gh_", NR = 10, LEAD0 = 2.0, TRANS = 3.4;
+export const DEPD = 25.8, TUN = 30, TUN_IN = 11, V0 = 2 * DEPD / 7.0, VE = 1.0;   // まえぶたいの しゅっぱつで はしる きょり／トンネルの ながさ／トンネルの なかで ツアーに つなぐ ばしょ（いりぐちから）／つなぎめの はやさ→へやの ゆっくり
+const LX0 = -(TUN - TUN_IN), TIN = 2 * (1.6 - LX0) / (V0 + VE);   // ツアーの はじめ：トンネルの なかから はしって へやに はいる（くらくしない：2026-12-22）
+const SP = 34, RL = 24, RWH = 8, GM = "gh_", NR = 10, LEAD0 = TIN + .8, TRANS = 3.4;
 export const ROOMS = [
     {n: "げんかんホール", ic: "🏰", f: "f_marble", w: "s_cream", fog: [.10, .08, .15], amb: [.48, .44, .54], H: 6.6},
     {n: "ごせんぞの かいろう", ic: "🖼️", f: "slabr", w: "slab", fog: [.07, .04, .10], amb: [.40, .32, .46], H: 5.2},
@@ -61,6 +63,15 @@ export function floorY(n, lx){
     if(n === 1) return clamp(((S.dn - lx) / S.run + 1) * S.rise, 0, S.top);
     return 0;
 }
+// トンネルの なか：まえぶたい（+z むき）と ツアー（+x むき）で ぜんぶ おなじ。 lat＝みぎが +、 fwd＝いりぐちから すすむ きょり。
+export function tunnelPieces(wall, glw, T){
+    const mk = (lat, y, fwd, sx, sy, sz, m) => wall(lat, y, fwd, sx, sy, sz, m);
+    // （かべ・てんじょう・ゆか は ながさ TUN の 1まいずつ。 まえぶたいは z、 ツアーは x のむきに あわせて、 wall が sx/sz を いれかえる）
+    mk(-3.1, 0, TUN / 2, .3, 4.6, TUN, "s_ink"); mk(3.1, 0, TUN / 2, .3, 4.6, TUN, "s_ink"); mk(0, 4.6, TUN / 2, 6.5, .3, TUN, "s_ink"); mk(0, -.3, TUN / 2, 6.5, .3, TUN, "s_ink");
+    for(let i = 0; i < 18; i++){ const f = 1.5 + i * 1.6, a = .3 + .3 * sn(T * 3 + i);
+        glw((i % 2 ? 2.4 : -2.4), 1.4 + .6 * sn(T + i), f, .6, [.6, 1, .85], a);
+        mk((i % 2 ? -1.2 : 1.2) + sn(T + i) * .4, 1.8 + .4 * sn(T * 1.3 + i * 2), f + 1, .8, .8, .8, "wisp"); }
+}
 // ---------- よこの ゆれ（とびら・ろうかでは ちいさく、 しょくどうは テーブルの よこを とおる）----------
 //  とびらの はしら（よこ 1.85m）や ろうかの しょくだい（よこ 1.7m）に、 め や からだが ふれない ように。
 const sstep = (a, b, x) => ease((x - a) / (b - a));
@@ -77,11 +88,13 @@ export function route(sea, t){
     const P = plan(sea), r = roomAt(sea, t), n = r.n, b = GT0[0] + n * SP, tl = t - r.t0, len = r.t1 - r.t0;
     const inEnd = inEndOf(n), inStart = 1.6;
     let lx, lr = 0;
+    const t0n = n > 0 ? TRANS : TIN;
     if(n > 0 && tl < TRANS){ const u = ease(tl / TRANS); lx = lerp(inEndOf(n - 1) - SP, inStart, u); }
-    else { const u = clamp((tl - (n > 0 ? TRANS : 0)) / (len - (n > 0 ? TRANS : 0) - 2.2), 0, 1); lx = lerp(inStart, inEnd, u); }
+    else if(n === 0 && tl < TIN){ lx = LX0 + V0 * tl - (V0 - VE) / (2 * TIN) * tl * tl; }   // トンネルを はしって へやへ（だんだん ゆっくり）
+    else { const u = clamp((tl - t0n) / (len - t0n - 2.2), 0, 1); lx = lerp(inStart, inEnd, u); }
     const ru = clamp((tl - (n > 0 ? TRANS : 0)) / Math.max(1, len - (n > 0 ? TRANS : 0)), 0, 1);
-    const m = lx < 0 ? n - 1 : n, sd = sideOf(m, lx < 0 ? lx + SP : lx);
-    lr = sd.amp * sn(t * .31) + sd.off + (n === 8 ? 1.2 * sn(t * .17) * Math.sin(Math.PI * ru) : 0);   // へやの さかいで カメラが とばない よう、 ゆれは つながるように
+    const m = lx < 0 ? n - 1 : n, sd = n === 0 && lx < 0 ? {amp: 1, off: 0} : sideOf(m, lx < 0 ? lx + SP : lx);
+    lr = (sd.amp * sn(t * .31) + sd.off + (n === 8 ? 1.2 * sn(t * .17) * Math.sin(Math.PI * ru) : 0)) * (n === 0 && lx < 1.6 ? clamp((lx + 3) / 4.6, 0, 1) : 1);   // トンネルでは まんなか   // へやの さかいで カメラが とばない よう、 ゆれは つながるように
     return {n, b, lx, lr, x: b + lx, z: GT0[1] - lr, fy: floorY(n, lx), tl, u: ru, r};
 }
 const gaze = (n, u, T) => [0, .5 * sn(u * TAU * 1.5), .55 * sn(u * TAU * 1.2 + 1), .42 * sn(u * TAU * 1.6), -.4 * sn(u * TAU * 1.4), .38 * sn(u * TAU * 1.7), .5 * sn(u * TAU * 1.5 + 2), .4 * sn(u * TAU * 1.3), .35 * sn(u * TAU * 1.6), .32 * sn(u * TAU * 1.4)][n] + .02 * sn(T * .6);
@@ -132,7 +145,7 @@ const canImg = (n) => typeof Image !== "undefined" && spriteReady(n);
 export const ghostTour = {
     init(g, R, a){
         const sea = R.sea || ghostSeason(g); R.sea = sea; R.pl = plan(sea); R.ev = R.pl.E.slice().sort((p, q) => p[0] - q[0]); R.evi = 0; R.F = {}; R.tour = true; R.preshow = false; R.fin = 0; R.pop = null; R.flicker = 0;
-        const th = ROOMS[0]; ZONES[ZKEY] = {fog: th.fog.slice(), near: 7, far: 38, amb: th.amb.slice(), light: [.2, .7, .2]};
+        const th = ROOMS[0], pz = ZONES.gh_pre; ZONES[ZKEY] = pz ? {fog: pz.fog.slice(), near: pz.near, far: pz.far, amb: pz.amb.slice(), light: [.2, .7, .2]} : {fog: th.fog.slice(), near: 7, far: 38, amb: th.amb.slice(), light: [.2, .7, .2]};   // まえぶたいの あかりから ゆっくり かえる
         R.A = {env: ZKEY, xm: true, tour: true}; R.cap = null; g.lookYaw = 0; g.lookPitch = 0; R.sc = 0;
         stopVoices(R); preloadVoices(Object.keys(LINES)); for(const Q of PORTRAITS) for(const k of [Q.key, Q.ew, Q.ep]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
@@ -149,7 +162,7 @@ export const ghostTour = {
         while(R.evi < R.ev.length && R.ev[R.evi][0] <= t){ const e = R.ev[R.evi++], L = LINES[e[1]]; if(L && t - e[0] < 3.2) speak(g, R, e[1], L[0], L[1], L[2], false, {keep: true}); }
         const rt = route(sea, t), n = rt.n, th = ROOMS[n];
         // ---- あかり（おへやごとに いろが かわる）----
-        { const z = ZONES[ZKEY], k = Math.min(1, dt * 1.6); for(let i = 0; i < 3; i++){ z.fog[i] += (th.fog[i] - z.fog[i]) * k; z.amb[i] += (th.amb[i] - z.amb[i]) * k; } z.far = n === 8 ? 52 : 38; }
+        { const z = ZONES[ZKEY], k = Math.min(1, dt * 1.6); for(let i = 0; i < 3; i++){ z.fog[i] += (th.fog[i] - z.fog[i]) * k; z.amb[i] += (th.amb[i] - z.amb[i]) * k; } z.far += ((n === 8 ? 52 : 38) - z.far) * k; z.near += (7 - z.near) * k; }
         // ---- おへやの できごと（いちど だけ）----
         const once = (k, u, fn) => { const key = k + n; if(!R.F[key] && rt.u >= u && rt.tl > TRANS - 1){ R.F[key] = 1; fn(); } };
         once("a", .25, () => { if(n === 1){ g.sfx("rumble"); } });
@@ -161,8 +174,8 @@ export const ghostTour = {
         for(const p of P.pops) if(!R.F["pop" + p.t] && t >= p.t){ R.F["pop" + p.t] = 1; R.pop = {t: p.t, n: p.n}; g.sfx("boo"); }
         R.flicker = Math.max(0, R.flicker - dt * 1.6);
         // ---- まくの ふぇーど ----
-        let b = t < 1.4 ? 1 - t / 1.4 : 0;
-        if(R.flicker > 0) b = Math.max(b, Math.random() < .45 ? R.flicker * .55 : 0);
+        let b = 0;   // はじまりの まっくらは なし（トンネルから そのまま）／ちかちかも しない
+        if(R.flicker > 0) b = Math.max(b, R.flicker * .16);
         const tail = P.total - t; if(tail < 2.4) b = Math.max(b, clamp(1 - tail / 2.4, 0, 1));
         R.h.blk.style.opacity = String(b);
         if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！", 3600); g.sfx("gold"); }
@@ -188,6 +201,9 @@ function tourDyn(g, R, D){
     const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", per = festPer(g, sea), F = per && FEST[per], xmas = sea === "christmas" || !!per;   // お正月・冬・春・夏・秋も、 クリスマスと おなじ ばしょに きせつの かざり
     const map = SE.map || {}, gn = (m) => GM + (map[m] || m), CZ = GT0[1];
     const nowN = rt.n;
+    if(rt.n === 0 && rt.lx < 8){   // まえぶたいの トンネルと おなじもの（けしゴムの つなぎめが ないように）
+        tunnelPieces((lat, y, fwd, sx, sy, sz, m) => D.push({m: GM + m, x: GT0[0] - TUN + fwd, y, z: CZ - lat, yaw: m === "wisp" ? T : 0, sx: sz, sy, sz: sx}), (lat, y, fwd, w, c, a) => D.push({s: "glow", x: GT0[0] - TUN + fwd, y, z: CZ - lat, w, h: w, c, a}), T);
+    }
     // のっている ゴーストカーは 見えなくする（じぶんの のりものは ひょうじしない：2026-12-21）。 のりばで のりこむ ところは そのまま
     for(let n = Math.max(0, nowN - 1); n <= Math.min(NR - 1, nowN + 1); n++){
         const b = GT0[0] + n * SP, th = ROOMS[n], H = th.H || 6, garden = n === 8;

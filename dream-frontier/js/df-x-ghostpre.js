@@ -8,7 +8,7 @@ import {ZONES} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
 import {ghostSeason, SEASONS, applySeason} from "./df-ghost.js";
 import {festPer, FEST} from "./df-x-season-fest.js";
-import {ghostTour} from "./df-x-ghostour.js";
+import {ghostTour, tunnelPieces, DEPD, TUN} from "./df-x-ghostour.js";
 import {QS_LINES} from "./df-qth-lines.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const GP = [5200, 0, 5200];                 // ぶたいの ばしょ（とおい ところ）
@@ -39,7 +39,7 @@ export function enterPose(T){
 }
 // カメラ：へやの まんなか → とびら → のりばを あるく → くるまの よこ → のりこむ → しゅっぱつ。 かえす：[x, y, z, yaw, pitch]
 export function boardPose(R, P){
-    const [X, , Z] = GP, z0 = Z + RAD, tx = X + STN.tx, depD = 12 * Math.pow(P.dep, 2) * 1.0, cz = z0 + STN.car + depD;
+    const [X, , Z] = GP, z0 = Z + RAD, tx = X + STN.tx, depD = DEPD * Math.pow(P.dep, 2), cz = z0 + STN.car + depD;
     if(P.dep > 0 || P.bar > 0 || P.step2 >= 1) return [tx, EYE + .015 * sn(R.t * 7) * P.dep, cz, 0, -.5 * sn(Math.PI * clamp(P.bar * 1.0, 0, 1)) * (1 - P.dep), cz];
     if(P.step2 > 0){ const u = ease(P.step2); return [lerp(X + 1.35, tx, u), lerp(1.6, EYE, u) - .1 * sn(u * PI), lerp(z0 + 4.95, cz, u), lerp(1.43, 0, u), lerp(0, -.08, sn(u * PI)), cz]; }
     // あるく：A（へや）→ B（とびら）→ C → D（くるまの よこ）
@@ -114,7 +114,6 @@ export const ghostPre = {
         let b = 0;   // ちかちか しない（くらく なるのは ゆっくり）
         if(P.dark > .02) b = Math.max(b, P.dark * .6);
         const fin = s7 !== undefined ? T - s7 - 1.5 - DEP : -1;
-        if(P.dep > .72) b = Math.max(b, clamp((P.dep - .72) / .28, 0, 1));
         R.h.blk.style.opacity = String(b);
         // ---- ひょうじ ----
         const S = SEASONS[R.sea];
@@ -198,7 +197,7 @@ function preDyn(g, R, D, org){
 function stationDyn(g, R, D){
     const P = R.pre, s6 = R.st.gh_06; if(s6 === undefined) return;
     const T = g.t, th = R.th, sea = R.sea, [X, , Z] = GP, z0 = Z + RAD, S = STN, tx = X + S.tx, H = S.H, hw = S.hw, L = S.len, zc = z0 + L / 2;
-    const cz = z0 + S.car + 12 * Math.pow(P.dep, 2);
+    const cz = z0 + S.car + DEPD * Math.pow(P.dep, 2);
     const slab = (m, x, y, z, sx, sy, sz) => D.push({m: GH(m), x, y, z, yaw: 0, sx, sy, sz});
     // へや：ゆか・かべ・てんじょう・とびらの よこの かべ
     slab("slab", X, -.3, zc, hw * 2, .3, L); slab("slabr", X, 0, z0 + 3.5, 4.2, .04, 7); slab("slabg", tx - 1.3, 0, zc + 3, .14, .03, L - 6);
@@ -214,18 +213,19 @@ function stationDyn(g, R, D){
     for(let i = 0; i < 5; i++){ const z = z0 + 2.5 + i * 3.8; D.push({m: GH("cand"), x: tx - 1.9, y: 0, z, yaw: -PI / 2, sx: 1.15, sy: 1.15, sz: 1.15}); glow(D, tx - 1.9, 1.35, z, .7, [1, .85, .5], .6 * (.8 + .2 * sn(T * 9 + i * 2)), .9); }
     // トンネル（ゴーストの かおの もん）
     D.push({m: GH("arch"), x: tx, y: 0, z: z0 + S.arch, yaw: 0, sx: 1, sy: 1, sz: 1}); glow(D, tx, 5.1, z0 + S.arch + .8, 3.2, [.7, 1, .9], .35 + .1 * sn(T * 2), 3.2);
-    for(const sd of [-1, 1]){ slab("s_ink", tx + sd * 3.1, 0, z0 + S.arch + 7, .3, 4.6, 14); } slab("s_ink", tx, 4.6, z0 + S.arch + 7, 6.5, .3, 14); slab("s_ink", tx, -.3, z0 + S.arch + 7, 6.5, .3, 14);
-    for(let i = 0; i < 8; i++){ const z = z0 + S.arch + 1.5 + i * 1.6, a = .3 + .3 * sn(T * 3 + i); glow(D, tx + (i % 2 ? 2.4 : -2.4), 1.4 + .6 * sn(T + i), z, .6, [.6, 1, .85], a, .6); D.push({m: GH("wisp"), x: tx + (i % 2 ? -1.2 : 1.2) + sn(T + i) * .4, y: 1.8 + .4 * sn(T * 1.3 + i * 2), z: z + 1, yaw: T, sx: .8, sy: .8, sz: .8}); }
+    tunnelPieces((lat, y, fwd, sx, sy, sz, m) => D.push({m: GH(m), x: tx + lat, y, z: z0 + S.arch + fwd, yaw: m === "wisp" ? T : 0, sx, sy, sz}), (lat, y, fwd, w, c, a) => glow(D, tx + lat, y, z0 + S.arch + fwd, w, c, a, w), T);
     // きせつの かざり
     if(sea === "christmas"){ for(let i = 0; i < 3; i++){ const z = z0 + 4 + i * 8; D.push({m: GH("xtree"), x: X - hw + 1.2, y: 0, z, yaw: i, sx: 1.2, sy: 1.2, sz: 1.2}); for(let k = 0; k < 6; k++) glow(D, X - hw + 1.2 + sn(k * 2.1) * .5, .6 + k * .38, z + cs(k * 2.1) * .5, .2, [[1, .3, .3], [1, .85, .3], [.4, .8, 1]][k % 3], .5 + .4 * sn(T * 4 + k + i), .2); D.push({m: GH("gift"), x: X - hw + 2.3, y: 0, z: z + .3, yaw: i * .7, sx: .9, sy: .9, sz: .9}); } }
     else if(festPer(R.g || g, sea)){ const F = FEST[festPer(R.g || g, sea)]; for(let i = 0; i < 3; i++){ const z = z0 + 4 + i * 8; D.push({m: F.tree[0], x: X - hw + 1.2, y: 0, z, yaw: i, sx: 1.2 * F.tree[1], sy: 1.2 * F.tree[1], sz: 1.2 * F.tree[1]}); for(let k = 0; k < 4; k++) glow(D, X - hw + 1.2 + sn(k * 2.1) * .5, .6 + k * .4, z + cs(k * 2.1) * .5, .2, F.cols[k % 2], .5 + .4 * sn(T * 4 + k + i), .2); D.push({m: F.gift[0], x: X - hw + 2.4, y: 0, z: z + .3, yaw: i * .7, sx: .9 * F.gift[1], sy: .9 * F.gift[1], sz: .9 * F.gift[1]}); } }
     else if(sea === "halloween"){ for(let i = 0; i < 4; i++){ const z = z0 + 3.5 + i * 6; D.push({m: GH("pump"), x: X - hw + 1.3, y: 0, z, yaw: PI / 2 + i, sx: 1.2, sy: 1.2, sz: 1.2}); glow(D, X - hw + 1.3, .5, z, 1.6, [1, .6, .2], .4 + .15 * sn(T * 5 + i), 1.6); } }
     // ゴーストカー：うしろから 3だい（まえの 2だいには おばけの おきゃくさん）
+    const lead = 140 * Math.pow(Math.max(0, P.dep - .4), 2);   // まえの 2だいは くらい トンネルの おくへ はやく はしって いく（ツアーの はじめに まえが なにも ない ように）
     for(let i = 0; i < 3; i++){
-        const z = cz + i * S.gap; D.push({m: GH("car"), x: tx, y: 0, z, yaw: 0, sx: 1, sy: 1, sz: 1});
+        const z = cz + i * S.gap + (i > 0 ? lead : 0); D.push({m: GH("car"), x: tx, y: 0, z, yaw: 0, sx: 1, sy: 1, sz: 1});
         D.push({m: GH("bar"), x: tx, y: .88, z: z + 1.05, yaw: 0, sx: 1, sy: 1, sz: 1, rx: i === 0 ? 1.5 * (1 - ease(P.bar)) : 0});
         if(i > 0){ const nm = ["cute", "pink", "blue"][i], face = sn(T * .8 + i * 2) > .5 ? PI : 0, bob = Math.abs(sn(T * 6 + i)) * (face ? .05 : 0); D.push({m: GH(nm), x: tx, y: .45 + bob, z: z - .45, yaw: face + (face ? sn(T * 7) * .25 : 0), sx: .62, sy: .62, sz: .62}); }
     }
     // ゴーストカーの ともしび（ぜんぶの ライト）
-    for(let i = 0; i < 3; i++) glow(D, tx, 1.0, cz + i * S.gap + 1.7, .8, [.8, 1, .9], .5, .8);
+    for(let i = 0; i < 3; i++) glow(D, tx, 1.0, cz + i * S.gap + (i > 0 ? lead : 0) + 1.7, .8, [.8, 1, .9], .5, .8);
+    glow(D, tx, 2.0, z0 + S.arch + TUN, 5, [.75, .8, 1], .35, 5);   // トンネルの でぐちの あかり（ツアーの げんかんホールの とびら）
 }
