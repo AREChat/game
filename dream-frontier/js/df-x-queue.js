@@ -133,7 +133,7 @@ function hall(K, QX, th, L){
 }
 
 // プレーショーの ステージは ホールの まんなか（hx）に つくって あるので、みる ひとの カメラも ショーが はじまる まえに ゆっくり まんなかへ（2026-12-20：ガイドが かたよって よこむきに みえた）
-const exitT = (R) => R.show && !R.yar && R.t >= R.secs ? R.t - R.secs : -1;   // プレーショーが おわってからの けいかじかん（あるいて とびらへ）
+const exitT = (R) => (R.show && !R.yar || R.gx) && R.t >= R.secs ? R.t - R.secs : -1;   // プレーショーが おわってからの けいかじかん（あるいて とびらへ）
 const showShift = (R) => R.show && !R.yar ? 3 * ease(clamp((R.t - R.walk + 4) / 5, 0, 1)) : 0;
 export const queue = {
     build(K){ ensure(); decorModels(K); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], K.mk("qh_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}))); fxModels(K); { const M = K.h.model("qx_doorleaf").prims; K.h.box(M, .575, 0, 0, 1.15, 3.55, .1, "#a8682a", 0); K.h.box(M, .575, .35, .06, .8, 1.2, .04, "#c8884a", 0); K.h.box(M, .575, 1.9, .06, .8, 1.3, .04, "#c8884a", 0); K.h.box(M, 1.0, 1.7, .1, .1, .1, .1, "#ffd24a", 0); } yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
@@ -150,7 +150,7 @@ export const queue = {
         g.ui.rideStart(fa); queue.init(g, R, fa); return true;
     },
     init(g, R, fa){
-        ensure(); const a = fa.orig; g._wk = {id: a.id, q: false, skip: false}; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] ? SHOWS[a.id] : null; R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(8, R.secs - R.pre);   /* 2026-12-20：ひょうじの まち時間 ＝ あるく じかん ＋ プレーショー（よる・そうちょうの 1分15秒も プレーショーこみ） */ R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.qt = QP.total; R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
+        ensure(); const a = fa.orig; g._wk = {id: a.id, q: false, skip: false}; R.w = waitMinutes(a.id); if(g.auto.on && R.w <= 0) R.w = 1; R.secs = queueSeconds(R.w); R.yar = a.id === "yarisugi"; R.gx = a.id === "ghost"; R.th = hasTheme(a.id) ? TH[a.id] : null; R.show = (R.th || R.yar) && SHOWS[a.id] && !R.gx ? SHOWS[a.id] : null;   /* 2026-12-21：ゴーストは 待ち列の あとの プレーショーを なくし、せりふは エレベーターへ うつした */ R.pre = R.show ? R.show.dur : 0; R.walk = Math.max(8, R.secs - R.pre);   /* 2026-12-20：ひょうじの まち時間 ＝ あるく じかん ＋ プレーショー（よる・そうちょうの 1分15秒も プレーショーこみ） */ R.li = 0; R.chPrev = -1; R.s0 = Math.max(0, QP.total - 3 - R.walk * (R.yar || R.th ? YA_SPD : 1.45)); R.qt = QP.total; R.cheerT = -99; R.skipReq = false; R.fin = 0; R.id = a.id; if(R.show) preloadVoices(R.show.lines.map((l) => l[1]));
         const r = root(); clearRoot(); bodyOn("queue", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
@@ -176,18 +176,18 @@ export const queue = {
         if(R.th && !fast){ const ap = thApproach(R.id), sNow = sq(R, t), ch = sNow >= ap.P.total - 4 ? 5 : Math.min(4, Math.floor(sNow / (ap.P.total / 5)));
             if(ch !== R.chPrev){ R.chPrev = ch; if(ch < 5) g.ui.toast("📍 " + R.th.names[ch], 2600); else if(R.show) g.ui.toast("🎭 プレーショーの部屋に着きました", 3000); } }
         if(R.show || (R.pa && R.pa.length)) capShow(R, g);
-        const exSec = R.show && !R.yar ? EXIT_SEC : 0;
+        const exSec = (R.show && !R.yar) || R.gx ? EXIT_SEC : 0;
         if(!fast && exSec && t >= R.secs){ const ex = t - R.secs;   // プレーショーの あと：とびらまで あるく（2026-12-21：ワープ ではなく あるいて のりばへ）
-            if(!R.exInit){ R.exInit = 1; stopVoices(R); capHide(); g.ui.toast("🚪 のりばへの とびらへ あるいて いくよ", 3000); }
+            if(!R.exInit){ R.exInit = 1; stopVoices(R); capHide(); g.ui.toast(R.gx ? "🚪 エレベーターの とびらへ あるいて いくよ" : "🚪 のりばへの とびらへ あるいて いくよ", 3000); }
             if(!R.exDoor && ex >= EXIT_SEC - 4.2){ R.exDoor = 1; g.sfx("door"); }
-            if(!R.exFade && ex >= EXIT_SEC - .9){ R.exFade = 1; try{ g.ui.fade(); }catch(_e){} } }
-        if(fast || t >= R.secs + exSec){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g._qIntro = R.show && !fast && R.t >= R.walk + 8 ? a.id : null; g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
+            if(!R.exFade && ex >= EXIT_SEC - .9){ R.exFade = 1; if(!R.gx){ try{ g.ui.fade(); }catch(_e){} } } }   /* ゴーストは 画面を ちかちかさせない */
+        if(fast || t >= R.secs + exSec){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g._qIntro = R.show && !fast && R.t >= R.walk + 8 ? a.id : null; if(R.gx) g.ui._quiet = true; g.endRide(false, true); g._noQueue = true; g.board(a); g.ui._quiet = false; } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.secs && !R.yar ? "🚪 のりばへ　" : R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
+        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.gx && t >= R.secs ? "🚪 エレベーターへ　" : R.show && t >= R.secs && !R.yar ? "🚪 のりばへ　" : R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
     },
     camera(g, R){ if(g._dbgCam){ const c = g._dbgCam; return {eye: [QX + SH + c[0], c[1], QZ + c[2]], yaw: c[3], pitch: c[4], fov: 72}; }   // 点検用（ふだんは つかわない）
-        const ex = exitT(R); if(ex >= 0){ const c = QP.at(QP.total - 3.01), x0 = SH + c[0] + 3, z0 = c[2], wk = clamp((ex - 1.2) / (EXIT_SEC - 1.2 - 1.0), 0, 1), w = wk * wk * (3 - 2 * wk), ty = ease(clamp(ex / 1.6, 0, 1)), x1 = QX + SH + DOOR_X - 1.6, z1 = QZ + DOOR_Z;
-            return {eye: [lerp(x0, x1, w), 1.62 + (wk > 0 && wk < 1 ? Math.sin(g.t * 9) * .03 : 0), lerp(z0, z1, w)], yaw: ty * 1.45 + w * .12 + g.lookYaw, pitch: g.lookPitch * .8 + .13 * (1 - ty), fov: 72 + 18 * (1 - ty)}; }
+        const ex = exitT(R); if(ex >= 0){ const c = QP.at(QP.total - 3.01), x0 = SH + c[0] + (R.gx ? 0 : 3), z0 = c[2], wk = clamp((ex - 1.2) / (EXIT_SEC - 1.2 - 1.0), 0, 1), w = wk * wk * (3 - 2 * wk), ty = ease(clamp(ex / 1.6, 0, 1)), y0 = R.gx ? hd(QP.total - 3.01, 1.4) : 0, dy = R.gx ? ((1.45 - y0 + Math.PI) % TAU + TAU) % TAU - Math.PI : 1.45, x1 = QX + SH + DOOR_X - 1.6, z1 = QZ + DOOR_Z;
+            return {eye: [lerp(x0, x1, w), 1.62 + (wk > 0 && wk < 1 ? Math.sin(g.t * 9) * .03 : 0), lerp(z0, z1, w)], yaw: y0 + ty * dy + w * .12 + g.lookYaw, pitch: g.lookPitch * .8 + (R.gx ? 0 : .13 * (1 - ty)), fov: 72 + (R.gx ? 0 : 18 * (1 - ty))}; }
         const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
         return {eye: [SH + c[0] + showShift(R), 1.62 + (c[1] || 0) + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8 + (R.show && tt > -4 ? .13 * ease(clamp((tt + 4) / 5, 0, 1)) : 0), fov: 72 + (R.show && tt > -4 ? 18 * ease(clamp((tt + 4) / 5, 0, 1)) : 0)}; },
@@ -201,9 +201,10 @@ export const queue = {
         if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0] + showShift(R), cam[2]);
         { const per = dfPeriod(g), id0 = R.a.orig.id; seasonQueueDyn(D, T, per, {hx: QX + SH, qz: QZ, cz: (LANES - 1) * LS / 2, id: id0, space: !!(THEMES[id0] && THEMES[id0].space), yar: !!R.yar, camX: SH + cam[0] + showShift(R), camZ: cam[2], year: dfNewYear(g), s, slots: R.th ? thSlots(id0) : null, apTot: R.th ? thApproach(id0).P.total : 0, pos}); }   // きせつの かざり（2026-12-21）
         if(R.fx && t < R.walk - 4) fxDyn(D, g, R, T, QP, SH, s);
-        if(R.show && !R.yar){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (EXIT_SEC - 4.4)) / 2.2, 0, 1)), dx = QX + SH + DOOR_X + .45, zn = QZ + DOOR_Z - 1.17, zs = QZ + DOOR_Z + 1.17;
+        if((R.show && !R.yar) || R.gx){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (EXIT_SEC - 4.4)) / 2.2, 0, 1)), dx = QX + SH + DOOR_X + .45, zn = QZ + DOOR_Z - 1.17, zs = QZ + DOOR_Z + 1.17;
             D.push({m: "qx_doorleaf", x: dx, y: 0, z: zn, yaw: -Math.PI / 2 - op * 1.75}); D.push({m: "qx_doorleaf", x: dx, y: 0, z: zs, yaw: Math.PI / 2 + op * 1.75});
-            if(op > 0) D.push({s: "glow", x: dx + .3, y: 1.9, z: QZ + DOOR_Z, w: 2.6, h: 3.6, c: [1, .88, .55], a: .15 + .45 * op}); }
+            if(op > 0) D.push({s: "glow", x: dx + .3, y: 1.9, z: QZ + DOOR_Z, w: 2.6, h: 3.6, c: R.gx ? [.8, .7, 1] : [1, .88, .55], a: R.gx ? .08 + .14 * op : .15 + .45 * op}); }   /* ゴーストは まぶしく ならない よう よわく */
+        if(R.gx) SHOWS.ghost.dyn(D, T, t + 1000, QX + SH + (SHOWS.ghost.ox || 0), SH + cam[0], cam[2]);   // ギャラリーの かざり（えの め・おばけ・ひとだま）は のこす。 ショーは しない
         if(R.show) R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0), SH + cam[0] + showShift(R), cam[2]);
         if(R.yar) yaDyn(D, T, QX + SH, SH + cam[0], cam[2]); else if(THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space){ if(!(R.show && t >= R.walk - 8)) spaceDyn(D, T, QX + SH); } else { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
             for(const zq of [-2, cz2, 14.6]) for(let a = 0; a < 8; a++){ const an = a / 8 * TAU; D.push({s: "glow", x: (QX + SH) + Math.cos(an) * 2.0, y: 5.2, z: QZ + zq + Math.sin(an) * 2.0, w: 1.2, h: 1.2, c: [1, .92, .6], a: .3 + .25 * Math.sin(T * 3.2 + a * 1.3 + zq)}); }
