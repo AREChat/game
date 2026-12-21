@@ -280,7 +280,7 @@ export function buildWorld(){
         const m = model("skyship"); box(m.prims, 0, 0, 0, 2.4, .9, 6, "#8a5a32"); box(m.prims, 0, .9, 0, 2.7, .3, 6.3, "#ffd24a"); cyl(m.prims, 0, 1.1, 0, .14, .16, 5.4, "#6a4a2a", 6); box(m.prims, 0, 2.4, 0, .1, 3.2, 2.8, "#fff6e0"); box(m.prims, 0, 3, 0, .06, 2, 2.2, "#ffd2e8", 0, 0, 0); sph(m.prims, 0, 6.6, 0, .35, "#ffe34a"); sph(m.prims, 0, .6, 3.3, .45, "#5ac8ff"); sph(m.prims, 0, .6, -3.3, .3, "#ff6a8a"); }
     // (4) コスモ・クルーズ（ドームの たてもの）
     const MC = mark();
-    { const cx = 62, cz = -60; cyl(S, cx, 0, cz, 9.6, 10, 3, "#c8d0e8", 20); sph(S, cx, 3, cz, 9.4, "#dfe6ff", .8, 18); sph(GLOW, cx, 7.2, cz, 7, "#8ab0ff"); box(S, cx, 0, cz + 9.2, 5, 4.4, 2, "#5a6aa8"); box(S, cx, 4.4, cz + 9.2, 5.6, .5, 2.4, "#ffd24a"); for(const [dx, dz] of [[-12, 0], [12, 0], [0, -13]]){ cyl(S, cx + dx, 0, cz + dz, .7, 1.2, 6, "#aab4d8", 8); sph(S, cx + dx, 6.6, cz + dz, 1.0, "#ffe34a"); sph(GLOW, cx + dx, 6.6, cz + dz, 2.2, "#ffe9a0"); sol(cx + dx, cz + dz, 1.3); } sol(cx, cz, 10.4);
+    { const cx = 62, cz = -60; /* 2026-12-21：コスモの ドームの たてものは なくして、基地の たてもの 1つに まとめた（ちかくに 2つ あった） */ void cx; void cz;
     // (4b) 「ほしのたまご」ミッションの ベース（薄紫の 大きな 四角い たてもの）は、じゃまなので なくした（2026-12-20）
     shift(MC, CO[0], CO[1]);
         // 宇宙の もの（モデル）
@@ -299,9 +299,8 @@ export function buildWorld(){
     if(hasB("manor_front")) PR.push({img: "bld/manor_front", x: 79 + GO[0], y: 0, z: 12.9 + GO[1], h: 15.9, w: 40, yaw: Math.PI, two: true});   // ミステリー・マナー（入口は 北がわ）
     if(has("cheese_gate")) PR.push({img: "prop/cheese_gate", x: GATE.x, y: 0, z: GATE.z, h: GATE.h, w: GATE.w, yaw: GATE.yaw, two: true});   // チーズいせきの もん（絵）
     if(has("cheese_sign")) PR.push({img: "prop/cheese_sign", x: SIGN.x, y: 0, z: SIGN.z, h: SIGN.h, w: SIGN.w, yaw: SIGN.yaw, two: true});   // チーズいせきの まち時間かんばん（すうじは ゲーム中に かさねる）
-    if(hasB("dome_front")) PR.push({img: "bld/dome_front", x: 62 + CO[0], y: 0, z: -49.4 + CO[1], h: 12, w: 22, yaw: 0, two: true});   // コスモ・ドーム
     const MC2 = mark();
-    if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -69.5, h: 11, w: 20, yaw: 0, two: true}); sol(86, -69.5, 7); }   // コスモクルーズの 基地（のりばの うしろ）
+    if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -53, h: 11, w: 20, yaw: 0, two: true}); sol(86, -53, 7); }   // コスモクルーズの 基地（いりぐちの かんばんの すぐ うしろ・かこいの こちらがわ。2026-12-21 かこい（生けがき）に めりこんで いたので みなみへ）
     if(propReady("chara/cos_egg_a_f")){ PR.push({img: "chara/cos_egg_a_f", x: 76, y: 0, z: -85, h: 9, w: 7.4, yaw: 0, two: true}); sol(76, -85, 3.4); if(propReady("chara/cos_egg_b_f")) PR.push({img: "chara/cos_egg_b_f", x: 70.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); if(propReady("chara/cos_egg_c_f")) PR.push({img: "chara/cos_egg_c_f", x: 81.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); }
     shift(MC2, CO[0], CO[1]);   // ほしのたまご の のりばの めじるし（おおきな たまごの 絵）
     const ENT0 = mark();

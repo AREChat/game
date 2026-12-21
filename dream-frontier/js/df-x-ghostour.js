@@ -164,7 +164,7 @@ export const ghostTour = {
         if(R.flicker > 0) b = Math.max(b, Math.random() < .45 ? R.flicker * .55 : 0);
         const tail = P.total - t; if(tail < 2.4) b = Math.max(b, clamp(1 - tail / 2.4, 0, 1));
         R.h.blk.style.opacity = String(b);
-        if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！ +15円", 3600); g.sfx("gold"); }
+        if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！", 3600); g.sfx("gold"); }
         if(R.fin) g.endRide(true, true);
         // ---- ひょうじ ----
         const S = SEASONS[sea];
@@ -187,6 +187,8 @@ function tourDyn(g, R, D){
     const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", xmas = sea === "christmas";
     const map = SE.map || {}, gn = (m) => GM + (map[m] || m), CZ = GT0[1];
     const nowN = rt.n;
+    // のっている ゴーストカー（まえの ボンネットと バー）：かいだんの ところは ななめに（2026-12-21）
+    { const sl = (floorY(rt.n, rt.lx + .6) - floorY(rt.n, rt.lx - .6)) / 1.2, pit = Math.atan(sl); D.push({m: GM + "car", x: rt.x, y: rt.fy, z: rt.z, yaw: PI / 2, rx: -pit, sx: 1, sy: 1, sz: 1}); D.push({m: GM + "bar", x: rt.x + Math.cos(pit) * 1.05, y: rt.fy + .88 + Math.sin(pit) * 1.05, z: rt.z, yaw: PI / 2, rx: -pit, sx: 1, sy: 1, sz: 1}); }
     for(let n = Math.max(0, nowN - 1); n <= Math.min(NR - 1, nowN + 1); n++){
         const b = GT0[0] + n * SP, th = ROOMS[n], H = th.H || 6, garden = n === 8;
         const P = (m, lx, y, lr, o) => { o = o || {}; const sc = o.sc || 1; D.push({m: GM + m, x: b + lx, y, z: CZ - lr, yaw: o.yaw || 0, sx: o.sx || sc, sy: o.sy || sc, sz: o.sz || sc, rx: o.rx || 0}); };
