@@ -107,5 +107,5 @@ export function xitFx(g, R, xs){
     if(lx < -86) once("s", () => { g.ui.toast("🛍 おみやげショップ：チーズの ぬいぐるみが いっぱい！", 3200); g.sfx("coin"); });
     if(lx < -104) once("p", () => { g.ui.toast("🎉 モフゾーと チュッピが おみおくり！ ありがとう！", 3200); g.sfx("fan"); });
     if(lx < -111) once("d", () => { g.sfx("door"); setTimeout(() => { try{ g.sfx("sparkle"); }catch(_e){} }, 400); });
-    if(xs >= XIT_END - 1.0) once("f", () => { try{ g.ui.fade(); }catch(_e){} });
+    if(xs >= XIT_END - 1.0) once("f", () => {});
 }
