@@ -10,15 +10,15 @@ import {THEMES} from "./df-qthemes.js";
 import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
-export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost"];
+export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku"];
 // 乗る・おりる どちらを この のりばで する？（チーズ・ゴーストの 乗るところ／チーズの 出口は それぞれ じぶんの ものが あるので ここでは しない）
-const BOARD_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi"]);
-const EXIT_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost"]);
+const BOARD_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "aigaku"]);
+const EXIT_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku"]);
 export const stnOn = (id, mode) => (mode === "exit" ? EXIT_ON : BOARD_ON).has(id);
 const STX = 12000, STD = 100, STZ = 0;
 const stnX = (id) => STX + Math.max(0, STN_IDS.indexOf(id)) * STD;
 // のりものの かたち／しゅるい
-const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "gond"};
+const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "gond", aigaku: "d4"};
 // ざひょう
 const L0 = -6, L1 = 34, ZN = -9, ZS = 9, HH = 7;             // ホーム：lx -6〜34、lz -9〜9、たかさ 7
 const TZ = 4.0, EDGE = 1.6, CX = 18;          // レールの lz／ホームの ふち／のりものの ちゅうしん lx／カメラの すわる ところ（ちゅうしんから）
@@ -37,10 +37,10 @@ const SEAV = {
     autumn: {b: ["stn_sb_autumn", "gf", "秋の もみじの のりばへ ようこそ！ 落ち葉がきれいだよ。", 3.8], x: ["stn_sx_autumn", "gm", "秋の風が すずしいね。 また きてね！", 2.5]}
 };
 const seav = (R, k) => SEAV[R.sea === "newyear" && R.eve ? "newyear_eve" : R.sea][k];
-const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0};
+const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0, aigaku: .5};
 const seatZ = (id) => SEATZ[id] == null ? 2.0 : SEATZ[id];
 const th0 = (id) => THEMES[id] || THEMES.wheel;
-const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], sweets: ["#ff9ac4", "#fff27a"], aurora: ["#3a3a8a", "#7affd8"], loop: ["#5a4aa0", "#ff6ad8"], sky: ["#cfe8ff", "#ffd24a"], wheel: ["#ffe27a", "#9ad8ff"], ship: ["#e8ecf8", "#ff6a8a"], safari: ["#6aa84a", "#ffd24a"], splash: ["#a8742a", "#5ac8ff"], cosmo: ["#46d8ff", "#ffb04a"], yarisugi: ["#e8a030", "#ff6a8a"], drop: ["#c8d0f0", "#ffd24a"], ghost: ["#5a3a7a", "#9affc0"]};
+const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], sweets: ["#ff9ac4", "#fff27a"], aurora: ["#3a3a8a", "#7affd8"], loop: ["#5a4aa0", "#ff6ad8"], sky: ["#cfe8ff", "#ffd24a"], wheel: ["#ffe27a", "#9ad8ff"], ship: ["#e8ecf8", "#ff6a8a"], safari: ["#6aa84a", "#ffd24a"], splash: ["#a8742a", "#5ac8ff"], cosmo: ["#46d8ff", "#ffb04a"], yarisugi: ["#e8a030", "#ff6a8a"], aigaku: ["#2a5ac8", "#6ae0ff"], drop: ["#c8d0f0", "#ffd24a"], ghost: ["#5a3a7a", "#9affc0"]};
 
 // ---- のりものの モデル（まえが +z）。ゆかの たかさが y=0 ----
 const cyr = (P, x, y, z, rt, rb, h, c, seg, rx, ry, rz) => P.push({t: "c", x, y, z, rt, rb, h, c, seg: seg || 10, rx: rx || 0, ry: ry || 0, rz: rz || 0});
@@ -75,6 +75,10 @@ function vehicle(K, id){
         for(const z of [-1.4, .4, 2.0]) box(P, 0, .2, z, 1.7, .14, .7, "#e8c070"); sph(P, 0, 1.15, 2.7, .42, "#ffd24a", 1, 8); box(P, 0, 1.0, 3.05, .3, .15, .5, "#ff8a3a");
     }else if(sty === "shuttle"){ // コスモ・シャトル（カプセル）
         cyl(P, 0, -.1, 0, 1.2, 1.2, 4.6, c, 14, PI / 2); cyl(P, 0, .55, 0, 1.0, 1.0, 4.0, "#101a40", 12, PI / 2); box(P, 0, 1.2, 0, 1.6, .08, 3.4, "#7ad8ff"); sph(P, 0, .2, 2.3, 1.1, c, .7, 10); for(const s of [-1, 1]) box(P, s * 1.4, -.1, -1.8, .5, .12, 1.4, d, 0, 0, s * .4); seats(2, -.8, 1.6, "#2a3a6a");
+    }else if(sty === "d4"){      // 4Dシート（AI学園）：2れつの ゆれる せき。 まえに モニターの フレーム
+        box(P, 0, -.1, 0, W + .2, .34, 5.2, c); for(const s of [-1, 1]){ box(P, s * (W / 2 + .05), .2, 0, .12, .8, 5.0, d); box(P, s * (W / 2 + .05), .95, -.2, .08, .1, 4.2, "#ffffff"); }
+        for(let i = 0; i < 2; i++){ const z = -1.2 + i * 2.2; box(P, 0, .22, z, 1.8, .4, .9, "#10203a"); box(P, 0, .6, z - .38, 1.8, 1.0, .18, "#10203a"); box(P, 0, .7, z - .46, 1.2, .12, .06, d); box(P, 0, .78, z + .5, 1.4, .1, .1, "#ffffff"); }
+        box(P, 0, .55, 2.45, W, .9, .14, c); box(P, 0, 1.05, 2.5, W - .4, .5, .1, "#0a1830"); box(P, 0, 1.06, 2.56, W - .6, .38, .04, d); sph(P, -.7, .2, 2.6, .17, d, 1, 6); sph(P, .7, .2, 2.6, .17, d, 1, 6); wheels([-2.0, 2.0]);
     }else if(sty === "bench"){   // やりすぎベンチ（うえの レールに ぶらさがる）
         box(P, 0, 2.55, 0, .3, .3, 3.0, "#2a2a34"); for(const x of [-.9, .9]) box(P, x, .3, 0, .08, 2.3, .08, "#8a8aa0"); box(P, 0, .0, 0, 2.2, .35, 1.1, c); box(P, 0, .35, -.5, 2.2, .9, .18, c); box(P, 0, .55, .45, 2.0, .1, .1, d); for(const x of [-.7, .7]) box(P, x, .35, 0, .3, .12, .9, "#ffffff"); sph(P, 0, 1.3, -.5, .3, d, 1, 8);
     }else{                       // lift など

@@ -90,6 +90,18 @@ export const TH = {
             [[6, "a", "arch2", 0, 0, "#46d8ff", "#ffe8a0", 1], [4, "b", "pillar", 4, 6, "#4a5898", "#2a3566", 1], [7, "a", "tele", 5, 9, "#8a98d8", "#46d8ff", 1.2], [5, "b", "mast", 3, 6, "#46d8ff", 0, 1.1]]
         ]
     },
+    // ---------- AI学園：さくらの 正門から 未来ラボへ ----------
+    aigaku: {
+        env: "ql_school", ground: "#cfe0f4", floor: ["#f2e8f0", "#e0ecfa", "#d8e4f4", "#d0e8f4", "#c8dcf4"], rail: "#4a8ae8", amp: 24, per: 42, ph: .9, arch: ["#ffb8d0", "#6ae0ff", "#4a8ae8", "#9ae8ff", "#7affd8"],
+        names: ["さくらの 正門", "ロボットの 校庭", "ネオンの 廊下", "未来ラボの みち", "4Dシアターの 入口"],
+        ch: [
+            [[3, "b", "ball", 3.6, 9, "#ffb8d0", "#ffd8e8", 1.3], [4, "b", "lamp", 2.3, 2.8, "#fff0b0", "#3a4a80", 1], [6, "a", "flower", 3, 6, "#ff9ac8", "#ffffff", 1.1], [8, "a", "banner", 5, 8, "#4a8ae8", "#ffffff", 1.2]],
+            [[5, "a", "statue", 5, 9, "#f4f8ff", "#6ae0ff", 1.1], [4, "b", "bush", 3, 6, "#4aa86a", "#6ac88a", 1.1], [6, "a", "bal", 5, 10, "#6ae0ff", "#ffd24a", 1.2], [4, "b", "wlamp", 2.4, 3, "#9ae8ff", 0, 1]],
+            [[4, "b", "wlamp", 2.4, 3, "#6ae0ff", 0, 1], [6, "a", "pillar", 4, 6, "#e0ecfa", "#4a8ae8", 1.1], [7, "a", "frame", 5, 9, "#4a8ae8", "#ffffff", 1.1], [5, "b", "sign", 3, 4, "#2a5ac8", "#ffffff", 1]],
+            [[6, "a", "tower", 6, 11, "#3a6ad8", "#9ae8ff", .9], [8, "a", "crystal", 5, 10, "#6ae0ff", "#c8f4ff", 1.3], [4, "b", "starp", 2.6, 3.4, "#9ae8ff", 0, 1], [7, "a", "gear", 5, 9, "#8aa8d8", "#222", 1.1]],
+            [[6, "a", "arch2", 0, 0, "#4a8ae8", "#9ae8ff", 1], [4, "b", "pillar", 4, 6, "#d8e6ff", "#2a5ac8", 1], [7, "a", "tele", 5, 9, "#9ac0f0", "#6ae0ff", 1.2], [5, "b", "mast", 3, 6, "#6ae0ff", 0, 1.1]]
+        ]
+    },
     // ---------- キラキラ・スイーツ・ブラスター：おかしの くに ----------
     sweets: {
         env: "ql_candy", ground: "#f6c8dc", floor: ["#ffe8f0", "#fff0d8", "#ffe0ec", "#f0f8ff", "#ffe8d0"], rail: "#ffffff", amp: 27, per: 42, ph: .4, arch: ["#ff7ab0", "#8ad8ff", "#ffd24a", "#c8a0ff", "#7ad88a"],

@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {deconflict} from "./df-decal.js";
-import {queueProps} from "./df-qthemes.js"; import {stationProps} from "./df-x-station.js";
+import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens} from "./df-x-aigaku-art.js"; import {stationProps} from "./df-x-station.js";
 import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
@@ -139,10 +139,12 @@ export function buildWorld(){
         if(signName && has(signName)) PR.push({img: "prop/" + signName, x: cx, y: 7.8, z: cz, h: 4.2, w: 4.2 * 1.5, two: false});
         shadow(cx, cz, 5.2);
     };
+    for(const q of aigakuScreens()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園：おおきな スクリーン（のっている あいだだけ ちかくに くる）
     for(const p of queueProps(propReady)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
     for(const p of stationProps(propReady)) PR.push(p);   // のりば・出口の ろうかの かざり（たちえ）
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
     gate("yarisugi", 1, 0, "#ff6a8a", "#ffe27a", null);
+    gate("aigaku", 1, 0, "#2a5ac8", "#9ae8ff", "sign_aigaku");   // AI学園（2026-12-21）
     // --- やりすぎタウン（新エリア・パークの ひがし）：ねつっぽい まちと バースデーの たてもの（ぜんぶ オリジナル）---
     { const cx = 118, cz = 4;
         pln(W, cx + 6, .04, cz, 40, 36, "#ffd0e0", 8, 7);
@@ -164,6 +166,22 @@ export function buildWorld(){
             for(const z of [z0 - 1.4, z1 + 1.4]){ cyl(S, fx - .6, 0, z, .12, .42, .9, "#ff7a2a", 8); cyl(S, fx - .6, .5, z, .2, .26, .14, "#ffffff", 8); sph(GLOW, fx - .6, 1.1, z, .7, "#ffb040"); }
             box(S, fx - .3, 2.1, cz - 1.9, .2, 1.3, 3.8, "#ffd24a"); for(let k = 0; k < 4; k++) box(S, fx - .42, 2.1 + .1, cz - 1.7 + k * 1.0, .1, 1.0, .5, "#2a2a2a", 0, .4, 0);
             cyl(S, fx - .3, 0, cz - 1.9, .1, .12, 3.4, "#7a7a8a", 6); cyl(S, fx - .3, 0, cz + 1.9, .1, .12, 3.4, "#7a7a8a", 6); sph(GLOW, fx - .3, 3.6, cz, 1.0, "#ffb040"); } }
+    // --- AI学園（やりすぎタウンの もう ひとつの アトラクション・2026-12-21）：しろい こうしゃ・とけいとう・おおきな ロボット（ぜんぶ オリジナル）---
+    { const cx = 134, cz = -30;
+        pln(W, cx - 2, .05, cz, 44, 34, "#cfe0ff", 8, 6);
+        // こうしゃ（ほんかん・ひがし）と とけいとう
+        box(S, cx + 6, 0, cz, 20, 9, 18, "#eef3ff"); box(S, cx + 6, 9, cz, 21, .7, 19, "#2a5ac8"); box(S, cx - 4, 0, cz - 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz - 13, 15, .6, 9, "#3a6ad8"); box(S, cx - 4, 0, cz + 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz + 13, 15, .6, 9, "#3a6ad8");
+        box(S, cx - 2.4, 0, cz, 7, 19, 7, "#d8e6ff"); box(S, cx - 2.4, 19, cz, 8, .7, 8, "#2a5ac8"); cyl(S, cx - 2.4, 19.7, cz, 0, 3.4, 5, "#2a5ac8", 4); sph(GLOW, cx - 2.4, 24, cz, 1.2, "#9ae8ff");
+        box(S, cx - 6.0, 13.6, cz - 1.7, .2, 3.4, 3.4, "#ffffff"); box(GLOW, cx - 6.15, 13.7, cz - 1.5, .1, 3.0, 3.0, "#bfe8ff"); box(S, cx - 6.12, 15.2, cz - .08, .1, 1.5, .16, "#2a3a60"); box(S, cx - 6.12, 15.3, cz - .1, .1, .16, 1.0, "#2a3a60");   // とけいの ばん（にしがわ）
+        for(let q = 0; q < 4; q++) for(const dz of [-1.7, 0, 1.7]){ box(S, cx - 5.95, 3 + q * 3.1, cz + dz - .5, .1, 1.7, 1.0, "#5ad8ff"); sph(GLOW, cx - 6.1, 3.85 + q * 3.1, cz + dz, .38, "#6ae0ff"); }
+        for(const wz of [-13, 13]) for(let k = 0; k < 3; k++) for(let q = 0; q < 2; q++){ const z = cz + wz + (k - 1) * 3.4, y = 1.8 + q * 2.8; box(S, cx - 11.05, y, z - .6, .1, 1.5, 1.2, "#5ad8ff"); sph(GLOW, cx - 11.2, y + .75, z, .42, "#6ae0ff"); }
+        // おおきな ロボット（ミライ・ゲートの よこ）
+        { const x = 122, z = -38; box(S, x, 0, z, 3.2, .8, 3.2, "#5a6aa0"); box(S, x, .8, z, 2.2, 3.2, 1.6, "#f4f8ff"); box(S, x, 1.6, z + .82, 1.2, 1.0, .12, "#6ae0ff"); sph(GLOW, x, 2.1, z + .9, .5, "#6ae0ff");
+            for(const sd of [-1, 1]){ cyl(S, x + sd * 1.45, 1.2, z, .32, .38, 2.6, "#c8d8ff", 8); sph(S, x + sd * 1.45, 1.2, z, .45, "#ffd24a"); cyl(S, x + sd * .6, 0, z, .45, .5, 1.0, "#c8d8ff", 8); }
+            sph(S, x, 5.4, z, 1.3, "#f4f8ff", .92, 12); box(S, x, 5.15, z + 1.1, 1.9, .7, .3, "#10203a"); sph(GLOW, x - .5, 5.4, z + 1.3, .26, "#6ae0ff"); sph(GLOW, x + .5, 5.4, z + 1.3, .26, "#6ae0ff"); cyl(S, x, 6.5, z, .06, .06, .8, "#c8d8ff", 6); sph(GLOW, x, 7.5, z, .5, "#ff6ad0"); sph(GLOW, x, 4, z, 4, "#9ad8ff"); sol(x, z, 2.2); shadow(x, z, 2.8); }
+        // かんばん・ほしの とう・ベンチ
+        for(const [x, z] of [[120, -22], [120, -46]]){ cyl(S, x, 0, z, .14, .2, 4.2, "#3a4a80", 8); sph(S, x, 4.4, z, .5, "#e8f4ff"); sph(GLOW, x, 4.4, z, 1.5, "#8ad8ff"); sol(x, z, .35); }
+        sol(cx + 6, cz, 10.6); sol(cx - 4, cz - 13, 7.4); sol(cx - 4, cz + 13, 7.4); sol(cx - 2.4, cz, 4.2); }
     // --- レール（コースター系）---
     const rails = (a, P, opt) => { const pa = pathOf(a), n = Math.ceil(pa.total / 1.4); let last = -99;
         const smp = []; for(let q = 0; q < pa.total; q += 3){ const a0 = pa.at(q); smp.push([q, a0[0], a0[1], a0[2]]); }

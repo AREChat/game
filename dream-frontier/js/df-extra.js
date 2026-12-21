@@ -3,7 +3,8 @@
 //  df-stages.js の buildStages の さいごで buildExtra(K) を よぶ（ステージと 入口の ぶたいを つくる）。
 import {parkfx} from "./df-x-parkfx.js"; import {shopint} from "./df-x-shopint.js"; import {cheese} from "./df-x-cheese.js"; import {queue} from "./df-x-queue.js"; import {loop} from "./df-x-loop.js"; import {cosmo} from "./df-x-cosmo.js"; import {splash} from "./df-x-splash.js"; import {ghostBuild} from "./df-ghost.js"; import {tower} from "./df-x-tower.js"; import {station} from "./df-x-station.js"; import {safari} from "./df-x-safari.js"; import {yarisugi} from "./df-x-yarisugi.js";
 
-export const X = {loop, cheese, queue, cosmo, splash, drop: tower, safari, yarisugi, parkfx, shopint, station};
+import {aigaku} from "./df-x-aigaku.js";
+export const X = {aigaku, loop, cheese, queue, cosmo, splash, drop: tower, safari, yarisugi, parkfx, shopint, station};
 export function buildExtra(K){ for(const k of Object.keys(X)) if(X[k].build) X[k].build(K); ghostBuild(K); buildEntrances(K); }
 
 // ---- のりばの まえの 入口（ゲート）：5つの アトラクションの めじるし。とおくからでも みつけやすい ----
