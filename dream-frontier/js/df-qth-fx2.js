@@ -106,9 +106,7 @@ def("spots", {rng: 20, trig: [[-12, (h) => { h.toast("🔦 スポットライト
 def("snow", {rng: 22, trig: [[-14, (h) => { h.toast("❄ 光の雪が ふってきたよ", 2200); h.sfx("chime"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u) / 20, 0, 1); for(let i = 0; i < 64; i++){ const ph = (h.T * (.16 + hash(i) * .1) + hash(i + 4)) % 1, off = h.u - 14 + hash(i + 8) * 28, lat = (hash(i + 3) - .5) * 16 + Math.sin(h.T + i) * .6, p = h.P(off, lat);
         h.st(p.x, p.h + 9 * (1 - ph), p.z, .28 + hash(i + 1) * .2, [.85, .95, 1], fade * .9 * clamp(Math.sin(ph * Math.PI) * 2, 0, 1)); } }});
-def("balloons", {rng: 16, trig: [[-3, (h) => { h.toast("🎈 風船の アーチを くぐるよ", 1800); h.sfx("start"); }], [-1.4, (h) => h.sfx("pop")], [.2, (h) => h.sfx("pop")], [1.8, (h) => h.sfx("pop")], [3.4, (h) => { h.sfx("pop"); h.mark(); }]], draw(h){
-    for(let j = 0; j < 13; j++){ const a = j / 12 * Math.PI, popU = -3.6 + j * .62, p = h.P(0, Math.cos(a) * 4.0), y = .8 + Math.sin(a) * 4.2 + Math.sin(h.T * 2 + j) * .12;
-        if(h.u < popU) { h.M("ch_bal", p.x, p.h + y, p.z, h.T * .5 + j, 1.5, 1.5, 1.5); h.gl(p.x, p.h + y + .7, p.z, 1.4, P7(j), .3); } else { const t = (h.u - popU) / 3; if(t < 1) for(let i = 0; i < 8; i++){ const aa = i / 8 * TAU; h.st(p.x + Math.cos(aa) * t * 2.4, p.h + y + .7 + Math.sin(aa) * t * 2.4 - t * t * 2, p.z, .3, P7(j + i), 1 - t); } } } }});
+// 2026-12-21：「風船の アーチ」（ふうせんが ならんだ アーチ）は ながい くさりの ように みえて きもちわるい ため ぜんぶの 待ち列から なくした
 def("rainbow", {grp: "sky", sky: true, rng: 22, trig: [[-12, (h) => { h.toast("🌈 虹の アーチを くぐるよ！", 2200); h.sfx("chime"); }]], draw(h){
     const fade = clamp(1 - Math.abs(h.u) / 18, 0, 1) * .95; for(let k = 0; k < 7; k++) for(let j = 0; j <= 20; j++){ const a = j / 20 * Math.PI, R = 6.2 + k * .55, p = h.P(0, Math.cos(a) * R); h.gl(p.x, p.h + Math.sin(a) * R * .85, p.z, .95, RAIN[k], .55 * fade); } }});
 def("countdown", {grp: "txt", rng: 16, trig: [[-12, (h) => { h.toast("⏱ カウントダウン！ いくよー", 1500); h.sfx("tick"); }], [-9.5, (h) => h.sfx("tick")], [-5.5, (h) => h.sfx("tick")], [-1.5, (h) => h.sfx("tick")], [2.5, (h) => h.sfx("tick")], [6.5, (h) => { h.mark(); h.toast("🎉 ゴー！！", 1400); h.sfx("fan"); h.flash(.3, "#ffe9a0"); h.burst(h.P(8, 0), 4.2, 40); }]], draw(h){
@@ -165,7 +163,7 @@ export const rangeOf = (k) => K2[k] ? K2[k].rng : 20;
 // ---- ならべる（ならぶ たびに ちがう）----
 //  s0：この 待ち列の いちばん さいしょの みちのり／total：道の ぜんぶの ながさ。 しゅるいは ふくろから 1つずつ（かぶらない）
 //  まっすぐな「ならびの みち」（〜hiMax）には ぜんぶの しゅるい、ホールの くねくね レーン（hallLo〜）には 「ホールでも あんぜんな」しかけだけ。 ホールの ぶんも あわせて、まち時間が みじかい（2〜3ふん）ときも あきない。
-const HALL_OK = ["ringrun", "lanterns", "snow", "sprinkle", "mist", "starcarpet", "wind", "orbs", "thanks", "countdown", "balloons", "floaters", "quiz", "riddle", "lamps", "drumpads"];
+const HALL_OK = ["ringrun", "lanterns", "snow", "sprinkle", "mist", "starcarpet", "wind", "orbs", "thanks", "countdown", "floaters", "quiz", "riddle", "lamps", "drumpads"];
 const shuffle = (a) => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function planRange(out, lo, hi, pool, force, chL, step0, minGap){
     const rng = hi - lo; if(rng < 14) return;
