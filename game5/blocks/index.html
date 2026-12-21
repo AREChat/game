@@ -457,7 +457,7 @@ function lockPiece(){
   updHud();
 }
 function endErase(){
-  G.over=true; state="over";
+  G.over=true; state="over"; updHud();
   var nb=G.score>best.erase; if(nb){best.erase=G.score;try{localStorage.setItem("are7_best_erase",String(G.score));}catch(e){}}
   $("overEm").textContent="🧱"; $("overTitle").textContent="つみあがっちゃった！";
   $("overBody").innerHTML="スコア <b>"+G.score+"</b>　ライン <b>"+G.lines+"</b>　レベル <b>"+G.level+"</b>"+(nb?"<br>🎉 ベストスコア こうしん！":"<br>ベスト："+best.erase);
