@@ -7,6 +7,8 @@
 //  ・⚙ せっていの「うごきを へらす」では ほとんど うごかさず、「省エネ」では だしません。 いきものは でません。
 import {dfPeriod, dfMode} from "./df-date.js";
 import {LIGHT} from "./df-x-season-decor.js";
+import {floorModels} from "./df-x-station-season.js";
+import {SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ROADS, ATTRACTIONS} from "./df-data.js";
 export const SEAFX = {
     spring: {jp: "春", ic: "🌸", mul: [1.05, .99, 1.04], add: [.012, .0, .008], amb: [1.04, 1.0, 1.03], say: "🌸 春の えんしゅつ：さくらの はなびらが ひらひら まいおりるよ", cols: ["#ffc3d8", "#ffadc8", "#ffe0ea", "#ff9ec0"]},
     summer: {jp: "夏", ic: "🌻", mul: [1.06, 1.03, .92], add: [.018, .012, -.01], amb: [1.07, 1.04, .95], say: "🌻 夏の えんしゅつ：まぶしい おひさまの光が きらきら ゆれるよ", cols: ["#fff2a8", "#ffe070", "#ffffff", "#ffd24a"]},
@@ -121,4 +123,34 @@ export function rideSeasonDyn(g, D){
         const col = hh(ix, iy, iz, 5) < .45 ? W : LC[Math.floor(hh(ix, iy, iz, 6) * LC.length)], sz = .38 + hh(ix, iy, iz, 7) * .5;
         D.push({s: "glow", x, y, z, w: sz, h: sz, c: col, a: k * (.4 + .3 * Math.sin(T * 1.3 + h * 90))}); n++;
     }
+}
+
+// ===== パークの なかを はしる のりもの（スカイ・ライナー／クリスタル・マイン／ムーンシップ）の みちばたの きせつの おきもの（2026-12-21）=====
+//  どの おきものも、 もう ある 木・たてもの・かざり・みち・ほかの レールから はなれた ばしょだけ。 ライドが はじまる ときに 一度だけ さがす。
+const RSLOT = {}, TRK = [SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS];
+const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - a[0]) * dx + (z - a[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+function rideSlots(g, id){
+    if(RSLOT[id]) return RSLOT[id]; const pa = g.paths && g.paths[id], W = g.world; if(!pa || !W) return RSLOT[id] = [];
+    const mine = pa.pts.filter((_, i) => i % 3 === 0), out = [];
+    const blocked = (x, z) => {
+        if(x < -108 || x > 108 || z < -120 || z > 102) return true;
+        for(const r of ROADS){ if(segD(x, z, [r[0], r[1]], [r[2], r[3]]) < r[4] / 2 + 2.6) return true; }
+        for(const T of TRK) for(let i = 0; i < T.length; i++) if(segD(x, z, T[i], T[(i + 1) % T.length]) < 6.5) return true;
+        for(const q of mine) if(Math.hypot(q[0] - x, q[2] - z) < 6) return true;
+        for(const q of W.solids) if(Math.hypot(x - q.x, z - q.z) < q.r + 2.4) return true;
+        for(const q of W.props){ const r = Math.max((q.w || 0) / 2 * .8, (q.h || 0) * .3, .6) + 2.0; if(Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) return true; }
+        for(const a of ATTRACTIONS) if(a.board && Math.hypot(x - a.board.x, z - a.board.z) < (a.board.r || 3.6) + 5) return true;
+        { const rr = Math.hypot(x, z - 2); for(let i = 0; i < 6; i++) if(Math.abs(rr - (5 + i * 1.7) * 1.7) < 3.2) return true; }   // まわる おきゃくさんの みちを よける
+        for(const q of out) if(Math.hypot(q.x - x, q.z - z) < 5.5) return true;
+        return false; };
+    for(let s = 4, i = 0; s < pa.total && out.length < 140; s += 7, i++){ const P = pa.at(s), Q = pa.at(s + 1.5), yaw = Math.atan2(Q[0] - P[0], Q[2] - P[2]), sd0 = i % 2 ? -1 : 1;
+        for(const sd of [sd0, -sd0]){ let ok = false; for(const lat of [6, 8, 10.5, 13]){ const x = P[0] + Math.cos(yaw) * sd * lat, z = P[2] - Math.sin(yaw) * sd * lat; if(blocked(x, z)) continue; out.push({x, z, yaw: (i * 1.9) % 6.28, s}); ok = true; break; } if(ok) break; } }
+    return RSLOT[id] = out;
+}
+export function rideSideDyn(g, D){
+    const R = g.ride; if(!R || !R.a || g.mode !== "ride" || R.xm || R.a.kind !== "track" || SKIP_RIDE.has(R.a.id)) return;
+    const c = cfg(); if(c.saver) return; let eye; try{ eye = g.camera().eye; }catch(_e){ return; } if(!eye) return;
+    const per = dfPeriod(g), FL = floorModels(per), LC = LIGHT[per], T = g.t, sl = rideSlots(g, R.a.id); let n = 0;
+    for(let i = 0; i < sl.length && n < 26; i++){ const q = sl[i], d = Math.hypot(q.x - eye[0], q.z - eye[2]); if(d > 70) continue; n++; const sc = 1.15 + ((i * 7) % 5) * .05;
+        D.push({m: FL[i % 3], x: q.x, y: 0, z: q.z, yaw: q.yaw, sx: sc, sy: sc, sz: sc}); if(d < 40) D.push({s: "glow", x: q.x, y: 1.4, z: q.z, w: 1.6, h: 1.6, c: LC[i % LC.length], a: .28 * (.75 + .25 * Math.sin(T * 2 + i))}); }
 }

@@ -103,10 +103,13 @@ export function buildStages(h){
             const a = rnd() * TAU, d = 260 + rnd() * 300, x = B.cx + Math.cos(a) * d, z = B.cz + Math.sin(a) * d, hh = 40 + rnd() * 80; cyl(CL, x, 0, z, 18 + rnd() * 10, 30 + rnd() * 20, hh, "#fff2e0", 9); sph(CL, x, hh, z, 30 + rnd() * 16, "#ffffff", .7);
         }
         // おまつりの しま（せかいの おどり）：トラックの まわりに うかぶ
-        const themes = ["snow", "desert", "flower", "palm", "city", "forest"]; let ii = 0;
+        const themes = ["snow", "desert", "flower", "palm", "city", "forest"]; let ii = 0; const ISL = [];
         for(let i = 0; i < 60 && ii < 26; i++){
             const q = tr.pts[((i * 37) % tr.pts.length)], a = rnd() * TAU, d = 38 + rnd() * 70, x = q[0] + Math.cos(a) * d, z = q[1] + Math.sin(a) * d; if(near(tr, x, z) < 30) continue;
-            const y = Math.max(2, q[2] * .5 + (rnd() - .5) * 8), th = themes[ii % 6], rad = 11 + rnd() * 5; ii++;
+            const y = Math.max(2, q[2] * .5 + (rnd() - .5) * 8), th = themes[ii % 6], rad = 11 + rnd() * 5;
+            if(ISL.some((o) => Math.hypot(o.x - x, o.z - z) < o.rad + rad + 3 && Math.abs(o.y - y) < 10)) continue;   // しま どうしが かさならない（2026-12-21：人形が ほかの しまの 土台に めりこむ のを ぼうし）
+            ISL.push({x, y, z, rad}); ii++;
+            const n0 = S.length;   // この しまの かざりの はじまり（人形を かざりに めりこませない ため：2026-12-21）
             cyl(S, x, y - 7, z, rad, rad * .45, 7, "#8a6a4a", 10); cyl(S, x, y, z, rad, rad, .6, th === "desert" ? "#e8c880" : th === "snow" ? "#f4f8ff" : "#6fcf5a", 10);
             if(th === "snow"){ for(let k = 0; k < 3; k++){ const aa = k * 2.1; cyl(S, x + Math.cos(aa) * 5, y + .6, z + Math.sin(aa) * 5, 0, 4 + k, 6 + k * 2, "#ffffff", 8); } sph(S, x - 2, y + .6, z + 5, 2.2, "#e8f4ff", .8); }
             else if(th === "desert"){ for(let k = 0; k < 3; k++){ cyl(S, x + (k - 1) * 6, y + .6, z + (k % 2) * 3, 0, 4.2 - k * .6, 5 - k * .5, "#d8a850", 4); S[S.length - 1].ry = .78; } }
@@ -115,7 +118,16 @@ export function buildStages(h){
             else if(th === "city"){ for(let k = 0; k < 9; k++){ const aa = k * .7, rr = 1 + (k % 4) * 2, hh = 3 + ((k * 5) % 8); box(S, x + Math.cos(aa) * rr, y + .6, z + Math.sin(aa) * rr, 2, hh, 2, ["#9aa8d8", "#d89aa8", "#a8d8b8"][k % 3]); sph(GL, x + Math.cos(aa) * rr, y + hh * .7, z + Math.sin(aa) * rr, 1.2, "#ffe9a0"); } }
             else { for(let k = 0; k < 7; k++){ const aa = k * 2.4, rr = 3 + (k % 3) * 2; cyl(S, x + Math.cos(aa) * rr, y + .6, z + Math.sin(aa) * rr, .3, .45, 4, "#7a5232", 6); sph(S, x + Math.cos(aa) * rr, y + 5, z + Math.sin(aa) * rr, 2, ["#3f9a4a", "#4fb25a", "#6ad86a"][k % 3], 1, 6); } }
             ST.jupIslands.push({x, y, z, rad, th});
-            for(let k = 0; k < 3; k++) ST.dolls.push({x: x + Math.cos(k * 2.1 + i) * (rad * .45), y: y + .6, z: z + Math.sin(k * 2.1 + i) * (rad * .45), m: "doll" + ((ii + k) % 6), ph: rnd() * 6});
+            // 人形は、この しまの かざり（木・やま・ビル・花）と かさならない ばしょに たてる（あいてる ばしょを さがす）
+            const taken = [], blocked = (px, pz) => {
+                for(let j = 0; j < S.length; j++){ const q = S[j]; if(!q) continue; if(q.t === "c" && Math.max(q.rt || 0, q.rb || 0) >= 9) continue; if(Math.abs(q.x - px) > 22 || Math.abs(q.z - pz) > 22) continue;   // しまの 土台の 円ばんは とばす
+                    const bot = q.t === "s" ? q.y - (q.r || 0) * (q.sy || 1) : q.y, top = q.t === "s" ? q.y + (q.r || 0) * (q.sy || 1) : q.y + (q.h || 0); if(top < y + .3 || bot > y + 2.4) continue;
+                    const dx = px - q.x, dz = pz - q.z; let hit;
+                    if(q.t === "b"){ const c = Math.cos(q.ry || 0), sn = Math.sin(q.ry || 0), ox = dx * c - dz * sn, oz = dx * sn + dz * c; hit = Math.abs(ox) < q.w / 2 + 1.0 && Math.abs(oz) < q.d / 2 + 1.0; }
+                    else if(q.t === "c") hit = Math.hypot(dx, dz) < Math.max(q.rt || 0, q.rb || 0) + 1.0; else hit = Math.hypot(dx, dz) < (q.r || 0) + 1.0;
+                    if(hit) return true; }
+                for(const t of taken) if(Math.hypot(px - t[0], pz - t[1]) < 2.2) return true; return false; };
+            for(let k = 0; k < 3; k++){ let pick = null; for(let j = 0; j < 40 && !pick; j++){ const aa = k * 2.1 + i + j * .47, rr = rad * (.28 + ((j * 3) % 7) * .07); const px = x + Math.cos(aa) * rr, pz = z + Math.sin(aa) * rr; if(Math.hypot(px - x, pz - z) > rad - 1.4) continue; if(!blocked(px, pz)) pick = [px, pz]; } if(!pick) continue; taken.push(pick); ST.dolls.push({x: pick[0], y: y + .6, z: pick[1], m: "doll" + ((ii + k) % 6), ph: rnd() * 6}); }
         }
     }
 

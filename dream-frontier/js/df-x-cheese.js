@@ -159,7 +159,12 @@ export const cheese = {
         const C = R.cc || {roll: 0, pitch: 0, yaw: 0, dx: 0, dy: 0, fov: 0, shake: 0}, bs = R.bs || 0, sk = C.shake + bs, rxv = 0, rzv = 0, rj = 0;
         return {eye: [ex + jx + rxv + rj, V.y + 2.15 + lf * .9, ez + jx * .5 + rzv + rj], yaw: yj + (V.lk || 0) + g.lookYaw + C.yaw, pitch: V.pitch * .6 - .07 - lf * .13 + g.lookPitch + C.pitch, fov: V.fov + kk * 8 + (R.slA || 0) * 12 + C.fov + bs * 6, roll: (V.roll || 0) + C.roll};
     },
-    dyn(g, R, D){
+    dyn(g, R, D){   // 2026-12-21：きせつの おきものは、 おきゃくさん・どうぶつが ちかくに いる ときは だす まえに よける（すりぬけ ぼうし）
+        const n0 = D.length; cheese.dyn0(g, R, D);
+        const ppl = []; for(let i = 0; i < D.length; i++){ const d = D[i]; if(d.m && (/^(guest|npc_|ch_(bd|trick|mouse|cat))/.test(d.m) || d.p)) ppl.push(d); }
+        for(let i = D.length - 1; i >= n0; i--){ const d = D[i]; if(!d.m || !/^(sx_f_|ch_s_)/.test(d.m)) continue; const r = (/x1|n1|s1|cherry|maple|pine/.test(d.m) ? 2.0 : 1.4) * (d.sx || 1) + .5; for(const q of ppl){ if(Math.abs(q.x - d.x) < r && Math.abs(q.z - d.z) < r && Math.hypot(q.x - d.x, q.z - d.z) < r){ D.splice(i, 1); break; } } }
+    },
+    dyn0(g, R, D){
         const T = g.t, t = R.t; ensure();
         if(R.fin && R.finT !== undefined) xitDyn(D, T, t - R.finT, {Cat, Mouse, cx: SCN[FIN].cx});
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);

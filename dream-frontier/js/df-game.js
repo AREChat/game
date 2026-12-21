@@ -1,5 +1,5 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
-import {rideSeasonDyn} from "./df-x-seasonfx.js";
+import {rideSeasonDyn, rideSideDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
 import {TICKET_COST, yen} from "./df-xlib.js";
 import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
@@ -568,7 +568,7 @@ export class Game{
         D.push({m: "windmill", x: -14 + 1.1, y: 9, z: -34, rx: T * 1.2});
         // ゲスト
         let wEye = null; if(this.mode === "ride" && this.ride && this.ride.a && this.ride.a.id === "wheel"){ const wa = this.ride.a, wg = this.wheelAng(this.ride.t, wa); wEye = [wa.c[0], wa.c[1] + Math.sin(wg) * wa.R]; }   // かんらんしゃの ゴンドラの したを 通る ゲストは カメラに かぶるので かくす
-        for(const g of this.guests){ const x = Math.cos(g.a) * g.r * 1.7, z = Math.sin(g.a) * g.r * 1.7 + 2; const dir = g.w > 0 ? 1 : -1; if(wEye && Math.hypot(x - wEye[0], z - wEye[1]) < 4.5) continue; DS.push({x, z, r: .5}); D.push({m: g.m, p: g.m, x, y: 0, z, yaw: Math.atan2(-Math.sin(g.a) * dir, Math.cos(g.a) * dir) + (dir > 0 ? 0 : Math.PI) * 0}); }
+        for(const g of this.guests){ let x = Math.cos(g.a) * g.r * 1.7, z = Math.sin(g.a) * g.r * 1.7 + 2; { const SS = this.world.solids; for(let k = 0; k < 2; k++) for(const s of SS){ const ex = x - s.x, ez = z - s.z, m = s.r + .55; if(Math.abs(ex) > m || Math.abs(ez) > m) continue; const d = Math.hypot(ex, ez); if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } }   /* 2026-12-21：まわる おきゃくさんが ふんすい・かんばんを すりぬけない */ const dir = g.w > 0 ? 1 : -1; if(wEye && Math.hypot(x - wEye[0], z - wEye[1]) < 4.5) continue; DS.push({x, z, r: .5}); D.push({m: g.m, p: g.m, x, y: 0, z, yaw: Math.atan2(-Math.sin(g.a) * dir, Math.cos(g.a) * dir) + (dir > 0 ? 0 : Math.PI) * 0}); }
         for(const k of Object.keys(X)) if(X[k].walkDyn && this.mode === "walk") X[k].walkDyn(this, D, ATTRACTIONS);   // 入口の ならび場など
         // 4人
         for(const q of QUARTET){ DS.push({x: q.at[0], z: q.at[1], r: .5}); } for(const q of QUARTET) D.push({m: "npc_" + q.id, p: q.id, x: q.at[0], y: 0, z: q.at[1], yaw: Math.atan2(this.x - q.at[0], this.z - q.at[1]) });
@@ -595,6 +595,7 @@ export class Game{
         if(R && R.a.kind === "coaster") stageDyn(this, D);
         if(R && R.xm && R.xm.dyn) R.xm.dyn(this, R, D);
         rideSeasonDyn(this, D);
+        rideSideDyn(this, D);
         // 前を走る ほかの おきゃくさん（まち時間 5ふん いじょう。2026-12-10。かんらんしゃ・コスモ・タワーは のぞく）
         if(R && this.mode === "ride"){
             if(R.a.kind === "track" && this.paths[R.a.id] && !R.preshow){ const pa = this.paths[R.a.id]; aheadDyn(this, R, D, (off) => pathPose(pa, R.s + off, 1)); }

@@ -223,10 +223,10 @@ export const QUARTET = [
     {id: "maika", name: "舞華（まいか）", look: {shirt: "#6a4ad8", hair: "#caa070", style: "bun", accent: "#ffb0c8"}, at: [-12.4, 20], yaw: 3.0,
         lines: ["私ぜっきょうけいは にがてだけど、ボートと カルーセルは だいすき！", "シューティングは全部あてると いいことが あるって うわさだよ。"]},
     // ---- 新しい 3つの アトラクションの 案内係（1枚絵は img/chara/staff_*_f|r|l|b.webp。のりばから すこし はなれた ところに たっている）----
-    {id: "staff_jet", name: "空良（そら）", look: {shirt: "#1f3a8a", hair: "#9cb8e8", style: "short", accent: "#ff9a3a"}, at: [79.6, -40.6], yaw: 1.5,
+    {id: "staff_jet", name: "空良（そら）", look: {shirt: "#1f3a8a", hair: "#9cb8e8", style: "short", accent: "#ff9a3a"}, at: [51.9, -61.8], yaw: -2.1,
         lines: ["ジェット・ワールドツアーへ ようこそ！ 火星から木星まで、全部で 4ふんの たびだよ。", "途中で ぎゃくそうも するから、しっかり つかまってね。 きょくも クラシックふうで もりあがるよ！"]},
-    {id: "staff_sweets", name: "琥珀（こはく）", look: {shirt: "#9af0d0", hair: "#e8b84a", style: "spiky", accent: "#ff9ac4"}, at: [-44.4, 63.4], yaw: 2.4,
+    {id: "staff_sweets", name: "琥珀（こはく）", look: {shirt: "#9af0d0", hair: "#e8b84a", style: "spiky", accent: "#ff9ac4"}, at: [-44.8, 64.8], yaw: -0.8,
         lines: ["キラキラ・スイーツ・ブラスターは、光の ブラスターで お菓子を ねらう アトラクションだよ。 1500てんで スタンプが もらえるんだ！", "ねらいを続けて あてると コンボが のびて、てんすうが ぐんぐん ふえるよ。 おいしく ねらってね！"]},
-    {id: "staff_aurora", name: "灯（あかり）", look: {shirt: "#2a2a6a", hair: "#cfd2e0", style: "long", accent: "#9be8ff"}, at: [51.2, -71.4], yaw: 3.6,
+    {id: "staff_aurora", name: "灯（あかり）", look: {shirt: "#2a2a6a", hair: "#cfd2e0", style: "long", accent: "#9be8ff"}, at: [11.9, -69.8], yaw: -2.1,
         lines: ["オーロラ・スカイウィングは、光の つばさで夜空を とぶ アトラクション。 ロールや ダイブも あるから、びっくりしないでね。", "この ランタンは、ゴールまで道を てらしてくれる おまもり。 いってらっしゃい！"]}
 ];
