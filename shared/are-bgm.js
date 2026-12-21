@@ -65,7 +65,7 @@
         next: {ja: "つぎの 曲", en: "Next", zh: "下一首", ko: "다음 곡"},
         showNow: {ja: "いま ながれている 曲名を 画面に 小さく 出す", en: "Show the current track name on screen", zh: "在屏幕上小字显示当前曲名", ko: "현재 곡명을 화면에 작게 표시"},
         pp: {ja: "いちじ ていし／さいかい", en: "Pause / resume", zh: "暂停/继续", ko: "일시정지/재생"},
-        seasonN: {ja: {spring: "🌸 春の 曲", summer: "🌻 夏の 曲", autumn: "🍁 秋の 曲", winter: "⛄ 冬の 曲"}, en: {spring: "🌸 Spring", summer: "🌻 Summer", autumn: "🍁 Autumn", winter: "⛄ Winter"}, zh: {spring: "🌸 春季", summer: "🌻 夏季", autumn: "🍁 秋季", winter: "⛄ 冬季"}, ko: {spring: "🌸 봄", summer: "🌻 여름", autumn: "🍁 가을", winter: "⛄ 겨울"}},
+        seasonN: {ja: {spring: "🌸 春の 曲", summer: "🌻 夏の 曲", autumn: "🍁 秋の 曲", winter: "⛄ 冬の 曲", christmas: "🎄 クリスマスの 曲", NewYear: "🎍 お正月の 曲"}, en: {spring: "🌸 Spring", summer: "🌻 Summer", autumn: "🍁 Autumn", winter: "⛄ Winter", christmas: "🎄 Christmas", NewYear: "🎍 New Year"}, zh: {spring: "🌸 春季", summer: "🌻 夏季", autumn: "🍁 秋季", winter: "⛄ 冬季", christmas: "🎄 圣诞", NewYear: "🎍 新年"}, ko: {spring: "🌸 봄", summer: "🌻 여름", autumn: "🍁 가을", winter: "⛄ 겨울", christmas: "🎄 크리스마스", NewYear: "🎍 새해"}},
         common: {ja: "（共通の 曲）", en: "(shared tracks)", zh: "（通用曲目）", ko: "(공통 곡)"}
     };
     function tx(k, a){ var s = (TX[k] && (TX[k][LANG] || TX[k].ja)) || k; if(a) for(var i = 0; i < a.length; i++) s = s.split("{" + i + "}").join(a[i]); return s; }
@@ -511,7 +511,8 @@
     // ---------- はじまり ----------
     var inited = false;
     // きせつ：ゲームが window.ARE_BGM_SEASON = () => "spring"|"summer"|"autumn"|"winter" を 用意 すると、その きせつの フォルダの 曲を まぜる
-    function curSeason(){ try{ var f = window.ARE_BGM_SEASON, v = typeof f === "function" ? f() : f; return /^(spring|summer|autumn|winter)$/.test(v) ? v : ""; }catch(_e){ return ""; } }
+    // 2026-12-21：christmas／NewYear（フォルダ dream-frontier_<なまえ>）も ふくむ
+    function curSeason(){ try{ var f = window.ARE_BGM_SEASON, v = typeof f === "function" ? f() : f; return /^(spring|summer|autumn|winter|christmas|NewYear)$/.test(v) ? v : ""; }catch(_e){ return ""; } }
     function relist(){
         if(!inited || !S.manifest) return Promise.resolve();
         var before = (S.seasonUsed || "") + "|" + S.want.map(function(t){ return t.id; }).join(",");
