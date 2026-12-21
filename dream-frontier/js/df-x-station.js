@@ -7,7 +7,7 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
 import {THEMES} from "./df-qthemes.js";
-import {stationSeason, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
+import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost"];
@@ -26,6 +26,17 @@ const LANE = -0.8, XLANE = -2.6, CORR_END = 70;               // ホームを �
 const EYE = 1.6, STEP_UP = .45;
 const W0 = -4.6, WALK_V = 2.7, XWALK_V = 2.8;
 
+// きせつの ひとこと（のりば／出口）：[ファイル, はなす ひと, 字幕, 秒]
+const SEAV = {
+    christmas: {b: ["stn_sb_christmas", "gf", "メリークリスマス！ 飾りつけを 楽しんでね！", 3.4], x: ["stn_sx_christmas", "gm", "メリークリスマス！ すてきな一日を すごしてね。", 3.1]},
+    newyear: {b: ["stn_sb_newyear", "gf", "あけまして おめでとうございます！ 今年も よろしくね。", 4.2], x: ["stn_sx_newyear", "gm", "よいお年を！ 今年も たくさん あそびに きてね。", 3.2]},
+    newyear_eve: {b: ["stn_sb_newyear_eve", "gf", "もうすぐ お正月！ お正月の 飾りを 楽しんでね。", 4.2], x: ["stn_sx_newyear_eve", "gm", "よいお年を！ 来年も あそびに きてね。", 2.6]},
+    winter: {b: ["stn_sb_winter", "gf", "雪の のりばへ ようこそ！ あたたかくしてね。", 3.1], x: ["stn_sx_winter", "gm", "寒いので、あたたかくして 帰ってね。", 2.5]},
+    spring: {b: ["stn_sb_spring", "gf", "春の さくらの のりばへ ようこそ！ 花びらが まっているよ。", 4.1], x: ["stn_sx_spring", "gm", "春の風が 気持ちいいね。 また きてね！", 2.6]},
+    summer: {b: ["stn_sb_summer", "gf", "夏まつりの のりばへ ようこそ！ 風鈴の音を 楽しんでね。", 4.3], x: ["stn_sx_summer", "gm", "暑いから、お水を 飲んでね。 また きてね！", 2.6]},
+    autumn: {b: ["stn_sb_autumn", "gf", "秋の もみじの のりばへ ようこそ！ 落ち葉がきれいだよ。", 3.8], x: ["stn_sx_autumn", "gm", "秋の風が すずしいね。 また きてね！", 2.5]}
+};
+const seav = (R, k) => SEAV[R.sea === "newyear" && R.eve ? "newyear_eve" : R.sea][k];
 const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0};
 const seatZ = (id) => SEATZ[id] == null ? 2.0 : SEATZ[id];
 const th0 = (id) => THEMES[id] || THEMES.wheel;
@@ -89,7 +100,7 @@ function build1(K, id){
     b(S, mx, 0, EDGE + .05, len, .24, .1, "#ffd24a");                                                  // ホームの ふち（きいろ）
     b(S, mx, .24, EDGE + .02, len, .02, .02, "#2a2a30");
     // かべ・てんじょう（ホームの はこ）
-    for(const [lz, sg] of [[ZN, 1], [ZS, -1]]){ b(S, mx, 0, lz + sg * .3, len, HH, .6, WALL); b(S, mx, 0, lz + sg * .02, len, .5, .1, DG); b(S, mx, 1.5, lz + sg * .02, len, .1, .1, GOLD); }
+    for(const [lz, sg] of [[ZN, 1], [ZS, -1]]){ b(S, mx, 0, lz + sg * .3, len, HH, .6, WALL); b(S, mx, 0, lz + sg * .62, len, .5, .1, DG); b(S, mx, 1.5, lz + sg * .62, len, .1, .1, GOLD); }   // かべの おびは 部屋がわ（かべの なかに うもれない）
     b(S, mx, HH - .2, 0, len + 1, .4, ZS - ZN + 1.2, "#4a3a2a"); b(S, mx, HH - .25, 0, len + 1.4, .08, ZS - ZN + 1.6, GOLD);
     for(let i = 0; i < 7; i++){ const x = L0 + 3 + i * 6; b(S, x, HH - .5, 0, .3, .4, ZS - ZN, DG); }
     // 西の かべ（とびらと レールの いりぐち）／東の かべ（出口の ろうかと トンネル）。 あけた ところは うえに まぐさだけ
@@ -102,8 +113,8 @@ function build1(K, id){
     // 柱（金の かざり）：ホームの よこの かべぎわだけ（カメラの みちと レールには おかない）
     for(const lz of [ZN + .8, ZS - .8]) for(let i = 0; i < 5; i++){ const x = L0 + 5 + i * 7; if(lz > 0 && Math.abs(x - CX) < 5) continue; b(S, x, 0, lz, 1.2, .5, 1.2, "#7a4a1a"); y_(S, x, .5, lz, .4, .45, HH - 1.4, "#f6e4b4", 12); b(S, x, HH - .9, lz, 1.1, .4, 1.1, GOLD); }
     // かんばん（のりばの めじるし）：きたの かべ に テーマの バナー
-    for(let i = 0; i < 6; i++) b(S, L0 + 4.5 + i * 6.0, 2.2, ZN + .34, 4.4, 3.2, .1, ACC[i % ACC.length]);
-    for(let i = 0; i < 6; i++) b(GL, L0 + 4.5 + i * 6.0, 4.7, ZN + .5, 4.2, .1, .1, STR);
+    for(let i = 0; i < 6; i++) b(S, L0 + 4.5 + i * 6.0, 2.2, ZN + .7, 4.4, 3.2, .1, ACC[i % ACC.length]);
+    for(let i = 0; i < 6; i++) b(GL, L0 + 4.5 + i * 6.0, 5.5, ZN + .72, 4.2, .1, .1, STR);
     // ロープ：ならぶ ひとの くいき（きたがわ、カメラの みち から 3m はなす）
     for(let x = L0 + 4; x <= L1 - 4; x += 3){ y_(S, x, 0, -3.6, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, -3.6, .1, GOLD, 1, 6); } b(S, (L0 + L1) / 2, .85, -3.6, L1 - L0 - 8, .05, .05, "#e83a4a");
     // ホームの のりもの：ちゅうし（トロッコ・ゴンドラ…は dyn で うごかす）。のりば の ひかり
@@ -112,7 +123,7 @@ function build1(K, id){
     { const e0 = L1, e1 = CORR_END, emx = (e0 + e1) / 2, elen = e1 - e0;
       fl(emx, -4.2, elen, 9.6, "#e8e0d0", .015); fl(emx, XLANE, elen, 3.6, "#a82434", .03); fl(emx, XLANE - 1.7, elen, .18, GOLD, .04); fl(emx, XLANE + 1.7, elen, .18, GOLD, .04);
       for(let i = 0; i < 8; i++) b(GL, e0 + 4 + i * 4.2, .06, XLANE, 1.5, .03, .5, "#ffe9a0");
-      b(S, emx, 0, ZN + .3, elen, HH - 1.2, .6, WALL); b(S, emx, 0, .6, elen, HH - 1.2, .6, WALL); b(S, emx, HH - 1.4, -4.2, elen + .6, .4, 10.0, "#4a3a2a"); b(S, emx, 1.4, ZN + .02, elen, .1, .1, GOLD); b(S, emx, 1.4, .3, elen, .1, .1, GOLD);
+      b(S, emx, 0, ZN + .3, elen, HH - 1.2, .6, WALL); b(S, emx, 0, .6, elen, HH - 1.2, .6, WALL); b(S, emx, HH - 1.4, -4.2, elen + .6, .4, 10.0, "#4a3a2a"); b(S, emx, 1.4, ZN + .62, elen, .1, .1, GOLD); b(S, emx, 1.4, .25, elen, .1, .1, GOLD);
       // ロープ（カメラの みち の りょうがわ。 みち から 1.7m はなす）
       for(let x = e0 + 3; x <= e1 - 4; x += 3){ for(const lz of [-.9, -4.4]){ y_(S, x, 0, lz, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, lz, .1, GOLD, 1, 6); } }
       for(const lz of [-.9, -4.4]) b(S, (e0 + 3 + e1 - 4) / 2, .85, lz, e1 - 4 - e0 - 3, .05, .05, "#e83a4a");
@@ -141,7 +152,7 @@ export function stationProps(has){
     const out = [];
     for(const id of STN_IDS){
         const th = th0(id), X0 = stnX(id);
-        if(has("prop/sign_" + id)) out.push({img: "prop/sign_" + id, x: X0 + (L0 + L1) / 2 - 8, y: 4.4, z: STZ + ZN + .5, h: 3.6, w: 3.6 * 1.5, yaw: 0, two: true});
+        if(has("prop/sign_" + id)) out.push({img: "prop/sign_" + id, x: X0 + 10.5, y: 1.3, z: STZ + ZN + .85, h: 3.2, w: 3.2 * 1.5, yaw: 0, two: true});
         const names = (th.stand || []).concat(th.poster || []);
         names.slice(0, 5).forEach((nm, i) => { if(has(nm)) out.push({img: nm, x: X0 + L0 + 8 + i * 5.8, y: 0, z: STZ + ZN + 1.8, h: 2.2 + (i % 3) * .3, yaw: 0, two: true}); });
         names.slice(5, 10).forEach((nm, i) => { if(has(nm)) out.push({img: nm, x: X0 + 40 + i * 5.6, y: 0, z: STZ + ZN + 2.0, h: 2.2, yaw: 0, two: true}); });
@@ -169,12 +180,12 @@ export const station = {
     },
     init(g, R, fa){
         const a = fa.orig, mode = fa.stn, sv = g.sv.stn || (g.sv.stn = {}), key = a.id + ":" + mode, n = sv[key] || 0; sv[key] = n + 1;
-        R.mode = mode; R.id = a.id; R.orig = a; R.u = 0; R.k = (g.auto && g.auto.on) || n >= 2 ? 1.6 : 1; R.skipReq = false; R.said = {}; R.sea = stationSeason(g);
+        R.mode = mode; R.id = a.id; R.orig = a; R.u = 0; R.k = (g.auto && g.auto.on) || n >= 2 ? 1.6 : 1; R.skipReq = false; R.said = {}; R.sea = stationSeason(g); R.year = stationYear(g); R.eve = R.sea === "newyear" && stationEve(g);
         R.spd = 1; R.seat = false; R.ended = false;
         const r = root(); clearRoot(); bodyOn("queue", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)")};
         for(const k of ["top", "hint"]) r.appendChild(R.h[k]);
-        preloadVoices(mode === "exit" ? ["stn_x1", "stn_x2", "stn_x3"] : ["stn_b1", "stn_b2", "stn_b3"]);
+        preloadVoices((mode === "exit" ? ["stn_x1", "stn_x2", "stn_x3"] : ["stn_b1", "stn_b2", "stn_b3"]).concat([seav(R, mode === "exit" ? "x" : "b")[0]]));
         g.ui.toast(mode === "exit" ? "🚪 おりたら 出口列を あるいて そとへ 出るよ" : "🚉 のりばへ あるいて いくよ", 2600);
     },
     update(g, R, dt, inp){
@@ -186,7 +197,8 @@ export const station = {
         const say = (key, file, who, text, dur) => { if(R.said[key]) return; R.said[key] = 1; if(!R.skipReq){ speak(g, R, file, who, text, dur, false, {keep: true}); } };
         if(mode === "board"){
             if(R.u >= 1.0) say("b1", "stn_b1", "gf", "ようこそ のりばへ！ 足もとに 気をつけて、すすんでね。", 3.7);
-            if(R.u >= 5.2 && R.u < T.walk - 3) say("b3", "stn_b3", "gm", "手や ものは、しっかり もっていてね。 いってらっしゃい！", 2.8);
+            if(R.u >= 4.9 && R.u < T.walk) { const q = seav(R, "b"); say("sb", q[0], q[1], q[2], q[3]); }
+            if(R.u >= T.walk + .4) say("b3", "stn_b3", "gm", "手や ものは、しっかり もっていてね。 いってらっしゃい！", 2.8);
             if(R.u >= T.sit + .5) say("b2", "stn_b2", "gf", "安全バーを おろして… いってらっしゃーい！", 1.9);
             if(R.u >= T.sit - .05 && !R.said.sit){ R.said.sit = 1; g.sfx("clack"); setTimeout(() => g.sfx("bell"), 400); R.seat = true; try{ g.ui.el.frame.className = "veh-" + (R.orig.vehicle || R.orig.kind || R.orig.mode || ""); g.ui.el.frame.style.opacity = "1"; }catch(_e){} }
             if(R.u >= T.step - .2 && !R.said.door){ R.said.door = 1; g.sfx("door"); }
@@ -197,7 +209,8 @@ export const station = {
             if(R.u >= T.stop && !R.said.stop){ R.said.stop = 1; g.sfx("bell"); g.sfx("door"); }
             if(R.u >= T.bar && !R.said.bar){ R.said.bar = 1; g.sfx("clack"); }
             if(R.u >= T.stand - .2) say("x1", "stn_x1", "gf", "おつかれさま！ 出口は、まっすぐ すすんでね。", 3.4);
-            if(R.u >= T.corr + 1.0) say("x2", "stn_x2", "gm", "お忘れものは、ありませんか？ ゆっくり あるいてね。", 2.9);
+            if(R.u >= T.corr - 2.5) say("x2", "stn_x2", "gm", "お忘れものは、ありませんか？ ゆっくり あるいてね。", 2.9);
+            if(R.u >= T.corr + .8) { const q = seav(R, "x"); say("sx", q[0], q[1], q[2], q[3]); }
             if(R.u >= T.light - 3.0) say("x3", "stn_x3", "gf", "また、あそびに きてね！ ありがとうございました！", 3.6);
             if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; try{ fxFlashSoft(.5, "#fff6d0"); g.ui.fade(); }catch(_e){} }
             if(R.u >= T.end && !R.ended){ R.ended = true; finish(g, R); }

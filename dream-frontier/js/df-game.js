@@ -1,4 +1,5 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
+import {rideSeasonDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
 import {TICKET_COST, yen} from "./df-xlib.js";
 import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
@@ -559,7 +560,7 @@ export class Game{
         const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t; const DS = this.dynSol = [];
         // とおくの ステージで のっている あいだは、ひろばの ゲスト・どうぶつ・のりものを だす ひつようが ない（ラグたいさく：2026-12-07）
         if(R && R.xm && this.mode === "ride" && this.stageName()){
-            if(R.a.kind === "coaster") stageDyn(this, D); if(R.xm.dyn) R.xm.dyn(this, R, D);
+            if(R.a.kind === "coaster") stageDyn(this, D); if(R.xm.dyn) R.xm.dyn(this, R, D); rideSeasonDyn(this, D);
             for(const d of D){ if(d.m && !d.p && SPRITE_MODELS[d.m] !== undefined && spriteReady(d.m)){ d.p = d.m; d.y = Math.max(0, (d.y || 0) + SPRITE_MODELS[d.m]); } }
             return D;
         }
@@ -593,6 +594,7 @@ export class Game{
         // 自分のりもの
         if(R && R.a.kind === "coaster") stageDyn(this, D);
         if(R && R.xm && R.xm.dyn) R.xm.dyn(this, R, D);
+        rideSeasonDyn(this, D);
         // 前を走る ほかの おきゃくさん（まち時間 5ふん いじょう。2026-12-10。かんらんしゃ・コスモ・タワーは のぞく）
         if(R && this.mode === "ride"){
             if(R.a.kind === "track" && this.paths[R.a.id] && !R.preshow){ const pa = this.paths[R.a.id]; aheadDyn(this, R, D, (off) => pathPose(pa, R.s + off, 1)); }

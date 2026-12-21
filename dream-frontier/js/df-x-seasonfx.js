@@ -5,13 +5,18 @@
 //  ・のりこむとき「きせつの ひとこと」を 1かい だす。 ひづけが せっていで かわって いる ときは 「📅」バッジも でる
 //  ・チーズいせき・ゴースト・ギャラリーは それぞれ じぶんの きせつの えんしゅつが あるので、 ここでは なにも しない
 //  ・⚙ せっていの「うごきを へらす」では ほとんど うごかさず、「省エネ」では だしません。 いきものは でません。
-import {dfSeason, dfMode} from "./df-date.js";
+import {dfPeriod, dfMode} from "./df-date.js";
+import {LIGHT} from "./df-x-season-decor.js";
 export const SEAFX = {
     spring: {jp: "春", ic: "🌸", mul: [1.05, .99, 1.04], add: [.012, .0, .008], amb: [1.04, 1.0, 1.03], say: "🌸 春の えんしゅつ：さくらの はなびらが ひらひら まいおりるよ", cols: ["#ffc3d8", "#ffadc8", "#ffe0ea", "#ff9ec0"]},
     summer: {jp: "夏", ic: "🌻", mul: [1.06, 1.03, .92], add: [.018, .012, -.01], amb: [1.07, 1.04, .95], say: "🌻 夏の えんしゅつ：まぶしい おひさまの光が きらきら ゆれるよ", cols: ["#fff2a8", "#ffe070", "#ffffff", "#ffd24a"]},
     autumn: {jp: "秋", ic: "🍁", mul: [1.10, .96, .80], add: [.02, .0, -.02], amb: [1.08, .97, .84], say: "🍁 秋の えんしゅつ：あかや きいろの おちばが風に乗って まうよ", cols: ["#e8601a", "#d83a1a", "#f0b020", "#b8480a"]},
-    winter: {jp: "冬", ic: "❄️", mul: [.95, 1.0, 1.10], add: [.0, .012, .035], amb: [.93, 1.0, 1.1], say: "❄️ 冬の えんしゅつ：しんしんと雪が ふって くるよ", cols: ["#ffffff", "#eaf6ff", "#cfe8ff", "#ffffff"]}
+    winter: {jp: "冬", ic: "❄️", mul: [.95, 1.0, 1.10], add: [.0, .012, .035], amb: [.93, 1.0, 1.1], say: "❄️ 冬の えんしゅつ：しんしんと雪が ふって くるよ", cols: ["#ffffff", "#eaf6ff", "#cfe8ff", "#ffffff"]},
+    christmas: {jp: "クリスマス", ic: "🎄", mul: [.97, .99, 1.07], add: [.01, .006, .028], amb: [.96, 1.0, 1.07], say: "🎄 クリスマスの えんしゅつ：雪と きらきらの ひかりが ふるよ", cols: ["#ffffff", "#eaf6ff", "#ffe9c0", "#ffffff"]},
+    newyear: {jp: "お正月", ic: "🎍", mul: [1.06, 1.0, .94], add: [.022, .004, -.006], amb: [1.05, 1.0, .95], say: "🎍 お正月の えんしゅつ：金色の かみふぶきが きらきら まうよ", cols: ["#ffd24a", "#ff4a3a", "#ffffff", "#ffb830"]}
 };
+const SNOWY = new Set(["winter", "christmas"]);
+const SPARK = {christmas: ["#ff5a5a", "#5aff8a", "#ffe27a", "#ffffff"], newyear: []};
 const OWN = new Set(["cheese", "cheeseq", "ghost", "gh_pre", "gh_tour", "ghost_tour"]);      // じぶんの きせつが ある ゾーン
 const SPACE = new Set(["space", "cosspace", "cos2cor", "ironbay", "cosbay", "mars", "jupiter", "aurora"]);   // うちゅう・おほしさま系
 const ownRide = (id) => id === "cheese" || id === "ghost";
@@ -20,7 +25,7 @@ const clamp01 = (v) => v < 0 ? 0 : v > 1.6 ? 1.6 : v;
 // env()：きせつの いろあいを のせた ゾーン（じぶんの きせつが ある ところは そのまま）
 export function seasonTint(key, z, g){
     if(!z || OWN.has(key) || /^gh_|^ghost|^tower_cur$|^spl_cur$|^yar_dark$/.test(key)) return z;   // ほかで まいフレーム かえて いる ものは さわらない
-    const S = SEAFX[dfSeason(g)], sp = SPACE.has(key) ? .45 : 1;
+    const S = SEAFX[dfPeriod(g)], sp = SPACE.has(key) ? .45 : 1;
     const sc = scratch[key] || (scratch[key] = {o: {}, fog: [0, 0, 0], amb: [0, 0, 0]}), o = sc.o;
     Object.assign(o, z); o.fog = sc.fog; o.amb = sc.amb;
     for(let i = 0; i < 3; i++){ o.fog[i] = clamp01(z.fog[i] * (1 + (S.mul[i] - 1) * sp) + S.add[i] * sp); o.amb[i] = clamp01(z.amb[i] * (1 + (S.amb[i] - 1) * sp)); }
@@ -33,7 +38,8 @@ function cfg(){ try{ return (window.AREsettings && window.AREsettings.get()) || 
 function mk(sea, space, init){
     const p = {x: R() * W, y: init ? R() * H : -12 - R() * 40, r: 0, a: R() * 6.28, va: (R() - .5) * 2, s: .6 + R() * .9, ph: R() * 6.28, c: SEAFX[sea].cols[Math.floor(R() * 4)]};
     if(space){ p.x = R() * W; p.y = R() * H; p.vx = (R() - .5) * 10; p.vy = -4 - R() * 8; p.life = R() * 6; p.s = .5 + R() * 1.3; return p; }
-    if(sea === "winter"){ p.vy = 28 + R() * 40; p.vx = (R() - .5) * 14; p.s = 1 + R() * 1.6; }
+    if(SNOWY.has(sea)){ p.vy = 28 + R() * 40; p.vx = (R() - .5) * 14; p.s = 1 + R() * 1.6; }
+    else if(sea === "newyear"){ p.vy = 24 + R() * 30; p.vx = (R() - .5) * 16; p.s = 1.1 + R() * 1.4; }
     else if(sea === "spring"){ p.vy = 22 + R() * 26; p.vx = 8 + R() * 18; p.s = 1 + R() * 1.2; }
     else if(sea === "autumn"){ p.vy = 26 + R() * 30; p.vx = 10 + R() * 22; p.s = 1.2 + R() * 1.5; }
     else { p.x = R() * W; p.y = init ? R() * H : R() * H; p.vx = 0; p.vy = -2 - R() * 5; p.life = R() * 6; p.s = .8 + R() * 1.8; }   // なつ：ひかりの つぶ
@@ -44,7 +50,8 @@ function shape(sea, p){
     cx.save(); cx.translate(p.x, p.y);
     if(sea === "spring"){ cx.rotate(p.a); cx.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph))); cx.fillStyle = p.c; cx.beginPath(); cx.ellipse(0, 0, 5 * p.s, 3 * p.s, 0, 0, 6.283); cx.fill(); cx.fillStyle = "rgba(255,255,255,.5)"; cx.beginPath(); cx.ellipse(-1 * p.s, -.5 * p.s, 2.2 * p.s, 1.1 * p.s, 0, 0, 6.283); cx.fill(); }
     else if(sea === "autumn"){ cx.rotate(p.a); cx.scale(1, .5 + .5 * Math.abs(Math.sin(p.ph))); cx.fillStyle = p.c; cx.beginPath(); cx.moveTo(0, -6 * p.s); cx.lineTo(3.5 * p.s, -1 * p.s); cx.lineTo(6 * p.s, 0); cx.lineTo(3 * p.s, 3 * p.s); cx.lineTo(0, 7 * p.s); cx.lineTo(-3 * p.s, 3 * p.s); cx.lineTo(-6 * p.s, 0); cx.lineTo(-3.5 * p.s, -1 * p.s); cx.closePath(); cx.fill(); cx.strokeStyle = "rgba(90,40,10,.55)"; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(0, -5 * p.s); cx.lineTo(0, 7 * p.s); cx.stroke(); }
-    else if(sea === "winter"){ cx.fillStyle = p.c; cx.globalAlpha = .9; cx.beginPath(); cx.arc(0, 0, 1.6 * p.s, 0, 6.283); cx.fill(); }
+    else if(SNOWY.has(sea)){ cx.fillStyle = p.c; cx.globalAlpha = .9; cx.beginPath(); cx.arc(0, 0, 1.6 * p.s, 0, 6.283); cx.fill(); }
+    else if(sea === "newyear"){ cx.rotate(p.a); cx.scale(1, .45 + .55 * Math.abs(Math.sin(p.ph))); cx.fillStyle = p.c; cx.globalAlpha = .92; cx.fillRect(-2.6 * p.s, -1.6 * p.s, 5.2 * p.s, 3.2 * p.s); cx.fillStyle = "rgba(255,255,255,.45)"; cx.fillRect(-2.6 * p.s, -1.6 * p.s, 2.4 * p.s, 1.2 * p.s); }
     cx.restore();
 }
 function glow(sea, p, t){   // なつ・うちゅうの ひかりの つぶ
@@ -65,7 +72,7 @@ function curInfo(g){
 function frame(now){
     requestAnimationFrame(frame); const g = g0; if(!g || !vis) return;
     const t = now / 1000, dt = Math.min(.1, t - lastT || .016); lastT = t;
-    const c = cfg(), sea = dfSeason(g), inf = curInfo(g), off = c.saver || g.inShop || inf.id && ownRide(inf.id) || OWN.has(inf.env);
+    const c = cfg(), sea = dfPeriod(g), inf = curInfo(g), off = c.saver || g.inShop || inf.id && ownRide(inf.id) || OWN.has(inf.env);
     const mode = dfMode(g);
     if(badge){ const on = mode > 0 && g.mode !== "ride"; badge.style.display = on ? "block" : "none"; if(on) badge.textContent = "📅 " + SEAFX[sea].ic + " " + SEAFX[sea].jp + "の ひづけ（⚙ で もどせます）"; }
     // のりこむ ときの ひとこと
@@ -80,11 +87,38 @@ function frame(now){
     const wind = Math.sin(t * .4) * 10;
     for(const p of P){
         if(space || sea === "summer"){ p.x += (p.vx || 0) * dt; p.y += p.vy * dt; p.life += dt; if(p.y < -10 || p.x < -10 || p.x > W + 10){ Object.assign(p, mk(sea, true, true)); p.y = H + 8; } glow(sea, p, t); }
-        else{ p.x += (p.vx + wind) * dt * (calm ? .3 : 1); p.y += p.vy * dt * (calm ? .3 : 1); p.a += p.va * dt; p.ph += dt * 2.2; if(sea !== "winter") p.x += Math.sin(p.ph) * 12 * dt; if(p.y > H + 12 || p.x > W + 14 || p.x < -14){ Object.assign(p, mk(sea, false, false)); if(R() < .35) p.x = -8; } shape(sea, p); }
+        else{ p.x += (p.vx + wind) * dt * (calm ? .3 : 1); p.y += p.vy * dt * (calm ? .3 : 1); p.a += p.va * dt; p.ph += dt * 2.2; if(!SNOWY.has(sea)) p.x += Math.sin(p.ph) * 12 * dt; if(p.y > H + 12 || p.x > W + 14 || p.x < -14){ Object.assign(p, mk(sea, false, false)); if(R() < .35) p.x = -8; } shape(sea, p); }
     }
     cx.globalAlpha = 1;
+    if(sea === "christmas" && !space && !calm){   // クリスマス：あか・みどり・きんの ひかりの つぶが ゆっくり またたく（ゆっくり ゆれる だけ。 ちかちかは しない）
+        for(let i = 0; i < 12; i++){ const px = (i * 97 + t * 6 * (1 + i % 3 * .3)) % W, py = ((i * 61) % H + Math.sin(t * .5 + i) * 14 + H) % H, c0 = SPARK.christmas[i % 4]; glow(sea, {x: px, y: py, c: c0, s: 1.3, ph: i * 1.7}, t); }
+    }
     // なつ：うえから ひかりの おび
     if(sea === "summer" && !space && !calm){ const gr = cx.createLinearGradient(0, 0, W * .6, H * .5); gr.addColorStop(0, "rgba(255,244,190,.16)"); gr.addColorStop(1, "rgba(255,244,190,0)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
-    if(sea === "winter" && !space){ const gr = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, "rgba(220,240,255,0)"); gr.addColorStop(1, "rgba(220,240,255,.14)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
+    if(SNOWY.has(sea) && !space){ const gr = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, "rgba(220,240,255,0)"); gr.addColorStop(1, "rgba(220,240,255,.14)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
 }
 export function seasonFxInit(g){ g0 = g; g.__seaTint = seasonTint; requestAnimationFrame(frame); }
+
+// ---- のっている あいだの 3D の きせつの ひかり（2026-12-21）----
+//  せかいに ならんだ「ひかりの つぶ」の あみ（かくし 3D）。 のりものが すすむと うしろへ ながれて いくので、 おくゆきが でる。
+//  かたい ものは だしません（ひかり だけ）。 ゆっくり またたく だけで、 ちかちかは しない。 省エネでは だしません。
+const fr = (v) => v - Math.floor(v);
+const hh = (a, b, c, d) => fr(Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + d * 19.3) * 43758.5453);
+const SKIP_RIDE = new Set(["cheese", "ghost", "drop"]);
+const FALL = {christmas: 1.0, newyear: .6, winter: 1.1, spring: .8, summer: -.18, autumn: .9};
+const WHITE = {christmas: [1, 1, 1], winter: [1, 1, 1], spring: [1, .95, .97], newyear: [1, .96, .85], summer: [1, .98, .85], autumn: [1, .85, .6]};
+export function rideSeasonDyn(g, D){
+    const R = g.ride; if(!R || !R.a || g.mode !== "ride" || R.a.kind === "queue" || SKIP_RIDE.has(R.a.id)) return;
+    const c = cfg(); if(c.saver) return;
+    let eye; try{ eye = g.camera().eye; }catch(_e){ return; } if(!eye) return;
+    const per = dfPeriod(g), LC = LIGHT[per], T = g.t, cell = 6.5, cy = 5, N = c.calm ? 10 : 30, fall = FALL[per], W = WHITE[per];
+    const ix0 = Math.floor(eye[0] / cell), iz0 = Math.floor(eye[2] / cell), iy0 = Math.floor(eye[1] / cy); let n = 0;
+    for(let dy = -2; dy <= 2 && n < N; dy++) for(let dx = -3; dx <= 3 && n < N; dx++) for(let dz = -3; dz <= 3 && n < N; dz++){
+        const ix = ix0 + dx, iz = iz0 + dz, iy = iy0 + dy, h = hh(ix, iy, iz, 1); if(h > .2) continue;
+        const ph = fr((hh(ix, iy, iz, 3)) - T * fall / cy), x = (ix + hh(ix, iy, iz, 2)) * cell + Math.sin(T * .6 + h * 40) * .7, y = (iy + ph) * cy, z = (iz + hh(ix, iy, iz, 4)) * cell + Math.cos(T * .5 + h * 30) * .7;
+        const d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]); if(d > 21 || d < 2.2) continue;
+        const k = Math.min(1, (21 - d) / 7) * Math.min(1, (d - 2.2) / 2) * Math.min(1, ph * 6) * Math.min(1, (1 - ph) * 6);
+        const col = hh(ix, iy, iz, 5) < .45 ? W : LC[Math.floor(hh(ix, iy, iz, 6) * LC.length)], sz = .38 + hh(ix, iy, iz, 7) * .5;
+        D.push({s: "glow", x, y, z, w: sz, h: sz, c: col, a: k * (.4 + .3 * Math.sin(T * 1.3 + h * 90))}); n++;
+    }
+}
