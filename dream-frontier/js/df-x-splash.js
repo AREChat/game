@@ -253,7 +253,7 @@ export const splash = {
         // ---- ボート と ヒロ・ユウ ----
         let boatT = null;   // ボートの いちと かたむき（ピヨを あたまに ぴったり のせるのに つかう）
         { const p = pose(q.s + 1.25, 0), pit = inHillTop(xB) ? Math.max(p.pit, 0) : p.pit, bob = Math.sin(T * 1.7) * .02;
-          D.push({m: "sp_log", x: p.x, y: p.y - .04 + bob, z: p.z, yaw: p.yaw, rx: -pit});
+          // 2026-12-21：じぶんの ボートは えがかない（チーズいせきと おなじ。まえの とりの とっきも ピヨも でない。ほかの おきゃくさんの ボートは そのまま）
           boatT = {x: p.x, y: p.y - .04 + bob, z: p.z, yaw: p.yaw, pit};
           const f = [Math.sin(p.yaw) * Math.cos(pit), Math.sin(pit), Math.cos(p.yaw) * Math.cos(pit)], hap = R.flashT !== undefined && t > R.flashT && t < R.flashT + 9;
           // 2026-12-20：じぶんの ボートは「ボートだけ」（ガク・ミミは えがかない：すりぬけ・よこむき ふせぎ）
@@ -264,7 +264,7 @@ export const splash = {
         { const PIYO_F = 1.5, PIYO_U = .26;   // ピヨは ボートの ゆかの いちばん まえ（まえの てすりの てまえ）に ちょこんと。先頭の とりの あたまに うまらず、ちへいせんの うえに つきでない たかさ
           const sp = R.cap && R.cap.who === "piyo" && T < R.cap.until, bt = boatT;   // ひよこは とばない：ボートの あたまの くぼみに ちょこんと すわって（たかさ 1.32→1.0。みきれない ていど）、ゆれは ボートと いっしょ
           const f = [Math.sin(bt.yaw) * Math.cos(bt.pit), Math.sin(bt.pit), Math.cos(bt.yaw) * Math.cos(bt.pit)], u = [-Math.sin(bt.yaw) * Math.sin(bt.pit), Math.cos(bt.pit), -Math.cos(bt.yaw) * Math.sin(bt.pit)];
-          D.push({m: "sp_piyo", x: bt.x + f[0] * PIYO_F + u[0] * PIYO_U, y: bt.y + f[1] * PIYO_F + u[1] * PIYO_U, z: bt.z + f[2] * PIYO_F + u[2] * PIYO_U, yaw: bt.yaw + (sp ? Math.sin(T * 5) * .35 : Math.sin(T * 1.2) * .15), rx: -bt.pit, sx: .5, sy: .5 * (sp ? 1 + Math.abs(Math.sin(T * 9)) * .06 : 1), sz: .5}); }
+          void bt; void f; void u; void sp; }   // 2026-12-21：自分の ボートが ないので ピヨの 人形も 出さない（せりふ・字幕は そのまま）
         // ---- にんぎょうたち ----
         const bx = cam[0], bz = cam[2];
         for(const d of DOLLS){

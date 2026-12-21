@@ -150,7 +150,7 @@ export const queue = {
         const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + fmtWait(R.w) + "（" + m + "）" + "。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
         R.skipWait = false; R.tk = g.skipTag();
         R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
-        { const L = PA_LINES[R.id] || [], W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
+        { const L = (PA_LINES[R.id] || []).filter((q) => R.show || !/プレーショー/.test(q[2])), W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
             for(let k = 0; k < cnt; k++){ const idx = cnt <= 1 ? 0 : Math.round(k * (L.length - 1) / (cnt - 1)), l = L[idx], t = cnt <= 1 ? 8 : 8 + (W - 16 - l[3] - 14) * k / (cnt - 1); R.pa.push({t, l}); }
             if(R.pa.length) preloadVoices(R.pa.map((q) => q.l[0])); }
         if(g.auto.on){ R.t = Math.max(0, R.walk - 3); R.autoShow = true; R.pa = []; R.h.skip.style.display = "none"; g.ui.toast("🎭 自動：待ち時間を飛ばしてプレーショーから見るよ（ショーは ⏩ で飛ばせるよ）", 3600); }
