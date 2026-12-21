@@ -188,8 +188,7 @@ function tourDyn(g, R, D){
     const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", per = festPer(g, sea), F = per && FEST[per], xmas = sea === "christmas" || !!per;   // お正月・冬・春・夏・秋も、 クリスマスと おなじ ばしょに きせつの かざり
     const map = SE.map || {}, gn = (m) => GM + (map[m] || m), CZ = GT0[1];
     const nowN = rt.n;
-    // のっている ゴーストカー（まえの ボンネットと バー）：かいだんの ところは ななめに（2026-12-21）
-    { const sl = (floorY(rt.n, rt.lx + .6) - floorY(rt.n, rt.lx - .6)) / 1.2, pit = Math.atan(sl); D.push({m: GM + "car", x: rt.x, y: rt.fy, z: rt.z, yaw: PI / 2, rx: -pit, sx: 1, sy: 1, sz: 1}); D.push({m: GM + "bar", x: rt.x + Math.cos(pit) * 1.05, y: rt.fy + .88 + Math.sin(pit) * 1.05, z: rt.z, yaw: PI / 2, rx: -pit, sx: 1, sy: 1, sz: 1}); }
+    // のっている ゴーストカーは 見えなくする（じぶんの のりものは ひょうじしない：2026-12-21）。 のりばで のりこむ ところは そのまま
     for(let n = Math.max(0, nowN - 1); n <= Math.min(NR - 1, nowN + 1); n++){
         const b = GT0[0] + n * SP, th = ROOMS[n], H = th.H || 6, garden = n === 8;
         const P = (m, lx, y, lr, o) => { o = o || {}; const f = F && (m === "xtree" ? F.tree : m === "gift" ? F.gift : m === "snowman" ? F.man : null), sc = (o.sc || 1) * (f ? f[1] : 1); D.push({m: f ? f[0] : GM + m, x: b + lx, y, z: CZ - lr, yaw: o.yaw || 0, sx: o.sx || sc, sy: o.sy || sc, sz: o.sz || sc, rx: o.rx || 0}); };

@@ -22,12 +22,19 @@ const laneIdle = () => { const v = voiceState(); return !v.cur && v.queued.lengt
 const rs = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const glow = (D, x, y, z, w, c, a, h) => D.push({s: "glow", x, y, z, w, h: h || w, c, a});
 const GH = (n) => "gh_" + n;
+const inEnt = (a) => Math.abs(((a - 1.5 * PI) % TAU + TAU + PI) % TAU - PI) < .62;   // 入口から まんなかへ あるく みちの 上（かざりを おかない）
 // ---- とびらの さき：のりば → ゴーストカーに のりこむ → しゅっぱつ（2026-12-21）----
 //  gh_06（とうちゃく）から の じかん：とびらが ひらく → あるく（W0〜）→ のりこむ → バーが おりる（BAR0）→ しゅっぱーつ（gh_07）→ トンネルへ
+export const ENT = 5.6;   // 入口の とびらから エレベーターの まんなかまで あるく じかん（2026-12-21：まちれつの とびらから 瞬間移動しない）
 const W0 = 2.6, WD = 7.6, STP = 1.7, BAR0 = 12.4, DEP = 7.0, EYE = 1.42;
-const gate = (R, k) => { const s6 = R.st.gh_06; if(s6 === undefined) return 0; return k === "gh_09" ? s6 + 11.7 : k === "gh_07" ? s6 + BAR0 + 1.5 : 0; };
+const gate = (R, k) => { if(k === "gh_01") return ENT + .2; const s6 = R.st.gh_06; if(s6 === undefined) return 0; return k === "gh_09" ? s6 + 11.7 : k === "gh_07" ? s6 + BAR0 + 1.5 : 0; };
 export const STN = {tx: 2.7, car: 5.2, gap: 3.5, hw: 9, len: 34, H: 5.4, arch: 20};   // せんろの よこいち（へやの まんなかから）・じぶんの くるまの ばしょ（とびらから）・くるまの あいだ・ホールの はば・ながさ・たかさ・トンネルの いりぐち
 const sstep = (a, b, x) => ease(clamp((x - a) / (b - a), 0, 1));
+// はいる：まちれつの とびらの さきの 通路 → エレベーターの いりぐち（-x がわ）→ まんなか（とびらの ほうへ むきなおる）
+export function enterPose(T){
+    const [X, , Z] = GP, u = ease(clamp(T / ENT, 0, 1)), x0 = X - RAD - 6.5;
+    return [lerp(x0, X, u), 1.6 + .03 * sn(T * 6.5) * (u < 1 ? 1 : 0), Z, PI / 2 * (1 - sstep(.6, 1, u)), 0];
+}
 // カメラ：へやの まんなか → とびら → のりばを あるく → くるまの よこ → のりこむ → しゅっぱつ。 かえす：[x, y, z, yaw, pitch]
 export function boardPose(R, P){
     const [X, , Z] = GP, z0 = Z + RAD, tx = X + STN.tx, depD = 12 * Math.pow(P.dep, 2) * 1.0, cz = z0 + STN.car + depD;
@@ -92,7 +99,7 @@ export const ghostPre = {
                 if(P.dep > .02 && !R.F.dep){ R.F.dep = 1; g.sfx("belt"); }
                 if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); fxFlashSoft(.3, "#cfe4ff"); }
         // ---- まくの ふぇーど ----
-        let b = T < 1.2 ? 1 - T / 1.2 : 0;
+        let b = T < .6 ? 1 - T / .6 : 0;
         if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .7 : 0);
         if(P.dark > .02) b = Math.max(b, P.dark * .88 * (Math.random() < .08 ? .4 : 1));
         const fin = s7 !== undefined ? T - s7 - 1.5 - DEP : -1;
@@ -102,12 +109,13 @@ export const ghostPre = {
         const S = SEASONS[R.sea];
         R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #b8f0e0;box-shadow:0 0 14px rgba(150,255,220,.6)'>" + S.ic + " ゴースト・ギャラリー" + (R.sea === "normal" ? "" : "　" + R.th.name) + "</span>";
         R.h.fl.innerHTML = P.dep > 0 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🚃 しゅっぱつ！</span>" : P.bar > 0 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🛡 バーが おりたよ</span>" : P.step2 > 0 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🚃 ゴーストカーに のりこむよ</span>" : P.walk > 0 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🚶 のりばへ あるいて いこう</span>" : P.stretch > 0 && P.stretch < 1 ? "<span class='xpill' style='border:2px solid #b8f0e0'>🛗 エレベーターが降りて います…</span>" : "";
-        R.h.hint.innerHTML = P.dark > .5 ? "<span class='xpill'>…</span>" : P.walk > 0 ? "<span class='xpill'>のりばの ゴーストカーに のるよ</span>" : "<span class='xpill'>まわりを みわたしてみよう（指で みまわせる）</span>";
+        R.h.hint.innerHTML = T < ENT ? "<span class='xpill'>エレベーターへ あるいて はいるよ</span>" : P.dark > .5 ? "<span class='xpill'>…</span>" : P.walk > 0 ? "<span class='xpill'>のりばの ゴーストカーに のるよ</span>" : "<span class='xpill'>まわりを みわたしてみよう（指で みまわせる）</span>";
         capShow(R, g);
         if(fin > .0 && !R.xmEnd){ R.xmEnd = true; endPre(g, R); }
     },
     camera(g, R){
         const T = R.t, P = R.pre, sh = .002, jr = () => (Math.random() - .5) * sh, [X, , Z] = GP, fovk = (typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1;
+        if(T < ENT){ const q = enterPose(T); return {eye: [q[0] + jr(), q[1] + jr(), q[2] + jr()], yaw: q[3] + g.lookYaw * .6, pitch: q[4] + g.lookPitch * .6, roll: jr() * .6, fov: fovk * 76}; }
         if(P.walk > 0){ const q = boardPose(R, P), lk = P.dep > 0 || P.bar > 0 ? .7 : P.step2 > 0 ? .3 : .6; return {eye: [q[0] + jr(), q[1] + jr(), q[2] + jr()], yaw: q[3] + g.lookYaw * lk, pitch: q[4] + g.lookPitch * lk, roll: jr() * .6, fov: fovk * 76}; }
         return {eye: [X + jr(), 1.6 + .03 * sn(T * 1.1) + jr(), Z], yaw: g.lookYaw + .03 * sn(T * .5), pitch: g.lookPitch, roll: jr() * .6, fov: fovk * 76};
     },
@@ -130,7 +138,7 @@ function preDyn(g, R, D){
     const n = 8, side = 2 * RAD * Math.tan(PI / n) + .12, door = 0;
     for(let i = 0; i < n; i++){
         const a = i / n * TAU, x = X + sn(a) * RAD, z = Z + cs(a) * RAD, yaw = a;
-        const isDoor = i === door;
+        const isDoor = i === door || i === 6;   // 6ばんは まちれつから はいる いりぐち
         if(!isDoor){ D.push({m: GH("slab"), x, y: 0, z, yaw, sx: side, sy: H, sz: .5}); D.push({m: GH("slabg"), x: x - sn(a) * .02, y: .9, z: z - cs(a) * .02, yaw, sx: side - .1, sy: .12, sz: .56}); D.push({m: GH("slabg"), x: x - sn(a) * .02, y: H - .5, z: z - cs(a) * .02, yaw, sx: side - .1, sy: .2, sz: .56}); }
         // かいが（かべが のびると たかい ところに ならぶ）
         if(!isDoor){ const fy = lerp(1.6, 2.3, P.stretch), fx = x - sn(a) * .35, fz = z - cs(a) * .35; for(let q = 0; q < 1; q++){ const yy = fy + q * (H - 3) / 4.2 * (q ? 1 : 0), sc = 1.15 - q * .08; D.push({m: GH("frame"), x: fx, y: yy, z: fz, yaw: a + PI, sx: sc, sy: sc, sz: sc}); if(q <= Math.floor(P.stretch * 4)){ const f = (R.t - (R.st.gh_01 || 0)) > 2 ? 1 : 0; if(f) for(const sd of [-1, 1]) glow(D, fx - sn(a) * .16 + cs(a) * sd * .2 * sc, yy + 1.32 * sc, fz - cs(a) * .16 - sn(a) * sd * .2 * sc, .26, [1, .98, .7], .85 * (.6 + .4 * sn(T * 2 + i + q))); } } }
@@ -140,9 +148,20 @@ function preDyn(g, R, D){
     D.push({m: GH("slab"), x: X, y: -.3, z: Z + RAD + 1.4, yaw: 0, sx: 2.6, sy: .3, sz: 3.0});   // とびらの そとの ゆか（でていく とき ゆかの ない ところを すすまない）
     // とびら（ひらく と なかから あやしい ひかり）
     { const ox = X + sn(0) * (RAD - .1), oz = Z + cs(0) * (RAD - .1), open = P.door; for(const sd of [-1, 1]) D.push({m: GH("pdoor"), x: ox + sd * (1.1 + open * 1.2), y: 0, z: oz, yaw: PI, sx: 1, sy: 1.05, sz: 1}); glow(D, ox, 1.7, oz + .9, 6, [.6, 1, .85], .15 + open * .45, 7); for(let k = 0; k < 8; k++) glow(D, ox + sn(T + k) * .6, 1 + ((T * .3 + k * .13) % 1) * 2, oz + .4 + k * .3, .5, [.7, 1, .9], .5 * open); }
+    // ---- 入口：まちれつの とびらから つづく 通路 → エレベーターの とびら（はいったら しまる）----
+    { const cx = X - RAD, len = 7.2, mx = cx - len / 2 + .2, sl = (m, x, y, z, sx, sy, sz) => D.push({m: GH(m), x, y, z, yaw: 0, sx, sy, sz}), s1 = R.st.gh_01, close = s1 === undefined ? 0 : ease((T - s1) / 1.1);
+      sl("slab", mx, -.3, Z, len, .3, 4.0); sl("slabr", mx, 0, Z, len - .6, .04, 2.4);
+      for(const sd of [-1, 1]){ sl("slab", mx, 0, Z + sd * 2.2, len, H, .5); sl("slabg", mx, 1.0, Z + sd * 1.93, len - .2, .12, .1); }
+      sl("slab", mx, H, Z, len, .5, 4.6); sl("slab", cx - len + .1, 0, Z, .5, H, 4.4);
+      for(let i = 0; i < 3; i++){ const lx = cx - 1.3 - i * 2.3, f = .8 + .2 * sn(T * 7 + i * 2); for(const sd of [-1, 1]) glow(D, lx, 2.8, Z + sd * 1.6, 1.5, sd < 0 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .8), 1.5); glow(D, lx, H - .6, Z, 3.2, [.8, .7, 1], .22 * (1 - P.dark * .8), 3); }
+      if(sea === "christmas"){ for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.45 : 1.45); D.push({m: GH("xtree"), x: lx, y: 0, z: zz, yaw: i, sx: .85, sy: .85, sz: .85}); glow(D, lx, 2.5, zz, 1.2, [1, .9, .4], .8, 1.2); } }
+      else if(festPer(R.g || g, sea)){ const F = FEST[festPer(R.g || g, sea)]; for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.45 : 1.45); D.push({m: F.tree[0], x: lx, y: 0, z: zz, yaw: i, sx: .85 * F.tree[1], sy: .85 * F.tree[1], sz: .85 * F.tree[1]}); glow(D, lx, F.tree[2] * .85 + .3, zz, 1.1, F.cols[i % 2], .8, 1.2); } }
+      else if(sea === "halloween"){ for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.5 : 1.5); D.push({m: GH("pump"), x: lx, y: 0, z: zz, yaw: PI / 2, sx: .9, sy: .9, sz: .9}); glow(D, lx, .5, zz, 1.4, [1, .6, .2], .45, 1.4); } }
+      for(const sd of [-1, 1]) D.push({m: GH("pdoor"), x: cx + .1, y: 0, z: Z + sd * (1.1 + (1 - close) * 1.2), yaw: PI / 2, sx: 1, sy: 1.05, sz: 1});
+      glow(D, cx + .3, 1.7, Z, 5, [.6, 1, .85], .1 + .12 * (1 - close), 6); }
     // ---- シャンデリア（のびると とおくなる）・あかり ----
     { const cy = H - 1.6, sc = lerp(1.6, 1.2, P.stretch); D.push({m: GH("chand"), x: X, y: cy, z: Z, yaw: T * .15, sx: sc, sy: sc, sz: sc}); glow(D, X, cy, Z, 6, th.c1, .4 + .2 * sn(T * 3) - P.dark * .3, 6); }
-    for(let i = 0; i < n; i++){ const a = (i + .5) / n * TAU, x = X + sn(a) * (RAD - .5), z = Z + cs(a) * (RAD - .5); const f = .8 + .2 * sn(T * 9 + i * 2); glow(D, x, 2.4, z, 1.8, i % 2 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .8), 1.8); }
+    for(let i = 0; i < n; i++){ const a = (i + .5) / n * TAU, x = X + sn(a) * (RAD - .5), z = Z + cs(a) * (RAD - .5); if(inEnt(a)) continue; const f = .8 + .2 * sn(T * 9 + i * 2); glow(D, x, 2.4, z, 1.8, i % 2 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .8), 1.8); }
     // ---- おばけ：のびるにつれて かべぞいに あらわれる（きせつで ぼうし・かざりが かわる）----
     { const k = P.stretch, cnt = Math.floor(lerp(0, 22, k)); const nm = sea === "halloween" ? "witch" : sea === "christmas" ? "santa" : null; const names = ["cute", "pink", "blue"];
       for(let i = 0; i < cnt; i++){ const rr = rs(i * 17 + 3), a = rr() * TAU, rad = 3.2 + rr() * .9, y = 1.4 + rr() * (H - 3) * .9 + sn(T * 1.2 + i) * .3, nmI = nm || names[i % 3]; D.push({m: GH(nmI), x: X + sn(a) * rad, y, z: Z + cs(a) * rad, yaw: a + PI + sn(T + i) * .3, sx: .9, sy: .9, sz: .9}); if(i % 4 === 0) glow(D, X + sn(a) * rad, y + 1, Z + cs(a) * rad, 2, [.8, .95, 1], .12 * (1 - P.dark)); }
@@ -151,12 +170,12 @@ function preDyn(g, R, D){
       // モコ：とびらの そばで おじぎ
       if(P.door > .01){ const bow = sn(clamp((T - (R.st.gh_07 || T)) / 2.6, 0, 1) * PI); D.push({m: GH("butler"), x: X - 1.7, y: 0, z: Z + RAD + 2.9, yaw: PI * .42 + (P.walk > .5 ? .3 * ease((P.walk - .5) * 2) : 0), sx: 1.4, sy: 1.4, sz: 1.4, rx: -bow * .5});   /* モコは のりばで まっている */ } }
     // ---- きせつの かざり ----
-    if(sea === "halloween"){ for(let i = 0; i < 9; i++){ const a = 1.1 + i / 8 * (TAU - 2.2), x = X + sn(a) * (RAD - .9), z = Z + cs(a) * (RAD - .9); D.push({m: GH("pump"), x, y: 0, z, yaw: a + PI, sx: 1.1, sy: 1.1, sz: 1.1}); glow(D, x, .6, z, 2.2 * (.85 + .15 * sn(T * 5 + i)), i % 2 ? th.c1 : th.c2, .55 * (1 - P.dark * .7), 2.6); } for(let k = 0; k < 18; k++){ const a = k / 18 * TAU + T * .15; glow(D, X + cs(a) * 2.2, 1 + sn(T * .9 + k) * .8 + P.stretch * 3, Z + sn(a) * 2.2, .5, k % 2 ? th.c1 : th.c2, .6, .5); } }
-    else if(sea === "christmas"){ for(let i = 0; i < 6; i++){ const a = 1.3 + i / 5 * (TAU - 2.6), x = X + sn(a) * (RAD - .8), z = Z + cs(a) * (RAD - .8); D.push({m: GH("xtree"), x, y: 0, z, yaw: a, sx: 1.05, sy: 1.05, sz: 1.05}); const f = .6 + .4 * sn(T * 4 + i); glow(D, x, 3.1, z, 1.5, [1, .9, .4], .9, 1.5); for(let q = 0; q < 6; q++){ const aa = q / 6 * TAU + i; glow(D, x + cs(aa) * .6, .8 + q * .36, z + sn(aa) * .6, .5, q % 2 ? th.c1 : th.c2, .9 * (q % 2 ? f : 1 - f * .5), .5); } } for(let i = 0; i < 7; i++){ const a = 1.0 + i / 6 * (TAU - 2.0) + .1, x = X + sn(a) * (RAD - 1.7), z = Z + cs(a) * (RAD - 1.7); D.push({m: GH("gift"), x, y: 0, z, yaw: a, sx: 1.0, sy: 1.0, sz: 1.0}); }
+    if(sea === "halloween"){ for(let i = 0; i < 9; i++){ const a = 1.1 + i / 8 * (TAU - 2.2), x = X + sn(a) * (RAD - .9), z = Z + cs(a) * (RAD - .9); if(inEnt(a)) continue; D.push({m: GH("pump"), x, y: 0, z, yaw: a + PI, sx: 1.1, sy: 1.1, sz: 1.1}); glow(D, x, .6, z, 2.2 * (.85 + .15 * sn(T * 5 + i)), i % 2 ? th.c1 : th.c2, .55 * (1 - P.dark * .7), 2.6); } for(let k = 0; k < 18; k++){ const a = k / 18 * TAU + T * .15; glow(D, X + cs(a) * 2.2, 1 + sn(T * .9 + k) * .8 + P.stretch * 3, Z + sn(a) * 2.2, .5, k % 2 ? th.c1 : th.c2, .6, .5); } }
+    else if(sea === "christmas"){ for(let i = 0; i < 6; i++){ const a = 1.3 + i / 5 * (TAU - 2.6), x = X + sn(a) * (RAD - .8), z = Z + cs(a) * (RAD - .8); if(inEnt(a)) continue; D.push({m: GH("xtree"), x, y: 0, z, yaw: a, sx: 1.05, sy: 1.05, sz: 1.05}); const f = .6 + .4 * sn(T * 4 + i); glow(D, x, 3.1, z, 1.5, [1, .9, .4], .9, 1.5); for(let q = 0; q < 6; q++){ const aa = q / 6 * TAU + i; glow(D, x + cs(aa) * .6, .8 + q * .36, z + sn(aa) * .6, .5, q % 2 ? th.c1 : th.c2, .9 * (q % 2 ? f : 1 - f * .5), .5); } } for(let i = 0; i < 7; i++){ const a = 1.0 + i / 6 * (TAU - 2.0) + .1, x = X + sn(a) * (RAD - 1.7), z = Z + cs(a) * (RAD - 1.7); if(inEnt(a)) continue; D.push({m: GH("gift"), x, y: 0, z, yaw: a, sx: 1.0, sy: 1.0, sz: 1.0}); }
         for(let k = 0; k < 70; k++){ const r = ((k * 37) % 100) / 100, x = X + ((k * 53) % 90) / 10 - 4.5, z = Z + ((k * 29) % 90) / 10 - 4.5, f = (T * (.2 + r * .3) + r) % 1; glow(D, x + sn(T + k) * .3, H - f * H, z, .22 + r * .1, [1, 1, 1], .85 * sn(f * 3.14), .3); } }
     else if(festPer(R.g || g, sea)){ const F = FEST[festPer(R.g || g, sea)];   // お正月・冬・春・夏・秋：クリスマスと おなじ ばしょ（2026-12-21）
-        for(let i = 0; i < 6; i++){ const a = 1.3 + i / 5 * (TAU - 2.6), x = X + sn(a) * (RAD - .8), z = Z + cs(a) * (RAD - .8); D.push({m: F.tree[0], x, y: 0, z, yaw: a, sx: 1.05 * F.tree[1], sy: 1.05 * F.tree[1], sz: 1.05 * F.tree[1]}); const f = .6 + .4 * sn(T * 4 + i); glow(D, x, F.tree[2] * 1.05 + .4, z, 1.4, F.cols[i % 2], .8 * f + .2, 1.5); }
-        for(let i = 0; i < 7; i++){ const a = 1.0 + i / 6 * (TAU - 2.0) + .1, x = X + sn(a) * (RAD - 1.7), z = Z + cs(a) * (RAD - 1.7); D.push({m: F.gift[0], x, y: 0, z, yaw: a, sx: F.gift[1], sy: F.gift[1], sz: F.gift[1]}); }
+        for(let i = 0; i < 6; i++){ const a = 1.3 + i / 5 * (TAU - 2.6), x = X + sn(a) * (RAD - .8), z = Z + cs(a) * (RAD - .8); if(inEnt(a)) continue; D.push({m: F.tree[0], x, y: 0, z, yaw: a, sx: 1.05 * F.tree[1], sy: 1.05 * F.tree[1], sz: 1.05 * F.tree[1]}); const f = .6 + .4 * sn(T * 4 + i); glow(D, x, F.tree[2] * 1.05 + .4, z, 1.4, F.cols[i % 2], .8 * f + .2, 1.5); }
+        for(let i = 0; i < 7; i++){ const a = 1.0 + i / 6 * (TAU - 2.0) + .1, x = X + sn(a) * (RAD - 1.7), z = Z + cs(a) * (RAD - 1.7); if(inEnt(a)) continue; D.push({m: F.gift[0], x, y: 0, z, yaw: a, sx: F.gift[1], sy: F.gift[1], sz: F.gift[1]}); }
         for(let k = 0; k < 50; k++){ const r = ((k * 37) % 100) / 100, x = X + ((k * 53) % 90) / 10 - 4.5, z = Z + ((k * 29) % 90) / 10 - 4.5, f = F.fall > 0 ? (T * (.2 + r * .3) * F.fall + r) % 1 : 1 - ((T * (.2 + r * .2) * -F.fall * 2 + r) % 1); glow(D, x + sn(T + k) * .3, H - f * H, z, .22 + r * .1, k % 3 ? F.flake : F.cols[k % 2], .85 * sn(f * 3.14), .3); } }
     else { for(let k = 0; k < 20; k++){ const a = k / 20 * TAU + T * .1; glow(D, X + cs(a) * 2.4, 1 + sn(T * .9 + k) * .8 + P.stretch * 3, Z + sn(a) * 2.4, .45, [.6, 1, .9], .5, .45); } }
     // ---- きらきら・ゆかの きり ----
