@@ -97,7 +97,7 @@ export const cheese = {
         seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0 || g._qDone; g._qDone = false;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
-        R.A.music = "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
+        R.A.music = noQ ? "cheesepre" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
         const r = root(); clearRoot(); bodyOn("cheese", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), cap: el("div", "xh xcap", "", "left:50%;transform:translateX(-50%);bottom:19%;width:min(92vw,720px);text-align:center;font-size:clamp(15px,3.4vw,24px);line-height:1.4"),
             cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ 次へ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
@@ -217,7 +217,7 @@ export const cheese = {
 
 // BGM（2026-12-20）：まちれつ・のりこみ・さいしょの チーズ（0）・フィナーレ＝クシコス・ポスト（cheeseq。まちれつと おなじ 曲）／ふつうの エリア（8こ）＝cheeseride（4ふん・1きょく ぶっとおし）。 1エリア 30びょう×8 ＝ 240びょう ＝ 曲の ながさ ぴったり／11・12＝きせつの 曲（1きょく・ランダム）／フィナーレ＝cheeseride の さいしょの 30びょう
 function hudName(R, k){ if(k === 0) return "スタート！ " + SCN[0].n; if(isNorm(k)) return (R.ro.indexOf(k)) + "/" + NR + " " + SCN[k].n + "・" + variName(R, k); if(k === FIN) return "フィナーレ"; return "きせつ " + (k - 10) + "/2 " + SCN[k].n; }
-const musicFor = (k, R) => k === 11 || k === 12 ? "cheeseseason" : (k === FIN || k <= 0) ? "cheeseq" : "cheeseride";   // 11・12＝きせつ
+const musicFor = (k, R) => k === 11 || k === 12 ? "cheeseseason" : k === FIN ? "cheeseq" : k <= 0 ? "cheesepre" : "cheeseride";   // 2026-12-21：のりこみ・さいしょの チーズ（0）は cheesepre（プレーショーから つづく いせきの たんけん マーチ）   // 11・12＝きせつ
 // 8エリアの あいだ、4ふんの 曲（cheeseride）を 1きょくで ながす（のこり・ずれは bgmSync で あわせる）。 エリアの おわりぎわ（29.3びょう）に こうかおん（つなぎ）だけ いれる
 function rideBgm(g, R, t){
     try{

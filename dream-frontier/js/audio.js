@@ -38,6 +38,32 @@ const randPool = (ghost) => {
     if(xmasNow()) return ["fm_xmas"];
     if(ghost) return ["fm_orch", "fm_classic"];
     return ["fm_classic", "fm_entrance", "fm_orch"]; };
+// 2026-12-21：12/21 の 期間くぶんの 直しで けして しまった 曲リスト（PL・plName など）を もどす（これが ないと クリスマス・オーケストラ・バードスプラッシュの 曲を えらぶ ときに とまる）
+// 1きょくずつ ながす 曲リスト（シャッフルの ふくろ：ぜんぶ 1まわり するまで おなじ 曲は 出ない。1きょく おわったら つぎの きょくへ）
+//  xmas：bgm/xmas/01〜30.mp3 ＝ 有名クリスマス曲 ＋ チャイコフスキー（01〜03）／orch：bgm/orch/01〜05.mp3 ＝ 有名な オーケストラの クラシック
+//  歌・合唱の 入った 曲は ながさない（5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌））。 19＝キャロル・オブ・ザ・ベルズは 小鳥の さえずりの ように 聞こえる ため けした（2026-12-10）
+//  2026-12-19：20（歓喜の歌）は バンド録音に 歌が 聞こえると いわれた ため、シンセの メロディのみ（歌・ノイズなし）に 入れかえた（bgm/xmas/20.mp3）
+//  2026-12-16（その後）：9・10・22 は、シンセで つくった オリジナルの メロディのみの 曲（ノイズ・歌なし）に 入れかえた（tools/df_season_synth.py の df_gen_tunes）。 ふるい 録音は けしたまま
+//  2026-12-16：9（きよしこの夜）・22（スター・オブ・ワンダー）も、同じ バンド録音で 歌の 心配が あるため けした（ファイルも ない）
+//  2026-12-16：10（オー・ホーリー・ナイト）は 歌（歌詞）が 聞こえると いわれた ため けした。ファイルも ない（かわりは 31〜39 などの メロディのみの 曲）
+//  2026-12-13：歌・合唱の 曲（5・6・16・21）と、ノイズ（古い 録音の シャー・パチパチ）が 大きい 曲（4・23〜30）を けした。ファイルも ない（NG_XMAS）。15は さいごの 1びょうに 声の ような 音が あったので、そこを きった
+//  2026-12-13：けした 曲の かわりに、31〜39＝有名な クリスマス曲を シンセで えんそうした 新しい 曲（tools/df_xmas_synth.py で 作成。歌・ノイズ・小鳥の 声なし）
+//  xmasg（冬の おばけやしき）：クリスマス・チャイコフスキーだけ → 8＝ヴィヴァルディ「冬」・20＝ベートーヴェン「歓喜の歌」も ぬく
+export const XMAS_N = 39, ORCH_N = 5, SPL_N = 5;   // orch/06（1906年の 録音で ノイズが 大きい）は けした（2026-12-13）
+export const NG_XMAS = [4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30];   // ながさない（ファイルも ない）クリスマスの 曲：歌・合唱／ノイズが 大きい／小鳥の さえずりに きこえる
+const ngSkip = (more) => Object.fromEntries(NG_XMAS.concat(more || []).map((n) => [n, 1]));
+const PL = {
+    xmas: {pre: "xmas", n: XMAS_N, skip: ngSkip(), cur: 0, last: 0, bag: []},
+    xmasg: {pre: "xmas", n: XMAS_N, skip: ngSkip([8, 20]), cur: 0, last: 0, bag: []},
+    orch: {pre: "orch", n: ORCH_N, skip: {}, cur: 0, last: 0, bag: []},
+    spl: {pre: "spl", n: SPL_N, skip: {}, cur: 0, last: 0, bag: []}};   // バードスプラッシュ ぞくよう：bgm/spl/01〜05.mp3（メロディだけ・歌なし。ほかの アトラクション・歩く曲では ぜったいに ながさない）
+const plOf = (pre, raw) => pre === "orch" ? PL.orch : pre === "spl" ? PL.spl : (isGhost(raw) ? PL.xmasg : PL.xmas);
+const plName = (L) => {
+    if(!L.cur){
+        if(!L.bag.length){ L.bag = Array.from({length: L.n}, (_, i) => i + 1).filter((n) => !L.skip[n]); for(let i = L.bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [L.bag[i], L.bag[j]] = [L.bag[j], L.bag[i]]; } if(L.bag.length > 1 && L.bag[L.bag.length - 1] === L.last){ L.bag.unshift(L.bag.pop()); } }
+        L.cur = L.bag.pop(); }
+    return L.pre + "_" + String(L.cur).padStart(2, "0"); };
+const plReset = (L) => { L.last = L.cur; L.cur = 0; };
 const NORMAL_WALK = ["fm_classic", "fm_entrance", "fm_orch"];
 const WALK_POOL = {xmas: ["fm_xmas", "fm_classic", "fm_entrance", "fm_orch"], normal: NORMAL_WALK};
 const WB = {season: "", bag: [], cur: "", last: ""};
@@ -53,7 +79,8 @@ const walkPick = (season) => {
 const walkReset = () => { WB.last = WB.cur; WB.cur = ""; };
 // 専用曲は、そのアトラクションに乗って（ならんで）いるあいだだけ。ほかのアトラクション・園内・どんな設定でも 絶対に流さない（かならず 季節の曲にもどす）
 //   cheeseq（まちれつ＝クシコス・ポスト・ループ）／cheeseride0／cheeseride／cheeseride2 … チーズいせきだけ（2026-12-20：cheeseride0・2 ＝ cheeseride の さいしょの 30びょう） ／ mars … ジェット・ワールドツアーの 火星の コースターだけ ／ jupiter … 木星の コースターだけ（ランダムコースターの中に出る）
-const OWN_BGM = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet"};   // cheeseride0＝のりこみ＋さいしょの チーズ（cheeseride の さいしょの 30びょう）／cheeseride＝ふつうの 7エリア（31びょう×7・4ふん）／cheeseride2＝フィナーレ（cheeseride の さいしょの 30びょう）（2026-12-20）。 cheeseseason＝きせつの 2エリア＝きせつげんていの 曲を ランダムで（このあと resolveKey0 で きめる）
+const OWN_BGM = {cheeseq: "cheese", cheeseride: "cheese", mars: "worldjet", jupiter: "worldjet", safariride: "safari", cheesepre: "cheese"};   // safariride＝ふしぎサファリに のっている あいだだけ（2026-12-21）
+   // cheeseride0＝のりこみ＋さいしょの チーズ（cheeseride の さいしょの 30びょう）／cheeseride＝ふつうの 7エリア（31びょう×7・4ふん）／cheeseride2＝フィナーレ（cheeseride の さいしょの 30びょう）（2026-12-20）。 cheeseseason＝きせつの 2エリア＝きせつげんていの 曲を ランダムで（このあと resolveKey0 で きめる）
 function ownerNow(){ try{ const g = window.__df && window.__df.game; if(!(g && g.mode === "ride" && g.ride && g.ride.a)) return ""; const a = g.ride.a; return a.kind === "queue" && a.orig && a.orig.id === "cheese" ? "cheese" : a.id; }catch(_e){ return ""; } }   // チーズいせきの キューラインも「チーズいせき」あつかい（まちれつBGM）
 // 火星の 曲は 火星の コースター（第1幕）だけ・木星の 曲は 木星の コースター（第2幕）だけ（2026-12-11）：ジェット・ワールドツアーの 中でも 入れかわらない
 function jetActNow(){ try{ const A = window.__df.game.ride.A; return A && (A.id === "jupiter" || A.music === "jupiter") ? "jupiter" : "mars"; }catch(_e){ return "mars"; } }
@@ -105,11 +132,11 @@ function resolveKey0(name){
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
 const tracks = {}, failedTracks = {}; let gapName = "";
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
-const LOCAL_BGM = {mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
+const LOCAL_BGM = {safariride: 1, cheesepre: 1, mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
 let keepPos = false, keepTimer = 0;   // 画面を はなれて もどった 直後だけ true：いま鳴らしていた 曲は あたまからに しない
 // いま ながれている 曲名を 画面の すみに 小さく 出す（2026-12-20。ドライブの 曲は are-bgm.js が 出す。ここは ゲームが じぶんで ならす 曲）
-const NOW_NAME = {cheeseq: "クシコス・ポスト", cheeseride0: "ハンガリー狂詩曲 第2番", cheeseride: "ハンガリー狂詩曲 第2番", cheeseride2: "ハンガリー狂詩曲 第2番", mars: "火星", jupiter: "木星", fm_classic: "クラシックの 曲", fm_entrance: "エントランスの 曲", fm_spring: "春の 曲", fm_summer: "夏の 曲", fm_xmas: "クリスマスの 曲", fm_orch: "オーケストラの クラシック"};
+const NOW_NAME = {safariride: "ジャングル・ジープ", cheesepre: "いせきの たんけん マーチ", cheeseq: "クシコス・ポスト", cheeseride0: "ハンガリー狂詩曲 第2番", cheeseride: "ハンガリー狂詩曲 第2番", cheeseride2: "ハンガリー狂詩曲 第2番", mars: "火星", jupiter: "木星", fm_classic: "クラシックの 曲", fm_entrance: "エントランスの 曲", fm_spring: "春の 曲", fm_summer: "夏の 曲", fm_xmas: "クリスマスの 曲", fm_orch: "オーケストラの クラシック"};
 function nowName(k){
     if(!k) return "";
     if(NOW_NAME[k]) return NOW_NAME[k];
@@ -344,7 +371,7 @@ export const Snd = {
     clack(v, chain){ if(chain){ tone(2300, .03, "square", .035); burst(1500, .03, .09, 2); } else { burst(700 + v * 500, .05, .06 + .1 * v, 1.4); tone(62, .08, "square", .05 * v); } },
     // バードスプラッシュの 専用曲も、ドライブの 曲より ゆうせん（のっている あいだだけ）
     scopeTick(){ try{ if(window.AREBgm && window.AREBgm.scope) window.AREBgm.scope(rideSeasonOnly()); }catch(_e){} },
-    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.scope) window.AREBgm.scope(rideSeasonOnly()); }catch(_e){} try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || /^cheeseride\d?$/.test(name) || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter"); }catch(_e){} syncBgm(); },
+    setBgm(name){ if(typeof name === "string" && name.indexOf("rand:") !== 0) randRaw = ""; rawKey = name; key = resolveKey(name); try{ if(window.AREBgm && window.AREBgm.scope) window.AREBgm.scope(rideSeasonOnly()); }catch(_e){} try{ if(window.AREBgm && window.AREBgm.hold) window.AREBgm.hold(name === "cheeseq" || name === "cheesepre" || /^cheeseride\d?$/.test(name) || /^spl_\d\d$/.test(key) || key === "mars" || key === "jupiter" || key === "safariride"); }catch(_e){} syncBgm(); },
     bgmStyle: () => bgmStyle,
     bgmStyleLabel: () => BGM_LABEL[bgmStyle],
     // チーズいせき：エリアごとの 30びょうの 曲（cheeseride1〜8）が おわったあと、1びょうの すきま（曲を とめて おく）
