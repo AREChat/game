@@ -15,6 +15,9 @@ import {SHOWS} from "./df-qth-show.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide} from "./df-voice.js";
 import {fxModels, fxState, fxTick, fxDyn} from "./df-qth-fx.js";
 import {PA_LINES} from "./df-qth-pa.js";
+import {dfPeriod, dfNewYear} from "./df-date.js";
+import {decorModels} from "./df-x-season-decor.js";
+import {seasonQueueDyn} from "./df-x-season-queue.js";
 const QX = QX0, QZ = QZ0;
 const kj = (s) => String(s).replace(/チーズいせき/g, "チーズ遺跡").replace(/大ぼうけん/g, "大冒険");   // 2026-12-20：キューの 表示は 漢字で   // みちの もとの いち（ホールごとに SH だけ よこに ずらして つかう）
 let SH = 0;
@@ -133,7 +136,7 @@ function hall(K, QX, th, L){
 const exitT = (R) => R.show && !R.yar && R.t >= R.secs ? R.t - R.secs : -1;   // プレーショーが おわってからの けいかじかん（あるいて とびらへ）
 const showShift = (R) => R.show && !R.yar ? 3 * ease(clamp((R.t - R.walk + 4) / 5, 0, 1)) : 0;
 export const queue = {
-    build(K){ ensure(); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], K.mk("qh_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}))); fxModels(K); { const M = K.h.model("qx_doorleaf").prims; K.h.box(M, .575, 0, 0, 1.15, 3.55, .1, "#a8682a", 0); K.h.box(M, .575, .35, .06, .8, 1.2, .04, "#c8884a", 0); K.h.box(M, .575, 1.9, .06, .8, 1.3, .04, "#c8884a", 0); K.h.box(M, 1.0, 1.7, .1, .1, .1, .1, "#ffd24a", 0); } yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
+    build(K){ ensure(); decorModels(K); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], K.mk("qh_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}))); fxModels(K); { const M = K.h.model("qx_doorleaf").prims; K.h.box(M, .575, 0, 0, 1.15, 3.55, .1, "#a8682a", 0); K.h.box(M, .575, .35, .06, .8, 1.2, .04, "#c8884a", 0); K.h.box(M, .575, 1.9, .06, .8, 1.3, .04, "#c8884a", 0); K.h.box(M, 1.0, 1.7, .1, .1, .1, .1, "#ffd24a", 0); } yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
         for(const id of Object.keys(TH)){ const L2 = K.mk("ql_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); thBuild(K, id, hallX(id), L2); if(SHOWS[id]) SHOWS[id].build(K, hallX(id), L2); STAGE_LAYERS["ql_" + id] = STAGE_LAYERS["ql_" + id].concat(STAGE_LAYERS["qh_" + id] || STAGE_LAYERS.qline); } },
     // E の えんしゅつ や うしろに ならぶ ひとの かず などは dyn で
     begin(g, a){
@@ -182,7 +185,8 @@ export const queue = {
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
         set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.secs && !R.yar ? "🚪 のりばへ　" : R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
     },
-    camera(g, R){ const ex = exitT(R); if(ex >= 0){ const c = QP.at(QP.total - 3.01), x0 = SH + c[0] + 3, z0 = c[2], wk = clamp((ex - 1.2) / (EXIT_SEC - 1.2 - 1.0), 0, 1), w = wk * wk * (3 - 2 * wk), ty = ease(clamp(ex / 1.6, 0, 1)), x1 = QX + SH + DOOR_X - 1.6, z1 = QZ + DOOR_Z;
+    camera(g, R){ if(g._dbgCam){ const c = g._dbgCam; return {eye: [QX + SH + c[0], c[1], QZ + c[2]], yaw: c[3], pitch: c[4], fov: 72}; }   // 点検用（ふだんは つかわない）
+        const ex = exitT(R); if(ex >= 0){ const c = QP.at(QP.total - 3.01), x0 = SH + c[0] + 3, z0 = c[2], wk = clamp((ex - 1.2) / (EXIT_SEC - 1.2 - 1.0), 0, 1), w = wk * wk * (3 - 2 * wk), ty = ease(clamp(ex / 1.6, 0, 1)), x1 = QX + SH + DOOR_X - 1.6, z1 = QZ + DOOR_Z;
             return {eye: [lerp(x0, x1, w), 1.62 + (wk > 0 && wk < 1 ? Math.sin(g.t * 9) * .03 : 0), lerp(z0, z1, w)], yaw: ty * 1.45 + w * .12 + g.lookYaw, pitch: g.lookPitch * .8 + .13 * (1 - ty), fov: 72 + 18 * (1 - ty)}; }
         const s = sq(R, R.t), c = QP.at(clamp(s, 0, QP.total - .01)), mv = sq(R, R.t + .15) - s > .002; if(R.yar && R.A) R.A.env = c[2] > YA_DARK_Z ? "qdark" : "qwood";
         const yw0 = hd(clamp(s, 0, QP.total - .01), 1.4), tt = R.show ? R.t - R.walk : -1, yaw = R.show && tt > -4 ? yw0 * (1 - ease(clamp((tt + 4) / 5, 0, 1))) : yw0;
@@ -195,6 +199,7 @@ export const queue = {
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
         if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0] + showShift(R), cam[2]);
+        { const per = dfPeriod(g), id0 = R.a.orig.id; seasonQueueDyn(D, T, per, {hx: QX + SH, qz: QZ, cz: (LANES - 1) * LS / 2, id: id0, space: !!(THEMES[id0] && THEMES[id0].space), yar: !!R.yar, camX: SH + cam[0] + showShift(R), camZ: cam[2], year: dfNewYear(g), s, apTot: R.th ? thApproach(id0).P.total : 0, pos}); }   // きせつの かざり（2026-12-21）
         if(R.fx && t < R.walk - 4) fxDyn(D, g, R, T, QP, SH, s);
         if(R.show && !R.yar){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (EXIT_SEC - 4.4)) / 2.2, 0, 1)), dx = QX + SH + DOOR_X + .45, zn = QZ + DOOR_Z - 1.17, zs = QZ + DOOR_Z + 1.17;
             D.push({m: "qx_doorleaf", x: dx, y: 0, z: zn, yaw: -Math.PI / 2 - op * 1.75}); D.push({m: "qx_doorleaf", x: dx, y: 0, z: zs, yaw: Math.PI / 2 + op * 1.75});
