@@ -4,7 +4,7 @@
 import {dfNow, dfSeason, dfMode, dfBgmPeriod, dfPeriod} from "./df-date.js";
 const S = () => window.AREsettings;
 // ドライブの BGM（are-bgm.js）に 「いまの きせつ」を 教える（フォルダ dream-frontier_spring／summer／autumn／winter の 曲を まぜる）。 ひづけを かえると are-dfdate で すぐ きりかわる
-try{ window.ARE_BGM_SEASON = () => dfBgmPeriod(null); }catch(_e){}   // 2026-12-21：christmas／NewYear／winter／autumn／""（はる・なつ＝ふつうの bgm-classical だけ）
+try{ window.ARE_BGM_SEASON = () => dfBgmPeriod(null); }catch(_e){}   // 2026-12-21：christmas（12/1〜12/25）／""（12/26〜11/30＝ふつうの 曲）
 const NAME = {spring: ["春", "Spring", "春", "봄"], summer: ["夏", "Summer", "夏", "여름"], autumn: ["秋", "Autumn", "秋", "가을"], winter: ["冬", "Winter", "冬", "겨울"]};
 const LI = () => { try{ const l = localStorage.getItem("are_lang") || "ja"; const i = ["ja", "en", "zh", "ko"].indexOf(l); return i < 0 ? 0 : i; }catch(_e){ return 0; } };
 const ICON = {spring: "🌸", summer: "🌻", autumn: "🍁", winter: "⛄"};

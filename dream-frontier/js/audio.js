@@ -30,7 +30,7 @@ function rideSeasonOnly(){ try{ const g = window.__df && window.__df.game; if(!g
     return scopeLast = ""; }catch(_e){ return ""; } }
 const isGhost = (raw) => typeof raw === "string" && raw.indexOf("rand:ghost:") === 0;
 // きせつに あう 曲だけ：クリスマスは ふゆ だけ／はるの 曲は はる だけ／なつの 曲は なつ だけ（はるに クリスマスが ながれない）
-// 2026-12-21：BGM の くぶん＝ christmas（12/1〜12/25）だけ クリスマスの 曲／NewYear（12/26〜1/3）・winter（1/4〜1/31）・はる・なつ（2/1〜8/31）は「ふつう」の 曲／あき（9/1〜11/30）
+// 2026-12-21：BGM の くぶん＝ christmas（12/1〜12/25）だけ クリスマスの 曲／12/26〜11/30 は ぜんぶ「ふつう」の 曲（えんしゅつの きせつは そのまま）
 const xmasNow = () => { try{ return dfBgmPeriod(window.__df && window.__df.game) === "christmas"; }catch(_e){ return false; } };
 const randPool = (ghost) => {
     // のりもの：クリスマスの あいだは クリスマスの 曲だけ（ランダム。おなじ 曲が つづけて 出ない）。 ほかは ふつうの 曲（ドライブでは その くぶんの フォルダ）
