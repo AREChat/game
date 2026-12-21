@@ -189,3 +189,26 @@ mk("yarisugi", {
         if(tt > t5) for(let i = 0; i < 12; i++) star(D, hx + Math.sin(i * 1.9 + T * 1.5) * 4.5, 1.5 + (i % 5) * .7 + Math.sin(T * 3 + i) * .3, z + .6, .6, rgb(hsl(i * 29, 90, 70)), .85);
     }
 });
+
+// ---------- AI学園：ホールの おくの ステージ。 ロボットの ミライ・サポリンと、担任の 黒瀬先生が あいさつ（2026-12-21）----------
+mk("aigaku", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#2a4a8a", edge: "#6ae0ff", back: "#0c1a3a", curtain: "#2a5ac8", curtain2: "#6ae0ff"}), {b, cy, sp, S, GL} = kit;
+        starfield(kit, 46, 11, 1.0, 5.6, "#9ae8ff");
+        b(S, 0, .45, 22.7, 9.6, 5.2, .3, "#06102a"); b(GL, 0, .45, 22.55, 9.8, .1, .1, "#6ae0ff"); b(GL, 0, 5.55, 22.55, 9.8, .1, .1, "#6ae0ff");
+        for(const sx of [-1, 1]){ b(S, sx * 7.2, .45, 22.8, 4.8, 2.9, .24, "#06102a"); b(GL, sx * 7.2, .45, 22.64, 4.9, .08, .08, "#ff9ad0"); for(let k = 0; k < 4; k++){ cy(S, sx * (3.4 + k * 1.8) * 1, .45, Z0 - 2.0, .1, .14, 2.6, "#cfe0ff", 8); sp(GL, sx * (3.4 + k * 1.8), 3.2, Z0 - 2.0, .3, "#9ae8ff", 1); } }
+        { const M = K.h.model("qs_airobo").prims, {box, cyl, sph} = K.h;   // ちいさな ロボット（ミライ・サポリン）
+            box(M, 0, .15, 0, .62, .55, .46, "#f4f8ff"); box(M, 0, .42, .24, .3, .2, .04, "#6ae0ff"); sph(M, 0, 1.0, 0, .42, "#f4f8ff", .92, 12); box(M, 0, .93, .34, .56, .2, .06, "#10203a"); sph(M, -.13, .95, .38, .06, "#6ae0ff", 1, 6); sph(M, .13, .95, .38, .06, "#6ae0ff", 1, 6);
+            cyl(M, 0, 1.38, 0, .03, .03, .26, "#c8d8ff", 6); sph(M, 0, 1.66, 0, .09, "#ff6ad0", 1, 6);
+            for(const sd of [-1, 1]){ cyl(M, sd * .42, .3, 0, .08, .08, .5, "#c8d8ff", 6); sph(M, sd * .42, .3, 0, .1, "#ffd24a", 1, 6); cyl(M, sd * .18, -.2, 0, .1, .1, .3, "#c8d8ff", 6); } }
+        { const M = K.h.model("qs_airoboP").prims, {box, cyl, sph} = K.h;
+            box(M, 0, .15, 0, .62, .55, .46, "#ffe8f4"); box(M, 0, .42, .24, .3, .2, .04, "#ff9ad0"); sph(M, 0, 1.0, 0, .42, "#ffe8f4", .92, 12); box(M, 0, .93, .34, .56, .2, .06, "#3a1a30"); sph(M, -.13, .95, .38, .06, "#ff9ad0", 1, 6); sph(M, .13, .95, .38, .06, "#ff9ad0", 1, 6);
+            for(const sd of [-1, 1]){ sph(M, sd * .36, 1.42, 0, .12, "#ff9ad0", 1, 6); cyl(M, sd * .42, .3, 0, .08, .08, .5, "#ffd0e8", 6); sph(M, sd * .42, .3, 0, .1, "#ffd24a", 1, 6); cyl(M, sd * .18, -.2, 0, .1, .1, .3, "#ffd0e8", 6); } } },
+    dyn(D, T, tt, hx){
+        const sp = speaker("aigaku", tt), z = Z0 + .7, k = (w) => sp === w;
+        D.push({m: "qs_airobo", x: hx - 3.0, y: .62 + (k("mirai") ? Math.abs(Math.sin(T * 8)) * .12 : Math.sin(T * 1.8) * .03), z, yaw: Math.PI + (k("mirai") ? Math.sin(T * 3) * .15 : 0), sx: 1.5, sy: 1.5, sz: 1.5});
+        D.push({m: "qs_airoboP", x: hx + 3.0, y: .62 + (k("sapo") ? Math.abs(Math.sin(T * 8)) * .12 : Math.sin(T * 1.8 + 1) * .03), z, yaw: Math.PI + (k("sapo") ? Math.sin(T * 3) * .15 : 0), sx: 1.5, sy: 1.5, sz: 1.5});
+        person(D, T, 2, hx, Z0 - .6, k("kuro"), 1.3, 0);
+        for(let i = 0; i < 14; i++){ const u = (T * .3 + i * .0713) % 1, a = i * 2.4; star(D, hx + Math.sin(a) * 6.5, 1.0 + u * 4.4, 22.4, .4, rgb(hsl(180 + (i % 4) * 25, 90, 72)), .8 * Math.sin(u * 3.14)); }
+        gl(D, hx, 3.0, 22.3, 7 + Math.sin(T * 1.5) * .6, [.3, .8, 1], .16 + (tt > LT("aigaku", 4) ? .12 : 0));
+    }
+});
