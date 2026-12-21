@@ -315,7 +315,7 @@ export class Game{
     stamp(id){
         { const a0 = byId(id); if(a0 && a0.hidden) return false; }   // ランダムコースターの なかまは スタンプを ださない（ランダムコースターで 1こ）
         if(this.sv.stamps[id]) return false; this.sv.stamps[id] = true; (this.sv.stampVer || (this.sv.stampVer = {}))[id] = ATTR_VER[id] || 1; (this.sv.stampHash || (this.sv.stampHash = {}))[id] = ATTR_HASH[id] || ""; const a = byId(id); const c = this.count(); const coin = NEW_COIN; this.sv.coins += coin;
-        this.ui.toast("🏅 スタンプ ゲット！「" + (a ? a.n : id) + "」  (" + c + "/" + STAMPS.length + ")  +" + coin + "円"); this.sfx("stamp"); this.emit("stamp", {id, count: c, coins: this.sv.coins});
+        /* 2026-12-21：☑は 1びょう のれば つく。「スタンプ ゲット」の ひょうじ・おとは だす 必要なし（しずかに つける） */ this.emit("stamp", {id, count: c, coins: this.sv.coins});
         try{ if(window.DfStats) window.DfStats.record({id, area: a ? a.area : "", coin, count: c}); }catch(_e){}
         if(c >= STAMPS.length && !this.sv.unl){   // 全制覇：ふんすいへ いくと「むせいげん」に なる
             this.ui.toast("🎉 全部 ☑！ 噴水の前へ行こう（100万円もらえて、時短チケットが つかえるよ）", 5200);
@@ -469,7 +469,7 @@ export class Game{
     updateRide(dt, inp){
         const R = this.ride, a = R.a; R.t += dt; this.ui.rideSet && this.ui.rideSet(R, a); annTick(this, R, a);
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
-        if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 10 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
+        if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 1 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);
         if(inp.esc || inp.act2){ return this.endRide(false); }
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
@@ -541,7 +541,7 @@ export class Game{
     env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
     stageName(){ return stageName(this); }
     bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && r.A.music === "cheeseseason") return "rand:csn:" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   /* 2026-12-20：きせつの おまつり＝その きせつの 曲（ふゆ＝クリスマス／ドライブの ふゆの 曲）。ほかの のりものと おなじ しくみ */
-            if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheesepre" || /^cheeseride\d?$/.test(r.A.music))) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return r.show && r.walk != null && r.t >= r.walk - 2 ? "cheesepre" : "cheeseq";   /* 2026-12-21：プレーショーの へやから のりこみ・さいしょの チーズまでは オリジナル曲「いせきの たんけん マーチ」（cheesepre） */   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
+            if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheesepre" || /^cheeseride\d?$/.test(r.A.music))) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return r.show && (r.autoShow || (r.walk != null && r.t >= r.walk - 2)) ? "cheesepre" : "cheeseq";   /* 2026-12-21：自動は さいしょから いせきの たんけん マーチ（クシコス・ポストは 手動の まちれつだけ） */   /* 2026-12-21：プレーショーの へやから のりこみ・さいしょの チーズまでは オリジナル曲「いせきの たんけん マーチ」（cheesepre） */   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
         if(r.a && r.a.kind === "queue") return "rand:q_" + (r.a.orig ? r.a.orig.id : "x") + ":" + (r.bq || 0) + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   // 待ち列の BGM：エリアが かわるたびに あたらしい きょく（さいだい 20ふん）
         if(r.a && r.a.id === "safari") return "safariride";   // ふしぎサファリ：のっている あいだは オリジナル曲「ジャングル・ジープ」（ループ・2026-12-21）
         if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）

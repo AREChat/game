@@ -11,7 +11,9 @@ import {beatFx} from "./df-x-cheese-beat.js";
 import {aheadDynTimed, behindDynTimed, aheadCount, behindCount, AHEAD_DT} from "./df-ahead.js";
 import {waitMinutes, started, record, fmtWait} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
-import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER} from "./df-x-cheese-art.js";
+import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER, ROOM_LAYERS} from "./df-x-cheese-art.js";
+import {STAGE_LAYERS} from "./df-stages.js";
+import {buildExit, xitPose, xitDyn, xitFx, XIT_END} from "./df-x-cheese-exit.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
 import {LG} from "./df-x-cheese-plusart.js";
 import {ZONES} from "./df-data.js";
@@ -77,7 +79,7 @@ function events(R){
     at(0, .1, "n1"); at(0, 2.9, "n2"); at(0, 5.3, "n3"); at(0, 7.6, "s1b"); at(0, 9.6, "s1a"); at(0, 14, "s1c"); at(0, 19, "s1d"); at(1, 3, "s2a"); at(2, 3, "s3p"); at(2, 8.2, "s3m"); at(2, 12.4, "s3a"); at(2, 19.4, "s3b");
     at(3, 3, "s4a"); at(3, 9.4, "s4m"); at(3, 14.6, "s4p"); at(3, 18.35, "s4b"); at(3, 19.7, "s4c"); at(3, 22.3, "s4d"); at(3, 25.2, "s4e"); at(3, 28.8, "ouch");
     at(4, 3, "s5a"); at(4, 15.6, "st" + ((R && R.st) | 0)); at(4, 21.1, REAC[statKind(R)][0]); at(4, 23.4, REAC[statKind(R)][1]); at(4, 26.7, "s5p"); at(4, 30.2, "s5b");
-    at(5, 4, "s6u"); at(5, 13, "s6t"); at(5, 24.35, "s6a"); at(5, 29.9, "s6k"); at(5, 31.9, "s6l"); at(5, 33.9, "s6n");
+    at(5, 4, "s6u"); at(5, 13, "s6t"); at(5, 24.35, "s6a"); at(5, 33.9, "s6n");
     at(6, 3, "s7a"); at(6, 7.5, "s7c"); at(6, 12.2, "s7d"); at(6, 15.3, "s7e"); at(6, 17.7, "s7b"); at(6, 24.5, "s7f");
     const rc = REACT[((R && R.pho) || 0) % REACT.length], fl8 = flashAt8();
     const t1 = T8.count + (LINES.s8q || [0, 0, 1.3])[2] + .35, t2 = t1 + LINES[rc[0]][2] + .35, tc = Math.max(30.6, t2 + LINES[rc[1]][2] + .4);   // しゃしんの ばめんは なくなった：「ばんざーい」の あとに ふたりの ひとこと
@@ -91,7 +93,7 @@ export const schedule = (R) => { ensure(); return events(R).map((e) => ({t: e[0]
 
 // ---------- モジュール ----------
 export const cheese = {
-    build(K){ layoutRooms(null); RP = null; ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
+    build(K){ layoutRooms(null); RP = null; ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); buildExit(K, ROOM_LAYERS, STAGE_LAYERS); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
         seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
@@ -132,20 +134,21 @@ export const cheese = {
     if(R.lastK !== undefined && R.lastK !== Vn.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(Vn.x - R.pv[0], Vn.z - R.pv[1]) : 99, jy = R.pv ? Math.abs(Vn.y - R.pv[2]) : 0, jw = R.pv ? Math.abs(Math.atan2(Math.sin(yjn - R.pv[3]), Math.cos(yjn - R.pv[3]))) : 0; if(jmp > 9 || jy > 5 || jw > 1.2){ try{ g.ui.fade(); }catch(_e){} } }
     R.lastK = Vn.k; R.pv = [Vn.x, Vn.z, Vn.y, yjn]; }   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
-            steerTick(R, dt, inp);
+            if(!R.fin) steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！ +30円", 5200); g.sfx("gold"); }
-            if(R.fin && t - R.finT > 3.3) g.endRide(true, true);
+            if(R.fin){ const xs = t - R.finT; window.__dfSteerArrows = false; xitFx(g, R, xs); if(xs > XIT_END) g.endRide(true, true); }
         }
         // ---- がめん ----
         if(R.phoShown && R.h.photo && R.V && R.V.k === FIN && R.V.u > flashAt8() + 4.6){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; }
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
         if(t < QT){ const m = Math.max(0, Math.ceil(R.w0 * (1 - t / QT))); set(h.top, "<span class='xpill'>🧀 キューライン　あと約 <b>" + m + "</b> 分</span>"); set(h.hint, "<span class='xpill'>E：みんなで歓声！" + lookTip() + "</span>"); h.skip.style.display = ""; h.cross.style.display = "none"; }
-        else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀" + SEA[R.csea || "winter"].ic + " " + (R.V.k >= 0 ? hudName(R, k) : "出発！") + "</span>"); set(h.hint, "<span class='xpill'>← →：ハンドルを まわす" + lookTip() + "</span>"); h.skip.style.display = "none"; h.cross.style.display = "none"; }
+        else { const k = R.V.k; set(h.top, "<span class='xpill'>🧀" + SEA[R.csea || "winter"].ic + " " + (R.V.k >= 0 ? hudName(R, k) : "出発！") + "</span>"); set(h.hint, R.fin ? "<span class='xpill'>🚶 出口へ あるいて いこう　" + lookTip().replace(/^　/, "") + "</span>" : "<span class='xpill'>← →：ハンドルを まわす" + lookTip() + "</span>"); h.skip.style.display = "none"; h.cross.style.display = "none"; }
         if(R.cap && T < R.cap.until) set(h.cap, "<span style='display:inline-block;padding:6px 14px;border-radius:14px;background:rgba(20,14,40,.72);border:2px solid " + WCOL[R.cap.who] + "'><b style='color:" + WCOL[R.cap.who] + "'>" + WHO[R.cap.who] + "</b>　" + R.cap.text + "</span>"); else set(h.cap, "");
     },
     camera(g, R){
         const t = R.t;
         if(t < QT){ ensure(); const s = R.sq !== undefined ? R.sq : qs(t), c = QP.at(clamp(s, 0, QP.total - .01)), yaw = hdg(QP, clamp(s, 0, QP.total - .01), 1.4), mv = qs(t + .15) - s > .002; return {eye: [c[0], 1.62 + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8, fov: 72}; }
+        if(R.fin && R.finT !== undefined){ const P = xitPose(t - R.finT); return {eye: [SX + SCN[FIN].cx + P.lx, P.y, SZ + HALL.zb + P.lz], yaw: P.yaw + g.lookYaw, pitch: g.lookPitch * .8 - .02, fov: 74}; }   /* 2026-12-21：ゴールの あとは ジープを おりて 出口の みちを あるく（ワープしない） */
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi, ex = V.x - Math.sin(yj) * .45, ez = V.z - Math.cos(yj) * .45;
         const kk = V.kick || 0, jx = 0, jy = 0;   // うえしたの ガタガタは なし（かわりに 演出：df-x-impactfx.js）
         const lf = Math.min(1, Math.abs(V.lk || 0) / 2.4);   // うしろを むく ときは、ジープの うしろが じゃまに ならないよう すこし たかく して、したを のぞきこむ
@@ -154,16 +157,17 @@ export const cheese = {
     },
     dyn(g, R, D){
         const T = g.t, t = R.t; ensure();
+        if(R.fin && R.finT !== undefined) xitDyn(D, T, t - R.finT, {Cat, Mouse, cx: SCN[FIN].cx});
         if(t >= QT && R.V) seasonDyn(g, R, D, R.V, RP.P, hdg);
         if(t >= QT && R.V && isNorm(R.V.k) && R.ro){ const ix = R.ro.indexOf(R.V.k) - 1; if(ix >= 0) beatFx(g, R, D, Object.assign({}, R.V, {yaw: R.V.yaw + (R.V.psi || 0)}), T, ix * 30 + (t - QT - BT - R.tS[R.V.k])); }   // 曲に あわせた みせば（1エリア 4〜5こ）
         if(t >= QT && R.V){
             // ほかの おきゃくさんも「すこし さきの じかんの じぶん」と おなじ うごき（まわる・おちる・クラッカーで まわる）。 そらの へやでは ふうせんも つける。 まえ・うしろの りょうほう
             { const no = []; for(let q = 1; q <= aheadCount(R); q++) no.push(AHEAD_DT * q); for(let q = 1; q <= behindCount(R); q++) no.push(-AHEAD_DT * q); R._nbOff = no; }   /* 2026-12-20：まえ・うしろの 車の ぶんも、みっつの とびらを ひらく（とびらの かべで すりぬけて 見えた） */
-            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; if(off !== 0 && (LG[V2.k] || V2.k) === 7 && V2.u > P7.pass - .8 && (LG[R.V.k] || R.V.k) !== 7) return null;   /* 2026-12-20：みっつの とびら：まえ・うしろの 車は、とびらの かべを すぎる ところで 見せない（とびらが とじている あいだに すりぬけて 見えた） */ return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
+            const stAt = (off) => { const tk = t + off; if(tk < QT + BT + .5 || tk > TOT - .5) return null; const sh = Object.create(R); sh.steer = 0; const V2 = rideState(sh, tk); if(V2.k < 0 || (V2.k === 0 && V2.u < 12)) return null; if(off !== 0 && (LG[V2.k] || V2.k) === 7 && V2.u > P7.pass - .8 && (LG[R.V.k] || R.V.k) !== 7) return null;   /* 2026-12-20：みっつの とびら：まえ・うしろの 車は、とびらの かべを すぎる ところで 見せない（とびらが とじている あいだに すりぬけて 見えた） */ if((LG[R.V.k] || R.V.k) === 9 && off !== 0){ const sX = sAt(11, 10.9) + 12.5; for(let i = 0; i < 3; i++){ const tt = R.V.u - (P9.fl0 + i * P9.gap), lat = 34 - tt * P9.speed; if(tt < -.5 || lat < -40) continue; const fp = pp(sX, Math.max(-40, Math.min(40, lat)), 0); if(Math.hypot(V2.x - fp.x, V2.z - fp.z) < 11) return null; } }   /* 2026-12-21：きせつの おまつり：パレードの ふねが よこぎる ところに いる ほかの おきゃくさんの 車は かくす（すりぬけて 見えた） */ return {x: V2.x, y: V2.y - .02, z: V2.z, yaw: V2.yaw + V2.psi, pit: slopeAt(V2.s) * Math.cos(V2.psi || 0), u: V2.u, sky: (LG[V2.k] || V2.k) === 10}; };
             const op = {model: "ch_jeep", deco: (D2, g2, p) => { if(p.sky) skyBalloons(D2, g2.t, p.x, p.y, p.z, p.u); }};
             aheadDynTimed(g, R, D, stAt, op); behindDynTimed(g, R, D, stAt, op);
         }
-        const jeepAt = (V, yj, mdl) => { D.push({m: mdl || "ch_jeep", x: V.x, y: V.y - .02 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj, rx: -slopeAt(V.s)}); };
+        const jeepAt = (V, yj, mdl) => { D.push({m: mdl || "ch_jeep", x: V.x, y: V.y - .02 + Math.sin(T * 12) * .015 * V.v, z: V.z, yaw: yj, rx: -slopeAt(V.s) * Math.cos(V.psi || 0)}); };
         const seat = (m, V, yj, side, spk) => { const fx = Math.sin(yj), fz = Math.cos(yj), rx = -Math.cos(yj), rz = Math.sin(yj), lx = side * .64, lz = .95, bob = spk ? Math.abs(Math.sin(T * 9)) * .08 : Math.sin(T * 3 + side) * .015;
             { const e = {m, x: V.x + fx * lz + rx * -lx, y: V.y + .6 + bob, z: V.z + fz * lz + rz * -lx, yaw: yj + (spk ? -side * .7 : Math.sin(T * 1.3 + side) * .15), sx: .75, sy: .75, sz: .75}, sn = m + "S"; D.push(spriteReady(sn) ? {m, p: sn, x: e.x, y: V.y + .78 + bob, z: e.z, yaw: e.yaw, ss: .75} : e); } };
         const spk = (w) => R.cap && T < R.cap.until && R.cap.who === w;
@@ -224,7 +228,7 @@ function rideBgm(g, R, t){
         const k = R.V.k; if(k === 0 && !R.bgP){ R.bgP = true; Snd.bgmPre("cheeseride"); }
         if(!isNorm(k)) return;
         const idx = R.ro.indexOf(k) - 1, ur = t - QT - BT - R.tS[k]; if(idx < 0) return;
-        Snd.bgmSync && Snd.bgmSync("cheeseride", idx * 30 + ur);   // 4ふんの 1きょく（240びょう）＝ 30びょう×8エリア ぴったり。 とちゅうで きらない
+        // 2026-12-21：cheeseride は ふつうに ながすだけ（エリアごとの シークや くぎりは しない）
         if(R.bgA !== idx){ R.bgA = idx; R.bgG = false; }
         if(ur >= 29.3 && !R.bgG){ R.bgG = true; g.sfx("whoosh"); setTimeout(() => { try{ g.sfx("sparkle"); }catch(_e){} }, 350); }
     }catch(_e){}
@@ -294,11 +298,10 @@ function rideState(R, t){
             if(sk4 === "wind" && u > T4.fire0 - .2 && u < T4.fire1 + .8) roll += .12 * sn((u - T4.fire0) * 3.2) * (1 - clamp((u - T4.fire1) / .8, 0, 1));   // かぜで ぐらぐら
             shake = shake || (hit4 && u > T4.fire0 && u < T4.fire1); break;
         case 5: { // ぐるぐるは ねこ（ハンドルを うばう）と ねずみ（ハンマーで カキーン）が やる：じぶんでは まわらない
-            const sp1 = E((u - (T5.cat0 + .6)) / 2.2), sp2 = E((u - (T5.hit + .1)) / 2.0), dv = clamp(-pitch * 2.2, 0, 1), plunge = clamp((u - T5.drop0) / 1.0, 0, 1) * (1 - clamp((u - T5.bot) / 1.5, 0, 1));
+            const sp1 = 0, sp2 = E((u - (T5.hit + .1)) / 2.0), dv = clamp(-pitch * 2.2, 0, 1), plunge = clamp((u - T5.drop0) / 1.0, 0, 1) * (1 - clamp((u - T5.bot) / 1.5, 0, 1));
             psi = 2 * Math.PI * sp1 + 2 * Math.PI * sp2; roll = (sp1 > 0 && sp1 < 1 ? .18 * sn(sp1 * Math.PI) : 0) + (sp2 > 0 && sp2 < 1 ? .18 * sn(sp2 * Math.PI) : 0);
             fov = 72 + 20 * plunge + 8 * dv + (u > T5.top0 && u < T5.top1 ? 4 : 0);
-            shake = (u > T5.drop0 && u < T5.bot + .6) || (u > T5.cat0 && u < T5.cat0 + 1.3) || (u > T5.hit && u < T5.hit + 1.0);
-            if(u > T5.cat0 + .1 && u < T5.cat0 + 1.3) kick = Math.max(kick, Math.exp(-(u - T5.cat0 - .1) * 3));
+            shake = (u > T5.drop0 && u < T5.bot + .6) || (u > T5.hit && u < T5.hit + 1.0);
             if(u > T5.hit && u < T5.hit + 1.6) kick = Math.max(kick, Math.exp(-(u - T5.hit) * 3));
             break; }
         case 6: { // レールが ない：チーズの ながれに のって ベルトコンベアみたいに すべる。ぐるぐるは ねこが おたまで かきまぜた うずまきのせい
@@ -605,9 +608,6 @@ FX[5] = (g, R, V, u, once) => {
     once("pl", T5.drop0, () => { g.sfx("fall"); g.sfx("whomp"); flash(R, .35); });
     once("pl2", T5.drop0 + .5, () => g.sfx("rumble"));
     once("bt", T5.bot, () => { g.sfx("whomp"); g.sfx("rumble"); flash(R, .4); });
-    once("cat", T5.cat0 + .25, () => { g.sfx("thunk"); g.sfx("boing"); boom(R, "ガシッ！"); flash(R, .35); });
-    once("sp1", T5.cat0 + .7, () => g.sfx("whoosh")); once("sp1b", T5.cat0 + 1.6, () => g.sfx("whoosh"));
-    once("catoff", T5.cat1, () => g.sfx("boing"));
     once("hit", T5.hit, () => { g.sfx("thunk"); g.sfx("smash"); boom(R, "カキーン！"); flash(R, .75); try{ if(navigator.vibrate) navigator.vibrate([60, 30, 120]); }catch(_e){} });
     once("sp2", T5.hit + .2, () => g.sfx("whoosh")); once("sp2b", T5.hit + 1.1, () => g.sfx("whoosh"));
     once("out", 37.4, () => { g.sfx("sparkle"); g.sfx("chime"); flash(R, .6); });
@@ -755,15 +755,6 @@ function gags(g, R, D, V, T){
             for(let i = 0; i < 26; i++){ const ph = (T * 2.2 + i * .173) % 1, a = i * 2.399, r = 2.2 + (i * 37 % 5) * .9, dd = 26 - ph * 30, lat = Math.cos(a) * r; D.push({s: "glow", x: V.x + Math.sin(V.yaw) * dd - Math.cos(V.yaw) * lat, y: V.y + 1.4 + Math.sin(a) * r * .7, z: V.z + Math.cos(V.yaw) * dd + Math.sin(V.yaw) * lat, w: .4 + .5 * I, h: .4 + .5 * I, c: [1, .95, .7], a: .85 * I}); } }
         // てっぺんの ひと休み：たかいところから ながめる キラキラ（ゆかの マグマの ひかり）
         if(u > T5.top0 - 1 && u < T5.top1 + 1) for(let i = 0; i < 18; i++){ const a = i * 2.1 + T * .4, r = 6 + (i * 13) % 14; D.push({s: "glow", x: V.x + Math.cos(a) * r, y: 2 + ((T * .7 + i * .21) % 1) * 9, z: V.z + Math.sin(a) * r, w: .5, h: .5, c: [1, .85, .4], a: .7 * Math.sin(((T * .7 + i * .21) % 1) * Math.PI)}); }
-        // ねこ：かべから ジャンプして ボンネットに のり、ハンドル（はぐるま）を うばって ぐるぐる！
-        if(u > T5.cat0 - .9 && u < T5.cat1 + .9){
-            const j = clamp((u - (T5.cat0 - .9)) / .9, 0, 1), off = clamp((u - T5.cat1) / .9, 0, 1), hx = V.x + fwd[0] * 2.3, hz = V.z + fwd[1] * 2.3;
-            let cx = hx, cz = hz, cy = V.y + .95;
-            if(j < 1){ cx = lerp(hx + rgt[0] * 6, hx, ease(j)); cz = lerp(hz + rgt[1] * 6, hz, ease(j)); cy = V.y + .95 + Math.sin(j * Math.PI) * 2.6 + (1 - j) * 1.5; }
-            else if(off > 0){ cx = hx + rgt[0] * 6 * ease(off); cz = hz + rgt[1] * 6 * ease(off); cy = V.y + .95 + Math.sin(off * Math.PI) * 2.2; }
-            Cat(D, cx, cy + (j >= 1 && off === 0 ? Math.abs(Math.sin(T * 12)) * .08 : 0), cz, yj + Math.PI, .34, false);
-            if(j >= 1 && off === 0){ D.push({m: "ch_gear", x: cx - fwd[0] * .5, y: cy + .6, z: cz - fwd[1] * .5, yaw: yj, rx: T * 9, sx: .5, sy: .5, sz: .5}); stars(D, cx, cy + 1.3, cz, T, 5, .5, .4); }   // ハンドルは はぐるまの かたち
-        }
         // ねずみ：がけの いわの うえから ハンマーで カキーン！（ジープの よこ）
         { const sHit = RP.sb[5] + (RP.eb[5] - RP.sb[5]) * prog(5, T5.hit / SCN[5].d), ph = pp(sHit + .4, -3.9, 0), hit = u - T5.hit;
             if(u > 33.4){ D.push({m: "ch_gcheese", x: ph.x, y: ph.y + .1, z: ph.z, yaw: 0, sx: .9, sy: .55, sz: .9}); const raise = clamp((u - 34.2) / 1.4, 0, 1), swing = clamp((u - (T5.hit - .22)) / .22, 0, 1);
