@@ -110,10 +110,19 @@ export class Game{
     unlimited(){ return !!this.sv.unl && this.count() >= STAMPS.length; }   // ♾：おみせが むりょう
     skipId(){ const a = this.ride && this.ride.a; return a ? (a.orig ? a.orig.id : a.id) : ""; }
     skipTag(){ if(this.count() < STAMPS.length) return "🔒 全部☑で"; const f = this.sv.skipFree || {}; return f[this.skipId()] ? "無料" : yen(TICKET_COST); }
+    // 裏技：Delete で いまの 場面を とばす（むりょう・ひょうじなし）。 とばす ボタンが あれば それを おす。 なければ スキップの ようきゅうを たてる
+    secretSkip(){
+        if(this.mode !== "ride" || !this.ride) return false;
+        let hit = false; this._free = true;
+        try{ for(const e of document.querySelectorAll(".xsk, .dfskip, .bs")){ if(e.getClientRects().length && getComputedStyle(e).display !== "none"){ e.click(); hit = true; break; } } }catch(_e){} finally{ this._free = false; }
+        if(!hit && !this.ride.skipReq){ this.ride.skipReq = true; hit = true; }
+        return hit;
+    }
     useTicket(can){ const r = this._useTicket(can); if(r && this._wk) this._wk.skip = true; return r; }
     _useTicket(can){
         // can：「いま ほんとうに とばせるか」を かえす 関数。とばせない ときは おかねを へらさない（ゴールの ちょくぜんなど）
         if(typeof can === "function" && !can()){ this.ui.toast("ここは もう とばせないよ（お金は へらないよ）", 1800); return false; }
+        if(this._free) return true;   // 裏技（Delete）：お金も ☑ も いらない。 画面には なにも ださない
         if(this.count() < STAMPS.length){ this.ui.toast("🔒 全部の アトラクションに乗って ☑を そろえると、時短チケットが つかえるよ（今 " + this.count() + " / " + STAMPS.length + "）", 3400); this.sfx("boo"); return false; }
         const id = this.skipId(), f = this.sv.skipFree || (this.sv.skipFree = {});
         if(f[id]){ this.ui.toast("🎫 時短チケット（このアトラクションは 2回目から無料）", 1600); this.sfx("ok"); return true; }

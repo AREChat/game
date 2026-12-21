@@ -59,6 +59,7 @@ async function main(){
     if(bTp) bTp.addEventListener("click", openTp);
     if(bAuto) bAuto.addEventListener("click", toggleAuto);
     addEventListener("keydown", (e) => { if(e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if(e.code === "KeyT") openTp(); else if(e.code === "KeyP") toggleAuto(); });
+    addEventListener("keydown", (e) => { if(e.repeat || e.code !== "Delete" || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if(started && game.secretSkip()) e.preventDefault(); });   // 裏技（ヒントは ださない）
     window.__dfTp = openTp;
     seasonFxInit(game);
     let emaDt = .016, frames = 0, good = 0;
