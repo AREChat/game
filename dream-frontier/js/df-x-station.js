@@ -1,0 +1,296 @@
+// ===== のりば（ぜんアトラクション きょうつう）：あるいて のりこむ ／ おりたら 出口列を あるいて そとへ（2026-12-21）=====
+//  待ち列（プレーショー）→ とびら → のりば → あるいて のりものに のる → しゅっぱつ … ライド … ゴール → のりばに とまる → おりる → 出口列 → そと。
+//  ワープは しない。 ぜんぶ 1つの つながった 建物（ろうかと のりば）を、カメラが あしで あるく。
+//  ざひょうは「のりばの ローカル」：lx＝ホームに そって すすむ むき（+x）、lz＝よこ（ホームが -z がわ、レールが +z がわ）。
+//   ・西の かべ：とびら（lz=-1）と レールの いりぐち（lz=4）／ 東の かべ：出口の ろうか（lz=-3）と レールの トンネル（lz=4）
+//  かたい ものは カメラの みちから はなして おく（すりぬけ ぜろ）。 みちの うえには 人も ロープも おかない。
+import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
+import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
+import {THEMES} from "./df-qthemes.js";
+import {stationSeason, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
+
+const sn = Math.sin, cs = Math.cos, PI = Math.PI;
+export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost"];
+// 乗る・おりる どちらを この のりばで する？（チーズ・ゴーストの 乗るところ／チーズの 出口は それぞれ じぶんの ものが あるので ここでは しない）
+const BOARD_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi"]);
+const EXIT_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost"]);
+export const stnOn = (id, mode) => (mode === "exit" ? EXIT_ON : BOARD_ON).has(id);
+const STX = 12000, STD = 100, STZ = 0;
+const stnX = (id) => STX + Math.max(0, STN_IDS.indexOf(id)) * STD;
+// のりものの かたち／しゅるい
+const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "gond"};
+// ざひょう
+const L0 = -6, L1 = 34, ZN = -9, ZS = 9, HH = 7;             // ホーム：lx -6〜34、lz -9〜9、たかさ 7
+const TZ = 4.0, EDGE = 1.6, CX = 18;          // レールの lz／ホームの ふち／のりものの ちゅうしん lx／カメラの すわる ところ（ちゅうしんから）
+const LANE = -0.8, XLANE = -2.6, CORR_END = 70;               // ホームを あるく lz／出口の ろうかを あるく lz／出口の とびらの lx
+const EYE = 1.6, STEP_UP = .45;
+const W0 = -4.6, WALK_V = 2.7, XWALK_V = 2.8;
+
+const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0};
+const seatZ = (id) => SEATZ[id] == null ? 2.0 : SEATZ[id];
+const th0 = (id) => THEMES[id] || THEMES.wheel;
+const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], sweets: ["#ff9ac4", "#fff27a"], aurora: ["#3a3a8a", "#7affd8"], loop: ["#5a4aa0", "#ff6ad8"], sky: ["#cfe8ff", "#ffd24a"], wheel: ["#ffe27a", "#9ad8ff"], ship: ["#e8ecf8", "#ff6a8a"], safari: ["#6aa84a", "#ffd24a"], splash: ["#a8742a", "#5ac8ff"], cosmo: ["#46d8ff", "#ffb04a"], yarisugi: ["#e8a030", "#ff6a8a"], drop: ["#c8d0f0", "#ffd24a"], ghost: ["#5a3a7a", "#9affc0"]};
+
+// ---- のりものの モデル（まえが +z）。ゆかの たかさが y=0 ----
+const cyr = (P, x, y, z, rt, rb, h, c, seg, rx, ry, rz) => P.push({t: "c", x, y, z, rt, rb, h, c, seg: seg || 10, rx: rx || 0, ry: ry || 0, rz: rz || 0});
+function vehicle(K, id){
+    const {box, sph} = K.h, cyl = cyr, P = K.h.model("stn_v_" + id).prims, sty = STY[id] || "cart", [c, d] = CARCOL[id] || ["#cfd8ff", "#ffd24a"], W = 2.2;
+    const seats = (n, z0, dz, col) => { for(let i = 0; i < n; i++){ const z = z0 + i * dz; box(P, 0, .0, z, 1.7, .5, .8, col); box(P, 0, .5, z - .3, 1.7, .75, .18, col); box(P, 0, .5, z, 1.5, .12, .7, "#ffffff"); } };
+    const wheels = (zs) => { for(const z of zs) for(const s of [-1, 1]) cyl(P, s * (W / 2 - .05), -.38, z, .3, .3, .22, "#2a2a34", 10, 0, 0, PI / 2); };
+    if(sty === "cart"){          // トロッコ（3りょう つなぐ）
+        for(let k = 0; k < 3; k++){ const z0 = 1.3 - k * 4.4; box(P, 0, -.1, z0, W, .5, 3.7, c); for(const s of [-1, 1]) box(P, s * (W / 2 - .05), .35, z0, .12, .55, 3.7, d); box(P, 0, .35, z0 + 1.8, W, .55, .12, d); box(P, 0, .35, z0 - 1.8, W, .55, .12, d);
+            for(const z of [-.7, .7]){ box(P, 0, .4, z0 + z, 1.7, .12, .7, "#ffffff"); box(P, 0, .5, z0 + z - .3, 1.7, .6, .14, "#6a3a1a"); } wheels([z0 - 1.2, z0 + 1.2]); if(k < 2) box(P, 0, -.05, z0 - 2.2, .2, .2, .7, "#2a2a34"); }
+        for(let i = 0; i < 3; i++) box(P, (i - 1) * .55, .9, 3.9, .3, .8 + i % 2 * .35, .3, ["#9ad8ff", "#ff9ad8", "#c8a8ff"][i], 0, .2);
+    }else if(sty === "gond"){    // ゴンドラ（まわりを まどわくで かこむ）
+        box(P, 0, -.1, 0, W + .2, .22, 3.8, c); for(const x of [-1, 1]) for(const z of [-1.8, 1.8]) box(P, x * (W / 2 + .02), .1, z, .12, 2.4, .12, d); box(P, 0, 2.5, 0, W + .5, .16, 4.2, d); box(P, 0, 2.66, 0, W - .4, .14, 3.4, c);
+        for(const s of [-1, 1]){ box(P, s * (W / 2 + .02), .1, -1.8, .08, .9, 3.6, c); box(P, s * (W / 2 + .02), 1.95, -1.8, .08, .6, 3.6, c); } box(P, 0, .1, -1.95, W, .9, .1, c);
+        for(const z of [-1.1, 1.1]){ box(P, 0, .1, z, 1.7, .5, .8, "#ffffff"); box(P, 0, .5, z - .3, 1.7, .65, .15, d); } sph(P, 0, 2.95, 0, .22, d, 1, 8);
+    }else if(sty === "ship"){    // ムーンシップ（ロケットの かたち）
+        box(P, 0, -.1, 0, W, .3, 5.4, c); for(const s of [-1, 1]){ box(P, s * (W / 2), .2, -.2, .14, .9, 4.8, c); box(P, s * (W / 2 + .5), -.1, -2.4, .9, .15, 1.4, d, 0, 0, s * .35); } box(P, 0, .2, -2.65, W, .9, .12, c); cyl(P, 0, .2, 2.8, .0, .95, 1.8, d, 12, PI / 2); sph(P, 0, .2, 2.6, .5, "#7aa8ff", 1, 8); seats(2, -1.0, 1.4, "#ff9ab8"); cyl(P, 0, .2, -2.9, .55, .45, .3, "#ffb04a", 10, PI / 2);
+    }else if(sty === "jet"){     // ジェット（つばさつき）
+        box(P, 0, -.1, 0, W - .2, .3, 5.2, c); for(const s of [-1, 1]){ box(P, s * 2.1, -.05, .3, 3.2, .1, 1.6, c, 0, 0, s * .1); box(P, s * 3.6, .0, .4, .1, .5, .8, d); box(P, s * (W / 2 - .1), .2, 0, .14, .7, 4.8, c); } cyl(P, 0, .15, 2.9, .0, .9, 1.6, d, 12, PI / 2); box(P, 0, .3, -2.7, .12, 1.1, 1.0, d); seats(2, -.9, 1.5, "#ff9a7a");
+    }else if(sty === "candy"){   // スイーツ・カー（まるい ケーキの かたち）
+        cyl(P, 0, -.15, 0, 1.5, 1.6, .55, c, 14); cyl(P, 0, .4, 0, 1.4, 1.5, .25, "#ffffff", 14); sph(P, 0, .7, 1.0, .35, "#ff3a5a", 1, 8); sph(P, .8, .7, -.6, .3, "#7aff7a", 1, 8); sph(P, -.8, .7, -.6, .3, "#ffe27a", 1, 8); seats(1, -.2, 1.6, "#ff6a9a"); for(let k = 0; k < 6; k++){ const a = k / 6 * TAU; box(P, cs(a) * 1.6, .25, sn(a) * 1.6, .28, .7, .28, k % 2 ? "#ffffff" : "#ff5a7a"); }
+    }else if(sty === "wing"){    // ウイング（オーロラの つばさ）
+        box(P, 0, -.1, 0, W - .4, .26, 5.0, c); for(const s of [-1, 1]){ box(P, s * 2.0, .0, -.4, 3.4, .1, 2.2, d, 0, 0, s * .22); box(P, s * 3.5, .25, -.6, .1, .9, 1.4, "#ffffff"); } cyl(P, 0, .1, 2.7, .0, .8, 1.5, d, 10, PI / 2); seats(2, -1.0, 1.5, "#3a3a8a");
+    }else if(sty === "seat"){    // ループの せき（レールに ぶらさがる スリムな せき）
+        box(P, 0, -.1, 0, W - .5, .24, 5.4, c); for(let i = 0; i < 3; i++){ const z = -1.7 + i * 1.7; box(P, 0, .0, z, 1.5, .45, .8, d); box(P, 0, .45, z - .3, 1.5, .8, .18, d); box(P, 0, .55, z + .45, 1.2, .1, .1, "#ffffff"); } wheels([-2.2, 2.2]);
+    }else if(sty === "train"){   // サファリ・トレイン（ひさしつき）
+        for(let k = 0; k < 2; k++){ const z0 = -2.8 + k * 5.6; box(P, 0, -.1, z0, W + .2, .3, 5.0, c); box(P, 0, 2.2, z0, W + .5, .14, 5.2, d); for(const x of [-1, 1]) for(const z of [-2.3, 0, 2.3]) box(P, x * (W / 2 + .05), .1, z0 + z, .1, 2.1, .1, d);
+            for(const s of [-1, 1]) box(P, s * (W / 2 + .05), .1, z0, .08, .7, 5.0, c); for(const z of [-1.4, .2, 1.8]){ box(P, 0, .15, z0 + z, 1.8, .45, .8, "#ffe9b0"); box(P, 0, .55, z0 + z - .3, 1.8, .6, .14, "#8a5a2a"); } wheels([z0 - 1.6, z0 + 1.6]); }
+        box(P, 0, 2.5, 0, 1.0, .5, 3, "#ff8a5a");
+    }else if(sty === "boat"){    // ことりの ボート（まるたを くりぬいた かたち）
+        box(P, 0, -.1, 0, 2.0, .3, 5.4, c); for(const s of [-1, 1]){ box(P, s * 1.0, .1, 0, .28, .9, 5.4, c); box(P, s * 1.04, .8, 0, .1, .1, 5.4, d); } box(P, 0, .1, 2.7, 2.0, .9, .28, c); box(P, 0, .1, -2.7, 2.0, .9, .28, c); box(P, 0, .8, 2.7, 2.0, .1, .3, d);
+        for(const z of [-1.4, .4, 2.0]) box(P, 0, .2, z, 1.7, .14, .7, "#e8c070"); sph(P, 0, 1.15, 2.7, .42, "#ffd24a", 1, 8); box(P, 0, 1.0, 3.05, .3, .15, .5, "#ff8a3a");
+    }else if(sty === "shuttle"){ // コスモ・シャトル（カプセル）
+        cyl(P, 0, -.1, 0, 1.2, 1.2, 4.6, c, 14, PI / 2); cyl(P, 0, .55, 0, 1.0, 1.0, 4.0, "#101a40", 12, PI / 2); box(P, 0, 1.2, 0, 1.6, .08, 3.4, "#7ad8ff"); sph(P, 0, .2, 2.3, 1.1, c, .7, 10); for(const s of [-1, 1]) box(P, s * 1.4, -.1, -1.8, .5, .12, 1.4, d, 0, 0, s * .4); seats(2, -.8, 1.6, "#2a3a6a");
+    }else if(sty === "bench"){   // やりすぎベンチ（うえの レールに ぶらさがる）
+        box(P, 0, 2.55, 0, .3, .3, 3.0, "#2a2a34"); for(const x of [-.9, .9]) box(P, x, .3, 0, .08, 2.3, .08, "#8a8aa0"); box(P, 0, .0, 0, 2.2, .35, 1.1, c); box(P, 0, .35, -.5, 2.2, .9, .18, c); box(P, 0, .55, .45, 2.0, .1, .1, d); for(const x of [-.7, .7]) box(P, x, .35, 0, .3, .12, .9, "#ffffff"); sph(P, 0, 1.3, -.5, .3, d, 1, 8);
+    }else{                       // lift など
+        box(P, 0, -.1, 0, 2.6, .25, 2.6, c); for(const x of [-1, 1]) for(const z of [-1, 1]) box(P, x * 1.3, 0, z * 1.3, .12, 2.5, .12, d); box(P, 0, 2.5, 0, 2.8, .16, 2.8, d);
+    }
+}
+
+// ---- ほんたい（かべ・ゆか・レール・出口）----
+function build1(K, id){
+    const {box, cyl, sph, pln} = K.h, th = th0(id), X0 = stnX(id), sty = STY[id];
+    const L = K.mk("stn_" + id, {tex: "tile", cloudA: .8, glowTint: [.7, .7, .7, .7]}), S = L.solid, G = L.ground, GL = L.glow;
+    const b = (Q, lx, y, lz, w, h, d, c, ry) => box(Q, X0 + lx, y, STZ + lz, w, h, d, c, ry || 0), y_ = (Q, lx, y, lz, rt, rb, h, c, sg) => cyl(Q, X0 + lx, y, STZ + lz, rt, rb, h, c, sg || 10), o_ = (Q, lx, y, lz, r, c, sy, sg) => sph(Q, X0 + lx, y, STZ + lz, r, c, sy || 1, sg || 7), fl = (lx, lz, w, d, c, y) => pln(G, X0 + lx, y, STZ + lz, w, d, c, 1, 1);
+    const GOLD = "#ffd24a", DG = "#c98a1a", WALL = th.wall, CAR = th.carpet, STR = th.stripe, ACC = th.ban;
+    const mx = (L0 + L1) / 2, len = L1 - L0;
+    // ゆか：ホーム ＋ レールの みぞ ＋ 出口の ろうか
+    fl(mx, 0, len + 80, 40, "#2e2e40", -.02);
+    for(let i = 0; i < len / 4; i++) for(let j = 0; j < 4; j++) if((i + j) % 2) fl(L0 + 2 + i * 4, ZN + 2 + j * 4, 4, 4, "#e8e0d0", .015);
+    fl(mx, (ZN + EDGE) / 2, len, EDGE - ZN, CAR, .03); fl(mx, -LANE - 1.6, len - 1, .9, STR, .04); fl(mx, EDGE - .45, len, .22, GOLD, .045);
+    for(let i = 0; i < 9; i++) b(GL, L0 + 4 + i * 4, .05, LANE, 1.5, .03, .5, "#ffe9a0");            // あしもとの やじるし（ひかる）
+    b(S, mx, -.02, TZ, len, .05, 3.0, "#3a3a4a");                                                     // レールの ゆか
+    for(const zz of [TZ - .6, TZ + .6]) b(S, mx, .0, zz, len + 70, .14, .14, "#c8c8d8");            // レール（ホームを とおって トンネルまで）
+    for(let lx = L0 - 28; lx < L1 + 28; lx += 1.2) b(S, lx, -.05, TZ, .3, .08, 2.0, "#5a4a3a");     // まくらぎ
+    b(S, mx, 0, EDGE + .05, len, .24, .1, "#ffd24a");                                                  // ホームの ふち（きいろ）
+    b(S, mx, .24, EDGE + .02, len, .02, .02, "#2a2a30");
+    // かべ・てんじょう（ホームの はこ）
+    for(const [lz, sg] of [[ZN, 1], [ZS, -1]]){ b(S, mx, 0, lz + sg * .3, len, HH, .6, WALL); b(S, mx, 0, lz + sg * .02, len, .5, .1, DG); b(S, mx, 1.5, lz + sg * .02, len, .1, .1, GOLD); }
+    b(S, mx, HH - .2, 0, len + 1, .4, ZS - ZN + 1.2, "#4a3a2a"); b(S, mx, HH - .25, 0, len + 1.4, .08, ZS - ZN + 1.6, GOLD);
+    for(let i = 0; i < 7; i++){ const x = L0 + 3 + i * 6; b(S, x, HH - .5, 0, .3, .4, ZS - ZN, DG); }
+    // 西の かべ（とびらと レールの いりぐち）／東の かべ（出口の ろうかと トンネル）。 あけた ところは うえに まぐさだけ
+    const wallW = (lz0, lz1, h, c) => b(S, L0, 0, (lz0 + lz1) / 2, .6, h, lz1 - lz0, c), wallE = (lz0, lz1, h, c) => b(S, L1, 0, (lz0 + lz1) / 2, .6, h, lz1 - lz0, c);
+    wallW(ZN, -2.5, HH, WALL); wallW(.5, 2.4, HH, WALL); wallW(5.6, ZS, HH, WALL); b(S, L0, 3.4, -1, .6, HH - 3.4, 3.0, WALL); b(S, L0, 3.6, TZ, .6, HH - 3.6, 3.2, WALL);
+    wallE(ZN, -6.2, HH, WALL); wallE(.4, 2.4, HH, WALL); wallE(5.6, ZS, HH, WALL); b(S, L1, 4.0, -2.9, .6, HH - 4.0, 6.6, WALL); b(S, L1, 3.6, TZ, .6, HH - 3.6, 3.2, WALL);
+    // とびらの わく／ポータルの わく／出口の ゲート
+    for(const [wx, lz0, lz1, hh, col] of [[L0, -2.5, .5, 3.4, GOLD], [L0, 2.4, 5.6, 3.6, "#c8c8d8"], [L1, -6.2, .4, 4.0, GOLD], [L1, 2.4, 5.6, 3.6, "#c8c8d8"]]){ b(S, wx, 0, lz0, .8, hh, .3, col); b(S, wx, 0, lz1, .8, hh, .3, col); b(S, wx, hh - .1, (lz0 + lz1) / 2, .8, .3, lz1 - lz0 + .3, col); }
+    b(GL, L0 + .35, 3.3, -1, .06, .1, 2.8, "#ffe27a"); b(GL, L1 - .35, 3.9, -2.9, .06, .1, 6.2, "#ffe27a");
+    // 柱（金の かざり）：ホームの よこの かべぎわだけ（カメラの みちと レールには おかない）
+    for(const lz of [ZN + .8, ZS - .8]) for(let i = 0; i < 5; i++){ const x = L0 + 5 + i * 7; if(lz > 0 && Math.abs(x - CX) < 5) continue; b(S, x, 0, lz, 1.2, .5, 1.2, "#7a4a1a"); y_(S, x, .5, lz, .4, .45, HH - 1.4, "#f6e4b4", 12); b(S, x, HH - .9, lz, 1.1, .4, 1.1, GOLD); }
+    // かんばん（のりばの めじるし）：きたの かべ に テーマの バナー
+    for(let i = 0; i < 6; i++) b(S, L0 + 4.5 + i * 6.0, 2.2, ZN + .34, 4.4, 3.2, .1, ACC[i % ACC.length]);
+    for(let i = 0; i < 6; i++) b(GL, L0 + 4.5 + i * 6.0, 4.7, ZN + .5, 4.2, .1, .1, STR);
+    // ロープ：ならぶ ひとの くいき（きたがわ、カメラの みち から 3m はなす）
+    for(let x = L0 + 4; x <= L1 - 4; x += 3){ y_(S, x, 0, -3.6, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, -3.6, .1, GOLD, 1, 6); } b(S, (L0 + L1) / 2, .85, -3.6, L1 - L0 - 8, .05, .05, "#e83a4a");
+    // ホームの のりもの：ちゅうし（トロッコ・ゴンドラ…は dyn で うごかす）。のりば の ひかり
+    for(let i = 0; i < 6; i++){ const x = L0 + 4 + i * 6.4; for(const lz of [-5.8, 5.9]){ y_(S, x, HH - 1.4, lz, .05, .05, .9, "#3a2a1a", 4); y_(S, x, HH - 1.9, lz, .5, .4, .5, GOLD, 10); o_(GL, x, HH - 2.0, lz, .6, "#ffe27a", .9, 7); } }
+    // 出口の ろうか（lx 34〜70、lz -9〜.6）
+    { const e0 = L1, e1 = CORR_END, emx = (e0 + e1) / 2, elen = e1 - e0;
+      fl(emx, -4.2, elen, 9.6, "#e8e0d0", .015); fl(emx, XLANE, elen, 3.6, "#a82434", .03); fl(emx, XLANE - 1.7, elen, .18, GOLD, .04); fl(emx, XLANE + 1.7, elen, .18, GOLD, .04);
+      for(let i = 0; i < 8; i++) b(GL, e0 + 4 + i * 4.2, .06, XLANE, 1.5, .03, .5, "#ffe9a0");
+      b(S, emx, 0, ZN + .3, elen, HH - 1.2, .6, WALL); b(S, emx, 0, .6, elen, HH - 1.2, .6, WALL); b(S, emx, HH - 1.4, -4.2, elen + .6, .4, 10.0, "#4a3a2a"); b(S, emx, 1.4, ZN + .02, elen, .1, .1, GOLD); b(S, emx, 1.4, .3, elen, .1, .1, GOLD);
+      // ロープ（カメラの みち の りょうがわ。 みち から 1.7m はなす）
+      for(let x = e0 + 3; x <= e1 - 4; x += 3){ for(const lz of [-.9, -4.4]){ y_(S, x, 0, lz, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, lz, .1, GOLD, 1, 6); } }
+      for(const lz of [-.9, -4.4]) b(S, (e0 + 3 + e1 - 4) / 2, .85, lz, e1 - 4 - e0 - 3, .05, .05, "#e83a4a");
+      // ろうかの あかり・ガーランド
+      for(let x = e0 + 3; x < e1 - 1; x += 6){ y_(S, x, HH - 1.4, -4.2, .05, .05, .9, "#3a2a1a", 4); y_(S, x, HH - 1.9, -4.2, .5, .4, .5, GOLD, 10); o_(GL, x, HH - 2.0, -4.2, .6, "#ffe27a", .9, 7); }
+      for(let i = 0; i < 12; i++) b(S, e0 + 3 + i * 3, 3.9 + (i % 2) * .15, -.2, 1.5, .8, .05, ACC[i % ACC.length]);   // ならぶ ペナント（ろうか みなみがわ）
+      // おみやげ だな（きたの かべぎわ）。 ひとの ながれる レーンの うしろ
+      { const z0 = ZN + .9; b(S, 52, 0, z0, 14, .9, .9, "#a8742a"); b(S, 52, .9, z0, 14.2, .12, 1.1, GOLD);
+        for(let i = 0; i < 9; i++){ const x = 46.2 + i * 1.5; if(i % 3 === 0) y_(S, x, 1.0, z0, .3, .3, .5, ACC[i % ACC.length], 10); else if(i % 3 === 1) o_(S, x, 1.35, z0, .26, ACC[(i + 2) % ACC.length], 1, 7); else b(S, x, 1.0, z0, .5, .5, .4, ACC[(i + 4) % ACC.length]); }
+        b(S, 52, 2.7, z0 - .1, 6, 1.1, .2, "#26262e"); const FN = {E: ["111", "100", "111", "100", "111"], X: ["101", "101", "010", "101", "101"], I: ["111", "010", "010", "010", "111"], T: ["111", "010", "010", "010", "010"], S: ["111", "100", "111", "001", "111"], H: ["101", "101", "111", "101", "101"], O: ["111", "101", "101", "101", "111"], P: ["111", "101", "111", "100", "100"]};
+        let xc = 49.9; for(const ch of "SHOP"){ const g = FN[ch]; for(let r = 0; r < 5; r++) for(let c = 0; c < 3; c++) if(g[r][c] === "1") b(GL, xc + c * .22, 2.28 + (4 - r) * .17, z0 - .22, .2, .15, .06, GOLD); xc += .95; } }
+      // 出口の とびら（まっしろな ひかりへ）
+      b(S, e1, 0, ZN + 1.0, .8, HH - 1.2, 2.4, WALL); b(S, e1, 0, .6 - .9, .8, HH - 1.2, 1.4, WALL); b(S, e1, 4.0, -4.2, .8, HH - 5.2, 7.6, WALL);
+      b(S, e1 - .1, 0, -6.6, .6, 4.0, .35, GOLD); b(S, e1 - .1, 0, -1.8, .6, 4.0, .35, GOLD); b(S, e1 - .1, 3.8, -4.2, .6, .35, 5.2, GOLD);
+      b(GL, e1 + .15, 0, -4.2, .05, 3.8, 4.8, "#fff8e0");
+      { const FN = {E: ["111", "100", "111", "100", "111"], X: ["101", "101", "010", "101", "101"], I: ["111", "010", "010", "010", "111"], T: ["111", "010", "010", "010", "010"]}; let zc = -4.2 - 2.4; for(const ch of "EXIT"){ const g = FN[ch]; for(let r = 0; r < 5; r++) for(let c = 0; c < 3; c++) if(g[r][c] === "1") b(GL, e1 - .5, 4.9 + (4 - r) * .26, zc + c * .3, .08, .22, .26, "#7affb0"); zc += 1.4; } }
+      for(let i = 0; i < 5; i++) b(GL, e1 - 3 - i * 4.4, .07, XLANE, 1.4, .03, .5, "#7affb0");
+    }
+    // レールの トンネル（のりものが ふくらんで でていく／かえってくる）
+    for(const [t0, t1] of [[L1, L1 + 34], [L0 - 34, L0]]){ const tm = (t0 + t1) / 2, tl = t1 - t0; b(S, tm, 0, 2.2, tl, 3.8, .4, "#3a3a4a"); b(S, tm, 0, 5.8, tl, 3.8, .4, "#3a3a4a"); b(S, tm, 3.6, TZ, tl, .4, 3.6, "#2a2a36"); fl(tm, TZ, tl, 3.6, "#1a1a24", .0); for(let x = t0 + 3; x < t1; x += 6) b(GL, x, 3.4, TZ, .4, .1, .4, "#ffd24a"); }
+    // ささえの はしら（レールの そと）
+    return {X0, S, GL};
+}
+
+export function stationProps(has){
+    const out = [];
+    for(const id of STN_IDS){
+        const th = th0(id), X0 = stnX(id);
+        if(has("prop/sign_" + id)) out.push({img: "prop/sign_" + id, x: X0 + (L0 + L1) / 2 - 8, y: 4.4, z: STZ + ZN + .5, h: 3.6, w: 3.6 * 1.5, yaw: 0, two: true});
+        const names = (th.stand || []).concat(th.poster || []);
+        names.slice(0, 5).forEach((nm, i) => { if(has(nm)) out.push({img: nm, x: X0 + L0 + 8 + i * 5.8, y: 0, z: STZ + ZN + 1.8, h: 2.2 + (i % 3) * .3, yaw: 0, two: true}); });
+        names.slice(5, 10).forEach((nm, i) => { if(has(nm)) out.push({img: nm, x: X0 + 40 + i * 5.6, y: 0, z: STZ + ZN + 2.0, h: 2.2, yaw: 0, two: true}); });
+    }
+    return out;
+}
+
+// ---- ゲストの いち（かたい ものと みちに かさならないように きまった ところ）----
+const GUEST_WAIT = [[4, -6.6], [6.4, -5.4], [9, -6.8], [12, -5.2], [15, -6.6], [18, -5.6], [21, -6.9], [24, -5.4], [27, -6.5], [30, -5.6], [2.6, -7.8], [14, -7.9], [26, -7.9]];
+const STAFF = [[13.2, 1.0, PI], [-3.6, -2.7, 0], [30, 1.0, PI]];
+
+export const station = {
+    build(K){
+        for(const id of STN_IDS) vehicle(K, id);
+        seasonModels(K);
+        for(const id of STN_IDS){ const r = build1(K, id); seasonStatic(K, r.X0, STZ, id, th0(id), {L0, L1, ZN, ZS, HH, CORR_END, TZ, EDGE, LANE, XLANE}); }
+        // ばんごとの ステージの そうび（ほかの ホールと おなじ みえかた）
+    },
+    begin(g, a, mode, via){
+        if(!stnOn(a.id, mode) || g.mode !== "walk" && mode === "board") return false;
+        const fa = {id: "stn_" + a.id, n: a.n + (mode === "exit" ? "の 出口" : "の のりば"), kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: "", stn: mode};
+        const R = {a: fa, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: via || null};
+        R.xm = station; R.A = {stage: "stn_" + a.id, env: "qline", xm: true}; R.auto = false; g.ride = R; g.mode = "ride"; g.lookYaw = 0; g.lookPitch = 0; g.pitch = 0;
+        g.ui.rideStart(fa); station.init(g, R, fa); return true;
+    },
+    init(g, R, fa){
+        const a = fa.orig, mode = fa.stn, sv = g.sv.stn || (g.sv.stn = {}), key = a.id + ":" + mode, n = sv[key] || 0; sv[key] = n + 1;
+        R.mode = mode; R.id = a.id; R.orig = a; R.u = 0; R.k = (g.auto && g.auto.on) || n >= 2 ? 1.6 : 1; R.skipReq = false; R.said = {}; R.sea = stationSeason(g);
+        R.spd = 1; R.seat = false; R.ended = false;
+        const r = root(); clearRoot(); bodyOn("queue", true);
+        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)")};
+        for(const k of ["top", "hint"]) r.appendChild(R.h[k]);
+        preloadVoices(mode === "exit" ? ["stn_x1", "stn_x2", "stn_x3"] : ["stn_b1", "stn_b2", "stn_b3"]);
+        g.ui.toast(mode === "exit" ? "🚪 おりたら 出口列を あるいて そとへ 出るよ" : "🚉 のりばへ あるいて いくよ", 2600);
+    },
+    update(g, R, dt, inp){
+        const mode = R.mode;
+        if(inp.act && R.u > .8) R.skipReq = true;
+        if(R.skipReq && !R.ended){ if(!R.fin) R.fin = 1; }
+        R.u += dt * R.k * (R.skipReq ? 6 : 1);
+        const T = timeline(mode, R.id);
+        const say = (key, file, who, text, dur) => { if(R.said[key]) return; R.said[key] = 1; if(!R.skipReq){ speak(g, R, file, who, text, dur, false, {keep: true}); } };
+        if(mode === "board"){
+            if(R.u >= 1.0) say("b1", "stn_b1", "gf", "ようこそ のりばへ！ 足もとに 気をつけて、すすんでね。", 3.7);
+            if(R.u >= 5.2 && R.u < T.walk - 3) say("b3", "stn_b3", "gm", "手や ものは、しっかり もっていてね。 いってらっしゃい！", 2.8);
+            if(R.u >= T.sit + .5) say("b2", "stn_b2", "gf", "安全バーを おろして… いってらっしゃーい！", 1.9);
+            if(R.u >= T.sit - .05 && !R.said.sit){ R.said.sit = 1; g.sfx("clack"); setTimeout(() => g.sfx("bell"), 400); R.seat = true; try{ g.ui.el.frame.className = "veh-" + (R.orig.vehicle || R.orig.kind || R.orig.mode || ""); g.ui.el.frame.style.opacity = "1"; }catch(_e){} }
+            if(R.u >= T.step - .2 && !R.said.door){ R.said.door = 1; g.sfx("door"); }
+            if(R.u >= T.go - .1 && !R.said.go){ R.said.go = 1; g.sfx("start"); }
+            if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; try{ g.ui.fade(); }catch(_e){} }
+            if(R.u >= T.end && !R.ended){ R.ended = true; finish(g, R); }
+        }else{
+            if(R.u >= T.stop && !R.said.stop){ R.said.stop = 1; g.sfx("bell"); g.sfx("door"); }
+            if(R.u >= T.bar && !R.said.bar){ R.said.bar = 1; g.sfx("clack"); }
+            if(R.u >= T.stand - .2) say("x1", "stn_x1", "gf", "おつかれさま！ 出口は、まっすぐ すすんでね。", 3.4);
+            if(R.u >= T.corr + 1.0) say("x2", "stn_x2", "gm", "お忘れものは、ありませんか？ ゆっくり あるいてね。", 2.9);
+            if(R.u >= T.light - 3.0) say("x3", "stn_x3", "gf", "また、あそびに きてね！ ありがとうございました！", 3.6);
+            if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; try{ fxFlashSoft(.5, "#fff6d0"); g.ui.fade(); }catch(_e){} }
+            if(R.u >= T.end && !R.ended){ R.ended = true; finish(g, R); }
+        }
+        // HUD
+        const set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
+        set(R.h.top, "<span class='xpill'>" + (mode === "exit" ? "🚪 出口列　" : "🚉 のりば　") + R.a.orig.n + "</span>");
+        set(R.h.hint, "<span class='xpill'>E：とばす" + (mode === "board" ? "　Q：やめる" : "") + lookTip() + "</span>");
+        capShow(R, g);
+    },
+    camera(g, R){
+        const p = pose(R), X0 = stnX(R.id);
+        if(g._dbgCam){ const c = g._dbgCam; return {eye: [X0 + c[0], c[1], STZ + c[2]], yaw: c[3], pitch: c[4], fov: 72}; }   // 点検用（ふだんは つかわない）
+        return {eye: [X0 + p.lx, p.y, STZ + p.lz], yaw: p.yaw + g.lookYaw, pitch: p.pitch + g.lookPitch * .8, fov: 72 + p.fov};
+    },
+    dyn(g, R, D){
+        const id = R.id, X0 = stnX(id), T = g.t, mode = R.mode, u = R.u, tl = timeline(mode, id), car = carX(R);
+        // のりもの
+        D.push({m: "stn_v_" + id, x: X0 + car, y: .45, z: STZ + TZ, yaw: PI / 2});
+        if(STY[id] === "cart" || STY[id] === "train" || STY[id] === "seat"){ /* 連結は モデルに ふくむ */ }
+        // ひかり
+        for(let i = 0; i < 6; i++) D.push({s: "glow", x: X0 + L0 + 4 + i * 6.4, y: HH - 2.0, z: STZ - 5.8, w: 2.2, h: 2.2, c: [1, .88, .55], a: .3 + .08 * sn(T * 2 + i)});
+        for(let i = 0; i < 6; i++) D.push({s: "glow", x: X0 + L0 + 4 + i * 6.4, y: HH - 2.0, z: STZ + 5.9, w: 2.2, h: 2.2, c: [1, .88, .55], a: .3 + .08 * sn(T * 2 + i + 1)});
+        const col = th0(id).acc || [1, .85, .4];
+        for(let i = 0; i < 5; i++) D.push({s: "glow", x: X0 + L0 + 5 + i * 7, y: 5.6, z: STZ + LANE, w: 6, h: 3, c: col, a: .16 + .06 * sn(T * 1.4 + i)});
+        // ゲスト・スタッフ
+        const gu = (m, lx, lz, yaw, bob) => D.push({m, p: m, x: X0 + lx, y: bob || 0, z: STZ + lz, yaw});
+        if(mode === "board"){
+            GUEST_WAIT.forEach((q, i) => { gu("guest" + (i % 6), q[0], q[1], 0, Math.abs(sn(T * 1.6 + i)) * .02); });
+            STAFF.forEach((q, i) => gu("guest" + ((i + 3) % 6), q[0], q[1], q[2], Math.abs(sn(T * 2.6 + i)) * (i === 0 ? .07 : .02)));
+        }else{
+            // 出口：ほかの おきゃくさんが ならんで 出口へ あるく（カメラの レーンとは べつの レーン）
+            for(let i = 0; i < 16; i++){ const f = ((T * .028 + i * .0625) % 1), lx = 36 + f * 31, lz = i % 2 ? -6.2 : -7.4; if(lx < 36.5) continue; gu("guest" + (i % 6), lx, lz, PI / 2, Math.abs(sn(T * 6 + i)) * .05); }
+            for(let i = 0; i < 4; i++){ gu("guest" + ((i + 2) % 6), 47 + i * 2.2, -7.6 + (i % 2) * .3, 0, Math.abs(sn(T * 1.3 + i)) * .01); }
+            STAFF.slice(0, 1).forEach((q) => gu("guest3", 36, -.1 + 0, PI * 1.5 + .2, Math.abs(sn(T * 2.4)) * .05));
+            if(u > tl.stand){ gu("guest4", 33.0, XLANE + 3.0, PI / 2, 0); }
+        }
+        // 出口の ひかり（あるくに つれて つよく）
+        if(mode === "exit"){ const q = clamp((u - tl.light) / (tl.end - tl.light), 0, 1); D.push({s: "glow", x: X0 + CORR_END + .5, y: 2.1, z: STZ - 4.2, w: 7 + q * 5, h: 5 + q * 4, c: [1, .97, .85], a: .4 + .5 * ease(q)}); }
+        seasonDyn(D, T, R, X0, STZ, id, th0(id), {L0, L1, ZN, ZS, HH, CORR_END, TZ, EDGE, LANE, XLANE}, mode, car);
+    },
+    hud(R){ return R.mode === "exit" ? "出口列" : "のりば"; },
+    end(g, R){ clearRoot(); bodyOn("queue", false); stopVoices(R); capHide(); try{ g.ui.el.frame.className = ""; g.ui.el.frame.style.opacity = ""; }catch(_e){} }
+};
+
+// ---- いまの 時こく（u）での みちすじ ----
+function timeline(mode, id){
+    const SDX = seatZ(id);
+    if(mode === "board"){
+        const xs = CX + SDX, walk = (xs - W0) / WALK_V, turn = walk + 1.1, step = turn + 2.2, face = step + 1.0, sit = face + .5, go = sit + 1.3, ride = 3.4;
+        return {walk, turn, step, face, sit, go, fade: go + ride, end: go + ride + .6};
+    }
+    const xs = CX + SDX, arr = 4.2, stop = arr, bar = stop + .5, stand = bar + .9, turn = stand + 1.1, step = turn + 2.1, face = step + 1.0, corr0 = face + (36 - xs) / XWALK_V, corr = corr0, walkEnd = face + (CORR_END - 1.2 - xs) / XWALK_V, light = walkEnd - 2.6;
+    return {arr, stop, bar, stand, turn, step, face, corr, light, fade: walkEnd + .1, end: walkEnd + .9};
+}
+// のりもの（ちゅうしん）の lx
+function carX(R){
+    const T = timeline(R.mode, R.id), u = R.u;
+    if(R.mode === "board"){ if(u < T.go) return CX; const t = u - T.go; return CX + 1.1 * t * t; }
+    const k = clamp(u / T.arr, 0, 1); return CX - 12 * (1 - k) * (1 - k);
+}
+// カメラの いち・むき
+function pose(R){
+    const T = timeline(R.mode, R.id), u = R.u, SDX = seatZ(R.id), xs = CX + SDX, car = carX(R);
+    let lx, lz, y = EYE, yaw = PI / 2, pitch = -.04, fov = 0;
+    const bob = (k) => Math.sin(u * 7.6) * .028 * k;
+    if(R.mode === "board"){
+        if(u < T.walk){ const f = u / T.walk, lx0 = lerp(W0, xs, f); lx = lx0; lz = LANE + sn(u * 1.1) * .1; y = EYE + bob(1); yaw = PI / 2 + sn(u * .8) * .05 * (1 - f); pitch = -.02 + .04 * sn(u * .6); }
+        else if(u < T.turn){ const f = ease((u - T.walk) / (T.turn - T.walk)); lx = xs; lz = LANE; yaw = lerp(PI / 2, 0, f); pitch = -.06 * f; }
+        else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = -.1 * (1 - e) - .05; }
+        else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = TZ; y = EYE + STEP_UP * (1 - f * .5); yaw = lerp(-.1, PI / 2, f); pitch = -.1; }
+        else if(u < T.sit){ const f = ease((u - T.face) / (T.sit - T.face)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 - .5 * f) + .0; y = EYE + STEP_UP * .5 * (1 - f); yaw = PI / 2; pitch = lerp(-.1, -.02, f); }
+        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = -.02; if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
+        y = Math.max(y, 1.05);
+        lx = lx; return {lx, lz, y, yaw, pitch, fov};
+    }
+    // おりる
+    if(u < T.stop){ lx = car + SDX; lz = TZ; y = EYE + sn(u * 25) * .006 * (1 - u / T.stop); yaw = PI / 2; pitch = -.02 + .03 * (1 - u / T.stop); fov = 6 * (1 - ease(u / T.stop)); }
+    else if(u < T.stand){ lx = CX + SDX; lz = TZ; const f = ease((u - T.stop) / (T.stand - T.stop)); y = EYE + STEP_UP * .5 * f; yaw = PI / 2; pitch = -.02; if(u > T.stop && u < T.stop + .5) pitch += sn((u - T.stop) * 9) * Math.exp(-(u - T.stop) * 3.5) * .05; }
+    else if(u < T.turn){ const f = ease((u - T.stand) / (T.turn - T.stand)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 + .5 * f); yaw = lerp(PI / 2, PI, f); pitch = -.08 * f; }
+    else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(TZ, LANE, e); const dn = ease(clamp((f - .2) / .5, 0, 1)); y = EYE + STEP_UP * (1 - dn); yaw = lerp(PI, PI - .1, e); pitch = -.08; }
+    else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = LANE; y = EYE; yaw = lerp(PI - .1, PI / 2, f); pitch = lerp(-.08, -.02, f); }
+    else{ const d = (u - T.face) * XWALK_V, x = Math.min(xs + d, CORR_END - 1.2); lx = x; const sw = ease(clamp((x - 26) / 12, 0, 1)); lz = lerp(LANE, XLANE, sw); y = EYE + bob(1);
+        // きょろきょろ：おみやげだな・ポスターを みる
+        const look = (a, b, amp) => amp * sn(ease(clamp((x - a) / (b - a), 0, 1)) * PI);
+        yaw = PI / 2 - look(40, 56, .3) + look(56, 66, .18) + sn(u * .7) * .03 * (1 - sw); pitch = -.02 + .03 * sn(u * .6); }
+    y = Math.max(y, 1.05);
+    return {lx, lz, y, yaw, pitch, fov};
+}
+// おわり：ライドへ（のりばから ほんもののライドを はじめる）／ 公園へ（出口から そとへ）
+function finish(g, R){
+    const a = R.a.orig, via = R.via, mode = R.mode;
+    g.endRide(false, true);
+    if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); }
+    else{ try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
+}

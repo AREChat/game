@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {deconflict} from "./df-decal.js";
-import {queueProps} from "./df-qthemes.js";
+import {queueProps} from "./df-qthemes.js"; import {stationProps} from "./df-x-station.js";
 import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
@@ -140,6 +140,7 @@ export function buildWorld(){
         shadow(cx, cz, 5.2);
     };
     for(const p of queueProps(propReady)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
+    for(const p of stationProps(propReady)) PR.push(p);   // のりば・出口の ろうかの かざり（たちえ）
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
     gate("yarisugi", 1, 0, "#ff6a8a", "#ffe27a", null);
     // --- やりすぎタウン（新エリア・パークの ひがし）：ねつっぽい まちと バースデーの たてもの（ぜんぶ オリジナル）---
