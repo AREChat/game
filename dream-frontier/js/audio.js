@@ -1,5 +1,5 @@
 import {createScore} from "./df-score.js";
-import {dfSeason} from "./df-date.js";
+import {dfBgmPeriod} from "./df-date.js";
 const PREF_KEY = "dreamFrontierSound_v1";
 const SCALES = {town: [0, 2, 4, 7, 9, 12, 9, 7], cave: [0, 3, 7, 10, 12, 10, 7, 3], field: [0, 4, 7, 9, 12, 9, 7, 4], demoncastle: [0, 1, 4, 5, 7, 5, 4, 1], sea: [0, 2, 5, 7, 9, 7, 5, 2]};
 const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
@@ -30,45 +30,21 @@ function rideSeasonOnly(){ try{ const g = window.__df && window.__df.game; if(!g
     return scopeLast = ""; }catch(_e){ return ""; } }
 const isGhost = (raw) => typeof raw === "string" && raw.indexOf("rand:ghost:") === 0;
 // きせつに あう 曲だけ：クリスマスは ふゆ だけ／はるの 曲は はる だけ／なつの 曲は なつ だけ（はるに クリスマスが ながれない）
-const randPool = (ghost) => { let s = "autumn"; try{ s = dfSeason(window.__df && window.__df.game); }catch(_e){}
-    // きせつの 曲だけ：ふゆ＝クリスマス・チャイコフスキー（ランダム。おなじ 曲が つづけて 出ない）／はる・なつは そのきせつの 曲＋クラシック／あき＝クラシック・エントランス・オーケストラ
+// 2026-12-21：BGM の くぶん＝ christmas（12/1〜12/25）だけ クリスマスの 曲／NewYear（12/26〜1/3）・winter（1/4〜1/31）・はる・なつ（2/1〜8/31）は「ふつう」の 曲／あき（9/1〜11/30）
+const xmasNow = () => { try{ return dfBgmPeriod(window.__df && window.__df.game) === "christmas"; }catch(_e){ return false; } };
+const randPool = (ghost) => {
+    // のりもの：クリスマスの あいだは クリスマスの 曲だけ（ランダム。おなじ 曲が つづけて 出ない）。 ほかは ふつうの 曲（ドライブでは その くぶんの フォルダ）
     // 火星・木星の 曲は ジェット・ワールドツアー ぞくよう（ほかでは つかわない）
-    if(s === "winter") return ["fm_xmas"];   // 2026-12-20：のりものの ふゆは ふゆの 曲（クリスマス）だけ（クラシックは まぜない）
+    if(xmasNow()) return ["fm_xmas"];
     if(ghost) return ["fm_orch", "fm_classic"];
-    return s === "spring" ? ["fm_spring"] : s === "summer" ? ["fm_summer"] : ["fm_classic", "fm_entrance", "fm_orch"]; };   // のりもの：はる・なつは その きせつの 曲だけ（2026-12-20）
-// 1きょくずつ ながす 曲リスト（シャッフルの ふくろ：ぜんぶ 1まわり するまで おなじ 曲は 出ない。1きょく おわったら つぎの きょくへ）
-//  xmas：bgm/xmas/01〜30.mp3 ＝ 有名クリスマス曲 ＋ チャイコフスキー（01〜03）／orch：bgm/orch/01〜05.mp3 ＝ 有名な オーケストラの クラシック
-//  歌・合唱の 入った 曲は ながさない（5＝ハレルヤ・コーラス／6＝クリスマス・オラトリオ（合唱）／21＝アヴェ・マリア（歌））。 19＝キャロル・オブ・ザ・ベルズは 小鳥の さえずりの ように 聞こえる ため けした（2026-12-10）
-//  2026-12-19：20（歓喜の歌）は バンド録音に 歌が 聞こえると いわれた ため、シンセの メロディのみ（歌・ノイズなし）に 入れかえた（bgm/xmas/20.mp3）
-//  2026-12-16（その後）：9・10・22 は、シンセで つくった オリジナルの メロディのみの 曲（ノイズ・歌なし）に 入れかえた（tools/df_season_synth.py の df_gen_tunes）。 ふるい 録音は けしたまま
-//  2026-12-16：9（きよしこの夜）・22（スター・オブ・ワンダー）も、同じ バンド録音で 歌の 心配が あるため けした（ファイルも ない）
-//  2026-12-16：10（オー・ホーリー・ナイト）は 歌（歌詞）が 聞こえると いわれた ため けした。ファイルも ない（かわりは 31〜39 などの メロディのみの 曲）
-//  2026-12-13：歌・合唱の 曲（5・6・16・21）と、ノイズ（古い 録音の シャー・パチパチ）が 大きい 曲（4・23〜30）を けした。ファイルも ない（NG_XMAS）。15は さいごの 1びょうに 声の ような 音が あったので、そこを きった
-//  2026-12-13：けした 曲の かわりに、31〜39＝有名な クリスマス曲を シンセで えんそうした 新しい 曲（tools/df_xmas_synth.py で 作成。歌・ノイズ・小鳥の 声なし）
-//  xmasg（冬の おばけやしき）：クリスマス・チャイコフスキーだけ → 8＝ヴィヴァルディ「冬」・20＝ベートーヴェン「歓喜の歌」も ぬく
-export const XMAS_N = 39, ORCH_N = 5, SPL_N = 5;   // orch/06（1906年の 録音で ノイズが 大きい）は けした（2026-12-13）
-export const NG_XMAS = [4, 5, 6, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30];   // ながさない（ファイルも ない）クリスマスの 曲：歌・合唱／ノイズが 大きい／小鳥の さえずりに きこえる
-const ngSkip = (more) => Object.fromEntries(NG_XMAS.concat(more || []).map((n) => [n, 1]));
-const PL = {
-    xmas: {pre: "xmas", n: XMAS_N, skip: ngSkip(), cur: 0, last: 0, bag: []},
-    xmasg: {pre: "xmas", n: XMAS_N, skip: ngSkip([8, 20]), cur: 0, last: 0, bag: []},
-    orch: {pre: "orch", n: ORCH_N, skip: {}, cur: 0, last: 0, bag: []},
-    spl: {pre: "spl", n: SPL_N, skip: {}, cur: 0, last: 0, bag: []}};   // バードスプラッシュ ぞくよう：bgm/spl/01〜05.mp3（メロディだけ・歌なし。ほかの アトラクション・歩く曲では ぜったいに ながさない）
-const plOf = (pre, raw) => pre === "orch" ? PL.orch : pre === "spl" ? PL.spl : (isGhost(raw) ? PL.xmasg : PL.xmas);
-const plName = (L) => {
-    if(!L.cur){
-        if(!L.bag.length){ L.bag = Array.from({length: L.n}, (_, i) => i + 1).filter((n) => !L.skip[n]); for(let i = L.bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [L.bag[i], L.bag[j]] = [L.bag[j], L.bag[i]]; } if(L.bag.length > 1 && L.bag[L.bag.length - 1] === L.last){ L.bag.unshift(L.bag.pop()); } }
-        L.cur = L.bag.pop(); }
-    return L.pre + "_" + String(L.cur).padStart(2, "0"); };
-const plReset = (L) => { L.last = L.cur; L.cur = 0; };
-// 歩くときの BGM（はる・なつ・あき）も、ふゆと おなじ シャッフルの ふくろ（2026-12-11）：1きょく おわるごとに つぎの きょくへ。ふくろの 曲を ぜんぶ 1まわり するまで おなじ 曲は 出ない。ばしょ（ゾーン）が かわっても 曲は かえない
-//  はる＝はる・クラシック・エントランス・オーケストラ／なつ＝なつ・クラシック・エントランス・オーケストラ／あき＝クラシック・エントランス・オーケストラ（ふゆは クリスマスの ふくろ）
-const WALK_POOL = {spring: ["fm_spring", "fm_classic", "fm_entrance", "fm_orch"], summer: ["fm_summer", "fm_classic", "fm_entrance", "fm_orch"], autumn: ["fm_classic", "fm_entrance", "fm_orch"], winter: ["fm_xmas", "fm_classic", "fm_entrance", "fm_orch"]};
+    return ["fm_classic", "fm_entrance", "fm_orch"]; };
+const NORMAL_WALK = ["fm_classic", "fm_entrance", "fm_orch"];
+const WALK_POOL = {xmas: ["fm_xmas", "fm_classic", "fm_entrance", "fm_orch"], normal: NORMAL_WALK};
 const WB = {season: "", bag: [], cur: "", last: ""};
-const seasonNow = () => { try{ return dfSeason(window.__df && window.__df.game); }catch(_e){ return "autumn"; } };
+const seasonNow = () => xmasNow() ? "xmas" : "normal";
 const walkShuffleOn = (raw) => bgmStyle === "auto" && typeof raw === "string" && raw.indexOf("walk:") === 0;
 const walkPick = (season) => {
-    const pool = WALK_POOL[season] || WALK_POOL.autumn;
+    const pool = WALK_POOL[season] || WALK_POOL.normal;
     if(WB.season !== season){ WB.season = season; WB.bag = []; WB.cur = ""; }
     if(!WB.cur){
         if(!WB.bag.length){ const bag = pool.slice(); for(let i = bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } if(bag.length > 1 && bag[bag.length - 1] === WB.last) bag.unshift(bag.pop()); WB.bag = bag; }

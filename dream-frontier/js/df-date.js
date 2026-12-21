@@ -12,8 +12,17 @@ export function dfNow(g){
     const m = dfMode(g), now = new Date(); if(!m || !REP[m]) return now;
     const r = REP[m]; return new Date(now.getFullYear(), r[0], r[1], now.getHours(), now.getMinutes(), now.getSeconds());
 }
+// きせつ（えんしゅつ）：はる＝2/1〜5/31・なつ＝6/1〜8/31・あき＝9/1〜11/30・ふゆ＝12/1〜1/31（2026-12-21）
 export function dfSeason(g){
     const mo = dfNow(g).getMonth() + 1;
-    return mo >= 3 && mo <= 5 ? "spring" : mo >= 6 && mo <= 8 ? "summer" : mo >= 9 && mo <= 11 ? "autumn" : "winter";
+    return mo >= 2 && mo <= 5 ? "spring" : mo >= 6 && mo <= 8 ? "summer" : mo >= 9 && mo <= 11 ? "autumn" : "winter";
+}
+// BGM の くぶん（ドライブの フォルダ dream-frontier_<なまえ> と おなじ 名前）：
+//  christmas＝12/1〜12/25／NewYear＝12/26〜1/3／winter＝1/4〜1/31／autumn＝9/1〜11/30／""＝2/1〜8/31（はる・なつも「ふつう」＝bgm-classical だけ）
+export function dfBgmPeriod(g){
+    const d = dfNow(g), mo = d.getMonth() + 1, day = d.getDate();
+    if(mo === 12) return day <= 25 ? "christmas" : "NewYear";
+    if(mo === 1) return day <= 3 ? "NewYear" : "winter";
+    return mo >= 9 && mo <= 11 ? "autumn" : "";
 }
 export const dfIsAuto = (g) => !dfMode(g);
