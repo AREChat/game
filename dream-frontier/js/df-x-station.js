@@ -129,7 +129,7 @@ function build1(K, id){
     { const e0 = L1, e1 = CORR_END, emx = (e0 + e1) / 2, elen = e1 - e0;
       fl(emx, -4.2, elen, 9.6, "#e8e0d0", .015); fl(emx, XLANE, elen, 3.6, "#a82434", .03); fl(emx, XLANE - 1.7, elen, .18, GOLD, .04); fl(emx, XLANE + 1.7, elen, .18, GOLD, .04);
       for(let i = 0; i < 8; i++) b(GL, e0 + 4 + i * 4.2, .06, XLANE, 1.5, .03, .5, "#ffe9a0");
-      b(S, emx, 0, ZN + .3, elen, HH - 1.2, .6, WALL); b(S, emx, 0, .6, elen, HH - 1.2, .6, WALL); b(S, emx, HH - 1.4, -4.2, elen + .6, .4, 10.0, "#4a3a2a"); b(S, emx, 1.4, ZN + .62, elen, .1, .1, GOLD); b(S, emx, 1.4, .25, elen, .1, .1, GOLD);
+      b(S, emx, 0, ZN + .3, elen, HH - 1.2, .6, WALL); b(S, emx, 0, .6, elen, HH - 1.2, .6, WALL); b(S, emx + .2, HH - 1.4, -4.2, elen + .2, .4, 10.0, "#4a3a2a"); b(S, emx, 1.4, ZN + .62, elen, .1, .1, GOLD); b(S, emx, 1.4, .25, elen, .1, .1, GOLD);
       // ロープ（カメラの みち の りょうがわ。 みち から 1.7m はなす）
       for(let x = e0 + 3; x <= e1 - 4; x += 3){ for(const lz of [-.9, -4.4]){ y_(S, x, 0, lz, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, lz, .1, GOLD, 1, 6); } }
       for(const lz of [-.9, -4.4]) b(S, (e0 + 3 + e1 - 4) / 2, .85, lz, e1 - 4 - e0 - 3, .05, .05, "#e83a4a");
@@ -145,7 +145,7 @@ function build1(K, id){
       b(S, e1, 0, ZN + 1.0, .8, HH - 1.2, 2.4, WALL); b(S, e1, 0, .6 - .9, .8, HH - 1.2, 1.4, WALL); b(S, e1, 4.0, -4.2, .8, HH - 5.2, 7.6, WALL);
       b(S, e1 - .1, 0, -6.6, .6, 4.0, .35, GOLD); b(S, e1 - .1, 0, -1.8, .6, 4.0, .35, GOLD); b(S, e1 - .1, 3.8, -4.2, .6, .35, 5.2, GOLD);
       b(GL, e1 + .15, 0, -4.2, .05, 3.8, 4.8, "#fff8e0");
-      { const FN = {E: ["111", "100", "111", "100", "111"], X: ["101", "101", "010", "101", "101"], I: ["111", "010", "010", "010", "111"], T: ["111", "010", "010", "010", "010"]}; let zc = -4.2 - 2.4; for(const ch of "EXIT"){ const g = FN[ch]; for(let r = 0; r < 5; r++) for(let c = 0; c < 3; c++) if(g[r][c] === "1") b(GL, e1 - .5, 4.9 + (4 - r) * .26, zc + c * .3, .08, .22, .26, "#7affb0"); zc += 1.4; } }
+      { const FN = {E: ["111", "100", "111", "100", "111"], X: ["101", "101", "010", "101", "101"], I: ["111", "010", "010", "010", "111"], T: ["111", "010", "010", "010", "010"]}; let zc = -4.2 - 2.0; for(const ch of "EXIT"){ const g = FN[ch]; for(let r = 0; r < 5; r++) for(let c = 0; c < 3; c++) if(g[r][c] === "1") b(GL, e1 - .5, 4.3 + (4 - r) * .2, zc + c * .24, .08, .18, .2, "#7affb0"); zc += 1.1; } }
       for(let i = 0; i < 5; i++) b(GL, e1 - 3 - i * 4.4, .07, XLANE, 1.4, .03, .5, "#7affb0");
     }
     // レールの トンネル（のりものが ふくらんで でていく／かえってくる）
@@ -219,7 +219,7 @@ export const station = {
             if(R.u >= T.corr - 2.5) say("x2", "stn_x2", "gm", "お忘れものは、ありませんか？ ゆっくり あるいてね。", 2.9);
             if(R.u >= T.corr + .8) { const q = seav(R, "x"); say("sx", q[0], q[1], q[2], q[3]); }
             if(R.u >= T.light - 3.0) say("x3", "stn_x3", "gf", "また、あそびに きてね！ ありがとうございました！", 3.6);
-            if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; try{ fxFlashSoft(.5, "#fff6d0"); g.ui.fade(); }catch(_e){} }
+            if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1;  }
             if(R.u >= T.end && !R.ended){ R.ended = true; finish(g, R); }
         }
         // HUD

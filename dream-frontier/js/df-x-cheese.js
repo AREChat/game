@@ -17,6 +17,8 @@ import {buildExit, xitPose, xitDyn, xitFx, XIT_END} from "./df-x-cheese-exit.js"
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10, doorTilt, doorBump, DOOR_G} from "./df-x-cheese-plus.js";
 import {LG} from "./df-x-cheese-plusart.js";
 import {ZONES} from "./df-data.js";
+import {vestDyn, VEST} from "./df-x-vest.js";
+import {THEMES as QTH} from "./df-qthemes.js";
 import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks, exitBack, exitPsi} from "./df-x-cheese-kits.js";
 import {propReady} from "./df-props.js";
 import {dropInit, speedLines, confetti, dropPhoto, dropReset} from "./df-x-dropfx.js";
@@ -111,7 +113,7 @@ export const cheese = {
         { const f = document.createElement("div"); f.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8d8;opacity:0;pointer-events:none;z-index:3"; r.appendChild(f); R.h.flash = f;
           const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
         dropInit(r, R); R.slA = 0;
-        if(noQ){ R.t = QT - BWK; R.bw = true; while(R.evi < R.ev.length && R.ev[R.evi][0] < QT - .5) R.evi++; g.ui.toast("🟢 チーズいせき  のりばへ はいって ジープに のりこもう", 3200); }
+        if(noQ){ R.vin = VIN_ON; g._qVestIn = false; R.t = QT - BWK - (R.vin ? VPRE : 0); R.bw = true; if(R.vin){ R.A.env = "cheese_in"; zoneIn(); } while(R.evi < R.ev.length && R.ev[R.evi][0] < QT - .5) R.evi++; g.ui.toast("🟢 チーズいせき  のりばへ はいって ジープに のりこもう", 3200); }
         else g.ui.toast("🧀 チーズいせき  今の まち時間約" + fmtWait(R.w0) + "（本当に その時間ならぶよ。⏩ で とばせるよ）", 4200);
         if(!noQ && R.w0 * 60 < QT - 1) R.t = Math.max(R.t, QT - R.w0 * 60);   // まち時間が QT（6ふん）より みじかい とき（よる・そうちょうの 1分15秒）：キューの うしろの ほうから はじめて、ひょうじの じかんだけ ならぶ
         if(R.auto && !noQ){ R.t = QT - .5; R.fast = true; }
@@ -125,12 +127,12 @@ export const cheese = {
         // ---- イベント（セリフ）----
         while(R.evi < R.ev.length && R.ev[R.evi][0] <= t){ const e = R.ev[R.evi++]; if(t - e[0] < 3) say(g, R, e[1]); }
         // ---- じょうたい ----
-        if(t < QT && R.bw){ R.A.music = "cheesepre"; R.A.env = "cheese"; if(!R.bwSfx && t > QT - BWK + .3){ R.bwSfx = 1; g.sfx("door"); } if(!R.bwSit && t > QT - 1.4){ R.bwSit = 1; g.sfx("clack"); } }
+        if(t < QT && R.bw){ R.A.music = "cheesepre"; R.A.env = R.vin ? zoneBlend(R, t) : "cheese"; if(!R.bwSfx && t > QT - BWK - (R.vin ? .9 : -.3)){ R.bwSfx = 1; g.sfx("door"); } if(!R.bwSit && t > QT - 1.4){ R.bwSit = 1; g.sfx("clack"); } }
         else if(t < QT){
             R.A.music = "cheeseq"; R.A.env = "cheeseq"; R.sq = qs(t);
             if(inp.act && t - R.cheerT > 1.2){ R.cheerT = t; g.sfx("fan"); g.ui.toast("🎉 みんなで歓声！", 1400); if(R.cap === null || T > R.cap.until) say(g, R, ["h1", "h2", "h3", "h4"][(R.hits++) % 4]); }
         } else {
-            if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); if(!R.bw) g.ui.fade(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
+            if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
             R.V = rideState(R, t); R.A.music = musicFor(R.V.k, R); rideBgm(g, R, t); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
             { const Vn = R.V, yjn = Vn.yaw + Vn.psi + (Vn.lk || 0);   /* 部屋が かわる しゅんかんに、位置が とぶ／たかさが 26m ちがう（そらから）／むきが 180°ちがう（バックで）ときも くらく して つなぐ：ぱっと 切りかわって 見えていた 2026-12-19 */
     if(R.lastK !== undefined && R.lastK !== Vn.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(Vn.x - R.pv[0], Vn.z - R.pv[1]) : 99, jy = R.pv ? Math.abs(Vn.y - R.pv[2]) : 0, jw = R.pv ? Math.abs(Math.atan2(Math.sin(yjn - R.pv[3]), Math.cos(yjn - R.pv[3]))) : 0; if(jmp > 9 || jy > 5 || jw > 1.2){ try{ g.ui.fade(); }catch(_e){} } }
@@ -183,7 +185,8 @@ export const cheese = {
         if(t < QT && R.bw){
             const V0 = rideState(R, QT), yj0 = V0.yaw + V0.psi, st0 = pp(RP.sb[0], 0, 0);
             jeepAt({x: st0.x, y: st0.y, z: st0.z, v: 0}, st0.yaw); seat("ch_boy", V0, yj0, 1, false); seat("ch_girl", V0, yj0, -1, false);
-            { const open = ease(clamp((t - (QT - BWK) + .3) / 2.4, 0, 1)) * (1 - ease(clamp((t - (QT - BWK) - 3.4) / 1.4, 0, 1)) * .85) , wx = SX + BW_DOOR.x, wz = SZ + BW_DOOR.z + .1;   // とびらは ひらいて、あるいて はいった あと すこし しまる
+            if(R.vin){ const tt = t - (QT - BWK), open = ease(clamp((tt + VPRE - .1) / 1.1, 0, 1)) * (1 - ease(clamp((tt - 3.4) / 1.4, 0, 1)) * .85); vestIn(D, T, open); }
+            else { const open = ease(clamp((t - (QT - BWK) + .3) / 2.4, 0, 1)) * (1 - ease(clamp((t - (QT - BWK) - 3.4) / 1.4, 0, 1)) * .85) , wx = SX + BW_DOOR.x, wz = SZ + BW_DOOR.z + .1;   // とびらは ひらいて、あるいて はいった あと すこし しまる
               D.push({m: "qx_doorleaf", x: wx - 1.2, y: 0, z: wz, yaw: -open * 1.5, sx: 1.04, sy: 1, sz: 1}); D.push({m: "qx_doorleaf", x: wx + 1.2, y: 0, z: wz, yaw: Math.PI + open * 1.5, sx: 1.04, sy: 1, sz: 1}); }
             return;
         }
@@ -283,17 +286,32 @@ function skyBalloons(D, T, x0, y0, z0, u){
 // ---- 2026-12-21：のりばの とびらから あるいて ジープに のりこむ（ホールの とびらの あと ワープ しない）----
 const angN = (a, b) => { let d = (b - a) % (2 * Math.PI); if(d > Math.PI) d -= 2 * Math.PI; if(d < -Math.PI) d += 2 * Math.PI; return a + d; };
 export const BW_DOOR = {x: -35, z: HALL.zb - 7.3};
+// 2026-12-22：ホールの とびら → つうろ → のりばの とびら → ジープ を 一度も きらずに あるく（つうろは まち列がわと おなじ もの）
+const VIN_ON = true, VV = 2.7, VPRE = 4.25 / VV;       // つうろの なかから はじまる（とびらの 手前 4.25m）。 あるく はやさは まち列と おなじ
+const VZ0 = () => SZ + BW_DOOR.z + .1 + .2 - VEST.len;   // つうろの はじ（ローカル x=0）の z
+function zoneIn(){ const a = ZONES.cheeseq, b = ZONES.cheese; if(a && b) ZONES.cheese_in = JSON.parse(JSON.stringify(a)); }
+function zoneBlend(R, t){ const a = ZONES.cheese_in, b = ZONES.cheese; if(!a || !b) return "cheese"; const k = clamp((t - (QT - BWK - VPRE)) / 3.2, 0, 1), e = k * k * (3 - 2 * k);
+    const mix = (x, y) => typeof x === "number" && typeof y === "number" ? x + (y - x) * e : Array.isArray(x) && Array.isArray(y) ? x.map((v, i) => mix(v, y[i])) : y;
+    if(!R.zc0){ R.zc0 = JSON.parse(JSON.stringify(a)); } for(const key of Object.keys(b)){ if(key in R.zc0) a[key] = mix(R.zc0[key], b[key]); else a[key] = b[key]; } return k >= 1 ? "cheese" : "cheese_in"; }
+function vestIn(D, T, open){   // つうろ（+x むきの ものを +z むきに まわして おく）
+    const ox = SX + BW_DOOR.x, z0 = VZ0(), c = Math.cos(-Math.PI / 2), PSI = -Math.PI / 2;
+    vestDyn({push(o){ const dx = o.x, dz = o.z; const q = Object.assign({}, o, {x: ox - dz, z: z0 + dx}); if(o.m) q.yaw = (o.yaw || 0) + PSI; D.push(q); }}, T, 0, 0, QTH.cheese && QTH.cheese.acc, open, false);
+}
 function boardWalk(R, t){
     const V = rideState(R, QT), yj = V.yaw + V.psi, E = [V.x - Math.sin(yj) * .45, V.y + 2.15, V.z - Math.cos(yj) * .45];
     const d0 = [SX + BW_DOOR.x, SZ + BW_DOOR.z + .55], p1 = [d0[0], V.z - 3.4], D = [E[0] + .5, V.z - 2.3];   // とびら → ホームの はし → ジープの よこ
-    const u = clamp((t - (QT - BWK)) / BW_WALK, 0, 1), w = ease(u), st = clamp((t - (QT - BWK) - BW_WALK) / (BWK - BW_WALK), 0, 1);
-    const L1 = Math.hypot(p1[0] - d0[0], p1[1] - d0[1]), L2 = Math.hypot(D[0] - p1[0], D[1] - p1[1]), dist = w * (L1 + L2), yawT = angN(0, yj);
+    const tt = t - (QT - BWK);
+    if(R.vin && tt < 0) return [d0[0], 1.62 + Math.sin(t * 9) * .03, d0[1] - VV * (-tt), 0, -.04];   // つうろの なか（まち列の さいごと おなじ はやさ）
+    const u = clamp(tt / BW_WALK, 0, 1), w = ease(u), st = clamp((t - (QT - BWK) - BW_WALK) / (BWK - BW_WALK), 0, 1);
+    const L1 = Math.hypot(p1[0] - d0[0], p1[1] - d0[1]), L2 = Math.hypot(D[0] - p1[0], D[1] - p1[1]), yawT = angN(0, yj);
+    let dist = w * (L1 + L2);
+    if(R.vin){ const Lt = L1 + L2, Td = clamp(2 * (BW_WALK - Lt / VV), .8, 4.5), v = Lt / (BW_WALK - Td / 2), tw = clamp(tt, 0, BW_WALK); dist = tw < BW_WALK - Td ? v * tw : Lt - v * Math.pow(BW_WALK - tw, 2) / (2 * Td); }   // とびらを とおる ときの はやさから そのまま つづけて ゆっくり とまる
     let x, z, yaw = 0;
     if(dist < L1){ x = lerp(d0[0], p1[0], dist / L1); z = lerp(d0[1], p1[1], dist / L1); }
     else { const k = (dist - L1) / L2; x = lerp(p1[0], D[0], k); z = lerp(p1[1], D[1], k); yaw = lerp(0, yawT * .45, ease(k)); }
     const bob = .03 * Math.sin(t * 6.5) * (st > 0 ? 0 : 1);
     if(st > 0){ const e = ease(st); return [lerp(D[0], E[0], e), lerp(1.62, E[1], e) - .12 * Math.sin(e * Math.PI), lerp(D[1], E[2], e), lerp(yawT * .45, angN(yawT * .45, yj), e), lerp(0, V.pitch * .6 - .07, e) - .1 * Math.sin(e * Math.PI)]; }
-    return [x, 1.62 + bob, z, yaw, 0];
+    return [x, 1.62 + bob, z, yaw, R.vin ? -.04 * (1 - ease(clamp(tt / 1.6, 0, 1))) : 0];
 }
 function rideState(R, t){
     const rt = t - QT - BT; let k = -1, u = 0, tau = 0, s = RP.sb[0];
