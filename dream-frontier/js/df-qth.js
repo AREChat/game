@@ -58,6 +58,28 @@ export function thBuild(K, id, QX, L){
     const e = at(P.total - .02), col = T.arch[CH_N - 1];
     for(const sd of [-1, 1]) cy(S, -24 + sd * 4.0, 0, -9, .5, .6, 7.2, col, 8);
     b(S, -24, 6.8, -9, 9.4, 1.0, 1.0, col); kit.lamp(-24, 6.2, -9, "#ffe8a0", .32);
+    SLOTS[id] = seasonSlots(L.solid, QX, P, at, hd, side);
+}
+// ---- きせつの おきものを たてて よい ばしょ（2026-12-21）：できあがった かざり・かべ・はしらと ぶつからない ばしょだけ ----
+//  みちの よこ（はば 4.4〜10.5m）に、 まるい おきもの（はんけい 2.3m）が かたい もの（かざり・かんばんの たてえ）から はなれて おける ところ。
+const SLOTS = {};
+export const thSlots = (id) => SLOTS[id] || [];
+if(typeof window !== "undefined") window.__thSlots = SLOTS;   // 検査用（かくにんの ための のぞき窓）
+function seasonSlots(prims, QX, P, at, hd, side){
+    const CELL = 6, grid = new Map(), obs = [];
+    for(const q of prims){ if(q.x < QX - 90 || q.x > QX + 40) continue; let r, y0 = q.y || 0, y1 = y0;
+        if(q.t === "b"){ r = Math.hypot(q.w, q.d) / 2; y1 = y0 + q.h; } else if(q.t === "c"){ r = Math.max(q.rt || 0, q.rb || 0); y1 = y0 + q.h; } else if(q.t === "s"){ r = q.r; y0 = q.y - q.r * (q.sy || 1); y1 = q.y + q.r * (q.sy || 1); } else continue;
+        if(y1 < .3 || y0 > 3.4 || r < .05) continue; const o = {q, r}; obs.push(o);
+        for(let gx = Math.floor((q.x - r) / CELL); gx <= Math.floor((q.x + r) / CELL); gx++) for(let gz = Math.floor((q.z - r) / CELL); gz <= Math.floor((q.z + r) / CELL); gz++){ const k = gx + "," + gz; (grid.get(k) || (grid.set(k, []), grid.get(k))).push(o); } }
+    const gap = (o, x, z) => { const q = o.q, dx = x - q.x, dz = z - q.z; if(q.t === "b"){ const c = Math.cos(q.ry || 0), sn = Math.sin(q.ry || 0), ox = Math.abs(dx * c - dz * sn) - q.w / 2, oz = Math.abs(dx * sn + dz * c) - q.d / 2; return Math.hypot(Math.max(ox, 0), Math.max(oz, 0)); } return Math.hypot(dx, dz) - (q.t === "c" ? Math.max(q.rt || 0, q.rb || 0) : q.r); };
+    const free = (x, z, R) => { for(let gx = Math.floor((x - R - 4) / CELL); gx <= Math.floor((x + R + 4) / CELL); gx++) for(let gz = Math.floor((z - R - 4) / CELL); gz <= Math.floor((z + R + 4) / CELL); gz++){ const l = grid.get(gx + "," + gz); if(l) for(const o of l) if(gap(o, x, z) < R) return false; } return true; };
+    const out = [], taken = [];
+    for(let s = 14, i = 0; s < P.total - 26; s += 9.5, i++){ const c = at(s), psi = hd(s), sd0 = i % 2 ? -1 : 1;
+        // かんばんの たてえ（thProps：38mごと・みちから 5.6〜8m）のまわりは さける
+        const stand = (() => { for(let j = 0; j < 60; j++){ const ss = 30 + 38 * j; if(ss > P.total) break; if(Math.abs(ss - s) < 4.5) return true; } return false; })();
+        if(stand) continue;
+        for(const sd of [sd0, -sd0]){ let done = false; for(const lat of [4.6, 5.8, 7.2, 8.8, 10.6]){ const [px, pz] = side(c, psi, sd * lat), x = QX + px; if(!free(x, pz, 2.4)) continue; let bad = false; for(const t of taken) if(Math.hypot(t.x - x, t.z - pz) < 4.2){ bad = true; break; } if(bad) continue; out.push({s, x, z: pz, sd, lat, yaw: psi + (i * 1.3) % 6}); taken.push({x, z: pz}); done = true; break; } if(done) break; } }
+    return out;
 }
 // 小さな ちらつき（あかり）
 export function thDyn(D, T, id, hx, camX, camZ){

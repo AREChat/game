@@ -458,6 +458,15 @@ export function buildWorld(){
         for(let i = PR.length - 1; i >= 0; i--){ const q = PR[i]; if(q.keep) continue; for(const [wx, wz] of wallPts) if(Math.abs(wx - q.x) < 2.2 && Math.abs(wz - q.z) < 2.2 && Math.hypot(wx - q.x, wz - q.z) < 2.2){ PR.splice(i, 1); break; } }
     }
     const layers = Object.values(Ls); try{ deconflict(layers); }catch(_e){}   // ゆかの 板の かさなり（チカチカ）を なくす：2026-12-19
+    // --- 広々 なにも なかった ばしょを 木と 花だんで うめる（2026-12-21：「むだな ひろさは NG」。 もう ある たてもの・かざり・みち・のりばを よけて おく）---
+    { const GARDEN = [[62, 66, 21], [40, 5, 15], [81, -39, 13], [-34, 56, 12], [0, -32, 11], [26, -38, 10], [-84, -19, 11]], BOARDS = ATTRACTIONS.filter((q) => q.board).map((q) => [q.board.x, q.board.z, (q.board.r || 3.6) + 5]);
+        const TRK = [SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS], segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - a[0]) * dx + (z - a[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+        const nearTrack = (x, z) => { for(const T of TRK) for(let i = 0; i < T.length; i++){ if(segD(x, z, T[i], T[(i + 1) % T.length]) < 7.5) return true; } return false; };   // ライドの レールの ちかくには おかない
+        const blocked = (x, z) => { if(roadDist(x, z) < 3.2 || nearTrack(x, z)) return true; for(const b of BOARDS) if(Math.hypot(x - b[0], z - b[1]) < b[2]) return true; for(const q of solids) if(Math.hypot(x - q.x, z - q.z) < q.r + 2.2) return true;
+            for(const q of PR){ const r = Math.max((q.w || 0) / 2 * .8, (q.h || 0) * .3, .6) + 1.8; if(Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) return true; } for(const q of QUARTET) if(Math.hypot(x - q.at[0], z - q.at[1]) < 4) return true; return false; };
+        let gi = 0; for(const [cx, cz, R] of GARDEN){ for(let gz = -R; gz <= R; gz += 6.4) for(let gx = -R; gx <= R; gx += 6.4){ const row = Math.round(gz / 6.4), x = cx + gx + (row % 2 ? 3.2 : 0) + (hv(gi * 3 + 1) - .5) * 3, z = cz + gz + (hv(gi * 3 + 2) - .5) * 3; gi++; if(Math.hypot(x - cx, z - cz) > R) continue; if(x < -108 || x > 108 || z < -120 || z > 102) continue; if(blocked(x, z)) continue;
+            if(hv(gi * 7 + 5) < .62) tree(x, z, .8 + hv(gi * 5 + 3) * .7, x < -36 ? (hv(gi) < .5 ? "#5a58c8" : "#4a8a9a") : undefined);
+            else { const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][gi % 4]; if(has(fn)) prop(fn, x, z, 1.1); } } } }
     return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};

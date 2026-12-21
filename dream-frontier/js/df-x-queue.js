@@ -10,7 +10,7 @@ import {digitPrims} from "./df-x-cheese-art.js";
 import {QX0, QZ0, HALLS, THEMES, hallX, YA_X} from "./df-qthemes.js";
 import {YA_PTS, YA_DARK_Z, YA_SPD, yaBuild, yaDyn} from "./df-x-queue-ya.js";
 import {STAGE_LAYERS} from "./df-stages.js";
-import {hasTheme, thApproach, thBuild, thDyn, TH, TH_SPD} from "./df-qth.js";
+import {hasTheme, thApproach, thBuild, thDyn, thSlots, TH, TH_SPD} from "./df-qth.js";
 import {SHOWS} from "./df-qth-show.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide} from "./df-voice.js";
 import {fxModels, fxState, fxTick, fxDyn} from "./df-qth-fx.js";
@@ -71,7 +71,7 @@ function spaceHall(K, QX, th, L, cz){
     // ひだり：ロボの こうぼう（さぎょうだい・たな・はこ）
     b(S, -25, 0, -3.2, 5.6, .9, 2.4, "#3a4678"); b(S, -25, .9, -3.2, 5.8, .12, 2.6, "#5a68a0"); b(S, -25, 0, 2.2, 5.6, .9, 2.4, "#3a4678"); b(S, -25, .9, 2.2, 5.8, .12, 2.6, "#5a68a0");
     for(let i = 0; i < 4; i++){ b(S, -29.6, 1 + i * 1.2, -4 + (i % 2) * 6, .6, .1, 4.6, "#5a68a0"); for(let q = 0; q < 3; q++) b(S, -29.5, 1.2 + i * 1.2, -5.2 + (i % 2) * 6 + q * 1.5, .5, .6, .8, ["#ff8a4a", "#4ad8ff", "#ffd24a", "#c8a0ff"][(i + q) % 4]); }
-    b(S, -22, 0, 12.8, 3, 1.4, 2.4, "#3a4678"); b(GL, -22, 1.42, 12.8, 2.6, .04, 2, "#4aa8ff");
+    b(S, -26.6, 0, 12.8, 3, 1.4, 2.4, "#3a4678"); b(GL, -26.6, 1.42, 12.8, 2.6, .04, 2, "#4aa8ff");   // 2026-12-21：ならぶ 人の とおる ばしょから はなした
     // みぎ：ブリーフィングの モニター（ひかる がめん）
     for(let i = 0; i < 4; i++){ const z = -5 + i * 6; b(S, 29.4, 2.2, z, .5, 2.6, 4.2, "#101636"); b(GL, 29.1, 2.2, z, .12, 2.1, 3.7, ["#2a6aff", "#2affc0", "#ff6ab4", "#ffb04a"][i]); b(S, 29.0, 2.2, z, .06, .08, 3.4, "#0a1030"); }
     // おくの かべの おおきな ふち（ステージの うえの もん）
@@ -199,7 +199,7 @@ export const queue = {
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
         if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0] + showShift(R), cam[2]);
-        { const per = dfPeriod(g), id0 = R.a.orig.id; seasonQueueDyn(D, T, per, {hx: QX + SH, qz: QZ, cz: (LANES - 1) * LS / 2, id: id0, space: !!(THEMES[id0] && THEMES[id0].space), yar: !!R.yar, camX: SH + cam[0] + showShift(R), camZ: cam[2], year: dfNewYear(g), s, apTot: R.th ? thApproach(id0).P.total : 0, pos}); }   // きせつの かざり（2026-12-21）
+        { const per = dfPeriod(g), id0 = R.a.orig.id; seasonQueueDyn(D, T, per, {hx: QX + SH, qz: QZ, cz: (LANES - 1) * LS / 2, id: id0, space: !!(THEMES[id0] && THEMES[id0].space), yar: !!R.yar, camX: SH + cam[0] + showShift(R), camZ: cam[2], year: dfNewYear(g), s, slots: R.th ? thSlots(id0) : null, apTot: R.th ? thApproach(id0).P.total : 0, pos}); }   // きせつの かざり（2026-12-21）
         if(R.fx && t < R.walk - 4) fxDyn(D, g, R, T, QP, SH, s);
         if(R.show && !R.yar){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (EXIT_SEC - 4.4)) / 2.2, 0, 1)), dx = QX + SH + DOOR_X + .45, zn = QZ + DOOR_Z - 1.17, zs = QZ + DOOR_Z + 1.17;
             D.push({m: "qx_doorleaf", x: dx, y: 0, z: zn, yaw: -Math.PI / 2 - op * 1.75}); D.push({m: "qx_doorleaf", x: dx, y: 0, z: zs, yaw: Math.PI / 2 + op * 1.75});

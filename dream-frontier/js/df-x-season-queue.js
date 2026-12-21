@@ -22,6 +22,11 @@ export function seasonQueueDyn(D, T, per, c){
         }
         const FL = floorModels(per); [-4, 3, 10].forEach((z, i) => { put(FL[(i + vo) % 3], 25.5, 0, z, -PI / 2 + (i - 1) * .25); lt(25.5, 1.0, z, i + 3, .9, .25); });
     }
+    // ならびの みちの よこ：きせつの おきもの（かざり・かんばんの たてえと ぶつからない ばしょだけ：df-qth.js の thSlots）
+    if(!c.yar && c.slots && c.slots.length){ const FL = floorModels(per); let n = 0;
+        for(let i = 0; i < c.slots.length && n < 12; i++){ const q = c.slots[i]; if(q.s < c.s - 14 || q.s > c.s + 80) continue; n++;
+            const sc = 1 + ((i * 7) % 5) * .04; D.push({m: FL[(i + vo) % 3], x: q.x, y: 0, z: q.z, yaw: q.yaw, sx: sc, sy: sc, sz: sc});
+            D.push({s: "glow", x: q.x, y: 1.3, z: q.z, w: 1.5, h: 1.5, c: LC[i % LC.length], a: .22 * (.75 + .25 * sn(T * 2 + i))}); } }
     // ならびの みち：ひかりの ひも（みちの うえ。 みの たけより うえ）
     if(!c.yar && c.apTot){
         for(let off = 5, n = 0; off < 70 && n < 9; off += 7, n++){ const sP = c.s + off; if(sP > c.apTot - 8) break; if(sP < 0) continue;
