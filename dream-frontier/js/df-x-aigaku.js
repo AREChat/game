@@ -1,4 +1,4 @@
-// ===== AI学園（やりすぎタウン）：4D シアター × ライド（約11ふん）=====
+// ===== AI学園（やりすぎタウン）：4D シアター × ライド（約16ふん）=====
 //  ものがたりは ユーザーの「AI学園」（2036年）。 のりものは 4D シートで、大きな スクリーンの へやを つぎつぎ めぐる。
 //  そうこう（かぜ・ゆれ・タイムスリップ・がけの ダイブ・データ トンネル）→ スクリーンの まえで ゆっくり ものがたり、を くりかえす。
 //  クライマックスは 「人間の 判断を 優先する」ボタン（がめんを タップ／Aキー。おしそびれても じどうで おされる）。 ぜんぶ オリジナル。 ひかりの ちかちかは ゆるやかに。
@@ -8,6 +8,7 @@ import {ZONES} from "./df-data.js";
 import {plan, pos, screenAt, ASK1, ASK2, ASK_WIN} from "./df-x-aigaku-plan.js";
 import {buildModels, buildStage, PEOPLE, COL} from "./df-x-aigaku-art.js";
 import {dropInit, speedLines, confetti} from "./df-x-dropfx.js";
+import {fxDyn} from "./df-x-aigaku-fx.js";
 const NM = {shu: "主人公", sapo: "サポリン", mane: "マネボ", mirai: "ミライ", gen: "ジェニアス", kuro: "黒瀬先生", shira: "白崎", oto: "お父さん", manef: "マネボの父", ann: "アナウンサー"};
 const NC = {shu: "#6ab8ff", sapo: "#ff9ad0", mane: "#ffd24a", mirai: "#7affd8", gen: "#ff6a8a", kuro: "#b8d8a0", shira: "#d8d8e8", oto: "#9ad8ff", manef: "#ffa050", ann: "#c8b8ff"};
 const sn = Math.sin, cs = Math.cos;
@@ -47,7 +48,7 @@ const FX = [
 let SAVE_OVR = null, SAVE_COL = null;
 const ZENV = () => ZONES.ag_cur || (ZONES.ag_cur = JSON.parse(JSON.stringify(ENV.gate)));
 function setEnv(k, dt){
-    const E = ENV[k] || ENV.gate, Zc = ZENV(), f = dt === null ? 1 : 1 - Math.exp(-dt * 2.2);
+    const E = ENV[k] || ENV.gate, Zc = ZENV(), f = dt === null ? 1 : 1 - Math.exp(-dt * .9);   // ばめんの いろの きりかえは ゆっくり（やく 2.5びょう）
     for(const key of ["fog", "amb", "light"]) for(let i = 0; i < 3; i++) Zc[key][i] += (E[key][i] - Zc[key][i]) * f;
     Zc.near += (E.near - Zc.near) * f; Zc.far += (E.far - Zc.far) * f;
 }
@@ -63,7 +64,7 @@ function events(){
 }
 const word = (R, text, sec) => { R.word = {text, until: R.t + (sec || 2.2)}; };
 function fire(g, R, e){
-    if(e.k === "v"){ const l = e.l; speak(g, R, "aig_" + l.k, l.who, l.text, l.dur, false, {keep: true}); return; }
+    if(e.k === "v"){ const l = e.l; R.beat = {t: R.t, who: l.who}; speak(g, R, "aig_" + l.k, l.who, l.text, l.dur, false, {keep: true}); return; }
     const sh = (v) => { R.shake = Math.max(R.shake, v); };
     switch(e.k){
         case "word": word(R, e.n, 2.4); g.sfx("sparkle"); break;
@@ -107,7 +108,7 @@ export const aigaku = {
         h.btn.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); pressAsk(g, R, "tap"); });
         for(const e of [h.big, h.stat, h.bar, h.vig, h.btn]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🎓 AI学園　4Dシートで 学園の 事件を たいけん！（約11分）　クライマックスで ボタンを 押そう", 4800);
+        g.ui.toast("🎓 AI学園　4Dシートで 学園の 事件を たいけん！（約16分）　クライマックスで ボタンを 押そう", 4800);
     },
     update(g, R, dt, inp){
         const P = plan(), t = R.t, z = P.zAt(t), s = P.sAt(t), v = P.vAt(t); R.s = s; R.v = v; R.zone = z; R.frac = clamp(t / P.T, 0, 1);
@@ -147,6 +148,7 @@ export const aigaku = {
         const P = plan(), T = g.t, t = R.t, s = R.s, z = R.zone || P.zAt(t), cam = aigaku.camera(g, R).eye;
         const glow = (x, y, zz, w, c, a, k) => D.push({s: k || "glow", x, y, z: zz, w, h: w, c, a});
         const around = (n, rad, h0, hr, spd, w, c, a, k, up) => { for(let i = 0; i < n; i++){ const u = (T * spd + i * .2597) % 1, an = i * 2.39; glow(cam[0] + cs(an) * (2.2 + (i % 9) * rad / 9), cam[1] - h0 + (up ? u : 1 - u) * hr, cam[2] + sn(an) * (2.2 + (i % 9) * rad / 9), w + (i % 3) * .08, c, a * sn(u * 3.14), k); } };
+        fxDyn(D, g, R, z, cam);   // 2026-12-21：ごうかな えんしゅつ（はなび・リング・サーチライト・ドローン…）
         for(const q of PEOPLE){ if(Math.abs(q.s - s) > 110) continue;
             if(q.bot){ D.push({m: q.m, x: q.x, y: q.y + Math.abs(sn(T * 2.2 + q.ph)) * .06, z: q.z, yaw: Math.atan2(cam[0] - q.x, cam[2] - q.z) + sn(T * 1.3 + q.ph) * .25, sx: q.sc, sy: q.sc, sz: q.sc}); continue; }
             const bob = Math.abs(sn(T * 2.6 + q.ph)) * .05; D.push({m: q.m, p: q.m, x: q.x, y: q.y + bob, z: q.z, yaw: Math.atan2(cam[0] - q.x, cam[2] - q.z), sx: q.sc, sy: q.sc, sz: q.sc}); }

@@ -9,24 +9,24 @@ const DEG = Math.PI / 180;
 // ゾーンの せってい：name＝ひょうじ名／env／clock／app＝そうこうの びょう／vapp＝そうこうの はやさ(m/s)／vhold＝ひょうじの ゆっくり／turn＝そうこうの あいだに まがる 角度(度・＋＝みぎ)／dy＝そうこうの あいだの たかさの かわり
 //  scr＝[まんなか, ひだり, みぎ] の 絵／fast＝スクリーンを みせない ぶぶん
 export const ZC = {
-    gate:     {name: "AI学園 校門", env: "gate", clock: "2036年", app: 3.0, vapp: 5, vhold: 1.3, turn: 0, scr: ["ag_t0", "ag_t1", "ag_t1"]},
-    transfer: {name: "転校生 マネボ", env: "class", clock: "2036年4月", app: 7.5, vapp: 12, vhold: 1.15, turn: 55, scr: ["ag_01", "ag_02", "ag_03"]},
-    chaos:    {name: "崩壊する 授業", env: "classmess", clock: "2036年5月", app: 7.5, vapp: 13, vhold: 1.15, turn: -70, scr: ["ag_03", "ag_02", "ag_04"]},
-    study:    {name: "ミライと 勉強 ／ サイバー攻撃", env: "library", clock: "2036年9月", app: 7.5, vapp: 12, vhold: 1.1, turn: 80, scr: ["ag_04", "ag_05", "ag_08"]},
-    dad:      {name: "お父さんの ラボ", env: "lab", clock: "2036年9月", app: 7, vapp: 12, vhold: 1.1, turn: -60, scr: ["ag_09", "ag_08", "ag_05"]},
-    timeslip: {name: "タイムスリップ！", env: "warp", clock: "2036年 → 2026年", app: 8, vapp: 24, vhold: 14, turn: 50, scr: null, fast: 1},
-    street:   {name: "2026年の 駅前", env: "street", clock: "2026年9月19日", app: 6.5, vapp: 11, vhold: 1.1, turn: 60, scr: ["ag_06", "ag_07", "ag_09"]},
-    cliff:    {name: "標高1500mの 崖", env: "cliff", clock: "2026年9月23日", app: 11, vapp: 12, vhold: .9, turn: -70, dy: 30, scr: null},
-    lab:      {name: "ARE ラボ", env: "lab", clock: "2036年9月", app: 8, vapp: 22, vhold: 1.1, turn: 60, dy: -30, scr: ["ag_08", "ag_07", "ag_09"]},
-    genius:   {name: "ジェニアス 現れる", env: "genius", clock: "2036年9月14日", app: 6.5, vapp: 11, vhold: 1.0, turn: -60, scr: ["ag_10", "ag_05", "ag_10"]},
-    plan:     {name: "作戦会議", env: "lab", clock: "2036年9月14日", app: 7, vapp: 12, vhold: 1.1, turn: 70, scr: ["ag_07", "ag_09", "ag_08"]},
-    tunnel:   {name: "ARE 管理施設へ", env: "tunnel", clock: "2036年9月14日", app: 7, vapp: 22, vhold: 16, turn: -60, scr: null, fast: 1},
-    auth:     {name: "ARE 最終認証", env: "auth", clock: "2036年9月14日", app: 6, vapp: 12, vhold: 1.0, turn: 50, scr: ["ag_09", "ag_10", "ag_05"]},
-    victory:  {name: "AIが 人間に 戻る", env: "victory", clock: "2036年9月", app: 6, vapp: 11, vhold: 1.0, turn: -60, scr: ["ag_11", "ag_01", "ag_02"]},
-    omake:    {name: "おまけ", env: "omake", clock: "2036年", app: 6, vapp: 10, vhold: .9, turn: 40, scr: ["ag_t1", "ag_11", "ag_04"]}
+    gate:     {name: "AI学園 校門", env: "gate", clock: "2036年", app: 4.2, vapp: 5, vhold: 1.3, turn: 0, scr: ["ag_t0", "ag_t1", "ag_t1"]},
+    transfer: {name: "転校生 マネボ", env: "class", clock: "2036年4月", app: 8.7, vapp: 12, vhold: 1.15, turn: 55, scr: ["ag_01", "ag_02", "ag_03"]},
+    chaos:    {name: "崩壊する 授業", env: "classmess", clock: "2036年5月", app: 8.7, vapp: 13, vhold: 1.15, turn: -70, scr: ["ag_03", "ag_02", "ag_04"]},
+    study:    {name: "ミライと 勉強 ／ サイバー攻撃", env: "library", clock: "2036年9月", app: 8.7, vapp: 12, vhold: 1.1, turn: 80, scr: ["ag_04", "ag_05", "ag_08"]},
+    dad:      {name: "お父さんの ラボ", env: "lab", clock: "2036年9月", app: 8.2, vapp: 12, vhold: 1.1, turn: -60, scr: ["ag_09", "ag_08", "ag_05"]},
+    timeslip: {name: "タイムスリップ！", env: "warp", clock: "2036年 → 2026年", app: 9.2, vapp: 24, vhold: 14, turn: 50, scr: null, fast: 1},
+    street:   {name: "2026年の 駅前", env: "street", clock: "2026年9月19日", app: 7.7, vapp: 11, vhold: 1.1, turn: 60, scr: ["ag_06", "ag_07", "ag_09"]},
+    cliff:    {name: "標高1500mの 崖", env: "cliff", clock: "2026年9月23日", app: 12.2, vapp: 12, vhold: .9, turn: -70, dy: 30, scr: null},
+    lab:      {name: "ARE ラボ", env: "lab", clock: "2036年9月", app: 9.2, vapp: 22, vhold: 1.1, turn: 60, dy: -30, scr: ["ag_08", "ag_07", "ag_09"]},
+    genius:   {name: "ジェニアス 現れる", env: "genius", clock: "2036年9月14日", app: 7.7, vapp: 11, vhold: 1.0, turn: -60, scr: ["ag_10", "ag_05", "ag_10"]},
+    plan:     {name: "作戦会議", env: "lab", clock: "2036年9月14日", app: 8.2, vapp: 12, vhold: 1.1, turn: 70, scr: ["ag_07", "ag_09", "ag_08"]},
+    tunnel:   {name: "ARE 管理施設へ", env: "tunnel", clock: "2036年9月14日", app: 8.2, vapp: 22, vhold: 16, turn: -60, scr: null, fast: 1},
+    auth:     {name: "ARE 最終認証", env: "auth", clock: "2036年9月14日", app: 7.2, vapp: 12, vhold: 1.0, turn: 50, scr: ["ag_09", "ag_10", "ag_05"]},
+    victory:  {name: "AIが 人間に 戻る", env: "victory", clock: "2036年9月", app: 7.2, vapp: 11, vhold: 1.0, turn: -60, scr: ["ag_11", "ag_01", "ag_02"]},
+    omake:    {name: "おまけ", env: "omake", clock: "2036年", app: 7.2, vapp: 10, vhold: .9, turn: 40, scr: ["ag_t1", "ag_11", "ag_04"]}
 };
 export const IMGS = ["ag_t0", "ag_t1"].concat(Array.from({length: 11}, (_, i) => "ag_" + String(i + 1).padStart(2, "0")));
-export const SCR_ANG = 44, SCR_DIST = 40, LEAD = 1.4, GAP = .45, TAIL = 1.8, ASK_WIN = 4.2;   // スクリーンまでの きょり／せりふの まえ／あいだ／あと／ボタンを おす 時間
+export const SCR_ANG = 44, SCR_DIST = 40, LEAD = 1.9, GAP = .6, TAIL = 2.7, ASK_WIN = 4.2;   // スクリーンまでの きょり／せりふの まえ／あいだ／あと／ボタンを おす 時間
 export const ASK1 = "l4", ASK2 = "l12";   // この せりふの あと、ボタンを おす 時間を とる
 let PL = null;
 export function plan(){
