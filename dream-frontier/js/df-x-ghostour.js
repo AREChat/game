@@ -7,6 +7,7 @@ import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip, TICKET_COS
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {ghostSeason, SEASONS} from "./df-ghost.js";
+import {festPer, FEST} from "./df-x-season-fest.js";
 import {GHOUR_LINES as LINES} from "./df-x-ghostour-lines.js";
 import {spriteReady} from "./df-sprites.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
@@ -184,14 +185,14 @@ export const ghostTour = {
 
 // ---------- えがく ----------
 function tourDyn(g, R, D){
-    const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", xmas = sea === "christmas";
+    const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", per = festPer(g, sea), F = per && FEST[per], xmas = sea === "christmas" || !!per;   // お正月・冬・春・夏・秋も、 クリスマスと おなじ ばしょに きせつの かざり
     const map = SE.map || {}, gn = (m) => GM + (map[m] || m), CZ = GT0[1];
     const nowN = rt.n;
     // のっている ゴーストカー（まえの ボンネットと バー）：かいだんの ところは ななめに（2026-12-21）
     { const sl = (floorY(rt.n, rt.lx + .6) - floorY(rt.n, rt.lx - .6)) / 1.2, pit = Math.atan(sl); D.push({m: GM + "car", x: rt.x, y: rt.fy, z: rt.z, yaw: PI / 2, rx: -pit, sx: 1, sy: 1, sz: 1}); D.push({m: GM + "bar", x: rt.x + Math.cos(pit) * 1.05, y: rt.fy + .88 + Math.sin(pit) * 1.05, z: rt.z, yaw: PI / 2, rx: -pit, sx: 1, sy: 1, sz: 1}); }
     for(let n = Math.max(0, nowN - 1); n <= Math.min(NR - 1, nowN + 1); n++){
         const b = GT0[0] + n * SP, th = ROOMS[n], H = th.H || 6, garden = n === 8;
-        const P = (m, lx, y, lr, o) => { o = o || {}; const sc = o.sc || 1; D.push({m: GM + m, x: b + lx, y, z: CZ - lr, yaw: o.yaw || 0, sx: o.sx || sc, sy: o.sy || sc, sz: o.sz || sc, rx: o.rx || 0}); };
+        const P = (m, lx, y, lr, o) => { o = o || {}; const f = F && (m === "xtree" ? F.tree : m === "gift" ? F.gift : m === "snowman" ? F.man : null), sc = (o.sc || 1) * (f ? f[1] : 1); D.push({m: f ? f[0] : GM + m, x: b + lx, y, z: CZ - lr, yaw: o.yaw || 0, sx: o.sx || sc, sy: o.sy || sc, sz: o.sz || sc, rx: o.rx || 0}); };
         const GH = (m, lx, y, lr, o) => { o = o || {}; const x = b + lx, z = CZ - lr, sc = o.sc || 1; D.push({m: gn(m), x, y, z, yaw: o.yaw !== undefined ? o.yaw : Math.atan2(cam[0] - x, cam[2] - z), sx: sc, sy: o.sy || sc, sz: sc, rx: o.rx || 0}); };
         const G = (lx, y, lr, w, c, a) => D.push({s: "glow", x: b + lx, y, z: CZ - lr, w, h: w, c, a});
         const lxc = rt.n === n ? rt.lx : (n < rt.n ? 40 : -20), near = (lx, r) => Math.abs(lxc - lx) < r;
@@ -235,7 +236,7 @@ function tourDyn(g, R, D){
         }
     }
     // ---- ゆきの ふるい（クリスマス）・ほし（ハロウィン）----
-    if(xmas) for(let k = 0; k < 46; k++){ const r = sg(k * 37), x = cam[0] + (((k * 53) % 19) - 9.5), z = cam[2] + (((k * 29) % 15) - 7.5), f = (T * (.25 + r * .3) + r) % 1; D.push({s: "glow", x: x + sn(T + k) * .3, y: 5 - f * 5, z, w: .2 + r * .12, h: .2 + r * .12, c: [1, 1, 1], a: .8 * sn(f * 3.14)}); }
+    if(xmas) for(let k = 0; k < 46; k++){ const r = sg(k * 37), x = cam[0] + (((k * 53) % 19) - 9.5), z = cam[2] + (((k * 29) % 15) - 7.5), f = F && F.fall < 0 ? 1 - ((T * (.2 + r * .2) * -F.fall * 2 + r) % 1) : (T * (.25 + r * .3) * (F ? F.fall : 1) + r) % 1; D.push({s: "glow", x: x + sn(T + k) * .3, y: 5 - f * 5, z, w: .2 + r * .12, h: .2 + r * .12, c: F ? (k % 3 ? F.flake : F.cols[k % 2]) : [1, 1, 1], a: .8 * sn(f * 3.14)}); }
     if(halloween) for(let k = 0; k < 16; k++){ const r = sg(k * 37), a = k / 16 * TAU + T * .1; D.push({s: "glow", x: cam[0] + cs(a) * (3 + r * 3), y: 1.4 + sn(T * .8 + k) * .8, z: cam[2] + sn(a) * (3 + r * 3), w: .5, h: .5, c: k % 2 ? [1, .55, .15] : [.75, .4, 1], a: .5}); }
 }
 

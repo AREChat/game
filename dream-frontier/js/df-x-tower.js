@@ -11,7 +11,12 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, TICKET_COST, yen} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlash, fxBoom, voiceState} from "./df-voice.js";
 import {dropInit, dropPhoto, dropReset, speedLines, confetti} from "./df-x-dropfx.js";
-import {dfSeason, dfNow} from "./df-date.js";
+import {dfSeason, dfNow, dfPeriod} from "./df-date.js";
+import {FEST} from "./df-x-season-fest.js";
+import {decorModels} from "./df-x-season-decor.js";
+// お正月・冬(1月)・春・夏・秋の きせつの かざり（2026-12-21）：クリスマスの ひ いがいは これを 出す
+const FC = {newyear: ["🎍", "🎌", "⭐", "🎊"], winter: ["❄️", "⛄", "⭐", "✨"], spring: ["🌸", "🌷", "✨", "⭐"], summer: ["🌻", "🍉", "✨", "⭐"], autumn: ["🍁", "🍂", "🌰", "⭐"]};
+const GREET = {newyear: "🎍 あけまして おめでとう！ ", winter: "❄️ ふゆの そら！ ", spring: "🌸 はるの そら！ ", summer: "🌻 なつの そら！ ", autumn: "🍁 あきの そら！ "};
 import {PAT, buildTM, yAtPlan, floorOfY, fallVmax, doorOpenAt, flapState, musicDropTime, planShow, CUE_TEXT, isXmasDate, pickPatIndex, RIDE_END} from "./df-x-tower-plan.js";
 import {drawFx} from "./df-x-tower-fx.js";
 import {ZONES, ATTRACTIONS} from "./df-data.js";
@@ -65,6 +70,7 @@ const rs = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; 
 //  モデル
 // ===================================================================================
 export function buildTower(K){
+    decorModels(K);
     const {box: box0, cyl, sph} = K.h, M = (n, blend) => { const m = K.h.model("tw_" + n); if(blend){ m.blend = true; m.tint = [1, 1, 1, .9]; } return m.prims; };
     // ボックスは「そこの まんなか」が げんてんなので、 ちゅうしんの いちで かける ように する
     const B = (P, x, y, z, w, h, d, c, ry, rx, rz) => { ry = ry || 0; rx = rx || 0; rz = rz || 0; let vx = 0, vy = h / 2, vz = 0, t = vx * cs(rz) - vy * sn(rz); vy = vx * sn(rz) + vy * cs(rz); vx = t; t = vy * cs(rx) - vz * sn(rx); vz = vy * sn(rx) + vz * cs(rx); vy = t; t = vx * cs(ry) + vz * sn(ry); vz = -vx * sn(ry) + vz * cs(ry); vx = t; box0(P, x - vx, y - vy, z - vz, w, h, d, c, ry, rx, rz); };
@@ -131,7 +137,7 @@ export const tower = {
     build(K){ buildTower(K); },
     init(g, R, a){
         const slot = R.slot = slotNow(g); R.sea = dfSeason(g); R.pat = pickPat(g); R.P = PAT[R.pat]; R.tw = {slot, sea: R.sea, pat: R.pat, y: a.y0, ph: "lobby", turns: 0, photo: 0, E: -1};
-        R.ph = "lobby"; R.turns = 0; R.canTurn = false; R.canT = 0; R.gA = 0; R.gTgt = 0; R.gV = 0; R.vq = []; R.said = []; R.F = {}; R.pa = true; R.tl = 0; R.rings = []; R.tw0 = -1; R.e0 = -1; R.fw = []; R.act = []; R.xmas = isXmasDate(dfNow(g)); R.done = false;
+        R.ph = "lobby"; R.turns = 0; R.canTurn = false; R.canT = 0; R.gA = 0; R.gTgt = 0; R.gV = 0; R.vq = []; R.said = []; R.F = {}; R.pa = true; R.tl = 0; R.rings = []; R.tw0 = -1; R.e0 = -1; R.fw = []; R.act = []; R.xmas = isXmasDate(dfNow(g)); R.per = R.xmas ? "christmas" : dfPeriod(g); R.done = false;
         R.A.env = "tower_lobby"; R.A.music = "tower"; R.skipReq = false; R.bolt = null; R.thq = []; R.flick = 0; R.shk = 0; R.fov = 74; R.hand = 0; R.light = 0;
         stopVoices(R); preloadVoices(ALL.filter((k) => !/^tw_2/.test(k) || k === SLOTS[slot].voice));
         bodyOn("tower", true); const r = root(); clearRoot();
@@ -249,13 +255,13 @@ function evStart(g, R, q, i){
         fxFlash(.1 + .06 * (n % 3), ["#ffe0f0", "#e0f4ff", "#fff2c0"][n % 3]);
         for(let j = 0; j < 2; j++) R.fw.push({t: g.t, az: (Math.random() - .5) * 2.4, el: .1 + Math.random() * .55, c: C6[(n + j * 2) % 6], rad: 110 + Math.random() * 70});
         if(n % 2 === 0) fxBoom(pk(BOOM_STEP) + (span >= 5 ? "  ＋" + Math.round(span) + "かい" : ""), .7);
-        if(n % 3 === 2) confetti(R, R.xmas ? ["🎄", "⭐", "🎁"] : ["✨", "⭐", "🌟", "💫"], 9, "burst");
+        if(n % 3 === 2) confetti(R, R.xmas ? ["🎄", "⭐", "🎁"] : (FC[R.per] || ["✨", "⭐", "🌟", "💫"]), 9, "burst");
     }
     else if(q.k === "jolt"){ g.sfx("crash"); R.shk = Math.max(R.shk, 1); fxFlash(.4, "#ffffff"); fxBoom("ガクン！", .9); R.flick = Math.max(R.flick, .5); }
 }
 function evArrive(g, R, q){
     g.sfx("bell"); g.sfx("sparkle"); R.shk = Math.max(R.shk, .45);
-    if(q.b - q.a >= 60) confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : ["✨", "⭐", "🎊", "🌟"], 16, "burst");
+    if(q.b - q.a >= 60) confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : (FC[R.per] || ["✨", "⭐", "🎊", "🌟"]), 16, "burst");
 }
 function startCar(g, R, a){
     R.xmas = isXmasDate(dfNow(g));
@@ -295,7 +301,7 @@ function carStep(g, R, a, dt, T){
     });
     at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100回！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
-    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : "⚡ ") + P.n, 3000); });
+    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : (GREET[R.per] || "⚡ ")) + P.n, 3000); });
     if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
     // ---- ルルナの おしゃべり（のりものの なか）----
     at(5.2, "l01", () => say(g, R, "tw_l01"));
@@ -332,7 +338,7 @@ function carStep(g, R, a, dt, T){
     at(TM.landStart, "lnd", () => { g.sfx("crash"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom("ドスン！", 1.1); });
     at(TM.bounce, "bn", () => { g.sfx("boing"); R.shk = .6; });
     at(TM.rest, "rt", () => { g.sfx("crash"); R.shk = 1; });
-    at(TM.open2, "o2", () => { g.sfx("door"); g.sfx("bell"); g.sfx("cheer"); fxFlash(.5, "#fff6d0"); confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : ["🎉", "✨", "🎊", "⭐"], 44); });
+    at(TM.open2, "o2", () => { g.sfx("door"); g.sfx("bell"); g.sfx("cheer"); fxFlash(.5, "#fff6d0"); confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : (FC[R.per] || ["🎉", "✨", "🎊", "⭐"]), 44); });
     at(TM.bye, "v15", () => say(g, R, "tw_15"));
     at(TM.again, "v31", () => say(g, R, "tw_31"));
     // ---- らっか中、とびらが「ばたん！ ぱかっ！」と ひらいたり しまったり ----
@@ -342,7 +348,7 @@ function carStep(g, R, a, dt, T){
             if(op){ g.sfx("door"); g.sfx("whoosh"); R.shk = Math.max(R.shk, .7); fxFlash(.16, k % 2 ? "#cfe8ff" : "#fff2c0"); R.flick = Math.max(R.flick, .25);
                 if(k === 0) fxBoom("ばたん！ とびらが ひらいた！！", 1.2); else if(k % 2 === 0) fxBoom(pk2(BOOM_FLAP, k), .8);
                 for(let j = 0; j < 3; j++) R.fw.push({t: g.t, az: (Math.random() - .5) * 2.8, el: -.2 + Math.random() * .5, c: [[1, .4, .5], [.4, .9, 1], [1, .85, .3], [.7, .6, 1]][(k + j) % 4], rad: 90 + Math.random() * 60});
-                if(k % 2 === 1) confetti(R, R.xmas ? ["🎄", "⭐", "❄️"] : ["✨", "⭐", "💫"], 8, "burst");
+                if(k % 2 === 1) confetti(R, R.xmas ? ["🎄", "⭐", "❄️"] : (FC[R.per] || ["✨", "⭐", "💫"]), 8, "burst");
             } else { g.sfx("clack"); R.shk = Math.max(R.shk, .45); }
         }
         if(!fl.on) F.fi = undefined;
@@ -365,7 +371,7 @@ function carStep(g, R, a, dt, T){
 
 function hudTick(g, R, a){
     const S = SLOTS[R.slot];
-    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 星空天文台　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + (R.xmas ? " 🎄" : "") + "</span>";
+    R.h.top.innerHTML = "<span class='xpill' style='border:2px solid #ffd86a;box-shadow:0 0 14px rgba(255,200,80,.7)'>🔭 星空天文台　" + SEA[R.sea].ic + SEA[R.sea].jp + " " + S.ic + S.jp + (R.xmas ? " 🎄" : (FC[R.per] ? " " + FC[R.per][0] : "")) + "</span>";
     if(R.ph === "car"){
         const E = R.E, y = yAt(E, a, R.P), fl = floorOf(y, a), left = Math.max(0, Math.ceil(TM.end - E)), mm = Math.floor(left / 60), ss = ("0" + (left % 60)).slice(-2);
         const falling = E >= TM.fall - .1 && E < TM.landStart + 1, vyH = (yAt(E + .06, a, R.P) - yAt(E - .06, a, R.P)) / .12 / ((a.H - a.y0) / 99);
@@ -457,6 +463,14 @@ function lobbyScene(g, R, D){
             for(let o = 0; o < 16; o++){ const rr = rs(o * 19 + (z > 0 ? 7 : 1)), hh = .9 + rr() * 4.3, rad = (2.0 - (hh - .6) / 4.75 * 1.5) * 1.15 * .95, th = rr() * TAU + T * .1; glow(D, [X + 11 + cs(th) * rad, hh * 1.15, Z + z + sn(th) * rad], .38, [[1, .25, .3], [1, .85, .3], [.4, .75, 1], [1, .55, .85]][o % 4], .55 + .45 * sn(T * 3 + o * 2), .38); } }
         for(let i = 0; i < 10; i++){ const rr = rs(i * 23 + 5), x = X + 0 + rr() * 11, z = Z + (rr() > .5 ? 1 : -1) * (3.1 + rr() * 2.2), sc = .6 + rr() * .5; mdl(D, "tw_gift" + (i % 3), x, sc * .5, z, rr() * TAU, sc); }
         for(let r = 0; r < 2; r++) for(let i = 0; i <= 30; i++){ const q = i / 30, zz = Z - 10 + q * 20, yy = 6.6 - r * .5 - .35 * sn(PI * ((q * 5) % 1)); glow(D, [X + 12.4, yy, zz], .55, [[1, .25, .3], [.3, 1, .45], [1, .85, .3], [.4, .7, 1]][(i + r) % 4], .5 + .5 * sn(T * 4 + i), .55); }
+    }
+    else if(FEST[R.per]){   // お正月・冬・春・夏・秋：クリスマスの ツリー・プレゼント・ひかりの かざり と おなじ ばしょ
+        const F = FEST[R.per];
+        for(const z of [-5.6, 5.6]){ mdl(D, F.tree[0], X + 11, 0, Z + z, (z > 0 ? 1 : 0), 1.7 * F.tree[1]); glow(D, [X + 11, F.tree[2] * 1.7 + .5, Z + z], 3.0, F.cols[0], .7 + .2 * sn(T * 3 + z), 3.0);
+            for(let o = 0; o < 12; o++){ const th = o / 12 * TAU + T * .12; glow(D, [X + 11 + cs(th) * 1.6, .7 + (o % 4) * .55, Z + z + sn(th) * 1.6], .34, F.cols[o % 2], .5 + .45 * sn(T * 3 + o * 2), .34); } }
+        for(let i = 0; i < 10; i++){ const rr = rs(i * 23 + 5), x = X + 0 + rr() * 11, z = Z + (rr() > .5 ? 1 : -1) * (3.1 + rr() * 2.2), sc = (.7 + rr() * .5) * F.gift[1]; mdl(D, F.gift[0], x, 0, z, rr() * TAU, sc); }
+        for(let r = 0; r < 2; r++) for(let i = 0; i <= 30; i++){ const q = i / 30, zz = Z - 10 + q * 20, yy = 6.6 - r * .5 - .35 * sn(PI * ((q * 5) % 1)); glow(D, [X + 12.4, yy, zz], .5, F.cols[(i + r) % 2], .5 + .45 * sn(T * 3 + i), .5); }
+        for(let k = 0; k < 24; k++){ const rr = rs(k * 17 + 2), f = F.fall > 0 ? (T * (.2 + rr() * .3) * F.fall + rr()) % 1 : 1 - ((T * (.2 + rr() * .2) * -F.fall * 2 + rr()) % 1); glow(D, [X - 7 + rr() * 19, 6.6 - f * 6.4, Z - 9 + rr() * 18], .22 + rr() * .1, k % 3 ? F.flake : F.cols[k % 2], .8 * sn(f * 3.14), .25); }
     }
     // ---- きらきら（ゆっくり のぼる）----
     for(let i = 0; i < 70; i++){ const rr = rs(i * 31 + 3), x = -7 + rr() * 19, z = -9 + rr() * 18, y = (rr() * 7 + T * (.2 + rr() * .4)) % 7.2; glow(D, [X + x, .2 + y, Z + z], .22 + rr() * .2, rr() > .5 ? [1, .85, .4] : [1, .95, .8], .5 + .4 * sn(T * 4 + i), .22 + rr() * .2); }

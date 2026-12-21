@@ -4,6 +4,8 @@
 //  ・うかぶ ろうそく／とぶ ほん／めが うごく かいが／パンプキン／おちゃかい の おばけたち
 //  ・ひとだま（あおい ほのお）／かべから ひょっこり ばあっ！
 //  のっている あいだだけ dyn() で 出す（そとからは 見えない）。 モデルは build() で つくる。
+import {festPer, FEST} from "./df-x-season-fest.js";
+import {decorModels} from "./df-x-season-decor.js";
 import {TAU, clamp} from "./df-xlib.js";
 import {dfNow} from "./df-date.js";
 import {GO} from "./df-data.js";
@@ -11,6 +13,7 @@ const sn = Math.sin, cs = Math.cos;
 const GT = "gh_";
 
 export function ghostBuild(K){
+    decorModels(K);
     const {box, cyl, sph} = K.h, M = (n, blend) => { const m = K.h.model(GT + n); if(blend){ m.blend = true; m.tint = [1, 1, 1, .9]; } return m.prims; };
     const cute = (P, wtColor, extra) => {
         const W = wtColor || "#f4f8ff";
@@ -119,12 +122,15 @@ function layout(p, season){
     // きせつの かざり（みちぞいに ならべる）
     if(season === "halloween"){ for(let i = 0; i < 10; i++) put(.07 + i * .09, (i % 2 ? 1 : -1) * 2.9, {m: "pump", sc: 1.5 + (i % 3) * .2, face: 0, gl: i % 2 ? [1, .55, .15] : [.8, .4, 1], pm: 1}); for(let i = 0; i < 6; i++) put(.12 + i * .15, (i % 2 ? -1 : 1) * 3.6, {m: "cand", sc: 1.3, fl: 1}); }
     if(season === "christmas"){ for(let i = 0; i < 10; i++) put(.07 + i * .09, (i % 2 ? 1 : -1) * 3.0, {m: "xtree", sc: 1.3 + (i % 3) * .25, tree: 1, gl: i % 2 ? [1, .3, .3] : [.3, 1, .5]}); for(let i = 0; i < 8; i++) put(.1 + i * .11, (i % 2 ? -1 : 1) * 2.2, {m: "gift", sc: 1.2, gl: [1, .8, .3], gf: 1}); }
+    // お正月・冬(1月)・春・夏・秋（ふつうの ひ）：クリスマスと おなじ ばしょに、 きせつの かざり（2026-12-21）
+    const per = season.indexOf(":") > 0 ? season.split(":")[1] : null, F = per && FEST[per];
+    if(F){ for(let i = 0; i < 10; i++) put(.07 + i * .09, (i % 2 ? 1 : -1) * 3.0, {m: F.tree[0], raw: 1, sc: (1.3 + (i % 3) * .25) * F.tree[1], tw: F.tree[2], gl: F.cols[i % 2]}); for(let i = 0; i < 8; i++) put(.1 + i * .11, (i % 2 ? -1 : 1) * 2.2, {m: F.gift[0], raw: 1, sc: 1.2 * F.gift[1], tw: F.gift[2], gl: F.cols[i % 2], gf: 1}); }
     return L;
 }
 
 export function ghostDyn(g, R, D, T){
     const p = g.paths && g.paths.ghost; if(!p) return;
-    const SN = ghostSeason(g), SE = SEASONS[SN], LAY = LAYS[SN] || (LAYS[SN] = layout(p, SN));
+    const SN = ghostSeason(g), SE = SEASONS[SN], PER = festPer(g, SN), SK = PER ? SN + ":" + PER : SN, LAY = LAYS[SK] || (LAYS[SK] = layout(p, SK));
     const tot = p.total, s0 = R.s || 0, cam = g.camPos(), eyeYaw = (q) => Math.atan2(cam[0] - q.x, cam[2] - q.z);
     const glow = (x, y, z, w, c, a) => D.push({s: "glow", x, y, z, w, h: w, c, a}), wc = SE.ride ? SE.ride.c2 : [.4, 1, .85];
     // ひろまの まんなか：ワルツ・ピアノ・シャンデリア
@@ -149,7 +155,7 @@ export function ghostDyn(g, R, D, T){
         if(it.peek){ const k = clamp(1 - Math.abs(ds - 1.5) / 5, 0, 1), up = k * k * (3 - 2 * k); sy = sc * (.15 + .85 * up); y = y0 - (1 - up) * .5; yaw = eyeYaw(it); ex = up; }
         if(it.bow){ rx = (ds < 6 ? .5 * clamp((6 - ds) / 4, 0, 1) : 0) * -1; yaw = eyeYaw(it); }
         if(it.flap !== undefined){ rx = sn(T * 9 + it.flap) * .3; yaw = it.yaw + T * .8 + it.flap; }
-        if(ex > 0.05) D.push({m: GT + (SE.map[it.m] || it.m), x: it.x, y, z: it.z, yaw, sx: sc, sy, sz: sc, rx});
+        if(ex > 0.05) D.push({m: it.raw ? it.m : GT + (SE.map[it.m] || it.m), x: it.x, y, z: it.z, yaw, sx: sc, sy, sz: sc, rx});
         const nx = sn(it.yaw), nz = cs(it.yaw), rxv = cs(it.yaw), rzv = -sn(it.yaw);
         if(it.fl){ const f = .75 + .25 * sn(T * 11 + it.s * 3); for(let q = -2; q <= 2; q++) glow(it.x + rxv * q * .24 * sc, y0 + 1.42 * sc, it.z + rzv * q * .24 * sc, .55 * f, [1, .75, .3], .95); glow(it.x, y0 + 1.4 * sc, it.z, 3.2, [1, .75, .4], .16); }
         if(it.gl && it.pm) glow(it.x, y0 + .45, it.z, 1.5 * (.85 + .15 * sn(T * 5 + it.s)), it.gl, .55);
@@ -158,10 +164,12 @@ export function ghostDyn(g, R, D, T){
         if(it.peek && ex > .5) glow(it.x, y + .9 * sc, it.z, 2.4, [.8, .95, 1], .12);
         if(it.tree){ const f = .6 + .4 * sn(T * 4 + it.s * 2); glow(it.x, y0 + 2.9 * sc, it.z, 1.4, [1, .9, .4], .9); for(let q = 0; q < 6; q++){ const a = q / 6 * TAU + it.s; glow(it.x + cs(a) * .6 * sc, y0 + (.8 + q * .3) * sc, it.z + sn(a) * .6 * sc, .42, q % 2 ? it.gl : [1, .85, .4], .9 * (q % 2 ? f : 1 - f * .5)); } }
         if(it.gf) glow(it.x, y0 + .4, it.z, 1.5, it.gl, .3);
+        if(it.tw){ const f = .7 + .3 * sn(T * 3 + it.s * 2); glow(it.x, y0 + it.tw * sc, it.z, 1.3 * f, it.gl, .55); }
     }
     // ひとだま（あおい ほのお）が ふわふわ
     for(let i = 0; i < 6; i++){ const u = ((T * .018 + i / 6) % 1) * tot, a = p.at(u), a2 = p.at(Math.min(tot, u + .5)), yaw = Math.atan2(a2[0] - a[0], a2[2] - a[2]), lat = (i % 2 ? 1 : -1) * (1.2 + .6 * sn(T + i)), x = a[0] + cs(yaw) * lat, z = a[2] - sn(yaw) * lat, y = 1.3 + sn(T * 1.3 + i * 2) * .5;
         if(Math.abs(u - s0) < 16){ D.push({m: GT + "wisp", x, y, z, yaw: T + i, sx: 1.1, sy: 1.1 + sn(T * 6 + i) * .15, sz: 1.1}); glow(x, y + .1, z, 1.7, wc, .35); for(let q = 1; q <= 4; q++) glow(x - sn(yaw) * q * .3, y - q * .05, z - cs(yaw) * q * .3, .5 - q * .08, wc, .4 - q * .08); } }
+    if(PER){ const F = FEST[PER]; for(let k = 0; k < 40; k++){ const r = ((k * 37) % 100) / 100, x = cam[0] + ((k * 53) % 19) - 9.5, z = cam[2] + ((k * 29) % 19) - 9.5, f = F.fall > 0 ? (T * (.25 + r * .3) * F.fall + r) % 1 : 1 - ((T * (.2 + r * .2) * -F.fall * 2 + r) % 1); glow(x + sn(T + k) * .3, 4.2 - f * 4, z, .22 + r * .12, k % 3 ? F.flake : F.cols[k % 2], .8 * sn(f * 3.14)); } }
     if(SN === "christmas") for(let k = 0; k < 60; k++){ const r = ((k * 37) % 100) / 100, x = cam[0] + ((k * 53) % 19) - 9.5, z = cam[2] + ((k * 29) % 19) - 9.5, f = (T * (.25 + r * .3) + r) % 1; glow(x + sn(T + k) * .3, 4.2 - f * 4.2, z, .2 + r * .12, [1, 1, 1], .85 * sn(f * 3.14)); }
     if(SN === "halloween") for(let k = 0; k < 18; k++){ const r = ((k * 37) % 100) / 100, a = k / 18 * TAU + T * .1; glow(cam[0] + cs(a) * (3 + r * 3), 1.4 + sn(T * .8 + k) * .8, cam[2] + sn(a) * (3 + r * 3), .5, k % 2 ? [1, .55, .15] : [.75, .4, 1], .55); }
     // ただよう ほこりの ひかり・ゆかの きり
