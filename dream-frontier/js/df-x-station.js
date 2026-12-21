@@ -74,7 +74,7 @@ function vehicle(K, id){
         box(P, 0, 2.5, 0, 1.0, .5, 3, "#ff8a5a");
     }else if(sty === "boat"){    // ことりの ボート（まるたを くりぬいた かたち）
         box(P, 0, -.1, 0, 2.0, .3, 5.4, c); for(const s of [-1, 1]){ box(P, s * 1.0, .1, 0, .28, .9, 5.4, c); box(P, s * 1.04, .8, 0, .1, .1, 5.4, d); } box(P, 0, .1, 2.7, 2.0, .9, .28, c); box(P, 0, .1, -2.7, 2.0, .9, .28, c); box(P, 0, .8, 2.7, 2.0, .1, .3, d);
-        for(const z of [-1.4, .4, 2.0]) box(P, 0, .2, z, 1.7, .14, .7, "#e8c070"); sph(P, 0, 1.15, 2.7, .42, "#ffd24a", 1, 8); box(P, 0, 1.0, 3.05, .3, .15, .5, "#ff8a3a");
+        for(const z of [-1.4, .4, 2.0]) box(P, 0, .2, z, 1.7, .14, .7, "#e8c070"); sph(P, 0, .5, 3.6, .34, "#ffd24a", 1, 8); box(P, 0, .4, 3.95, .3, .15, .5, "#ff8a3a");   // ことりの あたま：まえの レールが みえる よう とおく ひくく
     }else if(sty === "shuttle"){ // コスモ・シャトル（カプセル）
         cyl(P, 0, -.1, 0, 1.2, 1.2, 4.6, c, 14, PI / 2); cyl(P, 0, .55, 0, 1.0, 1.0, 4.0, "#101a40", 12, PI / 2); box(P, 0, 1.2, 0, 1.6, .08, 3.4, "#7ad8ff"); sph(P, 0, .2, 2.3, 1.1, c, .7, 10); for(const s of [-1, 1]) box(P, s * 1.4, -.1, -1.8, .5, .12, 1.4, d, 0, 0, s * .4); seats(2, -.8, 1.6, "#2a3a6a");
     }else if(sty === "d4"){      // 4Dシート（AI学園）：2れつの ゆれる せき。 まえに モニターの フレーム
@@ -149,7 +149,7 @@ function build1(K, id){
       for(let i = 0; i < 5; i++) b(GL, e1 - 3 - i * 4.4, .07, XLANE, 1.4, .03, .5, "#7affb0");
     }
     // レールの トンネル（のりものが ふくらんで でていく／かえってくる）
-    for(const [t0, t1] of [[L1, L1 + 34], [L0 - 34, L0]]){ const tm = (t0 + t1) / 2, tl = t1 - t0; b(S, tm, 0, 2.2, tl, 3.8, .4, "#3a3a4a"); b(S, tm, 0, 5.8, tl, 3.8, .4, "#3a3a4a"); b(S, tm, 3.6, TZ, tl, .4, 3.6, "#2a2a36"); fl(tm, TZ, tl, 3.6, "#1a1a24", .0); for(let x = t0 + 3; x < t1; x += 6) b(GL, x, 3.4, TZ, .4, .1, .4, "#ffd24a"); }
+    for(const [t0, t1] of [[L1, L1 + 34], [L0 - 34, L0]]){ const tm = (t0 + t1) / 2, tl = t1 - t0; b(S, tm, 0, 2.2, tl, 3.8, .4, "#9a9ab8"); b(S, tm, 0, 5.8, tl, 3.8, .4, "#9a9ab8"); b(S, tm, 3.55, TZ, tl, .3, 3.6, "#e4e4f4"); fl(tm, TZ, tl, 3.6, "#7a7a92", .0); for(let x = t0 + 2; x < t1; x += 3){ b(GL, x, 3.4, TZ, .5, .1, .5, "#fff0c0"); b(GL, x, 1.3, 2.45, .12, .5, .1, "#ffd24a"); b(GL, x, 1.3, 5.55, .12, .5, .1, "#ffd24a"); } }   // トンネルは あかるく（くらく しない）
     // ささえの はしら（レールの そと）
     return {X0, S, GL};
 }
@@ -210,7 +210,7 @@ export const station = {
             if(!R.said.vd && pose(R).lx > W0 + 1.0){ R.said.vd = 1; g.sfx("door"); }
             if(R.u >= T.step - .2 && !R.said.door){ R.said.door = 1; g.sfx("door"); }
             if(R.u >= T.go - .1 && !R.said.go){ R.said.go = 1; g.sfx("start"); }
-            if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; try{ g.ui.fade(); }catch(_e){} }
+            if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1; }   // 発車で 暗転しない（そのまま のりものに すすむ）
             if(R.u >= T.end && !R.ended){ R.ended = true; finish(g, R); }
         }else{
             if(R.u >= T.stop && !R.said.stop){ R.said.stop = 1; g.sfx("bell"); g.sfx("door"); }
@@ -236,7 +236,7 @@ export const station = {
     dyn(g, R, D){
         const id = R.id, X0 = stnX(id), T = g.t, mode = R.mode, u = R.u, tl = timeline(mode, id), car = carX(R);
         // のりもの
-        D.push({m: "stn_v_" + id, x: X0 + car, y: .45, z: STZ + TZ, yaw: PI / 2});
+        D.push({m: "stn_v_" + id, x: X0 + car, y: .45, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: id === "aigaku" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
         if(STY[id] === "cart" || STY[id] === "train" || STY[id] === "seat"){ /* 連結は モデルに ふくむ */ }
         if(mode === "board"){ const lx = pose(R).lx; vestDyn(D, T, X0 + L0 - .3 - VEST.len, STZ + LANE, THEMES[id] && THEMES[id].acc, VOPEN(lx), true); }   // ホールから つづく つうろ
         // ひかり
@@ -291,7 +291,7 @@ function pose(R){
         else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = -.1 * (1 - e) - .05; }
         else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = TZ; y = EYE + STEP_UP * (1 - f * .5); yaw = lerp(-.1, PI / 2, f); pitch = -.1; }
         else if(u < T.sit){ const f = ease((u - T.face) / (T.sit - T.face)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 - .5 * f) + .0; y = EYE + STEP_UP * .5 * (1 - f); yaw = PI / 2; pitch = lerp(-.1, -.02, f); }
-        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = R.id === "aigaku" ? -.07 : -.02; if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
+        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = R.id === "aigaku" ? -.07 : (R.id === "splash" ? .03 : -.02); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
         y = Math.max(y, 1.05);
         lx = lx; return {lx, lz, y, yaw, pitch, fov};
     }
@@ -311,7 +311,9 @@ function pose(R){
 // おわり：ライドへ（のりばから ほんもののライドを はじめる）／ 公園へ（出口から そとへ）
 function finish(g, R){
     const a = R.a.orig, via = R.via, mode = R.mode;
-    g.endRide(false, true);
-    if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); }
+    const q0 = g.ui._quiet; g.ui._quiet = true;   // のりばから のりものへ：暗転しない
+    try{ g.endRide(false, true);
+    if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); } }finally{ g.ui._quiet = q0; }
+    if(mode === "board"){ /* done */ }
     else{ try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
 }
