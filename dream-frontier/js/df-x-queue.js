@@ -234,7 +234,7 @@ export const queue = {
         if(R.fx && t < R.walk - 4) fxDyn(D, g, R, T, QP, SH, s);
         if((R.show && !R.yar) || R.gx){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (R.gx || R.vx ? R.gtD - 3.0 : EXIT_SEC - 4.4)) / 2.2, 0, 1)), dx = QX + SH + DOOR_X + .45, zn = QZ + DOOR_Z - 1.17, zs = QZ + DOOR_Z + 1.17;
             D.push({m: "qx_doorleaf", x: dx, y: 0, z: zn, yaw: -Math.PI / 2 - op * 1.75}); D.push({m: "qx_doorleaf", x: dx, y: 0, z: zs, yaw: Math.PI / 2 + op * 1.75});
-            if(op > 0) D.push({s: "glow", x: dx + .3, y: 1.9, z: QZ + DOOR_Z, w: 2.6, h: 3.6, c: R.gx ? [.8, .7, 1] : [1, .88, .55], a: R.gx ? .08 + .14 * op : .15 + .45 * op}); }   /* ゴーストは まぶしく ならない よう よわく */
+            if(op > 0) D.push({s: "glow", x: dx + .3, y: 1.9, z: QZ + DOOR_Z, w: 2.6, h: 3.6, c: R.gx ? [.8, .7, 1] : [1, .88, .55], a: (R.gx ? .08 + .14 * op : .15 + .45 * op) * ((R.gx || R.vx) ? sst(.2, 3.2, dx - gxPose(R, exitT(R)).x) : 1)}); }   /* ゴーストは まぶしく ならない よう よわく */
         if(R.vx && exitT(R) >= 0) vestDyn(D, T, QX + SH + VEST.x0, QZ + DOOR_Z, THEMES[R.a.orig.id] && THEMES[R.a.orig.id].acc, 0, false);   // とびらの さきの つうろ（のりば がわと おなじ もの）
         if(R.gx && exitT(R) >= 0) ghostRoomDyn(g, D, [QX + SH + GQ.off, 0, QZ + DOOR_Z], R.gsea);   // とびらの さきの つうろと エレベーターの へや（そのまま あるいて はいる）
         if(R.show) R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0), SH + cam[0] + showShift(R), cam[2]);
