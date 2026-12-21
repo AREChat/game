@@ -226,7 +226,7 @@ export const splash = {
         R.shake = Math.max(0, R.shake - dt * .8); R.wet = Math.max(0, R.wet - dt * .06);
         if(g.hooks && g.hooks.ride) g.hooks.ride({v: clamp(q.v / 18, 0, 1), music: clamp(q.v / 18, 0, 1)});
         // ---- ゴール ----
-        if(t >= Z.total - .2 && !R.fin){ R.fin = 1; R.finT = t; { const bonus = Math.min(30, Math.floor(R.likes / 5)); g.sv.coins += 20 + bonus; g.ui.toast("🎉 ゴール！ ごらんいただき ありがとう！ +" + (20 + bonus) + "円　❤ " + R.likes + "こ", 4600); } g.sfx("gold"); }
+        if(t >= Z.total - .2 && !R.fin){ R.fin = 1; R.finT = t; { const bonus = Math.min(30, Math.floor(R.likes / 5)); g.sv.coins += 20 + bonus; g.ui.toast("🎉 ゴール！ ごらんいただき ありがとう！　❤ " + R.likes + "こ", 4600); } g.sfx("gold"); }
         if(R.fin && t - R.finT > 2.0) g.endRide(true, true);
         // ---- がめん ----
         const h = R.h, set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };

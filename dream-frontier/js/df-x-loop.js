@@ -69,7 +69,7 @@ export const loop = {
         if(R.auto && R.t > wait && R.t - R.lastBanzai > 6 && !R.fin && (R.up < -.5 || R.s > T.total - 40)){ R.banzai++; R.lastBanzai = R.t; R.pose = 1.3; }
         if(!R.fin && s >= T.total - .6){
             R.fin = 1; R.win = true; R.finT = R.t; const bonus = (R.banzai >= 3 ? 20 : 0) + (R.rings >= RING_S.length ? 20 : 0); g.sv.coins += bonus; g.sv.best_loop = Math.max(g.sv.best_loop || 0, Math.round(R.inv * 10) / 10);
-            g.ui.toast("🎢 おつかれさま！ リング " + R.rings + "/" + RING_S.length + "　さかさま " + R.inv.toFixed(1) + "秒　ばんざい " + R.banzai + "かい" + (bonus ? "  ボーナス +" + bonus + "円" : ""), 6200); g.sfx("gold");
+            g.ui.toast("🎢 おつかれさま！ リング " + R.rings + "/" + RING_S.length + "　さかさま " + R.inv.toFixed(1) + "秒　ばんざい " + R.banzai + "かい" + "", 6200); g.sfx("gold");
         }
         if(R.fin && R.t - R.finT > 3.2) g.endRide(true, true);   // ゴール（のりばに ついた）あと 3.2びょう で おりる 場面へ
         R.camShake = clamp(R.v / 30, 0, 1); updateHud(R);

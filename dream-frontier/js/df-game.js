@@ -120,7 +120,7 @@ export class Game{
         this.sv.coins -= TICKET_COST; f[id] = true; this.ui.toast("🎫 時短チケットを つかったよ（-" + yen(TICKET_COST) + "）　このアトラクションは 2回目から無料！", 2600); this.sfx("ok"); this.save(); return true;
     }
     grantUnlimited(){
-        const first = !this.sv.unl; this.sv.unl = true; this.sv.done = true; if(first) this.sv.coins += 1000000; this.save(); this.ui.toast(first ? "🎉 全制覇！ 100万円ゲット！ 時短チケットが つかえるよ（1回目だけ 10万円・2回目から無料）" : "♾ むせいげん！", 5200); this.sfx("stamp");
+        const first = !this.sv.unl; this.sv.unl = true; this.sv.done = true; if(first) this.sv.coins += 1000000; this.save(); this.ui.toast(first ? "🎉 全制覇！ 時短チケットが つかえるよ" : "♾ むせいげん！", 5200); this.sfx("stamp");
     }
     emit(ev, d){ try{ this.hooks.emit && this.hooks.emit(ev, d); }catch(e){} }
 
@@ -318,7 +318,7 @@ export class Game{
         /* 2026-12-21：☑は 1びょう のれば つく。「スタンプ ゲット」の ひょうじ・おとは だす 必要なし（しずかに つける） */ this.emit("stamp", {id, count: c, coins: this.sv.coins});
         try{ if(window.DfStats) window.DfStats.record({id, area: a ? a.area : "", coin, count: c}); }catch(_e){}
         if(c >= STAMPS.length && !this.sv.unl){   // 全制覇：ふんすいへ いくと「むせいげん」に なる
-            this.ui.toast("🎉 全部 ☑！ 噴水の前へ行こう（100万円もらえて、時短チケットが つかえるよ）", 5200);
+            this.ui.toast("🎉 全部 ☑！ 噴水の前へ行こう", 5200);
             if(this.auto.on) this.auto.certPending = true; }
         this.save(); return true;
     }
@@ -371,16 +371,16 @@ export class Game{
         this.yaw = Math.atan2(this.x - (a.c ? a.c[0] : this.x), this.z - (a.c ? a.c[1] : this.z)) || Math.PI; this.yaw = Math.PI; this.pitch = 0; this.lookYaw = this.lookPitch = 0;
         if(this.auto.on && a.kind !== "queue"){ if(ok){ this.auto.wait = 2.4; this.auto.tgt = null; } else this.setAuto(false); }   // おりたら つぎへ（じぶんで おりたときは オートを とめる）
         if(ok){
-            { const W = this._wk; if(W && a.kind !== "queue" && W.q && !W.skip && W.id === ((R.via && R.via.id) || a.id)){ this._wk = null; this.sv.coins += FULL_BONUS; setTimeout(() => { try{ this.ui.toast("🎁 ぜんぶスキップせずに 楽しめたね！ ごほうび " + yen(FULL_BONUS) + "！", 3600); this.sfx("ok"); }catch(_e){} }, 1400); } }
+            { const W = this._wk; if(W && a.kind !== "queue" && W.q && !W.skip && W.id === ((R.via && R.via.id) || a.id)){ this._wk = null; this.sv.coins += FULL_BONUS; /* 2026-12-21：おかねの ひょうじは なし */ } }
             if(a.kind === "coaster"){
                 if(a.pass){
                     const sc = R.score, rank = (a.rank || []).filter((q) => sc >= q).length, nm = ["", "ブロンズ", "シルバー", "ゴールド"][rank] || "";
                     this.sv["best_" + a.id] = Math.max(this.sv["best_" + a.id] || 0, sc);
-                    if(sc >= a.pass){ this.ui.toast("スコア " + sc + "！ " + nm + "ランク！  （ヒット " + R.hits + "こ）", 4200); this.stamp(a.id); if(rank >= 3){ this.sv.coins += 40; this.ui.toast("ゴールドランク ボーナス +40円"); } }
+                    if(sc >= a.pass){ this.ui.toast("スコア " + sc + "！ " + nm + "ランク！  （ヒット " + R.hits + "こ）", 4200); this.stamp(a.id); if(rank >= 3){ this.sv.coins += 40; this.ui.toast("ゴールドランク！"); } }
                     else this.ui.toast("スコア " + sc + "！ " + (this.sv.stamps[a.id] ? "もういちど ちょうせん して、ランクを あげよう！" : "あと " + (a.pass - sc) + "てんで ランクイン！"), 4800);
                 } else this.stamp(a.id);
             }
-            else if(a.kind === "shoot"){ this.sv.shoot = Math.max(this.sv.shoot, R.hits); if(R.hits >= 8){ this.ui.toast("ヒット " + R.hits + "こ！ すごい うで まえ！"); this.stamp(a.id); if(R.hits >= 14){ this.sv.coins += 50; this.ui.toast("ぜんぶ ちかく あてた！ ボーナス +50円"); } } else this.ui.toast("ヒット " + R.hits + "こ…（8こ いじょうで スタンプ）"); }
+            else if(a.kind === "shoot"){ this.sv.shoot = Math.max(this.sv.shoot, R.hits); if(R.hits >= 8){ this.ui.toast("ヒット " + R.hits + "こ！ すごい うで まえ！"); this.stamp(a.id); if(R.hits >= 14){ this.sv.coins += 50; this.ui.toast("ぜんぶ ちかく あてた！"); } } else this.ui.toast("ヒット " + R.hits + "こ…（8こ いじょうで スタンプ）"); }
             else this.stamp(a.id);
             if(R.via) this.stamp(R.via.id);   // ランダムコースターで のれたら、そのスタンプも もらえる
         } else if(!quiet) this.ui.toast("乗り物から おりた。");

@@ -152,7 +152,7 @@ export const queue = {
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "", "right:12px;bottom:calc(25% + 12px);width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
         const tk = () => { if(R.skipReq || R.fin || R.skipWait) return; if(R.show && R.t < R.walk){ if(g.useTicket(() => !R.fin && R.t < R.walk - 1)) R.skipWait = true; } else if(g.useTicket(() => !R.fin && R.t < R.secs - 1)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false});
         for(const k of ["top", "hint", "skip"]) r.appendChild(R.h[k]);
-        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + fmtWait(R.w) + "（" + m + "）" + "。本当にその時間並ぶよ（全部スキップしないで楽しむと5万円もらえるよ！ ⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
+        const [m] = mood(R.w); g.ui.toast("⏱ 今の待ち時間：約 " + fmtWait(R.w) + "（" + m + "）" + "。本当にその時間並ぶよ（⏩ボタンで待ち時間・プレーショーを飛ばせるよ）", 4600);
         R.skipWait = false; R.tk = g.skipTag();
         R.fx = fxState(R.id, QP, R.s0, R.yar ? null : -18); R.bq = 0;
         { const L = (PA_LINES[R.id] || []).filter((q) => R.show || !/プレーショー/.test(q[2])), W = R.walk, cnt = Math.min(L.length, Math.floor((W - 20) / 55)); R.pa = []; R.paI = 0;   // アナウンス：まち時間の ながさに あわせて、さいごまで ほぼ 一定の あいだを あけて ながす
@@ -178,7 +178,7 @@ export const queue = {
             if(!R.exInit){ R.exInit = 1; stopVoices(R); capHide(); g.ui.toast("🚪 のりばへの とびらへ あるいて いくよ", 3000); }
             if(!R.exDoor && ex >= EXIT_SEC - 4.2){ R.exDoor = 1; g.sfx("door"); }
             if(!R.exFade && ex >= EXIT_SEC - .9){ R.exFade = 1; try{ g.ui.fade(); }catch(_e){} } }
-        if(fast || t >= R.secs + exSec){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
+        if(fast || t >= R.secs + exSec){ if(!R.fin){ R.fin = 1; if(R.id === "cheese") g._qDone = true; if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g._qIntro = R.show && !fast && R.t >= R.walk + 8 ? a.id : null; g.endRide(false, true); g._noQueue = true; g.board(a); } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
         set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.show && t >= R.secs && !R.yar ? "🚪 のりばへ　" : R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
     },
