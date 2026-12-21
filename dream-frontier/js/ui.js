@@ -89,5 +89,5 @@ export class UI{
     gfx(o){ const e = this.el.gfx; if(!e) return; const f = o ? Math.round(o.fade * 50) / 50 : 0, v = o ? Math.round(o.vig * 50) / 50 : 0, k = f + "," + v; if(k === this.gfxKey) return; this.gfxKey = k;
         e.style.background = (f || v) ? "radial-gradient(ellipse at 50% 50%, rgba(0,0,0," + f + ") 0%, rgba(0,0,0," + f + ") " + Math.round(62 - v * 40) + "%, rgba(0,0,0," + Math.max(f, v) + ") 100%)" : "none"; }
     rideEnd(){ this.gfx(null); document.body.classList.remove("riding"); this.el.ride.classList.remove("on"); this.el.frame.className = ""; this.fade(); }
-    fade(){ const f = this.el.fade; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+    fade(){ if(this._quiet) return; const f = this.el.fade; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
 }

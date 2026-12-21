@@ -9,15 +9,17 @@ import {TL} from "./df-x-thrill-lines.js";
 import {ghostSeason, SEASONS, applySeason} from "./df-ghost.js";
 import {festPer, FEST} from "./df-x-season-fest.js";
 import {ghostTour} from "./df-x-ghostour.js";
+import {QS_LINES} from "./df-qth-lines.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const GP = [5200, 0, 5200];                 // ぶたいの ばしょ（とおい ところ）
 const RAD = 4.6;                                    // へやの はんけい
+//  2026-12-21：まちれつの あとの プレーショーを なくし、せりふを エレベーターに うつした（qs_ghost_2〜7）。 エレベーターを ゆっくり ながく おりる
 export const SEQ = {
-    normal: ["gh_00", "gh_01", "gh_02", "gh_03", "gh_04", "gh_05", "gh_06", "gh_08", "gh_09", "gh_07"],
-    halloween: ["gh_00", "gh_H0", "gh_01", "gh_02", "gh_03", "gh_H1", "gh_04", "gh_05", "gh_06", "gh_08", "gh_09", "gh_07"],
-    christmas: ["gh_00", "gh_C0", "gh_01", "gh_02", "gh_03", "gh_C1", "gh_04", "gh_05", "gh_06", "gh_08", "gh_09", "gh_07"]
+    normal: ["gh_00", "gh_01", "qs_ghost_2", "gh_02", "qs_ghost_3", "gh_03", "qs_ghost_4", "gh_04", "qs_ghost_5", "qs_ghost_6", "qs_ghost_7", "gh_05", "gh_06", "gh_08", "gh_09", "gh_07"],
+    halloween: ["gh_00", "gh_H0", "gh_01", "qs_ghost_2", "gh_02", "qs_ghost_3", "gh_03", "gh_H1", "qs_ghost_4", "gh_04", "qs_ghost_5", "qs_ghost_6", "qs_ghost_7", "gh_05", "gh_06", "gh_08", "gh_09", "gh_07"],
+    christmas: ["gh_00", "gh_C0", "gh_01", "qs_ghost_2", "gh_02", "qs_ghost_3", "gh_03", "gh_C1", "qs_ghost_4", "gh_04", "qs_ghost_5", "qs_ghost_6", "qs_ghost_7", "gh_05", "gh_06", "gh_08", "gh_09", "gh_07"]
 };
-const LINE = (k) => TL[k] || ["ghost", "", 3];
+const LINE = (k) => { const m = /^qs_ghost_(\d)$/.exec(k); if(m){ const l = QS_LINES.ghost.lines[+m[1] - 1]; return [l[2], l[3], l[4]]; } return TL[k] || ["ghost", "", 3]; };
 const laneIdle = () => { const v = voiceState(); return !v.cur && v.queued.length === 0; };
 const rs = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const glow = (D, x, y, z, w, c, a, h) => D.push({s: "glow", x, y, z, w, h: h || w, c, a});
@@ -68,7 +70,7 @@ export const ghostPre = {
         R.h.skip = el("div", "xbtn xsk", "⏩ プレーショーをスキップ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto");
         { const tk = () => { if(!R.skipReq && g.useTicket(() => R.preshow && !R.xmEnd && !R.skipReq)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
         r.appendChild(R.h.top); r.appendChild(R.h.hint); r.appendChild(R.h.fl); r.appendChild(R.h.skip);
-        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
+        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 50%,rgba(10,0,20,.6) 100%)"; r.appendChild(vg);
         g.lookYaw = 0; g.lookPitch = 0;
         g.ui.toast(SEASONS[R.sea].ic + " " + (R.sea === "normal" ? "ゴースト・ギャラリーへ ようこそ" : R.th.name + "の ゴースト・ギャラリー") + "…", 3600);
@@ -76,20 +78,23 @@ export const ghostPre = {
     update(g, R, dt, inp){
         const T = R.t, P = R.pre;
         // ---- ナレーションを とばす（時短チケット）：声を とめて、そのまま 10の おへやの ツアーへ ----
-        if(R.skipReq && !R.xmEnd){ R.skipReq = false; R.xmEnd = true; stopVoices(R); capHide(); g.sfx("door"); fxFlashSoft(.5, "#cfe4ff"); endPre(g, R); return; }
+        if(R.skipReq && !R.xmEnd){ R.skipReq = false; R.xmEnd = true; stopVoices(R); capHide(); g.sfx("door"); endPre(g, R); return; }
         if(!laneIdle()) R.tl = T;
         // ---- 声を じゅんばんに ----
         if(T > 1.0 && R.si < R.seq.length && T > R.tl + .4 && laneIdle() && T >= gate(R, R.seq[R.si])){
             const k = R.seq[R.si++], L = LINE(k); R.st[k] = T; speak(g, R, k, L[0], L[1], L[2], false, {keep: true});
             if(k === "gh_01"){ g.sfx("door"); }
             if(k === "gh_03"){ g.sfx("boo"); }
-            if(k === "gh_05"){ g.sfx("rumble"); R.flick = 1; }
+            if(k === "gh_05"){ g.sfx("rumble"); }
             if(k === "gh_06"){ g.sfx("door"); g.sfx("bell"); }
             if(k === "gh_07"){ g.sfx("sparkle"); }
             if(k === "gh_00"){ g.sfx("bell"); }
         }
         const s1 = R.st.gh_01, s5 = R.st.gh_05, s6 = R.st.gh_06, s7 = R.st.gh_07;
-        P.stretch = s1 === undefined ? 0 : ease((T - s1) / 14); P.dark = s5 === undefined ? 0 : ease((T - s5) / 1.6) * (1 - ease((T - (s6 === undefined ? 1e9 : s6)) / 1.2) * .85);
+        {   // エレベーターが おりる すすみぐあい：せりふ（gh_01 〜 gh_05 の まえ）の すすみに あわせて ゆっくり（せりふが ながく なっても ずれない）
+            const i1 = R.seq.indexOf("gh_01"), i5 = R.seq.indexOf("gh_05"), span = Math.max(1, i5 - i1); let raw = 0;
+            if(s1 !== undefined){ const started = R.si - i1, lk = R.seq[Math.max(0, R.si - 1)], part = clamp((T - (R.st[lk] === undefined ? T : R.st[lk])) / Math.max(1, LINE(lk)[2]), 0, 1); raw = clamp((started - 1 + part) / span, 0, 1); }
+            R.strT = Math.max(R.strT || 0, raw); R.strV = (R.strV || 0) + (R.strT - (R.strV || 0)) * Math.min(1, dt * 2.5); P.stretch = s1 === undefined ? 0 : R.strV > .995 ? 1 : R.strV; } P.dark = s5 === undefined ? 0 : ease((T - s5) / 1.6) * (1 - ease((T - (s6 === undefined ? 1e9 : s6)) / 1.2) * .85);
         P.door = s6 === undefined ? 0 : ease((T - s6 - .8) / 2.4);
         { const b = s6 === undefined ? 1e9 : s6; P.walk = clamp((T - b - W0) / WD, 0, 1); P.step2 = clamp((T - b - W0 - WD) / STP, 0, 1); P.bar = clamp((T - b - BAR0) / 1.3, 0, 1); }
         P.dep = s7 === undefined ? 0 : clamp((T - s7 - 1.5) / DEP, 0, 1);
@@ -97,11 +102,10 @@ export const ghostPre = {
                 if(P.step2 > .5 && !R.F.sit){ R.F.sit = 1; g.sfx("clack"); }
                 if(P.bar > .75 && !R.F.bar){ R.F.bar = 1; g.sfx("clack"); g.sfx("bell"); }
                 if(P.dep > .02 && !R.F.dep){ R.F.dep = 1; g.sfx("belt"); }
-                if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); fxFlashSoft(.3, "#cfe4ff"); }
+                if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); }
         // ---- まくの ふぇーど ----
-        let b = T < .6 ? 1 - T / .6 : 0;
-        if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .7 : 0);
-        if(P.dark > .02) b = Math.max(b, P.dark * .88 * (Math.random() < .08 ? .4 : 1));
+        let b = 0;   // ちかちか しない（くらく なるのは ゆっくり）
+        if(P.dark > .02) b = Math.max(b, P.dark * .6);
         const fin = s7 !== undefined ? T - s7 - 1.5 - DEP : -1;
         if(P.dep > .72) b = Math.max(b, clamp((P.dep - .72) / .28, 0, 1));
         R.h.blk.style.opacity = String(b);
@@ -127,7 +131,6 @@ export const ghostPre = {
 // まえぶたいが おわって、 ほんとうの のりものへ（このまま ふつうの ライドに なる）
 function endPre(g, R){
     ghostPre.end(g, R); R.xm = ghostTour; R.A = undefined; R.t = 0; R.s = 0; R.preshow = false; R.pre = null; R.cap = null; g.lookYaw = 0; g.lookPitch = 0;
-    try{ g.ui.fade && g.ui.fade(); }catch(_e){}
     g.sfx("start");
     ghostTour.init(g, R, R.a);   // ここから 10の おへやを めぐる 5ふんの ツアー
 }
