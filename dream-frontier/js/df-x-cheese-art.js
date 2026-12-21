@@ -174,6 +174,7 @@ export function propFree(x, z, r){
     return true;
 }
 // ---- ステージ（キュー会場 ＋ 8つの へや ＋ みち）----
+export const RAIL_SKIP = [];   // [はじめ, おわり]（レールの きょり）：ここは うごく レール（三つの扉の ひろま）で かくので かためない
 export function buildStage(K, P, X){
     const {box, cyl, sph, pln} = K.h, L = K.mk("cheese", {tex: "tile", cloudA: .8, glowTint: [.7, .7, .7, .7]}), S = L.solid, G = L.ground, GL = L.glow;
     FOOT.length = 0; ZONES_X = [];
@@ -357,14 +358,16 @@ export function buildStage(K, P, X){
             for(let q = 0; q < 11; q++) for(const sz of [-1, 1]) sp(GL, -37 - q * 2, .62, sz * 2.4, .16, "#fff0b0", 1, 5);
         }
     });
-    // === ライドの レール（ふたすじ ＋ まくらぎ）===
-    { const step = 2.4, n = Math.floor(P.total / step), cx6 = SCN[6].cx, cx8 = SCN[8].cx, cx10 = SCN[12].cx;
+    // === ライドの レール（ふたすじ ＋ まくらぎ）===  2026-12-21：どの エリアにも ぜんぶ レールを しく（レールの ない ところは ない）。 たかい ところは ささえの はしらで 支える
+    //   空を とぶ エリアは「つりばし」と「ふわふわ ふうせんの そら」だけ（そらは 通る ところに きらきらの 足場が でる）。 ほかは じめんから はしらで 高架に する
+    { const step = 2.4, n = Math.floor(P.total / step), NOPIL = [3, 5, 9, 10, 12].map((q) => SCN[q].cx);   // はしらを たてない へや：つりばし・トロッコ（高架あり）・ほしぞら・おかし（高架あり）・そら（足場）
         for(let i = 0; i < n; i++){ const s0 = i * step, A = P.at(s0), B = P.at(s0 + step), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), c = Math.cos(yaw), sn = Math.sin(yaw), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .05, pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2]));
-            { const lx6 = mx - SX - cx6; if(lx6 < 34 && lx6 > -36 && Math.abs(mz - SZ - HALL.zb) < 40) continue; }
-            { const l8 = mx - SX - cx8, l10 = mx - SX - cx10; if((l8 < 50 && l8 > -50 || l10 < 50 && l10 > -50) && Math.abs(mz - SZ - HALL.zb) < 40) continue; }   // まわしぐるま（ガラスの とおり）と ふうせんの そら（レールが ない）   // フォンデュの かわの なかは レールが ない（チーズの ながれに のって すべる）
-            if(my > 4.5) continue;   // 2026-12-20：そらを とぶ ところ（たかさ 4.5 より うえ）は レールを おかない
-            for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
-            if(i % 1 === 0) box(S, mx, my + .02, mz, 2.6, .1, .3, "#6a4a2a", yaw); } }
+            if(RAIL_SKIP.some((q) => s0 + step > q[0] && s0 < q[1])) continue;
+            const yo = Math.abs(mx - SX - SCN[6].cx) < 50 ? .24 : 0;   // フォンデュの かわ：ながれの うえに レールが のるように すこし もちあげる
+            for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1 + yo, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
+            box(S, mx, my + .02 + yo, mz, 2.6, .1, .3, "#6a4a2a", yaw);
+            // 高架：1.2m より たかい ところは 下に はこげた ささえ（はしら・よこばり）。 そらの へやと つりばしの へやは なし
+            if(my > 1.2 && !NOPIL.some((q) => Math.abs(mx - SX - q) < 50) && (i % 2 === 0)){ box(S, mx, 0, mz, .6, my - .25, .6, "#7a6a5a"); box(S, mx, my - .3, mz, 2.4, .28, Ln * 1.9, "#8a7a6a", yaw, -pit); } } }
 }
 
 // ---- 公園の ならび場（入口）：いせきの ゲート、さく、かんばん、のりば ----

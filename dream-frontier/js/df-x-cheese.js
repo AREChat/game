@@ -11,10 +11,10 @@ import {beatFx} from "./df-x-cheese-beat.js";
 import {aheadDynTimed, behindDynTimed, aheadCount, behindCount, AHEAD_DT} from "./df-ahead.js";
 import {waitMinutes, started, record, fmtWait} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
-import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER, ROOM_LAYERS} from "./df-x-cheese-art.js";
+import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, RAIL_SKIP, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER, ROOM_LAYERS} from "./df-x-cheese-art.js";
 import {STAGE_LAYERS} from "./df-stages.js";
 import {buildExit, xitPose, xitDyn, xitFx, XIT_END} from "./df-x-cheese-exit.js";
-import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10} from "./df-x-cheese-plus.js";
+import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10, doorTilt, doorBump, DOOR_G} from "./df-x-cheese-plus.js";
 import {LG} from "./df-x-cheese-plusart.js";
 import {ZONES} from "./df-data.js";
 import {kitState, kitEvents, kitFx, kitGags, makeLinks, setLinks, exitBack, exitPsi} from "./df-x-cheese-kits.js";
@@ -81,7 +81,7 @@ function events(R){
     at(3, 3, "s4a"); at(3, 9.4, "s4m"); at(3, 14.6, "s4p"); at(3, 18.35, "s4b"); at(3, 19.7, "s4c"); at(3, 22.3, "s4d"); at(3, 25.2, "s4e"); at(3, 28.8, "ouch");
     at(4, 3, "s5a"); at(4, 15.6, "st" + ((R && R.st) | 0)); at(4, 21.1, REAC[statKind(R)][0]); at(4, 23.4, REAC[statKind(R)][1]); at(4, 26.7, "s5p"); at(4, 30.2, "s5b");
     at(5, 4, "s6u"); at(5, 13, "s6t"); at(5, 24.35, "s6a"); at(5, 33.9, "s6n");
-    at(6, 3, "s7a"); at(6, 7.5, "s7c"); at(6, 12.2, "s7d"); at(6, 15.3, "s7e"); at(6, 17.7, "s7b"); at(6, 24.5, "s7f");
+    at(6, 3, "s7a"); at(6, 7.0, "s7c"); at(6, 12.4, "s7d"); at(6, 15.3, "s7e"); at(6, 17.7, "s7b"); at(6, 24.5, "s7f");
     const rc = REACT[((R && R.pho) || 0) % REACT.length], fl8 = flashAt8();
     const t1 = T8.count + (LINES.s8q || [0, 0, 1.3])[2] + .35, t2 = t1 + LINES[rc[0]][2] + .35, tc = Math.max(30.6, t2 + LINES[rc[1]][2] + .4);   // しゃしんの ばめんは なくなった：「ばんざーい」の あとに ふたりの ひとこと
     plusEvents(R, at); kitEvents(R, at);   // あたらしい へや（7〜12・14〜23）
@@ -94,10 +94,10 @@ export const schedule = (R) => { ensure(); return events(R).map((e) => ({t: e[0]
 
 // ---------- モジュール ----------
 export const cheese = {
-    build(K){ layoutRooms(null); RP = null; ensure(); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); buildExit(K, ROOM_LAYERS, STAGE_LAYERS); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
+    build(K){ layoutRooms(null); RP = null; ensure(); RAIL_SKIP.length = 0; RAIL_SKIP.push([sAt(7, P7.hold0) - 2.6, sAt(7, P7.hold0) + DOOR_G.end + 2.6]); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); buildExit(K, ROOM_LAYERS, STAGE_LAYERS); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
-        seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = pickN(g, "_chDr", "chDr", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
+        seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = 2; R.dc = pickN(g, "_chDc", "chDc", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0 || g._qDone; g._qDone = false;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheesepre" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
@@ -346,7 +346,10 @@ function rideState(R, t){
     if(k >= 0 && k < 14) psi += exitPsi(k, u, SCN[k].d);   // つぎの へやが「バックで はいる」ときは、おわりで くるっと うしろむきに（つなぎめで とつぜん バックに ならない）
     psi += R.steer || 0;      // プレイヤーが まわした ハンドル（じゆうに なんしゅうでも）
     if(isNorm(k)) kick = Math.max(kick, variKick(u * SCN[k].dr / SCN[k].d));   // しかけの どっきりの ゆれ
-    return {k, u, tau, s, x: c[0], y: c[1] + yOff, z: c[2], yaw, yaw2, pitch, psi, roll, fov, yOff, v, shake: shake || kick > .05, rt, lk, kick, bk};
+    // 2026-12-21：三つの扉の ひろま：レールが えらばれた 扉の ほうへ かたむく。 ジープも レールに そって よこへ（まえ・うしろの 車も おなじ レール）
+    let lat7 = 0, dy7 = 0;
+    if(k >= 0 && (LG[k] || k) === 7){ const uO = R.V && R.V.k === k ? R.V.u : u, rr = s - sAt(k, P7.hold0), Lt = doorTilt(R, uO); lat7 = Lt * doorBump(rr); dy7 = -Math.atan(Lt * (doorBump(rr + .5) - doorBump(rr - .5))); }
+    return {k, u, tau, s, x: c[0] - Math.cos(yaw) * lat7, y: c[1] + yOff, z: c[2] + Math.sin(yaw) * lat7, yaw: yaw + dy7, yaw2: yaw2 + dy7, pitch, psi, roll, fov, yOff, v, shake: shake || kick > .05, rt, lk, kick, bk, lat: lat7};
 }
 
 // ---------- 場面0：バックで ぶつかって、おおきな チーズに おいかけられる ----------

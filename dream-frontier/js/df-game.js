@@ -91,7 +91,7 @@ export class Game{
         this.sv = this.load(); this.t = 0; this.mode = "walk"; this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.pitch = 0; this.fov = 70;
         this.eyeH = 1.65; this.bob = 0; this.ride = null; this.lookYaw = 0; this.lookPitch = 0; this.near = null; this.watch = 0; this.paths = {}; this.msgT = 0; this.shake = 0; this.fx = [];
         for(const a of ATTRACTIONS) if(a.kind === "track") { const p = pathOf(a); let pk = 0, py = -1; for(let i = 0; i < p.pts.length; i++) if(p.pts[i][1] > py){ py = p.pts[i][1]; pk = i; } p.peak = p.len[pk]; this.paths[a.id] = p; }
-        this.guests = Array.from({length: 6}, (_, i) => ({m: "guest" + i, r: 6 + i * 2.6, a: i * 1.1, w: (i % 2 ? 1 : -1) * (.07 + i * .01), y: 0}));
+        this.guests = Array.from({length: 6}, (_, i) => ({m: "guest" + i, r: 5 + i * 1.7, a: i * 1.1, w: (i % 2 ? 1 : -1) * (.07 + i * .01), y: 0}));
         this.cut = null; this.entry = null;
         // 毎日さいしょは ゲートの そと から：荷物検査 → 入園ゲート → パークへ（2026-12-10）。きょう もう 入園ずみなら、ぜんかいの ばしょから つづき
         if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = EZ(60); this.yaw = 0; this.pitch = .15; this.entry = {st: 0}; }
@@ -471,7 +471,7 @@ export class Game{
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
         if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 1 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);
-        if(inp.esc || inp.act2){ return this.endRide(false); }
+        if(inp.esc || inp.act2){ const wasQ = R.a.kind === "queue"; const r0 = this.endRide(false); if(wasQ && this.auto.on) this.setAuto(false); return r0; }   // キューを じぶんで やめたら オートも とめる（また すぐ ならびなおさない）
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
         const free = (R.a.kind === "shoot") || !!(R.A && R.A.shoot);
         if(!free && !inp.looking){ this.lookYaw *= Math.pow(.4, dt); this.lookPitch *= Math.pow(.4, dt); }

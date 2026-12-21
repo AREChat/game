@@ -28,6 +28,8 @@ export function plusModels(K){
         else if(sym === 1){ sph(P, DOOR_W / 2, 4.8, .36, 1.7, "#ffd23a", 1, 10); sph(P, DOOR_W / 2, 4.8, .5, 1.1, "#fff0a0", 1, 10); }
         else { sph(P, DOOR_W / 2, 4.8, .36, 1.7, "#fffbe8", 1, 10); sph(P, DOOR_W / 2 + .75, 4.95, .5, 1.45, col, 1, 10); } };
     leaf(0, "#ff7a9a", 0); leaf(1, "#ffb83a", 1); leaf(2, "#5ab8ff", 2);
+    { const P = M("ch_foot"); box(P, 0, 0, 0, 3.6, .13, 1.3, "#d6f2ff"); box(P, 0, .13, 0, 3.0, .03, .9, "#ffffff"); box(P, -1.9, .02, 0, .14, .1, 1.3, "#ffe27a"); box(P, 1.9, .02, 0, .14, .1, 1.3, "#ffe27a"); }   // きらきらの 足場（そらの へやで レールの したに でる）
+    { const P = M("ch_railseg"); for(const sd of [-1.02, 1.02]) box(P, sd, .1, 0, .12, .12, 1.32, "#c8c8d8"); box(P, 0, .02, 0, 2.6, .1, .3, "#6a4a2a"); }   // 2026-12-21：うごく レール（かたむく レール）の 1ぶぶん（ながさ 1.2m）
     { const P = M("ch_dframe"); for(const sx of [-1, 1]) box(P, sx * (DOOR_W / 2 + .5), 0, 0, 1.0, DOOR_H + 1.4, 1.1, "#c9a23a"); box(P, 0, DOOR_H, 0, DOOR_W + 2.4, 1.4, 1.1, "#c9a23a"); box(P, 0, DOOR_H + 1.3, 0, DOOR_W + 3, .5, 1.3, "#ffe27a"); box(P, 0, -.05, 0, DOOR_W + 1.6, .1, 1.2, "#6a4a2a"); sph(P, 0, DOOR_H + 2.2, 0, .6, "#fff0b0", 1, 6); }
     { const P = M("ch_dwallp"); box(P, 0, 0, 0, 9, 11.4, .9, "#8a5aa0"); box(P, 0, 0, .46, 8.4, .8, .1, "#ffd23a"); box(P, 0, 10.6, .46, 8.4, .6, .1, "#ffd23a"); for(let i = 0; i < 3; i++) box(P, -3 + i * 3, 2.2, .5, 2.2, 6, .08, "#a876c0"); }
     { const P = M("ch_fall"); box(P, 0, 0, 0, DOOR_W - .8, DOOR_H - .6, .5, "#ffd23a"); for(let i = 0; i < 5; i++) box(P, -2 + i, 0, .3, .32, DOOR_H - 1.4, .06, "#fff0a0"); box(P, 0, 0, .2, DOOR_W + .4, .6, 1.6, "#ffe27a"); }
