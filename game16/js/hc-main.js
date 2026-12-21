@@ -94,6 +94,7 @@ function enterIsland(){
   const d = new Date().toDateString(); try{ if(localStorage.getItem("g16_daily") !== d){ localStorage.setItem("g16_daily", d); if(S.heroes.length){ S.gold += 30; U.toast("🎁 " + X("きょうの ボーナス コイン +30", "Daily bonus coins +30", "今日奖励金币 +30", "오늘의 보너스 코인 +30")); A.sfx("coin"); paintTop(); save(); } } }catch(_e){}
 }
 function startGame(){
+  if(!W){ U.toast(X("この 端末では 3D 表示が 使えません。", "3D is not available on this device.", "此设备无法显示3D。", "이 기기에서는 3D를 표시할 수 없어요.")); return; }   // WebGL が ない ときは タイトルに のこる（まっさらな 画面で 止まらない）
   A.unlock(); A.sfx("ok");
   if(!S.heroes.length){ setScr("maker"); $("title").hidden = true; startMakerFlow(null); }
   else enterIsland();

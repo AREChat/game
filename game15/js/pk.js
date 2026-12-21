@@ -204,7 +204,7 @@
         music.forEach(function(e){ e.t = (e.t - G.shift) / rate; });
         if(cfg.metro){ var nb = Math.ceil((s.bars * bar / rate) / G.bs); for(var q = 0; q < nb; q++) music.push({t: q * G.bs, k: "click", v: q % 4 === 0 ? 1 : 0, d: .04}); music.sort(function(x, y){ return x.t - y.t; }); }
         G.notes = chart; G.music = music; G.mi = 0; G.ni = 0; G.score = 0; G.combo = 0; G.maxCombo = 0; G.g = 0; G.o = 0; G.m = 0; G.roll = 0; G.balloons = 0; G.gauge = 0; G.fx = []; G.fly = []; G.fw = []; G.gh = []; G.errs = []; G.lastGh = -1; G.lastBeat = -1;
-        G.ended = false; G.paused = false; G.running = false; G.jT = -9; G.comboT = -9; G.sadT = -9; G.soulT = -9;
+        G.ended = false; G.paused = false; G.running = false; G.jT = -9; G.comboT = -9; G.sadT = -9; G.soulT = -9; paintHud();
         var cnt = G.notes.filter(function(n){ return n.type !== "r" && n.type !== "R" && n.type !== "b"; }).length; G.total = Math.max(1, cnt);
         G.gainG = 100 / G.total * 1.45; G.gainO = G.gainG * 0.5; G.loss = 100 / G.total * 2.2;
         G.lastNote = G.notes.length ? Math.max(G.notes[G.notes.length - 1].t, G.notes[G.notes.length - 1].end || 0) : 1;

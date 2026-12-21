@@ -677,6 +677,9 @@
   // ---------- 犯人当てクイズ（運だめし・1問だけ）----------
   function luck(){
     mode = "luck"; document.body.classList.remove("in-puzzle");
+    // クイズの前に「解決」を保存する（クイズの画面で閉じても、解決は消えない）
+    var st0 = P.hints ? 1 : (P.mist <= 1 ? 3 : (P.mist <= 5 ? 2 : 1)), pv0 = save.cleared[ck(P.c, P.e)];
+    if(!pv0 || (pv0.s || 0) < st0){ save.cleared[ck(P.c, P.e)] = {s: st0, l: (pv0 && pv0.l) || 0}; persist(); }
     var ep = P.ep, vic = P.ppl[ep.victim];
     var pool = []; for(var i = 0; i < P.n; i++) if(i !== ep.victim) pool.push(i);
     var cnt = Math.min(4, pool.length);
@@ -690,7 +693,7 @@
   function finish(lucky){
     var stars = P.hints ? 1 : (P.mist <= 1 ? 3 : (P.mist <= 5 ? 2 : 1));
     var prev = save.cleared[ck(P.c, P.e)];
-    if(!prev || (prev.s || 0) < stars) save.cleared[ck(P.c, P.e)] = {s: stars, l: lucky ? 1 : (prev && prev.l) || 0};
+    save.cleared[ck(P.c, P.e)] = {s: Math.max(stars, (prev && prev.s) || 0), l: lucky ? 1 : (prev && prev.l) || 0};
     persist(); inGame = false; mode = "result";
     setTimeout(function(){ try{ if(window.AREQuip) window.AREQuip.clear(); }catch(_e){} }, 1400);   // 「つっこみ」の ふきだしを じゃましない よう、すこし あとで
     try{ if(window.DeduceStats) window.DeduceStats.record({c: P.c, e: P.e, stars: stars, mist: P.mist || 0, hints: P.hints || 0, lucky: !!lucky, n: P.n}); }catch(_e){}

@@ -72,7 +72,7 @@
     "body.are-calm *,body.are-calm *::before,body.are-calm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}" +
     "body.are-big #msg,body.are-big #dlgText,body.are-big .dialog,body.are-big .card,body.are-big .meta,body.are-big #log,body.are-big .log,body.are-big .modal p{font-size:larger!important}" +
     "body.are-hc1{filter:contrast(1.25) saturate(1.1)}body.are-hc2{filter:contrast(1.35) saturate(1.5) brightness(1.05)}" +
-    "#areGear{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:34px;height:34px;border-radius:50%;border:1px solid #8fb4ff;background:rgba(10,18,60,.75);color:#fff;font-size:18px;line-height:1;padding:0;opacity:.55}" +
+    "#areGear{position:fixed;left:6px;bottom:6px;z-index:2147483000;width:34px;height:34px;min-width:0;min-height:0;border-radius:50%;border:1px solid #8fb4ff;background:rgba(10,18,60,.75);color:#fff;font-size:18px;line-height:1;padding:0;opacity:.55}" +
     "#areGear:hover,#areGear:focus{opacity:1}" +
     "#arePanel{box-sizing:border-box;max-height:calc(100vh - 62px);max-height:calc(100dvh - 62px);overflow:auto;position:fixed;left:6px;bottom:46px;z-index:2147483001;width:min(300px,calc(100vw - 20px));background:#0b1230;color:#eef1ff;border:1px solid #8fb4ff;border-radius:12px;padding:12px;font:14px/1.6 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}" +
     "#arePanel h3{margin:0 0 6px;font-size:15px;color:#ffd86b}#arePanel button{font:inherit;color:#fff;background:#1a2fa8;border:1px solid #8fb4ff;border-radius:8px;padding:4px 10px;margin:2px 4px 2px 0}" +
@@ -307,7 +307,7 @@
       else if(k === "hc"){ cfg.hc = ((cfg.hc || 0) + 1) % 3; save(); apply(); paint(); }
       else if(k === "x") close();
       else if(k === "inst" && dip){ dip.prompt(); dip = null; paint(); }
-      else if(k === "copy"){ const t = errText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { e.target.textContent = t("copied"); }).catch(() => { e.target.textContent = t("nocopy"); }); }
+      else if(k === "copy"){ const log = errText(); (navigator.clipboard ? navigator.clipboard.writeText(log) : Promise.reject()).then(() => { e.target.textContent = t("copied"); }).catch(() => { e.target.textContent = t("nocopy"); }); }
       else if(k === "issue"){ const t = errText().slice(0, 1500); const a = document.createElement("a"); a.href = "https://github.com/arechat/ARE/issues/new?title=" + encodeURIComponent("不具合の報告 " + location.pathname) + "&body=" + encodeURIComponent(t); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
       else if(k === "exp"){ const m = document.getElementById("areSaveMsg"); if(m) m.textContent = exportSave() ? t("expOk") : t("expNo"); }
       else if(k === "imp"){ const f = document.createElement("input"); f.type = "file"; f.accept = "application/json,.json"; f.onchange = () => { if(f.files[0]) importSave(f.files[0], (t) => { const m = document.getElementById("areSaveMsg"); if(m) m.textContent = t; }); }; f.click(); }
