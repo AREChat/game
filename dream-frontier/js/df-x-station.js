@@ -80,7 +80,7 @@ function vehicle(K, id){
     }else if(sty === "d4"){      // 4Dシート（AI学園）：2れつの ゆれる せき。 まえに モニターの フレーム
         box(P, 0, -.1, 0, W + .2, .34, 5.2, c); for(const s of [-1, 1]){ box(P, s * (W / 2 + .05), .2, 0, .12, .8, 5.0, d); box(P, s * (W / 2 + .05), .95, -.2, .08, .1, 4.2, "#ffffff"); }
         for(let i = 0; i < 2; i++){ const z = -1.2 + i * 2.2; box(P, 0, .22, z, 1.8, .4, .9, "#10203a"); box(P, 0, .6, z - .38, 1.8, 1.0, .18, "#10203a"); box(P, 0, .7, z - .46, 1.2, .12, .06, d); box(P, 0, .78, z + .5, 1.4, .1, .1, "#ffffff"); }
-        box(P, 0, .55, 2.45, W, .9, .14, c); box(P, 0, 1.05, 2.5, W - .4, .5, .1, "#0a1830"); box(P, 0, 1.06, 2.56, W - .6, .38, .04, d); sph(P, -.7, .2, 2.6, .17, d, 1, 6); sph(P, .7, .2, 2.6, .17, d, 1, 6); wheels([-2.0, 2.0]);
+        box(P, 0, .3, 2.45, W, .42, .14, c); box(P, 0, .74, 2.5, W - .4, .08, .1, "#0a1830"); box(P, 0, .79, 2.56, W - .6, .05, .04, d);   /* まえの へりは ひくく（まえの レールが みえる） */ sph(P, -.7, .2, 2.6, .17, d, 1, 6); sph(P, .7, .2, 2.6, .17, d, 1, 6); wheels([-2.0, 2.0]);
     }else if(sty === "bench"){   // やりすぎベンチ（うえの レールに ぶらさがる）
         box(P, 0, 2.55, 0, .3, .3, 3.0, "#2a2a34"); for(const x of [-.9, .9]) box(P, x, .3, 0, .08, 2.3, .08, "#8a8aa0"); box(P, 0, .0, 0, 2.2, .35, 1.1, c); box(P, 0, .35, -.5, 2.2, .9, .18, c); box(P, 0, .55, .45, 2.0, .1, .1, d); for(const x of [-.7, .7]) box(P, x, .35, 0, .3, .12, .9, "#ffffff"); sph(P, 0, 1.3, -.5, .3, d, 1, 8);
     }else{                       // lift など
@@ -291,7 +291,7 @@ function pose(R){
         else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = -.1 * (1 - e) - .05; }
         else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = TZ; y = EYE + STEP_UP * (1 - f * .5); yaw = lerp(-.1, PI / 2, f); pitch = -.1; }
         else if(u < T.sit){ const f = ease((u - T.face) / (T.sit - T.face)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 - .5 * f) + .0; y = EYE + STEP_UP * .5 * (1 - f); yaw = PI / 2; pitch = lerp(-.1, -.02, f); }
-        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = -.02; if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
+        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = R.id === "aigaku" ? -.07 : -.02; if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
         y = Math.max(y, 1.05);
         lx = lx; return {lx, lz, y, yaw, pitch, fov};
     }
