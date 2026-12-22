@@ -6,6 +6,7 @@ import {buildSweets, buildAurora, buildTerminals, dynSweets, dynAurora, genTarge
 import {buildExtra} from "./df-extra.js";
 import {buildSaturn, dynSaturn} from "./df-stages3.js";
 import {buildAurora2, dynAurora2} from "./df-stages4.js";
+import {buildWheelx, dynWheelx} from "./df-stages5.js";
 
 export const STAGE_LAYERS = {};   // ステージ名 → レイヤーID の 一覧
 const TAU = Math.PI * 2;
@@ -26,6 +27,7 @@ export function buildStages(h){
         };
         STAGE_LAYERS[sid] = [sid + "_solid", sid + "_ground", sid + "_glow", sid + "_cloud"];
         if(o.water){ L.water = layer(sid + "_water", {hidden: true, tex: "water", blend: true, tint: [1, 1, 1, o.waterA || .8], scroll: [.012, .022]}).prims; STAGE_LAYERS[sid].push(sid + "_water"); }   // 水面（すいろ）の 専用レイヤー
+        if(o.extra) for(const k of Object.keys(o.extra)){ L[k] = layer(sid + "_" + k, Object.assign({hidden: true, blend: true}, o.extra[k])).prims; STAGE_LAYERS[sid].push(sid + "_" + k); }   // ほかの 専用レイヤー（うすい 雲の 層 など）
         return L;
     };
     const near = (tr, x, z) => { let m = 1e9; for(const q of tr.pts){ const d = Math.hypot(q[0] - x, q[1] - z); if(d < m) m = d; } return m; };
@@ -138,7 +140,7 @@ export function buildStages(h){
         const m = model("doll" + i), P = m.prims; cyl(P, 0, .4, 0, .38, .55, 1.0, c, 8); sph(P, 0, 1.75, 0, .42, "#ffe0c4", 1, 8); cyl(P, 0, 2.05, 0, .2, .46, .42, ["#ffffff", "#ffd24a", "#ff6a8a"][i % 3], 8);
         box(P, -.62, 1.0, 0, .16, .7, .16, c, 0, 0, .7); box(P, .62, 1.0, 0, .16, .7, .16, c, 0, 0, -.7); sph(P, -.14, 1.8, .36, .06, "#2a2a40"); sph(P, .14, 1.8, .36, .06, "#2a2a40");
     });
-    const K = {mk, near, bbox, rnd, h, ST, buildRails, station}; buildSweets(K); buildAurora(K); buildAurora2(K); buildSaturn(K); ST_AZ.moon = AU_END_YAW(); buildTerminals(h); buildExtra(K);
+    const K = {mk, near, bbox, rnd, h, ST, buildRails, station}; buildSweets(K); buildAurora(K); buildAurora2(K); buildSaturn(K); buildWheelx(K); ST_AZ.moon = AU_END_YAW(); buildTerminals(h); buildExtra(K);
 }
 const AU_END_YAW = () => AU_TR.end.yaw * Math.PI / 180;
 
@@ -151,6 +153,7 @@ export function stageDyn(g, D){
     else if(id === "aurora") dynAurora(g, D, R, T);
     else if(id === "saturn") dynSaturn(g, D, R, T);
     else if(id === "aurora2") dynAurora2(g, D, R, T);
+    else if(id === "wheelx") dynWheelx(g, D, R, T);
 }
 // ステージごとの そらの いろ（きかくの 時間で かわる ものは ここで）
 export function stageEnv(g, base){ return base; }

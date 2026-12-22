@@ -18,7 +18,8 @@ export const ZONES = {
     saturn: {fog: [.012, .016, .05], near: 520, far: 1750, amb: [.8, .82, .94], light: [.45, .85, .3]},   // 土星（ジェット・ワールドツアー 第3幕）：ひろい 氷の 輪の うえ。そらは まっくら だけど、輪は 明るい
     sweets: {fog: [1, .8, .92], near: 70, far: 300, amb: [.8, .68, .76], light: [.3, .9, .5]},
     aurora: {fog: [.2, .26, .5], near: 80, far: 380, amb: [.55, .6, .78], light: [.3, .8, .4]},
-    aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
+    aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},
+    wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
     loop: {fog: [.03, .05, .17], near: 100, far: 380, amb: [.52, .58, .84], light: [.3, .8, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     qwood: {fog: [.74, .87, .92], near: 34, far: 120, amb: [.88, .88, .84], light: [.3, .85, .4]},   // やりすぎアドベンチャーの 待ち列：そと・ろうか
@@ -113,7 +114,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]},
+    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -178,6 +179,12 @@ AU2_TR.banked = true;
 export const AU2_SIM = (L) => ({s0: 0, hold0: 5, endHold: 3, keys: [[0, 2.5], [25, 5], [100, 14], [160, 22], [300, 26], [560, 26], [795, 24], [900, 18], [1100, 17], [1335, 17], [1450, 20], [1700, 24], [2000, 22], [2115, 20], [2250, 17], [2500, 18], [2635, 17], [2800, 22], [3000, 19]]
     .map((q) => [q[0], q[0] < 30 ? q[1] : q[1] * 1.12]).filter((q) => q[0] < L - 170).concat([[L - 150, 20], [L - 90, 12], [L - 45, 6], [L - 12, 2.2], [L, .4]])});
 
+// ---- ムーンホイール つづき「月の ウサギの 村」（2026-12-23）：ゴンドラが ふわっと 浮かんで 雲の 海を こえ、月の ウサギの 村を ゆっくり めぐる（約3ぷん）----
+const WX_H = [{len: 16, mark: "start"}, {len: 200, mark: "cloud"}, {len: 120, turn: -30, mark: "moon"}, {len: 56, turn: 18, mark: "gate"}, {len: 62, mark: "street"}, {len: 62, turn: -70, mark: "plaza"}, {len: 56, turn: 70, mark: "lane"}, {len: 44, mark: "pier"}, {len: 34, mark: "end"}];
+const WX_V = [[0, 2, 0], [16, 2, 0], [60, 14, 18], [130, 40, 20], [216, 66, 12], [310, 86, 9], [352, 89.3, 0], [616, 89.3, 0], [650, 96, 16]];
+export const WX_TR = buildTrack({x: STAGES.wheelx.at[0], z: STAGES.wheelx.at[1], yaw: 0}, WX_H, WX_V);
+export const WX_SIM = (L) => { const M = WX_TR.marks; return {s0: 0, hold0: 6, endHold: 3, keys: [[0, 2], [M.cloud - 4, 5.4], [M.moon - 10, 5.4], [M.moon + 30, 7.5], [M.gate - 20, 7.5], [M.gate + 10, 3.6], [M.street, 3.2], [M.plaza + 62, 3.2], [M.lane + 56, 2.6], [M.pier, 2.6], [M.pier + 20, 1.8], [M.pier + 44, 1.3], [M.end, 3], [L - 14, 3], [L - 3, 1.2], [L, .4]]}; };
+
 export const NEW_ATTRACTIONS = [
     {id: "worldjet", n: "ジェット・ワールドツアー", area: "center", kind: "coaster", env: "mars", eye: 1.1, coin: 25,
         board: {x: 48, z: -64, r: 3.8}, vehicle: "jet", desc: "ジェットきに乗って火星・木星・土星まで ぐるっと宇宙を たび。全部で 7分。火星と木星では 「ぎゃくそう」も！ さいごは 土星の 氷の輪を すべるように とぶ しずかな 3分間。（音は クラシック風）",
@@ -224,6 +231,20 @@ export const NEW5_ATTRACTIONS = [
         ref: "ドタバタ ダークライド系（種類の説明のみ。名前・キャラ・絵・音は全部オリジナル。BGM は制作者が用意した曲）"}
 ];
 ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
+// ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
+//   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
+const EXT = {
+    wheel: {bridge: "あれ…？ ゴンドラが ふわっと 浮かんだよ。 月の 光が 呼んでいるみたい。", eye: 1.25, vehicle: "wheel",
+        acts: [{id: "wheelx", stage: "wheelx", env: "wheelx", music: "wheelx", track: WX_TR, simType: "scripted", sim: WX_SIM, label: "つづき：月の ウサギの 村", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 5.2, text: "雲の 中を のぼっていくよ。 ひんやり、 やわらかい 白い 世界。"}, {at: "cloud", dt: 190, text: "雲の 海を ぬけた！ 見て、 大きな 大きな 月。"},
+                {at: "moon", dt: 20, text: "雲の 海は どこまでも ひろがっているね。 ぷかぷか 浮かぶ 小さな 島も 見えるよ。"}, {at: "gate", dt: 24, text: "あれが 月の ウサギの 村の 門。 光の 輪が ゆれているね。"},
+                {at: "street", dt: 4, text: "ウサギたちが 手を ふって 迎えてくれてる。 「こんばんは！」"}, {at: "plaza", dt: 4, text: "村の まん中で おもちつき！ ぺったん、 ぺったん。"},
+                {at: "plaza", dt: 26, text: "子どものウサギが ぴょんぴょん まわっているよ。"}, {at: "plaza", dt: 48, text: "大きな 月の 木には 金色の 実が いっぱい。 だんごの 屋台も あるよ。"},
+                {at: "lane", dt: 10, text: "ランタンを 持って お散歩している 子も いるね。"},
+                {at: "pier", dt: 6, text: "村長さん：「よく 来たね、 地球の 子。」"}, {at: "pier", dt: 26, text: "遠くに 青い 星が 見えるね。 あれが 地球。 あの 光の 中に ムーンホイールが あるんだよ。"},
+                {at: "end", dt: 3, text: "村長さん：「また おいで。 ゆっくり おやすみ。」"}, {m: "stop", dt: 0, text: "ゴンドラが そっと 帰っていくよ。 ウサギの 村の 子守うた…。"}]}]}
+};
+for(const a of ATTRACTIONS) if(EXT[a.id]) a.ext = EXT[a.id];
 export const POOL_IDS = ["mine", "loop", "aurora", "worldjet", "sky"];   // ランダムコースターの なかま（ひとつの アトラクションに とうごう：2026-12-07）
 for(const a of ATTRACTIONS) if(POOL_IDS.includes(a.id)) a.hidden = true;
 // ---- 改装中・点検中（2026-12-10）：ほんとうに 動かせない アトラクションだけを ここに 書く。期限は 12/30 まで。

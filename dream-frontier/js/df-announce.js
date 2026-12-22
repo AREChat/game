@@ -42,7 +42,7 @@ export function annHas(id, text){
 
 // 毎フレーム（updateRide の さいしょ）
 export function annTick(g, R, a){
-    if(OWN[a.id] || R.preshow || R.tour) return;
+    if(OWN[a.id] || R.preshow || R.tour || a._ext) return;   // _ext：つづきの 新エリア（本編の 声の 表は つかわない）
     const lines = ANN_LINES[a.id]; if(!lines) return;
     const st = R.ann || (R.ann = {done: {}});
     if(!st.pre){ st.pre = 1; stopVoices(R); preloadVoices(lines.map((L) => L.id)); }   // さいしょの 1回：まえの 声を とめて、この のりものの 声を 先読み
@@ -58,10 +58,10 @@ export function annTick(g, R, a){
 }
 
 // のりものを おりる ときに（endRide から）：声を とめて、おわりの ひとこと
-export function annEnd(g, R, a, ok){
+export function annEnd(g, R, a, ok, silent){
     if(!R || OWN[a.id]) return;
     stopVoices(R); capHide();
-    if(!ok || !ANN_LINES[a.id] || !Snd.isOn()) return;
+    if(silent || !ok || !ANN_LINES[a.id] || !Snd.isOn()) return;   // silent：つづきの 新エリアへ すすむ とき（おわりの ひとことは 最後に 1回）
     const keys = Object.keys(ANN_END), k = keys[Math.floor(Math.random() * keys.length)], L = ANN_END[k];
     try{ playOneShot(BASE + "ann_" + k + ".mp3", .7 + Snd.getSeVol() * .6); }catch(_e){}
     try{ g.ui.toast((WHO[L.who] || "") + "：" + L.tx, 2600); }catch(_e){}
