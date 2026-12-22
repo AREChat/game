@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+const id=process.argv[2]||'wheel', out=process.argv[3]||'east';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
+const p=await b.newPage({viewport:{width:960,height:540}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
+await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2500);
+await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
+await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
+await p.evaluate(([id])=>{const g=window.__df.game, ui=window.__df.ui; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g._noQueue=true; const a=window.__df.att.find(q=>q.id===id); g.x=a.board.x; g.z=a.board.z+3; g.board(a); for(let i=0;i<20&&ui.dlg;i++) ui.advance(); window.__upd=g.update.bind(g); g.update=function(){}; g._dbgCam=[56,1.7,-4.2,Math.PI/2,.2]; document.querySelectorAll('.xh,#toast,#dfCap,.xbig').forEach(e=>e.style.display='none');},[id]);
+await p.waitForTimeout(700); await p.screenshot({path:`/tmp/dft/tour/${out}_a.png`});
+await p.evaluate(()=>{window.__df.game._dbgCam=[64,1.9,-4.2,Math.PI/2,.3]}); await p.waitForTimeout(700); await p.screenshot({path:`/tmp/dft/tour/${out}_b.png`});
+console.log('ERR',JSON.stringify(errs.slice(0,3))); await b.close();})();
