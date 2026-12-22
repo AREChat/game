@@ -203,13 +203,14 @@ export function enterShop(g, s){
     const R = INT[s.id]; if(!R) return false;
     g.inShop = {id: s.id, ret: [g.x, g.z, g.yaw], name: s.name};
     g.x = R.start.x; g.z = R.start.z; g.yaw = Math.PI; g.pitch = .04; g.bob = 0; g.near = null;
-    g.ui.fade(); g.sfx("fan"); g.ui.area(s.name); g.ui.toast("🛎 カウンターの まえで［E］を押すと ちゅうもん できるよ", 3200);
+    g.ui.dissolve(700); g.sfx("fan"); g.ui.area(s.name);   // 2026-12-22：お店に はいる ときも 暗転せず、景色が とける
+     g.ui.toast("🛎 カウンターの まえで［E］を押すと ちゅうもん できるよ", 3200);
     return true;
 }
 export function exitShop(g, silent){
     const f = g.inShop; if(!f) return; g.inShop = null;
     g.x = f.ret[0]; g.z = f.ret[1]; const s = SHOPS.find((q) => q.id === f.id); if(s) g.yaw = Math.atan2(g.x - s.x, g.z - s.z); g.pitch = 0; g.near = null;
-    if(!silent){ g.ui.fade(); g.sfx("fan"); g.ui.toast("🚪 おみせから でたよ！ またきてね", 2200); } g.save();
+    if(!silent){ g.ui.dissolve(700); g.sfx("fan"); g.ui.toast("🚪 おみせから でたよ！ またきてね", 2200); } g.save();   // 2026-12-22：暗転せず 景色が とける
 }
 export function shopScan(g){
     const R = INT[g.inShop && g.inShop.id]; if(!R){ g.near = null; return; }

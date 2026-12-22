@@ -7,6 +7,7 @@
 import {TAU, clamp, lerp, ease, root, clearRoot, el, bodyOn, lookTip} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from "./df-voice.js";
 import {THEMES} from "./df-qthemes.js";
+import {ZONES} from "./df-data.js";
 import {vestDyn, VEST} from "./df-x-vest.js";
 import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
@@ -25,6 +26,11 @@ const L0 = -6, L1 = 34, ZN = -9, ZS = 9, HH = 7;             // ホーム：lx -
 const TZ = 4.0, EDGE = 1.6, CX = 18;          // レールの lz／ホームの ふち／のりものの ちゅうしん lx／カメラの すわる ところ（ちゅうしんから）
 const LANE = -0.8, XLANE = -2.6, CORR_END = 70;               // ホームを あるく lz／出口の ろうかを あるく lz／出口の とびらの lx
 const EYE = 1.6, STEP_UP = .45;
+// 2026-12-22：出口列の さいごは ほそい つうろ（のりば がわと おなじ もの）。 つうろの 5m 目で 公園と きりかえる。 公園がわにも おなじ つうろ（出口小屋）を 立てる ので 画面は かわらない
+const EV0 = CORR_END - VEST.len, ZEX = -4.2, XSW = EV0 + VEST.dH, PARK_EYE = 1.65;
+// 公園がわの 出口小屋：とびらの いち x, z（そとへ 出る むき yaw）。 まわりに たてもの・木・ゲストが ない ばしょ（検査ずみ）
+const XB = {wheel: [10.3, -15.8, 0], sky: [86, -44.7, 0], mine: [-38.4, 19.5, 2.356], ship: [44.8, -10.1, 2.356], worldjet: [48, -64, 0], sweets: [-41.1, 65.5, 1.963], aurora: [7.3, -71.3, 1.571], loop: [-32, -66, 0], safari: [43.3, 59.6, 3.142], splash: [15.9, 58.4, 5.498], cosmo: [83.4, 37.1, .393], yarisugi: [107, 4, 1.571], drop: [70.8, -14.3, 2.356], ghost: [-77.5, -55.1, 4.712], aigaku: [106.8, -33.3, 1.571]};
+const XFY = .1, XB_FROM = VEST.len - 5.5;   // 公園がわは とびらの てまえ 5.5m ぶんだけ（うしろは かべ）
 const W0 = L0 - .3 - VEST.len + VEST.dH, WALK_V = 2.7, XWALK_V = 2.8;   // 2026-12-21：ホールの とびらを でた つうろ（dH の ところ）から あるきはじめる
 const VOPEN = (lx) => clamp((lx - (W0 + .6)) / 2.4, 0, 1);   // つうろの おくの とびらが ひらく ぐあい
 
@@ -127,12 +133,14 @@ function build1(K, id){
     for(let i = 0; i < 6; i++){ const x = L0 + 4 + i * 6.4; for(const lz of [-5.8, 5.9]){ y_(S, x, HH - 1.4, lz, .05, .05, .9, "#3a2a1a", 4); y_(S, x, HH - 1.9, lz, .5, .4, .5, GOLD, 10); o_(GL, x, HH - 2.0, lz, .6, "#ffe27a", .9, 7); } }
     // 出口の ろうか（lx 34〜70、lz -9〜.6）
     { const e0 = L1, e1 = CORR_END, emx = (e0 + e1) / 2, elen = e1 - e0;
-      fl(emx, -4.2, elen, 9.6, "#e8e0d0", .015); fl(emx, XLANE, elen, 3.6, "#a82434", .03); fl(emx, XLANE - 1.7, elen, .18, GOLD, .04); fl(emx, XLANE + 1.7, elen, .18, GOLD, .04);
-      for(let i = 0; i < 8; i++) b(GL, e0 + 4 + i * 4.2, .06, XLANE, 1.5, .03, .5, "#ffe9a0");
+      const ec = e1 - VEST.len - .2, cmx = (e0 + ec) / 2, clen = ec - e0;   // じゅうたん・やじるしは ほそい つうろの てまえまで（つうろの ゆかと かさならない）
+      fl(emx, -4.2, elen, 9.6, "#e8e0d0", .015); fl(cmx, XLANE, clen, 3.6, "#a82434", .03); fl(cmx, XLANE - 1.7, clen, .18, GOLD, .04); fl(cmx, XLANE + 1.7, clen, .18, GOLD, .04);
+      for(let i = 0; i < 8; i++){ const ax = e0 + 4 + i * 4.2; if(ax < ec - 1.0) b(GL, ax, .06, XLANE, 1.5, .03, .5, "#ffe9a0"); }
       b(S, emx, 0, ZN + .3, elen, HH - 1.2, .6, WALL); b(S, emx, 0, .6, elen, HH - 1.2, .6, WALL); b(S, emx + .2, HH - 1.4, -4.2, elen + .2, .4, 10.0, "#4a3a2a"); b(S, emx, 1.4, ZN + .62, elen, .1, .1, GOLD); b(S, emx, 1.4, .25, elen, .1, .1, GOLD);
       // ロープ（カメラの みち の りょうがわ。 みち から 1.7m はなす）
-      for(let x = e0 + 3; x <= e1 - 4; x += 3){ for(const lz of [-.9, -4.4]){ y_(S, x, 0, lz, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, lz, .1, GOLD, 1, 6); } }
-      for(const lz of [-.9, -4.4]) b(S, (e0 + 3 + e1 - 4) / 2, .85, lz, e1 - 4 - e0 - 3, .05, .05, "#e83a4a");
+      const xr = e0 + 3 + 3 * Math.floor((ec - 3 - e0 - 3) / 3);   // ロープは つうろの てまえで おわる（つうろへ すすむ みちを ふさがない）
+      for(let x = e0 + 3; x <= xr; x += 3){ for(const lz of [-.9, -4.4]){ y_(S, x, 0, lz, .06, .07, .95, "#d8d8e8", 6); o_(S, x, 1.0, lz, .1, GOLD, 1, 6); } }
+      for(const lz of [-.9, -4.4]) b(S, (e0 + 3 + xr) / 2, .85, lz, xr - e0 - 3, .05, .05, "#e83a4a");
       // ろうかの あかり・ガーランド
       for(let x = e0 + 3; x < e1 - 1; x += 6){ y_(S, x, HH - 1.4, -4.2, .05, .05, .9, "#3a2a1a", 4); y_(S, x, HH - 1.9, -4.2, .5, .4, .5, GOLD, 10); o_(GL, x, HH - 2.0, -4.2, .6, "#ffe27a", .9, 7); }
       for(let i = 0; i < 12; i++) b(S, e0 + 3 + i * 3, 3.9 + (i % 2) * .15, -.2, 1.5, .8, .05, ACC[i % ACC.length]);   // ならぶ ペナント（ろうか みなみがわ）
@@ -142,9 +150,8 @@ function build1(K, id){
         b(S, 52, 2.7, z0 - .1, 6, 1.1, .2, "#26262e"); const FN = {E: ["111", "100", "111", "100", "111"], X: ["101", "101", "010", "101", "101"], I: ["111", "010", "010", "010", "111"], T: ["111", "010", "010", "010", "010"], S: ["111", "100", "111", "001", "111"], H: ["101", "101", "111", "101", "101"], O: ["111", "101", "101", "101", "111"], P: ["111", "101", "111", "100", "100"]};
         let xc = 49.9; for(const ch of "SHOP"){ const g = FN[ch]; for(let r = 0; r < 5; r++) for(let c = 0; c < 3; c++) if(g[r][c] === "1") b(GL, xc + c * .22, 2.28 + (4 - r) * .17, z0 - .22, .2, .15, .06, GOLD); xc += .95; } }
       // 出口の とびら（まっしろな ひかりへ）
-      b(S, e1, 0, ZN + 1.0, .8, HH - 1.2, 2.4, WALL); b(S, e1, 0, .6 - .9, .8, HH - 1.2, 1.4, WALL); b(S, e1, 4.0, -4.2, .8, HH - 5.2, 7.6, WALL);
-      b(S, e1 - .1, 0, -6.6, .6, 4.0, .35, GOLD); b(S, e1 - .1, 0, -1.8, .6, 4.0, .35, GOLD); b(S, e1 - .1, 3.8, -4.2, .6, .35, 5.2, GOLD);
-      b(GL, e1 + .15, 0, -4.2, .05, 3.8, 4.8, "#fff8e0");
+      b(S, e1, 0, ZN + 1.0, .8, HH - 1.2, 2.4, WALL); b(S, e1, 0, .6 - .9, .8, HH - 1.2, 1.4, WALL); b(S, e1, 3.7, -4.2, .8, HH - 4.9, 7.6, WALL);
+      b(S, e1, 0, -6.5, .8, HH - 1.2, .6, WALL); b(S, e1, 0, -1.6, .8, HH - 1.2, 1.2, WALL);   // 出口の あなは ほそい つうろの はばに（とびらの わくは つうろが もつ）
       { const FN = {E: ["111", "100", "111", "100", "111"], X: ["101", "101", "010", "101", "101"], I: ["111", "010", "010", "010", "111"], T: ["111", "010", "010", "010", "010"]}; let zc = -4.2 - 2.0; for(const ch of "EXIT"){ const g = FN[ch]; for(let r = 0; r < 5; r++) for(let c = 0; c < 3; c++) if(g[r][c] === "1") b(GL, e1 - .5, 4.3 + (4 - r) * .2, zc + c * .24, .08, .18, .2, "#7affb0"); zc += 1.1; } }
       for(let i = 0; i < 5; i++) b(GL, e1 - 3 - i * 4.4, .07, XLANE, 1.4, .03, .5, "#7affb0");
     }
@@ -222,6 +229,7 @@ export const station = {
             if(R.u >= T.fade && !R.said.fade){ R.said.fade = 1;  }
             if(R.u >= T.end && !R.ended){ R.ended = true; finish(g, R); }
         }
+        if(mode === "exit"){ const lx = pose(R).lx, k = ease(clamp((lx - 56) / (XSW - 56), 0, 1)); if(k > 0){ const xz = XB[R.id]; if(xz){ if(!R.zq){ R.zq = JSON.parse(JSON.stringify(ZONES.qline)); R.zp = g.parkEnvAt(xz[0], xz[1]); } const mixv = (a, b) => typeof a === "number" && typeof b === "number" ? a + (b - a) * k : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => mixv(v, b[i])) : (k > .5 ? b : a); const z = {}; for(const key of Object.keys(R.zp)) z[key] = key in R.zq ? mixv(R.zq[key], R.zp[key]) : R.zp[key]; ZONES.stn_xo = z; R.A.env = "stn_xo"; } } }   // つうろを すすむ あいだに、 あかりを 公園の あかるさへ ゆっくり（きりかえの しゅんかんに あかるさが かわらない）
         // HUD
         const set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
         set(R.h.top, "<span class='xpill'>" + (mode === "exit" ? "🚪 出口列　" : "🚉 のりば　") + R.a.orig.n + "</span>");
@@ -257,8 +265,27 @@ export const station = {
             if(u > tl.stand){ gu("guest4", 33.0, XLANE + 3.0, PI / 2, 0); }
         }
         // 出口の ひかり（あるくに つれて つよく）
-        if(mode === "exit"){ const q = clamp((u - tl.light) / (tl.end - tl.light), 0, 1); D.push({s: "glow", x: X0 + CORR_END + .5, y: 2.1, z: STZ - 4.2, w: 7 + q * 5, h: 5 + q * 4, c: [1, .97, .85], a: .4 + .5 * ease(q)}); }
+        if(mode === "exit") vestDyn(D, T, X0 + EV0, STZ + ZEX, THEMES[id] && THEMES[id].acc, 0, false, 0, XFY);   // 出口の ほそい つうろ（公園がわの 出口小屋と おなじ もの。 とびらは とじたまま）
         seasonDyn(D, T, R, X0, STZ, id, th0(id), {L0, L1, ZN, ZS, HH, CORR_END, TZ, EDGE, LANE, XLANE}, mode, car);
+    },
+    // ---- 公園がわの 出口小屋（のりばを おりて 出口列を あるいた あと、 そのまま あるいて でる）----
+    xbStep(g, dt){   // じどうで あるく あいだの うごき（出口列と おなじ はやさ）。 とびらを でたら おわり
+        const b = g._xb; if(!b || !b.auto) return null; if(g.ui.busy()) return [0, 0];
+        const dx = Math.sin(b.yaw), dz = Math.cos(b.yaw), al = (g.x - b.x) * dx + (g.z - b.z) * dz; b.n += dt;
+        if(al > .9 || b.n > 7){ b.auto = false; return null; }
+        return [dx * XWALK_V * dt, dz * XWALK_V * dt];
+    },
+    walkDyn(g, D){
+        const b = g._xb; if(!b) return; const dx = Math.sin(b.yaw), dz = Math.cos(b.yaw), rx = -dz, rz = dx, al = (g.x - b.x) * dx + (g.z - b.z) * dz, la = (g.x - b.x) * rx + (g.z - b.z) * rz;
+        if(g.t - b.t0 > 120 || Math.hypot(g.x - b.x, g.z - b.z) > 70){ g._xb = null; return; }
+        const open = clamp((al + 3.4) / 2.4, 0, 1), L = VEST.len, PSI = b.yaw - PI / 2;
+        const push = (o) => { const lx = o.x - L, lz = o.z, q = Object.assign({}, o, {x: b.x + dx * lx + rx * lz, z: b.z + dz * lx + rz * lz}); if(o.m) q.yaw = (o.yaw || 0) + PSI; D.push(q); };
+        vestDyn({push}, g.t, 0, 0, THEMES[b.id] && THEMES[b.id].acc, open, true, XB_FROM, XFY);
+        const S = g.dynSol; if(S){   // かべ・とびら・うしろの かべに ぶつかる（すりぬけない）
+            const sol = (a, l) => S.push({x: b.x + dx * a + rx * l, z: b.z + dz * a + rz * l, r: .3});
+            for(let a = -5.5; a <= 0; a += .6) for(const sd of [-1, 1]) sol(a, sd * 1.75);
+            for(let l = -1.2; l <= 1.21; l += .6) sol(-5.5, l);
+            if(open < .7) for(let l = -1.2; l <= 1.21; l += .6) sol(-.2, l); }
     },
     hud(R){ return R.mode === "exit" ? "出口列" : "のりば"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); stopVoices(R); capHide(); try{ g.ui.el.frame.className = ""; g.ui.el.frame.style.opacity = ""; }catch(_e){} }
@@ -271,8 +298,8 @@ function timeline(mode, id){
         const xs = CX + SDX, walk = (xs - W0) / WALK_V, turn = walk + 1.1, step = turn + 2.2, face = step + 1.0, sit = face + .5, go = sit + 1.3, ride = 3.4;
         return {walk, turn, step, face, sit, go, fade: go + ride, end: go + ride + .6};
     }
-    const xs = CX + SDX, arr = 4.2, stop = arr, bar = stop + .5, stand = bar + .9, turn = stand + 1.1, step = turn + 2.1, face = step + 1.0, corr0 = face + (36 - xs) / XWALK_V, corr = corr0, walkEnd = face + (CORR_END - 1.2 - xs) / XWALK_V, light = walkEnd - 2.6;
-    return {arr, stop, bar, stand, turn, step, face, corr, light, fade: walkEnd + .1, end: walkEnd + .9};
+    const xs = CX + SDX, arr = 4.2, stop = arr, bar = stop + .5, stand = bar + .9, turn = stand + 1.1, step = turn + 2.1, face = step + 1.0, corr0 = face + (36 - xs) / XWALK_V, corr = corr0, walkEnd = face + (XSW - xs) / XWALK_V, light = walkEnd - 2.6;
+    return {arr, stop, bar, stand, turn, step, face, corr, light, fade: walkEnd, end: walkEnd};   // 出口列は とまらず ほそい つうろの 5m目まで あるき、 そのまま 公園の 出口小屋へ つづく
 }
 // のりもの（ちゅうしん）の lx
 function carX(R){
@@ -301,7 +328,7 @@ function pose(R){
     else if(u < T.turn){ const f = ease((u - T.stand) / (T.turn - T.stand)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 + .5 * f); yaw = lerp(PI / 2, PI, f); pitch = -.08 * f; }
     else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(TZ, LANE, e); const dn = ease(clamp((f - .2) / .5, 0, 1)); y = EYE + STEP_UP * (1 - dn); yaw = lerp(PI, PI - .1, e); pitch = -.08; }
     else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = LANE; y = EYE; yaw = lerp(PI - .1, PI / 2, f); pitch = lerp(-.08, -.02, f); }
-    else{ const d = (u - T.face) * XWALK_V, x = Math.min(xs + d, CORR_END - 1.2); lx = x; const sw = ease(clamp((x - 26) / 12, 0, 1)); lz = lerp(LANE, XLANE, sw); y = EYE + bob(1);
+    else{ const d = (u - T.face) * XWALK_V, x = Math.min(xs + d, XSW); lx = x; const sw = ease(clamp((x - 26) / 12, 0, 1)); lz = lerp(LANE, XLANE, sw); lz = lerp(lz, ZEX, ease(clamp((x - 50) / 9, 0, 1))); y = EYE + bob(1) * (1 - ease(clamp((x - 60) / 6, 0, 1))) + (PARK_EYE - EYE) * ease(clamp((x - 56) / 9, 0, 1));
         // きょろきょろ：おみやげだな・ポスターを みる
         const look = (a, b, amp) => amp * sn(ease(clamp((x - a) / (b - a), 0, 1)) * PI);
         yaw = PI / 2 - look(40, 56, .3) + look(56, 66, .18) + sn(u * .7) * .03 * (1 - sw); pitch = -.02 + .03 * sn(u * .6); }
@@ -310,10 +337,14 @@ function pose(R){
 }
 // おわり：ライドへ（のりばから ほんもののライドを はじめる）／ 公園へ（出口から そとへ）
 function finish(g, R){
-    const a = R.a.orig, via = R.via, mode = R.mode;
+    const a = R.a.orig, via = R.via, mode = R.mode; if(mode === "exit"){ try{ R.endPitch = pose(R).pitch; }catch(_e){} }
+    if(mode === "board") g.ui.dissolve(800);   // 2026-12-22：のりばの つうろ から のりものの 世界へ：画面を 暗くせず、直前の 景色を とかして つなぐ
     const q0 = g.ui._quiet; g.ui._quiet = true;   // のりばから のりものへ：暗転しない
     try{ g.endRide(false, true);
     if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); } }finally{ g.ui._quiet = q0; }
     if(mode === "board"){ /* done */ }
-    else{ try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
+    else{ const q = XB[R.id]; if(q){   // 公園がわの 出口小屋へ（おなじ つうろの 5m目から そのまま あるいて とびらを でる）
+            const dx = Math.sin(q[2]), dz = Math.cos(q[2]); g.x = q[0] - dx * 4; g.z = q[1] - dz * 4; g.yaw = q[2]; g.pitch = R.endPitch || 0; g.lookYaw = g.lookPitch = 0; g.bob = 0;
+            g._xb = {x: q[0], z: q[1], yaw: q[2], t0: g.t, auto: true, n: 0, id: R.id}; }
+        try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
 }

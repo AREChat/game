@@ -1,7 +1,8 @@
-// ===== AI学園（やりすぎタウン）：4D シアター × ライド（約16ふん）=====
+// ===== AI学園（やりすぎタウン）：4D シアター × ライド（約20ふん）=====
 //  ものがたりは ユーザーの「AI学園」（2036年）。 のりものは 4D シートで、大きな スクリーンの へやを つぎつぎ めぐる。
 //  そうこう（かぜ・ゆれ・タイムスリップ・がけの ダイブ・データ トンネル）→ スクリーンの まえで ゆっくり ものがたり、を くりかえす。
 //  クライマックスは 「人間の 判断を 優先する」ボタン（がめんを タップ／Aキー。おしそびれても じどうで おされる）。 ぜんぶ オリジナル。 ひかりの ちかちかは ゆるやかに。
+//  おわり（2026-12-22）：ごほうび → 主人公の 家 → ミライとの おわかれ（かんどう） → ひみつの 記録（ぞくっと する 種あかし）→ ご乗車 ありがとうございました。
 import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, WHO_OVR, WCOL} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
@@ -9,6 +10,7 @@ import {plan, pos, screenAt, ASK1, ASK2, ASK_WIN} from "./df-x-aigaku-plan.js";
 import {buildModels, buildStage, PEOPLE, COL} from "./df-x-aigaku-art.js";
 import {dropInit, speedLines, confetti} from "./df-x-dropfx.js";
 import {fxDyn} from "./df-x-aigaku-fx.js";
+import {endInit, endEvent, endUpdate} from "./df-x-aigaku-end.js";   // 2026-12-22：おわり（ミライとの おわかれ・ひみつの 記録）の 大きな 1まい
 const NM = {shu: "主人公", sapo: "サポリン", mane: "マネボ", mirai: "ミライ", gen: "ジェニアス", kuro: "黒瀬先生", shira: "白崎", oto: "お父さん", manef: "マネボの父", ann: "アナウンサー"};
 const NC = {shu: "#6ab8ff", sapo: "#ff9ad0", mane: "#ffd24a", mirai: "#7affd8", gen: "#ff6a8a", kuro: "#b8d8a0", shira: "#d8d8e8", oto: "#9ad8ff", manef: "#ffa050", ann: "#c8b8ff"};
 const sn = Math.sin, cs = Math.cos;
@@ -25,7 +27,9 @@ const ENV = {
     tunnel: {fog: [.01, .05, .08], near: 40, far: 210, amb: [.3, .6, .66], light: [.2, .5, .5]},
     auth: {fog: [.02, .08, .13], near: 70, far: 270, amb: [.4, .66, .76], light: [.3, .6, .6]},
     victory: {fog: [.9, .96, 1], near: 100, far: 340, amb: [.96, .98, 1], light: [.7, .8, .6]},
-    omake: {fog: [.05, .05, .14], near: 70, far: 260, amb: [.46, .44, .7], light: [.3, .3, .6]}
+    home: {fog: [.98, .72, .54], near: 90, far: 330, amb: [.95, .8, .66], light: [.8, .62, .42]},
+    farewell: {fog: [.62, .54, .72], near: 70, far: 290, amb: [.72, .64, .84], light: [.5, .46, .72]},
+    reveal: {fog: [.66, .8, .86], near: 90, far: 320, amb: [.78, .88, .94], light: [.5, .62, .72]}
 };
 // ふりつけ：[せりふの キー, ずらし(びょう・"e-1.2"＝せりふの おわり 1.2びょう まえ), しかけ, 引数]
 const FX = [
@@ -43,7 +47,29 @@ const FX = [
     ["k1", .1, "word", "アクセス 制限！"], ["k1", .2, "alarm", 1], ["k2", .1, "swerve"], ["k3", .2, "boom", "ヒヤリ！"], ["k3", "e-.1", "alarm", 0],
     ["l1", .2, "word", "最終認証"], ["l4", "e-.2", "ask", 1], ["l5", .1, "reject"], ["l12", "e-.2", "ask", 2], ["m1", .1, "success"],
     ["m2", .3, "sparkle"], ["m4", .2, "sparkle"], ["m7", .2, "sparkle"], ["m10", .6, "party"],
-    ["n3", .2, "sparkle"], ["n7", .3, "holo"], ["n8", 1.0, "end"]
+    // ---- おわり（2026-12-22）----
+    ["p4", .2, "ping"],
+    // ミライとの おわかれ：へんじが ない → しだいに ひかりが きえる → さいごの ことば → しずかに ひかりが のぼる
+    ["s1", "e+1.3", "face", "dots"], ["s1", "e+1.3", "gauge", 90],
+    ["s2", .4, "bgm", "aigaku_none"], ["s2", .6, "gauge", 70],
+    ["s3", 0, "face", "line"], ["s3", 0, "hum"], ["s3", 0, "gauge", 52],
+    ["s4", 0, "bgm", "aigaku_end"], ["s4", 0, "mus", .03], ["s4", .3, "gauge", 40],
+    ["s5", 0, "gauge", 30], ["s5", 2, "mus", .14],
+    ["s6", 0, "gauge", 20], ["s6", 4.2, "face", "linedim"],
+    ["s7", 0, "gauge", 9], ["s7", "e-.8", "gauge", 0], ["s7", "e+.2", "face", "off"], ["s7", "e+.2", "powerdown"], ["s7", "e+.2", "mus", .08],
+    ["s8", 0, "mus", .3], ["s9", 0, "mus", .42], ["s10", 0, "mus", .52],
+    ["s11", 0, "memfade", 16], ["s11", "e+.5", "face", "last1"], ["s11", "e+.5", "gauge", 2], ["s11", "e+.5", "blip"], ["s11", "e+.5", "mus", .2],
+    ["s12", 0, "face", "last2"], ["s13", 0, "face", "last3"], ["s14", 0, "face", "last4"], ["s14", 0, "mus", .36],
+    ["s15", 0, "face", "on"], ["s15", 0, "mus", .5], ["s15", "e-.2", "face", "out"], ["s15", "e-.2", "gauge", 0], ["s15", "e-.2", "powerdown"], ["s15", "e-.2", "rise", 26], ["s15", "e+1.2", "mus", .16],
+    ["s16", 0, "face", "off"], ["s16", 0, "mus", .1],
+    // ひみつの 記録：スキャン → ホログラムに かわる → ロボットだと わかる
+    ["r2", .6, "scan"], ["r2", "e-1.0", "ret", "sapo"], ["r3", 0, "tag", "sapo"], ["r3", 0, "ping"],
+    ["r7", .3, "ret", "hero"], ["r7", .6, "tag", "hero"], ["r7", .6, "ping"],
+    ["r8", "e-1.7", "sim"], ["r8", "e-1.7", "holo", 1], ["r8", "e+.6", "holo", 0],
+    ["r9", .1, "ret", "mirai"], ["r9", .4, "tag", "mirai"], ["r9", .4, "hum"],
+    ["r10", .3, "board", "1,2,3"], ["r10", .3, "blip"], ["r11", 1.0, "mus", .16],
+    ["r12", 3.4, "board", "4"], ["r12", 3.4, "ping"],
+    ["n8", 0, "mus", .1], ["n8", 4.4, "ov", "off"], ["n8", 5.4, "end"]
 ];
 let SAVE_OVR = null, SAVE_COL = null;
 const ZENV = () => ZONES.ag_cur || (ZONES.ag_cur = JSON.parse(JSON.stringify(ENV.gate)));
@@ -59,7 +85,7 @@ function events(){
         let l = null; for(const z of P.Z){ l = z.lines.find((q) => q.k === key); if(l) break; } if(!l) continue;
         const t = typeof off === "string" ? l.t + l.dur + parseFloat(off.slice(1)) : l.t + off; E.push({t, k: kind, n: arg});
     }
-    for(const z of P.Z){ if(z.id === "timeslip") E.push({t: z.t0 + .3, k: "warp"}); if(z.id === "tunnel") E.push({t: z.t0 + .3, k: "tunnelgo"}); if(z.id === "lab") E.push({t: z.t0 + .2, k: "drop"}); }
+    for(const z of P.Z){ if(z.id === "timeslip") E.push({t: z.t0 + .3, k: "warp"}); if(z.id === "tunnel") E.push({t: z.t0 + .3, k: "tunnelgo"}); if(z.id === "lab") E.push({t: z.t0 + .2, k: "drop"}); if(z.id === "farewell") E.push({t: z.t0 + 2.4, k: "ov", n: "mirai"}); if(z.id === "reveal") E.push({t: z.t0 + .2, k: "ov", n: "reveal"}); }
     return E.sort((a, b) => a.t - b.t);
 }
 const word = (R, text, sec) => { R.word = {text, until: R.t + (sec || 2.2)}; };
@@ -85,8 +111,12 @@ function fire(g, R, e){
         case "reject": R.alarm = 1; fxFlashSoft(.26, "#ff4a6a"); g.sfx("crash"); sh(.9); word(R, "認証を 拒否します", 2.4); R.vig = .6; R.vigC = "#3a0a1a"; setTimeout(() => { R.alarm = 0; }, 2600); break;
         case "success": fxFlashSoft(.3, "#8ad8ff"); g.sfx("gold"); g.sfx("whoosh"); sh(1); word(R, "世界が 動き出す！", 2.8); R.win = R.t; confetti(R, ["✨", "⭐", "💙"], 40, "burst"); break;
         case "party": g.sfx("cheer"); confetti(R, ["🎉", "🎊", "⭐", "✅"], 44, "burst"); break;
-        case "holo": g.sfx("sparkle"); R.holo = R.t; break;
-        case "end": word(R, "完", 4); g.sfx("cheer"); break;
+        case "ov": case "face": case "gauge": case "rise": case "scan": case "ret": case "tag": case "sim": case "board": case "holo": endEvent(R, e.k, e.n); if(e.k === "scan") g.sfx("scan"); break;
+        case "bgm": R.bgmO = e.n; break;
+        case "mus": R.musO = e.n; break;
+        case "ping": case "powerdown": case "blip": case "hum": g.sfx(e.k); break;
+        case "memfade": R.memT0 = R.t; R.memDur = e.n || 16; break;
+        case "end": word(R, "完", 4); g.sfx("ping"); break;
         default: break;
     }
 }
@@ -97,9 +127,9 @@ function pressAsk(g, R, why){
 export const aigaku = {
     build(K){ buildModels(K); buildStage(K); },
     init(g, R, a){
-        const P = plan(); R.t = 0; R.evi = 0; R.ev = events(); R.hud = {}; R.shake = 0; R.fin = 0; R.word = null; R.zl = ""; R.alarm = 0; R.ask = null; R.pressed = 0; R.vig = 0; R.vigC = "#000";
+        const P = plan(); R.t = 0; R.evi = 0; R.ev = events(); R.hud = {}; R.bgmO = null; R.musO = null; R.memT0 = undefined; R.holoK = 0; R.shake = 0; R.fin = 0; R.word = null; R.zl = ""; R.alarm = 0; R.ask = null; R.pressed = 0; R.vig = 0; R.vigC = "#000";
         SAVE_OVR = {}; SAVE_COL = {}; for(const k of Object.keys(NM)){ SAVE_OVR[k] = WHO_OVR[k]; SAVE_COL[k] = WCOL[k]; WHO_OVR[k] = NM[k]; WCOL[k] = NC[k]; }
-        R.A.env = "ag_cur"; R.A.music = "aigaku"; g.lookYaw = 0; g.lookPitch = 0; setEnv("gate", null);
+        R.A.env = "ag_cur"; R.A.music = "aigaku"; R.A.bgm = "aigaku"; g.lookYaw = 0; g.lookPitch = 0; setEnv("gate", null);
         preloadVoices(P.Z.flatMap((z) => z.lines.map((l) => "aig_" + l.k)));
         bodyOn("aigaku", true); const r = root(); clearRoot(); const h = R.hud;
         h.big = el("div", "xbig", "", "top:20%;font-size:clamp(30px,9vw,84px);color:#bfe8ff;text-shadow:0 3px 8px #000"); h.stat = el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px);line-height:1.3"); h.bar = el("div", "xbar", "<i></i>", "top:6px");
@@ -108,22 +138,26 @@ export const aigaku = {
         h.btn.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); pressAsk(g, R, "tap"); });
         for(const e of [h.big, h.stat, h.bar, h.vig, h.btn]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🎓 AI学園　4Dシートで 学園の 事件を たいけん！（約16分）　クライマックスで ボタンを 押そう", 4800);
+        endInit(R, r);   // おわりの 大きな 1まい（さいしょは 見えない。 がぞうも ここで よみこむ）
+        g.ui.toast("🎓 AI学園　4Dシートで 学園の 事件を たいけん！（約20分）　クライマックスで ボタンを 押そう", 4800);
     },
     update(g, R, dt, inp){
         const P = plan(), t = R.t, z = P.zAt(t), s = P.sAt(t), v = P.vAt(t); R.s = s; R.v = v; R.zone = z; R.frac = clamp(t / P.T, 0, 1);
         setEnv(z.env, dt); R.shake = Math.max(0, R.shake - dt * 1.5); R.vig = Math.max(0, (R.vig || 0) - dt * 1.6);
         { const h = R.hud, base = clamp((v - 10) / 14, 0, 1) * .3 + (R.alarm ? .22 + .08 * sn(t * 7.5) : 0), a = Math.min(.9, Math.max(base, R.vig)); if(h.vig){ h.vig.style.opacity = a < .02 ? "0" : a.toFixed(2); h.vig.style.setProperty("--vc", R.alarm && R.vig <= base ? "#a01028" : (R.vigC || "#000")); } }
-        if(z.id !== R.zl){ R.zl = z.id; if(t > .5) g.ui.toast("🕒 " + z.clock + "　" + z.name, 2800); }
+        if(z.id !== R.zl){ R.zl = z.id; R.bgmO = null; R.musO = null; if(t > .5) g.ui.toast("🕒 " + z.clock + "　" + z.name, 2800); }
         while(R.evi < R.ev.length && t >= R.ev[R.evi].t){ fire(g, R, R.ev[R.evi]); R.evi++; }
         const a = R.ask; if(a){ const open = t < a.t1 && !a.done; R.hud.btn.style.display = open ? "block" : "none"; if(open){ R.hud.btn.style.transform = "translateX(-50%) scale(" + (1 + .05 * sn(t * 8)).toFixed(3) + ")"; if(inp.act && t - a.t0 > .25) pressAsk(g, R, "key"); else if(t > a.auto) pressAsk(g, R, "auto"); } else if(!a.done){ pressAsk(g, R, "auto"); R.hud.btn.style.display = "none"; } if(a.done && t > a.t1) R.ask = null; }
         // ゾーンごとの ゆれ・かぜ
         const fastZ = z.id === "timeslip" || z.id === "tunnel", moving = t < z.tH || fastZ;
         if(moving && v > 8) R.shake = Math.max(R.shake, clamp((v - 8) / 40, 0, .42));
         speedLines(R, moving ? clamp((v - 7) / 12, 0, 1) * (z.id === "cliff" ? .6 : .95) : (z.id === "cliff" ? .35 : 0), z.id === "tunnel" ? "#7affd8" : z.id === "timeslip" ? "#e0c8ff" : "#ffffff");
-        if(!R.fin && t >= P.T - .2){ R.fin = 1; R.finT = t; g.sv.coins += 20 + (R.pressed || 0) * 5; g.ui.toast("🎓 ぶじに 事件が かいけつ！ おつかれさま！", 5000); }
+        if(!R.fin && t >= P.T - .2){ R.fin = 1; R.finT = t; g.sv.coins += 20 + (R.pressed || 0) * 5; g.ui.toast("🎓 ご乗車 ありがとうございました！ おつかれさま！", 5000); }
         if(R.fin && t - R.finT > 2.6) g.endRide(true, true);
-        try{ g.hooks.ride && g.hooks.ride({v: clamp(v / 22, 0, 1), music: clamp(.3 + v / 24 + (R.alarm ? .2 : 0), 0, 1)}); }catch(_e){}
+        R.A.bgm = R.bgmO || z.bgm || "aigaku";   // ばめんごとの きょく（おわりの 3つの ばめんだけ ちがう）
+        const mus = R.musO != null ? R.musO : z.mus != null ? z.mus : clamp(.3 + v / 24 + (R.alarm ? .2 : 0), 0, 1);
+        try{ g.hooks.ride && g.hooks.ride({v: clamp(v / 22, 0, 1), music: mus}); }catch(_e){}
+        endUpdate(R, dt);
         capShow(R, g); updateHud(R, z);
     },
     camera(g, R){
@@ -136,6 +170,7 @@ export const aigaku = {
         // 4D の ゆれ：ひょうじの あいだは ゆったり ゆれる（かんじる きもち）。 とくべつな ばめんの ゆれも ここに
         const hold = focus * (.45 + .25 * R.shake);
         roll += sn(t * .9) * .03 * hold + sn(t * 2.3) * .012 * hold; pit += sn(t * 1.1 + 1) * .014 * hold; eye[1] += sn(t * 1.7) * .1 * hold;
+        if(z.id === "farewell" || z.id === "reveal"){ roll += sn(t * .5) * .012; pit += sn(t * .7 + 1) * .008; eye[1] += sn(t * .9) * .03; }   // おわりの 2つの ばめん：ほんの すこし ゆらぐ だけ
         if(R.launch !== undefined){ const u = t - R.launch; if(u > 0 && u < 2.2){ const e = Math.sin(clamp(u / .4, 0, 1) * 1.57) * Math.exp(-u * 1.6); pit += .22 * e; fov += 8 * e; } }
         if(z.id === "timeslip"){ roll += sn(t * .55) * .55 + sn(t * 1.7) * .1; fov += 14; eye[0] += rt[0] * sn(t * 1.3) * .6; eye[2] += rt[1] * sn(t * 1.3) * .6; }
         if(z.id === "tunnel"){ const sw = R.swerve !== undefined ? Math.max(0, 1 - Math.abs(t - R.swerve - 1.2) / 1.2) : 0, wv = sn(t * .9) * 1.4 + sn(t * 2.1) * .5 + sw * 1.2 * sn(t * 4); eye[0] += rt[0] * wv; eye[2] += rt[1] * wv; roll += wv * .09; fov += 12; }
@@ -166,9 +201,8 @@ export const aigaku = {
         if(id === "genius"){ const A = screenAt(z), pul = .5 + .5 * sn(T * 2.2); for(let i = 0; i < 4; i++){ const k = (T * .4 + i / 4) % 1; glow(A.base.x - A.f[0] * 1.2, A.base.y + 12, A.base.z - A.f[1] * 1.2, 22 + k * 40, i % 2 ? [1, .25, .4] : [.3, .6, 1], .22 * (1 - k) * (hold ? 1 : .3), "glow"); } glow(A.base.x - A.f[0], A.base.y + 12, A.base.z - A.f[1], 40, [.8, .2, .5], .08 + .06 * pul, "glow"); }
         if(id === "auth"){ const nt = P.Z[z.i + 1] ? P.Z[z.i + 1].turn : 40, q = pos(z.s1 - 10, -(nt > 0 ? -1 : 1) * 4.6), on = R.ask && !R.ask.done; glow(q.x, q.y + 2.1, q.z, 2.6 + (on ? 1.2 * sn(T * 8) : 0), [.3, 1, .7], on ? .9 : .4, "glow"); if(R.push !== undefined && t - R.push < 1.4){ const u = (t - R.push) / 1.4; glow(q.x, q.y + 2, q.z, 6 + u * 30, [.4, 1, .8], .5 * (1 - u), "glow"); } }
         if(R.win !== undefined && t - R.win < 4){ const u = (t - R.win) / 4, p = pos(s + 8, 0); for(let k = 0; k < 3; k++){ const r = ease(clamp(u * 1.4 - k * .12, 0, 1)) * 60; glow(p.x, p.y + 3, p.z, r + 4, [.5, .85, 1], .3 * (1 - u), "glow"); } }
-        if(id === "victory" || id === "omake"){ for(let b = 0; b < 4; b++){ const cyc = 3.4, u = ((T + b * .85) % cyc) / cyc, bi = Math.floor((T + b * .85) / cyc), r = ease(u) * 8, p = pos(Math.min(s + 24 + b * 7, P.path.total - 4), sn(bi * 7.3 + b * 2.1) * 14), cc = [[1, .4, .6], [.4, .8, 1], [1, .85, .3], [.6, 1, .6]][(bi + b) % 4];
+        if(id === "victory"){ for(let b = 0; b < 4; b++){ const cyc = 3.4, u = ((T + b * .85) % cyc) / cyc, bi = Math.floor((T + b * .85) / cyc), r = ease(u) * 8, p = pos(Math.min(s + 24 + b * 7, P.path.total - 4), sn(bi * 7.3 + b * 2.1) * 14), cc = [[1, .4, .6], [.4, .8, 1], [1, .85, .3], [.6, 1, .6]][(bi + b) % 4];
             for(let i = 0; i < 14; i++){ const an = i / 14 * TAU; D.push({s: "star", x: p.x + cs(an) * r * .5, y: p.y + 14 + r * sn(an) - u * u * 3 + b, z: p.z + sn(an) * r * .5, w: .85 * (1 - u * .5), h: .85 * (1 - u * .5), c: cc, a: .95 * (1 - u * .7)}); } } }
-        if(id === "omake" && hold){ const A = screenAt(z); for(let i = 0; i < 24; i++){ const fl = R.holo !== undefined && t - R.holo < 2 ? (sn(T * 31 + i) > .2 ? 1 : .3) : 1; glow(A.base.x + (i - 12) * 1.4, A.base.y + 4 + ((T * 3 + i * 1.7) % 10), A.base.z - 3, .6, [.7, .85, 1], .55 * fl, "star"); } }
     },
     hud(R){ const z = R.zone; return (z ? z.clock + "　" + z.name : "AI学園") + (R.v ? "　" + Math.round(R.v * 3.6) + " km/h" : ""); },
     end(g, R, ok){ stopVoices(R); capHide(); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("aigaku", false); if(SAVE_OVR){ for(const k of Object.keys(SAVE_OVR)){ if(SAVE_OVR[k] === undefined) delete WHO_OVR[k]; else WHO_OVR[k] = SAVE_OVR[k]; if(SAVE_COL[k] === undefined) delete WCOL[k]; else WCOL[k] = SAVE_COL[k]; } SAVE_OVR = SAVE_COL = null; } }

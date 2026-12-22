@@ -344,6 +344,7 @@ export class Game{
         return this.board(pick);
     }
     board(a){
+        this._xb = null;   // 新しい のりものに むかう ときは 出口小屋を かたづける
         { const cl = closedOf(a); if(cl){ this._via = null; this._noQueue = false; this.ui.say(a.n, ["🚧 " + cl.text + " だよ。", (cl.note || "ごめんね、今じゅんびちゅう。") + " 12月30日までに また あそべるように なるよ！ ほかの アトラクションへ いってみよう。"]); if(this.auto.on) this.auto.wait = 1.5; return; } }
         if(a.kind === "random"){ if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false; return this.boardRandom(a); }
         if(a.kind === "show"){ const ps = this.paradeState(); return this.ui.say("ドリーム・パレード", [ps.on ? "いま パレードの まっさいちゅう！ ひろばの ふんすいの ちかくで みていよう。" : "つぎの パレードは " + paradeNextText(ps.next) + "（あさ10じ・ひる12じ・よる19じ）。 ひろばで まっていよう！", "（ひろばの ふんすいの まわりを パレードが とおるよ）"]); }
@@ -356,6 +357,7 @@ export class Game{
         this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: this._via || null}; this._via = null;
         this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
         this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});
+        if(a.kind === "coaster") coasterUpdate(this, 0, {mx: 0, my: 0, lx: 0, ly: 0, act: 0, act2: 0, esc: 0, run: 0});   // 2026-12-22：のりばから 本編へ 世界を いれかえた さいしょの 1コマに 公園の のりば（g.x,g.z）が うつって フラッシュに なっていた → さいしょの カメラを ここで つくっておく
         if(a.kind === "shoot"){ this.yaw = 0; this.pitch = 0; }
         if(a.kind === "wheel") this.yaw = -Math.PI / 4;
     }
@@ -377,6 +379,12 @@ export class Game{
         if(this.mode !== "ride"){ this._noBoard = false; try{ this.ui.el.frame.className = ""; this.ui.el.frame.style.opacity = ""; }catch(_e){} }
     }
     endRide(ok, quiet){
+        // 2026-12-22：のりおわり／おりる ときに 画面を 濃紺に 暗くしない（0.8びょうの 暗転が 全アトラクションに のこっていた）。
+        //  のりばの 中の きりかえ（_quiet）は 景色が つながって いるので そのまま。ほかは 直前の 景色を とかして つぎへ。
+        const R0 = this.ride; if(!R0) return; const q0 = this.ui._quiet; if(!q0) this.ui.dissolve(900);
+        this.ui._quiet = true; try{ return this.endRide0(ok, quiet); } finally{ this.ui._quiet = q0; }
+    }
+    endRide0(ok, quiet){
         const R = this.ride; if(!R) return; const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
         const b = (R.via && R.via.board) || a.board; if(a.kind === "drop"){ this.x = a.board.x; this.z = a.board.z; } else { this.x = b.x; this.z = b.z; } if(a.stand && !(R.via && R.via.board)){ this.x = a.stand.x; this.z = a.stand.z; }
         this.yaw = Math.atan2(this.x - (a.c ? a.c[0] : this.x), this.z - (a.c ? a.c[1] : this.z)) || Math.PI; this.yaw = Math.PI; this.pitch = 0; this.lookYaw = this.lookPitch = 0;
@@ -429,6 +437,7 @@ export class Game{
         if(this.mode === "walk" || this.mode === "talk"){
             this.yaw -= inp.lx; this.pitch = clamp(this.pitch - inp.ly, -1.2, 1.2);
             if(this.mode === "walk" && !this.ui.busy()){
+                if(this._xb && X.station && X.station.xbStep){ const xw = X.station.xbStep(this, dt); if(xw){ inp = Object.assign({}, inp, {mx: 0, my: 0, act: 0}); this.move(xw[0], xw[1]); this.bob += dt * 8; } }   // 出口小屋を でるまで 出口列と おなじ はやさで あるく
                 const sp = (inp.run ? 8.2 : 5.2) * dt, fw = [Math.sin(this.yaw), Math.cos(this.yaw)], rt = [-Math.cos(this.yaw), Math.sin(this.yaw)];
                 let mx = (fw[0] * inp.my + rt[0] * inp.mx), mz = (fw[1] * inp.my + rt[1] * inp.mx); const l = Math.hypot(mx, mz); if(l > 1){ mx /= l; mz /= l; }
                 this.move(mx * sp, mz * sp); if(l > .1) this.bob += dt * (inp.run ? 11 : 8); 
@@ -553,11 +562,12 @@ export class Game{
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
     env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
     stageName(){ return stageName(this); }
+    parkEnvAt(x, z){ const m = this.mode, zn = this.zone, r = this.ride, sh = this.inShop; try{ this.mode = "walk"; this.ride = null; this.inShop = null; this.zone = zoneAt(x, z); return JSON.parse(JSON.stringify(this.env())); } finally{ this.mode = m; this.zone = zn; this.ride = r; this.inShop = sh; } }   // 2026-12-22：その ばしょの 公園の あかるさ（出口列の あかりを なめらかに あわせる ため）
     bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.A && r.A.music === "cheeseseason") return "rand:csn:" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   /* 2026-12-20：きせつの おまつり＝その きせつの 曲（ふゆ＝クリスマス／ドライブの ふゆの 曲）。ほかの のりものと おなじ しくみ */
             if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheesepre" || /^cheeseride\d?$/.test(r.A.music))) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return r.show && (r.autoShow || (r.walk != null && r.t >= r.walk - 2)) ? "cheesepre" : "cheeseq";   /* 2026-12-21：自動は さいしょから いせきの たんけん マーチ（クシコス・ポストは 手動の まちれつだけ） */   /* 2026-12-21：プレーショーの へやから のりこみ・さいしょの チーズまでは オリジナル曲「いせきの たんけん マーチ」（cheesepre） */   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
         if(r.a && r.a.kind === "queue") return "rand:q_" + (r.a.orig ? r.a.orig.id : "x") + ":" + (r.bq || 0) + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   // 待ち列の BGM：エリアが かわるたびに あたらしい きょく（さいだい 20ふん）
         if(r.a && r.a.id === "safari") return "safariride";   // ふしぎサファリ：のっている あいだは オリジナル曲「ジャングル・ジープ」（ループ・2026-12-21）
-        if(r.a && r.a.id === "aigaku") return "score:aigaku";   // AI学園：その場で 鳴らす オリジナルの きょく
+        if(r.a && r.a.id === "aigaku") return "score:" + ((r.A && r.A.bgm) || "aigaku");   // AI学園：その場で 鳴らす オリジナルの きょく
         if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）
         if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
         if(r.a && r.a.id === "cheese" && r.A && r.A.music) return r.A.music;   /* 2026-12-20：まちれつ（cheeseq）＝クシコス・ポストを ループ。のりこみ・フィナーレは cheeseride の さいしょの 30びょう */

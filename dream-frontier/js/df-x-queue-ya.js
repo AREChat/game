@@ -2,6 +2,8 @@
 //  「森の なかの 高い 通路 → ガラス屋根の ろうか → くらい ひろい 建物の なか（どうぞうの かいろう・おもいでの え の ろうか・青い まどの としょしつ）」と すすむ 1本道。
 //  なまえ・せりふ・ちめい・かたち は ぜんぶ オリジナル（どこかの 場所を まねしない）。 虫・魚・鳥・うさぎは でない。
 import {makePath} from "./df-path.js";
+import {vestDyn} from "./df-x-vest.js";
+import {clamp, ease} from "./df-xlib.js";
 const TAU = Math.PI * 2;
 // ローカル座標：[x, z, ほこうの たかさ]
 const OLD_PTS = [
@@ -143,13 +145,24 @@ export function yaBuild(K, QX, L){
     }
     // ---- さいごの へやの おくゆき（みちが おわった あと かべまで）----
     { const e = at(T - .02); for(const sd of [-1, 1]) b(S, e[0] + sd * 5.4, -.3, 389.6, .8, 7.4, 6.6, "#2e2927"); b(S, e[0], -.3, 389.6, 11.6, .3, 6.6, "#2a2624"); b(S, e[0], 6.6, 389.6, 11.6, .5, 6.6, "#1d1918"); }
-    // ---- 一番 おくの 光る アーチ（ケーキの え）----
-    { const e = at(T - .02), ez = 392; b(S, e[0], 0, ez + .6, 16, 9.0, 1.2, "#241f1e"); b(GL, e[0], .6, ez - .05, 3.6, 4.2, .12, "#ffd890"); b(GL, e[0], 4.8, ez - .05, 3.0, .5, .12, "#ffd890");
-        b(S, e[0] - 2.2, 0, ez - .15, .5, 5.2, .35, "#3a3230"); b(S, e[0] + 2.2, 0, ez - .15, .5, 5.2, .35, "#3a3230");
-        cy(S, e[0], 1.6, ez - .22, .85, .85, .5, "#ff9ac4", 14); cy(S, e[0], 2.1, ez - .22, .55, .55, .4, "#ffffff", 14); cy(S, e[0], 2.5, ez - .22, .04, .04, .55, "#fff6d0", 6); sp(GL, e[0], 3.1, ez - .24, .16, "#ffd05a"); }
+    // ---- 一番 おくの 光る とびら（ケーキの え）：2026-12-22 かべに とびらの あなを あけ、のりばへ つづく つうろへ そのまま あるく ----
+    { const e = at(T - .02), ez = 392, ex = e[0];
+        b(S, ex - 4.75, 0, ez + .6, 6.5, 9.0, 1.2, "#241f1e"); b(S, ex + 4.75, 0, ez + .6, 6.5, 9.0, 1.2, "#241f1e"); b(S, ex, 3.4, ez + .6, 3.0, 5.6, 1.2, "#241f1e");   // かべ（まんなかに とびらの あな）
+        for(const sx of [-1, 1]){ b(S, ex + sx * 1.62, 0, ez - .1, .3, 3.5, .5, "#6a5230"); b(S, ex + sx * 2.2, 0, ez - .15, .5, 5.2, .35, "#3a3230"); }
+        b(S, ex, 3.4, ez - .1, 3.5, .3, .5, "#6a5230"); b(GL, ex, 3.62, ez - .38, 3.2, .1, .08, "#ffd890"); b(GL, ex, 4.8, ez - .05, 3.0, .5, .12, "#ffd890");
+        cy(S, ex, 5.5, ez - .22, .85, .85, .5, "#ff9ac4", 14); cy(S, ex, 6.0, ez - .22, .55, .55, .4, "#ffffff", 14); cy(S, ex, 6.4, ez - .22, .04, .04, .55, "#fff6d0", 6); sp(GL, ex, 7.0, ez - .24, .16, "#ffd05a"); }
 }
 // くらい ところの あかりの ちらつき
 export function yaDyn(D, T, hx, camX, camZ){
     for(let i = 0; i < YA_LAMPS.length; i++){ const l = YA_LAMPS[i], dx = l[0] + hx - camX, dz = l[2] - camZ; if(dx * dx + dz * dz > 1400) continue;
         D.push({s: "glow", x: hx + l[0], y: l[1], z: l[2], w: 1.3, h: 1.3, c: [1, .78, .4], a: .35 + .2 * Math.sin(T * 5 + i * 1.9) + .08 * Math.sin(T * 13 + i)}); }
+}
+
+// とびら：かべの あなの まんなか（ローカル x=56）。 つうろは かべの うしろ（z0）から +z へ のびる。 つうろ（+x むき）を +z むきに まわして おく
+export const YA_DOOR = {x: 56, zl: 392.6, z0: 393.2};
+export function yaDoorDyn(D, T, hx, op, acc, camZ){
+    const ox = hx + YA_DOOR.x, PSI = -Math.PI / 2, push = (o) => { const q = Object.assign({}, o, {x: ox - o.z, z: YA_DOOR.z0 + o.x}); if(o.m) q.yaw = (o.yaw || 0) + PSI; D.push(q); };
+    vestDyn({push}, T, 0, 0, acc, 0, false);
+    const o = ease(clamp(op, 0, 1)); push({m: "qx_doorleaf", x: -.6, y: 0, z: -1.17, yaw: -Math.PI / 2 - o * 1.75}); push({m: "qx_doorleaf", x: -.6, y: 0, z: 1.17, yaw: Math.PI / 2 + o * 1.75});
+    if(o > 0) D.push({s: "glow", x: ox, y: 1.9, z: YA_DOOR.zl + .3, w: 2.6, h: 3.6, c: [1, .88, .55], a: (.08 + .12 * o) * ease(clamp((YA_DOOR.zl + .3 - camZ - .2) / 3, 0, 1))});   // カメラが ちかづくと ぼんやり きえる（まぶしく ならない）
 }

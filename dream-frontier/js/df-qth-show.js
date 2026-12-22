@@ -170,9 +170,12 @@ mk("yarisugi", {
     ox: 56,
     build(){},
     dyn(D, T, tt, hx){
+        CAMX = null;   // みんな カメラ（-z がわ）を むく（ほかの ショーの ざひょうが のこらない よう）
         const sp = speaker("yarisugi", tt), z = 389.0, t5 = LT("yarisugi", 5);
-        person(D, T, 0, hx + 2.6, z, sp === "hiro", 1.3, 0); person(D, T, 4, hx + .6, z, sp === "gm", 1.3, 0); person(D, T, 5, hx - 1.4, z, sp === "gf", 1.3, 0);
-        D.push({m: "yr_obake", x: hx + 3.4, y: .5 + Math.abs(Math.sin(T * (sp === "obake" ? 8 : 2))) * (sp === "obake" ? .3 : .1), z: z - .4, yaw: Math.PI, sx: 1.3, sy: 1.3, sz: 1.3});
+        // 2026-12-22：ショーが おわったら みんなは わきへ あるき、 まんなかの とびらへ みちを あける（すりぬけない）
+        const kk = clamp((tt - QS_LINES.yarisugi.dur) / 2.4, 0, 1), em = kk * kk * (3 - 2 * kk), mv = kk > 0 && kk < 1, mx = (a, b) => a + (b - a) * em;
+        person(D, T, 0, hx + mx(2.6, 3.9), mx(z, 389.6), sp === "hiro" || mv, 1.3, 0); person(D, T, 4, hx + mx(.6, 2.3), mx(z, 390.9), sp === "gm" || mv, 1.3, 0); person(D, T, 5, hx + mx(-1.4, -2.4), mx(z, 390.6), sp === "gf" || mv, 1.3, 0);
+        D.push({m: "yr_obake", x: hx + mx(3.4, 4.2), y: .5 + Math.abs(Math.sin(T * (sp === "obake" || mv ? 8 : 2))) * (sp === "obake" || mv ? .3 : .1), z: mx(z - .4, 391.0), yaw: Math.PI, sx: 1.3, sy: 1.3, sz: 1.3});
         D.push({m: "yr_therm", x: hx - 4.4, y: 0, z: z - .2, yaw: Math.PI, sx: .45, sy: .45, sz: .45});
         for(let i = 0; i < 6; i++) D.push({m: ["yr_balloon", "yr_balloonY", "yr_balloonB"][i % 3], x: hx - 4.4 + i * 1.8, y: 3.2 + Math.sin(T * 1.2 + i) * .3 + (tt > t5 ? Math.min(2, (tt - t5) * .5) : 0), z: z + 1.4, yaw: T * .4 + i, sx: 1.1, sy: 1.1, sz: 1.1});
         if(tt > t5) for(let i = 0; i < 12; i++) star(D, hx + Math.sin(i * 1.9 + T * 1.5) * 4.5, 1.5 + (i % 5) * .7 + Math.sin(T * 3 + i) * .3, z + .6, .6, rgb(hsl(i * 29, 90, 70)), .85);
