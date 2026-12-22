@@ -42,7 +42,7 @@
 2. 瞬間移動ボタン（T キー）と、オート移動の「ちかみち」（df-game.js の ui.fade）には、まだ濃紺の暗転が残っている。ユーザーが頼んだ「瞬間移動」機能そのものなので、そのまま。店の出入り（df-x-shopint.js）は 12-22 夜にディゾルブへ変更済み（入る・出る、各1回の呼び出しとエラーなしをヘッドレスで確認）。
 3. 出口が cheese（df-x-cheese-exit.js）と drop/ghost の特別な出口は、出口小屋ではなく専用の流れ。同じ「歩いて外へ」になっているか再確認。（12-23 に確認できたのは cheese のみ：乗り終わると、出口ホールを歩いたあと、入口の前（のりば位置）に立つ。操作なしで30秒待っても `walk` のまま。そこで E を押すと同じ乗り物にまた乗る＝通常の動作。出口ホール→入口前の受け渡しの見た目は、見比べていない。drop・ghost は未確認。）
 4. PLAN.md の課題 B〜H、I（3周テスト）、J（各アトラクションに約3分の新エリア）、K（お正月・冬・春・夏・秋）、L（空きスペース削減）。
-   - J の進み（2026-12-23）：worldjet・aurora・wheel・sky・drop は済（数字・テスト結果・未確認は docs/autotest/AREAS.md）。残り：mine ghost splash safari yarisugi ship cosmo sweets loop cheese（PLAN.md J の表の案から）。wheel で作った「a.ext（乗り終わりから続く新エリア）」の共通の仕組みは df-game.js `startExt` と df-data.js `EXT`。
+   - J の進み（2026-12-23）：worldjet・aurora・wheel・sky・drop・mine は済（数字・テスト結果・未確認は docs/autotest/AREAS.md）。残り：ghost splash safari yarisugi ship cosmo sweets loop cheese（PLAN.md J の表の案から）。wheel で作った「a.ext（乗り終わりから続く新エリア）」の共通の仕組みは df-game.js `startExt` と df-data.js `EXT`。
 5. 3周テストで使う視点（案）：画面の縦・横・小型、真後ろ・真上・真下を見る、乗車中に Insert（メニュー）、字幕3行とHUDの重なり、長時間（全体を最後まで）、ネットワークなし（オフライン）。結果は「周回記録」に回数つきで書く。
 
 ## 4. 周回記録
