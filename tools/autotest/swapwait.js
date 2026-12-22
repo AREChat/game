@@ -3,7 +3,7 @@
 const OUT=process.env.OUT||require('os').tmpdir();
 const {chromium}=require('playwright'); const id=process.argv[2]; const JUMP=+(process.env.JUMP||1), TH=+(process.env.TH||30); const W=+(process.env.W||480), H=+(process.env.H||270);
 const start=async(b)=>{ const p=await b.newPage({viewport:{width:W,height:H}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-  await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2500);
+  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2500);
   await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
   await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
   await p.evaluate((id)=>{const g=window.__df.game; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g.setAuto(false); const a=window.__df.att.find(q=>q.id===id); g._noQueue=true; g._stnSkip=a.id; const q0=g.ui._quiet; g.ui._quiet=true; try{ g.board(a); }finally{ g.ui._quiet=q0; } window.__upd=g.update.bind(g); window.__inp={mx:0,my:0,lx:0,ly:0,act:0,act2:0,esc:0,run:0}; },id);

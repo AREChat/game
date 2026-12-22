@@ -2,7 +2,7 @@ const OUT=process.env.OUT||require('os').tmpdir();   // 画像の出力先（環
 const {chromium}=require('playwright'); const mode=process.argv[2]||'check';
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
 const p=await b.newPage({viewport:{width:320,height:180}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2000);
+await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2000);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1200);
 const XB0=await p.evaluate(async()=>{const t=await (await fetch('/dream-frontier/js/df-x-station.js')).text(); const m=t.match(/const XB = (\{[^}]*\});/); return m?(new Function('return '+m[1]))():null;});   // 出口小屋の位置表は df-x-station.js の XB から読む
 if(!XB0){ console.log('XB が読めない'); process.exit(1); }

@@ -251,7 +251,7 @@ export class Game{
             if(this.sv.unl) return {text: "全制覇 おめでとう！ すきな のりものを たのしもう", at: null};
             return {text: "全制覇！ 噴水の前で証明書を もらおう", at: [0, 0]};
         }
-        let best = null, bd = 1e9; for(const a of left){ const pos = this.posOf(a); const d = Math.hypot(pos[0] - this.x, pos[1] - this.z); if(d < bd){ bd = d; best = {text: AREA_NAMES[a.area] + "の「" + a.n + "」に のろう", at: pos}; } } return best;
+        let best = null, bd = 1e9; for(const a of left){ const pos = this.posOf(a); const d = Math.hypot(pos[0] - this.x, pos[1] - this.z); if(d < bd){ bd = d; best = {text: AREA_NAMES[a.area] + "の「" + a.n + "」に のろう", short: "「" + a.n + "」に のろう", at: pos}; } } return best;   // short：せまい 画面（360px いか）用（2026-12-23）
     }
     posOf(a){ if(a.board) return [a.board.x, a.board.z]; if(a.id === "parade") return [0, 17]; return [0, 0]; }
     // 瞬間移動・のりものを おりた ときに 立つ ばしょ：たてものの かべに 近すぎる のりばだけ、すこし 手前（のりばの 円の なか）に ずらす（かべが 画面いっぱいに ならない：2026-12-19）

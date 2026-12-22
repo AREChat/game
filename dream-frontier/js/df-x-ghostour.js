@@ -151,7 +151,7 @@ export const ghostTour = {
         bodyOn("ghosttour", true); const r = root(); clearRoot();
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(11px,min(2.6vw,3.8vh),17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:46px;font-size:clamp(10px,2.4vw,14px);max-width:calc(100vw - 20px)")};
         for(const k of ["top", "hint"]) r.appendChild(R.h[k]);
-        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
+        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;   // 2026-12-23：はじまりの 1コマだけ まっくらに なっていた（opacity:1 のまま 最初の 描画が でた）→ 0 から
         const vg = document.createElement("div"); vg.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 80% at 50% 52%,rgba(0,0,0,0) 50%,rgba(10,0,20,.6) 100%)"; r.appendChild(vg);
         g.ui.toast(SEASONS[sea].ic + " お屋敷ツアー  10の おへやを 5ふんかけて めぐるよ", 3800);
     },
