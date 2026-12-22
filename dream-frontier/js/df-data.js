@@ -21,6 +21,7 @@ export const ZONES = {
     aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},
     wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
     skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
+    kaleido: {fog: [.05, .045, .14], near: 70, far: 420, amb: [.86, .84, 1], light: [.3, .85, -.35]},   // マイン つづき「水晶の 万華鏡」：あかるい 紫紺
     domex: {fog: [.016, .024, .085], near: 140, far: 900, amb: [.66, .68, .9], light: [.3, .85, .35]},   // スターゲイザー つづき「星座の 観測台」：しずかな 夜
     loop: {fog: [.03, .05, .17], near: 100, far: 380, amb: [.52, .58, .84], light: [.3, .8, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
@@ -116,7 +117,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]},
+    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -240,6 +241,9 @@ export const SK_SIM = (L) => { const M = SK_TR.marks; return {s0: 0, hold0: 5, e
 const DX_H = [{len: 40, mark: "start"}, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({len: 82, mark: "c" + i})), {len: 90, mark: "wish"}, {len: 30, mark: "end"}];
 export const DX_TR = buildTrack({x: STAGES.domex.at[0], z: STAGES.domex.at[1], yaw: 0}, DX_H, [[0, 0, 0], [816, 0, 0]]);
 export const DX_SIM = (L) => { const M = DX_TR.marks; return {s0: 0, hold0: 5, endHold: 5, keys: [[0, 2], [M.c0, 4.3], [M.wish, 4.3], [M.wish + 40, 3.2], [L - 20, 3], [L - 4, 1.1], [L, .4]]}; };
+const KZ_H = [{len: 35, mark: "start"}, {len: 100, mark: "prism"}, {len: 125, mark: "flower"}, {len: 130, mark: "mirror"}, {len: 115, mark: "snow"}, {len: 110, mark: "upside"}, {len: 100, mark: "gem"}, {len: 25, mark: "end"}];
+export const KZ_TR = buildTrack({x: STAGES.kaleido.at[0], z: STAGES.kaleido.at[1], yaw: 0}, KZ_H, [[0, 0, 0], [740, 0, 0]]);
+export const KZ_SIM = (L) => { const M = KZ_TR.marks; return {s0: 0, hold0: 5, endHold: 5, keys: [[0, 2], [M.prism, 4.2], [M.flower, 4.6], [M.mirror, 4], [M.snow, 4.6], [M.upside, 4.3], [M.gem, 4], [L - 24, 2.8], [L - 4, 1.1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
@@ -259,6 +263,16 @@ const EXT = {
                 {at: "pipes", dt: 10, text: "ここは パイプオルガンの 谷。 筒の 先から 音符が 飛び出すよ。"}, {at: "bells", dt: 8, text: "金色の 鐘の 回廊。 近づくと 大きく ゆれるね。"},
                 {at: "drums", dt: 8, text: "雲の 上の たいこ。 ドン、 ドン！ 音の 輪が 広がるよ。"}, {at: "stage", dt: 10, text: "雲の 音楽堂に 到着。 観客の 雲たちが はずんで 待っていたよ。"},
                 {at: "stage", dt: 110, text: "指揮者さんが ぼうを ふると、 鍵盤が 波のように 光るよ。"}, {m: "stop", dt: 0, text: "素敵な 演奏を ありがとう！ 虹の 鍵盤が 見送ってくれているよ。"}]}]} ,
+    mine: {bridge: "トロッコが 光る 穴へ 吸いこまれていく…。 水晶の 万華鏡だよ。", eye: 1.35,
+        acts: [{id: "kaleido", stage: "kaleido", env: "kaleido", music: "kaleido", track: KZ_TR, simType: "scripted", sim: KZ_SIM, label: "つづき：水晶の 万華鏡", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 4, text: "まわりは 全部、 鏡のような 水晶。 ゆっくり 進むよ。"},
+                {at: "prism", dt: 6, text: "大きな プリズムだ。 白い 光が 入っていくよ。"}, {at: "prism", dt: 42, text: "見て、 光が 七色に 分かれた！ 虹と 同じ 仕組みだよ。"},
+                {at: "flower", dt: 8, text: "花の 万華鏡。 かけらが 八つに 映って、 まわっているね。"}, {at: "flower", dt: 64, text: "同じ 形が 二つと ないように、 ゆっくり 変わっていくよ。"},
+                {at: "mirror", dt: 4, text: "鏡の 回廊。 あれ？ 左にも 右にも トロッコが…！"}, {at: "mirror", dt: 60, text: "鏡と 鏡が 向き合うと、 どこまでも 映り続けるんだ。"},
+                {at: "snow", dt: 8, text: "今度は 雪の 結晶の 万華鏡。 きんと 澄んだ 青い 世界。"}, {at: "snow", dt: 62, text: "雪の 結晶は、 六つや 八つの 枝が 光を 集めるみたい。"},
+                {at: "upside", dt: 8, text: "逆さ水晶の 湖。 上の 世界と 下の 世界が そっくり だね。"}, {at: "upside", dt: 58, text: "宝石が ふわり。 水の 中の 宝石も ふわり。"},
+                {at: "gem", dt: 6, text: "奥に 見えるのは、 洞窟の 宝物「宝石の 心臓」。"}, {at: "gem", dt: 46, text: "かけらが 花のように ひらいて 迎えてくれてるよ。"},
+                {m: "stop", dt: 0, text: "水晶の 旅は ここまで。 キラキラを 胸に 帰ろう。"}]}]},
     drop: {bridge: "扉の 向こうに 星の 観測台。 今度は ゆっくり 空を 旅しよう。", eye: 1.5,
         acts: [{id: "domex", stage: "domex", env: "domex", music: "domex", track: DX_TR, simType: "scripted", sim: DX_SIM, label: "つづき：星座の 観測台", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 4, text: "星の 観測台へ ようこそ。 望遠鏡の 目盛りを、 星に 合わせていくよ。"},
