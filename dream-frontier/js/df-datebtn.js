@@ -19,6 +19,7 @@ function build(){
     if(document.getElementById("dfDateBtn")) return;
     const st = document.createElement("style");
     st.textContent = "#dfDateBtn{position:fixed;left:6px;top:90px;z-index:6;font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #888;background:rgba(10,16,40,.7);color:#fff;cursor:pointer;font-family:inherit}" +
+        "@media(max-width:300px){#dfDateBtn{font-size:11px;padding:5px 6px}}" +
         "#dfDatePanel{position:fixed;left:6px;top:122px;z-index:7;display:none;flex-direction:column;gap:4px;padding:8px;border-radius:10px;border:1px solid #888;background:rgba(10,16,40,.92);color:#fff;font-size:13px;min-width:150px}" +
         "#dfDatePanel button{font:inherit;text-align:left;padding:7px 10px;border-radius:8px;border:1px solid #556;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}#dfDatePanel button.on{border-color:#ffd86b;background:rgba(255,216,107,.22);font-weight:700}";
     document.head.appendChild(st);

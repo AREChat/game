@@ -66,6 +66,8 @@ async function main(){
     seasonFxInit(game);
     let emaDt = .016, frames = 0, good = 0;
     let last = performance.now(), started = false, acc = 0, curStage = null, curShop = null, lastBgm = null;
+    const syncStage = (sg) => { if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; B.qOnly = !!(sg && (sg === "qline" || sg === "qya" || sg.indexOf("ql_") === 0)); if(B.showProps) B.showProps(!sg || sg === "qline" || sg === "qya" || sg === "aigaku" || sg.indexOf("ql_") === 0); } };   // ステージの 見える・見えない の きりかえ（毎フレーム）。テスト用に window.__df.syncStage() でも よべる（コマ送りの テストでは rAF が まわらない ため）
+    window.__df.syncStage = () => syncStage(game.stageName());
     // 2026-12-22：場面が かわる ときに 画面を 暗くしない。直前の 1コマを 重ねて、ゆっくり とかして 次の景色に する（ディゾルブ）。
     //  切りかえの 直前に（まだ 古い 世界の まま）最後の 1コマを もう一度 描いて 写しとる。
     let lastFa = null, xfT = -1e9; const xf = $("dfXf"), xfx = xf ? xf.getContext("2d") : null;
@@ -84,7 +86,7 @@ async function main(){
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
         { const si = game.inShop ? game.inShop.id : null; if(si !== curShop){ if(curShop) for(const id of INT_LAYERS[curShop] || []) B.setHidden(id, true); if(si) for(const id of INT_LAYERS[si] || []) B.setHidden(id, false); curShop = si; } }
-        const sg = game.stageName(); if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; B.qOnly = !!(sg && (sg === "qline" || sg === "qya" || sg.indexOf("ql_") === 0)); if(B.showProps) B.showProps(!sg || sg === "qline" || sg === "qya" || sg === "aigaku" || sg.indexOf("ql_") === 0); }
+        const sg = game.stageName(); syncStage(sg);
         { const rid = game.mode === "ride" && game.ride && game.ride.a ? game.ride.a.id : null; if(rid !== window.__dfRailId){ window.__dfRailId = rid; for(const k of ["mine", "sky"]) try{ B.setHidden("rail_" + k, rid !== k); }catch(_e){} } }   // マイン・スカイの レールは のっている あいだだけ 見せる（2026-12-20）
         if(window.__dfYarVis) window.__dfYarVis(B, sg);   // やりすぎアドベンチャーの もよう（3つ）の きりかえ
         if(sg === "cheese" && window.__dfRoomVis){ const rv = game.ride && game.ride.V; window.__dfRoomVis(B, rv && rv.k != null ? rv.k : -1); }   // のっている へや いがいは かくす（となりの みちが みえない）   // 新アトラクションの 舞台は のっている あいだだけ 見せる
@@ -92,7 +94,8 @@ async function main(){
         // 重い とき（40fps を 下回る）は 解像度を すこしずつ さげ、軽く なれば ゆっくり もどす（ラグの 自動ほせい・2026-12-09）。
         //  2026-12-22：resize は 描画バッファを からに するので、かならず 描く「まえ」に する（あとに すると その 1フレームが ぜんぶ 空いろの ちらつきに なる）
         if(!document.hidden && dt < .09){ emaDt = emaDt * .94 + dt * .06; frames++; if(frames % 90 === 0){ if(emaDt > .026 && adapt > .5){ adapt = Math.max(.5, adapt - .08); good = 0; resize(); } else if(emaDt < .0185){ if(++good >= 8 && adapt < 1){ adapt = Math.min(1, adapt + .04); good = 0; resize(); } } else good = 0; } }
-        { const fa = [game.camera(), game.env(), game.dyn(game.t), game.t]; B.frame(fa[0], fa[1], fa[2], fa[3]); lastFa = fa; }
+        { let cam = game.camera(); if(lastFa && !Number.isFinite(cam.eye[0] + cam.eye[1] + cam.eye[2] + cam.yaw + cam.pitch)) cam = lastFa[0];   /* 2026-12-23：まれに 1コマだけ カメラが NaN に なっても 画面を 空に しない（前の コマの カメラを つかう） */
+            const fa = [cam, game.env(), game.dyn(game.t), game.t]; B.frame(fa[0], fa[1], fa[2], fa[3]); lastFa = fa; }
         acc += dt; if(acc > 1){ acc = 0; window.__dfFps = Math.round(1 / Math.max(dt, .001)); }
     }
     requestAnimationFrame(frame);
