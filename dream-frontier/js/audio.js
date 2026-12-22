@@ -142,7 +142,7 @@ function nowName(k){
     if(NOW_NAME[k]) return NOW_NAME[k];
     let m = /^(xmas|orch|spl)_(\d\d)$/.exec(k);
     if(m) return (m[1] === "xmas" ? "クリスマスの 曲 " : m[1] === "orch" ? "オーケストラの クラシック " : "バードスプラッシュの 曲 ") + (+m[2]);
-    if(k.indexOf("score:") === 0) return k === "score:yarisugi" ? "やりすぎアドベンチャーの 曲" : (k === "score:aigaku" || k.indexOf("score:aigaku_") === 0) ? "AI学園の 曲" : k === "score:saturn" ? "土星の 曲" : k === "score:wheelx" ? "月の ウサギの 村の 曲" : k === "score:skyx" ? "虹の 鍵盤の 橋の 曲" : "アトラクションの 曲";
+    if(k.indexOf("score:") === 0) return k === "score:yarisugi" ? "やりすぎアドベンチャーの 曲" : (k === "score:aigaku" || k.indexOf("score:aigaku_") === 0) ? "AI学園の 曲" : k === "score:saturn" ? "土星の 曲" : k === "score:wheelx" ? "月の ウサギの 村の 曲" : k === "score:skyx" ? "虹の 鍵盤の 橋の 曲" : k === "score:domex" ? "星座の 観測台の 曲" : "アトラクションの 曲";
     return "広場の曲";
 }
 const dfNow = (k) => { try{ if(window.AREBgm && window.AREBgm.setNow) window.AREBgm.setNow(nowName(k)); }catch(_e){} };

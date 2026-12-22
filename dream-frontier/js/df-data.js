@@ -21,6 +21,7 @@ export const ZONES = {
     aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},
     wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
     skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
+    domex: {fog: [.016, .024, .085], near: 140, far: 900, amb: [.66, .68, .9], light: [.3, .85, .35]},   // スターゲイザー つづき「星座の 観測台」：しずかな 夜
     loop: {fog: [.03, .05, .17], near: 100, far: 380, amb: [.52, .58, .84], light: [.3, .8, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     qwood: {fog: [.74, .87, .92], near: 34, far: 120, amb: [.88, .88, .84], light: [.3, .85, .4]},   // やりすぎアドベンチャーの 待ち列：そと・ろうか
@@ -115,7 +116,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]},
+    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -236,6 +237,9 @@ const SK_H = [{len: 30, mark: "start"}, {len: 150, mark: "keys"}, {len: 170, tur
 const SK_V = [[0, 2, 0], [30, 2, 0], [90, 22, 17], [180, 42, 8], [300, 56, 4], [420, 60, 0], [520, 59, -1], [690, 52, 0], [780, 53, 0], [870, 56, 0], [950, 38, -8], [1030, 44, 4], [1150, 41, 0], [1230, 40, 0], [1290, 40, 0]];
 export const SK_TR = buildTrack({x: STAGES.skyx.at[0], z: STAGES.skyx.at[1], yaw: 0}, SK_H, SK_V);
 export const SK_SIM = (L) => { const M = SK_TR.marks; return {s0: 0, hold0: 5, endHold: 4, keys: [[0, 2], [M.keys, 6.2], [M.harp, 7], [M.arch, 8.2], [M.pipes, 8], [M.bells, 7], [M.drums - 30, 9], [M.drums, 7.8], [M.stage, 6.5], [M.stage + 130, 4.4], [L - 20, 3], [L - 4, 1.2], [L, .4]]}; };
+const DX_H = [{len: 40, mark: "start"}, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({len: 82, mark: "c" + i})), {len: 90, mark: "wish"}, {len: 30, mark: "end"}];
+export const DX_TR = buildTrack({x: STAGES.domex.at[0], z: STAGES.domex.at[1], yaw: 0}, DX_H, [[0, 0, 0], [816, 0, 0]]);
+export const DX_SIM = (L) => { const M = DX_TR.marks; return {s0: 0, hold0: 5, endHold: 5, keys: [[0, 2], [M.c0, 4.3], [M.wish, 4.3], [M.wish + 40, 3.2], [L - 20, 3], [L - 4, 1.1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
@@ -254,7 +258,29 @@ const EXT = {
                 {at: "harp", dt: 8, text: "大きな ハープ。 弦の 光が 空へ のぼっていくね。"}, {at: "arch", dt: 6, text: "虹の アーチを くぐるよ。 一つ、 二つ、 三つ！"},
                 {at: "pipes", dt: 10, text: "ここは パイプオルガンの 谷。 筒の 先から 音符が 飛び出すよ。"}, {at: "bells", dt: 8, text: "金色の 鐘の 回廊。 近づくと 大きく ゆれるね。"},
                 {at: "drums", dt: 8, text: "雲の 上の たいこ。 ドン、 ドン！ 音の 輪が 広がるよ。"}, {at: "stage", dt: 10, text: "雲の 音楽堂に 到着。 観客の 雲たちが はずんで 待っていたよ。"},
-                {at: "stage", dt: 110, text: "指揮者さんが ぼうを ふると、 鍵盤が 波のように 光るよ。"}, {m: "stop", dt: 0, text: "素敵な 演奏を ありがとう！ 虹の 鍵盤が 見送ってくれているよ。"}]}]}
+                {at: "stage", dt: 110, text: "指揮者さんが ぼうを ふると、 鍵盤が 波のように 光るよ。"}, {m: "stop", dt: 0, text: "素敵な 演奏を ありがとう！ 虹の 鍵盤が 見送ってくれているよ。"}]}]} ,
+    drop: {bridge: "扉の 向こうに 星の 観測台。 今度は ゆっくり 空を 旅しよう。", eye: 1.5,
+        acts: [{id: "domex", stage: "domex", env: "domex", music: "domex", track: DX_TR, simType: "scripted", sim: DX_SIM, label: "つづき：星座の 観測台", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 4, text: "星の 観測台へ ようこそ。 望遠鏡の 目盛りを、 星に 合わせていくよ。"},
+                {at: "c0", dt: 0, text: "一つ目は 北斗七星。 おおぐま座の しっぽだよ。"},
+                {at: "c0", dt: 42, text: "ひしゃくの 先を のばすと、 北極星が 見つかるんだ。"},
+                {at: "c1", dt: 0, text: "二つ目は カシオペヤ座。 Wの 形が 目印。"},
+                {at: "c1", dt: 42, text: "王妃カシオペヤが 椅子に 座った 姿と 言われているよ。"},
+                {at: "c2", dt: 0, text: "三つ目は こと座。 名手オルフェウスの 竪琴。"},
+                {at: "c2", dt: 42, text: "いちばん 明るい 星 ベガは、 七夕の 織姫星だよ。"},
+                {at: "c3", dt: 0, text: "四つ目は はくちょう座。 天の川を 飛ぶ 大きな 鳥。"},
+                {at: "c3", dt: 42, text: "神話では、 大神ゼウスが 白鳥に 姿を 変えたんだって。"},
+                {at: "c4", dt: 0, text: "五つ目は いるか座。 小さくて かわいい 星座。"},
+                {at: "c4", dt: 42, text: "歌が 上手な アリオンを、 海で 助けた いるかだよ。"},
+                {at: "c5", dt: 0, text: "六つ目は ペガスス座。 空を かける 翼の 馬。"},
+                {at: "c5", dt: 42, text: "大きな 四角は「秋の 四辺形」と 呼ばれているよ。"},
+                {at: "c6", dt: 0, text: "七つ目は しし座。 勇者ヘラクレスと 戦った 獅子。"},
+                {at: "c6", dt: 42, text: "胸に 光る レグルスは「小さな 王」という 意味。"},
+                {at: "c7", dt: 0, text: "最後は オリオン座。 冬の 空の 狩人。"},
+                {at: "c7", dt: 42, text: "まん中の 三つ星が、 狩人の 帯だよ。"},
+                {at: "wish", dt: 6, text: "流れ星だ！ そっと 目を 閉じて、 願い事を してね。"},
+                {at: "wish", dt: 48, text: "その 願い、 星が ちゃんと 聞いていたよ。"},
+                {m: "stop", dt: 0, text: "観測は これで おしまい。 本物の 夜空でも 探してみてね。"}]}]}
 };
 for(const a of ATTRACTIONS) if(EXT[a.id]) a.ext = EXT[a.id];
 export const POOL_IDS = ["mine", "loop", "aurora", "worldjet", "sky"];   // ランダムコースターの なかま（ひとつの アトラクションに とうごう：2026-12-07）
