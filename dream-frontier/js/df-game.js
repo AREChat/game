@@ -569,7 +569,7 @@ export class Game{
         if(r.a && r.a.id === "safari") return "safariride";   // ふしぎサファリ：のっている あいだは オリジナル曲「ジャングル・ジープ」（ループ・2026-12-21）
         if(r.a && r.a.id === "aigaku") return "score:" + ((r.A && r.A.bgm) || "aigaku");   // AI学園：その場で 鳴らす オリジナルの きょく
         if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）
-        if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
+        if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "saturn" ? "score:saturn" : r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
         if(r.a && r.a.id === "cheese" && r.A && r.A.music) return r.A.music;   /* 2026-12-20：まちれつ（cheeseq）＝クシコス・ポストを ループ。のりこみ・フィナーレは cheeseride の さいしょの 30びょう */
         return "rand:" + (r.a ? r.a.id : "x") + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7))); } return "walk:" + (this.zone || "center"); }
 
