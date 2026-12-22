@@ -13,7 +13,8 @@ const MAKE = {
     beam: () => mkc(32, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.5, "rgba(255,255,255,.7)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
     star: () => mkc(64, 64, (x, w, h) => { x.fillStyle = "#fff"; x.beginPath(); for(let i = 0; i < 10; i++){ const r = i % 2 ? 12 : 28, a = i / 10 * 6.283 - 1.57; x.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } x.closePath(); x.fill(); }),
     are: () => mkc(256, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = "bold 80px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.shadowColor = "#ffe9a0"; x.shadowBlur = 24; x.fillStyle = "#fff"; x.fillText("A R E", w / 2, h / 2 + 4); }),
-    puff: () => mkc(64, 64, (x, w, h) => { x.fillStyle = "#fff"; for(let i = 0; i < 6; i++){ x.beginPath(); x.arc(32 + (rnd() - .5) * 26, 32 + (rnd() - .5) * 20, 12 + rnd() * 8, 0, 6.283); x.fill(); } })
+    puff: () => mkc(64, 64, (x, w, h) => { x.fillStyle = "#fff"; for(let i = 0; i < 6; i++){ x.beginPath(); x.arc(32 + (rnd() - .5) * 26, 32 + (rnd() - .5) * 20, 12 + rnd() * 8, 0, 6.283); x.fill(); } }),
+    ice: () => mkc(128, 128, (x, w, h) => noise(x, w, h, "#f4f7ff", ["#e6eefb", "#fbfdff", "#dde8f8", "#eef3fc", "#f0f4ff"], 1100, 2)),   // 氷の 輪（土星）：ほとんど 白で、こまかい ざらざら
 };
 export const TEX_NAMES = Object.keys(MAKE);
 // ===== 絵のタイル（img/tex/<名前>.webp）：読みこめたら、コードで描いた模様の かわりに つかう。読めなければ 今までどおり =====
