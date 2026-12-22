@@ -175,11 +175,38 @@ export function stationProps(has){
 
 // ---- ゲストの いち（かたい ものと みちに かさならないように きまった ところ）----
 const GUEST_WAIT = [[4, -6.6], [6.4, -5.4], [9, -6.8], [12, -5.2], [15, -6.6], [18, -5.6], [21, -6.9], [24, -5.4], [27, -6.5], [30, -5.6], [2.6, -7.8], [14, -7.9], [26, -7.9]];
-const STAFF = [[13.2, 1.0, PI], [-3.6, -2.7, 0], [30, 1.0, PI]];
+const STAFF = [[13.2, -4.0, 0], [-3.6, -5.6, 0], [30, -4.2, 0]];
 
+// ---- のりば ⇔ のりもの の「つなぎトンネル」（2026-12-23）----
+//  のりばは トンネルへ 走りこみ、のりものの 世界は その トンネルの 出口から はじまる。おわりは トンネルへ 走りこんで、のりばの トンネルから もどってくる。
+//  （まえは 景色が いきなり かわって「瞬間移動」に 見えた）。形と 色は のりばの トンネルと 同じ。
+const BR_SEG = 4, BR_N = 11, BR_OUT = {d0: 16, v: 9, end: -6}, BR_IN = {d0: 22, v: 10, end: -5};
+export const BRIDGE_IN_SEC = (BR_IN.d0 - BR_IN.end) / BR_IN.v;
+export const bridgeOn = (id) => stnOn(id, "exit") && id !== "drop";   // スターゲイザーは エレベーターなので トンネルは つかわない
+function bridgeModel(K){
+    const {box} = K.h, P = K.h.model("stn_bridge").prims;
+    for(const s of [-1, 1]){ box(P, s * 2.0, 0, 0, .4, 3.8, BR_SEG, "#e2e0f6"); box(P, s * .6, 0, 0, .14, .14, BR_SEG, "#c8c8d8"); box(P, s * 1.75, 1.3, 0, .1, .5, .12, "#ffd24a"); }
+    box(P, 0, 3.55, 0, 3.6, .3, BR_SEG, "#ffffff"); box(P, 0, -.06, 0, 3.6, .06, BR_SEG, "#b4b4cc"); box(P, 0, 3.4, 0, .5, .1, .5, "#fff0c0");
+    for(const z of [-1.4, 0, 1.4]) box(P, 0, -.02, z, 2.0, .04, .3, "#5a4a3a");
+    const Q = K.h.model("stn_gate").prims;   // トンネルの 口の かざり（そとに 立つ 門）
+    for(const s of [-1, 1]){ box(Q, s * 2.7, -4, 0, 1.0, 8.4, .7, "#8a70c0"); box(Q, s * 2.2, 0, 0, .14, 3.9, .76, "#ffd24a"); }
+    box(Q, 0, 3.8, 0, 6.6, 1.1, .7, "#8a70c0"); box(Q, 0, 3.8, 0, 4.5, .16, .76, "#ffd24a"); box(Q, 0, 4.9, 0, 6.9, .18, .8, "#ffd24a");
+}
+export function bridgeDyn(g, D){
+    const B = g.tb; if(!B || g.mode !== "ride" || !g.ride) return;
+    const C = B.k === "out" ? BR_OUT : BR_IN, d = C.d0 - C.v * (g.t - B.t0);
+    if(d <= C.end){ if(B.k === "out") g.tb = null; if(B.k === "out") return; }
+    const cam = g.camera(); if(!cam || !Number.isFinite(cam.eye[0] + cam.eye[1] + cam.eye[2] + cam.yaw)) return;
+    const yaw = cam.yaw - g.lookYaw, fx = Math.sin(yaw), fz = Math.cos(yaw), y = cam.eye[1] - EYE, m = Math.max(d, C.end);
+    const from = B.k === "out" ? m - BR_SEG * BR_N : m;   // 出る とき：出口（まえ）が m ／ 入る とき：入口が m
+    for(let i = 0; i < BR_N; i++){ const z = from + (i + .5) * BR_SEG; D.push({m: "stn_bridge", x: cam.eye[0] + fx * z, y, z: cam.eye[2] + fz * z, yaw, sx: 1, sy: 1, sz: 1}); }
+    D.push({m: "stn_gate", x: cam.eye[0] + fx * m, y, z: cam.eye[2] + fz * m, yaw, sx: 1, sy: 1, sz: 1});
+    for(let i = 0; i < 6; i++){ const z = from + 3 + i * 7; D.push({s: "glow", x: cam.eye[0] + fx * z, y: y + 3.1, z: cam.eye[2] + fz * z, w: 4.2, h: 2.6, c: [1, .9, .7], a: .22}); }
+}
 export const station = {
     build(K){
         for(const id of STN_IDS) vehicle(K, id);
+        bridgeModel(K);
         seasonModels(K);
         for(const id of STN_IDS){ const r = build1(K, id); seasonStatic(K, r.X0, STZ, id, th0(id), {L0, L1, ZN, ZS, HH, CORR_END, TZ, EDGE, LANE, XLANE}); }
         // ばんごとの ステージの そうび（ほかの ホールと おなじ みえかた）
@@ -195,6 +222,8 @@ export const station = {
         const a = fa.orig, mode = fa.stn, sv = g.sv.stn || (g.sv.stn = {}), key = a.id + ":" + mode, n = sv[key] || 0; sv[key] = n + 1;
         R.mode = mode; R.id = a.id; R.orig = a; R.u = 0; R.k = (g.auto && g.auto.on) || n >= 2 ? 1.6 : 1; R.skipReq = false; R.said = {}; R.sea = stationSeason(g); R.year = stationYear(g); R.eve = R.sea === "newyear" && stationEve(g);
         R.spd = 1; R.seat = false; R.ended = false;
+        // 2026-12-23：スターゲイザー（エレベーター）は、よこから のりものが はいって くると ふしぜん なので、とまった ところから 立って おりる
+        if(mode === "exit" && a.id === "drop"){ R.u = timeline(mode, a.id).stand - .3; R.said.stop = R.said.bar = 1; }
         const r = root(); clearRoot(); bodyOn("queue", true);
         R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)")};
         for(const k of ["top", "hint"]) r.appendChild(R.h[k]);
@@ -233,7 +262,7 @@ export const station = {
         // HUD
         const set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
         set(R.h.top, "<span class='xpill'>" + (mode === "exit" ? "🚪 出口列　" : "🚉 のりば　") + R.a.orig.n + "</span>");
-        set(R.h.hint, "<span class='xpill'>E：とばす" + (mode === "board" ? "　Q：やめる" : "") + lookTip() + "</span>");
+        set(R.h.hint, "<span class='xpill'>E：とばす" + lookTip() + "</span>");
         capShow(R, g);
     },
     camera(g, R){
@@ -305,7 +334,7 @@ function timeline(mode, id){
 function carX(R){
     const T = timeline(R.mode, R.id), u = R.u;
     if(R.mode === "board"){ if(u < T.go) return CX; const t = u - T.go; return CX + 1.1 * t * t; }
-    const k = clamp(u / T.arr, 0, 1); return CX - 12 * (1 - k) * (1 - k);
+    const k = clamp(u / T.arr, 0, 1), far = bridgeOn(R.id) ? 38 : 12; return CX - far * (1 - k) * (1 - k);
 }
 // カメラの いち・むき
 function pose(R){
@@ -341,7 +370,7 @@ function finish(g, R){
     if(mode === "board") g.ui.dissolve(800);   // 2026-12-22：のりばの つうろ から のりものの 世界へ：画面を 暗くせず、直前の 景色を とかして つなぐ
     const q0 = g.ui._quiet; g.ui._quiet = true;   // のりばから のりものへ：暗転しない
     try{ g.endRide(false, true);
-    if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); } }finally{ g.ui._quiet = q0; }
+    if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); if(bridgeOn(a.id) && g.mode === "ride") g.tb = {k: "out", t0: g.t}; } }finally{ g.ui._quiet = q0; }
     if(mode === "board"){ /* done */ }
     else{ const q = XB[R.id]; if(q){   // 公園がわの 出口小屋へ（おなじ つうろの 5m目から そのまま あるいて とびらを でる）
             const dx = Math.sin(q[2]), dz = Math.cos(q[2]); g.x = q[0] - dx * 4; g.z = q[1] - dz * 4; g.yaw = q[2]; g.pitch = R.endPitch || 0; g.lookYaw = g.lookPitch = 0; g.bob = 0;

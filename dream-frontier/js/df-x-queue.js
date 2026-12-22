@@ -127,7 +127,7 @@ function hall(K, QX, th, L){
         { const DX = DOOR_X + .5, DZ0 = DOOR_Z; b(S, DX, 0, DZ0 - 1.35, .5, 4.1, .35, "#7a4a1a"); b(S, DX, 0, DZ0 + 1.35, .5, 4.1, .35, "#7a4a1a"); b(S, DX, 3.7, DZ0, .5, .45, 3.05, "#c98a1a"); b(S, DX - .05, 4.25, DZ0, .3, .5, 1.6, "#ffd24a");
           b(GL, DX + .25, 3.9, DZ0, .06, .12, 2.7, "#ffe27a"); sph(GL, QX + DX - .3, 4.5, QZ + DZ0, .38, "#ffe27a", 1, 8); pln(G, QX + DX - 1.6, .05, QZ + DZ0, 3, 3, "#ffe9a8", 1, 1); }
         b(S, 0, 0, cz + 17.4, 62, 6.4, .5, th.wall); for(let i = 0; i < 6; i++) b(S, -22 + i * 9, 1.4, cz + 17.1, 5, 3.4, .1, th.ban[i]);   // かべの バナー
-        if(!th.space) for(const [x, z] of [[-26, -6], [26, -6], [26, 20], [-26, 20]]){ cyl(S, QX + x, 0, QZ + z, .5, .6, 1.2, "#c8744a", 8); sph(S, QX + x, 2.0, QZ + z, 1.2, "#58b84a", 1, 7); }
+        if(!th.space) for(const [x, z] of [[-26, -6], [26, -6], [-12, 22.2], [-26, 20]]){ cyl(S, QX + x, 0, QZ + z, .5, .6, 1.2, "#c8744a", 8); sph(S, QX + x, 2.0, QZ + z, 1.2, "#58b84a", 1, 7); }
         // ===== ごうかな かざり（ぜんアトラクション きょうつう）=====
         if(th.space) spaceHall(K, QX, th, L, cz); else { const GOLD = "#ffd24a", DGOLD = "#c98a1a", y_ = (Q, x, y, z, rt, rb, h, c, seg) => cyl(Q, QX + x, y, QZ + z, rt, rb, h, c, seg || 10), o_ = (Q, x, y, z, r, c, sy, seg) => sph(Q, QX + x, y, QZ + z, r, c, sy || 1, seg || 7), fl = (x, z, w, d, c, y) => pln(G, QX + x, y, QZ + z, w, d, c, 1, 1);
             // ゆか：チェッカー と 赤い じゅうたん（レーンごと）、金の ふち
@@ -137,7 +137,7 @@ function hall(K, QX, th, L){
             for(const sx of [-1, 1]){ const x = sx * 30.2;
                 for(let i = 0; i < 6; i++){ const z = -9.5 + i * 6.2; b(S, sx * 30.4, 0, z, 1.4, .5, 1.4, "#7a4a1a"); y_(S, sx * 30.2, .5, z, .45, .5, 5.3, "#f6e4b4", 12); b(S, sx * 30.2, 5.7, z, 1.3, .4, 1.3, GOLD); b(S, sx * 30.2, 6.1, z, 1.5, .4, 1.5, DGOLD); y_(S, sx * 30.2, 1.0, z, .55, .55, .12, GOLD, 12); }
                 for(let i = 0; i < 5; i++){ const z = -6.4 + i * 6.2, gc = ["#8ad0ff", "#ffb0e0", "#a8ffd0", "#ffe27a", "#d8b0ff"][i]; b(S, sx * 30.55, 3.0, z, .2, 3.0, 3.6, GOLD); b(GL, sx * 30.4, 3.0, z, .08, 2.6, 3.2, gc); b(S, sx * 30.3, 3.0, z, .1, 2.6, .12, GOLD); b(S, sx * 30.3, 3.0, z, .1, .12, 3.2, GOLD); }
-                for(const z of [-4, 6.3, 16.6]){ y_(S, sx * 28.6, 0, z, .45, .36, .7, "#c8582a", 10); o_(S, sx * 28.6, 1.5, z, .8, "#3fa84a", 1, 7); o_(S, sx * 28.9, 1.15, z + .3, .5, "#52c05a", 1, 6); for(let f = 0; f < 4; f++) o_(S, sx * 28.6 + Math.cos(f * 1.7) * .7, 1.7 + (f % 2) * .3, z + Math.sin(f * 1.7) * .7, .13, ["#ff8aa8", "#fff27a", "#ffffff", "#ffa05a"][f], 1, 5); } }
+                for(const z of [-4, 6.3, sx > 0 ? 13.2 : 16.6]){ y_(S, sx * 28.6, 0, z, .45, .36, .7, "#c8582a", 10); o_(S, sx * 28.6, 1.5, z, .8, "#3fa84a", 1, 7); o_(S, sx * 28.9, 1.15, z + .3, .5, "#52c05a", 1, 6); for(let f = 0; f < 4; f++) o_(S, sx * 28.6 + Math.cos(f * 1.7) * .7, 1.7 + (f % 2) * .3, z + Math.sin(f * 1.7) * .7, .13, ["#ff8aa8", "#fff27a", "#ffffff", "#ffa05a"][f], 1, 5); } }
             // てんじょう：金の はり ＋ シャンデリア ＋ かざりばた
             for(const z of [-8, -2, 4, 10, 16, 22]) { b(S, 0, 6.2, z, 62, .4, .6, DGOLD); }
             for(const x of [-18, 0, 18]) b(S, x, 6.2, cz, .6, .4, 34, DGOLD);
@@ -212,7 +212,7 @@ export const queue = {
                 if(!R.exFade && ex >= EXIT_SEC - .9){ R.exFade = 1; } } }
         if(fast || t >= R.secs + exSec){ if(!R.fin){ R.fin = 1; if(R.id === "cheese"){ g._qDone = true; g._qVestIn = !fast && !!R.vx; } if(R.show || (R.pa && R.pa.length)){ stopVoices(R); capHide(); } const a = R.a.orig; record(g.sv, a.id, R.w, fast || !!R.fastRec); if(!fast && !R.skipped && !R.autoShow && !g.auto.on && R.w > 0 && t >= R.secs && g._wk && g._wk.id === a.id) g._wk.q = true; g.save(); g._qIntro = R.show && !fast && R.t >= R.walk + 8 ? a.id : null; g._qGhostIn = !!R.gx && !fast; g._qDropIn = R.id === "drop" && !!R.vx && !fast; g.ui._quiet = true; g.endRide(false, true); g._noQueue = true; g.board(a); g.ui._quiet = false; } return; }
         const m = Math.max(0, Math.ceil(R.w * (1 - t / R.secs))), set = (e, v) => { if(e._v !== v){ e._v = v; e.innerHTML = v; } };
-        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.gx && t >= R.secs ? "🚪 エレベーターへ　" : R.show && t >= R.secs && (!R.yar || R.vx) ? "🚪 のりばへ　" : R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "　Q：やめる</span>");
+        set(R.h.top, "<span class='xpill'>⏱ " + kj(R.a.orig.n) + "　あと約 <b>" + (Number.isInteger(R.w) ? m + "</b> 分" : fmtWait(Math.max(0, Math.ceil(R.secs - t)) / 60) + "</b>") + "</span>"); set(R.h.hint, "<span class='xpill'>" + (R.gx && t >= R.secs ? "🚪 エレベーターへ　" : R.show && t >= R.secs && (!R.yar || R.vx) ? "🚪 のりばへ　" : R.show && t >= R.walk ? "🎭 プレーショー　" : "") + "E：みんなで歓声！" + lookTip() + "</span>");
     },
     camera(g, R){ if(g._dbgCam){ const c = g._dbgCam; return {eye: [QX + SH + c[0], c[1], QZ + c[2]], yaw: c[3], pitch: c[4], fov: 72}; }   // 点検用（ふだんは つかわない）
         const ex = exitT(R);
@@ -239,7 +239,9 @@ export const queue = {
         if(R.yar && R.vx){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (R.gtD - 3.0)) / 2.2, 0, 1)); yaDoorDyn(D, T, QX + SH, op, THEMES.yarisugi && THEMES.yarisugi.acc, ex < 0 ? 0 : gxPose(R, ex).z); }   // 劇場の とびら と その さきの つうろ（のりば がわと おなじ もの）
         else if(R.vx && exitT(R) >= 0) vestDyn(D, T, QX + SH + VEST.x0, QZ + DOOR_Z, THEMES[R.a.orig.id] && THEMES[R.a.orig.id].acc, 0, false);   // とびらの さきの つうろ（のりば がわと おなじ もの）
         if(R.gx && exitT(R) >= 0) ghostRoomDyn(g, D, [QX + SH + GQ.off, 0, QZ + DOOR_Z], R.gsea);   // とびらの さきの つうろと エレベーターの へや（そのまま あるいて はいる）
-        if(R.show) R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0), SH + cam[0] + showShift(R), cam[2]);
+        if(R.show){ const n0 = D.length; R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0), SH + cam[0] + showShift(R), cam[2]);
+            // やりすぎ：ショーの あと 歩きはじめたら、道に 立っている 人の 絵は 両わきへ よける（2026-12-23）
+            const ex = R.yar && R.vx ? exitT(R) : -1; if(ex > 0){ const k = ease(clamp(ex / 1.6, 0, 1)) * 3.4, mid = QX + SH + (R.show.ox || 0); for(let i = n0; i < D.length; i++){ const q = D[i]; if(q.p && String(q.p).startsWith("guest")) q.x += q.x < mid ? -k : k; } } }
         if(R.yar) yaDyn(D, T, QX + SH, SH + cam[0], cam[2]); else if(THEMES[R.a.orig.id] && THEMES[R.a.orig.id].space){ if(!(R.show && t >= R.walk - 8)) spaceDyn(D, T, QX + SH); } else { const col = THEMES[R.a.orig.id] ? THEMES[R.a.orig.id].acc : [1, .85, .4], cz2 = (LANES - 1) * LS / 2;
             for(const zq of [-2, cz2, 14.6]) for(let a = 0; a < 8; a++){ const an = a / 8 * TAU; D.push({s: "glow", x: (QX + SH) + Math.cos(an) * 2.0, y: 5.2, z: QZ + zq + Math.sin(an) * 2.0, w: 1.2, h: 1.2, c: [1, .92, .6], a: .3 + .25 * Math.sin(T * 3.2 + a * 1.3 + zq)}); }
             for(let i = 0; i < 6; i++) D.push({s: "glow", x: (QX + SH) - 25 + i * 10, y: 5.6, z: QZ + cz2, w: 6, h: 3, c: col, a: .2 + .08 * Math.sin(T * 1.5 + i)});
