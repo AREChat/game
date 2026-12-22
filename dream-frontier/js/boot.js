@@ -6,10 +6,12 @@
     var q = location.search, host = location.hostname;
     var dev = /[?&]dev=1/.test(q) || host === "localhost" || host === "127.0.0.1" || host === "";
     window.__dfDev = dev;
+    // 2026-12-23：ハブ共通の ひとこと吹き出し（AREQuip・画面の 下はし）が、乗車中の「おりる」ボタンや 会話の 文字に かさなっていた。ゲームの 中では 吹き出しを 使わず、main.js が 入れる window.__dfQuip（歩いているときだけ 画面上の 通知で 出す）へ つなぐ。読みこみ中（__dfQuip が まだ ない）は 出さない。
+    try{ if(window.AREQuip) window.AREQuip.onSay = function(text, cat){ if(typeof window.__dfQuip === "function") window.__dfQuip(text, cat); }; }catch(_e){}
     // 電波バッジ（📶 5G など）は、ドリーム・フロンティアでは 季節の おしらせ・のりものの 見出しや 上の バー・ライド名などの もじと かさならない ばしょへ よける（2026-12-13）
     //   ほかの ボタン（ホームへ など）の うごきは かえない。しくみは ../shared/are-dock.js の AREFloatAvoid
     //   ⚙（設定）ボタンも、のりものの 左うえの 表示（スピード・ならび時間など）の うえに のらない ばしょへ よける（スマホ たてで かさなっていた 2026-12-19）
-    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,.xh,.xbig,.xpill,.xmap", areGear: ".xh,.xpill,.xmap,#rideName,#rideInfo"};
+    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,#engineTag,.xh,.xbig,.xpill,.xmap", areGear: "#engineTag,.xh,.xpill,.xmap,#rideName,#rideInfo", areBgmNow: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#hud .pill,.xh,.xbig,.xpill,.xmap"};   // 「♪ 〇〇の 曲」の ひょうじが 画面うえの 通知（toast）に かさなっていた（AI学園 横長スマホ：2026-12-23）;
     if(!dev){
         addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
         addEventListener("keydown", function(e){ var k = e.key, c = e.ctrlKey || e.metaKey; if(k === "F12" || (c && e.shiftKey && /^[ijcIJC]$/.test(k)) || (c && /^[uU]$/.test(k))){ e.preventDefault(); e.stopPropagation(); } }, true);

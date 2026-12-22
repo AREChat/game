@@ -3,7 +3,7 @@ const OUT=process.env.OUT||require('os').tmpdir();   // 画像の出力先（環
 const {chromium}=require('playwright'); const mode=process.argv[2]||'plain';
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
 const p=await b.newPage({viewport:{width:480,height:270}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2000);
+await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2000);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1200);
 await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
 await p.evaluate(()=>{const g=window.__df.game; g.sv.entered=true; g.entry=null; g.setAuto(false); g.x=7.3; g.z=-71.3; g.yaw=1.571; g.pitch=-.03;});

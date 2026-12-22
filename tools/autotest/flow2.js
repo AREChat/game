@@ -6,7 +6,7 @@ const id=process.argv[2], MAX=+process.argv[3]||900;
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage({viewport:{width:320,height:180}});
 const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2500);
+await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
 await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
 const out=await p.evaluate(async ([id,MAX])=>{

@@ -136,6 +136,7 @@ export const ghostPre = {
 
 // まえぶたいが おわって、 ほんとうの のりものへ（このまま ふつうの ライドに なる）
 function endPre(g, R){
+    try{ g.ui.dissolve(1000); }catch(_e){}   // 2026-12-23：まえぶたいの さいごの 景色から ツアーの さいしょの 景色へ、 ぱっと きりかえず（暗くも せず）とかして つなぐ
     ghostPre.end(g, R); R.xm = ghostTour; R.A = undefined; R.t = 0; R.s = 0; R.preshow = false; R.pre = null; R.cap = null; g.lookYaw = 0; g.lookPitch = 0;
     g.sfx("start");
     ghostTour.init(g, R, R.a);   // ここから 10の おへやを めぐる 5ふんの ツアー

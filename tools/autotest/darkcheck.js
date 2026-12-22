@@ -3,7 +3,7 @@ const {chromium}=require('playwright'); const ids=process.argv.slice(2);
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
 for(const id of ids){
 const p=await b.newPage({viewport:{width:320,height:180}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(1800);
+await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(1800);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1000);
 const out=await p.evaluate(([id])=>{const g=window.__df.game, ui=window.__df.ui; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g.setAuto(false); const a=window.__df.att.find(q=>q.id===id); g._noQueue=true; g._stnSkip=a.id;
  const calls=[]; const od=ui.dissolve.bind(ui); ui.dissolve=function(ms){ const r=od(ms); calls.push([+g.t.toFixed(2), g.mode, g.ride&&g.ride.a&&g.ride.a.id||null, g.ride?+(+g.ride.t||0).toFixed(1):null, r?'dissolve':'dissolve(使えず)']); return r; }; const of=ui.fade.bind(ui); ui.fade=function(){ calls.push([+g.t.toFixed(2), g.mode, g.ride&&g.ride.a&&g.ride.a.id||null, g.ride?+(+g.ride.t||0).toFixed(1):null, this._quiet?'quiet':'DARK']); return of(); };

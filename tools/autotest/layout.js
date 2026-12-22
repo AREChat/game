@@ -1,0 +1,27 @@
+// node layout.js id[:パターン]… : 画面の おおきさを いろいろ（縦長スマホ 390x844・小さい 320x568・横長 844x390・タブレット 768x1024・PC 1280x720）に して、のりば→乗車→降車→出口 を すすめ、
+//  1秒おきに「文字の ある 表示物」を しらべる。 ①見切れ（画面の そとに はみだす）②重なり（文字どうしが 25%以上 かさなる）を 数える。 VPS='390x844,844x390' で 画面を 指定。 FULL=1：のりばも 歩く。
+const {chromium}=require('playwright'); const ids=process.argv.slice(2); const VPS=(process.env.VPS||'390x844,320x568,844x390,768x1024,1280x720').split(',').map(s=>s.split('x').map(Number)); const FULL=!!process.env.FULL, DT=+(process.env.DT||.05), EVERY=+(process.env.EVERY||1);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
+for(const arg of ids){ const [id,pat]=arg.split(':');
+ for(const [vw,vh] of VPS){
+  const tch=vw<=900; const ctx=await b.newContext({viewport:{width:vw,height:vh},hasTouch:tch,isMobile:tch,deviceScaleFactor:tch?2:1}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,200)));   // スマホ・タブレットは タッチ端末として あつかう（body.touch の CSS が はたらく）
+  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(1500);
+  await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(800); await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
+  // 読みこみ画面（#loading の h1「ドリーム・フロンティア」）が きえるのを まつ（まえは またずに 通しを はじめ、横長で 読みこみ画面の もじを ひろって「重なり」と 誤検出した）
+  await p.waitForFunction(()=>{ const l=document.getElementById('loading'); if(!l) return true; const cs=getComputedStyle(l); return cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05||l.classList.contains('off'); },null,{timeout:15000}).catch(()=>console.log('  警告：読みこみ画面が きえなかった '+arg+' '+vw+'x'+vh)); await p.evaluate(()=>{ const l=document.getElementById('loading'); if(l) l.style.display='none'; }); await p.waitForTimeout(700);   // 通しの 最中は 画面が 描かれない ので、きえる 途中（transition）の まま 測らないよう、はっきり かくす
+  const out=await p.evaluate(([id,pat,DT,FULL,EVERY])=>{const g=window.__df.game, ui=window.__df.ui; if(pat) g._cosPat=pat; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g.setAuto(false); const a=window.__df.att.find(q=>q.id===id); g._noQueue=true; if(!FULL) g._stnSkip=a.id; ui.dissolve=()=>true; for(let k=0;k<40&&ui.dlg;k++) ui.advance(); const t0=g.t; g.board(a); const inp={mx:0,my:0,lx:0,ly:0,act:0,act2:0,esc:0,run:0}; const W=innerWidth,H=innerHeight;
+   const clip={}, ovl={}; let rideSeen=false, still=0, n=0; const nm=(e)=>{ const t=(e.innerText||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,14); return (e.id?'#'+e.id:(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/)[0]:e.tagName.toLowerCase()))+'「'+t+'」'; };
+   const vis=(e)=>{ for(let x=e;x&&x!==document.documentElement;x=x.parentElement){ const cs=getComputedStyle(x); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.3) return false; } return true; };
+   const trect=(e)=>{ const out=[]; for(const c of e.childNodes){ if(c.nodeType!==3||!c.textContent.trim()) continue; const rg=document.createRange(); rg.selectNodeContents(c); for(const q of rg.getClientRects()) if(q.width>=4&&q.height>=4) out.push({left:q.left,top:q.top,right:q.right,bottom:q.bottom,width:q.width,height:q.height}); } return out; };
+   const sample=(t)=>{ const els=[]; for(const e of document.body.querySelectorAll('*')){ if(e.id==='view'||e.tagName==='SCRIPT'||e.tagName==='STYLE') continue; const rs=trect(e); if(!rs.length) continue; if(!vis(e)) continue; els.push({e,rs}); }
+     for(const {e,rs} of els){ const k=nm(e); for(const r of rs){ if(r.left<-1||r.top<-1||r.right>W+1||r.bottom>H+1){ const ex=Math.max(0,-r.left,r.right-W,-r.top,r.bottom-H); if(ex>3){ const c=clip[k]||(clip[k]={n:0,t:+t.toFixed(1),max:0,r:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]}); c.n++; c.max=Math.max(c.max,Math.round(ex)); break; } } } }
+     for(let i=0;i<els.length;i++) for(let j=i+1;j<els.length;j++){ const A=els[i], B=els[j]; if(A.e.contains(B.e)||B.e.contains(A.e)) continue; let best=0; for(const ra of A.rs) for(const rb of B.rs){ const x0=Math.max(ra.left,rb.left), x1=Math.min(ra.right,rb.right), y0=Math.max(ra.top,rb.top), y1=Math.min(ra.bottom,rb.bottom); if(x1<=x0||y1<=y0) continue; const ar=(x1-x0)*(y1-y0), m=Math.min(ra.width*ra.height,rb.width*rb.height); best=Math.max(best,ar/m); } if(best<.25) continue; const k=[nm(A.e),nm(B.e)].sort().join(' × '); const o=ovl[k]||(ovl[k]={n:0,t:+t.toFixed(1),max:0}); o.n++; o.max=Math.max(o.max,+best.toFixed(2)); } };
+   for(let i=0;i<400000;i++){ g.update(DT,inp); if(ui.dlg) ui.advance(); if(i%Math.round(EVERY/DT)===0){ sample(g.t-t0); n++; } if(g.mode==='ride') rideSeen=true; if(g.mode==='walk' && rideSeen && !g.ride){ if(++still>30) break; } else still=0; }
+   return {clip,ovl,n,T:+(g.t-t0).toFixed(1)};},[id,pat,DT,FULL,EVERY]);
+  const ck=Object.entries(out.clip), ok=Object.entries(out.ovl);
+  console.log((arg+' '+vw+'x'+vh).padEnd(20),'総時間',out.T,'標本',out.n,'見切れ',ck.length,'重なり',ok.length,'ERR',JSON.stringify(errs.slice(0,2)));
+  for(const [k,v] of ck.sort((a,b)=>b[1].n-a[1].n).slice(0,6)) console.log('     見切れ',k,'回数',v.n,'最大はみだし(px)',v.max,'初回(秒)',v.t,'位置',JSON.stringify(v.r));
+  for(const [k,v] of ok.sort((a,b)=>b[1].n-a[1].n).slice(0,6)) console.log('     重なり',k,'回数',v.n,'最大の割合',v.max,'初回(秒)',v.t);
+  await ctx.close(); }
+}
+await b.close();})();

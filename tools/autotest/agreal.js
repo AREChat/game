@@ -6,7 +6,7 @@ const [st,secs,pre]=process.argv.slice(2); const START=+st, SECS=+secs; const W=
 (async()=>{
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage({viewport:{width:W,height:H}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300))); p.on('console',m=>{ if(m.type()==='error'&&!/version.json|404/.test(m.text())) errs.push('console:'+m.text().slice(0,200)); });
-await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2500);
+await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
 await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
 await p.evaluate((START)=>{const g=window.__df.game, ui=window.__df.ui; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g._noQueue=true; g._stnSkip='aigaku'; const a=window.__df.att.find(q=>q.id==='aigaku'); g.x=a.board.x; g.z=a.board.z+3; g.board(a); for(let i=0;i<20&&ui.dlg;i++) ui.advance();

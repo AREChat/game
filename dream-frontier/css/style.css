@@ -256,3 +256,10 @@ body:has(#modal.on) #arePwaUpdBtn{opacity:0!important;pointer-events:none!import
 /* のりもの シーンを スキップ ボタン（2026-12-20） */
 /* 全部☑までは 時短チケットの スキップボタンを 出さない（2026-12-20） */
 body.dfSkipLock .xsk{display:none!important}
+
+/* 画面の はばが せまい（380px いか）：「つぎの もくてき」の 右がわの よけいな すきま（メニューは 下の だんなので 要らない）を へらし、2ぎょうまでに おさめる（320px で 幅51px の たて ならびに つぶれ、「瞬間移動」「更新」に かさなっていた：2026-12-23）*/
+@media(max-width:380px){
+ #hud{padding-right:10px}
+ #hudObj{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all}
+}
+body.touch #engineTag{display:none}   /* 「描画: Three.js…」の ちいさな ひょうじは、スマホでは 電波・オフライン準備・設定ボタンと かさなるので 出さない（パソコンは そのまま：2026-12-23）*/

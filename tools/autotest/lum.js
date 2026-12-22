@@ -6,7 +6,7 @@ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swi
 const p=await b.newPage({viewport:{width:320,height:180}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
 await p.addInitScript(()=>{ window.__L=[]; const raf=window.requestAnimationFrame.bind(window); const c2=document.createElement('canvas'); c2.width=16; c2.height=9; const x=c2.getContext('2d',{willReadFrequently:true});
   window.requestAnimationFrame=(cb)=>raf((ts)=>{ cb(ts); try{ const cv=[...document.querySelectorAll('canvas')].find(c=>c.width>100&&c!==c2); if(cv){ x.drawImage(cv,0,0,16,9); const d=x.getImageData(0,0,16,9).data; let s=0; for(let i=0;i<d.length;i+=4) s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11; const g=window.__df&&window.__df.game, R=g&&g.ride; window.__L.push([+(s/144).toFixed(1), g&&g.mode, R&&R.a&&R.a.id, R&&+(+R.t||0).toFixed(2), R&&R.u!=null?+(+R.u).toFixed(2):null]); } }catch(e){} }); });
-await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2500);
+await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
 await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
 await p.evaluate(([id,PRE])=>{const g=window.__df.game, ui=window.__df.ui; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g._noQueue=false; g._wk=null; const a=window.__df.att.find(q=>q.id===id); g.setAuto(true); g.auto.tgt=null; g.auto.wait=99999; g.x=a.board.x; g.z=a.board.z+3; g.board(a); for(let i=0;i<20&&ui.dlg;i++) ui.advance(); const R=g.ride; R.t=Math.max(0,R.secs-PRE); window.__L.length=0; },[id,PRE]);

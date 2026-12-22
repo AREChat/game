@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const id=process.argv[2], NB=+(process.argv[3]||5), NA=+(process.argv[4]||6); const W=+(process.env.W||480), H=+(process.env.H||270);
 const JUMP=+(process.env.JUMP||0), TH=+(process.env.TH||30), SKIP=!!process.env.SKIP;   // JUMP=k：のりば→ライド ではなく、乗車中の k 番めの 大きな カメラの飛び（距離>TH）の まえあとを 撮る。 SKIP=1：のりばを とばす
 const start=async(b)=>{ const p=await b.newPage({viewport:{width:W,height:H}}); await p.addInitScript((sk)=>{ window.__skipStn=sk; },SKIP); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-  await p.goto('http://localhost:8098/dream-frontier/index.html'); await p.waitForTimeout(2500);
+  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2500);
   await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
   await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
   await p.evaluate((id)=>{const g=window.__df.game; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g.setAuto(false); const a=window.__df.att.find(q=>q.id===id); g._noQueue=true; if(window.__skipStn) g._stnSkip=a.id; g.board(a); window.__upd=g.update.bind(g); window.__inp={mx:0,my:0,lx:0,ly:0,act:0,act2:0,esc:0,run:0}; },id);
