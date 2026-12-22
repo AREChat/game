@@ -8,7 +8,7 @@ export const COL = {
     gate: ["#c8b8e8", "#8a7ab8", "#ffe27a", "#ff9ac8"], transfer: ["#f4ead8", "#c8a878", "#ffb0d0", "#ffe9a0"], chaos: ["#e8dcc8", "#a88a68", "#ff9a6a", "#ffe27a"],
     study: ["#8a6a4a", "#5a3e2a", "#ffb860", "#7ad8ff"], dad: ["#2a3a6a", "#1a2448", "#46d8ff", "#8a9aff"], timeslip: ["#3a1a6a", "#1a0a3a", "#c88aff", "#46e6ff"], street: ["#b8c0d0", "#6a6e7a", "#ffe9a0", "#ffb06a"],
     cliff: ["#8a8a98", "#6a6a78", "#ffffff", "#9ad8ff"], lab: ["#2a3a6a", "#1a2448", "#46d8ff", "#8a9aff"], genius: ["#1a1030", "#10081c", "#ff4a6a", "#4ab8ff"], plan: ["#2a3a6a", "#1a2448", "#ffd24a", "#46d8ff"],
-    tunnel: ["#102a3a", "#08141e", "#ff4a6a", "#46ffd8"], auth: ["#14304a", "#0c1c30", "#46ffb8", "#ffd24a"], victory: ["#e8f4ff", "#bcd8f0", "#ffe27a", "#7affd8"], omake: ["#1a1a3a", "#0c0c24", "#c8a8ff", "#7ad8ff"]
+    tunnel: ["#102a3a", "#08141e", "#ff4a6a", "#46ffd8"], auth: ["#14304a", "#0c1c30", "#46ffb8", "#ffd24a"], victory: ["#e8f4ff", "#bcd8f0", "#ffe27a", "#7affd8"], home: ["#f6e8d8", "#c8a070", "#ffb878", "#ffe0a0"], farewell: ["#8a7ab4", "#6e5e98", "#a8d0ff", "#ffd8a0"], reveal: ["#e8f2f8", "#a8c8d8", "#6af0ff", "#9ad8ff"]
 };
 export function buildModels(K){
     const {box, sph, cyl} = K.h;
@@ -34,6 +34,20 @@ export function screenList(){   // [{img, x, y, z, yaw, w, h}] ぜんぶの ス�
             out.push({img: z.scr[sd < 0 ? 1 : 2], x: qx, y: y + .5, z: qz, yaw: yw, w: 21, h: 11.8, zid: z.id, side: sd}); } }
     return SCL = out;
 }
+const nearScreen = (x, z, r) => { for(const sc of screenList()){ const ex = Math.cos(sc.yaw), ez = -Math.sin(sc.yaw), h = sc.w / 2 + 1, ax = sc.x - ex * h, az = sc.z - ez * h, dx = ex * 2 * h, dz = ez * 2 * h, L2 = dx * dx + dz * dz; let t = ((x - ax) * dx + (z - az) * dz) / L2; t = Math.max(0, Math.min(1, t)); if(Math.hypot(x - ax - dx * t, z - az - dz * t) < r) return true; } return false; };   // 大きな スクリーンの まわりには かざりを おかない
+let MFL = null;
+export function memoryFrames(){   // ミライとの おわかれの ろうかに ならぶ「おもいでの しゃしん」（あかりが ゆっくり きえていく）。 みちから 10m 以上 はなす
+    if(MFL) return MFL;
+    const z = plan().S0("farewell"), a = z.sH - 4, imgs = ["ag_01", "ag_02", "ag_03", "ag_04", "ag_05", "ag_06", "ag_07", "ag_08", "ag_09", "ag_10", "ag_11", "ag_t0"], out = []; let k = 0;
+    for(let i = 0; i < 6; i++) for(const sd of [-1, 1]){
+        const s = a + i * 6.4 + (sd > 0 ? 3.2 : 0), p = pos(s, sd * 10.6), c = pos(s, 0), nx0 = c.x - p.x, nz0 = c.z - p.z, L = Math.hypot(nx0, nz0) || 1, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), ca = Math.cos(.95), sa = Math.sin(.95);
+        const nx = nx0 / L * ca - fx * sa, nz = nz0 / L * ca - fz * sa;   // 正面は みちの ほうへ、すこし「おきゃくさんが きた ほう」へ むける
+        if(nearScreen(p.x, p.z, 9)) continue;
+        out.push({img: imgs[k % imgs.length], x: p.x, y: p.y + 1.3, z: p.z, w: 6.4, h: 3.6, yaw: Math.atan2(nx, nz), i: k++, sd, s});
+    }
+    return MFL = out;
+}
+export const PYL = [];   // ホログラムの エミッター（ひかる ところ）：[{x,y,z}]
 export const propFiles = () => IMGS.map((n) => "prop/" + n);
 export const PEOPLE = [];
 export function buildStage(K){
@@ -51,7 +65,7 @@ export function buildStage(K){
     for(const z of Z){ if(z.id === "cliff") continue; const c = mixc(COL[z.id][1], "#000000", .35);
         for(let s = z.s0; s < z.s1 + 8; s += 12){ const p = pos(s, 0); if(p.y > 2) continue; pln(G, p.x, .02 + z.i * .0008, p.z, 40, 40, c, 6, 6); } }
     // ---- どの ゾーンも：そうこうの ろうか（かべと あかり。はしる はやさが わかるように）----
-    for(const z of Z){ if(z.id === "cliff" || z.id === "timeslip" || z.id === "tunnel") continue; const [wc, , c1, c2] = COL[z.id];
+    for(const z of Z){ if(z.id === "cliff" || z.id === "timeslip" || z.id === "tunnel" || z.id === "farewell" || z.id === "reveal") continue; const [wc, , c1, c2] = COL[z.id];   // 2026-12-22：おわりの 2つの ばめんは 空が ひらけた へや（ろうかの くらい てんじょうは なし）
         for(let s = z.s0 + 2; s < z.sH + 1; s += 6){ const p = pos(s, 0); if(p.y > 2) continue;
             for(const sd of [-1, 1]){ if(sd === SS(z) && s > z.sH - 8) continue; bx(S, s, sd * 7.6, 0, .5, 6.2, 6.4, wc); bx(GL, s, sd * 7.3, 3.4, .1, .22, 5.6, c1); }
             bx(S, s, 0, 6.3, 16, .5, 6.4, mixc(wc, "#101018", .5)); bx(GL, s, 0, 6.0, 4, .12, .3, c2); } }
@@ -113,10 +127,29 @@ export function buildStage(K){
         for(let s = z.s0 + 4, k = 0; s < z.s1 + 10; s += id === "timeslip" ? 3.4 : 7, k++){ const p = pos(s, 0), n = id === "timeslip" ? 14 : 4, R = id === "timeslip" ? 6.4 : 5.2;
             if(id === "timeslip"){ for(let i = 0; i < n; i++){ const an = i / n * TAU + k * .22, cx_ = Math.cos(an) * R, cy2 = 2.6 + Math.sin(an) * R; box(GL, p.x + Math.cos(p.yaw) * cx_, p.y + cy2, p.z - Math.sin(p.yaw) * cx_, 1.9, .5, .5, i % 2 ? cs[2] : cs[3], p.yaw, 0, an + Math.PI / 2); } }
             else { for(const [lat, y, w, h] of [[-R, 3, .35, 6.4], [R, 3, .35, 6.4], [0, 6.2, 10.7, .35], [0, -.15, 10.7, .3]]) bx(GL, s, lat, y, w, h, .4, k % 3 === 0 ? cs[2] : cs[3]); } } }
-    // ---- 10 ごほうび：AIが もどる ホール ／ おまけ ----
-    for(const id of ["victory", "omake"]){ const z = PL.S0(id), {a, b} = ROOM(z), [wc, , c1, c2] = COL[id];
-        for(let s = a; s < b; s += 7) for(const sd of [-1, 1]){ cy_(S, s, sd * 9, 0, .5, .6, 8, id === "victory" ? "#ffffff" : "#2a2a5a", 10); sp_(GL, s, sd * 9, 8.6, .9, c1, 1, 8); bx(GL, s, sd * 6.2, .02, .3, .02, 5, c2); }
-        if(id === "victory") for(let i = 0; i < 12; i++){ const lat = (i % 2 ? 1 : -1) * R_(11, 15); sp_(S, a + i * 2.2, lat, 5 + R_(0, 3), 1.3, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8", "#c88aff"][i % 5], 1.25, 8); cy_(S, a + i * 2.2, lat, 0, .03, .03, 4.5, "#ffffff", 4); }
-        else for(let i = 0; i < 40; i++) sph(GL, pos(a + rnd() * (b - a), R_(-12, 12)).x, 1 + rnd() * 9, pos(a + rnd() * (b - a), 0).z, .18, i % 2 ? c1 : c2, 1, 5); }
+    // ---- 10 ごほうび：AIが もどる ホール ----
+    { const z = PL.S0("victory"), {a, b} = ROOM(z), [wc, , c1, c2] = COL.victory;
+      for(let s = a; s < b; s += 7) for(const sd of [-1, 1]){ cy_(S, s, sd * 9, 0, .5, .6, 8, "#ffffff", 10); sp_(GL, s, sd * 9, 8.6, .9, c1, 1, 8); bx(GL, s, sd * 6.2, .02, .3, .02, 5, c2); }
+      for(let i = 0; i < 12; i++){ const lat = (i % 2 ? 1 : -1) * R_(11, 15); sp_(S, a + i * 2.2, lat, 5 + R_(0, 3), 1.3, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8", "#c88aff"][i % 5], 1.25, 8); cy_(S, a + i * 2.2, lat, 0, .03, .03, 4.5, "#ffffff", 4); } }
+    // ---- 11 おわり（2026-12-22）：主人公の 家（ゆうやけ）----
+    { const z = PL.S0("home"), {a, b} = ROOM(z), [wc, fc, c1, c2] = COL.home;
+      for(let s = a - 2; s < b + 14; s += 12) for(const sd of [-1, 1]){   // 大きな まど（ゆうやけ）
+          { const q = pos(s, sd * 16.4); if(nearScreen(q.x, q.z, 12)) continue; }
+          bx(S, s, sd * 16.4, 0, .8, 10.4, 8, "#6a4a30"); bx(GL, s, sd * 15.9, 1.2, .1, 8, 6.4, "#ffa860"); bx(GL, s, sd * 15.85, 6.6, .1, 2.4, 6.4, "#ffd890");
+          bx(S, s, sd * 15.8, 1.2, .2, 8, .3, "#6a4a30"); bx(S, s, sd * 15.8, 5.1, .2, .3, 6.6, "#6a4a30"); }
+      for(let s = a + 2; s < b + 10; s += 10) for(const sd of [-1, 1]){ cy_(S, s, sd * 6.8, 0, .08, .1, 2.7, "#4a3a2a", 6); sp_(GL, s, sd * 6.8, 3.0, .55, "#ffcc80", .8, 7); }   // ランプ
+      bx(G, (a + b) / 2, 0, .05, 11, .04, b - a + 26, "#b8784a");   // カーペット
+      for(let s = a; s < b; s += 5.5) for(const sd of [-1, 1]){ const q = pos(s, sd * 10.4); if(nearScreen(q.x, q.z, 8)) continue; bx(S, s, sd * 10.4, 0, 1.8, .9, 1.4, "#a06a40"); bx(S, s, sd * 10.4, .9, 1.9, .12, 1.5, "#d89a60"); } }   // ソファ（かざり）
+    // ---- 12 おわり：ミライとの おわかれ（おもいでの ろうか）----
+    { const z = PL.S0("farewell"), {a, b} = ROOM(z), [wc, fc, c1, c2] = COL.farewell;
+      for(let s = a - 2; s < b + 12; s += 7) for(const sd of [-1, 1]){ const q = pos(s, sd * 14.5); if(nearScreen(q.x, q.z, 9)) continue; cy_(S, s, sd * 14.5, 0, .5, .6, 9, "#5a5088", 10); sp_(GL, s, sd * 14.5, 9.6, .8, c1, 1, 8); }
+      for(let s = a - 2; s < b + 14; s += 4.2) for(const sd of [-1, 1]){ cy_(S, s, sd * 5.4, 0, .05, .06, .9, "#5a5070", 5); sp_(GL, s, sd * 5.4, 1.05, .26, c2, 1, 6); }   // ゆかの ちいさな あかり（みちしるべ）
+      bx(G, (a + b) / 2, 0, .05, 13, .04, b - a + 26, "#4a4272"); }
+    // ---- 13 おわり：おまけ（ホログラムの へや）----
+    { const z = PL.S0("reveal"), {a, b} = ROOM(z), [wc, fc, c1, c2] = COL.reveal; PYL.length = 0;
+      for(let s = a - 2; s < b + 12; s += 6) for(const sd of [-1, 1]){ cy_(S, s, sd * 9.2, 0, .28, .4, 5.4, "#f0f8ff", 10); cy_(GL, s, sd * 9.2, 5.4, .95, .5, .28, c1, 12); const p = pos(s, sd * 9.2); PYL.push({x: p.x, y: p.y + 5.9, z: p.z}); }
+      for(let s = a - 2; s < b + 12; s += 4) bx(GL, s, 0, .03, 18.4, .02, .1, c2);
+      for(const lat of [-8.6, -4.3, 0, 4.3, 8.6]) bx(GL, (a + b + 10) / 2, lat, .03, .1, .02, b - a + 16, c2);
+      bx(G, (a + b) / 2, 0, .05, 22, .04, b - a + 26, "#a8c4d4"); }
     return {PEOPLE};
 }

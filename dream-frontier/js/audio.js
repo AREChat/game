@@ -142,7 +142,7 @@ function nowName(k){
     if(NOW_NAME[k]) return NOW_NAME[k];
     let m = /^(xmas|orch|spl)_(\d\d)$/.exec(k);
     if(m) return (m[1] === "xmas" ? "クリスマスの 曲 " : m[1] === "orch" ? "オーケストラの クラシック " : "バードスプラッシュの 曲 ") + (+m[2]);
-    if(k.indexOf("score:") === 0) return k === "score:yarisugi" ? "やりすぎアドベンチャーの 曲" : k === "score:aigaku" ? "AI学園の 曲" : "アトラクションの 曲";
+    if(k.indexOf("score:") === 0) return k === "score:yarisugi" ? "やりすぎアドベンチャーの 曲" : (k === "score:aigaku" || k.indexOf("score:aigaku_") === 0) ? "AI学園の 曲" : "アトラクションの 曲";
     return "広場の曲";
 }
 const dfNow = (k) => { try{ if(window.AREBgm && window.AREBgm.setNow) window.AREBgm.setNow(nowName(k)); }catch(_e){} };
@@ -361,6 +361,12 @@ export const Snd = {
             tick: () => tone(1800, .03, "square", .05),
             plop: () => { tone(500, .08, "sine", .14); tone(260, .14, "sine", .14, .06); },
             lift: () => [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { tone(2300, .03, "square", .04, i * .13); tone(95, .06, "square", .05, i * .13 + .02); }),   // ガチャガチャ（のぼる）
+            // AI学園・おわり（2026-12-22）：ミライの でんげん・ホログラム
+            powerdown: () => { [988, 784, 659, 523, 392, 294, 196, 147].forEach((f, i) => tone(f, .55, "sine", .1 - i * .008, i * .22)); },   // すうっと 力が ぬけて いく
+            blip: () => { tone(1568, .12, "sine", .1); tone(1175, .22, "sine", .08, .1); },   // ぴっ・ぴ
+            hum: () => { tone(110, 1.6, "triangle", .06); tone(165, 1.3, "sine", .04, .05); },   // ミライの ちいさな うなり
+            scan: () => { for(let i = 0; i < 16; i++) tone(700 + i * 90, .09, "sine", .05, i * .09); burst(3200, 1.4, .05, 2.4); },   // スキャンの おと
+            ping: () => { tone(1976, .7, "sine", .09); tone(2960, .5, "sine", .04, .01); },   // ちりん
             smash: () => { burst(130, 1.0, .65, .6); burst(1200, .5, .45, 1.0); tone(60, 1.2, "sawtooth", .3); tone(40, 1.4, "square", .22, .04); [0, 1, 2, 3, 4, 5].forEach((i) => tone(900 + i * 220, .14, "triangle", .1, .25 + i * .05)); }
         };
         if(sounds[name]) sounds[name]();

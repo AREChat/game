@@ -7,6 +7,6 @@ def dur(n):
     return round(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", os.path.join(V, n + ".mp3")])), 2)
 man = {}
 for _, ls in ZONES:
-    for k, w, t in ls: man["aig_" + k] = {"d": dur("aig_" + k)}
+    for l in ls: man["aig_" + l[0]] = {"d": dur("aig_" + l[0])}
 for k, w, t in PRE: man["qs_aigaku_" + k] = {"d": dur("qs_aigaku_" + k)}
 print(json.dumps(man))

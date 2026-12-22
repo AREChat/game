@@ -2,7 +2,7 @@
 //  すべて ゆっくり うごく ちいさな ひかりの つぶ（まぶしい フラッシュ・はやい ちかちかは しない）。 のりものの みちから はなして おく（すりぬけ ぼうし）。
 import {TAU, clamp, ease} from "./df-xlib.js";
 import {pos as pos0, plan, screenAt} from "./df-x-aigaku-plan.js";
-import {COL} from "./df-x-aigaku-art.js";
+import {COL, PYL, memoryFrames} from "./df-x-aigaku-art.js";
 const sn = Math.sin, cs = Math.cos;
 const pos = (q, lat) => pos0(Math.min(q, plan().path.total - 6), lat);   // みちの おわりを こえない
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -14,16 +14,17 @@ export function fxDyn(D, g, R, z, cam){
     const glow = (x, y, zz, w, c, a, k) => { if(a > .01) D.push({s: k || "glow", x, y, z: zz, w, h: w, c, a}); };
     const col = COL[id] || COL.gate, c1 = hex(col[2]), c2 = hex(col[3]);
     // --- 1) どこでも：のりものの まわりを らせんに まう ひかりの リボン ---
-    for(let i = 0; i < 26; i++){
-        const u = (T * .3 + i / 26) % 1, ss = s + 5 + u * 46, an = u * 11 + i * .6 + T * .5, lat = cs(an) * (3.4 + u * 2.2), p = pos(ss, lat);
-        glow(p.x, p.y + 1.7 + sn(an) * 2.1, p.z, .38 + (1 - u) * .22, i % 2 ? c1 : c2, .75 * sn(u * 3.14), "star");
+    const calm = id === "home" || id === "farewell" || id === "reveal";   // おわりの 3つの ばめんは、ひかりの リボンを すくなく ゆっくり
+    for(let i = 0; i < (calm ? 9 : 26); i++){
+        const u = (T * (calm ? .12 : .3) + i / (calm ? 9 : 26)) % 1, ss = s + 5 + u * 46, an = u * 11 + i * .6 + T * .5, lat = cs(an) * (3.4 + u * 2.2), p = pos(ss, lat);
+        glow(p.x, p.y + 1.7 + sn(an) * 2.1, p.z, .38 + (1 - u) * .22, i % 2 ? c1 : c2, (calm ? .5 : .75) * sn(u * 3.14), "star");
     }
     // --- 2) せりふの はじまりで、はなした ひとの いろの リングが ひろがる ---
     if(R.beat){
         const u = (t - R.beat.t) / 1.5;
         if(u >= 0 && u < 1){
             const c = WC[R.beat.who] || [.8, .9, 1], p0 = pos(s + 9, 0), yaw = p0.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = cs(yaw), rz = -sn(yaw), r = 1.2 + ease(u) * 4.2, n = 26;
-            for(let i = 0; i < n; i++){ const a = i / n * TAU; glow(p0.x + rx * cs(a) * r, p0.y + 2.4 + sn(a) * r * .8, p0.z + rz * cs(a) * r, .42, c, .8 * (1 - u), "star"); }
+            for(let i = 0; i < n; i++){ const a = i / n * TAU; glow(p0.x + rx * cs(a) * r, p0.y + 2.4 + sn(a) * r * .8, p0.z + rz * cs(a) * r, .42, c, (calm ? .4 : .8) * (1 - u), "star"); }
         }
     }
     // --- 3) ばめんごとの えんしゅつ ---
@@ -81,8 +82,24 @@ export function fxDyn(D, g, R, z, cam){
         for(let i = 0; i < 70; i++){ const ph = (T * .11 + i * .0757) % 1, p = pos(s + 2 + (i * 3) % 50, ((i * 11) % 23) - 11); glow(p.x + sn(T * 1.1 + i) * .8, p.y + 11 - ph * 11, p.z, .36, PAL[i % 6], .9 * sn(ph * 3.14), "star"); }
         for(let i = 0; i < 12; i++){ const ph = (T * .06 + i / 12) % 1, p = pos(s + 8 + i * 3.4, (i % 2 ? 1 : -1) * (7 + (i * 2) % 5)); glow(p.x, p.y + 1 + ph * 12, p.z, 1.5, PAL[i % 6], .55, "glow"); glow(p.x, p.y + 1 + ph * 12, p.z, .5, [1, 1, 1], .35, "star"); }
     }
-    if(id === "omake"){
-        for(let i = 0; i < 24; i++){ const ph = (T * .05 + i / 24) % 1, p = pos(s + 4 + (i * 5) % 48, ((i * 9) % 21) - 10); glow(p.x + sn(T * .5 + i) * .6, p.y + 1 + ph * 14, p.z, 1.1, [1, .8, .5], .5 * sn(ph * 3.14), "glow"); }
-        for(let i = 0; i < 40; i++){ const ph = (T * .12 + i * .0613) % 1, p = pos(s + 3 + (i * 7) % 46, ((i * 13) % 19) - 9); glow(p.x, p.y + 10 - ph * 10, p.z, .34, [.8, .85, 1], .8 * sn(ph * 3.14), "star"); }
+    if(id === "home"){
+        // ゆうやけの へや：ただよう ほこりの ような ひかりの つぶ・まどから さす ゆうひの すじ（ぜんぶ ゆっくり）
+        for(let i = 0; i < 28; i++){ const ph = (T * .035 + i / 28) % 1, p = pos(s + 3 + (i * 5) % 44, ((i * 9) % 17) - 8); glow(p.x + sn(T * .4 + i) * .7, p.y + 1 + ph * 6, p.z, .5, [1, .86, .6], .55 * sn(ph * 3.14), "star"); }
+        for(const sd of [-1, 1]) for(let k = 0; k < 3; k++) for(let q = 0; q < 7; q++){ const p = pos(s + 8 + k * 14, sd * (15.2 - q * 1.9)); glow(p.x, p.y + 7.6 - q * 1.15, p.z, 3.6 + q * .5, [1, .74, .42], .07, "glow"); }
+    }
+    if(id === "farewell"){
+        // おもいでの ろうか：あたたかい ひかりの つぶが、ゆっくり うかんで いく（ミライの ひかりが きえるほど ふえる）
+        const k = clamp((t - z.tH) / 70, 0, 1);
+        for(let i = 0; i < 24; i++){ const ph = (T * .03 + i / 24) % 1, p = pos(s + 3 + (i * 7) % 40, ((i * 11) % 19) - 9); glow(p.x + sn(T * .3 + i) * .6, p.y + .8 + ph * 9, p.z, .5, i % 3 ? [.7, .85, 1] : [1, .85, .6], (.3 + .4 * k) * sn(ph * 3.14), "star"); }
+        // しゃしんの あかり：ミライの こえが きえて いく ごとに、ひとつずつ ほのかに ちいさく なって きえる
+        const FR = memoryFrames(), mf = R.memT0 !== undefined ? clamp((t - R.memT0) / (R.memDur || 15), 0, 1) : 0;
+        for(const q of FR){ if(Math.abs(q.s - s) > 70) continue; const out = clamp(mf * (FR.length + 1) - q.i, 0, 1), a = (1 - ease(out)) * (.42 + .1 * sn(T * .8 + q.i)); const fx = sn(q.yaw), fz = cs(q.yaw);
+            glow(q.x + fx * .5, q.y, q.z + fz * .5, q.w * 1.9, [.72, .86, 1], a * .5, "glow"); glow(q.x + fx * .6, q.y + 2.1, q.z + fz * .6, .5, [1, .95, .8], a * 1.2, "star"); }
+    }
+    if(id === "reveal"){
+        // ホログラムの へや：エミッターの ひかり・ただよう データの つぶ。 「ホログラム」の ことばの ところだけ、ひかりが ゆるく ゆらぐ
+        const fl = 1 - (R.holoK || 0) * (.3 + .3 * sn(T * 17));
+        for(const q of PYL){ if(Math.abs(q.z - cam[2]) > 140 && Math.abs(q.x - cam[0]) > 140) continue; glow(q.x, q.y, q.z, 3.0, [.5, .95, 1], .5 * fl, "glow"); glow(q.x, q.y, q.z, 1.1, [.9, 1, 1], .55 * fl, "star"); for(let k = 0; k < 4; k++) glow(q.x, q.y - 1 - k * 1.5, q.z, 1.4 + k * .5, [.4, .9, 1], .12 * fl, "glow"); }
+        for(let i = 0; i < 34; i++){ const ph = (T * .045 + i / 34) % 1, p = pos(s + 3 + (i * 7) % 44, ((i * 13) % 19) - 9); glow(p.x, p.y + .6 + ph * 8, p.z, .3, [.7, 1, 1], .6 * sn(ph * 3.14) * fl, "star"); }
     }
 }

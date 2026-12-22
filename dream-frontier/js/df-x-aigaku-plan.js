@@ -23,7 +23,10 @@ export const ZC = {
     tunnel:   {name: "ARE 管理施設へ", env: "tunnel", clock: "2036年9月14日", app: 8.2, vapp: 22, vhold: 16, turn: -60, scr: null, fast: 1},
     auth:     {name: "ARE 最終認証", env: "auth", clock: "2036年9月14日", app: 7.2, vapp: 12, vhold: 1.0, turn: 50, scr: ["ag_09", "ag_10", "ag_05"]},
     victory:  {name: "AIが 人間に 戻る", env: "victory", clock: "2036年9月", app: 7.2, vapp: 11, vhold: 1.0, turn: -60, scr: ["ag_11", "ag_01", "ag_02"]},
-    omake:    {name: "おまけ", env: "omake", clock: "2036年", app: 7.2, vapp: 10, vhold: .9, turn: 40, scr: ["ag_t1", "ag_11", "ag_04"]}
+    // 2026-12-22：おわりを 3つの ばめんに（げんさく どおり）。 ov＝スクリーンの かわりに 画面の まんなかに 出す 「大きな 1まい」／lead・tail＝せりふの まえ・あとの 間／bgm＝この ばめんの 曲／mus＝曲の つよさ
+    home:     {name: "主人公の 家", env: "home", clock: "2036年10月", app: 6.5, vapp: 9, vhold: .6, turn: 35, scr: ["ag_t1", "ag_11", "ag_04"], lead: 1.6, tail: 2.2, bgm: "aigaku_end", mus: .62},
+    farewell: {name: "ミライとの おわかれ", env: "farewell", clock: "2036年10月", app: 4.5, vapp: 6, vhold: .22, turn: 0, scr: null, ov: "mirai", lead: 1.4, tail: 3.2, bgm: "aigaku_end", mus: .6},
+    reveal:   {name: "おまけ　ひみつの 記録", env: "reveal", clock: "2036年", app: 3.5, vapp: 4, vhold: .2, turn: 0, scr: null, ov: "reveal", lead: 1.4, tail: 3.2, bgm: "aigaku_odd", mus: .4}
 };
 export const IMGS = ["ag_t0", "ag_t1"].concat(Array.from({length: 11}, (_, i) => "ag_" + String(i + 1).padStart(2, "0")));
 export const SCR_ANG = 44, SCR_DIST = 40, LEAD = 1.9, GAP = .6, TAIL = 2.7, ASK_WIN = 4.2;   // スクリーンまでの きょり／せりふの まえ／あいだ／あと／ボタンを おす 時間
@@ -33,9 +36,9 @@ export function plan(){
     if(PL) return PL;
     const Z = [], ev = []; let t = 0;
     for(const z of AG_ZONES){
-        const c = ZC[z.id], t0 = t, tH = t0 + c.app; let u = tH + LEAD; const lines = [];
-        for(const l of z.lines){ lines.push({k: l[0], who: l[1], text: l[2], dur: l[3], t: u}); u += l[3] + GAP; if(l[0] === ASK1 || l[0] === ASK2) u += ASK_WIN; }
-        const t1 = u - GAP + TAIL; Z.push(Object.assign({id: z.id, t0, tH, t1, lines, i: Z.length}, c)); t = t1;
+        const c = ZC[z.id], t0 = t, tH = t0 + c.app; let u = tH + (c.lead != null ? c.lead : LEAD), gap = GAP; const lines = [];
+        for(const l of z.lines){ gap = l[4] != null ? l[4] : GAP; lines.push({k: l[0], who: l[1], text: l[2], dur: l[3], t: u, gap}); u += l[3] + gap; if(l[0] === ASK1 || l[0] === ASK2) u += ASK_WIN; }
+        const t1 = u - gap + (c.tail != null ? c.tail : TAIL); Z.push(Object.assign({id: z.id, t0, tH, t1, lines, i: Z.length}, c)); t = t1;
     }
     const T = t, DT = .05, N = Math.ceil(T / DT) + 1, S = new Float32Array(N + 2), V = new Float32Array(N + 2);
     let v = 0.6, s = 0, zi = 0;
@@ -47,7 +50,7 @@ export function plan(){
         else if(tt < z.tH) tg = (tt - z.t0 < z.app - 3.2) ? z.vapp : z.vhold;     // そうこう：さいごの 3びょうで ブレーキ
         else tg = z.vhold;
         if(nx && z.t1 - tt < 1.2 && !z.fast) tg = nx.vapp * .6;                   // つぎの そうこうへ かそく
-        if(z.id === "omake" && z.t1 - tt < 4) tg = 1.2;
+        if(z.id === "reveal" && z.t1 - tt < 4) tg = .12;
         v += (tg - v) * (1 - Math.exp(-DT * (tg > v ? 1.5 : 1.7))); s += v * DT; S[i] = s; V[i] = v;
     }
     const sAt = (tt) => { const q = clamp(tt / DT, 0, N - 1), i = Math.floor(q); return lerp(S[i], S[i + 1], q - i); };

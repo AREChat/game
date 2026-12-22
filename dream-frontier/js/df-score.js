@@ -114,6 +114,26 @@ export const SCORES = {
         if(k === 7 && I > .5) for(let q = 0; q < 4; q++) add("snare", 60, 12 + q, 1, .1 + q * .05);
         if(k === 0 && I > .4) add("crash", 60, 0, 4, .28);
     }},
+    // AI学園・おわり（2026-12-22）：ミライとの おわかれの ねもり うた（ハ短調・ゆっくり・オリジナル）。 intensity が ちいさい ほど、さびしく うすく なる（ベルの メロディだけ → パッドだけ）
+    aigaku_end: {bpm: 63, beats: 4, sub: 4, gain: .9, fadeIn: 1.8, bar(b, I, add){
+        const k = b % 8, root = [36, 32, 39, 34, 36, 32, 41, 43][k], third = [3, 4, 4, 4, 3, 4, 3, 4][k];
+        const MEL = [[[79, 0, 6], [77, 6, 2], [75, 8, 4], [72, 12, 4]], [[72, 0, 6], [75, 6, 2], [80, 8, 8]], [[79, 0, 6], [75, 6, 2], [74, 8, 4], [70, 12, 4]], [[77, 0, 6], [74, 6, 2], [70, 8, 8]],
+            [[79, 0, 4], [82, 4, 2], [84, 6, 6], [82, 12, 4]], [[84, 0, 4], [80, 4, 4], [75, 8, 8]], [[77, 0, 6], [80, 6, 2], [84, 8, 4], [80, 12, 4]], [[83, 0, 6], [79, 6, 2], [74, 8, 8]]];
+        [0, 7, third + 12].forEach((q) => add("string", root + 12 + q, 0, 16, .06 + .07 * I));
+        add("bass", root, 0, 8, .26 + .14 * I); if(I > .2) add("bass", root + 7, 8, 8, .18);
+        if(I > .1) MEL[k].forEach(([m, st, len]) => add("bell", m, st, Math.min(len, 6), .085 + .06 * I));
+        if(I > .3){ const arp = [0, third, 7, 12, 7, third, 7, 12]; for(let i = 0; i < 8; i++) add("bell", root + 24 + arp[i], i * 2, 2, .04 + .03 * I); }
+        if(I > .5) MEL[k].forEach(([m, st, len]) => add("string", m - 12, st, len, .05 + .04 * I));
+    }},
+    // AI学園・おまけ「ひみつの 記録」（2026-12-22）：しずかで ぞくっと する きょく。 ひくい うなり・まばらな たかい ベル・とけいの ちくたく・しんぞうの おと。 さけび声や きゅうな 大音量は つかわない
+    aigaku_odd: {bpm: 60, beats: 4, sub: 4, gain: .85, fadeIn: 2.4, bar(b, I, add){
+        const k = b % 8, BELL = [[], [[90, 2]], [], [[85, 6]], [[91, 3], [84, 12]], [], [[79, 8]], [[96, 2], [90, 10]]][k];
+        add("string", 36, 0, 16, .08 + .05 * I); add("string", 42, 0, 16, .055 + .04 * I);   // C と F♯：ぶつかる 2つの おと
+        BELL.forEach(([m, st]) => add("bell", m, st, 3, .07 + .06 * I));
+        if(I > .06) for(const st of [0, 4, 8, 12]) add("chip", 100, st, 1, .07 + .05 * I);   // ちくたく
+        if(I > .1) for(const st of [0, 4, 8, 12]){ add("timp", 36, st, 2, .26 + .12 * I); add("timp", 36, st + 2, 2, .16 + .08 * I); }   // どくん・どくん
+    }},
+    aigaku_none: {bpm: 60, beats: 4, sub: 4, gain: 1, bar(){}},   // ミライが とまった ところの 「むおん」
     // やりすぎアドベンチャー（2026-12-17）：ちょっと こわくて わくわくする ダーク・ライドの きょく（ニ短調・オリジナル）。はやさ（intensity）で がっきが ふえる
     yarisugi: {bpm: 134, beats: 4, sub: 4, gain: .95, bar(b, I, add){
         const k = b % 8, root = [38, 38, 34, 34, 43, 45, 38, 45][k], third = [3, 3, 4, 4, 3, 4, 3, 4][k];
@@ -162,7 +182,7 @@ export function createScore(host){
         }
     }
     return {
-        start(n){ if(name === n && timer) return; this.stop(); const ac = host.ac(); if(!ac || !SCORES[n]) return; name = n; bar = 0; I = 0; It = 0; nextT = 0; master = ac.createGain(); master.gain.value = .9 * (SCORES[n].gain || 1); master.connect(host.bus()); schedule(); timer = setInterval(schedule, 120); },
+        start(n){ if(name === n && timer) return; this.stop(); const ac = host.ac(); if(!ac || !SCORES[n]) return; name = n; bar = 0; I = 0; It = 0; nextT = 0; master = ac.createGain(); { const g0 = .9 * (SCORES[n].gain || 1), fi = SCORES[n].fadeIn; if(fi){ master.gain.setValueAtTime(.0001, ac.currentTime); master.gain.linearRampToValueAtTime(g0, ac.currentTime + fi); } else master.gain.value = g0; } master.connect(host.bus()); schedule(); timer = setInterval(schedule, 120); },
         stop(){ if(timer){ clearInterval(timer); timer = null; } if(master){ const m = master, ac = host.ac(); try{ if(ac){ m.gain.setTargetAtTime(0, ac.currentTime, .08); } setTimeout(() => { try{ m.disconnect(); }catch(e){} }, 600); }catch(e){} master = null; } name = ""; },
         setIntensity(v){ It = Math.max(0, Math.min(1, v)); },
         playing: () => !!timer, name: () => name, bars: () => bar

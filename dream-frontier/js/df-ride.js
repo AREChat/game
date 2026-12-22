@@ -40,7 +40,8 @@ const mult = (R) => Math.min(3, 1 + Math.floor(R.combo / 5));
 export function coasterUpdate(g, dt, inp){
     const R = g.ride; if(!R.A) return; let A = R.A, D = R.D, tb = D.tb;
     R.dt = dt; R.ct += dt;
-    if(R.ct >= tb.dur){ if(!nextAct(g, R)){ if(!R.doneT){ R.doneT = g.t; } g.endRide(true); return; } A = R.A; D = R.D; tb = D.tb; g.ui.toast(A.label + "…", 1800); }
+    if(R.ct >= tb.dur){ if(R.ai + 1 < R.a.acts.length) g.ui.dissolve(1000);   /* 2026-12-22：幕の きりかえで 暗くしない（前の景色が とけて 次の幕へ） */
+        if(!nextAct(g, R)){ if(!R.doneT){ R.doneT = g.t; } g.endRide(true); return; } A = R.A; D = R.D; tb = D.tb; g.ui.toast(A.label + "…", 1800); }
     const S = R.S = sample(tb, R.ct), tr = A.track, M = tr.marks, free = !!A.shoot;
     // いべんと（せつめいの ことば）
     A.events.forEach((e, i) => {
@@ -105,7 +106,7 @@ export function coasterUpdate(g, dt, inp){
         R.bolts = R.bolts.filter((b) => R.ct - b.t < .3);
     }
     // 画面の くろ（G・ふぇーど）
-    const fi = 0, fo = clamp((R.ct - (tb.dur - .9)) / .9, 0, 1), vig = clamp((cc.G - 3.2) * .45, 0, .72);
+    const fi = 0, fo = 0, vig = clamp((cc.G - 3.2) * .45, 0, .72);
     R.gfx = {fade: Math.max(fi, fo), vig};
     // ひょうじ
     const kmh = Math.round(Math.abs(S.u) * 3.6), tot = rideTotal(R.a), left = Math.max(0, Math.ceil(tot - R.before - R.ct));
