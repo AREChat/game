@@ -20,7 +20,7 @@ export const SEAFX = {
 const SNOWY = new Set(["winter", "christmas"]);
 const SPARK = {christmas: ["#ff5a5a", "#5aff8a", "#ffe27a", "#ffffff"], newyear: []};
 const OWN = new Set(["cheese", "cheeseq", "ghost", "gh_pre", "gh_tour", "ghost_tour"]);      // じぶんの きせつが ある ゾーン
-const SPACE = new Set(["space", "cosspace", "cos2cor", "ironbay", "cosbay", "mars", "jupiter", "saturn", "aurora", "aurora2", "wheelx"]);   // うちゅう・おほしさま系
+const SPACE = new Set(["space", "cosspace", "cos2cor", "ironbay", "cosbay", "mars", "jupiter", "saturn", "aurora", "aurora2", "wheelx", "skyx"]);   // うちゅう・おほしさま系
 const ownRide = (id) => id === "cheese" || id === "ghost";
 const scratch = {};
 const clamp01 = (v) => v < 0 ? 0 : v > 1.6 ? 1.6 : v;
