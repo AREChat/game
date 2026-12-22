@@ -20,6 +20,7 @@ export const ZONES = {
     aurora: {fog: [.2, .26, .5], near: 80, far: 380, amb: [.55, .6, .78], light: [.3, .8, .4]},
     aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},
     wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
+    skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
     loop: {fog: [.03, .05, .17], near: 100, far: 380, amb: [.52, .58, .84], light: [.3, .8, .4]},
     qline: {fog: [.82, .9, 1], near: 40, far: 140, amb: [.86, .84, .8], light: [.3, .85, .4]},
     qwood: {fog: [.74, .87, .92], near: 34, far: 120, amb: [.88, .88, .84], light: [.3, .85, .4]},   // やりすぎアドベンチャーの 待ち列：そと・ろうか
@@ -114,7 +115,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]},
+    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -231,6 +232,10 @@ export const NEW5_ATTRACTIONS = [
         ref: "ドタバタ ダークライド系（種類の説明のみ。名前・キャラ・絵・音は全部オリジナル。BGM は制作者が用意した曲）"}
 ];
 ATTRACTIONS.push(...NEW_ATTRACTIONS, ...NEW5_ATTRACTIONS);
+const SK_H = [{len: 30, mark: "start"}, {len: 150, mark: "keys"}, {len: 170, turn: -50, mark: "harp"}, {len: 140, turn: 50, mark: "arch"}, {len: 200, mark: "pipes"}, {len: 180, turn: 70, mark: "bells"}, {len: 160, turn: -70, mark: "drums"}, {len: 200, mark: "stage"}, {len: 60, mark: "end"}];
+const SK_V = [[0, 2, 0], [30, 2, 0], [90, 22, 17], [180, 42, 8], [300, 56, 4], [420, 60, 0], [520, 59, -1], [690, 52, 0], [780, 53, 0], [870, 56, 0], [950, 38, -8], [1030, 44, 4], [1150, 41, 0], [1230, 40, 0], [1290, 40, 0]];
+export const SK_TR = buildTrack({x: STAGES.skyx.at[0], z: STAGES.skyx.at[1], yaw: 0}, SK_H, SK_V);
+export const SK_SIM = (L) => { const M = SK_TR.marks; return {s0: 0, hold0: 5, endHold: 4, keys: [[0, 2], [M.keys, 6.2], [M.harp, 7], [M.arch, 8.2], [M.pipes, 8], [M.bells, 7], [M.drums - 30, 9], [M.drums, 7.8], [M.stage, 6.5], [M.stage + 130, 4.4], [L - 20, 3], [L - 4, 1.2], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
@@ -242,7 +247,14 @@ const EXT = {
                 {at: "plaza", dt: 26, text: "子どものウサギが ぴょんぴょん まわっているよ。"}, {at: "plaza", dt: 48, text: "大きな 月の 木には 金色の 実が いっぱい。 だんごの 屋台も あるよ。"},
                 {at: "lane", dt: 10, text: "ランタンを 持って お散歩している 子も いるね。"},
                 {at: "pier", dt: 6, text: "村長さん：「よく 来たね、 地球の 子。」"}, {at: "pier", dt: 26, text: "遠くに 青い 星が 見えるね。 あれが 地球。 あの 光の 中に ムーンホイールが あるんだよ。"},
-                {at: "end", dt: 3, text: "村長さん：「また おいで。 ゆっくり おやすみ。」"}, {m: "stop", dt: 0, text: "ゴンドラが そっと 帰っていくよ。 ウサギの 村の 子守うた…。"}]}]}
+                {at: "end", dt: 3, text: "村長さん：「また おいで。 ゆっくり おやすみ。」"}, {m: "stop", dt: 0, text: "ゴンドラが そっと 帰っていくよ。 ウサギの 村の 子守うた…。"}]}]},
+    sky: {bridge: "レールの 先に 虹が かかった！ そのまま 空の 上へ 進むよ。", eye: 1.4,
+        acts: [{id: "skyx", stage: "skyx", env: "skyx", music: "skyx", track: SK_TR, simType: "scripted", sim: SK_SIM, label: "つづき：虹の 鍵盤の 橋", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 4.5, text: "雲の 上へ ふわり。 青い 空が どこまでも 広がっているよ。"}, {at: "keys", dt: 8, text: "虹色の 鍵盤の 橋だ！ 通ると 一枚ずつ 音が 鳴るよ。"},
+                {at: "harp", dt: 8, text: "大きな ハープ。 弦の 光が 空へ のぼっていくね。"}, {at: "arch", dt: 6, text: "虹の アーチを くぐるよ。 一つ、 二つ、 三つ！"},
+                {at: "pipes", dt: 10, text: "ここは パイプオルガンの 谷。 筒の 先から 音符が 飛び出すよ。"}, {at: "bells", dt: 8, text: "金色の 鐘の 回廊。 近づくと 大きく ゆれるね。"},
+                {at: "drums", dt: 8, text: "雲の 上の たいこ。 ドン、 ドン！ 音の 輪が 広がるよ。"}, {at: "stage", dt: 10, text: "雲の 音楽堂に 到着。 観客の 雲たちが はずんで 待っていたよ。"},
+                {at: "stage", dt: 110, text: "指揮者さんが ぼうを ふると、 鍵盤が 波のように 光るよ。"}, {m: "stop", dt: 0, text: "素敵な 演奏を ありがとう！ 虹の 鍵盤が 見送ってくれているよ。"}]}]}
 };
 for(const a of ATTRACTIONS) if(EXT[a.id]) a.ext = EXT[a.id];
 export const POOL_IDS = ["mine", "loop", "aurora", "worldjet", "sky"];   // ランダムコースターの なかま（ひとつの アトラクションに とうごう：2026-12-07）
