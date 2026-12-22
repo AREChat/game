@@ -127,7 +127,7 @@ function pressAsk(g, R, why){
 export const aigaku = {
     build(K){ buildModels(K); buildStage(K); },
     init(g, R, a){
-        const P = plan(); R.t = 0; R.evi = 0; R.ev = events(); R.hud = {}; R.bgmO = null; R.musO = null; R.memT0 = undefined; R.holoK = 0; R.shake = 0; R.fin = 0; R.word = null; R.zl = ""; R.alarm = 0; R.ask = null; R.pressed = 0; R.vig = 0; R.vigC = "#000";
+        const P = plan(); R.t = 0; R.v = 0; R.evi = 0; R.ev = events(); R.hud = {}; R.bgmO = null; R.musO = null; R.memT0 = undefined; R.holoK = 0; R.shake = 0; R.fin = 0; R.word = null; R.zl = ""; R.alarm = 0; R.ask = null; R.pressed = 0; R.vig = 0; R.vigC = "#000";
         SAVE_OVR = {}; SAVE_COL = {}; for(const k of Object.keys(NM)){ SAVE_OVR[k] = WHO_OVR[k]; SAVE_COL[k] = WCOL[k]; WHO_OVR[k] = NM[k]; WCOL[k] = NC[k]; }
         R.A.env = "ag_cur"; R.A.music = "aigaku"; R.A.bgm = "aigaku"; g.lookYaw = 0; g.lookPitch = 0; setEnv("gate", null);
         preloadVoices(P.Z.flatMap((z) => z.lines.map((l) => "aig_" + l.k)));

@@ -54,6 +54,7 @@
 - `PORT=8099 node tools/autotest/…` で サーバーの ポートを 変えられる（ふだんは 8098）。作業用の 別フォルダ（git worktree）で 新しい エリアを 作りながら、本体の テストを 止めずに 走らせるために 追加。
 - 長い 同期ループの 中では タイマー・CSS の transition・rAF が 動かない。そのため 共通の 浮かぶ部品（5G バッジ・歯車・BGM チップ）は 位置が 古いまま になる。layout.js の 「これらとの かさなり」は 参考。ほんとうの 位置は 実時間の 待ち（waitForTimeout）で 見ること。
 - layout.js は 読みこみ画面（`#loading`）が きえるまで 待って、かくしてから しらべる。
+- **ステージ（遠くに つくった 専用の せかい）の 乗り物は、`window.__df.syncStage()` を `B.frame` の まえに 呼ばないと 何も 描かれない**（ステージの 表示・非表示は main.js の rAF ループの 中でだけ 切りかわる ため、`page.evaluate` の 中の 同期ループで `B.frame` を 直接 呼ぶと 霧だけの 画面に なる）。swapvis.js・jumpcov.js（VIS=1）・xbwalk.js・lookaround.js には この 呼び出しを 入れた（2026-12-23）。**それ以前の swapvis / jumpcov / lookaround の「問題なし」は、ステージ系（worldjet・sweets・aurora・loop・cheese・splash・safari・yarisugi・aigaku・cosmo）では 空の 画面を 測っていた ので 無効。** 新しい テストスクリプトを 書くときも 同じ 呼び出しを 入れること。
 
 削除した スクリプト（ほんとうの 問題と ずれた 結果しか 出さなかった）：xbvfit.js（基準画像との 比較が ふらつく）、xbvis.js（広い 低い 台や 壁の 中の レールを 誤検出）、xbdyn.js（xbsearch2.js に 統合）。
 

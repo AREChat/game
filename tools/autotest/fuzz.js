@@ -13,7 +13,7 @@ for(const arg of ids){ const [id,pat]=arg.split(':');
     let ax=0, ay=0, alx=0, aly=0, run=false; const t0=g.t; g.board(a); let rideSeen=false, still=0, nan=0, exc=null, steps=0, minY=1e9, maxS=0;
     try{ for(let i=0;i<400000;i++){
         ax+= (rnd()-.5)*.5-ax*.1; ay+=(rnd()-.5)*.5-ay*.1; alx=(rnd()-.5)*.14; aly=(rnd()-.5)*.1; if(rnd()<.02) run=!run;
-        const inp={mx:Math.max(-1,Math.min(1,ax)),my:Math.max(-1,Math.min(1,ay)),lx:alx,ly:aly,act:rnd()<.06?true:0,act2:0,esc:0,run,ax:Math.max(-1,Math.min(1,ax)),anyDown:rnd()<.1,looking:rnd()<.5};
+        const inp={mx:Math.max(-1,Math.min(1,ax)),my:Math.max(-1,Math.min(1,ay)),lx:alx,ly:aly,act:(rnd()<.06&&!still)?true:0,act2:0,esc:0,run,ax:Math.max(-1,Math.min(1,ax)),anyDown:rnd()<.1,looking:rnd()<.5};
         g.update(DT,inp); steps++; if(ui.dlg) ui.advance();
         let c=null; c=g.camera(); if(c){ const e=c.eye; if(!e.every(Number.isFinite)||!Number.isFinite(c.yaw)||!Number.isFinite(c.pitch)) nan++; else minY=Math.min(minY,e[1]); }
         if(g.mode==='ride') rideSeen=true; if(g.mode==='walk'&&rideSeen&&!g.ride){ if(++still>20) break; } else still=0;
