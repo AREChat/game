@@ -22,6 +22,7 @@ export const ZONES = {
     wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
     skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
     rewind: {fog: [.36, .24, .50], near: 55, far: 230, amb: [.90, .84, .96], light: [.3, .8, -.45]},   // やりすぎ つづき「さかさまの 一日」
+    kujira: {fog: [.07, .12, .30], near: 70, far: 420, amb: [.74, .82, 1.0], light: [.3, .8, -.45]},   // ムーンシップ つづき「光の くじら」
     migra: {fog: [.93, .62, .42], near: 60, far: 210, amb: [.96, .84, .72], light: [.35, .75, -.5]},   // サファリ つづき「夕日の 大移動」
     wshow: {fog: [.30, .24, .52], near: 60, far: 420, amb: [.82, .78, .96], light: [.3, .8, -.45]},   // バードスプラッシュ つづき「噴水ショー」：あかるい 夕ぐれ
     kagee: {fog: [.09, .05, .08], near: 40, far: 160, amb: [.86, .78, .76], light: [.25, .7, -.66]},   // ゴースト つづき「屋根裏の 影絵劇場」：あたたかい 灯り
@@ -121,7 +122,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    rewind: {at: [2600, -1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
+    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -260,9 +261,19 @@ export const MG_SIM = (L) => { const M = MG_TR.marks; return {s0: 0, hold0: 5, e
 const RW_H = [{len: 44, mark: "start"}, {len: 70, turn: -10, mark: "party"}, {len: 68, turn: 18, mark: "storm"}, {len: 68, turn: -20, mark: "bath"}, {len: 66, turn: 16, mark: "dash"}, {len: 68, turn: -14, mark: "cake"}, {len: 82, turn: 6, mark: "riddle"}, {len: 68, turn: -18, mark: "office"}, {len: 68, turn: 20, mark: "gale"}, {len: 66, turn: -16, mark: "meal"}, {len: 72, turn: 14, mark: "bed"}, {len: 70, turn: -6, mark: "end"}, {len: 10, mark: "stopx"}];
 export const RW_TR = buildTrack({x: STAGES.rewind.at[0], z: STAGES.rewind.at[1], yaw: 0}, RW_H, [[0, 0, 0], [820, 0, 0]]);
 export const RW_SIM = (L) => { const M = RW_TR.marks; return {s0: 0, hold0: 5, endHold: 10, keys: [[0, 2], [M.party, 4.2], [M.riddle, 4.8], [M.office, 4.2], [M.end, 3.6], [L - 24, 2.6], [L - 5, 1], [L, .4]]}; };
+const KJ_H = [{len: 40, mark: "start"}, {len: 90, turn: -10, mark: "shade"}, {len: 110, turn: 18, mark: "calf"}, {len: 120, turn: -16, mark: "side"}, {len: 100, turn: 8, mark: "over"}, {len: 130, turn: -14, mark: "spout"}, {len: 130, turn: 16, mark: "song"}, {len: 100, turn: -6, mark: "dawn"}, {len: 10, mark: "end"}];
+export const KJ_TR = buildTrack({x: STAGES.kujira.at[0], z: STAGES.kujira.at[1], yaw: 0}, KJ_H, [[0, 0, 0], [830, 0, 0]]);
+export const KJ_SIM = (L) => { const M = KJ_TR.marks; return {s0: 0, hold0: 5, endHold: 12, keys: [[0, 2], [M.shade, 4.5], [M.calf, 4.9], [M.side, 4.7], [M.over, 4.3], [M.spout, 4.7], [M.song, 4.3], [M.dawn, 4.0], [L - 24, 2.6], [L - 5, 1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
+    ship: {bridge: "星の海の ずっと 奥から、ふしぎな 歌が きこえてくるよ…。", eye: 1.7, vehicle: "ship",
+        acts: [{id: "kujira", stage: "kujira", env: "kujira", music: "kujira", track: KJ_TR, simType: "scripted", sim: KJ_SIM, label: "つづき：光の くじら", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 5.2, text: "ともしびの 水路を、ゆっくり すすんでいくよ。 しずかな 夜の 海。"},
+                {at: "shade", dt: 4, text: "水の下に 大きな 光の 影…。 いっしょに 泳いでいるみたい。"}, {at: "calf", dt: 0, text: "子くじらが ジャンプ！ 光の しぶきが きれいだね。"},
+                {at: "side", dt: 6, text: "大きな くじらが うかびあがったよ。 船の となりを 泳いでいる！"}, {at: "over", dt: 2, text: "くじらが 船の 上を こえていく…！ 見上げて！"},
+                {at: "spout", dt: 2, text: "くじらたちの 潮ふき。 光の 雨が ふってくるよ。"}, {at: "song", dt: 2, text: "親子の くじらの 歌。 水の上に 光の 輪が ひろがっていく。"},
+                {at: "dawn", dt: 8, text: "空の はしが 明るくなってきた。 もうすぐ 夜明けだね。"}, {m: "stop", dt: 0, text: "くじらが 尾を ふって、海の 奥へ 帰っていくよ。 また 会おうね。"}]}]},
     yarisugi: {bridge: "あれ？ 時計の 針が 逆に まわりはじめた…！ 一日が まきもどるよ！", eye: 1.55, vehicle: "pod",
         acts: [{id: "rewind", stage: "rewind", env: "rewind", music: "rewind", track: RW_TR, simType: "scripted", sim: RW_SIM, label: "つづき：さかさまの 一日", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 5.2, text: "まきもどし 開始！ さっきまでの 一日が、逆さまに ながれていくよ。"},

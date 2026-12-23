@@ -14,6 +14,7 @@ import {buildKagee, dynKagee} from "./df-stages9.js";
 import {buildWshow, dynWshow} from "./df-stages10.js";
 import {buildMigra, dynMigra} from "./df-stages11.js";
 import {buildRewind, dynRewind} from "./df-stages12.js";
+import {buildKujira, dynKujira} from "./df-stages13.js";
 
 export const STAGE_LAYERS = {};   // ステージ名 → レイヤーID の 一覧
 const TAU = Math.PI * 2;
@@ -147,7 +148,7 @@ export function buildStages(h){
         const m = model("doll" + i), P = m.prims; cyl(P, 0, .4, 0, .38, .55, 1.0, c, 8); sph(P, 0, 1.75, 0, .42, "#ffe0c4", 1, 8); cyl(P, 0, 2.05, 0, .2, .46, .42, ["#ffffff", "#ffd24a", "#ff6a8a"][i % 3], 8);
         box(P, -.62, 1.0, 0, .16, .7, .16, c, 0, 0, .7); box(P, .62, 1.0, 0, .16, .7, .16, c, 0, 0, -.7); sph(P, -.14, 1.8, .36, .06, "#2a2a40"); sph(P, .14, 1.8, .36, .06, "#2a2a40");
     });
-    const K = {mk, near, bbox, rnd, h, ST, buildRails, station}; buildSweets(K); buildAurora(K); buildAurora2(K); buildSaturn(K); buildWheelx(K); buildSkyx(K); buildDomex(K); buildKaleido(K); buildKagee(K); buildWshow(K); buildMigra(K); buildRewind(K); ST_AZ.moon = AU_END_YAW(); buildTerminals(h); buildExtra(K);
+    const K = {mk, near, bbox, rnd, h, ST, buildRails, station}; buildSweets(K); buildAurora(K); buildAurora2(K); buildSaturn(K); buildWheelx(K); buildSkyx(K); buildDomex(K); buildKaleido(K); buildKagee(K); buildWshow(K); buildMigra(K); buildRewind(K); buildKujira(K); ST_AZ.moon = AU_END_YAW(); buildTerminals(h); buildExtra(K);
 }
 const AU_END_YAW = () => AU_TR.end.yaw * Math.PI / 180;
 
@@ -168,6 +169,7 @@ export function stageDyn(g, D){
     else if(id === "wshow") dynWshow(g, D, R, T);
     else if(id === "migra") dynMigra(g, D, R, T);
     else if(id === "rewind") dynRewind(g, D, R, T);
+    else if(id === "kujira") dynKujira(g, D, R, T);
 }
 // ステージごとの そらの いろ（きかくの 時間で かわる ものは ここで）
 export function stageEnv(g, base){ return base; }
