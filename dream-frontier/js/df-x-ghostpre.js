@@ -112,7 +112,7 @@ export const ghostPre = {
                 if(P.stretch >= 1 && !R.F.sd){ R.F.sd = 1; g.sfx("bell"); }
         // ---- まくの ふぇーど ----
         let b = 0;   // ちかちか しない（くらく なるのは ゆっくり）
-        if(P.dark > .02) b = Math.max(b, P.dark * .6);
+        if(P.dark > .02) b = Math.max(b, P.dark * .3);   // 2026-12-23：くらく なりすぎない（けしきは いつも 見える）
         const fin = s7 !== undefined ? T - s7 - 1.5 - DEP : -1;
         R.h.blk.style.opacity = String(b);
         // ---- ひょうじ ----
@@ -163,7 +163,7 @@ function preDyn(g, R, D, org){
       sl("slab", mx, -.3, Z, len, .3, 4.0); sl("slabr", mx, 0, Z, len - .6, .04, 2.4);
       for(const sd of [-1, 1]){ sl("slab", mx, 0, Z + sd * 2.2, len, H, .5); sl("slabg", mx, 1.0, Z + sd * 1.93, len - .2, .12, .1); }
       sl("slab", mx, H, Z, len, .5, 4.6); if(!(org && org.open)) sl("slab", cx - len + .1, 0, Z, .5, H, 4.4);
-      for(let i = 0; i < 3; i++){ const lx = cx - 1.3 - i * 2.3, f = .8 + .2 * sn(T * 7 + i * 2); for(const sd of [-1, 1]) glow(D, lx, 2.8, Z + sd * 1.6, 1.5, sd < 0 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .8), 1.5); glow(D, lx, H - .6, Z, 3.2, [.8, .7, 1], .22 * (1 - P.dark * .8), 3); }
+      for(let i = 0; i < 3; i++){ const lx = cx - 1.3 - i * 2.3, f = .8 + .2 * sn(T * 7 + i * 2); for(const sd of [-1, 1]) glow(D, lx, 2.8, Z + sd * 1.6, 1.5, sd < 0 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .5), 1.5); glow(D, lx, H - .6, Z, 3.2, [.8, .7, 1], .22 * (1 - P.dark * .5), 3); }
       if(sea === "christmas"){ for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.45 : 1.45); D.push({m: GH("xtree"), x: lx, y: 0, z: zz, yaw: i, sx: .85, sy: .85, sz: .85}); glow(D, lx, 2.5, zz, 1.2, [1, .9, .4], .8, 1.2); } }
       else if(festPer(R.g || g, sea)){ const F = FEST[festPer(R.g || g, sea)]; for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.45 : 1.45); D.push({m: F.tree[0], x: lx, y: 0, z: zz, yaw: i, sx: .85 * F.tree[1], sy: .85 * F.tree[1], sz: .85 * F.tree[1]}); glow(D, lx, F.tree[2] * .85 + .3, zz, 1.1, F.cols[i % 2], .8, 1.2); } }
       else if(sea === "halloween"){ for(let i = 0; i < 2; i++){ const lx = cx - 2.6 - i * 2.6, zz = Z + (i ? -1.5 : 1.5); D.push({m: GH("pump"), x: lx, y: 0, z: zz, yaw: PI / 2, sx: .9, sy: .9, sz: .9}); glow(D, lx, .5, zz, 1.4, [1, .6, .2], .45, 1.4); } }
@@ -171,12 +171,12 @@ function preDyn(g, R, D, org){
       glow(D, cx + .3, 1.7, Z, 5, [.6, 1, .85], .1 + .12 * (1 - close), 6); }
     // ---- シャンデリア（のびると とおくなる）・あかり ----
     { const cy = H - 1.6, sc = lerp(1.6, 1.2, P.stretch); D.push({m: GH("chand"), x: X, y: cy, z: Z, yaw: T * .15, sx: sc, sy: sc, sz: sc}); glow(D, X, cy, Z, 6, th.c1, .4 + .2 * sn(T * 3) - P.dark * .3, 6); }
-    for(let i = 0; i < n; i++){ const a = (i + .5) / n * TAU, x = X + sn(a) * (RAD - .5), z = Z + cs(a) * (RAD - .5); if(inEnt(a)) continue; const f = .8 + .2 * sn(T * 9 + i * 2); glow(D, x, 2.4, z, 1.8, i % 2 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .8), 1.8); }
+    for(let i = 0; i < n; i++){ const a = (i + .5) / n * TAU, x = X + sn(a) * (RAD - .5), z = Z + cs(a) * (RAD - .5); if(inEnt(a)) continue; const f = .8 + .2 * sn(T * 9 + i * 2); glow(D, x, 2.4, z, 1.8, i % 2 ? th.c1 : th.c2, .55 * f * (1 - P.dark * .5), 1.8); }
     // ---- おばけ：のびるにつれて かべぞいに あらわれる（きせつで ぼうし・かざりが かわる）----
     { const k = P.stretch, cnt = Math.floor(lerp(0, 22, k)); const nm = sea === "halloween" ? "witch" : sea === "christmas" ? "santa" : null; const names = ["cute", "pink", "blue"];
       for(let i = 0; i < cnt; i++){ const rr = rs(i * 17 + 3), a = rr() * TAU, rad = 3.2 + rr() * .9, y = 1.4 + rr() * (H - 3) * .9 + sn(T * 1.2 + i) * .3, nmI = nm || names[i % 3]; D.push({m: GH(nmI), x: X + sn(a) * rad, y, z: Z + cs(a) * rad, yaw: a + PI + sn(T + i) * .3, sx: .9, sy: .9, sz: .9}); if(i % 4 === 0) glow(D, X + sn(a) * rad, y + 1, Z + cs(a) * rad, 2, [.8, .95, 1], .12 * (1 - P.dark)); }
       // 「あなたの ぶんの おへや」：まんなかの すこし うえで ひかる あきの ひょうしょう（gh_04 のとき）
-      const s4 = R.st.gh_04; if(s4 !== undefined){ const u = clamp((T - s4) / 2, 0, 1); D.push({m: GH("frame"), x: X + 2.0, y: 1.3 + .1 * sn(T * 1.3), z: Z + 2.2, yaw: PI + .6, sx: 1.3 * u, sy: 1.3 * u, sz: 1.3 * u}); glow(D, X + 2.0, 2.3, Z + 2.0, 5, th.c2, .35 * u * (1 - P.dark * .8), 5); }
+      const s4 = R.st.gh_04; if(s4 !== undefined){ const u = clamp((T - s4) / 2, 0, 1); D.push({m: GH("frame"), x: X + 2.0, y: 1.3 + .1 * sn(T * 1.3), z: Z + 2.2, yaw: PI + .6, sx: 1.3 * u, sy: 1.3 * u, sz: 1.3 * u}); glow(D, X + 2.0, 2.3, Z + 2.0, 5, th.c2, .35 * u * (1 - P.dark * .5), 5); }
       // モコ：とびらの そばで おじぎ
       if(P.door > .01){ const bow = sn(clamp((T - (R.st.gh_07 || T)) / 2.6, 0, 1) * PI); D.push({m: GH("butler"), x: X - 1.7, y: 0, z: Z + RAD + 2.9, yaw: PI * .42 + (P.walk > .5 ? .3 * ease((P.walk - .5) * 2) : 0), sx: 1.4, sy: 1.4, sz: 1.4, rx: -bow * .5});   /* モコは のりばで まっている */ } }
     // ---- きせつの かざり ----

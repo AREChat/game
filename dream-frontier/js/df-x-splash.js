@@ -44,9 +44,11 @@ function ensure(){
         const mark = (nm, x) => { if(A.tx[nm] === undefined) A.tx[nm] = t; void x; };
         while(guard++ < 120000){
             const x = xOf(s);
+            if(keep){   // 2026-12-23：はやさ さがし（28回）では 記録を しない（起動を 軽く。うごきは 同じ）
             for(const sc of SEC) if(secT[sc.k] === undefined && x >= sc.x0 - .01) secT[sc.k] = t;
             for(const n of HILLS){ const f = LF[n]; if(x >= f.xl0) mark("hr" + n); if(x >= f.xl1) mark("hp" + n); if(x >= f.xd0) mark("hd" + n); }
             for(const n of [1, 2, 3]){ const f = LF[n]; if(x >= f.xl0) mark("ramp" + n); if(x >= f.xl1) mark("plat" + n); if(x >= f.xd0) mark("drop" + n); if(x >= f.xd1) mark("bot" + n); if(x >= f.xd0 && x < f.xd1) A.vmax["d" + n] = Math.max(A.vmax["d" + n] || 0, v); }
+            }
             { const ki = Math.round(t / dt); if(keep && ki % 2 === 0 && ki > lastKi){ lastKi = ki; T.push(ki * dt); Sg.push(s); V.push(v); } }
             if(holding){ left -= dt; t += dt; v = 0; if(left <= 0){ holding = false; A.holdEnd[H[hi].name] = t; if(H[hi].name === "end"){ endT = t; break; } hi++; } continue; }
             const h = H[hi]; if(h && h.s - s < .05 && v < .2){ s = h.s; holding = true; left = h.dur; v = 0; A.holdStart[h.name] = t; continue; }

@@ -170,6 +170,15 @@ export function kitFx(C){
     return FX;
 }
 
+// 大きな ものは、曲がった レールの どこからも r m 以上 はなれた 場所に だけ 置く（中を 通り抜けない：2026-12-23）
+const FAR = new Map();
+function farSpot(P, A, id, s, side, lat, y, r){
+    const a = P(A(0), 0, 0), b = P(A(1), 0, 0), key = [id, a.x, a.z, b.x, b.z].map((v) => typeof v === "number" ? v.toFixed(1) : v).join(":"); if(FAR.has(key)) return FAR.get(key);
+    const track = []; for(let q = A(0); q <= A(1); q += 1.5) track.push(P(q, 0, 0));
+    let out = null; for(const [sd, d] of [[side, lat], [-side, lat], [side, lat + 3], [-side, lat + 3], [side, lat + 6], [-side, lat + 6]]){ const c = P(s, sd * d, y); if(track.every((t) => Math.hypot(t.x - c.x, t.z - c.z) >= r)){ out = c; break; } }
+    FAR.set(key, out); return out;
+}
+
 // ---- へや せんようの しかけ（その へや だけの うごく しくみ）----
 const ES = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const RGB = {ice: [.8, .95, 1], fire: [1, .55, .12], gold: [1, .85, .4], pink: [1, .45, .7], cyan: [.3, 1, 1], white: [1, 1, .9], mag: [1, .2, .8], lime: [.6, 1, .3], blue: [.35, .6, 1]};
@@ -197,7 +206,7 @@ function kitMech(k, X){
         for(let i = 0; i < 40; i++){ const f = 1.5 + (i * 31) % 20, lat = ((i * 17) % 21) - 10, y = 10 - ((T * 1.6 + i * .37) % 1) * 10; const q = PF(sv + f, lat, y); star(q.x, q.y, q.z, .2, i % 3 ? RGB.fire : RGB.gold, .8); }
     } else if(k === 16){
         // ① おおきな はぐるま（ならんで まわる）
-        for(let n = 0; n < 8; n++){ const s = A(.08 + n * .11); if(!vis(s)) continue; const side = n % 2 ? 1 : -1, p = P(s, side * 10.5, 5.5); D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (n % 2 ? -.8 : .8), sx: 2.6, sy: 2.6, sz: 2.6}); }
+        for(let n = 0; n < 8; n++){ const s = A(.08 + n * .11); if(!vis(s)) continue; const p = farSpot(P, A, "gear" + n, s, (n % 2 ? 1 : -1), 10.5, 5.5, 7.5); if(!p) continue; D.push({m: "ch_gear", x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI / 2, rx: T * (n % 2 ? -.8 : .8), sx: 2.6, sy: 2.6, sz: 2.6}); }
         // ② ふりこ：ゆっくり ゆれる（きちんと チクタク）
         for(let n = 0; n < 7; n++){ const s = A(.1 + n * .12); if(!vis(s)) continue; const side = n % 2 ? 1 : -1, p = P(s, side * 8.2, 12); D.push({m: "ch_hammer", x: p.x, y: p.y, z: p.z, yaw: p.yaw, rx: Math.sin(T * 2.1 + n * 1.1) * .8, sx: 2.6, sy: 2.6, sz: 2.6}); tk("p" + n + Math.round(Math.sin(T * 2.1 + n * 1.1)), 99, () => {}); }
         // ③ 時間が まきもどる：おおきな 時計の はりが ぎゃくまわり（これで ジープも うしろむきに まきもどる）

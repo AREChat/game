@@ -20,7 +20,7 @@ export const LO_TF = 38;                     // らっかの はじまりの い
 export const PAT = [
     {n: "いっきに てっぺん！ ロケット", mv: "rush", st: [], d: [8, 14], bn: 9, F: 1.7, th: "storm"},
     {n: "ガタガタ ステップ ロケット", mv: "tens", st: [], d: [6, 12], bn: 9, F: 1.8, th: "calm"},
-    {n: "1回⇔50回ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [12, 22, 10], bn: 11, F: 1.7, th: "fireworks", sync: 1},
+    {n: "1階⇔50階ヨーヨー（きょくに あわせて）", mv: "yoyo", st: [], d: [12, 22, 10], bn: 11, F: 1.7, th: "fireworks", sync: 1},
     {n: "さんだん ロケット ジャンプ", mv: "hop", st: [], d: [8, 12], bn: 8, F: 1.7, th: "storm"},
     {n: "ふいうちの大きな ガクン", mv: "chaos", st: [66], d: [20, 6], bn: 10, F: 1.6, th: "blackout"},
     {n: "レベル88の不思議な光", mv: "hop", st: [88], d: [10, 16], bn: 8, F: 1.8, th: "aurora"},

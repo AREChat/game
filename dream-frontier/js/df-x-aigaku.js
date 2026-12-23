@@ -23,7 +23,7 @@ const ENV = {
     warp: {fog: [.12, .04, .3], near: 40, far: 230, amb: [.62, .46, .95], light: [.5, .3, .9]},
     street: {fog: [.7, .82, .95], near: 160, far: 520, amb: [.86, .9, .98], light: [.6, .7, .6]},
     cliff: {fog: [.56, .76, 1], near: 160, far: 520, amb: [.8, .88, 1], light: [.6, .7, .6]},
-    genius: {fog: [.03, .02, .07], near: 70, far: 260, amb: [.4, .32, .6], light: [.3, .2, .5]},
+    genius: {fog: [.05, .035, .11], near: 70, far: 260, amb: [.6, .5, .86], light: [.3, .2, .5]},
     tunnel: {fog: [.01, .05, .08], near: 40, far: 210, amb: [.3, .6, .66], light: [.2, .5, .5]},
     auth: {fog: [.02, .08, .13], near: 70, far: 270, amb: [.4, .66, .76], light: [.3, .6, .6]},
     victory: {fog: [.9, .96, 1], near: 100, far: 340, amb: [.96, .98, 1], light: [.7, .8, .6]},

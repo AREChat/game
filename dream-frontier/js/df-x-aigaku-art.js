@@ -62,13 +62,13 @@ export function buildStage(K){
     // ---- ちめん：ぜんたいの おおきな いた ＋ ゾーンごとの いろの ゆか ----
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for(const q of PL.path.pts){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
     pln(G, (x0 + x1) / 2, -150, (z0 + z1) / 2, x1 - x0 + 1400, z1 - z0 + 1400, "#0c0e1c", 120, 120);   // いちばん したの ゆか（がけの したに ひろがる）
-    for(const z of Z){ if(z.id === "cliff") continue; const c = mixc(COL[z.id][1], "#000000", .35);
+    for(const z of Z){ if(z.id === "cliff") continue; const c = z.id === "genius" ? "#2a1e48" : mixc(COL[z.id][1], "#000000", .35);
         for(let s = z.s0; s < z.s1 + 8; s += 12){ const p = pos(s, 0); if(p.y > 2) continue; pln(G, p.x, .02 + z.i * .0008, p.z, 40, 40, c, 6, 6); } }
     // ---- どの ゾーンも：そうこうの ろうか（かべと あかり。はしる はやさが わかるように）----
-    for(const z of Z){ if(z.id === "cliff" || z.id === "timeslip" || z.id === "tunnel" || z.id === "farewell" || z.id === "reveal") continue; const [wc, , c1, c2] = COL[z.id];   // 2026-12-22：おわりの 2つの ばめんは 空が ひらけた へや（ろうかの くらい てんじょうは なし）
+    for(const z of Z){ if(z.id === "cliff" || z.id === "timeslip" || z.id === "tunnel" || z.id === "farewell" || z.id === "reveal") continue; const [wc0, , c1, c2] = COL[z.id], wc = z.id === "genius" ? "#46327a" : wc0;   // 2026-12-22：おわりの 2つの ばめんは 空が ひらけた へや（ろうかの くらい てんじょうは なし）。2026-12-23：ジェニアスの ろうかは まっくらに 見えたので 紫を 明るく
         for(let s = z.s0 + 2; s < z.sH + 1; s += 6){ const p = pos(s, 0); if(p.y > 2) continue;
             for(const sd of [-1, 1]){ if(sd === SS(z) && s > z.sH - 8) continue; bx(S, s, sd * 7.6, 0, .5, 6.2, 6.4, wc); bx(GL, s, sd * 7.3, 3.4, .1, .22, 5.6, c1); }
-            bx(S, s, 0, 6.3, 16, .5, 6.4, mixc(wc, "#101018", .5)); bx(GL, s, 0, 6.0, 4, .12, .3, c2); } }
+            bx(S, s, 0, 6.3, 16, .5, 6.4, z.id === "genius" ? "#6a52a8" : mixc(wc, "#101018", .5)); bx(GL, s, 0, 6.0, 4, .12, .3, c2); } }
     // ---- スクリーン：うらがわの わくと、ふちの ひかり ----
     for(const sc of screenList()){ const z = PL.S0(sc.zid), c = COL[sc.zid][2], A = screenAt(z), w = sc.w, h = sc.h, hy = sc.yaw + Math.PI;
         const cx = sc.x + A.f[0] * .45, cz = sc.z + A.f[1] * .45, ex = Math.cos(hy), ez = -Math.sin(hy);

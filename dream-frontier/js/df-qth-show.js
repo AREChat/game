@@ -27,40 +27,25 @@ const starfield = (kit, n, seed, ymin, ymax, col) => { for(let i = 0; i < n; i++
 export const SHOWS = {};
 const mk = (id, o) => { const d0 = o.dyn; if(d0 && id !== "yarisugi") o.dyn = function(D, T, tt, hx, ex, ez){ CAMX = ex === undefined ? hx : ex; CAMZ = ez === undefined ? 16.2 : ez; return d0.call(this, D, T, tt, hx); }; SHOWS[id] = Object.assign({dur: QS_LINES[id].dur, lines: QS_LINES[id].lines}, o); };
 
-// ---------- スターゲイザー・スカイフォール：かんそくじょ。 きんいろの おまもり「ルルナ」が ひかって、うかんで、ぱっと きえる → とうの てっぺんで ほしに なる ----------
-//  （2026-12-20：ふしぎな ものが きえる、という しかけの おしばい。 なまえ・セリフ・すがたは ぜんぶ オリジナル）
+// ---------- スターゲイザー・スカイフォール：かんそくじょの 展示ステージ ----------
+//  2026-12-23：ここでの 舞台ショーは やめて、塔の ロビーの プレーショー（df-x-tower.js）1本に まとめた（プレーショーが 2本に 分かれていた）。
+//  ステージは 空きスペースに しないよう、天球儀を かざった 展示として のこす。あかりは ゆっくり 光る だけ（点滅しない）。
 mk("drop", {
     build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#2a3466", edge: "#ffd24a", back: "#0c1238", curtain: "#3a2a7a", curtain2: "#5a3aa0"}), {b, cy, sp, S, GL} = kit;
         starfield(kit, 60, 3, 1.2, 5.6, "#fff0b0"); sp(S, -4.6, 4.2, 23.0, 1.1, "#fff6d0", 1); sp(GL, -4.6, 4.2, 22.9, 1.5, "#ffe8a0", 1);
         cy(S, 3.8, .45, Z0 + .6, .28, .34, 8.6, "#cfd6f0", 10); cy(S, 3.8, 9.0, Z0 + .6, .0, .4, .5, "#ffd24a", 8); sp(GL, 3.8, 9.4, Z0 + .6, .35, "#ffe8a0", 1);
         cy(S, 3.8, .45, Z0 + .6, .9, 1.0, .35, "#6a76b0", 12);
-        // だいざ（ルルナの いた ばしょ）と、りょうわきの ランプ
+        // まんなかの 台座に 天球儀（星図の 玉）、りょうわきの ランプ
         cy(S, 0, .45, Z0 + .5, 1.0, 1.15, 1.0, "#6a76b0", 14); cy(S, 0, 1.45, Z0 + .5, 1.2, 1.2, .18, "#ffd24a", 14);
-        for(const sx of [-1, 1]){ cy(S, sx * 6.6, .45, Z0 - .2, .12, .16, 3.0, "#cfd6f0", 8); sp(S, sx * 6.6, 3.55, Z0 - .2, .3, "#fff6d0", 1); }
-        const M = K.h.model("qs_luna").prims, {box, cyl, sph} = K.h; cyl(M, 0, 0, 0, .1, .46, .95, "#ffd24a", 10); sph(M, 0, 1.2, 0, .36, "#ffe27a", 1, 10);
-        for(let i = 0; i < 5; i++){ const a = i * TAU / 5; box(M, Math.sin(a) * .5, 1.2 + Math.cos(a) * .5, 0, .14, .34, .14, "#ffd24a", 0, 0, -a); }
-        sph(M, -.12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(M, .12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(M, 0, .55, .38, .12, "#7affd8", 1, 6); },
+        cy(S, 0, 1.6, Z0 + .5, .14, .2, .35, "#ffd24a", 8); sp(S, 0, 2.45, Z0 + .5, .62, "#2a4a9a", 1);
+        for(let i = 0; i < 14; i++){ const h1 = hash(i * 7 + 1), h2 = hash(i * 11 + 3), th = h1 * TAU, ph = (h2 - .5) * 2.4; sp(GL, Math.cos(th) * Math.cos(ph) * .64, 2.45 + Math.sin(ph) * .64, Z0 + .5 + Math.sin(th) * Math.cos(ph) * .64, .05, "#fff6c0", 1); }
+        for(const sx of [-1, 1]){ cy(S, sx * 6.6, .45, Z0 - .2, .12, .16, 3.0, "#cfd6f0", 8); sp(S, sx * 6.6, 3.55, Z0 - .2, .3, "#fff6d0", 1); } },
     dyn(D, T, tt, hx){
-        const sp = speaker("drop", tt), t4 = LT("drop", 4), t5 = LT("drop", 5), t6 = LT("drop", 6), t7 = LT("drop", 7), tv = t5 + 3.4;   // tv：きえる しゅんかん
-        const fl = tt > t4 && tt < tv + 1.6 ? Math.min(1, (tt - t4) / 4) : 0, off = tt > tv - .05 && tt < tv + 1.1;   // ランプの ちかちか／きえた あとの くらやみ
-        const lampA = off ? .02 : fl > 0 ? (Math.sin(tt * 23) * Math.sin(tt * 9.7) > -.2 + fl * .7 ? .75 : .08) : .75;
-        for(const sx of [-1, 1]) gl(D, hx + sx * 6.6, 3.55, Z0 - .2, 2.6, [1, .93, .65], lampA);
-        // ルルナ：だいざで ひかる → うかんで まわる → ぱっと きえる
-        const lx = hx, lz = Z0 + .5;
-        if(tt < tv){ const k = sm((tt - t5 + .3) / 2.6), rise = k * 1.9, spin = T * .5 + k * k * 14;
-            D.push({m: "qs_luna", x: lx, y: 1.63 + rise + Math.sin(T * 3) * .05 * k, z: lz, yaw: spin, sx: 1.2, sy: 1.2, sz: 1.2});
-            gl(D, lx, 2.5 + rise, lz, 2.0 + k * 3.2 + Math.sin(T * 12) * .2 * k, [1, .9, .5], .3 + .5 * k);
-            if(k > 0) for(let i = 0; i < 8; i++){ const a = T * (2 + k * 3) + i * .785, r = 1.0 + k * .8; star(D, lx + Math.cos(a) * r, 2.2 + rise + Math.sin(a * 1.3) * .5, lz + Math.sin(a) * r * .6, .35, [1, .95, .6], .4 + .5 * k); } }
-        else if(tt < tv + 3){ const u = tt - tv;   // きえた しゅんかん：まぶしい ひかり ＋ ほしの つぶが ひろがる
-            gl(D, lx, 3.2, lz, 14 * Math.max(0, 1 - u / .5), [1, 1, .95], Math.max(0, 1 - u / .5));
-            for(let i = 0; i < 30; i++){ const a = i * 2.399, v = 2.5 + (i % 5) * 1.1, r = u * v; star(D, lx + Math.cos(a) * r, 3.5 + Math.sin(a * 1.7) * r * .7 + u * 1.2, lz + Math.sin(a) * r * .4, .5, [1, .9, .55], Math.max(0, 1 - u / 3)); }
-            gl(D, lx, 1.9, lz, 1.6, [.7, 1, .9], .3 * Math.max(0, 1 - u / 1.6)); }
-        // とうの てっぺん：きえた あと、ほしが ひとつ ひかりはじめる
-        if(tt > t6 - .5){ const k = sm((tt - t6 + .5) / 2.2), pulse = .7 + .3 * Math.sin(T * 4), big = tt > t7 ? 1.4 : 1;
-            gl(D, hx + 3.8, 9.4, Z0 + .6, (2.4 + k * 2.6) * big, [1, .95, .6], k * pulse); star(D, hx + 3.8, 9.4, Z0 + .6, (.8 + k * 1.2) * big, [1, 1, .85], k); }
-        gl(D, hx - 4.6, 4.2, 22.8, 3.6, [1, .92, .6], .25 + .08 * Math.sin(T * 1.5));
-        for(let i = 0; i < 3; i++){ const p = ((tt * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
-        person(D, T, 2, hx + 3.4, Z0 - .6, sp === "bell", 1.3); person(D, T, 5, hx - 3.4, Z0 - .9, sp === "gf", 1.3);
+        for(const sx of [-1, 1]) gl(D, hx + sx * 6.6, 3.55, Z0 - .2, 2.6, [1, .93, .65], .72);
+        for(let i = 0; i < 20; i++){ const a = T * .35 + i * TAU / 20; star(D, hx + Math.cos(a) * 1.05, 2.45 + Math.sin(a) * .32, Z0 + .5 + Math.sin(a) * .8, .16, [1, .93, .6], .75); }   // 天球儀の まわりを 回る 星の 輪
+        gl(D, hx, 2.45, Z0 + .5, 2.2, [.6, .75, 1], .28 + .05 * Math.sin(T * 1.2));
+        gl(D, hx + 3.8, 9.4, Z0 + .6, 2.4, [1, .95, .6], .55 + .12 * Math.sin(T * 1.5)); gl(D, hx - 4.6, 4.2, 22.8, 3.6, [1, .92, .6], .25 + .08 * Math.sin(T * 1.5));
+        for(let i = 0; i < 3; i++){ const p = ((T * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
     }
 });
 

@@ -55,7 +55,7 @@ export function dynKawa(g, D, R, T){
     // じぶんの ジープ（水に うかぶ）と、前の 席の ガクと ミミ
     const bob = Math.sin(T * 2.1) * .05, s0 = cs + .45;
     put("ch_jeepo", s0, 0, -.02 + bob, {rz: Math.sin(T * 1.3) * .012});
-    for(const [m, side] of [["ch_boy", 1], ["ch_girl", -1]]){ const sitting = spriteReady(m + "S"), p = at(s0 + .95, -side * .64); const e = {m, x: p.x, y: (sitting ? .78 : .6) + bob + Math.sin(T * 3 + side) * .015, z: p.z, yaw: p.yaw + Math.sin(T * 1.3 + side) * .12, sx: .75, sy: .75, sz: .75}; if(sitting){ e.p = m + "S"; e.ss = .75; } D.push(e); }
+    for(const [m, side] of [["ch_boy", 1], ["ch_girl", -1]]){ const tate = pf < 1, sc = tate ? .65 : .75, sitting = spriteReady(m + "S"), p = at(s0 + (tate ? 1.35 : .95), -side * (tate ? .38 : .64)); const e = {m, x: p.x, y: (sitting ? .78 : .6) + bob + Math.sin(T * 3 + side) * .015, z: p.z, yaw: p.yaw + Math.sin(T * 1.3 + side) * .12, sx: sc, sy: sc, sz: sc}; if(sitting){ e.p = m + "S"; e.ss = sc; } D.push(e); }   // 縦画面では 二人が 端で 切れないように すこし 前・内側（2026-12-23）
     // 水面の あわ と ジープの 引き波
     for(let i = 0; i < 46; i++){ const u = (T * (.25 + hsh(i, 4) * .3) + hsh(i, 5)) % 1, s = Math.floor(cs / 40) * 40 + hsh(i, 6) * 120 - 10, lat = (hsh(i, 7) - .5) * 22; if(Math.abs(lat) < 2 && s < cs + 6) continue; const p = at(s, lat), r = .1 + u * .32; D.push({m: "kwDrop", x: p.x, y: SURF - r * .5 + u * .12, z: p.z, yaw: i, sx: r, sy: r * .7, sz: r}); }
     for(let j = 1; j < 7; j++) for(const sx of [-1, 1]){ const p = at(cs - j * 1.1, sx * (1.2 + j * .45)); D.push({m: "kwDrop", x: p.x, y: SURF - .08, z: p.z, yaw: p.yaw, sx: .5, sy: .12, sz: .5}); }
