@@ -102,6 +102,18 @@ export const TH = {
             [[6, "a", "arch2", 0, 0, "#4a8ae8", "#9ae8ff", 1], [4, "b", "pillar", 4, 6, "#d8e6ff", "#2a5ac8", 1], [7, "a", "tele", 5, 9, "#9ac0f0", "#6ae0ff", 1.2], [5, "b", "mast", 3, 6, "#6ae0ff", 0, 1.1]]
         ]
     },
+    // ---------- 「明示」：いちょうの 正門から 占いの 部屋へ ----------
+    meiji: {
+        env: "ql_meiji", ground: "#e8e0f6", floor: ["#f0e8fa", "#e8dcf6", "#dcd0f0", "#f4e8d8", "#d8c8ee"], rail: "#8a68d8", amp: 24, per: 42, ph: 1.7, arch: ["#c8a8ff", "#ffd27a", "#8ac8ff", "#ff9ac8", "#c8a8ff"],
+        names: ["いちょうの 正門", "占いの 小道", "もやもやの 教室", "チョコの 谷", "水晶の 部屋の 入口"],
+        ch: [
+            [[5, "b", "ball", 3.6, 9, "#e8c84a", "#f4dc70", 1.3], [4, "b", "lamp", 2.3, 2.8, "#ffd27a", "#4a2a7a", 1], [6, "a", "flower", 3, 6, "#c8a8ff", "#ffffff", 1.1], [8, "a", "banner", 5, 8, "#7a48c8", "#ffd27a", 1.2]],
+            [[5, "b", "crystal", 3.5, 8, "#8ac8ff", "#d8ecff", 1.1], [4, "b", "starp", 2.6, 3.4, "#ffd27a", 0, 1], [6, "a", "sign", 3, 4, "#3a1a5a", "#ffd27a", 1.1], [7, "a", "tower", 6, 11, "#5a3a9a", "#ffd27a", .9]],
+            [[4, "b", "crate", 3, 5, "#b88a5a", "#c89a62", 1], [6, "a", "frame", 5, 9, "#5a3a9a", "#ffffff", 1.1], [5, "b", "wlamp", 2.4, 3, "#ff9ac8", 0, 1], [7, "a", "statue", 5, 9, "#e8e0f8", "#c8a8ff", 1.1]],
+            [[4, "b", "pond", 4.5, 8, "#6a3a22", "#e8c8a0", 1.2], [5, "b", "bush", 4, 8, "#7a4a2a", "#96623c", 1.1], [3, "b", "cup", 3, 6, "#f4e8d8", "#6a3a22", 1], [6, "a", "lolly", 5, 10, "#ff9ac8", "#ffffff", 1.2]],
+            [[6, "a", "arch2", 0, 0, "#8a5ad8", "#ffd27a", 1], [4, "b", "pillar", 4, 6, "#e0d4f4", "#5a3a9a", 1], [7, "a", "crystal", 5, 10, "#c8a8ff", "#f0e8ff", 1.3], [5, "b", "bal", 3, 8, "#ffd27a", "#8ac8ff", 1.2]]
+        ]
+    },
     // ---------- キラキラ・スイーツ・ブラスター：おかしの くに ----------
     sweets: {
         env: "ql_candy", ground: "#f6c8dc", floor: ["#ffe8f0", "#fff0d8", "#ffe0ec", "#f0f8ff", "#ffe8d0"], rail: "#ffffff", amp: 27, per: 42, ph: .4, arch: ["#ff7ab0", "#8ad8ff", "#ffd24a", "#c8a0ff", "#7ad88a"],

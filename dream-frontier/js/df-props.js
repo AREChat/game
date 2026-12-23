@@ -1,8 +1,8 @@
 // ===== 立て絵・建物の正面の絵（img/prop/<名前>.webp ・ img/bld/<名前>.webp）=====
 // ・木・花・岩・水晶・街灯・雲・山などを「1まいの絵」で たてる ための 共通部品（人の絵 = df-sprites.js と おなじ かんがえ）。
 // ・読みこめた 絵だけが「使える」。読めない ものは、世界を つくる ときに 今までの 箱・円すいの 形にもどる（なので 絵が なくても ゲームは 動く）。
-import {queuePropFiles} from "./df-qthemes.js"; import {PK_INDEX} from "./df-art-index.js"; import {propFiles as aigakuProps} from "./df-x-aigaku-art.js";
-const SIGNS = ["wheel", "drop", "randcoaster", "parade", "ghost", "splash", "safari", "ship", "cosmo", "sweets", "cheese", "aigaku"].map((i) => "prop/sign_" + i);
+import {queuePropFiles} from "./df-qthemes.js"; import {PK_INDEX} from "./df-art-index.js"; import {propFiles as aigakuProps} from "./df-x-aigaku-art.js"; import {ART as meijiArt} from "./df-x-meiji-art.js";
+const SIGNS = ["wheel", "drop", "randcoaster", "parade", "ghost", "splash", "safari", "ship", "cosmo", "sweets", "cheese", "aigaku", "meiji"].map((i) => "prop/sign_" + i);
 // お店・入園口の 絵（dream-frontier/tools/gen-shop-art.py で つくる）：名ふだに 文字の 入った お店と、かんばん
 const SHOP_ART = ["stall_resto_c", "stall_toy", "stall_sweets", "stall_bake", "stall_gift", "stall_hat", "stall_ticket", "resto_grove", "resto_lagoon", "resto_yari", "resto_east"].map((n) => "bld/" + n)
     .concat(["sign_open", "sign_bag", "sign_detector", "sign_gate", "sign_exit", "sign_counter", "sign_in_resto_c", "sign_in_resto_g", "sign_in_resto_l", "sign_in_resto_y", "sign_in_resto_e", "sign_in_toy", "sign_in_snack_sw", "sign_in_snack_bk", "sign_in_gift", "sign_in_hat", "sign_area_center", "sign_area_grove", "sign_area_lagoon", "sign_area_yari", "sign_leave_open", "sign_leave_gate", "sign_leave_bag", "sign_leave_detector"].map((n) => "prop/" + n));
@@ -15,7 +15,7 @@ export const PROP_FILES = [
     "prop/lamp_plaza", "prop/lamp_lantern", "prop/bench", "prop/trashcan", "prop/signpost", "prop/board_station", "prop/balloons",
     "prop/cloud_a", "prop/cloud_b", "prop/cloud_c", "prop/cloud_d", "prop/cloud_e", "prop/cloud_f", "prop/mountain_a", "prop/mountain_b", "prop/mountain_c", "prop/mountain_d",
     "bld/shop_1", "bld/shop_2", "bld/shop_3", "bld/shop_4", "bld/shop_5", "bld/shop_6", "bld/info_front", "bld/gate_front", "bld/manor_front", "bld/dome_front", "prop/lamp_garden", "prop/cheese_gate", "prop/cheese_sign", "prop/cheese_jeep", "prop/cheese_stamp", "chara/cos_base_f", "chara/cos_egg_a_f", "chara/cos_egg_b_f", "chara/cos_egg_c_f"
-].concat(SIGNS, SHOP_ART, queuePropFiles(), aigakuProps()).filter((n, i, a) => a.indexOf(n) === i);
+].concat(SIGNS, SHOP_ART, queuePropFiles(), aigakuProps(), meijiArt.propFiles()).filter((n, i, a) => a.indexOf(n) === i);
 const cache = {};
 export function loadProp(name){
     if(cache[name]) return cache[name];
