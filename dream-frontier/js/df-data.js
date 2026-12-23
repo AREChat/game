@@ -23,6 +23,7 @@ export const ZONES = {
     skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
     rewind: {fog: [.36, .24, .50], near: 55, far: 230, amb: [.90, .84, .96], light: [.3, .8, -.45]},   // やりすぎ つづき「さかさまの 一日」
     kujira: {fog: [.07, .12, .30], near: 70, far: 420, amb: [.74, .82, 1.0], light: [.3, .8, -.45]},   // ムーンシップ つづき「光の くじら」
+    zerog: {fog: [.20, .24, .42], near: 50, far: 200, amb: [.90, .92, 1.0], light: [.3, .85, -.4]},   // コスモ つづき「無重力の 部屋」
     migra: {fog: [.93, .62, .42], near: 60, far: 210, amb: [.96, .84, .72], light: [.35, .75, -.5]},   // サファリ つづき「夕日の 大移動」
     wshow: {fog: [.30, .24, .52], near: 60, far: 420, amb: [.82, .78, .96], light: [.3, .8, -.45]},   // バードスプラッシュ つづき「噴水ショー」：あかるい 夕ぐれ
     kagee: {fog: [.09, .05, .08], near: 40, far: 160, amb: [.86, .78, .76], light: [.25, .7, -.66]},   // ゴースト つづき「屋根裏の 影絵劇場」：あたたかい 灯り
@@ -122,7 +123,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
+    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -264,9 +265,19 @@ export const RW_SIM = (L) => { const M = RW_TR.marks; return {s0: 0, hold0: 5, e
 const KJ_H = [{len: 40, mark: "start"}, {len: 90, turn: -10, mark: "shade"}, {len: 110, turn: 18, mark: "calf"}, {len: 120, turn: -16, mark: "side"}, {len: 100, turn: 8, mark: "over"}, {len: 130, turn: -14, mark: "spout"}, {len: 130, turn: 16, mark: "song"}, {len: 100, turn: -6, mark: "dawn"}, {len: 10, mark: "end"}];
 export const KJ_TR = buildTrack({x: STAGES.kujira.at[0], z: STAGES.kujira.at[1], yaw: 0}, KJ_H, [[0, 0, 0], [830, 0, 0]]);
 export const KJ_SIM = (L) => { const M = KJ_TR.marks; return {s0: 0, hold0: 5, endHold: 12, keys: [[0, 2], [M.shade, 4.5], [M.calf, 4.9], [M.side, 4.7], [M.over, 4.3], [M.spout, 4.7], [M.song, 4.3], [M.dawn, 4.0], [L - 24, 2.6], [L - 5, 1], [L, .4]]}; };
+const G0_H = [{len: 56, mark: "start"}, {len: 92, turn: -8, mark: "kitchen"}, {len: 92, turn: 14, mark: "laundry"}, {len: 92, turn: -14, mark: "gym"}, {len: 92, turn: 10, mark: "garden"}, {len: 92, turn: -10, mark: "sleep"}, {len: 96, turn: 8, mark: "grav"}, {len: 10, mark: "end"}];
+export const G0_TR = buildTrack({x: STAGES.zerog.at[0], z: STAGES.zerog.at[1], yaw: 0}, G0_H, [[0, 0, 0], [622, 0, 0]]);
+export const G0_SIM = (L) => { const M = G0_TR.marks; return {s0: 0, hold0: 5, endHold: 11, keys: [[0, 2], [M.kitchen, 3.4], [M.laundry, 3.5], [M.gym, 3.6], [M.garden, 3.4], [M.sleep, 3.3], [M.grav, 3.0], [L - 24, 2.4], [L - 5, 1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
+    cosmo: {bridge: "ポンコ：「到着の 記念に、ステーションの 無重力の 部屋へ ご案内します！」", eye: 1.4, vehicle: "pod",
+        acts: [{id: "zerog", stage: "zerog", env: "zerog", music: "zerog", track: G0_TR, simType: "scripted", sim: G0_SIM, label: "つづき：無重力の 部屋", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 5.2, text: "ポンコ：「ここから 先は 重力が ありません。 カプセルから 出ないで くださいね！」"},
+                {at: "kitchen", dt: 2, text: "台所です。 ドスコ：「ドーナツが 逃げたぞ。」 ポンコ：「つかまえます～！」"}, {at: "laundry", dt: 2, text: "せんたく室。 ドスコ：「くつ下が 片方 足りん！」 ハリセン 一発！"},
+                {at: "gym", dt: 2, text: "体育室。 ポンコ：「ぼく、ボールじゃ ありません～！」"}, {at: "garden", dt: 2, text: "温室です。 水の 玉が ぷかぷか。 ドスコ：「サボテンは つかむなよ。」"},
+                {at: "sleep", dt: 2, text: "ねる部屋。 ポンコは さかさまで すやすや…。 ドスコ：「そこは 天井だ。」"}, {at: "grav", dt: 2, text: "大きな 窓から 地球が 見えます。 ポンコ：「では、重力スイッチを…」"},
+                {at: "grav", dt: 58, text: "ドスコ：「待て、今 押すな！」 ポチッ。 ドサドサドサーッ！"}, {m: "stop", dt: 0, text: "ポンコ：「…またの ご利用を お待ちしております～。」 ドスコ：「先に 起きろ。」"}]}]},
     ship: {bridge: "星の海の ずっと 奥から、ふしぎな 歌が きこえてくるよ…。", eye: 1.7, vehicle: "ship",
         acts: [{id: "kujira", stage: "kujira", env: "kujira", music: "kujira", track: KJ_TR, simType: "scripted", sim: KJ_SIM, label: "つづき：光の くじら", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 5.2, text: "ともしびの 水路を、ゆっくり すすんでいくよ。 しずかな 夜の 海。"},
