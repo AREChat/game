@@ -139,3 +139,10 @@
 - ファイル：df-stages14.js、df-data.js（G0_H / G0_TR / G0_SIM、EXT.cosmo、zerog [-2600,1300]）、audio.js、df-score.js（zerog）、df-x-seasonfx.js（SPACE）。
 - テスト（ヘッドレス）：速度調整後の版で flow2 652秒 walk・暗転 []・ERR []（新エリア約226秒。本編はパターンで長さが変わる）、Q中断 14回 NG 0、fuzz 3/3。調整前の版で esc 中断、dtvar、overlays、lookaround（63コマ FLAG 0）、layout 4サイズ（見切れ 0）、すり抜け確認（当たり 0）。layout の重なりは本編（約60秒から）の紙ふぶきの絵文字どうし。dtvar の局所の飛び 0〜2 は、位置を出して確認した1件が本編60秒の場面（ワープの白い光がかぶさる所）。
 - 未確認：実機の見た目、音、ラグ。
+
+## 15. sweets つづきの新エリア「お菓子 工房の かざりつけ」（2026-12-23、a.ext）
+- 物語：撃たずに見学。ベルトのケーキが生地→焼き→クリーム→チョコ→いちご→砂糖の雨→リボンの箱と仕上がり、最後に特大ケーキが1段ずつおりて、ろうそくに火がともる。
+- 演出の種類：工場ラインの飾り付け（通った工程ぶんだけ完成していく）。
+- ファイル：df-stages15.js、df-data.js（KB_H / KB_TR / KB_SIM、EXT.sweets、koubou [2600,-2600]）、audio.js、df-score.js（koubou）、df-x-seasonfx.js（SPACE）。
+- テスト（ヘッドレス）：flow2 460.3秒 walk・暗転 []・ERR []（新エリア約238秒）／中断 Q 8回・esc 8回 NG 0／dtvar 403.6・404.1・403.7秒、NaN 0、飛び 0／overlays おおい 0／lookaround 63コマ FLAG 0／layout 4サイズ 見切れ0・重なり0／fuzz 3/3／すり抜け確認 当たり 0。
+- 未確認：実機の見た目、音、ラグ（ベルトの物が多いので重さは要確認）。
