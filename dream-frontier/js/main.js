@@ -12,6 +12,7 @@ import {STAGE_LAYERS} from "./df-stages.js"; import {INT_LAYERS} from "./df-x-sh
 import {preloadTexImages} from "./textures.js";
 import {preloadProps, loadLateProps} from "./df-props.js";
 import {registerPanels} from "./df-x-aigaku-panels.js";
+import {registerPanels as registerMeijiPanels} from "./df-x-meiji-panels.js";
 import {seasonFxInit} from "./df-x-seasonfx.js";
 
 const $ = (id) => document.getElementById(id);
@@ -41,7 +42,7 @@ async function pickBackend(world){
 }
 
 async function main(){
-    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); try{ registerPanels(); }catch(e){ console.warn(e); } const world = buildWorld(); const B = await pickBackend(world);
+    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); try{ registerPanels(); registerMeijiPanels(); }catch(e){ console.warn(e); } const world = buildWorld(); const B = await pickBackend(world);
     const controls = new Controls($("view"), document.body);
     const q = {levels: [["ひくい", .55], ["ふつう", .8], ["たかい", 1]], i: params.get("q") ? +params.get("q") : (matchMedia("(pointer:coarse)").matches ? 0 : 2)};
     let adapt = 1;   // 自動で 解像度を さげる 倍率（重いとき 0.5 まで）
@@ -68,7 +69,7 @@ async function main(){
     seasonFxInit(game);
     let emaDt = .016, frames = 0, good = 0;
     let last = performance.now(), started = false, acc = 0, curStage = null, curShop = null, lastBgm = null;
-    const syncStage = (sg) => { if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; B.qOnly = !!(sg && (sg === "qline" || sg === "qya" || sg.indexOf("ql_") === 0)); if(B.showProps) B.showProps(!sg || sg === "qline" || sg === "qya" || sg === "aigaku" || sg.indexOf("ql_") === 0); } };   // ステージの 見える・見えない の きりかえ（毎フレーム）。テスト用に window.__df.syncStage() でも よべる（コマ送りの テストでは rAF が まわらない ため）
+    const syncStage = (sg) => { if(sg !== curStage){ if(curStage) for(const id of STAGE_LAYERS[curStage] || []) B.setHidden(id, true); if(sg) for(const id of STAGE_LAYERS[sg] || []) B.setHidden(id, false); curStage = sg; B.qOnly = !!(sg && (sg === "qline" || sg === "qya" || sg.indexOf("ql_") === 0)); if(B.showProps) B.showProps(!sg || sg === "qline" || sg === "qya" || sg === "aigaku" || sg === "meiji" || sg.indexOf("ql_") === 0); } };   // ステージの 見える・見えない の きりかえ（毎フレーム）。テスト用に window.__df.syncStage() でも よべる（コマ送りの テストでは rAF が まわらない ため）
     window.__df.syncStage = () => syncStage(game.stageName());
     // 2026-12-22：場面が かわる ときに 画面を 暗くしない。直前の 1コマを 重ねて、ゆっくり とかして 次の景色に する（ディゾルブ）。
     //  切りかえの 直前に（まだ 古い 世界の まま）最後の 1コマを もう一度 描いて 写しとる。
