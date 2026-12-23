@@ -176,7 +176,7 @@ export const ghostTour = {
         // ---- まくの ふぇーど ----
         let b = 0;   // はじまりの まっくらは なし（トンネルから そのまま）／ちかちかも しない
         if(R.flicker > 0) b = Math.max(b, R.flicker * .16);
-        const tail = P.total - t; if(tail < 2.4) b = Math.max(b, clamp(1 - tail / 2.4, 0, 1));
+        // 2026-12-23：おわりの くらくする 演出は やめた（そのまま つづきの「屋根裏の 影絵劇場」へ）
         R.h.blk.style.opacity = String(b);
         if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！", 3600); g.sfx("gold"); }
         if(R.fin) g.endRide(true, true);
