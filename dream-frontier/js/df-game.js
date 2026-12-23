@@ -382,7 +382,12 @@ export class Game{
     endRide(ok, quiet){
         // 2026-12-22：のりおわり／おりる ときに 画面を 濃紺に 暗くしない（0.8びょうの 暗転が 全アトラクションに のこっていた）。
         //  のりばの 中の きりかえ（_quiet）は 景色が つながって いるので そのまま。ほかは 直前の 景色を とかして つぎへ。
-        const R0 = this.ride; if(!R0) return; if(ok && R0.a.ext && !R0.a._ext && this.startExt(R0)) return;   // 2026-12-23：のりおわりが「つづき」の 新エリアへ（のりばには もどらない）
+        const R0 = this.ride; if(!R0) return;
+        // 2026-12-23：のりおわりが「つづき」の 新エリアへ（のりばには もどらない）。景色を いきなり かえず、トンネルへ 走りこんで、新しい 世界は トンネルの 出口から はじまる。
+        if(ok && R0.a.ext && !R0.a._ext && !R0._noExt){
+            if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }
+            this.tb = null; if(this.startExt(R0)){ if(X.station) this.tb = {k: "out", t0: this.t}; return; }
+        }
         // 2026-12-23：ゴールしたら、すぐ 景色を かえないで、まず トンネルへ 走りこむ（そのあと のりばの トンネルから もどる）
         if(ok && R0.a.kind !== "queue" && !R0.a.hidden_ && X.station && bridgeOn(R0.a.id)){
             if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; }
@@ -515,7 +520,7 @@ export class Game{
 
     updateRide(dt, inp){
         if(this.ride._tbIn !== undefined){   // トンネルへ 走りこんでいる あいだは、のりものの 時間を すすめない
-            if(inp.esc || inp.act2){ this.ride._tbIn = -1e9; }
+            if(inp.esc || inp.act2){ this.ride._tbIn = -1e9; this.ride._noExt = true; }   // ここで「おりる」と つづきへは 行かない
             if(this.t - this.ride._tbIn >= BRIDGE_IN_SEC) this.endRide(true, this.ride._tbQuiet);
             return;
         }
