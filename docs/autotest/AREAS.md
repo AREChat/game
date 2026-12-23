@@ -146,3 +146,10 @@
 - ファイル：df-stages15.js、df-data.js（KB_H / KB_TR / KB_SIM、EXT.sweets、koubou [2600,-2600]）、audio.js、df-score.js（koubou）、df-x-seasonfx.js（SPACE）。
 - テスト（ヘッドレス）：flow2 460.3秒 walk・暗転 []・ERR []（新エリア約238秒）／中断 Q 8回・esc 8回 NG 0／dtvar 403.6・404.1・403.7秒、NaN 0、飛び 0／overlays おおい 0／lookaround 63コマ FLAG 0／layout 4サイズ 見切れ0・重なり0／fuzz 3/3／すり抜け確認 当たり 0。
 - 未確認：実機の見た目、音、ラグ（ベルトの物が多いので重さは要確認）。
+
+## 16. loop つづきの新エリア「ネオン 都市 ハイウェイ」（2026-12-23、a.ext）
+- 物語：星の出口の先に町の灯り→空の高速道路：光の車の流れ→ホログラムの谷→モノレールの交差点→音楽に合わせて動く光の柱→光の川の大橋→中央タワーに下の階から順にあかり→星の絵。
+- 演出の種類：宙返りなしの夜景ドライブ（本編のリング・宙返りとは別）。虫の表現なし。
+- ファイル：df-stages16.js、df-data.js（NC_H / NC_TR / NC_SIM、EXT.loop、neon [-2600,-1300]）、df-stages.js、audio.js、df-score.js（neon）、df-x-seasonfx.js（SPACE）。
+- テスト（ヘッドレス）：速度調整後の版で flow2 walk・暗転 []・ERR []（新エリア約214秒）、dtvar 306・306.4・306.1秒 NaN 0 飛び 0。調整前の版（245秒）で Q・esc 中断 各8回 NG 0、overlays おおい 0、lookaround 54コマ FLAG 0、layout 4サイズ 見切れ0（重なりは 320x568 の本編の大きな文字とリング数の4件のみ）、fuzz 3/3。すり抜け確認 当たり 0。
+- 未確認：実機の見た目、音、ラグ。クリスマス期間のお知らせが出ている間は、最後のタワーの上の方が一時的に隠れることがある。
