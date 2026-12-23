@@ -17,6 +17,9 @@ THEMES.cheese = {carpet: "#e8b84a", stripe: "#ffd24a", wall: "#fff0c0", ban: ["#
 export const YA_X = QX0 + 10 * HALL_DX;   // やりすぎアドベンチャーの 待ち列（専用の 長い みち：df-x-queue-ya.js）
 export const AG_HX = QX0 + 11 * HALL_DX;   // AI学園の 待ち列（2026-12-21）
 export const hallX = (id) => id === "yarisugi" ? YA_X : id === "aigaku" ? AG_HX : QX0 + Math.max(0, HALL_SLOTS.indexOf(id)) * HALL_DX;
+// プレーショーの あと とびらへ 歩く 道（ホールの まんなかから の いち：df-x-queue の gxPose と 同じ）。 この 道に かかる 立て絵は おかない（2026-12-23）
+const WALK = [[[0, 15.2], [28, 18.4]], [[28, 18.4], [36.3, 18.4]]];
+const onWalk = (x, z, h) => WALK.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k) < 3.6 + (h || 2.3) * .4; });
 // ぜんホールの 立て絵（df-world が PR に くわえる）
 export function queueProps(has){
     const out = [], cz = 6.3, EXTRA = extraByHall(placedSet(THEMES, HALLS));
@@ -39,6 +42,9 @@ export function queueProps(has){
         // かべの ポスター（ぬりつぶしの 絵）：おくの かべに ならべる
         const P = th.poster || []; P.forEach((nm, i) => { if(!has(nm)) return; if(i >= 6) return; out.push({img: nm, x: ox - 22 + i * 9, y: 1.5, z: cz + 17.0, h: 3.4, yaw: Math.PI, two: true}); });
     });
+    // 道に かかる 立て絵は 消さずに、歩きはじめの うしろ（西がわ）へ 移す（絵は ぜんぶ どこかに 出る・2026-12-23）
+    const moved = {};
+    for(const p of out){ const id = HALLS.find((h) => onWalk(p.x - hallX(h), p.z, p.h)); if(!id || (Math.abs(p.x - hallX(id)) > 29.5 && p.h < 1.5)) continue; const k = moved[id] = (moved[id] === undefined ? 0 : moved[id] + 1); p.x = hallX(id) - 27 + (k % 5) * 3.2; p.z = 21.8 - ((k / 5) | 0) * 2.2; }
     return out;
 }
 export const queuePropFiles = () => { const s = new Set(); Object.keys(BOARDS).forEach((k) => BOARDS[k].forEach((n) => s.add(n))); HALLS.forEach((id) => { s.add("prop/sign_" + id); THEMES[id].stand.forEach((n) => s.add(n)); (THEMES[id].poster || []).forEach((n) => s.add(n)); }); allPkNames().forEach((n) => s.add(n)); return [...s]; };

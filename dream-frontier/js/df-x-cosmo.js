@@ -234,7 +234,7 @@ function preStep(g, R, dt, inp){
 }
 function finishPre(g, R, skipped){
     R.pre = null; R.t = 0; R.h.pre.style.display = "none"; R.h.warp.style.opacity = "0"; R.wctx.clearRect(0, 0, 480, 270); R.h.cnt.style.display = "none"; R.h.skip.style.display = "none"; R.warpOn = 0;
-    fxFlash(.95, "#e8f4ff"); g.sfx("sparkle"); cabinShake(R.cab, .6); R.h.blk.style.opacity = "1"; sceneCard(R, R.S, 0); void skipped;
+    fxFlash(.3, "#e8f4ff"); g.sfx("sparkle"); cabinShake(R.cab, .6); R.h.blk.style.opacity = "0"; sceneCard(R, R.S, 0); void skipped;
 }
 // ---------- おわり：うちゅうこうへ ちゃくりく → ロボたちが おむかえ → きゃくしつの あかりが つく ----------
 function arrStep(g, R, dt, inp){
@@ -246,7 +246,7 @@ function arrStep(g, R, dt, inp){
     drawApproach(R.pctx, 800, 450, k, t);
     if(k > .72){ R.pctx.globalAlpha = ease((k - .72) / .28); drawHangar(R.pctx, 800, 450, {t, door: 1, scroll: 0, speed: 0, red: 0, wave: wv}); R.pctx.globalAlpha = 1; }
     if(!A.ld && t >= 7.5){ A.ld = 1; g.sfx("crash"); g.sfx("cheer"); cabinShake(R.cab, .7); cabinLit(R.cab, true); }
-    R.h.blk.style.opacity = String(clamp(1 - t / 1.2, 0, 1)); if(t < 1.2) R.h.blk.style.background = "#050818";
+    R.h.blk.style.opacity = "0"; R.h.pre.style.opacity = String(clamp(t / 1.4, 0, 1));   // 最後の 場面から 着陸の けしきへ かさねて うつる（暗くしない）
     cabinTick(R.cab, g.t, dt, R.cap && g.t < R.cap.until ? R.cap.who : ""); capShow(R, g);
     if(t >= A.dur && !A.end){ A.end = 1; g.endRide(true, true); }
 }
@@ -347,7 +347,7 @@ export const cosmo = {
         const wash = document.createElement("div"); wash.className = "dfwash"; r.appendChild(wash); R.h.wash = wash;
         const shk = document.createElement("div"); r.appendChild(shk); R.h.shk = shk;
         const card = document.createElement("div"); card.className = "dfcard"; card.style.opacity = "0"; r.appendChild(card); R.h.card = card;
-        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#e8f4ff;opacity:1;pointer-events:none;z-index:3"; r.appendChild(blk); R.h.blk = blk;
+        const blk = document.createElement("div"); blk.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#e8f4ff;opacity:1;pointer-events:none;z-index:3"; blk.style.opacity = "0"; r.appendChild(blk); R.h.blk = blk;
         // 2026-12-16：くらい きゃくしつの わく／だいがめん（のりこみ まえの かくのうこ・ワープ・ちゃくりく）
         { const on = g.sv.cosCab !== 0; R.cab = cabinBuild(r, on);
           const pre = document.createElement("canvas"); pre.className = "dfpre"; pre.width = 800; pre.height = 450; r.insertBefore(pre, r.firstChild); R.h.pre = pre; R.pctx = pre.getContext("2d");
@@ -402,14 +402,13 @@ export const cosmo = {
         if(S.sky === 3){ const ep = Math.floor(g.t / 2.6); if(ep !== S.F.ep){ S.F.ep = ep; if(u > 3 && rng2(ep * 77 + S.id)() < .75){ fxFlash(.16, hex(S.pal.c1)); } } }
         if(R.hatched && g.t - R.hatchedAt < 7 && g.t - (R.fxLast || 0) > .45){ R.fxLast = g.t; const q = R.fxN = (R.fxN || 0) + 1; fxAdd(R, g.t, ((q * 37) % 13 - 6) * .9, ((q * 53) % 7 - 3) * .9, 12 + ((q * 17) % 10), [[1, .8, .3], [1, .5, .8], [.5, .9, 1], [.6, 1, .6]][q % 4], 30, 1.5); g.sfx(q % 2 ? "sparkle" : "pop"); }
         if(warpOut > 0 && !S.F.w1 && u > 57.2){ S.F.w1 = 1; g.sfx("warp"); }
-        if(warpOut > .9 && !S.F.w2){ S.F.w2 = 1; fxFlash(.95, "#e8f4ff"); }
-        // ---- まくの ふぇーど ----
-        const blk = Math.max(u < 1.3 ? 1 - u / 1.3 : 0, !S.last ? clamp((u - 58.6) / .9, 0, 1) : 0, S.last ? clamp((u - 58.6) / 1.4, 0, 1) : 0);
-        R.h.blk.style.background = S.last ? "#050818" : S.blkc; R.h.blk.style.opacity = String(si === 0 && u < 1.3 ? 1 - u / 1.3 : blk);
+        if(warpOut > .9 && !S.F.w2){ S.F.w2 = 1; fxFlash(.25, "#e8f4ff"); }
+        // 場面の あいだは まくで かくさず、ワープの トンネルを とおりぬけて つながる（2026-12-23）
+        R.h.blk.style.opacity = "0";
         // ---- かんきょう・BGM ----
         setEnv(S, dt); R.A.music = K.mus; R.A.env = "cos3_cur";
         // ワープの すじ（シーンの あいだ）と きゃくしつの ゆれ
-        { const wk = Math.max(warpOut > 0 ? ease(clamp(warpOut, 0, 1)) : 0, warpIn > 0 ? warpIn * warpIn : 0); if(wk > .005){ R.warpOn = 1; R.h.warp.style.opacity = "1"; drawWarp(R.wctx, 480, 270, wk, g.t, S.pal.c1); } else if(R.warpOn){ R.warpOn = 0; R.h.warp.style.opacity = "0"; R.wctx.clearRect(0, 0, 480, 270); }
+        { const wk = Math.max(warpOut > 0 ? ease(clamp(warpOut, 0, 1)) : 0, warpIn > 0 ? warpIn * warpIn : 0); if(wk > .005){ R.warpOn = 1; R.h.warp.style.opacity = "1"; const nb = PAL[R.pals[warpOut > 0 ? si + 1 : si - 1]] || S.pal; drawWarp(R.wctx, 480, 270, wk, g.t, mix3(S.pal.c1, nb.c1, wk * .5)); } else if(R.warpOn){ R.warpOn = 0; R.h.warp.style.opacity = "0"; R.wctx.clearRect(0, 0, 480, 270); }
           cabinTick(R.cab, g.t, dt, R.cap && g.t < R.cap.until ? R.cap.who : ""); }
         // ---- おわり ----
         if(T >= n * ST + .6 && !R.done){ finish(g, R); }
@@ -463,7 +462,7 @@ function enter(g, R, si){ R.pend = null;
     const m = g.sv.cs3Seen && g.sv.cs3Seen.length === N_POOL ? g.sv.cs3Seen : "0".repeat(N_POOL); if(id >= N_POOL){ g.sv.cs3Seen = m; } else if(m[id] !== "1"){ R.newSc++; g.sv.cs3Seen = m.slice(0, id) + "1" + m.slice(id + 1); } else g.sv.cs3Seen = m;
     ZONES.cos3_cur = ZONES.cos3_cur || JSON.parse(JSON.stringify(ZONES.cosspace)); setEnv(S, null);
     S.blkc = hex(mix3(S.pal.c1, [1, 1, 1], .8)); if(!(R.pre && si === 0)) sceneCard(R, S, si);
-    if(si > 0){ fxFlash(.9, hex(mix3(S.pal.c1, [1, 1, 1], .65))); g.sfx("warp"); g.sfx("sparkle"); }
+    if(si > 0){ fxFlash(.3, hex(mix3(S.pal.c1, [1, 1, 1], .65))); g.sfx("warp"); g.sfx("sparkle"); }
     R.fxs.length = 0; fxAdd(R, g.t, 0, 0, 20, S.pal.c1, 40, 2.4);
 }
 // 場面の タイトルカード（どーんと おおきく）＋ しょっくウェーブ ＋ いろの うすぎぬ ＋ ふちの いろ

@@ -19,14 +19,20 @@ export class Controls{
         addEventListener("touchmove", (e) => { for(const t of e.changedTouches){ if(t.identifier === this.stick.id) this.stickMove(t, stickEl, knob); else if(this.touchLook && t.identifier === this.touchLook.id){ this.lx += (t.clientX - this.touchLook.x) * .006 * this.sens; this.ly += (t.clientY - this.touchLook.y) * .006 * this.sens; this.touchLook.x = t.clientX; this.touchLook.y = t.clientY; } } if(this.stick.id !== null || this.touchLook) e.preventDefault(); }, {passive: false});
         addEventListener("touchend", (e) => { for(const t of e.changedTouches){ if(t.identifier === this.stick.id){ this.stick = {x: 0, y: 0, id: null}; if(knob) knob.style.transform = "translate(0,0)"; } if(this.touchLook && t.identifier === this.touchLook.id) this.touchLook = null; } });
         canvas.addEventListener("touchstart", (e) => { for(const t of e.changedTouches){ if(!this.touchLook){ this.touchLook = {id: t.identifier, x: t.clientX, y: t.clientY}; } } }, {passive: true});
-        for(const b of root.querySelectorAll("[data-btn]")){ const n = b.dataset.btn; const dn = (e) => { e.preventDefault(); this.pressed[n] = true; this.k[n] = true; }, up = (e) => { e.preventDefault(); this.k[n] = false; }; b.addEventListener("touchstart", dn, {passive: false}); b.addEventListener("touchend", up, {passive: false}); b.addEventListener("mousedown", dn); b.addEventListener("mouseup", up); }
+        for(const b of root.querySelectorAll("[data-btn]")){ const n = b.dataset.btn; const dn = (e) => { e.preventDefault(); if(n === "exit"){ this.exitTap(); return; } this.pressed[n] = true; this.k[n] = true; }, up = (e) => { e.preventDefault(); this.k[n] = false; }; b.addEventListener("touchstart", dn, {passive: false}); b.addEventListener("touchend", up, {passive: false}); b.addEventListener("mousedown", dn); b.addEventListener("mouseup", up); }
+    }
+    // 「おりる」：1回（2回）で おりる。 すばやく 3回で、いまの 場面を むりょうで とばす（パソコンの Delete と おなじ）：2026-12-23
+    exitTap(){
+        const now = performance.now(); this._xn = now - (this._xt ?? -1e9) < 450 ? (this._xn || 0) + 1 : 1; this._xt = now; clearTimeout(this._xto);
+        if(this._xn >= 3){ this._xn = 0; this._xt = -1e9; if(this.onTripleExit) this.onTripleExit(); return; }
+        this._xto = setTimeout(() => { this._xn = 0; this.pressed.exit = true; }, 450);   // つづけて おされないか すこし まってから「おりる」
     }
     stickMove(t, el, knob){ const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (t.clientX - cx) / (r.width / 2), dy = (t.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if(l > 1){ dx /= l; dy /= l; } this.stick.x = dx; this.stick.y = dy; if(knob) knob.style.transform = "translate(" + dx * r.width * .3 + "px," + dy * r.height * .3 + "px)"; }
     read(){
         const k = this.k, P = this.pressed; const dz = (v) => Math.abs(v) < .15 ? 0 : v;
         let mx = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + dz(this.stick.x), my = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - dz(this.stick.y);
         const ax = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), turn = window.__dfSteerArrows ? 0 : ax * .035;   // チーズいせき：← → は ハンドル（みまわしでは ない）
-        const o = {ax: window.__dfSteerArrows ? ax : 0, mx: Math.max(-1, Math.min(1, mx)), my: Math.max(-1, Math.min(1, my)), lx: this.lx + turn, ly: this.ly, run: !!(k.ShiftLeft || k.ShiftRight || k.run), act: !!(P.KeyE || P.Space || P.Enter || P.act || (P.Click && this.wantClickAct)), act2: !!(P.KeyQ || P.KeyX || P.exit), esc: !!(P.Escape || P.KeyM || P.menu), looking: !!(this.locked || this.drag || this.touchLook), anyDown: !!(k.KeyE || k.Space || k.Enter || k.act || this.fireDown)};
+        const o = {ax: window.__dfSteerArrows ? ax : 0, mx: Math.max(-1, Math.min(1, mx)), my: Math.max(-1, Math.min(1, my)), lx: this.lx + turn, ly: this.ly, run: !!(k.ShiftLeft || k.ShiftRight || k.run), act: !!(P.KeyE || P.Space || P.Enter || P.act || (P.Click && this.wantClickAct)), act2: !!(P.KeyX || P.exit), esc: !!(P.Escape || P.KeyM || P.menu), looking: !!(this.locked || this.drag || this.touchLook), anyDown: !!(k.KeyE || k.Space || k.Enter || k.act || this.fireDown)};
         // ゲームパッド（Switch Proコン ほか）：左スティック／十字キー＝いどう　右スティック＝みまわし　A(右)＝はなす／のる　B＝はしる　X＝おりる　＋＝メニュー
         try{
             const pads = (navigator.getGamepads && navigator.getGamepads()) || []; const prev = this._gpPrev || {}; const cur = {};

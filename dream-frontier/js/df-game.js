@@ -1,6 +1,7 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {rideSeasonDyn, rideSideDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
+import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC} from "./df-x-station.js";   // のりば ⇔ のりもの の つなぎトンネル
 import {TICKET_COST, yen} from "./df-xlib.js";
 import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
 import {dfNow} from "./df-date.js";
@@ -382,12 +383,17 @@ export class Game{
         // 2026-12-22：のりおわり／おりる ときに 画面を 濃紺に 暗くしない（0.8びょうの 暗転が 全アトラクションに のこっていた）。
         //  のりばの 中の きりかえ（_quiet）は 景色が つながって いるので そのまま。ほかは 直前の 景色を とかして つぎへ。
         const R0 = this.ride; if(!R0) return; if(ok && R0.a.ext && !R0.a._ext && this.startExt(R0)) return;   // 2026-12-23：のりおわりが「つづき」の 新エリアへ（のりばには もどらない）
-        const q0 = this.ui._quiet; if(!q0) this.ui.dissolve(900);
+        // 2026-12-23：ゴールしたら、すぐ 景色を かえないで、まず トンネルへ 走りこむ（そのあと のりばの トンネルから もどる）
+        if(ok && R0.a.kind !== "queue" && !R0.a.hidden_ && X.station && bridgeOn(R0.a.id)){
+            if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; }
+            if(this.t - R0._tbIn < BRIDGE_IN_SEC) return;
+        }
+        this.tb = null; const q0 = this.ui._quiet; if(!q0) this.ui.dissolve(900);
         this.ui._quiet = true; try{ return this.endRide0(ok, quiet); } finally{ this.ui._quiet = q0; }
     }
     // ---- つづきの 新エリア（2026-12-23）：どの のりものでも「ふつうの 本編が おわったあと」そのまま べつの せかい（約3ぷん）へ すすむ ----
     //  a.ext = {acts: [コースターの「幕」と おなじ かたち], bridge: "つなぎの せりふ"}。本編の 後始末（しずかに）→ 前の景色が とけて 新しい景色へ（暗くしない）→ 本編が おわるまでは スタンプ・おかねを 1回だけ。
-    //  のりばには もどらず、おりたあと（Q・Fn もふくむ）は ふつうの 出口へ。
+    //  のりばには もどらず、おりたあと（Fn もふくむ）は ふつうの 出口へ。
     startExt(R0){
         const a = R0.a, E = a.ext; if(!E || !E.acts || !E.acts.length) return false;
         this.ui.dissolve(1000);
@@ -508,11 +514,16 @@ export class Game{
     }
 
     updateRide(dt, inp){
+        if(this.ride._tbIn !== undefined){   // トンネルへ 走りこんでいる あいだは、のりものの 時間を すすめない
+            if(inp.esc || inp.act2){ this.ride._tbIn = -1e9; }
+            if(this.t - this.ride._tbIn >= BRIDGE_IN_SEC) this.endRide(true, this.ride._tbQuiet);
+            return;
+        }
         const R = this.ride, a = R.a; R.t += dt; this.ui.rideSet && this.ui.rideSet(R, a); annTick(this, R, a);
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
         if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 1 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);
-        if((inp.esc || inp.act2) && R.a.stn === "exit"){ R.skipReq = true; inp.esc = 0; inp.act2 = 0; }   // 出口列：Q・Fn は「とばす」
+        if((inp.esc || inp.act2) && R.a.stn === "exit"){ R.skipReq = true; inp.esc = 0; inp.act2 = 0; }   // 出口列：Fn・「おりる」は「とばす」
         if(inp.esc || inp.act2){ const wasQ = R.a.kind === "queue"; const r0 = this.endRide(false); if(wasQ && this.auto.on) this.setAuto(false); return r0; }   // キューを じぶんで やめたら オートも とめる（また すぐ ならびなおさない）
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
         const free = (R.a.kind === "shoot") || !!(R.A && R.A.shoot);
@@ -595,7 +606,8 @@ export class Game{
 
     // うごく もの（ゲスト・おばけ・4にん）は 見えている だけでなく ぶつかる（すりぬけ たいさく 2026-12-20）。 dyn() で まいフレーム つくりなおす
     dynPush(x, z){ const S = this.dynSol; if(S && S.length) for(let k = 0; k < 2; k++) for(const s of S){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + .38; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } return [x, z]; }
-    dyn(t){
+    dyn(t){ const D = this.dyn0(t); bridgeDyn(this, D); return D; }
+    dyn0(t){
         if(this.inShop){ const D0 = []; shopDyn(this, D0); return D0; }
         const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t; const DS = this.dynSol = [];
         // とおくの ステージで のっている あいだは、ひろばの ゲスト・どうぶつ・のりものを だす ひつようが ない（ラグたいさく：2026-12-07）
