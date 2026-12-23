@@ -26,7 +26,7 @@ export function loadProp(name){
 }
 // 全部の 絵を よみこむ（時間切れ・失敗しても そのまま すすむ）
 //  2026-12-23：待ち列の ホールなどの 絵（pk/）は 遠くの 場所でしか 使わないので、起動では 待たずに、あとから 裏で 読む（起動を 軽く）
-const LATE = (n) => n.startsWith("pk/");
+const LATE = (n) => n.startsWith("pk/") || n.startsWith("prop/ag_s");   // AI学園の ものがたりの 絵（20まい）も あとから
 export function preloadProps(timeoutMs){
     const one = (n) => new Promise((res) => { const r = loadProp(n); if(r.img.complete){ res(); return; } r.img.addEventListener("load", () => res()); r.img.addEventListener("error", () => res()); });
     const now = PROP_FILES.filter((n) => !LATE(n));

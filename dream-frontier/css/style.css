@@ -263,3 +263,5 @@ body.dfSkipLock .xsk{display:none!important}
  #hudObj{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all}
 }
 body.touch #engineTag{display:none}   /* 「描画: Three.js…」の ちいさな ひょうじは、スマホでは 電波・オフライン準備・設定ボタンと かさなるので 出さない（パソコンは そのまま：2026-12-23）*/
+/* AI学園：おおきな スクリーンの 絵を かくさない ように、字幕は 下の ほうへ（2026-12-24） */
+body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}

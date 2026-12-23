@@ -27,6 +27,7 @@ const CSS = `
 .age-gauge.dead{color:#9aa6b6;border-color:rgba(150,160,180,.6)}
 .age-board{position:absolute;left:3%;right:3%;bottom:4%;padding:1.1vmin 1.6vmin;border-radius:1.2vmin;background:rgba(4,16,32,.84);border:.2vmin solid rgba(120,240,255,.8);font-size:clamp(9px,2.55cqw,19px);color:#e8fbff;opacity:0;transition:opacity 1s}
 .age-board.on{opacity:1}
+.age-board.mini{left:20%;right:20%;bottom:3%}.age-board.mini .bh,.age-board.mini .br:not(.b4){display:none}
 .age-board .bh{color:#7ab8c8;font-weight:700;letter-spacing:.06em;padding-bottom:.25em;border-bottom:1px solid rgba(120,240,255,.35);margin-bottom:.2em}
 .age-board .br{display:grid;grid-template-columns:3.4em 7.6em 5.6em 1fr;gap:.8em;align-items:center;padding:.16em 0;opacity:0;transform:translateX(-8px);transition:opacity .9s,transform .9s}
 .age-board .br.on{opacity:1;transform:none}.age-board .br i{font-style:normal;color:#7ab8c8}.age-board .br b{font-weight:900}.age-board .br u{text-decoration:none;color:#7affc8}.age-board .br u.dead{color:#9aa6b6}
@@ -45,7 +46,7 @@ const FACE = {
 };
 const HTML = `<div class="age-frame">
 <img class="f-off" src="${IMG("agm_off")}" alt=""><img class="f-line" src="${IMG("agm_line")}" alt=""><img class="f-dots" src="${IMG("agm_dots")}" alt=""><img class="f-on" src="${IMG("agm_on")}" alt="">
-<img class="f-pic" src="${IMG("ag_04")}" alt=""><img class="f-cold" src="${IMG("ag_04")}" alt="">
+<img class="f-pic" src="${IMG("ag_04")}" alt=""><img class="f-cold" src="${IMG("ag_04")}" alt=""><img class="f-mem" src="${IMG("ag_s19")}" alt=""><img class="f-mir" src="${IMG("ag_s20")}" alt="">
 <div class="age-glow"></div><div class="age-grid"></div><div class="age-scan"></div>
 <svg class="age-ret" viewBox="0 0 960 540" preserveAspectRatio="none">
  <g class="rt r-hero" transform="translate(310 168)"><line x1="-46" y1="-50" x2="-98" y2="-100" stroke="#eaffff" stroke-opacity=".8" stroke-width="2"/><g class="spin"><circle r="70" fill="none" stroke="#eaffff" stroke-width="3.5" stroke-dasharray="26 14"/></g><g class="spin2"><circle r="54" fill="none" stroke="#7ff0ff" stroke-width="2" stroke-dasharray="6 9"/></g><path d="M-80 -56v-24h24M80 -56v-24h-24M-80 56v24h24M80 56v24h-24" fill="none" stroke="#ffffff" stroke-width="3.5"/></g>
@@ -68,7 +69,7 @@ export function endInit(R, rootEl){
     if(!document.getElementById("ageCss")){ const st = document.createElement("style"); st.id = "ageCss"; st.textContent = CSS; document.head.appendChild(st); }
     const w = document.createElement("div"); w.className = "age"; w.innerHTML = HTML; rootEl.appendChild(w);
     const E = R.E = {w, a: 0, aT: 0, mode: "", faceK: 0, picK: 0, fc: [1, 0, 0], ft: [1, 0, 0], fr: 3, flick: 0, gv: 100, gt: 100, zf: 1, zfT: 1, zp: 1, zpT: 1, holoK: 0, holoT: 0, scan: null, sim: null, dead: false};
-    E.f = $(E, ".age-frame"); E.im = {off: $(E, ".f-off"), line: $(E, ".f-line"), dots: $(E, ".f-dots"), on: $(E, ".f-on"), pic: $(E, ".f-pic"), cold: $(E, ".f-cold")};
+    E.f = $(E, ".age-frame"); E.im = {off: $(E, ".f-off"), line: $(E, ".f-line"), dots: $(E, ".f-dots"), on: $(E, ".f-on"), pic: $(E, ".f-pic"), cold: $(E, ".f-cold"), mem: $(E, ".f-mem"), mir: $(E, ".f-mir")}; E.mem = 0; E.memK = 0; E.mir = 0; E.mirK = 0;
     E.glow = $(E, ".age-glow"); E.grid = $(E, ".age-grid"); E.scanEl = $(E, ".age-scan"); E.gauge = $(E, ".age-gauge"); E.gnum = $(E, ".g-num"); E.glab = $(E, ".g-lab"); E.gbar = $(E, ".g-bar i"); E.board = $(E, ".age-board"); E.parts = $(E, ".age-parts");
     R.holoK = 0;
     return E;
@@ -83,6 +84,8 @@ export function endEvent(R, kind, arg){
             else if(arg === "reveal"){ E.mode = "reveal"; E.aT = 1; E.zp = 1.22; E.zpT = 1; E.gauge.classList.remove("on"); }   // ミライの アップから、ゆっくり ひいて 3人の 絵へ
             else{ E.mode = "off"; E.aT = 0; }
             break;
+        case "memory": E.mem = 1; break;   // ミライの あかりが きえた あと、夕日の へやの 絵を ふんわり
+        case "mirror": E.mir = 1; for(const e of E.w.querySelectorAll(".age-tag.on, .age-ret .rt.on, .age-board.on")) e.classList.remove("on"); break;   // さいごに 鏡の 絵（しるしと 表は ゆっくり きえる）
         case "face": { const f = FACE[arg]; if(f){ E.ft = [f[0], f[1], f[2]]; E.fr = f[3]; E.flick = f[4]; } break; }
         case "gauge": E.gt = +arg; break;
         case "holo": E.holoT = +arg; break;
@@ -91,7 +94,7 @@ export function endEvent(R, kind, arg){
         case "ret": { const e = retOf(E, arg); if(e) e.classList.add("on"); break; }
         case "tag": { const e = tagOf(E, arg); if(e) e.classList.add("on"); break; }
         case "sim": E.sim = {t0: R.t}; E.f.classList.add("age-sim"); break;
-        case "board": { const m = tagOf(E, "mirai"); if(m) m.classList.remove("on"); } E.board.classList.add("on"); for(const n of String(arg).split(",")){ const e = rowOf(E, n); if(e) e.classList.add("on"); } break;
+        case "board": { const m = tagOf(E, "mirai"); if(m) m.classList.remove("on"); } if(E.mir) E.board.classList.add("mini"); E.board.classList.add("on"); for(const n of String(arg).split(",")){ const e = rowOf(E, n); if(e) e.classList.add("on"); } break;
         default: break;
     }
 }
@@ -109,10 +112,14 @@ export function endUpdate(R, dt){
     E.glow.style.opacity = (fk * clamp((E.fc[0] * .8 + E.fc[1] * .5 + E.fc[2] * .38) * fl, 0, 1)).toFixed(3);
     const zs = "scale(" + E.zf.toFixed(4) + ")", zq = "scale(" + E.zp.toFixed(4) + ")"; im.off.style.transform = im.line.style.transform = im.dots.style.transform = im.on.style.transform = zs; im.pic.style.transform = im.cold.style.transform = zq;
     im.pic.style.opacity = pk.toFixed(3); im.cold.style.opacity = pk.toFixed(3);
+    E.memK += clamp((E.mem && E.mode === "mirai" ? 1 : 0) - E.memK, -dt * .4, dt * .4); E.mirK += clamp((E.mir && E.mode === "reveal" ? 1 : 0) - E.mirK, -dt * .35, dt * .35);
+    const mk = sm(clamp(E.memK, 0, 1)), rk = sm(clamp(E.mirK, 0, 1)); im.mem.style.opacity = mk.toFixed(3); im.mir.style.opacity = rk.toFixed(3);
+    im.mem.style.transform = "scale(" + (1 + .05 * mk).toFixed(4) + ")"; im.mir.style.transform = "scale(" + (1 + .04 * rk).toFixed(4) + ")";
+    if(mk > 0) E.glow.style.opacity = (parseFloat(E.glow.style.opacity || 0) * (1 - mk)).toFixed(3);
     // スキャン（うえから したへ）／ホログラムの もよう
     let sy = -5; if(E.scan){ sy = clamp((t - E.scan.t0) / 8.5, 0, 1) * 112 - 5; }
     E.f.style.setProperty("--sy", sy.toFixed(2) + "%");
-    const scOn = E.scan && sy > -4 && sy < 106 ? 1 : 0; E.scanEl.style.opacity = (scOn * pk).toFixed(3); E.grid.style.opacity = (E.scan ? clamp((t - E.scan.t0) / 1.5, 0, 1) * .85 * pk : 0).toFixed(3);
+    const scOn = E.scan && sy > -4 && sy < 106 ? 1 : 0; E.scanEl.style.opacity = (scOn * pk * (1 - rk)).toFixed(3); E.grid.style.opacity = (E.scan ? clamp((t - E.scan.t0) / 1.5, 0, 1) * .85 * pk * (1 - rk) : 0).toFixed(3);
     if(E.sim && t - E.sim.t0 > 4){ E.f.classList.remove("age-sim"); E.sim = null; }
     // ミライの のこり 電力
     E.gv += (E.gt - E.gv) * ex(.8); const gv = Math.max(0, E.gv), shown = Math.round(gv); E.gnum.textContent = shown + "%"; E.gbar.style.transform = "scaleX(" + clamp(gv / 100, 0, 1).toFixed(3) + ")";
