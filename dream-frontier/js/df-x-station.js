@@ -12,15 +12,15 @@ import {vestDyn, VEST} from "./df-x-vest.js";
 import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
-export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji"];
+export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki"];
 // 乗る・おりる どちらを この のりばで する？（チーズ・ゴーストの 乗るところ／チーズの 出口は それぞれ じぶんの ものが あるので ここでは しない）
-const BOARD_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "aigaku", "meiji"]);
-const EXIT_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji"]);
+const BOARD_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "aigaku", "meiji", "kiki"]);
+const EXIT_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki"]);
 export const stnOn = (id, mode) => (mode === "exit" ? EXIT_ON : BOARD_ON).has(id);
 const STX = 12000, STD = 100, STZ = 0;
 const stnX = (id) => STX + Math.max(0, STN_IDS.indexOf(id)) * STD;
 // のりものの かたち／しゅるい
-const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "gond", aigaku: "d4", meiji: "d4"};
+const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "gond", aigaku: "d4", meiji: "d4", kiki: "d4"};
 // ざひょう
 const L0 = -6, L1 = 34, ZN = -9, ZS = 9, HH = 7;             // ホーム：lx -6〜34、lz -9〜9、たかさ 7
 const TZ = 4.0, EDGE = 1.6, CX = 18;          // レールの lz／ホームの ふち／のりものの ちゅうしん lx／カメラの すわる ところ（ちゅうしんから）
@@ -29,7 +29,7 @@ const EYE = 1.6, STEP_UP = .45;
 // 2026-12-22：出口列の さいごは ほそい つうろ（のりば がわと おなじ もの）。 つうろの 5m 目で 公園と きりかえる。 公園がわにも おなじ つうろ（出口小屋）を 立てる ので 画面は かわらない
 const EV0 = CORR_END - VEST.len, ZEX = -4.2, XSW = EV0 + VEST.dH, PARK_EYE = 1.65;
 // 公園がわの 出口小屋：とびらの いち x, z（そとへ 出る むき yaw）。 まわりに たてもの・木・ゲストが ない ばしょ（検査ずみ）
-const XB = {wheel: [10.3, -15.8, 0], sky: [86, -40.7, 1.571], mine: [-34.4, 16.5, 2.749], ship: [44.8, -10.1, 1.963], worldjet: [48, -64, 0], sweets: [-29.1, 65.5, 3.142], aurora: [3.3, -70.3, 1.571], loop: [-32, -66, 0], safari: [46.3, 59.6, 3.142], splash: [12.9, 53.4, 1.178], cosmo: [67.4, 37.1, .393], yarisugi: [83, 4, 1.571], drop: [70.8, -14.3, 2.356], ghost: [-67.5, -51.1, 4.712], aigaku: [82.8, -33.3, 1.571], meiji: [86.5, 31, 1.571]};
+const XB = {wheel: [10.3, -15.8, 0], sky: [86, -40.7, 1.571], mine: [-34.4, 16.5, 2.749], ship: [44.8, -10.1, 1.963], worldjet: [48, -64, 0], sweets: [-29.1, 65.5, 3.142], aurora: [3.3, -70.3, 1.571], loop: [-32, -66, 0], safari: [46.3, 59.6, 3.142], splash: [12.9, 53.4, 1.178], cosmo: [67.4, 37.1, .393], yarisugi: [83, 4, 1.571], drop: [70.8, -14.3, 2.356], ghost: [-67.5, -51.1, 4.712], aigaku: [82.8, -33.3, 1.571], meiji: [86.5, 31, 1.571], kiki: [89, 49, 1.571]};
 const XFY = .1, XB_FROM = VEST.len - 5.5;   // 公園がわは とびらの てまえ 5.5m ぶんだけ（うしろは かべ）
 const W0 = L0 - .3 - VEST.len + VEST.dH, WALK_V = 2.7, XWALK_V = 2.8;   // 2026-12-21：ホールの とびらを でた つうろ（dH の ところ）から あるきはじめる
 const VOPEN = (lx) => clamp((lx - (W0 + .6)) / 2.4, 0, 1);   // つうろの おくの とびらが ひらく ぐあい
@@ -45,10 +45,10 @@ const SEAV = {
     autumn: {b: ["stn_sb_autumn", "gf", "秋の もみじの のりばへ ようこそ！ 落ち葉がきれいだよ。", 3.8], x: ["stn_sx_autumn", "gm", "秋の風が すずしいね。 また きてね！", 2.5]}
 };
 const seav = (R, k) => SEAV[R.sea === "newyear" && R.eve ? "newyear_eve" : R.sea][k];
-const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0, aigaku: .5, meiji: .5};
+const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0, aigaku: .5, meiji: .5, kiki: .5};
 const seatZ = (id) => SEATZ[id] == null ? 2.0 : SEATZ[id];
 const th0 = (id) => THEMES[id] || THEMES.wheel;
-const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], sweets: ["#ff9ac4", "#fff27a"], aurora: ["#3a3a8a", "#7affd8"], loop: ["#5a4aa0", "#ff6ad8"], sky: ["#cfe8ff", "#ffd24a"], wheel: ["#ffe27a", "#9ad8ff"], ship: ["#e8ecf8", "#ff6a8a"], safari: ["#6aa84a", "#ffd24a"], splash: ["#a8742a", "#5ac8ff"], cosmo: ["#46d8ff", "#ffb04a"], yarisugi: ["#e8a030", "#ff6a8a"], aigaku: ["#2a5ac8", "#6ae0ff"], meiji: ["#5a3a9a", "#ffd27a"], drop: ["#c8d0f0", "#ffd24a"], ghost: ["#5a3a7a", "#9affc0"]};
+const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], sweets: ["#ff9ac4", "#fff27a"], aurora: ["#3a3a8a", "#7affd8"], loop: ["#5a4aa0", "#ff6ad8"], sky: ["#cfe8ff", "#ffd24a"], wheel: ["#ffe27a", "#9ad8ff"], ship: ["#e8ecf8", "#ff6a8a"], safari: ["#6aa84a", "#ffd24a"], splash: ["#a8742a", "#5ac8ff"], cosmo: ["#46d8ff", "#ffb04a"], yarisugi: ["#e8a030", "#ff6a8a"], aigaku: ["#2a5ac8", "#6ae0ff"], meiji: ["#5a3a9a", "#ffd27a"], kiki: ["#2a6ab8", "#ffd24a"], drop: ["#c8d0f0", "#ffd24a"], ghost: ["#5a3a7a", "#9affc0"]};
 
 // ---- のりものの モデル（まえが +z）。ゆかの たかさが y=0 ----
 const cyr = (P, x, y, z, rt, rb, h, c, seg, rx, ry, rz) => P.push({t: "c", x, y, z, rt, rb, h, c, seg: seg || 10, rx: rx || 0, ry: ry || 0, rz: rz || 0});
@@ -286,7 +286,7 @@ export const station = {
     dyn(g, R, D){
         const id = R.id, X0 = stnX(id), T = g.t, mode = R.mode, u = R.u, tl = timeline(mode, id), car = carX(R);
         // のりもの
-        D.push({m: "stn_v_" + id, x: X0 + car, y: .45, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: id === "aigaku" || id === "meiji" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
+        D.push({m: "stn_v_" + id, x: X0 + car, y: .45, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: STY[id] === "d4" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
         if(STY[id] === "cart" || STY[id] === "train" || STY[id] === "seat"){ /* 連結は モデルに ふくむ */ }
         if(mode === "board"){ const lx = pose(R).lx; vestDyn(D, T, X0 + L0 - .3 - VEST.len, STZ + LANE, THEMES[id] && THEMES[id].acc, VOPEN(lx), true); }   // ホールから つづく つうろ
         // ひかり
@@ -360,7 +360,7 @@ function pose(R){
         else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = -.1 * (1 - e) - .05; }
         else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = TZ; y = EYE + STEP_UP * (1 - f * .5); yaw = lerp(-.1, PI / 2, f); pitch = -.1; }
         else if(u < T.sit){ const f = ease((u - T.face) / (T.sit - T.face)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 - .5 * f) + .0; y = EYE + STEP_UP * .5 * (1 - f); yaw = PI / 2; pitch = lerp(-.1, -.02, f); }
-        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = R.id === "aigaku" || R.id === "meiji" ? -.07 : (R.id === "splash" ? .03 : -.02); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
+        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = STY[R.id] === "d4" ? -.07 : (R.id === "splash" ? .03 : -.02); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
         y = Math.max(y, 1.05);
         lx = lx; return {lx, lz, y, yaw, pitch, fov};
     }

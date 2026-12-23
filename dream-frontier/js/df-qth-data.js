@@ -114,6 +114,18 @@ export const TH = {
             [[6, "a", "arch2", 0, 0, "#8a5ad8", "#ffd27a", 1], [4, "b", "pillar", 4, 6, "#e0d4f4", "#5a3a9a", 1], [7, "a", "crystal", 5, 10, "#c8a8ff", "#f0e8ff", 1.3], [5, "b", "bal", 3, 8, "#ffd27a", "#8ac8ff", 1.2]]
         ]
     },
+    // ---------- 「危機一髪」：駅前から 草履の 小道、雨の 町を 通って 虹の 屋上へ ----------
+    kiki: {
+        env: "ql_kiki", ground: "#e8eef8", floor: ["#f0f4fa", "#f8ecd8", "#e8f0f8", "#dce4ee", "#fff0dc"], rail: "#4a7ac8", amp: 25, per: 42, ph: 2.6, arch: ["#8ad0ff", "#ffd24a", "#ff9a8a", "#8ac8ff", "#ffb060"],
+        names: ["夏の 駅前", "草履の 小道", "雨の 町", "非常階段の 下", "虹の 屋上の 入口"],
+        ch: [
+            [[5, "b", "ball", 3.6, 9, "#5ab86a", "#8ad880", 1.3], [4, "b", "lamp", 2.3, 2.8, "#ffd24a", "#3a5a7a", 1], [6, "a", "flower", 3, 6, "#ff9ac0", "#ffffff", 1.1], [8, "a", "banner", 5, 8, "#4a8ae8", "#ffd24a", 1.2]],
+            [[5, "b", "crate", 3, 5, "#b88a5a", "#c89a62", 1], [4, "b", "lolly", 5, 10, "#ff9a8a", "#ffffff", 1.2], [6, "a", "sign", 3, 4, "#2a4a8a", "#ffd24a", 1.1], [7, "a", "frame", 5, 9, "#8a6440", "#ffe0a0", 1]],
+            [[4, "b", "pond", 4.5, 8, "#5a7aa8", "#bcd8ff", 1.2], [5, "b", "wlamp", 2.4, 3, "#8ac8ff", 0, 1], [6, "a", "crystal", 3.5, 8, "#8ac8ff", "#d8ecff", 1.1], [5, "b", "bush", 4, 8, "#5a9a6a", "#7ab88a", 1.1]],
+            [[4, "b", "tower", 6, 11, "#8a909c", "#ffd24a", .9], [6, "a", "mast", 3, 6, "#c8ccd8", 0, 1.1], [4, "b", "pillar", 4, 6, "#c8ccd4", "#5a606c", 1], [6, "a", "starp", 2.6, 3.4, "#ffd24a", 0, 1]],
+            [[6, "a", "arch2", 0, 0, "#ff9a5a", "#ffd24a", 1], [5, "b", "bal", 3, 8, "#ff6a8a", "#8ac8ff", 1.2], [6, "a", "ball", 3.6, 9, "#ffd24a", "#ff9a8a", 1.1], [5, "b", "pillar", 4, 6, "#ffd8c0", "#c8705a", 1]]
+        ]
+    },
     // ---------- キラキラ・スイーツ・ブラスター：おかしの くに ----------
     sweets: {
         env: "ql_candy", ground: "#f6c8dc", floor: ["#ffe8f0", "#fff0d8", "#ffe0ec", "#f0f8ff", "#ffe8d0"], rail: "#ffffff", amp: 27, per: 42, ph: .4, arch: ["#ff7ab0", "#8ad8ff", "#ffd24a", "#c8a0ff", "#7ad88a"],
