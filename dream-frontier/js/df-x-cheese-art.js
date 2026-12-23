@@ -366,7 +366,11 @@ export function buildStage(K, P, X){
         for(let i = 0; i < n; i++){ const s0 = i * step, A = P.at(s0), B = P.at(s0 + step), yaw = Math.atan2(B[0] - A[0], B[2] - A[2]), c = Math.cos(yaw), sn = Math.sin(yaw), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2, Ln = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) + .05, pit = Math.atan2(B[1] - A[1], Math.hypot(B[0] - A[0], B[2] - A[2]));
             if(RAIL_SKIP.some((q) => s0 + step > q[0] && s0 < q[1])) continue;
             const yo = Math.abs(mx - SX - SCN[6].cx) < 50 ? .24 : 0;   // フォンデュの かわ：ながれの うえに レールが のるように すこし もちあげる
-            for(const sd of [-1.02, 1.02]) box(S, mx - c * sd, my + .1 + yo, mz + sn * sd, .12, .12, Ln, "#c8c8d8", yaw, -pit);
+            // 2026-12-24：レールは 区切りの 点を 横へ ずらして つなぐ（まっすぐな 棒を まん中で ずらすと、急な カーブで 内がわが 交差して すり抜けて 見え、外がわに すきまが あいた）
+            const sideAt = (s) => { const a = P.at(Math.max(0, s - step / 2)), b = P.at(Math.min(P.total, s + step / 2)), y = Math.atan2(b[0] - a[0], b[2] - a[2]); return [-Math.cos(y), Math.sin(y)]; };
+            const nA = sideAt(s0), nB = sideAt(s0 + step);
+            for(const sd of [-1.02, 1.02]){ const ax = A[0] + nA[0] * sd, az = A[2] + nA[1] * sd, dx = B[0] + nB[0] * sd - ax, dz = B[2] + nB[1] * sd - az, dy = B[1] - A[1], h = Math.hypot(dx, dz);
+                box(S, ax + dx / 2, my + .1 + yo, az + dz / 2, .12, .12, Math.hypot(h, dy) + .05, "#c8c8d8", Math.atan2(dx, dz), -Math.atan2(dy, h)); }
             box(S, mx, my + .02 + yo, mz, 2.6, .1, .3, "#6a4a2a", yaw);
             // 高架：1.2m より たかい ところは 下に はこげた ささえ（はしら・よこばり）。 そらの へやと つりばしの へやは なし
             if(my > 1.2 && !NOPIL.some((q) => Math.abs(mx - SX - q) < 50) && (i % 2 === 0)){ box(S, mx, 0, mz, .6, my - .25, .6, "#7a6a5a"); box(S, mx, my - .3, mz, 2.4, .28, Ln * 1.9, "#8a7a6a", yaw, -pit); } } }

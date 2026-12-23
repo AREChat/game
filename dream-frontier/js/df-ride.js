@@ -106,7 +106,7 @@ export function coasterUpdate(g, dt, inp){
         R.bolts = R.bolts.filter((b) => R.ct - b.t < .3);
     }
     // 画面の くろ（G・ふぇーど）
-    const fi = 0, fo = 0, vig = clamp((cc.G - 3.2) * .45, 0, .72);
+    const fi = 0, fo = 0, vig = 0;   // 2026-12-24：強い Gで 画面の まわりが 一瞬 暗くなる 表現は やめた（一瞬 暗くなる 演出は 不要）
     R.gfx = {fade: Math.max(fi, fo), vig};
     // ひょうじ
     const kmh = Math.round(Math.abs(S.u) * 3.6), tot = rideTotal(R.a), left = Math.max(0, Math.ceil(tot - R.before - R.ct));
