@@ -132,3 +132,10 @@
 - ファイル：df-stages13.js、df-data.js（KJ_H / KJ_TR / KJ_SIM、EXT.ship、kujira [2600,1300]）、audio.js、df-score.js（kujira）、df-x-seasonfx.js（SPACE）。
 - テスト（ヘッドレス）：数字は速度を調整した後の版の flow2 359.3秒で walk・暗転 []・ERR []（新エリア約230秒）、dtvar 307・307.3・307秒で NaN 0・飛び 0、Q中断 7回 NG 0、fuzz 3/3、layout(390x844, 844x390) 0/0。調整前の版で esc 中断、overlays（おおい 0種類）、lookaround（FLAG 2 は本編 20秒の場面）、layout 4サイズ（0/0）、すり抜け確認（当たり 0）も実施。
 - 未確認：実機の見た目、音、ラグ。縦画面では横のくじらが一部画面の外に出る場面がある。
+
+## 14. cosmo つづきの新エリア「無重力の 部屋」（2026-12-23、a.ext）
+- 物語：ポンコの案内で宇宙ステーションへ：台所→せんたく室→体育室→温室→ねる部屋→大きな窓（地球）→重力スイッチ オンで全部落ちる（コメディの おち）。ポンコ／ドスコのせりふは字幕のみ（新しい声の録音はなし）。
+- 演出の種類：室内・無重力のドタバタ。
+- ファイル：df-stages14.js、df-data.js（G0_H / G0_TR / G0_SIM、EXT.cosmo、zerog [-2600,1300]）、audio.js、df-score.js（zerog）、df-x-seasonfx.js（SPACE）。
+- テスト（ヘッドレス）：速度調整後の版で flow2 652秒 walk・暗転 []・ERR []（新エリア約226秒。本編はパターンで長さが変わる）、Q中断 14回 NG 0、fuzz 3/3。調整前の版で esc 中断、dtvar、overlays、lookaround（63コマ FLAG 0）、layout 4サイズ（見切れ 0）、すり抜け確認（当たり 0）。layout の重なりは本編（約60秒から）の紙ふぶきの絵文字どうし。dtvar の局所の飛び 0〜2 は、位置を出して確認した1件が本編60秒の場面（ワープの白い光がかぶさる所）。
+- 未確認：実機の見た目、音、ラグ。
