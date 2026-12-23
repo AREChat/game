@@ -153,3 +153,11 @@
 - ファイル：df-stages16.js、df-data.js（NC_H / NC_TR / NC_SIM、EXT.loop、neon [-2600,-1300]）、df-stages.js、audio.js、df-score.js（neon）、df-x-seasonfx.js（SPACE）。
 - テスト（ヘッドレス）：速度調整後の版で flow2 walk・暗転 []・ERR []（新エリア約214秒）、dtvar 306・306.4・306.1秒 NaN 0 飛び 0。調整前の版（245秒）で Q・esc 中断 各8回 NG 0、overlays おおい 0、lookaround 54コマ FLAG 0、layout 4サイズ 見切れ0（重なりは 320x568 の本編の大きな文字とリング数の4件のみ）、fuzz 3/3。すり抜け確認 当たり 0。
 - 未確認：実機の見た目、音、ラグ。クリスマス期間のお知らせが出ている間は、最後のタワーの上の方が一時的に隠れることがある。
+
+## 17. cheese つづきの新エリア「チーズの 川」（2026-12-23、a.ext back:true）
+- 物語：ゴールでブレーキがきかず、ジープごとチーズの川へ→モフゾーのパンのいかだ→ドボン→チュッピのクラッカーボート→チーズの滝→巨大フォーク→船着き場の「チーズの像」がくしゃみでモフゾー、チュッピがチーズの山へ。
+- 流れ：ライドのゴール直前 → トンネル → 川（約213秒）→ トンネル → ゴールの部屋 → ジープを降りて出口列 → 公園。ほかのアトラクションと違い、もとのライドに戻る（EXT.cheese.back、df-game.js resumeBack）。
+- ファイル：df-stages17.js、df-data.js（KW_H / KW_TR / KW_SIM、EXT.cheese、kawa [3900,-1300]）、df-x-cheese.js（hud / arrive / resume）、df-game.js、df-stages.js、audio.js、df-score.js（kawa）。
+- セリフは字幕のみ（新しい声の録音はなし）。虫の表現なし。
+- テスト（ヘッドレス）：flow2 walk・暗転 []・ERR []（川に入るのは1回）／中断 Q・esc 各10回 NG 0／dtvar 988.4・988.8・988.5秒 NaN 0 飛び 0／overlays（本編と出口の色の光の層 3件あり、川の中は 0）／lookaround 63コマ FLAG 0／layout 4サイズ 見切れ0（重なりは本編の絵文字の紙ふぶきどうし）／fuzz 3/3／すり抜け：目の高さ 当たり 0（足もとの当たりはジープが浮かぶ水面だけ）。
+- 未確認：実機の見た目、音、ラグ。実際の端末で川の前後のトンネルの見え方。
