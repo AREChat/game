@@ -10,7 +10,8 @@ import {Snd} from "./audio.js";
 import {ATTRACTIONS, SHOWN, STAMPS} from "./df-data.js";
 import {STAGE_LAYERS} from "./df-stages.js"; import {INT_LAYERS} from "./df-x-shopint.js";
 import {preloadTexImages} from "./textures.js";
-import {preloadProps} from "./df-props.js";
+import {preloadProps, loadLateProps} from "./df-props.js";
+import {registerPanels} from "./df-x-aigaku-panels.js";
 import {seasonFxInit} from "./df-x-seasonfx.js";
 
 const $ = (id) => document.getElementById(id);
@@ -40,7 +41,7 @@ async function pickBackend(world){
 }
 
 async function main(){
-    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); const world = buildWorld(); const B = await pickBackend(world);
+    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); try{ registerPanels(); }catch(e){ console.warn(e); } const world = buildWorld(); const B = await pickBackend(world);
     const controls = new Controls($("view"), document.body);
     const q = {levels: [["ひくい", .55], ["ふつう", .8], ["たかい", 1]], i: params.get("q") ? +params.get("q") : (matchMedia("(pointer:coarse)").matches ? 0 : 2)};
     let adapt = 1;   // 自動で 解像度を さげる 倍率（重いとき 0.5 まで）
@@ -100,7 +101,7 @@ async function main(){
         acc += dt; if(acc > 1){ acc = 0; window.__dfFps = Math.round(1 / Math.max(dt, .001)); }
     }
     requestAnimationFrame(frame);
-    const btn = $("startBtn"); btn.style.display = "inline-block"; setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + STAMPS.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
+    const btn = $("startBtn"); btn.style.display = "inline-block"; setTimeout(loadLateProps, 200); setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + STAMPS.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
     const go = () => { if(started) return; started = true; Snd.resume(); Snd.startBgm(); Snd.setBgm(game.bgmKey()); $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); document.querySelector(".pill") && 0; if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", ...(game.entry ? ["ここは パークの 入口。 まっすぐ すすんで「荷物検査」→「入園ゲート」の じゅんに とおろう。 ちかくに くると 出る ボタン（Eキー／タップ）で すすめるよ。"] : []), "パークには " + STAMPS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
     btn.onclick = go; addEventListener("keydown", (e) => { if(!started && (e.code === "Enter" || e.code === "Space")) go(); });
     if(params.get("auto") === "1") go();

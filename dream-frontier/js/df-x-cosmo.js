@@ -111,8 +111,8 @@ const BG = {
     iceCanyon(D, S, z, Tm){ for(let i = 0; i < 28; i++){ const zz = wrapz(z, i, 15, 420), sd = i % 2 ? 1 : -1, up = (i >> 1) % 2 ? 1 : -1; mdl(D, "cs3_ice", pos3(S, zz, sd * (BX + 5 + (i % 3) * 2), -13 * up - (up > 0 ? 0 : -6.4)), 3 + (i % 3), 0, up > 0 ? 0 : PI); } for(let i = 0; i < 40; i++) glow(D, pos3(S, wrapz(z, i, 11, 300), sn(i * 4) * 12, cs(i * 7) * 7), .5, [.9, 1, 1], .6 * (.6 + .4 * sn(Tm * 3 + i))); },
     bazaar(D, S, z, Tm){ for(let i = 0; i < 12; i++){ const zz = wrapz(z, i, 31, 440); for(let k = -3; k <= 3; k++) glow(D, pos3(S, zz, k * 3.4, BY + 4.5 - Math.abs(k) * .3), 1.1, k % 2 ? [1, .8, .4] : [1, .5, .4], .85 + .1 * sn(Tm * 4 + i * k)); } for(let i = 0; i < 6; i++){ const sd = i % 2 ? 1 : -1; mdl(D, "cs3_stall", pos3(S, wrapz(z, i, 79, 440), sd * 24, -4 + (i % 2) * 4), 2.2, 0, 0); } },
     parade(D, S, z, Tm){ for(let i = 0; i < 14; i++){ const sd = i % 2 ? 1 : -1, rel = ((((i * 31 + 120 - .4 * S.V * Tm) % 420) + 420) % 420) - 10; mdl(D, "cs3_float", pos3(S, z + rel, sd * (BX + 7), -3 + (i % 3)), 2.6, sd > 0 ? PI / 2 : -PI / 2, 0); } for(let i = 0; i < 70; i++){ const ph = (Tm * .35 + i * .21) % 1; glow(D, pos3(S, wrapz(z, i, 9.3, 320), sn(i * 9) * 18, 12 - ph * 24), .6, [[1, .4, .5], [1, .9, .3], [.4, .8, 1], [.6, 1, .5]][i % 4], .9); } },
-    station(D, S, z, Tm){ const b = pos3(S, S.Z * .86, 0, 0); mdl(D, "cs3_station", b, 20, 0, 0); glow(D, b, 120, S.pal.c1, .18); for(let i = 0; i < 24; i++){ const a = i / 24 * TAU + Tm * .2; glow(D, [b[0] + cs(a) * 140, b[1] + sn(a) * 140, b[2] - 6], 6, i % 2 ? S.pal.c1 : S.pal.c2, .8); } },
-    sun(D, S, z, Tm){ const c = pos3(S, S.Z + 260, 0, 0); mdl(D, "cs3_lv", c, 120, Tm * .05, 0); glow(D, c, 560, [1, .9, .6], .5); glow(D, c, 1100, [1, .6, .2], .18); for(let i = 0; i < 40; i++){ const a = Tm * .3 + i * .157, pul = 1 + .15 * sn(Tm * 2 + i); glow(D, [c[0] + cs(a) * 130 * pul, c[1] + sn(a) * 130 * pul, c[2] - 20], 16, S.pal.c2, .6); } },
+    station(D, S, z, Tm){ const b = pos3(S, S.Z * .86, 0, -80); mdl(D, "cs3_station", b, 20, 0, 0);   /* 2026-12-23：まんなかを 通ると 中心の 球に めりこんで 画面が 一色に なる → 中心の 上 80m を とおる */ glow(D, b, 120, S.pal.c1, .18); for(let i = 0; i < 24; i++){ const a = i / 24 * TAU + Tm * .2; glow(D, [b[0] + cs(a) * 140, b[1] + sn(a) * 140, b[2] - 6], 6, i % 2 ? S.pal.c1 : S.pal.c2, .8); } },
+    sun(D, S, z, Tm){ const c = pos3(S, S.Z + 400, 0, 0);   /* 2026-12-23：260 では おわりに 太陽の 中へ 入り、画面が 一色に なっていた */ mdl(D, "cs3_lv", c, 120, Tm * .05, 0); glow(D, c, 560, [1, .9, .6], .5); glow(D, c, 1100, [1, .6, .2], .18); for(let i = 0; i < 40; i++){ const a = Tm * .3 + i * .157, pul = 1 + .15 * sn(Tm * 2 + i); glow(D, [c[0] + cs(a) * 130 * pul, c[1] + sn(a) * 130 * pul, c[2] - 20], 16, S.pal.c2, .6); } },
     garden(D, S, z, Tm){ for(let i = 0; i < 14; i++){ const zz = wrapz(z, i, 31, 440), sd = i % 2 ? 1 : -1; mdl(D, "cs3_flower", pos3(S, zz, sd * (BX + 8 + (i * 3) % 9), -1 + (i % 4) * 2), 5 + (i % 4) * 1.6, i * .7, 0); } for(let i = 0; i < 80; i++){ const ph = (Tm * .2 + i * .11) % 1; glow(D, pos3(S, wrapz(z, i, 12.3, 380), sn(i * 8) * 20, -10 + ph * 20), .55, [1, .9, .4], .8); } }
 };
 
@@ -173,6 +173,28 @@ function picSwap(R, D){
     }
 }
 const eyeOf = (R) => { const S = R.S, z = R.z; return [SP[0] + cxf(S, z) - R.px, cyf(S, z) + R.py + .35, SP[1] + z]; };
+// 乗り物（操縦席）を つきぬける いんせきなどは、手前で 左右上下に それて 通る（当たりの 判定・音・ゆれは そのまま。2026-12-23）
+// HZR＝模型の はんぶんの 大きさ（大きさ1の とき [よこ, たて]）。いんせきは [1.2, 1.1]
+const HZR = {cs3_ice: [.8, 1.6], cs3_crys: [.7, 1.3], cs3_pop: [.9, 1.3], cs3_wreck: [2.2, 1.8], cs3_stall: [1.6, 1.2], cs3_flower: [1.6, 1.8], cs3_drone: [1, .6], cs2_dart: [3.2, .9], cs2_crate: [.8, 1.2], cs3_g_balloons: [.9, 1.4], cs3_whale: [1.4, .9]};
+function clearHz(R, o, p, dz){
+    if(dz > 18 || dz < -5) return p;
+    const tall = o.vert || o.m === "cs3_flower";   // 花は くきが 下へ 長いので、上下には 逃がさず 左右へ
+    const h = HZR[o.m] || [1.2, 1.1], nx = o.vert ? 2 : h[0] * o.sc + 1.35, ny = h[1] * o.sc + 1.15, dx = p[0] - R.px, dy = tall ? 0 : p[1] - R.py;
+    if(!o.du){ const l = Math.hypot(dx, dy); o.du = tall ? [dx < 0 ? -1 : 1, 0] : l > .4 ? [dx / l, dy / l] : [o.sp < 0 ? -.9 : .9, .44]; }
+    const [ux, uy] = o.du, A = (ux / nx) ** 2 + (uy / ny) ** 2, Bq = 2 * (dx * ux / (nx * nx) + dy * uy / (ny * ny)), C = (dx / nx) ** 2 + (dy / ny) ** 2 - 1;
+    if(C >= 0) return p;
+    const tt = (-Bq + Math.sqrt(Bq * Bq - 4 * A * C)) / (2 * A), k = clamp((18 - dz) / 10, 0, 1), kk = k * k * (3 - 2 * k);
+    return [p[0] + ux * tt * kk, p[1] + uy * tt * kk, p[2]];
+}
+// リングや 門の ふちが 目の前を つきぬけて 画面が 一色に ならない ように、ふちに かかる ときだけ 中か 外へ そっと よせる（当たり・取った 判定は そのまま。2026-12-23）
+function clearRim(R, o, p, dz){
+    if(dz > 18 || dz < -5) return p;
+    const gate = o.t === "gate", r = gate ? 2 : o.r, m = gate ? 1.36 : r * .1 + 1.0, dx = p[0] - R.px, dy = gate ? 0 : p[1] - R.py - .35, d = Math.hypot(dx, dy) || .01;
+    if(!o.side) o.side = d <= r ? -1 : 1;
+    const gap = o.side < 0 ? d - (r - m) : (r + m) - d; if(gap <= 0) return p;
+    const k = clamp((18 - dz) / 10, 0, 1), s = gap * k * k * (3 - 2 * k) * o.side;
+    return [p[0] + dx / d * s, p[1] + dy / d * s, p[2]];
+}
 function dynAll(g, R, D){
     const S = R.S; if(!S) return;
     const Tm = g.t, u = R.u, z = R.z, E = eyeOf(R), warp = u < 3.4 ? 1 - u / 3.4 : (u > 55.6 && !S.last ? (u - 55.6) / 4.4 : 0), cap = R.cap && g.t < R.cap.until ? R.cap.who : "", I = R.i;
@@ -187,7 +209,7 @@ function dynAll(g, R, D){
     // けしき・ぶつかる もの・あつめる もの
     if(BG[S.kind]) BG[S.kind](D, S, z, Tm);
     for(const o of S.o){
-        const p = posOf(o, u), dz = p[2] - z; if(dz < -26 || dz > 520) continue; const f = dz > 470 ? ease((520 - dz) / 50) : 1, w = pos3(S, p[2], p[0], p[1]);
+        const p = posOf(o, u), dz = p[2] - z; if(dz < -26 || dz > 520) continue; const f = dz > 470 ? ease((520 - dz) / 50) : 1, q = o.t === "hz" ? clearHz(R, o, p, dz) : o.t === "ring" || o.t === "gate" ? clearRim(R, o, p, dz) : p, w = pos3(S, q[2], q[0], q[1]);
         if(o.t === "hz"){ if(o.vert){ D.push({m: o.m, x: w[0], y: cyf(S, p[2]) - 4, z: w[2], yaw: 0, sx: f, sy: f, sz: f}); continue; } const off = o.off || 0, sc = o.sc * f; D.push({m: o.m, x: w[0], y: w[1] + off, z: w[2], yaw: o.fixYaw ? o.yaw : o.yaw + Tm * o.sp * .4, rx: o.fixYaw ? (o.rx || 0) * (o.m === "cs3_ice" ? 1 : 0) : o.rx + Tm * o.sp * .3, sx: sc, sy: sc, sz: sc}); if(o.m === "cs3_lv" || o.m === "cs3_pop") glow(D, w, o.r * 4, o.m === "cs3_lv" ? [1, .5, .15] : [1, .5, .8], .3); }
         else if(o.t === "ring"){ if(o.got) continue; mdl(D, "cs3_ring", w, o.r * f, 0, 0); glow(D, w, o.r * 2.4 * f, [1, .9, .5], .12); }
         else if(o.t === "gate"){ if(o.got) continue; mdl(D, "cs3_gate", [w[0], w[1] - .5, w[2]], f, 0, 0); glow(D, [w[0], w[1] + 2.1, w[2]], 3 * f, [1, .9, .5], .3); }

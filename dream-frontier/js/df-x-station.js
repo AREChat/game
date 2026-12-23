@@ -192,6 +192,16 @@ function bridgeModel(K){
     for(const s of [-1, 1]){ box(Q, s * 2.7, -4, 0, 1.0, 8.4, .7, "#8a70c0"); box(Q, s * 2.2, 0, 0, .14, 3.9, .76, "#ffd24a"); }
     box(Q, 0, 3.8, 0, 6.6, 1.1, .7, "#8a70c0"); box(Q, 0, 3.8, 0, 4.5, .16, .76, "#ffd24a"); box(Q, 0, 4.9, 0, 6.9, .18, .8, "#ffd24a");
 }
+// のりおわって 出口の通路へ：まえの 景色の あかるさから 通路の あかるさへ 1.4びょうで ゆっくり かえる（2026-12-23）
+const ENV_IN = 1.4;
+function envMix(a, b, k){ const mv = (x, y) => typeof x === "number" && typeof y === "number" ? x + (y - x) * k : Array.isArray(x) && Array.isArray(y) ? y.map((v, i) => mv(x[i], v)) : (k > .5 || x === undefined ? y : x); const z = {}; for(const key of Object.keys(b)) z[key] = mv(a[key], b[key]); return z; }
+function envIn(g, R, dt){
+    if(!R.envFrom) return;
+    R.envT = (R.envT || 0) + dt; const k = ease(clamp(R.envT / ENV_IN, 0, 1));
+    if(k >= 1){ R.envFrom = null; R.A.env = "qline"; return; }
+    const to = g.__seaTint ? g.__seaTint("qline", ZONES.qline, g) : ZONES.qline;
+    ZONES.stn_in = envMix(R.envFrom, to, k); R.A.env = "stn_in";
+}
 export function bridgeDyn(g, D){
     const B = g.tb; if(!B || g.mode !== "ride" || !g.ride) return;
     const C = B.k === "out" ? BR_OUT : BR_IN, d = C.d0 - C.v * (g.t - B.t0);
@@ -216,7 +226,9 @@ export const station = {
         const fa = {id: "stn_" + a.id, n: a.n + (mode === "exit" ? "の 出口" : "の のりば"), kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: "", stn: mode};
         const R = {a: fa, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: via || null};
         R.xm = station; R.A = {stage: "stn_" + a.id, env: "qline", xm: true}; R.auto = false; g.ride = R; g.mode = "ride"; g.lookYaw = 0; g.lookPitch = 0; g.pitch = 0;
-        g.ui.rideStart(fa); station.init(g, R, fa); return true;
+        g.ui.rideStart(fa); station.init(g, R, fa);
+        if(mode === "exit" && g._envBefore){ R.envFrom = g._envBefore; g._envBefore = null; envIn(g, R, 0); }
+        return true;
     },
     init(g, R, fa){
         const a = fa.orig, mode = fa.stn, sv = g.sv.stn || (g.sv.stn = {}), key = a.id + ":" + mode, n = sv[key] || 0; sv[key] = n + 1;
@@ -232,6 +244,7 @@ export const station = {
     },
     update(g, R, dt, inp){
         const mode = R.mode;
+        envIn(g, R, dt);
         if(inp.act && R.u > .8) R.skipReq = true;
         if(R.skipReq && !R.ended){ if(!R.fin) R.fin = 1; }
         R.u += dt * R.k * (R.skipReq ? 6 : 1);

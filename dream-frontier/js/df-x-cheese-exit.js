@@ -69,11 +69,28 @@ export function buildExit(K, ROOM_LAYERS, STAGE_LAYERS){
     // でぐちの かべ・とびらの わく（とびらの うごく はは dyn）
     { const dw = 2.8, wx = X1 - .2; b(S, wx, 0, (zL + zc + dw) / 2, 1, 6.2, zL - zc - dw, WALL); b(S, wx, 0, (zR + zc - dw) / 2, 1, 6.2, zc - dw - zR, WALL);
       b(S, wx, 4.0, zc, 1, 2.2, dw * 2, WALL); for(const sg of [-1, 1]){ b(S, wx + .4, 0, zc + sg * (dw + .15), .5, 4.2, .35, WOOD); } b(S, wx + .4, 4.0, zc, .5, .35, dw * 2 + .8, GOLD);
-      b(GL, wx - 1.2, 0, zc, 1.2, 4.0, dw * 2 - .3, "#fff0c0");   // そとの あかるい ひかり（とびらの むこう）
-      const FNT = {B: ["110", "101", "110", "101", "110"], Y: ["101", "101", "010", "010", "010"], E: ["111", "100", "110", "100", "111"]}, cell = .36; let zz = zc + 1.9;
-      b(S, wx + .45, 4.5, zc, .15, 1.9, 4.6, "#26262e");
-      for(const ch of "BYE"){ FNT[ch].forEach((row, r) => { for(let c = 0; c < 3; c++) if(row[c] === "1") b(GL, wx + .56, 4.75 + (4 - r) * cell, zz - c * cell, .08, cell * .9, cell * .9, "#ffe27a"); }); zz -= 4 * cell; }
+      outdoor();   // 2026-12-23：とびらの むこうは 白い 板だった（あるきおわりが その 中で、画面が まっしろに なった）→ そとの ひろばを つくる
+      const FNT = {B: ["110", "101", "110", "101", "110"], Y: ["101", "101", "010", "010", "010"], E: ["111", "100", "110", "100", "111"]}, cell = .28; let zz = zc + 1.45;
+      b(S, wx + .45, 4.35, zc, .15, 1.6, 4.6, "#26262e");
+      for(const ch of "BYE"){ FNT[ch].forEach((row, r) => { for(let c = 0; c < 3; c++) if(row[c] === "1") b(GL, wx + .56, 4.45 + (4 - r) * cell, zz - c * cell, .08, cell * .9, cell * .9, "#ffe27a"); }); zz -= 4 * cell; }   // てんじょう（6.0）より 下に（上の 段が かくれていた）
       for(const sg of [-1, 1]){ y_(S, wx + .6, 0, zc + sg * (dw + 1.4), .35, .4, 3.0, "#f6e4b4", 10); o_(GL, wx + .6, 3.2, zc + sg * (dw + 1.4), .5, "#ffe27a", 1, 7); } }
+    // ---- 出口の そと：ひろば・みち・なみき・ふんすい・とおくの かんらん車と 空（x -124〜-162）----
+    function outdoor(){ const ox = X1 - .8, far = X1 - 62, mid = (ox + far) / 2, L2 = ox - far, SKY = "#a8dcff";
+        b(S, mid, -.2, zc, L2, .2, 200, "#8ac86a"); b(S, mid, -.14, zc, L2, .16, 6.4, "#d8c8a0"); b(S, mid, -.1, zc, L2, .14, 3.2, "#c86a5a");
+        for(const sg of [-1, 1]) b(S, mid, 0, zc + sg * 3.3, L2, .25, .3, "#f6e4b4");
+        for(let i = 0; i < 7; i++) for(const sg of [-1, 1]){ const x = ox - 4 - i * 6.6, z = zc + sg * (6.2 + (i % 2) * 2.4); y_(S, x, 0, z, .22, .3, 2.0, "#8a5a32", 8); o_(S, x, 2.9, z, 1.35, i % 2 ? "#4aa84a" : "#5ab85a", 1.1, 8); o_(S, x + .5, 3.7, z - .3 * sg, .8, "#6ac86a", 1, 7); }
+        for(let i = 0; i < 9; i++) for(const sg of [-1, 1]){ const x = ox - 3 - i * 6, z = zc + sg * (13 + (i * 7 % 5) * 2.2); y_(S, x, 0, z, .3, .4, 2.6, "#7a4a2a", 7); o_(S, x, 3.8, z, 1.9, "#4a9a4a", 1.2, 7); }
+        for(let i = 0; i < 4; i++) for(const sg of [-1, 1]){ const x = ox - 2.5 - i * 7, z = zc + sg * 3.9; y_(S, x, 0, z, .07, .1, 2.6, "#6a5a3a", 6); o_(GL, x, 2.8, z, .24, "#ffe27a", 1, 7); }
+        y_(S, ox - 30, 0, zc, 2.4, 2.6, .55, "#e8e0d0", 18); y_(S, ox - 30, .55, zc, 2.0, 2.0, .06, "#7ad8ff", 18); y_(S, ox - 30, .55, zc, .3, .4, 1.5, "#f6e4b4", 10); o_(GL, ox - 30, 2.3, zc, .35, "#bfefff", 1, 8);
+        { const wx2 = far + 6, cy2 = 10.5, R2 = 8, cz2 = zc - 7;   // かんらん車
+          for(let i = 0; i < 24; i++){ const a = i / 24 * TAU, z = cz2 + Math.cos(a) * R2, y = cy2 + Math.sin(a) * R2; b(S, wx2, y - .12, z, .2, .24, 2.1, "#ffffff", 0); }
+          for(let i = 0; i < 12; i++){ const a = i / 12 * TAU, z = cz2 + Math.cos(a) * R2, y = cy2 + Math.sin(a) * R2; b(S, wx2 + .3, y - .75, z, .9, 1.1, 1.1, ["#ff6a8a", "#ffd23a", "#3aa8ff", "#5ac86a"][i % 4]); for(let q = 1; q < 6; q++) o_(S, wx2, cy2 + Math.sin(a) * R2 * q / 6, cz2 + Math.cos(a) * R2 * q / 6, .14, "#f0f4ff", 1, 4); }
+          o_(S, wx2 + .3, cy2, cz2, .8, "#ffd23a", 1, 8); for(const sg of [-1, 1]) for(let q = 0; q < 9; q++) b(S, wx2 - .2, q * cy2 / 9, cz2 + sg * (1 - q / 9) * 3.2, .4, cy2 / 9 + .1, .5, "#c8c8d8"); }
+        b(S, far, -.2, zc, .4, 90, 200, SKY); for(const sg of [-1, 1]) b(S, mid, -.2, zc + sg * 100, L2, 90, .4, SKY);
+        for(let i = 0; i < 13; i++){ const z = zc - 84 + i * 14, r = 7 + (i * 5 % 4) * 1.6; o_(S, far + 2 + (i % 2) * 2, -r * .45, z, r, i % 2 ? "#7ab86a" : "#8ac878", .9, 10); }   // とおくの おか
+        for(let i = 0; i < 9; i++){ const x = far + 1, z = zc - 32 + i * 8, y = 15 + (i * 37 % 5) * 1.4; o_(S, x, y, z, 2.0 + (i % 3) * .5, "#ffffff", .5, 8); o_(S, x, y - .4, z + 1.8, 1.4, "#f4f8ff", .5, 7); }
+        for(let i = 0; i < 24; i++){ const x = ox - 1 - (i * 13 % 34), z = zc + ((i * 7) % 2 ? 1 : -1) * (4.6 + (i % 5) * 1.6); o_(S, x, .1, z, .16, ["#ff8ac0", "#ffffff", "#ffd23a"][i % 3], 1, 5); }
+    }
     // かんきゃくせき みたいな ベンチ
     for(const x of [-74, -80]) b(S, x, 0, zR + .7, 2.4, .5, .8, "#a8742a");
     // いま つくった レイヤーを へやの ずらし・ひょうじ ぎょうに のせる

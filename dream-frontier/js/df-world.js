@@ -5,7 +5,7 @@ import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens,
 import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
-import {propReady, propAspect} from "./df-props.js";
+import {propReady, propAspect, propUsable} from "./df-props.js";
 import {GATE, SIGN} from "./df-x-cheese-art.js";
 import {INT} from "./df-x-shopint.js"; import {SHOPS, SHOP_CLEAR, boxShop} from "./df-x-shops.js";
 
@@ -141,8 +141,8 @@ export function buildWorld(){
     };
     for(const q of aigakuScreens()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園：おおきな スクリーン（のっている あいだだけ ちかくに くる）
     for(const q of aigakuMemories()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園・ミライとの おわかれ：ろうかの「おもいでの しゃしん」（2026-12-22）
-    for(const p of queueProps(propReady)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
-    for(const p of stationProps(propReady)) PR.push(p);   // のりば・出口の ろうかの かざり（たちえ）
+    for(const p of queueProps(propUsable)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
+    for(const p of stationProps(propUsable)) PR.push(p);   // のりば・出口の ろうかの かざり（たちえ）
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
     gate("yarisugi", 1, 0, "#ff6a8a", "#ffe27a", null);
     gate("aigaku", 1, 0, "#2a5ac8", "#9ae8ff", "sign_aigaku");   // AI学園（2026-12-21）

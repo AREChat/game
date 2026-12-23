@@ -5,7 +5,7 @@ import {T, source} from "./engine.js";          // ここで Three.js の 読み
 import {Geo} from "./gl.js";
 import {texCanvas} from "./textures.js";
 import {SPRITE_H, spriteImage, pickView, spriteReady} from "./df-sprites.js";
-import {propImg, propNear, nearFadeK} from "./df-props.js";
+import {propImg, propNear, nearFadeK, propPending, whenProp, propAspect} from "./df-props.js";
 import {addPrim} from "./backend-gl2.js";
 
 export async function create(canvas, opts){
@@ -30,17 +30,19 @@ export async function create(canvas, opts){
     const sunGlow = envCtx.createRadialGradient(368, 112, 2, 368, 112, 42); sunGlow.addColorStop(0, "rgba(255,246,218,.92)"); sunGlow.addColorStop(1, "rgba(255,223,164,0)"); envCtx.fillStyle = sunGlow; envCtx.fillRect(326, 70, 84, 84);
     const envMap = new T.CanvasTexture(envCanvas); envMap.mapping = T.EquirectangularReflectionMapping; envMap.colorSpace = T.SRGBColorSpace; envMap.needsUpdate = true;
     const texCache = {}; const tex = (n) => { if(texCache[n]) return texCache[n]; const t = new T.CanvasTexture(texCanvas(n)); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return texCache[n] = t; };
-    const toGeom = (g) => {
-        const bg = new T.BufferGeometry(), n = g.n, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), uv = new Float32Array(n * 2);
-        const linear = (v) => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
-        for(let i = 0; i < n; i++){ const k = i * 11; pos[i * 3] = g.v[k]; pos[i * 3 + 1] = g.v[k + 1]; pos[i * 3 + 2] = g.v[k + 2]; nor[i * 3] = g.v[k + 3]; nor[i * 3 + 1] = g.v[k + 4]; nor[i * 3 + 2] = g.v[k + 5]; col[i * 3] = linear(g.v[k + 6]); col[i * 3 + 1] = linear(g.v[k + 7]); col[i * 3 + 2] = linear(g.v[k + 8]); uv[i * 2] = g.v[k + 9]; uv[i * 2 + 1] = g.v[k + 10]; }
-        bg.setAttribute("position", new T.BufferAttribute(pos, 3)); bg.setAttribute("normal", new T.BufferAttribute(nor, 3)); bg.setAttribute("color", new T.BufferAttribute(col, 3)); bg.setAttribute("uv", new T.BufferAttribute(uv, 2));
+    const LIN = new Uint16Array(4097); for(let i = 0; i <= 4096; i++){ const v = i / 4096; LIN[i] = Math.round(65535 * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4))); }   // 色の 変換は 表で（起動を 軽く。2026-12-23）
+    const toGeom = (g, needUv) => {   // 2026-12-23：メモリを 半分に（向き＝1バイト、色＝2バイト、絵を はらない ものは uv なし）。見た目は 同じ
+        const bg = new T.BufferGeometry(), n = g.n, pos = new Float32Array(n * 3), nor = new Int8Array(n * 3), col = new Uint16Array(n * 3), uv = needUv ? new Float32Array(n * 2) : null;
+        const linear = (v) => LIN[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096 + .5) | 0];
+        for(let i = 0; i < n; i++){ const k = i * 11, a = i * 3; pos[a] = g.v[k]; pos[a + 1] = g.v[k + 1]; pos[a + 2] = g.v[k + 2]; nor[a] = Math.round(g.v[k + 3] * 127); nor[a + 1] = Math.round(g.v[k + 4] * 127); nor[a + 2] = Math.round(g.v[k + 5] * 127); col[a] = linear(g.v[k + 6]); col[a + 1] = linear(g.v[k + 7]); col[a + 2] = linear(g.v[k + 8]); if(uv){ uv[i * 2] = g.v[k + 9]; uv[i * 2 + 1] = g.v[k + 10]; } }
+        bg.setAttribute("position", new T.BufferAttribute(pos, 3)); bg.setAttribute("normal", new T.BufferAttribute(nor, 3, true)); bg.setAttribute("color", new T.BufferAttribute(col, 3, true)); if(uv) bg.setAttribute("uv", new T.BufferAttribute(uv, 2));
         bg.setIndex(new T.BufferAttribute(n > 65535 ? new Uint32Array(g.i) : new Uint16Array(g.i), 1)); bg.computeBoundingSphere(); return bg;
     };
     const build = (prims) => { const g = new Geo(); for(const p of prims) addPrim(g, p); return g; };
     const mkMat = (L) => {
         const add = !!L.add, bl = add || !!L.blend, a = L.tint && L.tint[3] !== undefined ? L.tint[3] : 1;
         if(add){ const m = new T.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: T.AdditiveBlending, fog: true}); if(L.tint) m.color = new T.Color(L.tint[0], L.tint[1], L.tint[2]); return m; }
+        if(L.self){ return new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1, .92, .86), fog: false}); }   // 2026-12-23：時間帯に よらず いつも 見える 乗り物の 中（夜の かごが まっくらに ならない）
         const water = L.id === "water";
         return new T.MeshStandardMaterial({vertexColors: true, map: L.tex ? tex(L.tex) : null, transparent: bl, opacity: a, depthWrite: !bl, roughness: water ? .24 : .76, metalness: water ? .14 : .035, envMap, envMapIntensity: water ? .42 : .24});
     };
@@ -60,13 +62,17 @@ export async function create(canvas, opts){
         for(const p of B.props) root.remove(p.m); B.props = [];
         for(const l of B.layers){ root.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); } B.layers = [];
         for(const p of Object.values(B.pools)) for(const m of p){ root.remove(m); } for(const p of Object.values(B.protos)) p.mat.dispose(); B.pools = {}; B.protos = {};
-        for(const L of sc.layers){ const g = build(L.prims); if(!g.n) continue; const mesh = new T.Mesh(toGeom(g), mkMat(L)); mesh.frustumCulled = false; mesh.castShadow = L.id === "solid"; mesh.receiveShadow = L.id === "solid" || L.id === "ground" || L.id === "paths" || L.id === "water"; if(L.add || L.blend) mesh.renderOrder = 2; mesh.visible = !L.hidden; root.add(mesh); B.layers.push({id: L.id, mesh, scroll: L.scroll, map: mesh.material.map}); }
-        for(const [name, M] of Object.entries(sc.models)){ const g = build(M.prims); if(g.n) B.protos[name] = {geo: toGeom(g), mat: mkMat(M)}; }
-        for(const d of (sc.props || [])){ const im = propImg(d.img); if(!im) continue; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d, near: propNear(d.img), sh: m.material, mt: null}); }
+        for(const L of sc.layers){ const g = build(L.prims); if(!g.n) continue; const mesh = new T.Mesh(toGeom(g, !!L.tex), mkMat(L)); mesh.frustumCulled = false; mesh.castShadow = L.id === "solid"; mesh.receiveShadow = L.id === "solid" || L.id === "ground" || L.id === "paths" || L.id === "water"; if(L.add || L.blend) mesh.renderOrder = 2; mesh.visible = !L.hidden; root.add(mesh); B.layers.push({id: L.id, mesh, scroll: L.scroll, map: mesh.material.map}); }
+        for(const [name, M] of Object.entries(sc.models)){ const g = build(M.prims); if(g.n) B.protos[name] = {geo: toGeom(g, !!M.tex), mat: mkMat(M)}; }
+        const gen = B.gen = (B.gen || 0) + 1;
+        const addProp = (d) => { const im = propImg(d.img); if(!im) return; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d, near: propNear(d.img), sh: m.material, mt: null}); };
+        for(const d of (sc.props || [])){ if(propImg(d.img)) addProp(d); else if(propPending(d.img)) whenProp(d.img, () => { if(B.gen === gen) addProp(d); }); }
     };
     B.setHidden = (id, h) => { for(const l of B.layers) if(l.id === id) l.mesh.visible = !h; };
     B.setOffset = (id, dx, dz) => { for(const l of B.layers) if(l.id === id) l.mesh.position.set(dx, 0, dz); };   // レイヤーを よこに ずらす（チーズいせき：へやを ライドの ならびに あわせて ならべる）
     const smat = (n, add) => new T.SpriteMaterial({map: tex(n), transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending});
+    // 2026-12-23：星の つぶが 目の すぐ 前を 通ると、画面いっぱいの 白い 光に なる（フラッシュに 見える）ので、近い ほど うすく する
+    const starNear = (e, d) => { const w = d.w || d.size || 1, x = d.x - e[0], y = d.y - e[1], z = d.z - e[2], dist = Math.sqrt(x * x + y * y + z * z); return Math.max(0, Math.min(1, (dist / w - 1.2) / 1.8)); };
     B.frame = (cam, env, dyn, t) => {
         camera.fov = cam.fov; camera.updateProjectionMatrix(); camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2]); camera.rotation.set(cam.pitch, cam.yaw + Math.PI, -(cam.roll || 0), "YXZ");
         const c = new T.Color().setRGB(env.fog[0], env.fog[1], env.fog[2]), density = Math.max(.0008, Math.min(.055, 1.4 / Math.max(1, env.far || 120))); scene.background = c; if(!scene.fog || !scene.fog.isFogExp2) scene.fog = new T.FogExp2(c, density); scene.fog.color.copy(c); scene.fog.density = density;
@@ -106,7 +112,7 @@ export async function create(canvas, opts){
             }
             if(d.m){ const P = B.protos[d.m]; if(!P) continue; const pool = B.pools[d.m] || (B.pools[d.m] = []); const k = used[d.m] = (used[d.m] || 0) + 1; let m = pool[k - 1]; if(!m){ m = new T.Mesh(P.geo, P.mat); m.rotation.order = "YXZ"; m.frustumCulled = false; if(P.mat.transparent) m.renderOrder = 3; root.add(m); pool.push(m); }
                 m.visible = true; m.position.set(d.x, d.y || 0, d.z); m.rotation.set(d.rx || 0, d.yaw || 0, 0, "YXZ"); m.scale.set(d.sx || 1, d.sy || 1, d.sz || 1); m.castShadow = !P.mat.transparent; m.receiveShadow = !P.mat.transparent; }
-            else if(d.s){ let s = B.sprites[si++]; const key = d.s + (d.add !== false); if(!s){ s = new T.Sprite(smat(d.s, d.add !== false)); s.userData.key = key; root.add(s); B.sprites.push(s); } else if(s.userData.key !== key){ s.material.dispose(); s.material = smat(d.s, d.add !== false); s.userData.key = key; } const c2 = d.c || [1, 1, 1]; s.visible = true; s.position.set(d.x, d.y, d.z); s.scale.set(d.w || d.size || 1, d.h || d.size || 1, 1); s.renderOrder = 4; s.material.opacity = d.a === undefined ? .8 : d.a; s.material.color.setRGB(c2[0], c2[1], c2[2]); }
+            else if(d.s){ let s = B.sprites[si++]; const key = d.s + (d.add !== false); if(!s){ s = new T.Sprite(smat(d.s, d.add !== false)); s.userData.key = key; root.add(s); B.sprites.push(s); } else if(s.userData.key !== key){ s.material.dispose(); s.material = smat(d.s, d.add !== false); s.userData.key = key; } const c2 = d.c || [1, 1, 1]; s.visible = true; s.position.set(d.x, d.y, d.z); s.scale.set(d.w || d.size || 1, d.h || d.size || 1, 1); s.renderOrder = 4; s.material.opacity = (d.a === undefined ? .8 : d.a) * (d.s === "star" ? starNear(cam.eye, d) : 1); s.material.color.setRGB(c2[0], c2[1], c2[2]); }
         }
         // 影の 描きなおしは 2〜3フレームに 1回（世界ぜんたいを 影用に もう1回 描く ため、スマホで いちばん 重い 処理。2026-12-09）
         renderer.shadowMap.autoUpdate = false; if((shadowNo++ % (coarse ? 3 : 2)) === 0) renderer.shadowMap.needsUpdate = true;

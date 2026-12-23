@@ -1,7 +1,7 @@
 // ===== 立て絵・建物の正面の絵（img/prop/<名前>.webp ・ img/bld/<名前>.webp）=====
 // ・木・花・岩・水晶・街灯・雲・山などを「1まいの絵」で たてる ための 共通部品（人の絵 = df-sprites.js と おなじ かんがえ）。
 // ・読みこめた 絵だけが「使える」。読めない ものは、世界を つくる ときに 今までの 箱・円すいの 形にもどる（なので 絵が なくても ゲームは 動く）。
-import {queuePropFiles} from "./df-qthemes.js"; import {propFiles as aigakuProps} from "./df-x-aigaku-art.js";
+import {queuePropFiles} from "./df-qthemes.js"; import {PK_INDEX} from "./df-art-index.js"; import {propFiles as aigakuProps} from "./df-x-aigaku-art.js";
 const SIGNS = ["wheel", "drop", "randcoaster", "parade", "ghost", "splash", "safari", "ship", "cosmo", "sweets", "cheese", "aigaku"].map((i) => "prop/sign_" + i);
 // お店・入園口の 絵（dream-frontier/tools/gen-shop-art.py で つくる）：名ふだに 文字の 入った お店と、かんばん
 const SHOP_ART = ["stall_resto_c", "stall_toy", "stall_sweets", "stall_bake", "stall_gift", "stall_hat", "stall_ticket", "resto_grove", "resto_lagoon", "resto_yari", "resto_east"].map((n) => "bld/" + n)
@@ -25,10 +25,18 @@ export function loadProp(name){
     return rec;
 }
 // 全部の 絵を よみこむ（時間切れ・失敗しても そのまま すすむ）
+//  2026-12-23：待ち列の ホールなどの 絵（pk/）は 遠くの 場所でしか 使わないので、起動では 待たずに、あとから 裏で 読む（起動を 軽く）
+const LATE = (n) => n.startsWith("pk/");
 export function preloadProps(timeoutMs){
     const one = (n) => new Promise((res) => { const r = loadProp(n); if(r.img.complete){ res(); return; } r.img.addEventListener("load", () => res()); r.img.addEventListener("error", () => res()); });
-    return Promise.race([Promise.all(PROP_FILES.map(one)), new Promise((res) => setTimeout(res, timeoutMs || 8000))]);
+    const now = PROP_FILES.filter((n) => !LATE(n));
+    return Promise.race([Promise.all(now.map(one)), new Promise((res) => setTimeout(res, timeoutMs || 8000))]);
 }
+const waiting = {};
+export const loadLateProps = () => PROP_FILES.filter(LATE).forEach((n) => { const r = loadProp(n), done = () => { r.ok = r.img.naturalWidth > 0; if(r.ok) (waiting[n] || []).forEach((f) => f(r.img)); delete waiting[n]; }; if(r.img.complete) done(); else r.img.addEventListener("load", done, {once: true}); });   // 「あそぶ！」が 出た あとで よぶ
+export const propUsable = (name) => LATE(name) ? !(cache[name] && cache[name].bad) : propReady(name);   // あとから 読む 絵も「ある」と して ならべる
+export const propPending = (name) => LATE(name) && !(cache[name] && (cache[name].ok || cache[name].bad));
+export function whenProp(name, cb){ const r = cache[name]; if(r && r.ok){ cb(r.img); return; } (waiting[name] = waiting[name] || []).push(cb); }
 // のりばの かんばん（プレイヤーが すぐ そばに 立つ ところの 立て絵）は、近づくと うすく なって きえる（画面いっぱいに ならない ように：2026-12-19）
 //   かんばんの 絵は カメラの ほうを むくので、のりばの まんなか（おりた ばしょ・テレポートで つく ばしょ）に 立つと 3.5m の かんばんが めのまえを ふさいで いた
 const SIGN_NEAR = (img) => img === "prop/board_station" || img === "prop/signpost";
@@ -39,6 +47,9 @@ export const nearFadeK = (hd, img, h) => {
     return sign ? t : .2 + .8 * t;
 };
 export const propReady = (name) => !!(cache[name] && cache[name].ok);
+// canvas に かいた 絵を「立て絵」として 登録する（AI学園の 資料画面など。ファイルを ふやさない）
+export function registerProp(name, canvas){ Object.defineProperty(canvas, "naturalWidth", {value: canvas.width}); Object.defineProperty(canvas, "naturalHeight", {value: canvas.height}); cache[name] = {img: canvas, ok: true, bad: false}; }
 export const propImg = (name) => (cache[name] && cache[name].ok) ? cache[name].img : null;
 export const propCount = () => Object.values(cache).filter((r) => r.ok).length;
-export const propAspect = (name) => (cache[name] && cache[name].ok) ? cache[name].img.naturalHeight / cache[name].img.naturalWidth : 1;
+const pkAspect = (name) => { const m = name.split("/"); const e = (PK_INDEX[m[1]] || []).find((x) => x[0] === m[2]); return e ? e[2] / e[1] : 1; };
+export const propAspect = (name) => (cache[name] && cache[name].ok) ? cache[name].img.naturalHeight / cache[name].img.naturalWidth : (name.startsWith("pk/") ? pkAspect(name) : 1);

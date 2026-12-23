@@ -383,6 +383,8 @@ export class Game{
         // 2026-12-22：のりおわり／おりる ときに 画面を 濃紺に 暗くしない（0.8びょうの 暗転が 全アトラクションに のこっていた）。
         //  のりばの 中の きりかえ（_quiet）は 景色が つながって いるので そのまま。ほかは 直前の 景色を とかして つぎへ。
         const R0 = this.ride; if(!R0) return;
+        // 2026-12-23：出口の通路に うつる まえの あかるさを おぼえて おき、すこしずつ かえる（いっしゅんで 暗くなった ように 見えない ように）
+        if(this.mode === "ride") try{ this._envBefore = JSON.parse(JSON.stringify(this.env())); }catch(_e){ this._envBefore = null; }
         // 2026-12-23：つづきが「もとの ライドへ もどる」形（チーズ）。 川の おわり → トンネル → ゴールの ホームへ もどって、おりて 出口列。
         if(ok && R0.a._ext && R0.back){
             if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }

@@ -39,15 +39,13 @@ const shade = (c, k) => [Math.min(1, c[0]*k), Math.min(1, c[1]*k), Math.min(1, c
 
 export class Geo{
     constructor(){ this.v = []; this.i = []; this.n = 0; }
-    _tf(m, p, n){
-        if(!m) return [p, n];
-        const x = p[0], y = p[1], z = p[2];
-        return [[m[0]*x + m[4]*y + m[8]*z + m[12], m[1]*x + m[5]*y + m[9]*z + m[13], m[2]*x + m[6]*y + m[10]*z + m[14]],
-                [m[0]*n[0] + m[4]*n[1] + m[8]*n[2], m[1]*n[0] + m[5]*n[1] + m[9]*n[2], m[2]*n[0] + m[6]*n[1] + m[10]*n[2]]];
-    }
-    vert(m, p, n, c, uv){
-        const [pp, nn] = this._tf(m, p, n); const l = Math.hypot(nn[0], nn[1], nn[2]) || 1;
-        this.v.push(pp[0], pp[1], pp[2], nn[0]/l, nn[1]/l, nn[2]/l, c[0], c[1], c[2], uv ? uv[0] : 0, uv ? uv[1] : 0); return this.n++;
+    vert(m, p, n, c, uv){   // 2026-12-23：起動で いちばん 時間が かかる 所。配列を つくらず、hypot を つかわない（同じ 計算）
+        let x = p[0], y = p[1], z = p[2], nx = n[0], ny = n[1], nz = n[2];
+        if(m){ const px = x, py = y, qx = nx, qy = ny;
+            x = m[0]*px + m[4]*py + m[8]*z + m[12]; y = m[1]*px + m[5]*py + m[9]*z + m[13]; z = m[2]*px + m[6]*py + m[10]*z + m[14];
+            nx = m[0]*qx + m[4]*qy + m[8]*nz; ny = m[1]*qx + m[5]*qy + m[9]*nz; nz = m[2]*qx + m[6]*qy + m[10]*nz; }
+        const l = Math.sqrt(nx*nx + ny*ny + nz*nz) || 1;
+        this.v.push(x, y, z, nx/l, ny/l, nz/l, c[0], c[1], c[2], uv ? uv[0] : 0, uv ? uv[1] : 0); return this.n++;
     }
     tri(a, b, c){ this.i.push(a, b, c); }
     quadf(m, p0, p1, p2, p3, n, c, uvs){ // 反時計回り p0,p1,p2,p3

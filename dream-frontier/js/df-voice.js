@@ -183,20 +183,13 @@ export function capShow(R, g){
 }
 export function capHide(){ if(capEl && capEl.parentNode) capEl.parentNode.removeChild(capEl); capEl = null; fxClear(); }
 
-// ---- 画面の こうか：ぱっと ひかる／おおきな もじ（どのアトラクションでも つかえる）----
-let flashEl = null, boomEl = null, boomT = 0;
+// ---- 画面の こうか：おおきな もじ（どのアトラクションでも つかえる）----
+let boomEl = null, boomT = 0;
 const mkEl = (css) => { const e = document.createElement("div"); e.style.cssText = css; document.body.appendChild(e); return e; };
-export function fxFlash(a, color){
-    if(!flashEl) flashEl = mkEl("position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;background:#fff");
-    flashEl.style.background = color || "#f2f8ff"; flashEl.style.transition = "none"; flashEl.style.opacity = String(a == null ? .7 : a);
-    requestAnimationFrame(() => { if(flashEl){ flashEl.style.transition = "opacity .8s ease-out"; flashEl.style.opacity = "0"; } });
-}
-// やわらかい フラッシュ（まっしろは NG）：つよさは さいだい .32、白っぽい 色は すこし くらくして から ひからせる
-export function fxFlashSoft(a, color){
-    let c = String(color || "#f2f8ff").replace("#", ""); if(c.length === 3) c = c.split("").map((x) => x + x).join("");
-    const v = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) || 0); if((v[0] + v[1] + v[2]) / 3 > 200) for(let i = 0; i < 3; i++) v[i] = Math.round(v[i] * .78);
-    fxFlash(Math.min(a == null ? .32 : a, .32), "rgb(" + v.join(",") + ")");
-}
+// 2026-12-23：画面ぜんたいが ぱっと ひかる 演出は やめた（「フラッシュは しない」）。
+//   よぶ がわは そのまま（ひかりの つぶ・音・ゆれ・文字の 演出は のこる）。
+export function fxFlash(_a, _color){}
+export function fxFlashSoft(_a, _color){}
 export function fxBoom(text, secs){
     if(!boomEl) boomEl = mkEl("position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:6;font-weight:900;font-size:clamp(30px,9vw,80px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #46c8ff,0 5px 0 #2a5ad8,0 0 40px #ffd23a;font-family:inherit");
     boomEl.textContent = text;
@@ -209,4 +202,4 @@ export function fxBoom(text, secs){
     setTimeout(() => { if(boomEl && my === boomT){ boomEl.style.transition = "transform .3s cubic-bezier(.2,1.6,.4,1)"; boomEl.style.transform = "translate(-50%,-50%) scale(1.1)"; } }, 40);
     setTimeout(() => { if(boomEl && my === boomT){ boomEl.style.transition = "opacity .5s"; boomEl.style.opacity = "0"; } }, (secs || 1.1) * 1000);
 }
-export function fxClear(){ for(const e of [flashEl, boomEl]) if(e && e.parentNode) e.parentNode.removeChild(e); flashEl = boomEl = null; }
+export function fxClear(){ if(boomEl && boomEl.parentNode) boomEl.parentNode.removeChild(boomEl); boomEl = null; }

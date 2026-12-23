@@ -15,7 +15,7 @@ function css(){
         "@keyframes dfburst{0%{transform:translate(0,0) scale(.3) rotate(0deg);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(1.1) rotate(var(--rot,200deg));opacity:0}}" +
         "@keyframes dfring{0%{transform:translate(-50%,-50%) scale(.1);opacity:.9}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}" +
         ".dfsl{position:absolute;inset:-14%;pointer-events:none;z-index:2;opacity:0;animation:dfspd .16s steps(2,end) infinite alternate;" +
-        "background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0) 0deg 2.4deg,var(--slc,rgba(255,255,255,.7)) 2.6deg 3.1deg,rgba(255,255,255,0) 3.3deg 7deg);" +
+        "background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0) 0deg 2.4deg,var(--slc,rgba(255,255,255,.45)) 2.6deg 3.1deg,rgba(255,255,255,0) 3.3deg 7deg);" +
         "-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 24%,#000 78%);mask-image:radial-gradient(circle at 50% 50%,transparent 24%,#000 78%)}" +
         ".dfwv{position:absolute;left:-5%;right:-5%;bottom:-5%;height:112%;pointer-events:none;z-index:3;opacity:0;" +
         "background:radial-gradient(ellipse 60% 22% at 20% 8%,rgba(255,255,255,.95),transparent 70%),radial-gradient(ellipse 52% 20% at 74% 14%,rgba(255,255,255,.9),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.88) 0%,var(--wvc,rgba(120,200,255,.75)) 26%,var(--wvc,rgba(60,150,230,.7)) 100%)}" +
@@ -43,16 +43,25 @@ export function dropInit(r, R){
         R.h = R.h || {}; R.h.dfx = {r, hb: mk("dfhb"), beat: 0, pulse: 0, sl: mk("dfsl"), wv: mk("dfwv"), vf: mk("dfvf"), sb: mk("dfsb"), st: mk("dfst"), ir1: mk("dfir t"), ir2: mk("dfir b"), dp: mk("dfdp"), rg: mk("dfrg"), kind: ""};
     }catch(_e){ /* なにも しない */ }
 }
+// いろを rgba に（hex／rgb()／rgba()）。白に ちかい 色は すこし おさえ、こさは aMax まで（2026-12-23：まっしろ・こい 面や 線を 出さない）
+function veil(c, aMax){
+    const s = String(c || ""); let v = null, al = 1;
+    if(s.charAt(0) === "#"){ let h = s.slice(1); if(h.length === 3) h = h.split("").map((x) => x + x).join(""); v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) || 0); }
+    else { const m = s.match(/rgba?\(([^)]+)\)/); if(m){ const q = m[1].split(",").map(Number); v = q.slice(0, 3); if(q.length > 3) al = q[3]; } }
+    if(!v) return s;
+    if((v[0] + v[1] + v[2]) / 3 > 200) v = v.map((x) => Math.round(x * .88));
+    return "rgba(" + v.join(",") + "," + Math.min(al, aMax) + ")";
+}
 // スピード線：a＝0〜1（つよさ）、tint＝せんの いろ
 export function speedLines(R, a, tint){
     const d = R && R.h && R.h.dfx; if(!d) return; a = Math.max(0, Math.min(1, a));
-    d.sl.style.opacity = String(a < .02 ? 0 : a); if(tint) d.sl.style.setProperty("--slc", tint);
+    d.sl.style.opacity = String(a < .02 ? 0 : a); if(tint) d.sl.style.setProperty("--slc", veil(tint, .45));
 }
 // みずの カベ（ドーン！と たかい しぶきが がめんを おおって ながれ おちる）
 export function waveWall(R, color, soft){
     const d = R && R.h && R.h.dfx; if(!d) return;
     d.wv.classList.toggle("soft", !!soft);   // soft＝まっしろ・まっくろに ならない やさしい みずのカベ（バードスプラッシュ用）
-    if(color) d.wv.style.setProperty("--wvc", color);
+    if(color) d.wv.style.setProperty("--wvc", soft ? veil(color, .34) : color);   // 2026-12-23：soft は いつも すける（ふきつけで 画面が まっしろに ならない）
     d.wv.style.animation = "none"; void d.wv.offsetWidth; d.wv.style.animation = "dfwave 1.9s cubic-bezier(.2,.8,.3,1) both";
     d.rg.style.animation = "none"; void d.rg.offsetWidth; d.rg.style.animation = "dfring 1.1s ease-out both"; d.rg.style.opacity = "1";
 }
@@ -70,20 +79,14 @@ export function confetti(R, emojis, n, mode){
 const FACES = [["😱", "🤣"], ["😭", "😆"], ["🥶", "😝"], ["🤪", "😵"], ["😤", "😂"], ["🫨", "😎"], ["🙀", "🥳"], ["😮", "🤩"]];
 const BGS = ["#ffe9a8", "#cfeaff", "#ffd3e2", "#d9ffd0", "#e6d8ff"];
 // オンライド写真：パシャッ！ → しゃしんが ぽんっと でる（hold びょうごに すっと きえる）
-//   opt：{title, sub, seed, hold, flash(color)}  flashFn は よびだしがわの fxFlash を わたす（なくても ok）
+//   opt：{title, sub, seed, hold, faces, bg, sfx}
 export function dropPhoto(R, opt){
     const d = R && R.h && R.h.dfx; if(!d) return; opt = opt || {};
     const seed = opt.seed | 0, f = opt.faces || FACES[seed % FACES.length], bg = opt.bg || BGS[seed % BGS.length];
-    // 1) しゃったーの まくが しまって、2) ストロボが ちかちかっと ひかり、3) ほしの ひかりが ひろがる、4) しゃしんが どーんと まんなかに でて、すみへ とぶ
-    const soft = !!opt.soft;   // soft＝まっくろ（シャッター）・まっしろ（ストロボ）の ぜんめんを 出さない（バードスプラッシュ用。2026-12-11）
-    if(!soft) for(const e of [d.ir1, d.ir2]){ e.style.animation = "none"; void e.offsetWidth; e.style.animation = "dfiris .5s ease-in-out both"; }
+    // 1) しゃしんの わくと わっかが ひろがる、2) しゃしんが どーんと まんなかに でて、すみへ とぶ
+    // 2026-12-23：黒い シャッター・白い ストロボ・3れんの 白フラッシュ・ほしの ひかりは、どの アトラクションでも 出さない（点滅・暗転は 禁止）。シャッター音は そのまま
     d.vf.style.animation = "none"; void d.vf.offsetWidth; d.vf.style.animation = "dfvf .9s ease-out both";
-    if(!soft){
-        d.sb.style.animation = "none"; void d.sb.offsetWidth; d.sb.style.animation = "dfstrobe .9s linear both"; d.sb.style.opacity = "1";
-        d.st.style.animation = "none"; void d.st.offsetWidth; d.st.style.animation = "dfstar 1.1s ease-out both";
-    }
     d.rg.style.animation = "none"; void d.rg.offsetWidth; d.rg.style.animation = "dfring 1.0s ease-out both"; d.rg.style.opacity = "1";
-    if(opt.flashFn && !soft){ opt.flashFn(1, "#ffffff"); setTimeout(() => { try{ opt.flashFn(.9, "#fffbe0"); }catch(_e){} }, 170); setTimeout(() => { try{ opt.flashFn(.8, "#ffffff"); }catch(_e){} }, 360); }
     if(opt.sfx){ opt.sfx(); setTimeout(() => { try{ opt.sfx(); }catch(_e){} }, 190); }
     const fs = "font-size:clamp(40px,12vw,76px);line-height:1;display:inline-block;margin:0 .05em;";
     d.dp.innerHTML = "<div style='background:" + bg + ";border-radius:4px;padding:12px 3px 7px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)'>" +

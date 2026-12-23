@@ -22,6 +22,7 @@ import {PAT, buildTM, yAtPlan, floorOfY, fallVmax, doorOpenAt, flapState, musicD
 import {drawFx} from "./df-x-tower-fx.js";
 import {ZONES, ATTRACTIONS} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
+import {QS_LINES} from "./df-qth-lines.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 
 export const TW_NAME = "スターゲイザー・スカイフォール";
@@ -41,8 +42,9 @@ ZONES.tower_lobby = {fog: [.12, .07, .12], near: 16, far: 52, amb: [.85, .74, .6
 ZONES.tower_cur = {fog: [.6, .84, 1], near: 90, far: 360, amb: [.66, .7, .82], light: [.4, .9, .4]};
 
 // ---- せりふ（df-x-thrill-lines.js の tw_*）----
-const LINE = (k) => TL[k] || ["nar", "", 3];
-const ALL = ["tw_00", "tw_01", "tw_02", "tw_03", "tw_04", "tw_05", "tw_06", "tw_10", "tw_11", "tw_12", "tw_13", "tw_14", "tw_15", "tw_20", "tw_21", "tw_22", "tw_23", "tw_30", "tw_31"];
+// qs_drop_N：もとは 待ち列の 舞台ショーの せりふ。2026-12-23 から ロビーの プレーショー 1本に まとめた
+const LINE = (k) => { const m = /^qs_drop_(\d)$/.exec(k); if(m){ const l = QS_LINES.drop.lines[+m[1] - 1]; return [l[2], l[3], l[4]]; } return TL[k] || ["nar", "", 3]; };
+const ALL = ["qs_drop_3", "qs_drop_4", "qs_drop_5", "qs_drop_6", "qs_drop_7", "tw_00", "tw_01", "tw_02", "tw_03", "tw_04", "tw_05", "tw_06", "tw_10", "tw_11", "tw_12", "tw_13", "tw_14", "tw_15", "tw_20", "tw_21", "tw_22", "tw_23", "tw_30", "tw_31"];
 
 // ---- きせつ（はる・なつ・あき・ふゆ）：ロビーの かざり・ふってくる もの・まどの そと・しゃしんの わく ----
 export const SEA = {
@@ -74,7 +76,7 @@ const rs = (s) => { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; 
 // ===================================================================================
 export function buildTower(K){
     decorModels(K);
-    const {box: box0, cyl, sph} = K.h, M = (n, blend) => { const m = K.h.model("tw_" + n); if(blend){ m.blend = true; m.tint = [1, 1, 1, .9]; } return m.prims; };
+    const {box: box0, cyl, sph} = K.h, M = (n, blend, self) => { const m = K.h.model("tw_" + n); if(blend){ m.blend = true; m.tint = [1, 1, 1, .9]; } if(self) m.self = true; return m.prims; };
     // ボックスは「そこの まんなか」が げんてんなので、 ちゅうしんの いちで かける ように する
     const B = (P, x, y, z, w, h, d, c, ry, rx, rz) => { ry = ry || 0; rx = rx || 0; rz = rz || 0; let vx = 0, vy = h / 2, vz = 0, t = vx * cs(rz) - vy * sn(rz); vy = vx * sn(rz) + vy * cs(rz); vx = t; t = vy * cs(rx) - vz * sn(rx); vz = vy * sn(rx) + vz * cs(rx); vy = t; t = vx * cs(ry) + vz * sn(ry); vz = -vx * sn(ry) + vz * cs(ry); vx = t; box0(P, x - vx, y - vy, z - vz, w, h, d, c, ry, rx, rz); };
     // ロビー（x：-9〜13 ／ z：-11〜11 ／ たかさ 7.5）。カメラは (0,1.55,0) から +x（はぐるまの かべ）を みる
@@ -82,8 +84,10 @@ export function buildTower(K){
         for(let i = -5; i <= 5; i++) for(let j = -5; j <= 5; j++) B(P, 2 + i * 2, -.1, j * 2, 2, .2, 2, (i + j) & 1 ? "#1c1830" : "#ece4d0");
         B(P, 2, .03, 0, 22, .06, 3.4, "#8a1030"); for(const s of [-1, 1]) B(P, 2, .07, s * 1.75, 22, .05, .12, "#e8c050");
         B(P, 13.25, 3.75, 0, .5, 7.5, 22.5, "#2a1f3a");
-        B(P, -9.25, 3.75, -6.375, .5, 7.5, 9.75, "#2a1f3a"); B(P, -9.25, 3.75, 6.375, .5, 7.5, 9.75, "#2a1f3a"); B(P, -9.25, 3.4, 0, .5, 4.1, 3.0, "#2a1f3a");   // 西の かべ：まちれつの ホールから つづく とびらの ところは あけた（2026-12-21）
-        for(const s of [-1, 1]) B(P, 2, 3.75, s * 11.25, 22.5, 7.5, .5, "#2a1f3a");
+        B(P, -9.25, 3.75, -6.375, .5, 7.5, 9.75, "#2a1f3a"); B(P, -9.25, 3.75, 6.375, .5, 7.5, 9.75, "#2a1f3a"); B(P, -9.25, 5.45, 0, .5, 4.1, 3.0, "#2a1f3a");   // 西の かべ：まちれつの ホールから つづく とびらの ところは あけた（2026-12-21）。上の かべは 高さ 3.4〜7.5（2026-12-23：目の 高さまで 下がっていて、かべを 通りぬけていた）
+        B(P, 2, 3.75, -11.25, 22.5, 7.5, .5, "#2a1f3a");
+        // 北の かべは エレベーターの ところを あける（2026-12-23：かべが かごの 奥の かべより 手前に あって、乗りこむと 目の前が まっくらに 見えた）
+        B(P, -5.725, 3.75, 11.25, 7.05, 7.5, .5, "#2a1f3a"); B(P, 7.725, 3.75, 11.25, 11.05, 7.5, .5, "#2a1f3a"); B(P, 0, 5.3, 11.25, 4.4, 4.4, .5, "#2a1f3a");
         B(P, 2, 7.75, 0, 22.5, .5, 22.5, "#1a1428");
         for(let z = -10; z <= 10; z += 2.5){ B(P, 12.9, 1.3, z, .2, 2.2, 2.1, "#4a2438"); B(P, 12.78, 1.3, z, .06, 1.9, 1.8, "#6a3050"); B(P, 12.78, 2.5, z, .08, .12, 2.3, "#e8c050"); }
         for(let x = -8; x <= 12; x += 4){ B(P, x, 7.42, 0, .2, .16, 22, "#c8a040"); } for(let z = -10; z <= 10; z += 4) B(P, 2, 7.42, z, 22, .16, .2, "#c8a040");
@@ -108,7 +112,7 @@ export function buildTower(K){
     { const P = M("face"); B(P, -.04, 0, 0, .08, 2.2, 2.2, "#0c0c18"); const m = 36; for(let i = 0; i < m; i++){ const a = i / m * TAU; B(P, 0, cs(a) * 1.1, sn(a) * 1.1, .14, .16, TAU * 1.1 / m * 1.15, "#e8c050", 0, a, 0); } for(let i = 0; i < 12; i++){ const a = i / 12 * TAU; B(P, .02, cs(a) * .92, sn(a) * .92, .1, .2, .08, "#fff0a0", 0, a, 0); } sph(P, .05, 0, 0, .09, "#fff0a0", 1, 6); }
     { const P = M("hand"); B(P, 0, .5, 0, .07, 1, .09, "#f0e0a0"); B(P, 0, -.12, 0, .07, .24, .14, "#f0e0a0"); }
     // エレベーターの かご（ちゅうしんに カメラ。ドアは +z ほうこう）
-    { const P = M("cabin"); const W = 1.7, D = 1.95, Ht = 2.9;
+    { const P = M("cabin", false, true); const W = 1.7, D = 1.95, Ht = 2.9;
         B(P, 0, -.08, 0, W * 2 + 1, .16, D * 2, "#7a1a30"); B(P, 0, .01, 0, W * 2 - .5, .03, D * 2 - .5, "#b02a48"); B(P, 0, .02, 0, W * 2 - .2, .02, .12, "#e8c050");
         for(const s of [-1, 1]){ B(P, s * (W + .25), Ht / 2, 0, .5, Ht, D * 2, "#3a2218"); B(P, s * (W - .02), 1.5, 0, .05, 1.9, D * 2 - .6, "#5a3424"); B(P, s * (W - .04), 1.0, 0, .08, .08, D * 2 - .5, "#e8c050"); B(P, s * (W - .04), 2.15, 0, .06, .1, D * 2 - .5, "#e8c050"); }
         B(P, 0, Ht / 2, -D - .1, W * 2 + 1, Ht, .3, "#3a2218"); B(P, 0, 1.5, -D + .06, W * 2 - .4, 1.9, .05, "#5a3424"); B(P, 0, 1.05, -D + .02, W * 2 - .4, .09, .08, "#e8c050");
@@ -116,7 +120,12 @@ export function buildTower(K){
         B(P, 0, Ht - .22, D - .12, W * 2, .38, .24, "#1a1220"); for(let i = 0; i < 9; i++) B(P, (i - 4) * .3, Ht - .22, D - .22, .14, .12, .05, i === 4 ? "#ff5a5a" : "#6a5a3a");
         B(P, W - .12, 1.2, D - .6, .12, .9, .3, "#c8a030"); for(let i = 0; i < 4; i++) sph(P, W - .2, .9 + i * .2, D - .6, .05, i === 3 ? "#ff6a6a" : "#fff0a0", 1, 5);
         for(const s of [-1, 1]){ B(P, s * (W + .1), Ht / 2, D, .5, Ht, .4, "#e8c050"); } B(P, 0, Ht + .02, D, W * 2 + .6, .3, .4, "#e8c050"); }
-    { const P = M("door"); B(P, 0, 1.4, 0, 1.75, 2.8, .12, "#3a2218"); B(P, 0, 1.4, .07, 1.5, 2.55, .04, "#5a3424"); B(P, 0, 1.4, .1, 1.2, 2.2, .03, "#c8a030"); B(P, 0, 1.4, .115, 1.1, 2.1, .03, "#3a2218"); B(P, 0, 2.2, .135, .5, .5, .03, "#e8c050"); for(const s of [-1, 1]) B(P, s * .8, 1.4, .1, .06, 2.7, .08, "#e8c050"); }
+    { const P = M("door", false, true); B(P, 0, 1.4, 0, 1.75, 2.8, .12, "#3a2218"); B(P, 0, 1.4, .07, 1.5, 2.55, .04, "#5a3424"); B(P, 0, 1.4, .1, 1.2, 2.2, .03, "#c8a030"); B(P, 0, 1.4, .115, 1.1, 2.1, .03, "#3a2218"); B(P, 0, 2.2, .135, .5, .5, .03, "#e8c050"); for(const s of [-1, 1]) B(P, s * .8, 1.4, .1, .06, 2.7, .08, "#e8c050"); }
+    // ルルナの 台座と ルルナ（ロビー用：ひもなし）
+    { const P = M("luna_stand"); cyl(P, 0, 0, 0, .46, .5, .2, "#ffd24a", 14); cyl(P, 0, .2, 0, .2, .26, 1.7, "#6a76b0", 12); cyl(P, 0, 1.9, 0, .5, .5, .12, "#ffd24a", 14); }
+    { const P = M("luna_lobby"); cyl(P, 0, 0, 0, .1, .46, .95, "#ffd24a", 10); sph(P, 0, 1.2, 0, .36, "#ffe27a", 1, 10);
+        for(let i = 0; i < 5; i++){ const a = i * TAU / 5; B(P, Math.sin(a) * .5, 1.2 + Math.cos(a) * .5 - .17, 0, .14, .34, .14, "#ffd24a", 0, 0, -a); }
+        sph(P, -.12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(P, .12, 1.24, .3, .05, "#2a1a4a", 1, 5); sph(P, 0, .55, .38, .12, "#7affd8", 1, 6); }
     // ルルナ：プレーショーで きえた きんいろの おまもり（のりものの なかの てんじょうに ひもで つるして ある）
     { const P = M("luna"); cyl(P, 0, 1.7, 0, .02, .02, 1.6, "#d8d0b0", 5); cyl(P, 0, 0, 0, .1, .46, .95, "#ffd24a", 10); sph(P, 0, 1.2, 0, .36, "#ffe27a", 1, 10);
         for(let i = 0; i < 5; i++){ const a = i * TAU / 5; B(P, Math.sin(a) * .5, 1.2 + Math.cos(a) * .5 - .17, 0, .14, .34, .14, "#ffd24a", 0, 0, -a); }
@@ -197,19 +206,23 @@ function turnGear(g, R){
     R.turns++; R.tw.turns = R.turns; R.canTurn = false; R.gTgt += PI / 2; R.gV += 7; R.hand += 1; R.light = 1; R.shk = Math.max(R.shk, .5);
     g.sfx("clack"); g.sfx("door"); g.sfx("sparkle"); fxFlash(.38, "#ffe9a0"); fxBoom(R.turns === 1 ? "ガチャン！" : "ゴゴゴゴ…！", 1.2);
     R.rings.push({t: g.t}); confetti(R, ["✨", "⭐", "🎊", "✨"], 26, "burst");
-    if(R.turns === 1){ R.vq = ["tw_03", "tw_05"]; R.F.story = R.t;   /* 2026-12-20：プレーショーを 1分30秒に（ナレーションを ぎゅっと みじかく） */ }
-    else if(R.turns === 2){ R.vq = ["tw_06"]; g.sfx("bell"); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 360); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 760); }
+    if(R.turns === 1){ R.vq = ["qs_drop_4", "qs_drop_5", "qs_drop_6", "tw_05"]; }   /* 2026-12-23：ルルナが 浮かんで きえる → てっぺんの 星（1本に まとめた） */
+    else if(R.turns === 2){ R.vq = ["qs_drop_7"]; g.sfx("bell"); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 360); setTimeout(() => { try{ g.sfx("bell"); }catch(_e){} }, 760); }
 }
 function walkToCar(R, T){ R.tw0 = T; R.ph = "walk"; R.tw.ph = "walk"; if(R.h && R.h.skip) R.h.skip.style.display = "none"; }
 function lobbyStep(g, R, a, dt, T, press){
     // ---- はぐるまの かいてん（ばねで ぐるっと）----
     R.gV += (R.gTgt - R.gA) * 26 * dt; R.gV *= Math.pow(.0009, dt); R.gA += R.gV * dt;
     // ---- ナレーションを とばす（時短チケット）：声を とめて、エレベーターへ あるく（2026-12-23：ワープしない）----
-    if(R.skipReq && R.ph === "lobby"){ R.skipReq = false; stopVoices(R); capHide(); R.turns = 2; R.tw.turns = 2; R.canTurn = false; R.vq = []; R.F.s0 = R.F.s1 = 1; g.sfx("door"); fxFlash(.3, "#ffe9a0"); walkToCar(R, T); }
+    if(R.skipReq && R.ph === "lobby"){ R.skipReq = false; stopVoices(R); capHide(); R.turns = 2; R.tw.turns = 2; R.canTurn = false; R.vq = []; R.F.s0 = R.F.s1 = 1; R.F.lunaGone = 1; g.sfx("door"); fxFlash(.3, "#ffe9a0"); walkToCar(R, T); }
     // ---- ナレーション ----
     if(!R.F.s0 && T >= 1.2){ R.F.s0 = 1; say(g, R, "tw_00"); }
-    if(R.F.s0 && !R.F.s1 && T > R.tl + .4 && laneIdle()){ R.F.s1 = 1; say(g, R, "tw_01"); R.canTurn = true; R.canT = T; g.sfx("bell"); }
-    if(R.vq.length && T > R.tl + .35 && laneIdle()){ const k = R.vq.shift(); say(g, R, k); if(k === "tw_05"){ R.canTurn = true; R.canT = T; g.sfx("bell"); } if(k === "tw_06") walkToCar(R, T); }
+    if(R.F.s0 && !R.F.s1 && T > R.tl + .4 && laneIdle()){ R.F.s1 = 1; R.vq = ["qs_drop_3", "tw_01"]; }
+    if(R.vq.length && T > R.tl + .35 && laneIdle()){ const k = R.vq.shift(); say(g, R, k);
+        if(k === "tw_01" || k === "tw_05"){ R.canTurn = true; R.canT = T; g.sfx("bell"); }
+        if(k === "qs_drop_5") R.F.lv = g.t;
+        if(k === "qs_drop_6") R.F.lstar = g.t;
+        if(k === "qs_drop_7") walkToCar(R, T); }
     if(R.canTurn && R.turns < 2 && (press || R.auto || T - R.canT > 7.5)) turnGear(g, R);
     // ---- いろいろな こうか ----
     const w = R.tw0 >= 0 ? T - R.tw0 : -1;
@@ -220,10 +233,7 @@ function lobbyStep(g, R, a, dt, T, press){
         if(w >= 6.3 && laneIdle()){ startCar(g, R, a); return; }
         if(w >= 12) startCar(g, R, a);
     }
-    if(R.F.story && T - R.F.story < 3 && Math.random() < dt * 6) R.flick = .6;     // はなしの さいしょは あかりが ちらつく
-    // まくの ふぇーど
-    const b = Math.max(0, R.flick * .5);   // 2026-12-23：エレベーターへ あるく ときも まっくらに しない（とびらが しまった かごの 中の けしきの まま 出発する）
-    R.h.blk.style.opacity = String(b);
+    R.h.blk.style.opacity = "0";   // 2026-12-23：はなしの さいしょに すこし くらく する 演出は やめた（一瞬 暗くなる 演出は 不要）
 }
 // ---- えんしゅつ（cue）：てっぺんの ショーと らっかの あいだの ひかり ----
 const THCOL = {storm: "#dfe8ff", calm: "#e8f0ff", blackout: "#e8d8ff", aurora: "#b8ffe8", rainbow: "#ffd8f0", gold: "#ffe27a", comet: "#cfe0ff", fireworks: "#ffe9b0", lantern: "#ffd8a0", glitter: "#fff0c0", xsnow: "#e8f4ff", xstar: "#fff0b0", xgift: "#ffd0d8", xsleigh: "#d8ffe0", xbells: "#fff0a0", xlights: "#ffd8e8"};
@@ -263,7 +273,7 @@ function evStart(g, R, q, i){
         R.shk = Math.max(R.shk, .3 + .12 * (n % 3)); R.light = Math.max(R.light, .7);
         fxFlash(.1 + .06 * (n % 3), ["#ffe0f0", "#e0f4ff", "#fff2c0"][n % 3]);
         for(let j = 0; j < 2; j++) R.fw.push({t: g.t, az: (Math.random() - .5) * 2.4, el: .1 + Math.random() * .55, c: C6[(n + j * 2) % 6], rad: 110 + Math.random() * 70});
-        if(n % 2 === 0) fxBoom(pk(BOOM_STEP) + (span >= 5 ? "  ＋" + Math.round(span) + "かい" : ""), .7);
+        if(n % 2 === 0) fxBoom(pk(BOOM_STEP) + (span >= 5 ? "  ＋" + Math.round(span) + "階" : ""), .7);
         if(n % 3 === 2) confetti(R, R.xmas ? ["🎄", "⭐", "🎁"] : (FC[R.per] || ["✨", "⭐", "🌟", "💫"]), 9, "burst");
     }
     else if(q.k === "jolt"){ g.sfx("crash"); R.shk = Math.max(R.shk, 1); fxFlash(.4, "#ffffff"); fxBoom("ガクン！", .9); R.flick = Math.max(R.flick, .5); }
@@ -298,7 +308,7 @@ function carStep(g, R, a, dt, T){
     // ---- とちゅうの ストップ（レベルの ちらちら）----
     TM.stops.forEach((q, i) => {
         at(q.t0, "s" + i, () => { g.sfx("bell"); g.sfx("door"); R.shk = .6; });
-        at(q.t0 + .3, "sb" + i, () => { R.flick = 1; fxBoom("🛗 " + q.f + "かい… ?", 1.4); g.ui.toast("🛗 レベル " + q.f + "：" + (i === 0 ? P.n : "また とまったよ"), 2600); });
+        at(q.t0 + .3, "sb" + i, () => { R.flick = 1; fxBoom("🛗 " + q.f + "階…？", 1.4); g.ui.toast("🛗 レベル " + q.f + "：" + (i === 0 ? P.n : "また とまったよ"), 2600); });
         at(q.t0 + 2.2, "sc" + i, () => { g.sfx("door"); fxFlash(.3, "#ffe9a0"); });
         at(q.t1, "sg" + i, () => { g.sfx("door"); g.sfx("rumble"); R.shk = .5; });
     });
@@ -309,7 +319,7 @@ function carStep(g, R, a, dt, T){
         at(q.t, "e" + i, () => evStart(g, R, q, i));
         if(q.k === "rush" && Math.abs(q.b - q.a) >= 35) at(q.t1 - .05, "ea" + i, () => evArrive(g, R, q, i));
     });
-    at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100回！ てっぺん！", 1.8); });
+    at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100階！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
     at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : (GREET[R.per] || "⚡ ")) + P.n, 3000); });
     if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
@@ -336,10 +346,10 @@ function carStep(g, R, a, dt, T){
     TM.drops.forEach((dd, i) => at(dd.t, "d" + i, () => { g.sfx("drop"); g.sfx("crash"); R.shk = 1.2; fxFlash(.5, "#ffffff"); fxBoom(i % 2 ? "ガクン！！" : "ガクン！", 1.0); }));
     at(TM.shout, "v30", () => { say(g, R, "tw_30"); });
     at(TM.fall - .6, "wk", () => { g.sfx("alarm"); R.flick = 1; });
-    at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("100回から 1回へ！！", 1.8); });
+    at(TM.fall, "fl", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("100階から 1階へ！！", 1.8); });
     at(TM.fall + .25, "v13", () => say(g, R, "tw_13", {pri: 0}));
     if(TM.hang){
-        at(TM.hangT0, "hg", () => { g.sfx("crash"); g.sfx("alarm"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom(TM.hang + "かいで ガクン！ ひっかかった！？", 1.6); });
+        at(TM.hangT0, "hg", () => { g.sfx("crash"); g.sfx("alarm"); R.shk = 1.4; fxFlash(.6, "#ffffff"); fxBoom(TM.hang + "階で ガクン！ ひっかかった！？", 1.6); });
         at(TM.fall2 - .7, "hg2", () => { g.sfx("alarm"); R.flick = 1; });
         at(TM.fall2, "hg3", () => { g.sfx("drop"); g.sfx("whoosh"); R.shk = .8; fxBoom("ふたたび らっか！！", 1.6); });
     }
@@ -367,14 +377,13 @@ function carStep(g, R, a, dt, T){
     const vy = (yAt(E + .04, a, P) - yAt(E - .04, a, P)) / .08, k = clamp(-vy / (fallSpeed(a, P) * .85), 0, 1), kup = clamp(vy / 9, 0, 1), kdn = clamp(-vy / 14, 0, 1);
     speedLines(R, Math.max(k, kup * .6, kdn * .8), k > .1 || kdn > .2 ? "rgba(255,255,255,.75)" : "rgba(255,226,150,.6)");
     if(E > TM.rise1 && E < TM.warn && (E * 2 | 0) !== F.rb){ F.rb = E * 2 | 0; if((E * 2 | 0) % 8 === 0) g.sfx("rumble"); }
-    // ---- まくの ふぇーど・ちらつき ----
-    let b = E < .9 ? 1 - E / .9 : 0;
+    // ---- まくの くらさ ----
+    // 2026-12-23：黒い ちかちか（1びょうに なんかいも まっくら）・まっくら（R.blackUntil）・はじめの 暗転は すべて やめた。くらく なる 場面も ゆっくり すこしだけ（けしきは いつも 見える）
     const inStop = TM.stops.some((q) => E > q.t0 + .2 && E < q.t0 + 2.8);
-    const fk = inStop ? .8 : (E > TM.warn && E < TM.close + 1.2) ? .75 : (E > TM.fall - .7 && E < TM.fall) ? 1 : (TM.hang && E > TM.fall2 - .7 && E < TM.fall2) ? 1 : 0;
-    if(fk > 0) b = Math.max(b, Math.abs(sn(E * 19 + sn(E * 7) * 3)) > .62 ? fk : 0);
-    if(R.flick > 0) b = Math.max(b, Math.random() < .5 ? R.flick * .8 : 0);
-    if(R.blackUntil && E < R.blackUntil) b = 1;   // まっくら
-    R.h.blk.style.opacity = String(b);
+    const low = inStop || (E > TM.warn && E < TM.close + 1.2) || (E > TM.fall - .7 && E < TM.fall) || (TM.hang && E > TM.fall2 - .7 && E < TM.fall2);
+    const want = R.blackUntil && E < R.blackUntil ? .3 : low ? .16 : 0;
+    R.dim = (R.dim || 0) + clamp(want - (R.dim || 0), -dt * .5, dt * .5);
+    R.h.blk.style.opacity = R.dim < .005 ? "0" : R.dim.toFixed(3);
     if(E >= TM.end){ R.done = true; R.doneT = T; dropReset(R); }
 }
 
@@ -384,7 +393,7 @@ function hudTick(g, R, a){
     if(R.ph === "car"){
         const E = R.E, y = yAt(E, a, R.P), fl = floorOf(y, a), left = Math.max(0, Math.ceil(TM.end - E)), mm = Math.floor(left / 60), ss = ("0" + (left % 60)).slice(-2);
         const falling = E >= TM.fall - .1 && E < TM.landStart + 1, vyH = (yAt(E + .06, a, R.P) - yAt(E - .06, a, R.P)) / .12 / ((a.H - a.y0) / 99);
-        R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "かい／100" + (fl >= 100 && E >= TM.top && E < TM.lkEnd ? " ★てっぺん" : falling || vyH < -6 ? " ↓" : vyH > 6 ? " ↑" : "") + "　⏱ " + mm + ":" + ss + "</span>";
+        R.h.fl.innerHTML = "<span class='xpill' style='border:2px solid #ff6a5a;color:#ff9a8a;letter-spacing:.1em'>🛗 " + fl + "階／100" + (fl >= 100 && E >= TM.top && E < TM.lkEnd ? " ★てっぺん" : falling || vyH < -6 ? " ↓" : vyH > 6 ? " ↑" : "") + "　⏱ " + mm + ":" + ss + "</span>";
         R.h.hint.innerHTML = E > TM.drops[0].t - .5 && E < TM.rest ? "<span class='xpill'>しっかり つかまって…！</span>" : E > TM.open && E < TM.lkEnd ? "<span class='xpill'>まわりを みわたしてみよう（指で みまわせる）</span>" : "";
     } else {
         R.h.fl.innerHTML = "<span class='xpill'>" + (R.turns >= 2 ? "⚙️⚙️" : R.turns === 1 ? "⚙️▫️" : "▫️▫️") + "</span>";
@@ -425,8 +434,8 @@ function carDyn(D, px, py, pz, yaw, open, S, flick, g){
     mdl(D, "tw_cabin", px, py, pz, yaw, 1);
     const c = Math.cos(yaw), s = Math.sin(yaw);
     for(const sg of [-1, 1]){ const lx = sg * (.875 + open * 1.0), lz = 1.9; D.push({m: "tw_door", x: px + lx * c + lz * s, y: py, z: pz - lx * s + lz * c, yaw: yaw + PI, sx: 1, sy: 1, sz: 1}); }
-    const la = flick ? .25 : 1, col = S.lamp;
-    glow(D, [px, py + 2.7, pz], 3.2, col, .75 * la, 3.2); glow(D, [px, py + 2.4, pz], 6, col, .22 * la, 4);
+    const la = 1 - .35 * Math.min(1, flick || 0), col = S.lamp;   // 2026-12-23：かごの あかりは ぱっと きえず、なめらかに すこし よわく なる
+    glow(D, [px, py + 2.75, pz], 1.8, col, .5 * la, 1.4); glow(D, [px, py + 2.4, pz], 3.6, col, .08 * la, 2.4);   // 2026-12-23：てんじょうの かすみを 小さく（真下に 来たとき きゅうに 暗く 見えないように）
     for(const sg of [-1, 1]){ const lx = sg * 1.5, lz = -.4; glow(D, [px + lx * c + lz * s, py + 1.6, pz - lx * s + lz * c], 1.1, mix3(col, [1, .8, .4], .5), .5 * la, 1.4); }
 }
 
@@ -457,6 +466,20 @@ function lobbyScene(g, R, D){
     glow(D, [X + 3.3, 1.5, Z], 2.8, [1, .85, .4], .28 + R.light * .5, 2.8);
     const GR = [[3.2, -3.8, 3.7, "tw_gearG", .5], [2.4, 1.2, 2.7, "tw_gearB", -.67], [1.5, 3.2, 5.7, "tw_gearS", 1.1], [2.0, -6.2, 5.8, "tw_gearB", -.8], [1.1, 6.6, 1.3, "tw_gearG", -1.3], [1.7, -.8, 6.2, "tw_gearS", -.45]];
     for(const [rad, z, y, m, k] of GR) D.push({m, x: X + 12.1, y, z: Z + z, yaw: 0, rx: A * k + (k > 0 ? 0 : .2), sx: rad, sy: rad, sz: rad});
+    // ---- ルルナ（台座の 上）：光る → 浮かんで 回る → きえる → てっぺんの 星（2026-12-23）----
+    { const lx = X + 4.75, lz = Z + 1.9, sm = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+        mdl(D, "tw_luna_stand", lx, 0, lz, 0, 1);
+        const u = R.F.lv ? T - R.F.lv : -1;
+        if(!R.F.lunaGone && u < 3.4){ const k = u < 0 ? 0 : sm(u / 3.0), y = 2.02 + k * 1.3 + sn(T * 2.2) * .03 * (1 + k);
+            D.push({m: "tw_luna_lobby", x: lx, y, z: lz, yaw: -PI / 2 + (u < 0 ? sn(T * .8) * .25 : k * k * 14), sx: .82, sy: .82, sz: .82});
+            glow(D, [lx + .25, y + .7, lz], 1.9 + k * 1.6, [1, .9, .5], .5 + .25 * k + .06 * sn(T * 2), 1.9 + k * 1.6);
+            if(k > 0) for(let i = 0; i < 8; i++){ const a = T * (2 + k * 3) + i * .785, rr = .6 + k * .4; D.push({s: "star", x: lx + cs(a) * rr, y: y + .6 + sn(a * 1.3) * .3, z: lz + sn(a) * rr, w: .22, h: .22, c: [1, .95, .6], a: .4 + .5 * k}); } }
+        else if(!R.F.lunaGone && u < 6.4){ const v = u - 3.4;   // きえた あと：星の つぶが ゆっくり ひろがる（まぶしい ひかりは 出さない）
+            glow(D, [lx, 3.9, lz], 2.6, [1, .93, .75], .4 * Math.max(0, 1 - v / 1.2), 2.6);
+            for(let i = 0; i < 24; i++){ const a = i * 2.399, sp = .7 + (i % 5) * .3, rr = v * sp; D.push({s: "star", x: lx + cs(a) * rr, y: 3.7 + sn(a * 1.7) * rr * .6 + v * .9, z: lz + sn(a) * rr * .5, w: .26, h: .26, c: [1, .9, .55], a: Math.max(0, 1 - v / 3)}); } }
+        if(R.F.lstar){ const k = sm((T - R.F.lstar) / 2.2), pulse = .82 + .18 * sn(T * 2.4), sx = X + 9, sy = 6.7, sz = Z - 1.4;
+            glow(D, [sx, sy, sz], 1.6 + k * 1.6, [1, .95, .6], k * pulse, 1.6 + k * 1.6); D.push({s: "star", x: sx, y: sy, z: sz, w: .7 + k * .7, h: .7 + k * .7, c: [1, 1, .85], a: k}); }
+    }
     // ---- おおきな とけい ----
     const cy = 6.3, cz = 0, cr = 1.7, hr = (R.hand * PI / 3) * 1.0 + sn(T * 1.5) * .01;
     D.push({m: "tw_face", x: X + 12.55, y: cy, z: Z + cz, yaw: 0, rx: 0, sx: cr, sy: cr, sz: cr});
@@ -499,14 +522,14 @@ function lobbyScene(g, R, D){
     for(const q of R.rings){ const u = (T - q.t) / 1.4, rad = 1 + u * 7, n = 40; for(let i = 0; i < n; i++){ const a = i / n * TAU; glow(D, [X + 3.6, 1.5 + cs(a) * rad * .8, Z + sn(a) * rad], .7, i % 2 ? [1, .9, .5] : [1, 1, 1], .8 * (1 - u), .7); } }
     // ---- エレベーター（かべの おくに）----
     const w = R.tw0 >= 0 ? R.t - R.tw0 : -1, open = w < 0 ? 0 : ease((w - .5) / 1.3) * (1 - ease((w - 4.2) / 1.0));
-    carDyn(D, X, 0, Z + CAB_Z, PI, open, S, R.flick > .3, g);
+    carDyn(D, X, 0, Z + CAB_Z, PI, open, S, R.flick, g);
     void r;
 }
 
 function carScene(g, R, D){
     const a = R.a, T = g.t, E = R.E, y = yAt(E, a, R.P), S = SLOTS[R.slot], eye = [a.c[0], y + 1.38, a.c[1] + 4.4];
     TM = R.TM || TM; const open = doorOpen(E);   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）
-    carDyn(D, eye[0], y, eye[2], 0, open, S, R.flick > .3, g);
+    carDyn(D, eye[0], y, eye[2], 0, open, S, R.flick, g);
     lunaDyn(D, eye, y, E, T, R, S);
     sky(g, R, D, eye, S, T, E); seaOutside(D, eye, R, T);
     stormFx(g, R, D, eye, T, E);
