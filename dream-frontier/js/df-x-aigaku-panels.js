@@ -4,7 +4,7 @@
 //  虫・くもの巣のような もようは 使わない（プレイヤーは 虫が 苦手）。
 import {registerProp} from "./df-props.js";
 
-const FONT = '"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif';
+const FONT = '"Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif';
 const W = 640, H = 360;
 
 function base(x, accent, title, sub){
