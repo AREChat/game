@@ -10,7 +10,7 @@ import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrve
 import {waitMinutes, hasQueue, started as waitStarted, fmtWait} from "./df-wait.js";
 import {aheadDyn, pathPose} from "./df-ahead.js";
 import {yawOf, pitchOf} from "./df-path.js";
-import {navRoute} from "./df-nav.js";
+import {navRoute, gridRoute} from "./df-nav.js";
 import {pathOf} from "./df-world.js";
 import {coasterInit, coasterUpdate, coasterCamera, stageName} from "./df-ride.js";
 import {annTick, annEnd, annHas} from "./df-announce.js";
@@ -165,19 +165,23 @@ export class Game{
         if(on && this.entry){ this.finishEntry(true); this.x = 0; this.z = EZ(36); this.yaw = 0; this.ui.toast("🎫 自動：入園ずみに したよ", 2600); }
         A.on = on; A.tgt = null; A.wait = 1.0; A.t = 0; A.side = 0; A.stuck = 0; if(!on && this.ride && this.ride.xm) this.ride.auto = false;
         if(!on && A.certPending){ A.certPending = false; setTimeout(() => { this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()}); }, 1200); }   // とちゅうで とめたら、その場で しょうめいしょ
-        this.ui.toast(on ? "▶ 自動：瞬間移動で つぎつぎ アトラクションに のるよ。 うごかすと とまるよ（お金は いらないよ）" : "■ 自動を とめたよ", 3600);
+        this.ui.toast(on ? "▶ 自動：歩いて つぎつぎ アトラクションに のるよ。 うごかすと とまるよ（お金は いらないよ）" : "■ 自動を とめたよ", 3600);
         this.emit("auto", {on});
     }
     autoPick(){
         const A = this.auto, ok = SHOWN.filter((a) => a.board && a.kind !== "quest" && a.kind !== "show" && !closedOf(a));
-        const tp = this._tp; this._tp = null;   // 瞬間移動の 直後（まだ その 入口の ちかく）なら、えらんだ アトラクションを さいしょに
+        const tp = this._tp; this._tp = null; const skip = A.skip; A.skip = null;   // 瞬間移動の 直後（まだ その 入口の ちかく）なら、えらんだ アトラクションを さいしょに
         if(tp){ const t = ok.find((a) => a.id === tp); if(t && Math.hypot(t.board.x - this.x, t.board.z - this.z) < 12) return t; }
         if(A.certPending || (this.count() >= STAMPS.length && !this.sv.unl)) return {id: "__fountain", n: "ふんすい", fountain: true, board: {x: 0, z: 5.0, r: 1}};   // 全制覇：ふんすいで しょうめいしょ
-        const un = ok.filter((a) => !this.sv.stamps[a.id]);
+        const un = ok.filter((a) => !this.sv.stamps[a.id] && a.id !== skip);
         if(un.length){   // まだ スタンプが ない ところを、ちかい じゅんに
             let best = null, bd = 1e9; for(const a of un){ const d = Math.hypot(a.board.x - this.x, a.board.z - this.z); if(d < bd){ bd = d; best = a; } } return best;
         }
         const pool = ok.filter((a) => !(A.last && A.last.id === a.id)); return pool[Math.floor(Math.random() * pool.length)] || ok[0] || null;
+    }
+    // 自動で あるく 道すじ：こまかい ます目（かべ・池を よける）。 みつからない ときは みち（ROADS）の 道すじ
+    autoRoute(t){
+        const W = this.world, b = t.board; return gridRoute(this.x, this.z, b.x, b.z, W.solids, W.bounds, lakeIn) || navRoute(this.x, this.z, b.x, b.z, W.solids) || [[b.x, b.z]];
     }
     // 全制覇のあと：ふんすいの まえで しょうめいしょを もらって、しばらくして また じどうで のりはじめる
     autoCert(){
@@ -213,31 +217,31 @@ export class Game{
         if(!A.tgt){
             A.tgt = this.autoPick(); A.walkT = 0; A.stuck = 0; A.side = 0; A.lastChk = 0; A.lastPos = [this.x, this.z];
             if(!A.tgt){ this.setAuto(false); return inp; }
-            // 自動：あるかず、瞬間移動で つぎの アトラクションの いりぐちへ（2026-12-14）
-            if(A.tgt.fountain){ this.x = A.tgt.board.x; this.z = A.tgt.board.z; this.yaw = Math.atan2(-this.x, -this.z); this.ui.fade(); this.sfx("fan"); this.ui.toast("🌀 瞬間移動：ふんすいへ", 2200); A.wait = .8; return still; }
-            { const att = A.tgt; if(this.teleport(att.id)){ A.tgt = null; A.last = att; this.board(att); if(this.mode !== "ride") A.wait = 1.5; return still; } A.tgt = null; A.wait = 1.5; return still; }   // 瞬間移動したら、そのまま のる（のらずに また 瞬間移動する ループを ふせぐ）
-            A.route = navRoute(this.x, this.z, A.tgt.board.x, A.tgt.board.z, this.world && this.world.solids); A.ri = 0;   // みちに そって あるく（かべや 絵を すりぬけない）
-            this.ui.toast("🚶 次は「" + A.tgt.n + "」へ行くよ", 2600); return still;
+            // 2026-12-24：瞬間移動は しない。 みちに そって あるいて いく（指示「絶対に瞬間移動しないこと」）
+            A.route = this.autoRoute(A.tgt); A.ri = 0; A.redo = 0;
+            this.ui.toast("🚶 次は「" + A.tgt.n + "」へ 歩いて いくよ", 2600); return still;
         }
         const a = A.tgt, b = a.board, dx = b.x - this.x, dz = b.z - this.z, d = Math.hypot(dx, dz);
         if(a.fountain && Math.hypot(this.x, this.z) < 5.1){ this.autoCert(); return still; }
-        if(!a.fountain && d < Math.max(1.4, b.r * .55)){ A.tgt = null; A.last = a; this.board(a); if(this.mode !== "ride") A.wait = 1.5; return still; }   // 入口に ついたら のる
+        const atEnd = A.route && A.ri >= A.route.length - 1;
+        if(!a.fountain && (d < Math.max(1.4, b.r * .55) || (atEnd && d < b.r + 1.5 && Math.hypot(A.route[A.route.length - 1][0] - this.x, A.route[A.route.length - 1][1] - this.z) < 1.2))){ A.tgt = null; A.last = a; this.board(a); if(this.mode !== "ride") A.wait = 1.5; return still; }   // 入口に ついたら のる
         A.walkT += dt; A.lastChk += dt;
-        if(A.lastChk > .6){   // あるいても すすめない（かべ・たてもの）ときは、よこに よける。それでも だめなら ちかみち（瞬間移動）
+        if(A.lastChk > .6){   // あるいても すすめない（かべ・たてもの）ときは、よこに よける。それでも だめなら 道を さがしなおす
             const moved = Math.hypot(this.x - A.lastPos[0], this.z - A.lastPos[1]); A.lastChk = 0; A.lastPos = [this.x, this.z];
             if(moved < .6) A.stuck += .6; else { A.stuck = 0; if(!A.sideT || A.sideT <= 0) A.side = 0; }
             if(A.stuck >= 1.2 && !A.side){ A.side = (Math.random() < .5 ? 1 : -1) * 1.25; A.sideT = 1.8; }
         }
         if(A.side){ A.sideT -= dt; if(A.sideT <= 0) A.side = 0; }
-        if(A.stuck >= 6 || A.walkT > 90){
-            if(a.fountain){ this.x = b.x; this.z = b.z; this.ui.fade(); this.ui.toast("🌀 ちかみちで噴水の前へ", 1800); A.wait = .8; A.stuck = 0; A.walkT = 0; return still; }
-            A.tgt = null; A.last = a; this.x = b.x; this.z = b.z; this._tp = a.id; this.ui.fade(); this.ui.toast("🌀 ちかみちで 「" + a.n + "」の入口へ", 1800); A.wait = .8; return still;
+        if(A.stuck >= 4 && A.redo < 3){ A.redo++; A.stuck = 0; A.route = this.autoRoute(a); A.ri = 0; }   // すすめない ときは いまの ばしょから 道を さがしなおす
+        if(A.stuck >= 6 || A.walkT > 150){   // どうしても いけない ときは、その のりものを あとに まわして つぎへ（瞬間移動は しない）
+            A.tgt = null; A.last = a; A.skip = a.id; A.wait = .8; return still;
         }
         // みちあんない：つぎの ちゅうけいてんへ。ちかづいたら つぎへ（さいごは いりぐち）
         let wx = b.x, wz = b.z;
-        if(A.route && A.ri < A.route.length - 1){
-            while(A.ri < A.route.length - 1 && Math.hypot(A.route[A.ri][0] - this.x, A.route[A.ri][1] - this.z) < 1.6) A.ri++;
-            if(A.ri < A.route.length - 1){ wx = A.route[A.ri][0]; wz = A.route[A.ri][1]; }
+        if(A.route && A.route.length){
+            while(A.ri < A.route.length - 1 && Math.hypot(A.route[A.ri][0] - this.x, A.route[A.ri][1] - this.z) < 1.1) A.ri++;
+            wx = A.route[A.ri][0]; wz = A.route[A.ri][1];
+            if(atEnd){ wx = b.x; wz = b.z; }
         }
         const want = Math.atan2(wx - this.x, wz - this.z) + A.side; let diff = want - this.yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         this.yaw += clamp(diff, -3.2 * dt, 3.2 * dt);

@@ -86,3 +86,56 @@ function navRoute0(sx, sz, tx, tz){
     out.reverse(); out.push([tx, tz]);
     return out;
 }
+
+// ===== こまかい ます目の みちさがし（A*）：2026-12-24 =====
+//   自動プレイは 瞬間移動を やめて、かならず あるいて いく。 ます目（0.8m）で たてもの・かべ・池を よけ、みちの うえを 通りやすく する。
+const CELL = .8;
+let GRID = null;
+function makeGrid(solids, bounds, wet){
+    const x0 = bounds.x0, z0 = bounds.z0, nx = Math.ceil((bounds.x1 - x0) / CELL) + 1, nz = Math.ceil((bounds.z1 - z0) / CELL) + 1, N = nx * nz;
+    const block = new Uint8Array(N), cost = new Float32Array(N).fill(1.9);
+    const mark = (cx, cz, r, fn) => { const i0 = Math.max(0, Math.floor((cx - r - x0) / CELL)), i1 = Math.min(nx - 1, Math.ceil((cx + r - x0) / CELL)), j0 = Math.max(0, Math.floor((cz - r - z0) / CELL)), j1 = Math.min(nz - 1, Math.ceil((cz + r - z0) / CELL));
+        for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++){ if(Math.hypot(x0 + i * CELL - cx, z0 + j * CELL - cz) <= r) fn(j * nx + i); } };
+    for(const s of solids) mark(s.x, s.z, s.r + .48, (k) => { block[k] = 1; });
+    if(wet) for(let j = 0; j < nz; j++) for(let i = 0; i < nx; i++){ const x = x0 + i * CELL, z = z0 + j * CELL; if(wet(x - .45, z) || wet(x + .45, z) || wet(x, z - .45) || wet(x, z + .45)) block[j * nx + i] = 1; }
+    for(const [ax, az, bx, bz] of ROADS.map((r) => [r[0], r[1], r[2], r[3]]).concat(ROAD_LINKS.map((r) => [r[0], r[1], r[2], r[3]]))){ const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .7)); for(let t = 0; t <= n; t++) mark(ax + (bx - ax) * t / n, az + (bz - az) * t / n, 2.2, (k) => { cost[k] = 1; }); }
+    return {x0, z0, nx, nz, block, cost, solids, n: solids.length};
+}
+// (x,z) に いちばん ちかい 通れる ます（半径 max まで）
+function freeNear(g, x, z, max){
+    const ci = Math.round((x - g.x0) / CELL), cj = Math.round((z - g.z0) / CELL), R = Math.ceil(max / CELL); let best = -1, bd = 1e9;
+    for(let dj = -R; dj <= R; dj++) for(let di = -R; di <= R; di++){ const i = ci + di, j = cj + dj; if(i < 0 || j < 0 || i >= g.nx || j >= g.nz) continue; const k = j * g.nx + i; if(g.block[k]) continue; const d = Math.hypot(g.x0 + i * CELL - x, g.z0 + j * CELL - z); if(d < bd){ bd = d; best = k; } }
+    return best;
+}
+// まっすぐ いけるか（とちゅうの ますが すべて 通れて、もとの みちより 遠まわりの 地面に ならない）
+function clear(g, ax, az, bx, bz, maxCost){
+    const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / (CELL * .5)));
+    for(let t = 0; t <= n; t++){ const i = Math.round((ax + (bx - ax) * t / n - g.x0) / CELL), j = Math.round((az + (bz - az) * t / n - g.z0) / CELL); if(i < 0 || j < 0 || i >= g.nx || j >= g.nz) return false; const k = j * g.nx + i; if(g.block[k] || g.cost[k] > maxCost) return false; }
+    return true;
+}
+export function gridRoute(sx, sz, tx, tz, solids, bounds, wet){
+    if(!GRID || GRID.solids !== solids || GRID.n !== solids.length) GRID = makeGrid(solids, bounds, wet);
+    const g = GRID, S = freeNear(g, sx, sz, 6), T = freeNear(g, tx, tz, 9); if(S < 0 || T < 0) return null;
+    const nx = g.nx, N = nx * g.nz, G = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N);
+    const tx0 = T % nx, tz0 = (T / nx) | 0, H = (k) => { const dx = Math.abs(k % nx - tx0), dz = Math.abs(((k / nx) | 0) - tz0); return Math.max(dx, dz) + .4142 * Math.min(dx, dz); };
+    const hk = [], hv = [];   // ヒープ（いちばん 小さい ものを 先に）
+    const push = (k, v) => { let i = hk.length; hk.push(k); hv.push(v); while(i > 0){ const p = (i - 1) >> 1; if(hv[p] <= v) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
+    const pop = () => { const top = hk[0], k = hk.pop(), v = hv.pop(), n = hk.length; if(n){ let i = 0; for(;;){ let c = i * 2 + 1; if(c >= n) break; if(c + 1 < n && hv[c + 1] < hv[c]) c++; if(hv[c] >= v) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = k; hv[i] = v; } return top; };
+    G[S] = 0; push(S, H(S));
+    const DIR = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+    let found = false;
+    while(hk.length){
+        const u = pop(); if(shut[u]) continue; shut[u] = 1; if(u === T){ found = true; break; }
+        const ui = u % nx, uj = (u / nx) | 0;
+        for(const [di, dj, w] of DIR){ const i = ui + di, j = uj + dj; if(i < 0 || j < 0 || i >= nx || j >= g.nz) continue; const v = j * nx + i; if(g.block[v] || shut[v]) continue;
+            if(di && dj && (g.block[uj * nx + i] || g.block[j * nx + ui])) continue;   // かどを かすめない
+            const c = G[u] + w * (g.cost[u] + g.cost[v]) * .5; if(c < G[v]){ G[v] = c; from[v] = u; push(v, c + H(v)); } }
+    }
+    if(!found) return null;
+    const cells = []; for(let k = T; k >= 0; k = from[k]){ cells.push(k); if(k === S) break; } cells.reverse();
+    const P = cells.map((k) => [g.x0 + (k % nx) * CELL, g.z0 + ((k / nx) | 0) * CELL, g.cost[k]]);
+    const out = [[P[0][0], P[0][1]]];
+    for(let i = 0; i < P.length - 1; ){ let j = i + 1, mc = P[i][2]; for(let q = i + 1; q < P.length && q - i < 40; q++){ mc = Math.max(mc, P[q][2]); if(clear(g, P[i][0], P[i][1], P[q][0], P[q][1], mc)) j = q; } out.push([P[j][0], P[j][1]]); i = j; }
+    if(Math.hypot(tx - out[out.length - 1][0], tz - out[out.length - 1][1]) > .5 && clear(g, out[out.length - 1][0], out[out.length - 1][1], tx, tz, 9)) out.push([tx, tz]);
+    return out;
+}
