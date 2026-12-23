@@ -383,8 +383,15 @@ export class Game{
         // 2026-12-22：のりおわり／おりる ときに 画面を 濃紺に 暗くしない（0.8びょうの 暗転が 全アトラクションに のこっていた）。
         //  のりばの 中の きりかえ（_quiet）は 景色が つながって いるので そのまま。ほかは 直前の 景色を とかして つぎへ。
         const R0 = this.ride; if(!R0) return;
+        // 2026-12-23：つづきが「もとの ライドへ もどる」形（チーズ）。 川の おわり → トンネル → ゴールの ホームへ もどって、おりて 出口列。
+        if(ok && R0.a._ext && R0.back){
+            if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }
+            this.tb = null; this.resumeBack(R0.back); if(X.station) this.tb = {k: "out", t0: this.t}; return;
+        }
+        // トンネルの 中で「おりる」：つづきは とばして、もとの ライドの ゴールから つづける
+        if(ok && R0._noExt && R0.a.ext && R0.a.ext.back && !R0.extDone){ R0.extDone = true; delete R0._tbIn; delete R0._tbQuiet; this.tb = null; return; }
         // 2026-12-23：のりおわりが「つづき」の 新エリアへ（のりばには もどらない）。景色を いきなり かえず、トンネルへ 走りこんで、新しい 世界は トンネルの 出口から はじまる。
-        if(ok && R0.a.ext && !R0.a._ext && !R0._noExt){
+        if(ok && R0.a.ext && !R0.a._ext && !R0._noExt && !R0.extDone){
             if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }
             this.tb = null; if(this.startExt(R0)){ if(X.station) this.tb = {k: "out", t0: this.t}; return; }
         }
@@ -405,7 +412,7 @@ export class Game{
         try{ if(R0.xm && R0.xm.end) R0.xm.end(this, R0, true); }catch(_e){}
         try{ annEnd(this, R0, a, true, true); }catch(_e){}
         const ea = Object.assign({}, a, {kind: "coaster", kind0: a.kind, acts: E.acts, _ext: true, ext: null, shoot: false, pass: 0, rank: null, eye: E.eye || a.eye || 1.3, vehicle: E.vehicle !== undefined ? E.vehicle : (a.vehicle || a.kind), stn: undefined});
-        const R = {a: ea, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: R0.via || null, noAhead: true, got10: true, rt: 99, startId: R0.startId};
+        const R = {a: ea, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: R0.via || null, noAhead: true, got10: true, rt: 99, startId: R0.startId, back: E.back ? R0 : null};
         const q0 = this.ui._quiet; this.ui._quiet = true;
         try{ this.hooks.rideEnd && this.hooks.rideEnd(); this.ride = R; coasterInit(this, R); this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0;
             this.ui.el.rideName.textContent = ea.n; this.ui.el.frame.className = "veh-" + (ea.vehicle || ea.kind); this.ui.gfx(null);
@@ -414,6 +421,12 @@ export class Game{
         if(E.bridge) this.ui.toast(E.bridge, 4600);
         this.save();
         return true;
+    }
+    resumeBack(R0){
+        const a = R0.a; this.ui.dissolve(1000); this.hooks.rideEnd && this.hooks.rideEnd(); delete R0._tbIn; delete R0._tbQuiet; R0.extDone = true;
+        this.ride = R0; this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0;
+        this.ui.el.rideName.textContent = a.n; this.ui.el.frame.className = "veh-" + (a.vehicle || a.kind); this.ui.gfx(null);
+        R0.xm.resume(this, R0); this.save();
     }
     endRide0(ok, quiet){
         const R = this.ride; if(!R) return; const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();

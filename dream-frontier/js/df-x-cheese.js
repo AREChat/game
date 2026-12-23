@@ -95,24 +95,33 @@ function events(R){
 export const schedule = (R) => { ensure(); return events(R).map((e) => ({t: e[0], id: e[1]})); };   // テスト用：セリフの 予定表（ライドじかん, せりふID）
 
 // ---------- モジュール ----------
+function arrive(g, R, t){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！", 5200); g.sfx("gold"); }
+
+// がめんの 部品（はじめと、「チーズの 川」から もどった ときに つくる）
+function hud(g, R){
+    const r = root(); clearRoot(); bodyOn("cheese", true);
+    R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), cap: el("div", "xh xcap", "", "left:50%;transform:translateX(-50%);bottom:19%;width:min(92vw,720px);text-align:center;font-size:clamp(15px,3.4vw,24px);line-height:1.4"),
+        cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ 次へ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
+    { const tk = () => { if(!R.skipReq && g.useTicket(() => R.t < QT - 1 && !R.fast)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
+    for(const k of ["top", "cap", "cross", "hint", "skip"]) r.appendChild(R.h[k]);
+    R.h.cross.style.display = "none";
+    { const ph = document.createElement("div"); ph.style.cssText = "position:absolute;left:3%;top:calc(12% + 46px);width:min(40vw,230px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:4;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
+    { const f = document.createElement("div"); f.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8d8;opacity:0;pointer-events:none;z-index:3"; r.appendChild(f); R.h.flash = f;
+      const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
+    dropInit(r, R); R.slA = 0;
+}
+
 export const cheese = {
     build(K){ layoutRooms(null); RP = null; ensure(); RAIL_SKIP.length = 0; RAIL_SKIP.push([sAt(7, P7.hold0) - 2.6, sAt(7, P7.hold0) + DOOR_G.end + 2.6]); buildModels(K); const wz = wallZone(); buildStage(K, RP.P, {k: 1, s0: wz[0], s1: wz[1], sd: 1}); buildPark(K, BOARD); seasonBuild(K); splitRooms(K); buildExit(K, ROOM_LAYERS, STAGE_LAYERS); window.__dfRoomVis = (B, k) => roomVisibility(B, k < 0 ? 0 : k); },
+    // 「チーズの 川」（つづきの 新エリア）から もどって、ゴール（ジープを おりて 出口列）の つづきを する
+    resume(g, R){ bodyOn("cheese", true); hud(g, R); R.h.skip.style.display = "none"; R.h.cross.style.display = "none"; R.h.photo.style.display = "none"; R.phoShown = false; R.cap = null; arrive(g, R, R.t); },
     init(g, R, a){
         stopVoices(R); preloadVoices(Object.keys(LINES).map((k) => "cheese_" + k).concat(Object.keys(TL).filter((k) => /^j\d\d$/.test(k)).map((k) => "cheese_" + k)));   // まえの ライドの 声を とめて、この ライドの 声を 先読み
         seasonInit(g, R); R.steer = 0; R.steerIdle = 0; R.score = 0; R.hits = 0; window.__dfSteerArrows = true; R.cap = null; R.pho = pickPhoto(g); R.st = pickN(g, "_chSt", "chSt", 20); R.fg = pickN(g, "_chFg", "chFg", 20); R.fm = pickN(g, "_chFm", "chFm", 20); R.dr = 2; R.dc = pickN(g, "_chDc", "chDc", 3); R.dl = pickN(g, "_chDl", "chDl", 6); Object.assign(R, pickRide(g, SCN)); layoutRooms(R.ro); RP = null; ensure(); R.sb = RP.sb; R.lk = makeLinks(R.ro, g._chLk); setLinks(R.lk); /* きょうの ライド：ならび（R.ro）・へやごとの しかけ（R.vr）・じかん（R.tS） */ R.sdir = Math.random() < .5 ? -1 : 1; setStat(R); R.ev = events(R); R.evi = 0; R.cheerT = -99; R.boarded = false; R.fin = 0; R.win = false; R.V = null; R.thr = 0; R.autoT = 0; R.skipReq = false; R.fast = false; R.w0 = started() ? Math.max(0, waitMinutes("cheese")) : 25;
         R.qk = Math.min(1, QT / Math.max(1, R.w0 * 60));
         const noQ = R.w0 <= 0 || g._qDone; g._qDone = false;      // まち時間 0ふん ＝ だれも ならんでいない：キューラインは とばして、すぐ ジープに のれる
         R.A.music = noQ ? "cheesepre" : "cheeseq"; R.A.env = noQ ? "cheese" : "cheeseq"; g.lookYaw = 0; g.lookPitch = 0;
-        const r = root(); clearRoot(); bodyOn("cheese", true);
-        R.h = {top: el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px)"), cap: el("div", "xh xcap", "", "left:50%;transform:translateX(-50%);bottom:19%;width:min(92vw,720px);text-align:center;font-size:clamp(15px,3.4vw,24px);line-height:1.4"),
-            cross: el("div", "xh", "＋", "left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;opacity:.75"), hint: el("div", "xh xhint", "", "left:10px;bottom:max(9%,46px);font-size:clamp(11px,2.4vw,14px)"), skip: el("div", "xbtn xsk", "⏩ 次へ（🎫" + g.skipTag() + "）", "right:12px;top:136px;width:auto;padding:6px 14px;font-size:clamp(13px,2.8vw,17px);height:auto")};
-        { const tk = () => { if(!R.skipReq && g.useTicket(() => R.t < QT - 1 && !R.fast)) R.skipReq = true; }; R.h.skip.addEventListener("click", tk); R.h.skip.addEventListener("touchstart", (e) => { tk(); e.preventDefault(); }, {passive: false}); }
-        for(const k of ["top", "cap", "cross", "hint", "skip"]) r.appendChild(R.h[k]);
-        R.h.cross.style.display = "none"; if(noQ) R.h.skip.style.display = "none";
-        { const ph = document.createElement("div"); ph.style.cssText = "position:absolute;left:3%;top:calc(12% + 46px);width:min(40vw,230px);padding:8px 8px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.55);opacity:0;display:none;pointer-events:none;z-index:4;text-align:center"; r.appendChild(ph); R.h.photo = ph; R.phoShown = false; }
-        { const f = document.createElement("div"); f.style.cssText = "position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8d8;opacity:0;pointer-events:none;z-index:3"; r.appendChild(f); R.h.flash = f;
-          const b = document.createElement("div"); b.style.cssText = "position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:4;font-weight:900;font-size:clamp(34px,10vw,92px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #ff8a1a,0 5px 0 #d63a2a,0 0 40px #ffd23a;letter-spacing:.04em"; r.appendChild(b); R.h.boom = b; }
-        dropInit(r, R); R.slA = 0;
+        hud(g, R); if(noQ) R.h.skip.style.display = "none";
         if(noQ){ R.vin = VIN_ON; g._qVestIn = false; R.t = QT - BWK - (R.vin ? VPRE : 0); R.bw = true; if(R.vin){ R.A.env = "cheese_in"; zoneIn(); } while(R.evi < R.ev.length && R.ev[R.evi][0] < QT - .5) R.evi++; g.ui.toast("🟢 チーズいせき  のりばへ はいって ジープに のりこもう", 3200); }
         else g.ui.toast("🧀 チーズいせき  今の まち時間約" + fmtWait(R.w0) + "（本当に その時間ならぶよ。⏩ で とばせるよ）", 4200);
         if(!noQ && R.w0 * 60 < QT - 1) R.t = Math.max(R.t, QT - R.w0 * 60);   // まち時間が QT（6ふん）より みじかい とき（よる・そうちょうの 1分15秒）：キューの うしろの ほうから はじめて、ひょうじの じかんだけ ならぶ
@@ -139,7 +148,7 @@ export const cheese = {
     R.lastK = Vn.k; R.pv = [Vn.x, Vn.z, Vn.y, yjn]; }   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             if(!R.fin) steerTick(R, dt, inp);
-            if(t >= TOT && !R.fin){ R.fin = 1; R.win = true; R.finT = t; R.thr = t; g.sv.coins += 30; g.ui.toast("🎉 ゴール！ おつかれさま！", 5200); g.sfx("gold"); }
+            if(t >= TOT && !R.fin){ if(R.a.ext && !R.extDone && !R._noExt){ g.endRide(true, true); return; }   /* 2026-12-23：ゴールの まえに「チーズの 川」へ。 もどってから おりる */ arrive(g, R, t); }
             if(R.fin){ const xs = t - R.finT; window.__dfSteerArrows = false; xitFx(g, R, xs); if(xs > XIT_END) g.endRide(true, true); }
         }
         // ---- がめん ----
