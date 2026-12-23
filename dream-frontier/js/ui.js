@@ -24,6 +24,15 @@ export class UI{
     say(name, lines, done){ this.dlg = {name, lines: lines.slice(), i: 0, done}; this.el.dlg.classList.add("on"); this.show(); }
     show(){ const d = this.dlg; this.el.dname.textContent = d.name; this.el.dtext.textContent = d.lines[d.i] + (d.i < d.lines.length - 1 ? "  ▼" : "  ■"); }
     advance(){ const d = this.dlg; if(!d) return; if(++d.i >= d.lines.length){ this.el.dlg.classList.remove("on"); this.dlg = null; d.done && d.done(); } else this.show(); }
+    // えらぶ まど（案内人：詳しく聞く／入る／やめる）。 opts＝[[ことば, することor null], …]
+    choice(name, text, opts){
+        this.modal = {}; const m = this.el.modal; try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(_e){}
+        m.innerHTML = "<div class='card'><h2>" + name + "</h2><p>" + text + "</p><div class='row'>" + opts.map((o, i) => "<button type='button' data-ch='" + i + "'>" + o[0] + "</button>").join("") + "</div></div>"; m.classList.add("on");
+        const bs = [...m.querySelectorAll("[data-ch]")]; bs.forEach((b) => b.onclick = () => { const f = opts[+b.dataset.ch][1]; this.close(); if(f) f(); });
+        // キーボード・コントローラー：やじるし（スティック）で えらんで、けってい キーで おす
+        let cur = 0, held = false; const paint = () => bs.forEach((b, i) => b.style.outline = i === cur ? "3px solid #ffd27a" : "none"); paint();
+        this.modal.nav = (inp) => { const d = Math.abs(inp.mx) > .5 ? Math.sign(inp.mx) : Math.abs(inp.my) > .5 ? -Math.sign(inp.my) : 0; if(d && !held){ cur = (cur + d + bs.length) % bs.length; paint(); } held = !!d; if(inp.act) bs[cur].click(); };
+    }
     // モーダル（メニュー・スタンプ帳・証明書・キーパッド）
     open(html, onClose){ this.modal = {onClose}; this.el.modal.innerHTML = "<div class='card'>" + html + "<div class='row'><button id='mClose'>とじる</button></div></div>"; this.el.modal.classList.add("on"); $("mClose").onclick = () => this.close(); }
     close(){ if(!this.modal) return; const m = this.modal; this.modal = null; this.el.modal.classList.remove("on"); this.el.modal.innerHTML = ""; m.onClose && m.onClose(); }
