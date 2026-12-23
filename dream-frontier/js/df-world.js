@@ -2,7 +2,7 @@
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {deconflict} from "./df-decal.js";
 import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {stationProps} from "./df-x-station.js";
-import {GO, CO, ROADS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, closedOf, EZ, zoneAt} from "./df-data.js";
+import {GO, CO, ROADS, ROAD_LINKS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, GUIDES, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
 import {propReady, propAspect, propUsable} from "./df-props.js";
@@ -103,10 +103,10 @@ export function buildWorld(){
         if(has(nm)){ prop(nm, x, z, (nm === "tree_slim" ? 6.2 : 5.4) * s); shadow(x, z, 1.5 * s); sol(x, z, .6 * s); return; }
         box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, 1.55 * s); };   // かさの はば（半径 1.9s）が 目の たかさに くるので、かさの なかへ はいれない ように あたりを ひろく（2026-12-20）
     // 木を うえない ばしょ：のりばの まわり（あたらしい はいち）と みち
-    const NOTREE = [[-55, -14, 16], [44, -16, 8], [70, -24, 12], [92, -62, 30], [-81, -46, 26], [80, 30, 28], [-27, -27, 9], [-39, -21, 13], [-32, -66, 11], [8, -72, 11], [48, -64, 11], [-72, 56, 14], [-48, 68, 13], [-38, 20, 8], [122, 4, 36]];
+    const NOTREE = [[-71, -42, 25], [44, -16, 8], [70, -24, 12], [-39, -23.5, 13], [-32, -66, 11], [-62, 56, 14], [-38, 68, 13], [-38, 20, 8], [98, 4, 26], [110, -30, 26]];
     const roadDist = (x, z) => { let m = 1e9; for(const r of ROADS){ const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - r[0]) * dx + (z - r[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(x - (r[0] + dx * t), z - (r[1] + dz * t)) - r[4] / 2); } return m; };   // みちの ふちまでの きょり（みちの なかは マイナス）
     const free = (x, z) => !(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) || Math.hypot(x, z) < 34 || roadDist(x, z) < 2.4 || (z > 55 && z < 100 && Math.abs(x) < 46) || (x > 40 && x < 100 && z > 56 && z < 96));
-    for(let i = 0; i < 220; i++){ const x = (rnd() - .5) * 300, z = (rnd() - .5) * 280; if(!free(x, z)) continue; if(x < -36 && x > -94 && z > 6 && z < 40) continue; if(Math.abs(x) < 10 && z < -32) continue; tree(x, z, .8 + rnd() * .9, x < -36 ? (rnd() < .5 ? "#5a58c8" : "#4a8a9a") : undefined); }
+    // （2026-12-23：ばらばらに まく 木は やめた。 木と 花だんは さいごに 同じ かんかくで ならべる）
     for(let i = 0; i < 40; i++){ const a = rnd() * 6.283, r0 = 18 + rnd() * 12, r = 20.5 + (r0 - 18) * (9.5 / 12); const x = Math.cos(a) * r, z = Math.sin(a) * r; if(Math.hypot(x - 0, z - 0) < 16) continue; const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][i % 4]; if(has(fn)){ prop(fn, x, z, 1.1); continue; } sph(S, x, .3, z, .35, ["#ff8ab0", "#ffd24a", "#ffffff", "#c88aff"][i % 4]); }
     for(let i = 0; i < 10; i++){ const a = i / 10 * 6.283; const x = Math.cos(a) * 22, z = Math.sin(a) * 22; if(has("lamp_plaza")) prop("lamp_plaza", x, z, 4.4); else { box(S, x, 0, z, .18, 3.4, .18, "#4a4a58"); sph(S, x, 3.6, z, .38, "#fff0b0"); } sph(GLOW, x, 3.9, z, has("lamp_plaza") ? .5 : 1.1, "#ffe9a0"); }
     // --- 外周の山（かべ）---
@@ -147,7 +147,7 @@ export function buildWorld(){
     gate("yarisugi", 1, 0, "#ff6a8a", "#ffe27a", null);
     gate("aigaku", 1, 0, "#2a5ac8", "#9ae8ff", "sign_aigaku");   // AI学園（2026-12-21）
     // --- やりすぎタウン（新エリア・パークの ひがし）：ねつっぽい まちと バースデーの たてもの（ぜんぶ オリジナル）---
-    { const cx = 118, cz = 4;
+    { const cx = 94, cz = 4;
         pln(W, cx + 6, .04, cz, 40, 36, "#ffd0e0", 8, 7);
         // おおきな おんどけいの とう（きたがわ）
         { const x = cx + 4, z = cz - 17; cyl(S, x, 0, z, 1.3, 1.6, 1.4, "#3a3f58", 12); sph(S, x, 2.6, z, 2.3, "#ff3a2a", 1, 12); cyl(S, x, 2.6, z, .95, .95, 19, "#dff4ff", 10); sph(S, x, 21.6, z, .95, "#dff4ff", .9, 8); cyl(S, x, 2.6, z, .6, .6, 15, "#ff3a2a", 8); sph(GLOW, x, 2.6, z, 3.4, "#ff6a4a"); sph(GLOW, x, 11, z, 1.4, "#ff8a6a"); sol(x, z, 3.4); shadow(x, z, 3);   /* 赤い たまの ひかりの 中まで カメラが 入らない ように あたりを 広げた */
@@ -161,14 +161,14 @@ export function buildWorld(){
         // バルーンの がいとう
         for(let k = 0; k < 8; k++){ const x = cx - 10 + k * 5.5, z = cz + (k % 2 ? 11 : -11); cyl(S, x, 0, z, .1, .16, 3.6, "#3a3f58", 6); sph(S, x, 4.4, z, .7, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][k % 4], 1.25, 8); sph(GLOW, x, 4.4, z, 1.5, ["#ff8aaa", "#8ad0ff", "#ffe27a", "#8affd0"][k % 4]); sol(x, z, .3); }
         // 工事中の さく（ライドが あくまで）
-        if(closedOf("yarisugi")){ const fx = 120.4, z0 = cz - 4, z1 = cz + 4;
+        if(closedOf("yarisugi")){ const fx = cx + 2.4, z0 = cz - 4, z1 = cz + 4;
             for(let z = z0; z <= z1; z += 2){ cyl(S, fx, 0, z, .12, .14, 1.6, "#ffd24a", 6); }
             for(let k = 0; k < 8; k++){ const z = z0 + k, c = k % 2 ? "#ffd24a" : "#2a2a2a"; box(S, fx - .08, 1.0, z, .12, .4, 1.1, c); box(S, fx - .08, .4, z, .12, .4, 1.1, k % 2 ? "#2a2a2a" : "#ffd24a"); }
             for(const z of [z0 - 1.4, z1 + 1.4]){ cyl(S, fx - .6, 0, z, .12, .42, .9, "#ff7a2a", 8); cyl(S, fx - .6, .5, z, .2, .26, .14, "#ffffff", 8); sph(GLOW, fx - .6, 1.1, z, .7, "#ffb040"); }
             box(S, fx - .3, 2.1, cz - 1.9, .2, 1.3, 3.8, "#ffd24a"); for(let k = 0; k < 4; k++) box(S, fx - .42, 2.1 + .1, cz - 1.7 + k * 1.0, .1, 1.0, .5, "#2a2a2a", 0, .4, 0);
             cyl(S, fx - .3, 0, cz - 1.9, .1, .12, 3.4, "#7a7a8a", 6); cyl(S, fx - .3, 0, cz + 1.9, .1, .12, 3.4, "#7a7a8a", 6); sph(GLOW, fx - .3, 3.6, cz, 1.0, "#ffb040"); } }
     // --- AI学園（やりすぎタウンの もう ひとつの アトラクション・2026-12-21）：しろい こうしゃ・とけいとう・おおきな ロボット（ぜんぶ オリジナル）---
-    { const cx = 134, cz = -30;
+    { const cx = 110, cz = -30;
         pln(W, cx - 2, .05, cz, 44, 34, "#cfe0ff", 8, 6);
         // こうしゃ（ほんかん・ひがし）と とけいとう
         box(S, cx + 6, 0, cz, 20, 9, 18, "#eef3ff"); box(S, cx + 6, 9, cz, 21, .7, 19, "#2a5ac8"); box(S, cx - 4, 0, cz - 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz - 13, 15, .6, 9, "#3a6ad8"); box(S, cx - 4, 0, cz + 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz + 13, 15, .6, 9, "#3a6ad8");
@@ -177,11 +177,11 @@ export function buildWorld(){
         for(let q = 0; q < 4; q++) for(const dz of [-1.7, 0, 1.7]){ box(S, cx - 5.95, 3 + q * 3.1, cz + dz - .5, .1, 1.7, 1.0, "#5ad8ff"); sph(GLOW, cx - 6.1, 3.85 + q * 3.1, cz + dz, .38, "#6ae0ff"); }
         for(const wz of [-13, 13]) for(let k = 0; k < 3; k++) for(let q = 0; q < 2; q++){ const z = cz + wz + (k - 1) * 3.4, y = 1.8 + q * 2.8; box(S, cx - 11.05, y, z - .6, .1, 1.5, 1.2, "#5ad8ff"); sph(GLOW, cx - 11.2, y + .75, z, .42, "#6ae0ff"); }
         // おおきな ロボット（ミライ・ゲートの よこ）
-        { const x = 122, z = -38; box(S, x, 0, z, 3.2, .8, 3.2, "#5a6aa0"); box(S, x, .8, z, 2.2, 3.2, 1.6, "#f4f8ff"); box(S, x, 1.6, z + .82, 1.2, 1.0, .12, "#6ae0ff"); sph(GLOW, x, 2.1, z + .9, .5, "#6ae0ff");
+        { const x = 98, z = -38; box(S, x, 0, z, 3.2, .8, 3.2, "#5a6aa0"); box(S, x, .8, z, 2.2, 3.2, 1.6, "#f4f8ff"); box(S, x, 1.6, z + .82, 1.2, 1.0, .12, "#6ae0ff"); sph(GLOW, x, 2.1, z + .9, .5, "#6ae0ff");
             for(const sd of [-1, 1]){ cyl(S, x + sd * 1.45, 1.2, z, .32, .38, 2.6, "#c8d8ff", 8); sph(S, x + sd * 1.45, 1.2, z, .45, "#ffd24a"); cyl(S, x + sd * .6, 0, z, .45, .5, 1.0, "#c8d8ff", 8); }
             sph(S, x, 5.4, z, 1.3, "#f4f8ff", .92, 12); box(S, x, 5.15, z + 1.1, 1.9, .7, .3, "#10203a"); sph(GLOW, x - .5, 5.4, z + 1.3, .26, "#6ae0ff"); sph(GLOW, x + .5, 5.4, z + 1.3, .26, "#6ae0ff"); cyl(S, x, 6.5, z, .06, .06, .8, "#c8d8ff", 6); sph(GLOW, x, 7.5, z, .5, "#ff6ad0"); sph(GLOW, x, 4, z, 4, "#9ad8ff"); sol(x, z, 2.2); shadow(x, z, 2.8); }
         // かんばん・ほしの とう・ベンチ
-        for(const [x, z] of [[120, -22], [120, -46]]){ cyl(S, x, 0, z, .14, .2, 4.2, "#3a4a80", 8); sph(S, x, 4.4, z, .5, "#e8f4ff"); sph(GLOW, x, 4.4, z, 1.5, "#8ad8ff"); sol(x, z, .35); }
+        for(const [x, z] of [[96, -22], [96, -46]]){ cyl(S, x, 0, z, .14, .2, 4.2, "#3a4a80", 8); sph(S, x, 4.4, z, .5, "#e8f4ff"); sph(GLOW, x, 4.4, z, 1.5, "#8ad8ff"); sol(x, z, .35); }
         sol(cx + 6, cz, 10.6); sol(cx - 4, cz - 13, 7.4); sol(cx - 4, cz + 13, 7.4); sol(cx - 2.4, cz, 4.2); }
     // --- レール（コースター系）---
     const rails = (a, P, opt) => { const pa = pathOf(a), n = Math.ceil(pa.total / 1.4); let last = -99;
@@ -208,19 +208,28 @@ export function buildWorld(){
     // みずうみの きしを はしる 水路（z=60 の あたり）：あるいて すりぬけないよう あたりを つける（のりばの まわりは ボートが はいるので あける：2026-12-19）
     { const sp = pathOf(ATTRACTIONS.find((x) => x.id === "splash")); for(let q = 0; q < sp.total; q += 1.2){ const t = sp.at(q); if(t[2] > 57 && t[2] < 64.5 && Math.abs(t[0] - 12) > 6.5) sol(t[0], t[2], 1.2); } }
     rails(ATTRACTIONS.find((x) => x.id === "sky"), layer("rail_sky", {hidden: true}).prims, {style: "rails", color: "#ff6a4a", nosol: true});   // スカイ・ライナー（のっている あいだだけ）
-    // ランダムコースターの のりばの ちかく：バードスプラッシュ ふうの「みずべの ステーション」（たてものだけ。レールは 見せない。2026-12-20・ぜんぶ オリジナル）
-    { const x0 = -45, x1 = -34, z0 = -28, z1 = -14, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = "#f4fbff", B1 = "#3aa0e8", B2 = "#7ad8ff";
-        box(S, cx, 0, cz, x1 - x0 + .8, .6, z1 - z0 + .8, "#cfeaff"); box(S, cx, .6, cz, x1 - x0, 5.4, z1 - z0, W);
-        for(const [y, c] of [[1.4, B1], [2.5, B2], [3.6, B1], [4.7, B2]]) box(S, x1 + .08, y, cz, .2, .7, z1 - z0 - .4, c);   // なみの もよう（ひがしがわ）
-        for(const [y, c] of [[1.4, B1], [2.5, B2], [3.6, B1], [4.7, B2]]) box(S, cx, y, z0 - .08, x1 - x0 - .4, .7, .2, c);   // きたがわ
-        box(S, cx, 6, cz, x1 - x0 + 1.6, .7, z1 - z0 + 1.6, "#2a8ad8");   // やね
-        for(let k = 0; k < 6; k++){ const z = z0 + .5 + (z1 - z0 - 1) * k / 5; sph(S, cx - 1, 6.7, z, 1.6, k % 2 ? "#7ad8ff" : "#bfeaff", .55, 10); }   // なみがたの やね かざり
-        cyl(S, cx - 3.2, 6.7, cz, .22, .3, 4.2, "#ffd24a", 8); sph(S, cx - 3.2, 11.1, cz, .55, "#fff3b0"); sph(GLOW, cx - 3.2, 11.1, cz, 2.2, "#bfe8ff");   // とう
-        box(S, x1 + .1, 0, cz, .3, 4.2, 5.2, "#1a4a8a"); box(GLOW, x1 + .3, .3, cz, .12, 3.6, 4.4, "#7ad8ff"); box(S, x1 + .2, 4.2, cz, .6, .55, 6.2, "#ffd24a");   // いりぐち
-        for(const sz of [-1, 1]) for(let k = 0; k < 3; k++) sph(GLOW, x1 + 1.2 + k * .9, 1 + k * .4, cz + sz * (3.6 + k * .5), .26, "#bfe8ff");   // あわ
-        cyl(S, x1 + 3.2, 0, cz - 4.4, 1.2, 1.4, .7, "#8fd8ff", 14); cyl(S, x1 + 3.2, 0, cz + 4.4, 1.2, 1.4, .7, "#8fd8ff", 14); sph(GLOW, x1 + 3.2, 1.3, cz - 4.4, .5, "#bfe8ff"); sph(GLOW, x1 + 3.2, 1.3, cz + 4.4, .5, "#bfe8ff");   // ふんすい
-        if(has("sign_randcoaster")) PR.push({img: "prop/sign_randcoaster", x: x1 + .6, y: 7.4, z: cz, h: 3.8, w: 5.7, yaw: Math.PI / 2, two: false});
-        solRect(x0, z0, x1, z1, 1.6); shadow(cx, cz, 8); }
+    // ランダムコースターの そとみ：ぐるっと 1かいてん する ジェットコースターを 1つだけ（2026-12-23・ぜんぶ オリジナル）
+    { const cx = -39, cz = -23.5, A = 4.8, B = 7.6, R = 3.7, TAU = Math.PI * 2, P = [];
+        const hill = (t) => 1.6 + 9.4 * Math.pow(Math.max(0, Math.sin(t / 2)), 8) + .9 * Math.pow(Math.sin(t * 2), 2) * (t > 1 && t < TAU - 1 ? 1 : 0);
+        for(let i = 0; i <= 36; i++){ const th = i / 36 * TAU; P.push([cx + A + (i / 36 - .5) * 1.3, 1.6 + R * (1 - Math.cos(th)), cz + R * Math.sin(th), 1]); }   // 正面の 1かいてん
+        for(let i = 1; i < 90; i++){ const t = i / 90 * TAU; P.push([cx + A * Math.cos(t) + .65 * Math.cos(t / 2), hill(t), cz + B * Math.sin(t), 0]); }   // おくの おおきな 山と カーブ
+        let since = 0;
+        for(let i = 0; i < P.length; i++){ const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if(L < .01) continue;
+            const yw = yawOf(a, b), pit = pitchOf(a, b), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2, c = Math.cos(yw), s = Math.sin(yw);
+            for(const k of [-.42, .42]) S.push({t: "b", x: mx + c * k, y: my, z: mz - s * k, w: .16, h: .18, d: L + .1, c: "#ff4a6a", ry: yw, rx: -pit, rz: 0});
+            S.push({t: "b", x: mx, y: my - .2, z: mz, w: 1.15, h: .1, d: .22, c: "#ffd24a", ry: yw, rx: -pit, rz: 0});
+            since += L; if(!a[3] && since > 2.4 && my > 1.9){ since = 0; cyl(S, mx, 0, mz, .13, .2, my - .25, "#e8eefc", 6); } }
+        for(const sz of [-1, 1]) cyl(S, cx + A - 1.3, 0, cz + sz * R, .2, .28, 1.6 + R, "#7a8ad8", 8);   // 1かいてんの ささえ
+        // のっている 車りょう（3りょう・とまっている かざり）
+        for(let k = 0; k < 3; k++){ const i = 37 + 22 + k * 3, a = P[i], b = P[i + 1], yw = yawOf(a, b), pit = pitchOf(a, b);
+            box(S, a[0], a[1] + .12, a[2], 1.3, .75, 1.5, ["#3a78d8", "#4aa84a", "#9a5ad8"][k], yw, -pit); sph(S, a[0], a[1] + 1.15, a[2], .28, "#f6d2b0"); }
+        // まわりの さく と、かんばんの アーチ
+        for(let z = cz - 8.5; z <= cz + 8.6; z += 1.7){ box(S, -33.2, 0, z, .14, .9, .14, "#ffffff"); box(S, -45.2, 0, z, .14, .9, .14, "#ffffff"); }
+        for(const x of [-33.2, -45.2]) box(S, x, .72, cz, .1, .12, 17.2, "#46c6ff");
+        for(const z of [cz - 8.5, cz + 8.5]){ box(S, cx, .72, z, 12, .12, .1, "#46c6ff"); cyl(S, -33.2, 0, z, .22, .3, 11.6, "#7a5ad8", 8); sph(S, -33.2, 11.9, z, .45, "#ffd24a"); sph(GLOW, -33.2, 11.9, z, 1.4, "#ffe9a0"); }
+        box(S, -33.2, 11.0, cz, .3, .35, 17, "#7a5ad8");
+        if(has("sign_randcoaster")) PR.push({img: "prop/sign_randcoaster", x: -32.9, y: 11.3, z: cz, h: 3.6, w: 5.4, yaw: Math.PI / 2, two: false, keep: true});
+        solRect(-45.2, cz - 8.5, -33.2, cz + 8.5, 1.3, .2); shadow(cx, cz, 8); }
     // スターゲイザー・スカイフォール：てんもんだいの とう（ふっかつ。ドームと ほしの ひかり つき）
     { const a = ATTRACTIONS.find((x) => x.id === "drop"), [cx, cz] = a.c, H = a.H;
         cyl(S, cx, 0, cz, 4.4, 4.8, 1.2, "#e8d8a8", 20); cyl(S, cx, 1.2, cz, 3.0, 3.6, 2.6, "#d8e0f4", 16);   // だい・ホール
@@ -239,8 +248,7 @@ export function buildWorld(){
         for(const [x, z] of crys){ const h = 1.2 + rnd() * 3, ck = (rnd() * 4) | 0, col = ["#8ad8ff", "#c88aff", "#8affc8", "#ff8ad0"][ck]; const cn = (hv(Math.round(x * 7 + z * 13)) < .2) ? "crystal_tall" : ["crystal_blue", "crystal_violet", "crystal_mint", "crystal_rose"][ck]; if(has(cn)) prop(cn, x, z, h * (cn === "crystal_tall" ? 2.0 : 1.5)); else cyl(S, x, 0, z, 0, .55, h, col, 5); sph(GLOW, x, h * .7, z, (1.6 + rnd()) * (has(cn) ? .45 : 1), col); sol(x, z, .5); }
         // 魔法の塔
         cyl(S, -70, 0, -10, 2.6, 3.2, 18, "#a8a0d8", 10); cyl(S, -70, 18, -10, 0, 4, 6, "#7a5ad8", 10); sph(GLOW, -70, 25, -10, 3, "#c8a8ff"); sol(-70, -10, 3.4);
-        // トンネルの入口（岩のアーチ）
-        for(const sx of [-1, 1]){ cyl(S, -40, 0, 22 + sx * 7.2, 1.4, 2.2, 6, "#8a8aa8", 7); sol(-40, 22 + sx * 7.2, 2.1); } box(S, -40, 5.6, 22, 3, 1.4, 17.2, "#9a9ab8"); }   // 入口の 岩は ななめに はいる レールから はなす（カメラが めりこまない）：レールとの すきま 2m いじょう（2026-12-19：はしらが ちかすぎた ので ひろげて、あたりも つけた）
+        }   // （2026-12-23：マインコースターの 岩の アーチは なくした。コースターの そとみは ランダムコースターの 1つだけ）
     // --- スカイ・コースト：雲・風車 ---
     for(let i = 0; i < 14; i++){ const x = (rnd() - .5) * 200, z = -50 - rnd() * 70, y = 24 + rnd() * 18, cr = 7 + rnd() * 4, cn = ["cloud_a", "cloud_b", "cloud_c", "cloud_d", "cloud_e", "cloud_f"][i % 6]; if(has(cn)) propW(cn, x, z, cr * 2.8, {y: y - cr * .6, far: true}); else sph(CLOUD, x, y, z, cr, "#ffffff", .5); }
     { const wx = -14, wz = -34; cyl(S, wx, 0, wz, 1, 1.5, 9, "#f0e8d8", 8); sol(wx, wz, 1.7); const wm = model("windmill"); for(let i = 0; i < 4; i++){ box(wm.prims, 0, 0, 0, .12, 5.2, .5, "#ff9a3a", 0, i * 1.5708); box(wm.prims, 0, 0, 0, .06, 5.0, 1.0, "#fff6e0", 0, i * 1.5708 + .02); } }
@@ -321,8 +329,7 @@ export function buildWorld(){
     if(has("cheese_sign")) PR.push({img: "prop/cheese_sign", x: SIGN.x, y: 0, z: SIGN.z, h: SIGN.h, w: SIGN.w, yaw: SIGN.yaw, two: true});   // チーズいせきの まち時間かんばん（すうじは ゲーム中に かさねる）
     const MC2 = mark();
     if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -53, h: 11, w: 20, yaw: 0, two: true}); sol(86, -53, 7); }   // コスモクルーズの 基地（いりぐちの かんばんの すぐ うしろ・かこいの こちらがわ。2026-12-21 かこい（生けがき）に めりこんで いたので みなみへ）
-    if(propReady("chara/cos_egg_a_f")){ PR.push({img: "chara/cos_egg_a_f", x: 76, y: 0, z: -85, h: 9, w: 7.4, yaw: 0, two: true}); sol(76, -85, 3.4); if(propReady("chara/cos_egg_b_f")) PR.push({img: "chara/cos_egg_b_f", x: 70.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); if(propReady("chara/cos_egg_c_f")) PR.push({img: "chara/cos_egg_c_f", x: 81.6, y: 0, z: -83, h: 3.4, w: 2.8, yaw: 0, two: true}); }
-    shift(MC2, CO[0], CO[1]);   // ほしのたまご の のりばの めじるし（おおきな たまごの 絵）
+    shift(MC2, CO[0], CO[1]);   // コスモの そとの 絵は 基地の 1まいだけ（2026-12-23：たまごの 絵は なくした）
     const ENT0 = mark();
     // --- 入園の 動線（2026-12-10）：ゲートの そと ─ 荷物検査（z=50）→ 入園ゲート（z=41）→ ゲートの 門（z=30）。まんなかの レーンは あけてある ---
     { const staff = (x, z, c) => { box(S, x, 0, z, .7, 1.2, .45, c); sph(S, x, 1.65, z, .3, "#f6d2b0"); box(S, x, 1.85, z, .7, .22, .6, c); sol(x, z, .5); };
@@ -441,11 +448,11 @@ export function buildWorld(){
     {
         const WH = 17, WT = 1.6, wpoly = [
             [[-50, 39], [-50, -34], [-40, -34], [-40, -124], [40, -124], [40, -34]],   // にし（ファンタジー・グローブ）と 入園口の にぎわい通り の かこい
-            [[-50, 39], [48, 39], [48, 34], [98, 34], [98, -118]],                       // みなみ（ブルー・ラグーン）と ひがし（やりすぎタウン）の かこい
+            [[-50, 39], [48, 39], [48, 34], [76, 34], [76, -90]],                       // みなみ（ブルー・ラグーン）と ひがし（やりすぎタウン）の かこい
             // 2026-12-21：なにも ない ひろい 空き地を けずって、エリアを ぎゅっと まとめる（入口・荷物検査・のりばは そのまま）
-            [[98, 34], [98, 88], [-115, 88]],                                            // ブルー・ラグーンの ひがし・みなみ（のりばから 30m ほど さきで かこう）
-            [[-115, -84], [-40, -84]],                                                   // ファンタジー・グローブの きた（ゴースト・ギャラリーの さきは なにも なかった）
-            [[40, -72], [98, -72]]];                                                     // セントラルの ひがしがわ みなみ（スカイ・ライナーの さきは なにも なかった）
+            [[76, 34], [98, 34], [98, 88], [-100, 88]],                                            // ブルー・ラグーンの ひがし・みなみ（のりばから 30m ほど さきで かこう）
+            [[-100, -76], [-40, -76]],                                                   // ファンタジー・グローブの きた（ゴースト・ギャラリーの さきは なにも なかった）
+            [[40, -90], [76, -90]]];                                                     // セントラルの ひがしがわ みなみ（スカイ・ライナーの さきは なにも なかった）
         const sd = (px, pz, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; let t = L2 ? ((px - x0) * dx + (pz - z0) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x0 + dx * t), pz - (z0 + dz * t)); };
         const trk = []; for(const a of ATTRACTIONS){ if(!a.pts || a.kind === "show") continue; const pa = pathOf(a); for(let q = 0; q < pa.total; q += 1){ const t = pa.at(q); if(t[1] < WH + 2) trk.push([t[0], t[2]]); } }
         const nearRoad = (x, z) => { for(const r of ROADS) if(sd(x, z, r[0], r[1], r[2], r[3]) < r[4] / 2 + 1.8) return 1; return 0; };
@@ -477,15 +484,33 @@ export function buildWorld(){
         for(let i = PR.length - 1; i >= 0; i--){ const q = PR[i]; if(q.keep) continue; for(const [wx, wz] of wallPts) if(Math.abs(wx - q.x) < 2.2 && Math.abs(wz - q.z) < 2.2 && Math.hypot(wx - q.x, wz - q.z) < 2.2){ PR.splice(i, 1); break; } }
     }
     const layers = Object.values(Ls); try{ deconflict(layers); }catch(_e){}   // ゆかの 板の かさなり（チカチカ）を なくす：2026-12-19
-    // --- 広々 なにも なかった ばしょを 木と 花だんで うめる（2026-12-21：「むだな ひろさは NG」。 もう ある たてもの・かざり・みち・のりばを よけて おく）---
-    { const GARDEN = [[62, 66, 21], [40, 5, 15], [81, -39, 13], [-34, 56, 12], [0, -32, 11], [26, -38, 10], [-84, -19, 11]], BOARDS = ATTRACTIONS.filter((q) => q.board).map((q) => [q.board.x, q.board.z, (q.board.r || 3.6) + 5]);
+    // --- 入口の 案内人の 立ち位置：のりばの よこの、かべや 道の まんなかに かからない ところ ---
+    const guides = [];
+    for(const a of ATTRACTIONS){ if(!a.board || !GUIDES[a.id]) continue; const b = a.board; let best = null, bs = 1e9;
+        const at = GUIDES[a.id].at; if(at){ guides.push({id: a.id, x: b.x + at[0], z: b.z + at[1]}); sol(b.x + at[0], b.z + at[1], .5); continue; }   // 立ち位置が きまっている 人（やかたは 扉の そとに 立つ）
+        for(let r = 2.2; r <= 5.6; r += .4) for(let k = 0; k < 24; k++){ const t = k / 24 * 6.283, x = b.x + Math.cos(t) * r, z = b.z + Math.sin(t) * r;
+            let clr = 9; for(const q of solids) clr = Math.min(clr, Math.hypot(x - q.x, z - q.z) - q.r);
+            const rd = roadDist(x, z); if(clr < .65 || rd < 1.3) continue;
+            const sc = r - Math.min(clr, 2) * .5 - Math.min(rd, 3) * .5; if(sc < bs){ bs = sc; best = {id: a.id, x: +x.toFixed(2), z: +z.toFixed(2)}; } }
+        if(best){ guides.push(best); sol(best.x, best.z, .5); } }
+    // --- 木と 花だんを 同じ かんかくで ならべる（2026-12-23：「均等に 見栄えよく」。 たてもの・かざり・みち・のりば・レールを よけて おく）---
+    { const BOARDS = ATTRACTIONS.filter((q) => q.board).map((q) => [q.board.x, q.board.z, (q.board.r || 3.6) + 5]);
         const TRK = [SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS], segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - a[0]) * dx + (z - a[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
-        const nearTrack = (x, z) => { for(const T of TRK) for(let i = 0; i < T.length; i++){ if(segD(x, z, T[i], T[(i + 1) % T.length]) < 7.5) return true; } return false; };   // ライドの レールの ちかくには おかない
-        const blocked = (x, z) => { if(roadDist(x, z) < 3.2 || nearTrack(x, z)) return true; for(const b of BOARDS) if(Math.hypot(x - b[0], z - b[1]) < b[2]) return true; for(const q of solids) if(Math.hypot(x - q.x, z - q.z) < q.r + 2.2) return true;
-            for(const q of PR){ const r = Math.max((q.w || 0) / 2 * .8, (q.h || 0) * .3, .6) + 1.8; if(Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) return true; } for(const q of QUARTET) if(Math.hypot(x - q.at[0], z - q.at[1]) < 4) return true; return false; };
-        let gi = 0; for(const [cx, cz, R] of GARDEN){ for(let gz = -R; gz <= R; gz += 6.4) for(let gx = -R; gx <= R; gx += 6.4){ const row = Math.round(gz / 6.4), x = cx + gx + (row % 2 ? 3.2 : 0) + (hv(gi * 3 + 1) - .5) * 3, z = cz + gz + (hv(gi * 3 + 2) - .5) * 3; gi++; if(Math.hypot(x - cx, z - cz) > R) continue; if(x < -108 || x > 108 || z < -120 || z > 102) continue; if(blocked(x, z)) continue;
-            if(hv(gi * 7 + 5) < .62) tree(x, z, .8 + hv(gi * 5 + 3) * .7, x < -36 ? (hv(gi) < .5 ? "#5a58c8" : "#4a8a9a") : undefined);
-            else { const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][gi % 4]; if(has(fn)) prop(fn, x, z, 1.1); } } } }
-    return {layers, models, solids, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
+        const nearTrack = (x, z) => TRK.some((T) => T.some((q, i) => segD(x, z, q, T[(i + 1) % T.length]) < 6));
+        const linkD = (x, z) => Math.min(...ROAD_LINKS.map((r) => segD(x, z, [r[0], r[1]], [r[2], r[3]])));
+        const blocked = (x, z) => { if(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2])) return true; if(Math.hypot(x, z) < 34 || roadDist(x, z) < 3.2 || linkD(x, z) < 3.2 || nearTrack(x, z)) return true;
+            if(Math.abs(x) < 16 && z < -30) return true;   // 入園口の にぎわい通り
+            if(x > -30 && x < 46 && z > 56 && z < 100) return true;   // みずうみ
+            for(const b of BOARDS) if(Math.hypot(x - b[0], z - b[1]) < b[2]) return true; for(const q of SHOP_CLEAR) if(Math.hypot(x - q.x, z - q.z) < q.r) return true;
+            for(const q of solids) if(Math.hypot(x - q.x, z - q.z) < q.r + 2.0) return true; for(const q of QUARTET) if(Math.hypot(x - q.at[0], z - q.at[1]) < 3) return true;
+            for(const q of PR){ if(q.far) continue; const r = Math.max((q.w || 0) * .4, (q.h || 0) * .25, .5) + 1.6; if(Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) return true; } return false; };
+        let gi = 0; const STEP = 9.5;
+        for(let row = 0, z = -96; z <= 90; z += STEP, row++) for(let x = -104 + (row % 2) * STEP / 2; x <= 104; x += STEP){ gi++;
+            const px = x + (hv(gi * 3 + 1) - .5) * 2, pz = z + (hv(gi * 3 + 2) - .5) * 2; if(blocked(px, pz)) continue;
+            if(gi % 5){ tree(px, pz, .85 + hv(gi * 5 + 3) * .4, px < -50 ? (gi % 2 ? "#5a58c8" : "#4a8a9a") : undefined); }
+            else { const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][gi % 4]; if(has(fn)) prop(fn, px, pz, 1.1); } }
+        // あるけない そと がわ（かきねの むこう）にも 同じように 森を つくる
+        for(let row = 0, z = -150; z <= 140; z += 16, row++) for(let x = -160 + (row % 2) * 8; x <= 160; x += 16){ gi++; const px = x + (hv(gi * 3 + 1) - .5) * 4, pz = z + (hv(gi * 3 + 2) - .5) * 4; if(px > -108 && px < 108 && pz > -100 && pz < 94) continue; if(px > 108 && px < 132 && pz > -52 && pz < 26) continue; tree(px, pz, 1.1 + hv(gi * 5) * .5); } }
+    return {layers, models, solids, guides, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};

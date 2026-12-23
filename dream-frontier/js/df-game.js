@@ -3,7 +3,7 @@ import {rideSeasonDyn, rideSideDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
 import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC} from "./df-x-station.js";   // のりば ⇔ のりもの の つなぎトンネル
 import {TICKET_COST, yen} from "./df-xlib.js";
-import {closedOf, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
+import {closedOf, GUIDES, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
 import {dfNow} from "./df-date.js";
 const paradeNextText = (sec) => { const m = Math.ceil(sec / 60); return m >= 120 ? "あと " + Math.floor(m / 60) + "時間 " + (m % 60) + "ふんご" : m >= 60 ? "あと 1じかん " + (m % 60) + "ふんご" : "あと " + m + "ふんご"; };
 import {ATTR_HASH} from "./df-attr-ver.js";   // 自動生成（tools/gen-attrver.js）：アトラクションを 更新すると ハッシュが かわる
@@ -289,6 +289,7 @@ export class Game{
             this.near = best; return; }
         for(const a of SHOWN) if(a.board) cand(a.id, (closedOf(a) ? "🚧 " + a.n + "（" + closedOf(a).kind + "）" : (this.sv.stamps[a.id] ? "✓ " : "") + a.n + " に のる") + (waitStarted() && hasQueue(a.id) ? "（まち時間 " + fmtWait(waitMinutes(a.id)) + "）" : ""), a.board.x, a.board.z, a.board.r + .6, "ride", {a});
         for(const q of QUARTET){ const p = this.npcPos(q); cand(q.id, q.name + " と話す", p[0], p[1], 2.6, "npc", {q}); }
+        for(const q of this.world.guides || []) cand("guide_" + q.id, "💬 案内人と話す", q.x, q.z, 2.6, "guide", {a: byId(q.id)});
         cand("info", "インフォメーション（スタンプちょう）", 0, -12, 5.2, "info");
         cand("fountain", "噴水に お金を なげる", 0, 0, 5.2, "fountain");
         for(const sh of SHOPS) cand("shop_" + sh.id, sh.icon + " " + sh.name + "（" + KIND_LABEL[sh.kind] + "）に はいる", sh.x, sh.z, SHOP_R, "shop", {s: sh});
@@ -299,7 +300,7 @@ export class Game{
 
     interact(){
         const n = this.near; if(!n || this.mode !== "walk") return;
-        if(n.kind === "ride") return this.board(n.a);
+        if(n.kind === "ride" || n.kind === "guide") return this.guide(n.a);
         if(n.kind === "entry") return this.entryStep(n.st);
         if(n.kind === "npc") return this.talk(n.q);
         if(n.kind === "shop") return SHOPINT[n.s.id] ? enterShop(this, n.s) : openShop(this, n.s);
@@ -307,6 +308,16 @@ export class Game{
         if(n.kind === "shopexit") return exitShop(this);
         if(n.kind === "info") return this.ui.showStamps(this);
         if(n.kind === "fountain"){ if(this.count() >= STAMPS.length && !this.sv.unl){ this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()}); return; } if(this.sv.coins <= 0) return this.ui.toast("コインが ないよ…"); this.sv.coins--; this.sv.wish++; this.ui.toast(["コインを ちゃぽん。 ねがいごと、ひとつ。", "きらきらっ！ ふんすいが すこし ひかった。", "ふんすいが 「A R E」と ささやいた きがする…"][this.sv.wish % 3]); this.fx.push({t: 0, x: 0, z: 0}); this.sfx("coin"); this.save(); return; }
+    }
+    // ---- 入口の 案内人：「詳しく聞く」「入る」「やめる」----（じどうプレイは これを 通らず、そのまま board する）
+    guide(a){
+        const G = GUIDES[a.id]; if(!G) return this.board(a);
+        const hello = "こちらは「" + a.n + "」です。";
+        const menu = () => this.ui.choice(G.name, hello, [
+            ["詳しく聞く", () => this.ui.say(G.name, G.about, menu)],
+            ["入る", () => this.board(a)],
+            ["やめる", null]]);
+        menu();
     }
     // ---- 入園（荷物検査 → 入園ゲート）----
     entryStep(st){
@@ -642,6 +653,8 @@ export class Game{
         let wEye = null; if(this.mode === "ride" && this.ride && this.ride.a && this.ride.a.id === "wheel"){ const wa = this.ride.a, wg = this.wheelAng(this.ride.t, wa); wEye = [wa.c[0], wa.c[1] + Math.sin(wg) * wa.R]; }   // かんらんしゃの ゴンドラの したを 通る ゲストは カメラに かぶるので かくす
         for(const g of this.guests){ let x = Math.cos(g.a) * g.r * 1.7, z = Math.sin(g.a) * g.r * 1.7 + 2; { const SS = this.world.solids; for(let k = 0; k < 2; k++) for(const s of SS){ const ex = x - s.x, ez = z - s.z, m = s.r + .55; if(Math.abs(ex) > m || Math.abs(ez) > m) continue; const d = Math.hypot(ex, ez); if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } }   /* 2026-12-21：まわる おきゃくさんが ふんすい・かんばんを すりぬけない */ const dir = g.w > 0 ? 1 : -1; if(wEye && Math.hypot(x - wEye[0], z - wEye[1]) < 4.5) continue; DS.push({x, z, r: .5}); D.push({m: g.m, p: g.m, x, y: 0, z, yaw: Math.atan2(-Math.sin(g.a) * dir, Math.cos(g.a) * dir) + (dir > 0 ? 0 : Math.PI) * 0}); }
         for(const k of Object.keys(X)) if(X[k].walkDyn && this.mode === "walk") X[k].walkDyn(this, D, ATTRACTIONS);   // 入口の ならび場など
+        // 入口の 案内人
+        for(const q of this.world.guides || []){ const G = GUIDES[q.id]; DS.push({x: q.x, z: q.z, r: .5}); D.push({m: /^guest/.test(G.img) ? G.img : "guest0", p: G.img, x: q.x, y: 0, z: q.z, yaw: Math.atan2(this.x - q.x, this.z - q.z)}); }
         // 4人
         for(const q of QUARTET){ DS.push({x: q.at[0], z: q.at[1], r: .5}); } for(const q of QUARTET) D.push({m: "npc_" + q.id, p: q.id, x: q.at[0], y: 0, z: q.at[1], yaw: Math.atan2(this.x - q.at[0], this.z - q.at[1]) });
         // ナビ

@@ -374,17 +374,17 @@ export function buildStage(K, P, X){
 
 // ---- 公園の ならび場（入口）：いせきの ゲート、さく、かんばん、のりば ----
 // 絵の ゲートと かんばんの おき場所（img/prop/cheese_gate.webp・cheese_sign.webp）。かんばんの パネルの 中心が (0.5, 地面から 0.633 の たかさ)
-export const GATE = {x: -80, z: 57.6, h: 11.5, w: 9.8, yaw: Math.PI / 2};
-export const SIGN = {x: -70.2, z: 52.8, h: 5.2, w: 4.05, yaw: 2.56, py: .633 * 5.2};
+export const GATE = {x: -70, z: 57.6, h: 11.5, w: 9.8, yaw: Math.PI / 2};
+export const SIGN = {x: -60.2, z: 52.8, h: 5.2, w: 4.05, yaw: 2.56, py: .633 * 5.2};
 export function buildPark(K, B){
     const {box, cyl, sph, sol} = K.h, S = K.h.layer("solid").prims, GL = K.h.layer("glow").prims;
     // 2026-12-20：「のる」を おす まえの ならび場（さく・ひと）は なくした。 キューラインは「のる」を おした しゅんかんに はじまる
     // いせきの ゲート（にしがわ）：いしの はしら ＋ チーズの かお
-    const gx = -95, gz = 62.8, yaw = Math.PI / 2, gateImg = propReady("prop/cheese_gate"), signImg = propReady("prop/cheese_sign");
+    const gx = -85, gz = 62.8, yaw = Math.PI / 2, gateImg = propReady("prop/cheese_gate"), signImg = propReady("prop/cheese_sign");
     if(!gateImg) for(const sz of [-1, 1]){ box(S, gx, 0, gz + sz * 3.2, 2.4, 8, 2.4, "#a89060"); box(S, gx, 8, gz + sz * 3.2, 3.2, .8, 3.2, "#8a7a50"); sph(GL, gx + 1.3, 9.0, gz + sz * 3.2, .5, "#ffb040", 1, 6); }
     if(!gateImg){ box(S, gx, 8.2, gz, 2.6, 2.6, 9.6, "#8a7a50"); cyl(S, gx + 1.4, 9.8, gz, 2.6, 2.6, 1.6, "#ffd23a", 14); sph(GL, gx + 1.6, 10.4, gz, 1.8, "#ffe27a", .35, 8);
         for(const sz of [-1, 1]){ sph(GL, gx + 1.3, 6.2, gz + sz * 3.2, .35, "#ff5a3a", 1, 5); } }
-    for(const [x, z] of [[-94, 56], [-94, 69]]) { cyl(S, x, 0, z, 1.2, 1.6, 5, "#9a8a60", 7); sph(GL, x, 5.4, z, .5, "#ffb040", 1, 6); if(sol) sol(x, z, 1.6); }   // はしらに あたりを つけた（めりこめた）
+    for(const [x, z] of [[-84, 56], [-84, 69]]) { cyl(S, x, 0, z, 1.2, 1.6, 5, "#9a8a60", 7); sph(GL, x, 5.4, z, .5, "#ffb040", 1, 6); if(sol) sol(x, z, 1.6); }   // はしらに あたりを つけた（めりこめた）
     // かんばん：のりばの まえ（7セグで「25」）
     if(signImg) return;
     const bx = B.x + 1.8, bz = B.z - 3.2;

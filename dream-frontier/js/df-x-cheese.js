@@ -29,7 +29,7 @@ import {TL, plan, at as chaosAt, fire as chaosFire, shout, CHEESE_SHOUT} from ".
 import {impactFx} from "./df-x-impactfx.js";
 
 export const QT = 360, BT = 7, RT = BT + SCN[0].dr + NR * 30 + 2 * 30 + SCN[FIN].dr, TOT = QT + RT;   // キュー・のりこみ・ライドの ながさ（びょう）。BGM の ながさに あわせている
-export const BOARD = {x: -72, z: 56};
+export const BOARD = {x: -62, z: 56};
 const VOICE = new URL("../voice/", import.meta.url).href;
 const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの お姉さん", gm: "ガイドの お兄さん", cat: "モフゾー", mouse: "チュッピ", gov: "せきぞう"};
 const WCOL = {gaku: "#6ab8ff", mimi: "#ff8ac0", gf: "#ffe27a", gm: "#9affc0", cat: "#ffb060", mouse: "#d8c0ff", gov: "#e0c8a0"};
