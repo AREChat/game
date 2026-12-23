@@ -126,6 +126,18 @@ export const TH = {
             [[6, "a", "arch2", 0, 0, "#ff9a5a", "#ffd24a", 1], [5, "b", "bal", 3, 8, "#ff6a8a", "#8ac8ff", 1.2], [6, "a", "ball", 3.6, 9, "#ffd24a", "#ff9a8a", 1.1], [5, "b", "pillar", 4, 6, "#ffd8c0", "#c8705a", 1]]
         ]
     },
+    // ---------- 「職業選択」：春の 夜道から 仕事の 町を 通って 分かれ道へ ----------
+    shoku: {
+        env: "ql_shoku", ground: "#eceee6", floor: ["#f2f0e8", "#e8f0f4", "#f4ecdc", "#e4e8f0", "#f0eaf4"], rail: "#2a7a8a", amp: 24, per: 44, ph: 1.4, arch: ["#8ae0c8", "#ffd24a", "#8ab8ff", "#ffb0c8", "#c8b0ff"],
+        names: ["春の 夜道", "仕事さがしの 通り", "会社の ろうか", "夜の ビル街", "分かれ道の 広場"],
+        ch: [
+            [[5, "b", "ball", 3.6, 9, "#ffb0cc", "#ffd0e0", 1.3], [4, "b", "lamp", 2.3, 2.8, "#ffd24a", "#3a5a7a", 1], [6, "a", "flower", 3, 6, "#ff9ac0", "#ffffff", 1.1], [7, "a", "banner", 5, 8, "#2a7a8a", "#8ae0c8", 1.2]],
+            [[5, "b", "sign", 3, 4, "#2a4a6a", "#ffd24a", 1.1], [4, "b", "crate", 3, 5, "#8a94a4", "#aab4c4", 1], [6, "a", "frame", 5, 9, "#8a6440", "#e8f4ff", 1], [6, "a", "bush", 4, 8, "#5a9a6a", "#7ab88a", 1.1]],
+            [[4, "b", "pillar", 4, 6, "#d8dce4", "#8a94a4", 1], [6, "a", "frame", 5, 9, "#4a6a8a", "#fff6d8", 1], [5, "b", "sign", 3, 4, "#6a3a6a", "#ffe0f0", 1.1], [5, "b", "wlamp", 2.4, 3, "#ffe4a0", 0, 1]],
+            [[4, "b", "tower", 6, 11, "#5a6a80", "#ffe4a0", .9], [6, "a", "mast", 3, 6, "#aab4c4", 0, 1.1], [4, "b", "pond", 4.5, 8, "#3a5a7a", "#8ac8f0", 1.2], [6, "a", "crystal", 3.5, 8, "#8ac8ff", "#d8ecff", 1.1]],
+            [[6, "a", "arch2", 0, 0, "#2a6ab8", "#c84a2a", 1], [5, "b", "bal", 3, 8, "#8ae0c8", "#ffd24a", 1.2], [6, "a", "starp", 2.6, 3.4, "#ffd24a", 0, 1], [5, "b", "lolly", 5, 10, "#8ab8ff", "#ffffff", 1.2]]
+        ]
+    },
     // ---------- キラキラ・スイーツ・ブラスター：おかしの くに ----------
     sweets: {
         env: "ql_candy", ground: "#f6c8dc", floor: ["#ffe8f0", "#fff0d8", "#ffe0ec", "#f0f8ff", "#ffe8d0"], rail: "#ffffff", amp: 27, per: 42, ph: .4, arch: ["#ff7ab0", "#8ad8ff", "#ffd24a", "#c8a0ff", "#7ad88a"],

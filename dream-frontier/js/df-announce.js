@@ -7,7 +7,7 @@ import {ANN_LINES, ANN_END} from "./df-announce-lines.js";
 import {rideTotal} from "./df-ride.js";
 import {Snd} from "./audio.js";
 
-const OWN = {cosmo: 1, cheese: 1, queue: 1, splash: 1, drop: 1, safari: 1, yarisugi: 1, aigaku: 1, meiji: 1, kiki: 1};
+const OWN = {cosmo: 1, cheese: 1, queue: 1, splash: 1, drop: 1, safari: 1, yarisugi: 1, aigaku: 1, meiji: 1, kiki: 1, shoku: 1};
 const BASE = new URL("../voice/", import.meta.url).href;
 const SFX = new Set(["bell", "door", "clack", "belt", "whoosh", "sparkle", "rumble", "warp", "alarm", "boing", "pop", "cheer", "crash", "smash", "boo", "drop", "splash", "gold", "coin", "start", "fan", "hit", "shot"]);
 

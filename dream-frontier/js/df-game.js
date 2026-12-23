@@ -636,6 +636,7 @@ export class Game{
         if(r.a && r.a.id === "aigaku") return "score:" + ((r.A && r.A.bgm) || "aigaku");   // AI学園：その場で 鳴らす オリジナルの きょく
         if(r.a && r.a.id === "meiji") return "score:" + ((r.A && r.A.bgm) || "meiji");   // 「明示」：その場で 鳴らす オリジナルの きょく
         if(r.a && r.a.id === "kiki") return "score:" + ((r.A && r.A.bgm) || "kiki");   // 「危機一髪」：その場で 鳴らす オリジナルの きょく
+        if(r.a && r.a.id === "shoku") return "score:" + ((r.A && r.A.bgm) || "shoku");   // 「職業選択」：その場で 鳴らす オリジナルの きょく
         if(r.a && r.a.id === "yarisugi") return "score:yarisugi";   // やりすぎアドベンチャー：その場で 鳴らす オリジナルの きょく（df-score.js）
         if(r.a && r.a.id === "worldjet") return (r.A && (r.A.music === "saturn" ? "score:saturn" : r.A.music === "jupiter" ? "jupiter" : "mars")) || "mars";   // ジェット・ワールドツアー：火星（第1幕）・木星（第2幕）の 曲だけ（こてい）
         if(r.a && r.a.id === "cheese" && r.A && r.A.music) return r.A.music;   /* 2026-12-20：まちれつ（cheeseq）＝クシコス・ポストを ループ。のりこみ・フィナーレは cheeseride の さいしょの 30びょう */

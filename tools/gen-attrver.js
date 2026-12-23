@@ -20,6 +20,7 @@ const FILES = {
     drop: ["df-x-tower*.js", "df-x-dropfx.js"],
     meiji: ["df-x-story*.js", "df-x-meiji*.js", "df-x-dropfx.js"],
     kiki: ["df-x-story*.js", "df-x-kiki*.js", "df-x-dropfx.js"],
+    shoku: ["df-x-story*.js", "df-x-shoku*.js", "df-x-dropfx.js"],
 };
 FILES.cosmo = FILES.cosmo.concat(X_COMMON);
 const KIND_FILES = {coaster: ["df-coaster.js", "df-ride.js"], track: ["df-ride.js", "df-stages.js", "df-stages2.js"]};

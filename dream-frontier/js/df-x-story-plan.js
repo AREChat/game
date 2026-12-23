@@ -7,13 +7,13 @@ const DEG = Math.PI / 180;
 export const SCR_ANG = 44, SCR_DIST = 40, LEAD = 1.9, GAP = .6, TAIL = 2.7, ASK_WIN = 4.2;   // AI学園と おなじ
 export const TARGET_T = 1189.5;   // AI学園の のりもの時間（びょう）
 
-export function makePlan({lines, ZC, OX, OZ, asks}){
+export function makePlan({lines, ZC, OX, OZ, asks, gap: GP = GAP}){
     let PL = null;
     function zonesWith(extra){
         const Z = []; let t = 0;
         for(const z of lines){
-            const c = ZC[z.id], t0 = t, tH = t0 + c.app; let u = tH + (c.lead != null ? c.lead : LEAD), gap = GAP; const L = [];
-            for(const l of z.lines){ gap = l[4] != null ? l[4] : GAP; L.push({k: l[0], who: l[1], text: l[2], dur: l[3], t: u, gap}); u += l[3] + gap; if(asks.indexOf(l[0]) >= 0) u += ASK_WIN; }
+            const c = ZC[z.id], t0 = t, tH = t0 + c.app; let u = tH + (c.lead != null ? c.lead : LEAD), gap = GP; const L = [];
+            for(const l of z.lines){ gap = l[4] != null ? l[4] : GP; L.push({k: l[0], who: l[1], text: l[2], dur: l[3], t: u, gap}); u += l[3] + gap; if(asks.indexOf(l[0]) >= 0) u += ASK_WIN; }
             const tail = Math.max(c.fast ? .6 : .9, (c.tail != null ? c.tail : TAIL) + (c.fast ? 0 : extra));
             const t1 = u - gap + tail; Z.push(Object.assign({id: z.id, t0, tH, t1, lines: L, i: Z.length}, c)); t = t1;
         }

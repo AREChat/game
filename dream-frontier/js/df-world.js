@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {deconflict} from "./df-decal.js";
-import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {seqFade} from "./df-x-aigaku-plan.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {ART as kikiArt} from "./df-x-kiki-art.js"; import {stationProps} from "./df-x-station.js";
+import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {seqFade} from "./df-x-aigaku-plan.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {ART as kikiArt} from "./df-x-kiki-art.js"; import {ART as shokuArt} from "./df-x-shoku-art.js"; import {stationProps} from "./df-x-station.js";
 import {GO, CO, ROADS, ROAD_LINKS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, GUIDES, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
@@ -103,7 +103,7 @@ export function buildWorld(){
         if(has(nm)){ prop(nm, x, z, (nm === "tree_slim" ? 6.2 : 5.4) * s); shadow(x, z, 1.5 * s); sol(x, z, .6 * s); return; }
         box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, 1.55 * s); };   // かさの はば（半径 1.9s）が 目の たかさに くるので、かさの なかへ はいれない ように あたりを ひろく（2026-12-20）
     // 木を うえない ばしょ：のりばの まわり（あたらしい はいち）と みち
-    const NOTREE = [[-71, -42, 25], [44, -16, 8], [70, -24, 12], [-39, -23.5, 13], [-32, -66, 11], [-62, 56, 14], [-38, 68, 13], [-38, 20, 8], [98, 4, 26], [110, -30, 26], [106, 25, 15], [104, 42, 16], [90, 46, 9]];
+    const NOTREE = [[-71, -42, 25], [44, -16, 8], [70, -24, 12], [-39, -23.5, 13], [-32, -66, 11], [-62, 56, 14], [-38, 68, 13], [-38, 20, 8], [98, 4, 26], [110, -30, 26], [106, 25, 15], [104, 42, 16], [90, 46, 9], [104, 60, 16], [90, 59, 9]];
     const roadDist = (x, z) => { let m = 1e9; for(const r of ROADS){ const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - r[0]) * dx + (z - r[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(x - (r[0] + dx * t), z - (r[1] + dz * t)) - r[4] / 2); } return m; };   // みちの ふちまでの きょり（みちの なかは マイナス）
     const free = (x, z) => !(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) || Math.hypot(x, z) < 34 || roadDist(x, z) < 2.4 || (z > 55 && z < 100 && Math.abs(x) < 46) || (x > 40 && x < 100 && z > 56 && z < 96));
     // （2026-12-23：ばらばらに まく 木は やめた。 木と 花だんは さいごに 同じ かんかくで ならべる）
@@ -148,6 +148,8 @@ export function buildWorld(){
     for(const q of meijiArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：思い出の 写真の ろうか
     for(const q of kikiArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「危機一髪」：おおきな スクリーン
     for(const q of kikiArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「危機一髪」：思い出の 写真の 道
+    for(const q of shokuArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「職業選択」：おおきな スクリーン
+    for(const q of shokuArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「職業選択」：思い出の 写真の 道
     for(const p of queueProps(propUsable)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
     for(const p of stationProps(propUsable)) PR.push(p);   // のりば・出口の ろうかの かざり（たちえ）
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");
@@ -155,6 +157,7 @@ export function buildWorld(){
     gate("aigaku", 1, 0, "#2a5ac8", "#9ae8ff", "sign_aigaku");   // AI学園（2026-12-21）
     gate("meiji", 1, 0, "#7a3aa8", "#ffd27a", "sign_meiji");   // 明示（2026-12-24）
     gate("kiki", 1, 0, "#2a6ab8", "#ffd24a", "sign_kiki");   // 危機一髪（2026-12-24）
+    gate("shoku", 1, 0, "#1a5a5a", "#8ae0c8", "sign_shoku");   // 職業選択（2026-12-24）
     // --- やりすぎタウン（新エリア・パークの ひがし）：ねつっぽい まちと バースデーの たてもの（ぜんぶ オリジナル）---
     { const cx = 94, cz = 4;
         pln(W, cx + 6, .04, cz, 40, 36, "#ffd0e0", 8, 7);
@@ -228,6 +231,30 @@ export function buildWorld(){
         { const x = 101.6, z = cz - 4.6; cyl(S, x, 0, z, .12, .18, 4.4, "#3a5a6a", 8); sph(S, x, 4.9, z, .62, "#3a5a6a", 1, 12); box(GLOW, x - .58, 4.48, z, .06, .84, .84, "#fff8e0"); box(S, x - .63, 4.9, z, .04, .3, .05, "#2a2a36"); box(S, x - .63, 4.89, z + .11, .04, .05, .26, "#2a2a36"); sol(x, z, .35); }
         { const x = 101.6, z = cz + 4.6; box(S, x, 0, z, 1.2, .8, 2.6, "#8a6440"); box(S, x, .8, z, 1.4, .1, 2.8, "#c8a070"); ["#d8453a", "#2a6ab8", "#2a8a5a"].forEach((c, i) => { for(const sx of [-1, 1]){ const zz = z + (i - 1) * .85 + sx * .17; box(S, x, .9, zz, .52, .07, .24, "#e8d8b0"); box(S, x - .1, .97, zz, .22, .04, .05, c); box(S, x + .02, .97, zz, .05, .04, .16, c); } }); sol(x, z, 1.2); }
         sol(cx + 1.5, cz - 3.8, 5.2); sol(cx + 1.5, cz + 3.8, 5.2); }
+    // --- 「職業選択」（やりすぎタウン・2026-12-24）：会社の ビルと 五つの 仕事の しるし・分かれ道の 道しるべ（ぜんぶ オリジナル。虫は 出さない）---
+    { const cx = 108, cz = 60.5;
+        pln(W, cx - 6, .046, cz, 26, 17, "#eceee2", 6, 4);
+        // 会社の ビル（たくさんの まど）と 屋上の 大きな かばん
+        box(S, cx + 1.5, 0, cz, 9, 11.2, 13, "#9ab6c4"); box(S, cx + 1.5, 11.2, cz, 9.8, .4, 13.8, "#4a7080");
+        for(let q = 0; q < 4; q++) for(let k = -2; k <= 2; k++){ const z = cz + k * 2.45; box(S, cx - 3.06, 3.4 + q * 1.95, z, .1, 1.3, 1.85, "#22384a"); box(GLOW, cx - 3.13, 3.5 + q * 1.95, z, .06, 1.1, 1.65, (k + q * 3 + 9) % 3 ? "#ffe4a0" : "#8ac8f0"); }
+        box(S, cx + 1, 11.6, cz, 2.4, 3.2, 5.6, "#8a5a34"); box(S, cx - .24, 13.0, cz, .08, .5, 5.6, "#6a4224"); for(const sd of [-1, 1]) box(S, cx + 1, 14.8, cz + sd * .9, .35, .8, .35, "#5a3a20"); box(S, cx + 1, 15.6, cz, .35, .3, 2.15, "#5a3a20"); box(GLOW, cx - .3, 12.9, cz, .1, .7, .7, "#ffd24a");
+        // ガラスの 入口と ひさし
+        for(const sd of [-1, 1]) box(S, cx - 3.06, 0, cz + sd * .85, .1, 2.5, 1.5, "#6ab0c8"); box(S, cx - 3.14, 0, cz, .08, 2.55, .14, "#2a4a5a"); box(S, cx - 3.7, 2.62, cz, 1.4, .18, 4.4, "#2a5a6a");
+        // ひさしの 上の 大きな めがね（目を つかう 事務の しるし）
+        for(const sd of [-1, 1]){ for(let k = 0; k < 16; k++){ const a = k / 16 * 6.283; sph(S, cx - 3.8, 3.35 + Math.sin(a) * .42, cz + sd * .66 + Math.cos(a) * .42, .1, "#2a2a3a", 1, 5); } }
+        box(S, cx - 3.8, 3.42, cz, .08, .08, .5, "#2a2a3a");
+        // 四つの 仕事の しるし（ノートパソコン・黒板・マイク・モップ）を 台の うえに
+        const stand = (z, col) => { cyl(S, 101.4, 0, z, .62, .74, .9, "#d8dce0", 12); cyl(S, 101.4, .9, z, .78, .78, .1, col, 12); sol(101.4, z, .85); };
+        { const z = cz - 6.4; stand(z, "#4a8ae8"); box(S, 101.4, 1.0, z, .9, .08, 1.3, "#aab4c8"); box(S, 101.75, 1.06, z, .08, .9, 1.3, "#8a94a8"); box(GLOW, 101.69, 1.14, z, .03, .7, 1.08, "#8ad8ff"); }
+        { const z = cz - 3.9; stand(z, "#3a9a6a"); box(S, 101.5, 1.0, z - .5, .1, .9, .1, "#8a6440"); box(S, 101.5, 1.0, z + .5, .1, .9, .1, "#8a6440"); box(S, 101.45, 1.55, z, .12, 1.0, 1.55, "#8a6440"); box(S, 101.37, 1.62, z, .06, .86, 1.4, "#2a5a4a"); box(S, 101.32, 2.2, z - .2, .02, .06, .7, "#eaf6ea"); box(S, 101.32, 1.95, z + .1, .02, .06, .9, "#eaf6ea"); }
+        { const z = cz + 3.9; stand(z, "#d8453a"); cyl(S, 101.4, 1.0, z, .12, .16, 1.0, "#2a2a36", 8); sph(S, 101.4, 2.3, z, .38, "#b8bec8", 1, 10); for(const k of [-1, 0, 1]) cyl(S, 101.4, 2.3 + k * .16, z, .39, .39, .03, "#70767f", 12); }
+        { const z = cz + 6.4; stand(z, "#5aa88a"); cyl(S, 101.4, 1.0, z - .2, .06, .06, 1.9, "#c8a060", 6); box(S, 101.4, 1.0, z - .2, .35, .18, .7, "#e8ecf4"); for(let k = -3; k <= 3; k++) box(S, 101.4, 1.0, z - .2 + k * .1, .4, .08, .05, "#c8d4e8"); cyl(S, 101.5, 1.0, z + .38, .28, .22, .5, "#4a8ae8", 10); }
+        // 分かれ道の 道しるべ（青の 矢印と 赤の 矢印）
+        { const x = 99.2, z = cz + 2.2; cyl(S, x, 0, z, .1, .14, 3.2, "#6a5a4a", 8); sph(S, x, 3.3, z, .2, "#ffd24a", 1, 8);
+          box(S, x - .14, 2.5, z - .55, .1, .46, 1.0, "#2a6ab8"); for(let k = 0; k < 4; k++) box(S, x - .14, 2.5 + k * .06, z - 1.11 - k * .09, .1, .46 - k * .12, .09, "#2a6ab8");
+          box(S, x + .14, 1.9, z + .55, .1, .46, 1.0, "#c84a2a"); for(let k = 0; k < 4; k++) box(S, x + .14, 1.9 + k * .06, z + 1.11 + k * .09, .1, .46 - k * .12, .09, "#c84a2a");
+          sol(x, z, .35); }
+        sol(cx + 1.5, cz - 3.6, 5.1); sol(cx + 1.5, cz + 3.6, 5.1); }
     // --- レール（コースター系）---
     const rails = (a, P, opt) => { const pa = pathOf(a), n = Math.ceil(pa.total / 1.4); let last = -99;
         const smp = []; for(let q = 0; q < pa.total; q += 3){ const a0 = pa.at(q); smp.push([q, a0[0], a0[1], a0[2]]); }
@@ -498,7 +525,7 @@ export function buildWorld(){
             [[-50, 39], [-50, -34], [-40, -34], [-40, -124], [40, -124], [40, -34]],   // にし（ファンタジー・グローブ）と 入園口の にぎわい通り の かこい
             [[-50, 39], [48, 39], [48, 34], [76, 34], [76, -90]],                       // みなみ（ブルー・ラグーン）と ひがし（やりすぎタウン）の かこい
             // 2026-12-21：なにも ない ひろい 空き地を けずって、エリアを ぎゅっと まとめる（入口・荷物検査・のりばは そのまま）
-            [[76, 34], [82, 34], [82, 56], [115, 56]], [[98, 56], [98, 88], [-100, 88]],   // 2026-12-24：危機一髪の 場所を やりすぎタウンに                                            // ブルー・ラグーンの ひがし・みなみ（のりばから 30m ほど さきで かこう）
+            [[76, 34], [82, 34], [82, 88]], [[115, 56], [115, 88], [-100, 88]],   // 2026-12-24：危機一髪・職業選択などの 場所を やりすぎタウンに                                            // ブルー・ラグーンの ひがし・みなみ（のりばから 30m ほど さきで かこう）
             [[-100, -76], [-40, -76]],                                                   // ファンタジー・グローブの きた（ゴースト・ギャラリーの さきは なにも なかった）
             [[40, -90], [76, -90]]];                                                     // セントラルの ひがしがわ みなみ（スカイ・ライナーの さきは なにも なかった）
         const sd = (px, pz, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz; let t = L2 ? ((px - x0) * dx + (pz - z0) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x0 + dx * t), pz - (z0 + dz * t)); };
