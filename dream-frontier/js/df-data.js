@@ -24,6 +24,7 @@ export const ZONES = {
     rewind: {fog: [.36, .24, .50], near: 55, far: 230, amb: [.90, .84, .96], light: [.3, .8, -.45]},   // やりすぎ つづき「さかさまの 一日」
     kujira: {fog: [.07, .12, .30], near: 70, far: 420, amb: [.74, .82, 1.0], light: [.3, .8, -.45]},   // ムーンシップ つづき「光の くじら」
     zerog: {fog: [.20, .24, .42], near: 50, far: 200, amb: [.90, .92, 1.0], light: [.3, .85, -.4]},   // コスモ つづき「無重力の 部屋」
+    koubou: {fog: [.96, .80, .84], near: 55, far: 190, amb: [.92, .86, .88], light: [.3, .85, -.4]},   // スイーツ つづき「お菓子工房」
     migra: {fog: [.93, .62, .42], near: 60, far: 210, amb: [.96, .84, .72], light: [.35, .75, -.5]},   // サファリ つづき「夕日の 大移動」
     wshow: {fog: [.30, .24, .52], near: 60, far: 420, amb: [.82, .78, .96], light: [.3, .8, -.45]},   // バードスプラッシュ つづき「噴水ショー」：あかるい 夕ぐれ
     kagee: {fog: [.09, .05, .08], near: 40, far: 160, amb: [.86, .78, .76], light: [.25, .7, -.66]},   // ゴースト つづき「屋根裏の 影絵劇場」：あたたかい 灯り
@@ -123,7 +124,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
+    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, koubou: {at: [2600, -2600]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -268,9 +269,20 @@ export const KJ_SIM = (L) => { const M = KJ_TR.marks; return {s0: 0, hold0: 5, e
 const G0_H = [{len: 56, mark: "start"}, {len: 92, turn: -8, mark: "kitchen"}, {len: 92, turn: 14, mark: "laundry"}, {len: 92, turn: -14, mark: "gym"}, {len: 92, turn: 10, mark: "garden"}, {len: 92, turn: -10, mark: "sleep"}, {len: 96, turn: 8, mark: "grav"}, {len: 10, mark: "end"}];
 export const G0_TR = buildTrack({x: STAGES.zerog.at[0], z: STAGES.zerog.at[1], yaw: 0}, G0_H, [[0, 0, 0], [622, 0, 0]]);
 export const G0_SIM = (L) => { const M = G0_TR.marks; return {s0: 0, hold0: 5, endHold: 11, keys: [[0, 2], [M.kitchen, 3.4], [M.laundry, 3.5], [M.gym, 3.6], [M.garden, 3.4], [M.sleep, 3.3], [M.grav, 3.0], [L - 24, 2.4], [L - 5, 1], [L, .4]]}; };
+const KB_H = [{len: 44, mark: "start"}, {len: 90, turn: -10, mark: "mix"}, {len: 90, turn: 14, mark: "oven"}, {len: 100, turn: -14, mark: "cream"}, {len: 90, turn: 10, mark: "choco"}, {len: 90, turn: -10, mark: "fruit"}, {len: 90, turn: 12, mark: "sprinkle"}, {len: 80, turn: -8, mark: "wrap"}, {len: 100, turn: 0, mark: "finale"}, {len: 10, mark: "end"}];
+export const KB_TR = buildTrack({x: STAGES.koubou.at[0], z: STAGES.koubou.at[1], yaw: 0}, KB_H, [[0, 0, 0], [784, 0, 0]]);
+export const KB_SIM = (L) => { const M = KB_TR.marks; return {s0: 0, hold0: 5, endHold: 11, keys: [[0, 2], [M.mix, 3.8], [M.cream, 4.0], [M.sprinkle, 4.2], [M.finale, 3.8], [L - 24, 2.6], [L - 5, 1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
+    sweets: {bridge: "ベルが 鳴った！ 「お菓子 工房へ ようこそ。 仕上げを 見ていってね！」", eye: 1.25, vehicle: "blaster",
+        acts: [{id: "koubou", stage: "koubou", env: "koubou", music: "koubou", track: KB_TR, simType: "scripted", sim: KB_SIM, label: "つづき：お菓子 工房の かざりつけ", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 5.2, text: "今度は 撃たないよ。 ベルトの ケーキが どう 仕上がるか、 よく 見ていてね。"},
+                {at: "mix", dt: 4, text: "まずは 生地づくり。 大きな 泡立て器が ぐるぐる！"}, {at: "oven", dt: 4, text: "オーブンで ふっくら 焼き上がり。 いい においが してきそう！"},
+                {at: "cream", dt: 4, text: "ロボットの 腕が リズムに 合わせて、 クリームを きゅっ、 きゅっ。"}, {at: "choco", dt: 4, text: "チョコの 滝だ！ とろーり 上から かかるよ。"},
+                {at: "fruit", dt: 4, text: "いちごが ころころ、 ぴたりと 上に のった！"}, {at: "sprinkle", dt: 4, text: "カラフルな 砂糖の 雨！ ふってくるよ！"},
+                {at: "wrap", dt: 4, text: "リボンの 箱に 入って、 出荷の 準備は ばっちり。"}, {at: "finale", dt: 0, text: "最後は 特大ケーキ！ 上から 1段ずつ おりてくるよ。"},
+                {at: "finale", dt: 84, text: "ろうそくに 火が ともった…！"}, {m: "stop", dt: 0, text: "完成！ クッキー職人：「手伝ってくれて ありがとう！」"}]}]},
     cosmo: {bridge: "ポンコ：「到着の 記念に、ステーションの 無重力の 部屋へ ご案内します！」", eye: 1.4, vehicle: "pod",
         acts: [{id: "zerog", stage: "zerog", env: "zerog", music: "zerog", track: G0_TR, simType: "scripted", sim: G0_SIM, label: "つづき：無重力の 部屋", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 5.2, text: "ポンコ：「ここから 先は 重力が ありません。 カプセルから 出ないで くださいね！」"},
