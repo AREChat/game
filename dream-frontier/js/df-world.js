@@ -53,7 +53,7 @@ export function buildWorld(){
     for(let i = 0; i < 8; i++){ const a = i / 8 * 6.283; sph(S, Math.cos(a) * 2.6, 1.2, Math.sin(a) * 2.6, .25, "#bfe8ff"); }
 
     // --- パークの ゲート（南がわの 入口）と 案内板 ---
-    if(hasB("gate_front")){ PR.push({img: "bld/gate_front", x: 0, y: 0, z: 30, h: 11.4, w: 16.6, yaw: 0, two: true}); for(const sx of [-1, 1]) sol(sx * 7, 30, 1.6); }   // ゲートの 絵（向きは 南向きで 固定）
+    if(hasB("gate_front")){ PR.push({img: "bld/gate_front", x: 0, y: 0, z: 30, h: 11.4, w: 16.6, yaw: 0, two: true}); for(const sx of [-1, 1]) sol(sx * 6.35, 30, 1.9); }   // ゲートの 絵（向きは 南向きで 固定）
     else {
     for(const sx of [-1, 1]){ box(S, sx * 7, 0, 30, 2.4, 9, 2.4, "#ff9a6a"); box(S, sx * 7, 9, 30, 3.2, .8, 3.2, "#ffd24a"); sol(sx * 7, 30, 1.6); }
     box(S, 0, 8, 30, 14, 2.2, 1.2, "#7a5ad8"); box(S, 0, 10.2, 30, 15, .6, 1.4, "#ffd24a"); for(let i = 0; i < 7; i++) sph(S, -6 + i * 2, 11.2, 30, .45, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff", "#ffb06a", "#ff8ad0"][i]);
@@ -170,19 +170,19 @@ export function buildWorld(){
     // --- AI学園（やりすぎタウンの もう ひとつの アトラクション・2026-12-21）：しろい こうしゃ・とけいとう・おおきな ロボット（ぜんぶ オリジナル）---
     { const cx = 110, cz = -30;
         pln(W, cx - 2, .05, cz, 44, 34, "#cfe0ff", 8, 6);
-        // こうしゃ（ほんかん・ひがし）と とけいとう
-        box(S, cx + 6, 0, cz, 20, 9, 18, "#eef3ff"); box(S, cx + 6, 9, cz, 21, .7, 19, "#2a5ac8"); box(S, cx - 4, 0, cz - 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz - 13, 15, .6, 9, "#3a6ad8"); box(S, cx - 4, 0, cz + 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz + 13, 15, .6, 9, "#3a6ad8");
+        // こうしゃ（ほんかん・ひがし）と とけいとう。（2026-12-24：北の棟は、スカイ・ライナーの 線路が 出発してすぐ 突き抜けていたので、南と 東へ ちぢめた）
+        box(S, cx + 6, 0, cz, 20, 9, 18, "#eef3ff"); box(S, cx + 6, 9, cz, 21, .7, 19, "#2a5ac8"); box(S, cx - 2, 0, cz - 11, 12, 7, 6, "#e0ebff"); box(S, cx - 2, 7, cz - 11, 13, .6, 7, "#3a6ad8"); box(S, cx - 4, 0, cz + 13, 14, 7, 8, "#e0ebff"); box(S, cx - 4, 7, cz + 13, 15, .6, 9, "#3a6ad8");
         box(S, cx - 2.4, 0, cz, 7, 19, 7, "#d8e6ff"); box(S, cx - 2.4, 19, cz, 8, .7, 8, "#2a5ac8"); cyl(S, cx - 2.4, 19.7, cz, 0, 3.4, 5, "#2a5ac8", 4); sph(GLOW, cx - 2.4, 24, cz, 1.2, "#9ae8ff");
         box(S, cx - 6.0, 13.6, cz - 1.7, .2, 3.4, 3.4, "#ffffff"); box(GLOW, cx - 6.15, 13.7, cz - 1.5, .1, 3.0, 3.0, "#bfe8ff"); box(S, cx - 6.12, 15.2, cz - .08, .1, 1.5, .16, "#2a3a60"); box(S, cx - 6.12, 15.3, cz - .1, .1, .16, 1.0, "#2a3a60");   // とけいの ばん（にしがわ）
         for(let q = 0; q < 4; q++) for(const dz of [-1.7, 0, 1.7]){ box(S, cx - 5.95, 3 + q * 3.1, cz + dz - .5, .1, 1.7, 1.0, "#5ad8ff"); sph(GLOW, cx - 6.1, 3.85 + q * 3.1, cz + dz, .38, "#6ae0ff"); }
-        for(const wz of [-13, 13]) for(let k = 0; k < 3; k++) for(let q = 0; q < 2; q++){ const z = cz + wz + (k - 1) * 3.4, y = 1.8 + q * 2.8; box(S, cx - 11.05, y, z - .6, .1, 1.5, 1.2, "#5ad8ff"); sph(GLOW, cx - 11.2, y + .75, z, .42, "#6ae0ff"); }
+        for(const [wz, wx, st] of [[-11, -8, 1.6], [13, -11, 3.4]]) for(let k = 0; k < 3; k++) for(let q = 0; q < 2; q++){ const z = cz + wz + (k - 1) * st, y = 1.8 + q * 2.8; box(S, cx + wx - .05, y, z - .6, .1, 1.5, 1.2, "#5ad8ff"); sph(GLOW, cx + wx - .2, y + .75, z, .42, "#6ae0ff"); }
         // おおきな ロボット（ミライ・ゲートの よこ）
         { const x = 98, z = -38; box(S, x, 0, z, 3.2, .8, 3.2, "#5a6aa0"); box(S, x, .8, z, 2.2, 3.2, 1.6, "#f4f8ff"); box(S, x, 1.6, z + .82, 1.2, 1.0, .12, "#6ae0ff"); sph(GLOW, x, 2.1, z + .9, .5, "#6ae0ff");
             for(const sd of [-1, 1]){ cyl(S, x + sd * 1.45, 1.2, z, .32, .38, 2.6, "#c8d8ff", 8); sph(S, x + sd * 1.45, 1.2, z, .45, "#ffd24a"); cyl(S, x + sd * .6, 0, z, .45, .5, 1.0, "#c8d8ff", 8); }
-            sph(S, x, 5.4, z, 1.3, "#f4f8ff", .92, 12); box(S, x, 5.15, z + 1.1, 1.9, .7, .3, "#10203a"); sph(GLOW, x - .5, 5.4, z + 1.3, .26, "#6ae0ff"); sph(GLOW, x + .5, 5.4, z + 1.3, .26, "#6ae0ff"); cyl(S, x, 6.5, z, .06, .06, .8, "#c8d8ff", 6); sph(GLOW, x, 7.5, z, .5, "#ff6ad0"); sph(GLOW, x, 4, z, 4, "#9ad8ff"); sol(x, z, 2.2); shadow(x, z, 2.8); }
+            sph(S, x, 5.4, z, 1.3, "#f4f8ff", .92, 12); box(S, x, 5.15, z + 1.1, 1.9, .7, .3, "#10203a"); sph(GLOW, x - .5, 5.4, z + 1.3, .26, "#6ae0ff"); sph(GLOW, x + .5, 5.4, z + 1.3, .26, "#6ae0ff"); cyl(S, x, 6.5, z, .06, .06, .8, "#c8d8ff", 6); sph(GLOW, x, 7.5, z, .5, "#ff6ad0");; sol(x, z, 2.2); shadow(x, z, 2.8); }
         // かんばん・ほしの とう・ベンチ
-        for(const [x, z] of [[96, -22], [96, -46]]){ cyl(S, x, 0, z, .14, .2, 4.2, "#3a4a80", 8); sph(S, x, 4.4, z, .5, "#e8f4ff"); sph(GLOW, x, 4.4, z, 1.5, "#8ad8ff"); sol(x, z, .35); }
-        sol(cx + 6, cz, 10.6); sol(cx - 4, cz - 13, 7.4); sol(cx - 4, cz + 13, 7.4); sol(cx - 2.4, cz, 4.2); }
+        for(const [x, z] of [[96, -22], [96, -50]]){ cyl(S, x, 0, z, .14, .2, 4.2, "#3a4a80", 8); sph(S, x, 4.4, z, .5, "#e8f4ff"); sph(GLOW, x, 4.4, z, 1.5, "#8ad8ff"); sol(x, z, .35); }
+        sol(cx + 6, cz, 10.6); sol(cx - 2, cz - 11, 6.4); sol(cx - 4, cz + 13, 7.4); sol(cx - 2.4, cz, 4.2); sol(98, -38, 1.9); }
     // --- レール（コースター系）---
     const rails = (a, P, opt) => { const pa = pathOf(a), n = Math.ceil(pa.total / 1.4); let last = -99;
         const smp = []; for(let q = 0; q < pa.total; q += 3){ const a0 = pa.at(q); smp.push([q, a0[0], a0[1], a0[2]]); }
@@ -276,7 +276,9 @@ export function buildWorld(){
         for(const [wx, wz] of [[68, 23], [90, 23], [68, 33], [90, 33]]) { box(S, wx, 0, wz, .5, 3.4, .5, "#6a4a2a"); sph(GLOW, wx, 3.5, wz, 1.2, "#ffd28a"); }
         sol((x0 + 77) / 2, z0 + .4, 0.01); solids.pop();
         // かべの あたり判定（円の ならび）
-        for(let x = x0; x <= x1; x += 1.6){ if(!(x > 76.5 && x < 81.5)) sol(x, z0 + .4, 1); sol(x, z1 - .4, 1); }   /* ドアの すきまは 手前の かべ だけ（うしろの かべは ふさぐ） */ for(let z = z0; z <= z1; z += 1.6){ sol(x0 + .4, z, 1); sol(x1 - .4, z, 1); } }
+        for(let x = x0; x <= x1; x += 1.6){ if(!(x > 76.5 && x < 81.5)) sol(x, z0 + .4, 1); sol(x, z1 - .4, 1); }   /* ドアの すきまは 手前の かべ だけ（うしろの かべは ふさぐ） */ for(let z = z0; z <= z1; z += 1.6){ sol(x0 + .4, z, 1); sol(x1 - .4, z, 1); }
+        // 正面の 絵（かべより 1.5m 手前）を 歩いて 通りぬけないよう、絵の 面にも あたりを つける（入口の すきまは 通れる：2026-12-24）
+        for(let k = 0; k < 15; k++){ sol(76.1 - k * 1.2, 12.9, .3); sol(81.1 + k * 1.2, 12.9, .3); } }
     shift(MG, GO[0], GO[1]);
     // --- ゴースト（おばけ）---
     { const g = model("ghost"); sph(g.prims, 0, .5, 0, .65, "#f0f4ff", 1.15); cyl(g.prims, 0, -.9, 0, .65, .5, 1.3, "#f0f4ff", 9); for(const s of [-1, 1]) sph(g.prims, s * .24, .75, .55, .13, "#2a2a40"); sph(g.prims, 0, .35, .6, .12, "#2a2a40"); g.prims.forEach((p) => { p.y += 1.2; }); g.blend = true; g.tint = [1, 1, 1, .85]; }
@@ -326,6 +328,7 @@ export function buildWorld(){
     // 大きな やかたの 正面の 絵（向きは 入口の 方で 固定・りょうめんに 絵）。入口の すきまは 通れるまま
     if(hasB("manor_front")) PR.push({img: "bld/manor_front", x: 79 + GO[0], y: 0, z: 12.9 + GO[1], h: 15.9, w: 40, yaw: Math.PI, two: true});   // ミステリー・マナー（入口は 北がわ）
     if(has("cheese_gate")) PR.push({img: "prop/cheese_gate", x: GATE.x, y: 0, z: GATE.z, h: GATE.h, w: GATE.w, yaw: GATE.yaw, two: true});   // チーズいせきの もん（絵）
+    if(has("cheese_gate")) for(const d of [-3.95, 3.95]) sol(GATE.x, GATE.z + d, .9);   // もんの 左右の 柱（歩いて 通りぬけない：2026-12-24）
     if(has("cheese_sign")) PR.push({img: "prop/cheese_sign", x: SIGN.x, y: 0, z: SIGN.z, h: SIGN.h, w: SIGN.w, yaw: SIGN.yaw, two: true});   // チーズいせきの まち時間かんばん（すうじは ゲーム中に かさねる）
     const MC2 = mark();
     if(propReady("chara/cos_base_f")){ PR.push({img: "chara/cos_base_f", x: 86, y: 0, z: -53, h: 11, w: 20, yaw: 0, two: true}); sol(86, -53, 7); }   // コスモクルーズの 基地（いりぐちの かんばんの すぐ うしろ・かこいの こちらがわ。2026-12-21 かこい（生けがき）に めりこんで いたので みなみへ）
@@ -486,11 +489,12 @@ export function buildWorld(){
     const layers = Object.values(Ls); try{ deconflict(layers); }catch(_e){}   // ゆかの 板の かさなり（チカチカ）を なくす：2026-12-19
     // --- 入口の 案内人の 立ち位置：のりばの よこの、かべや 道の まんなかに かからない ところ ---
     const guides = [];
+    const linkDist = (x, z) => Math.min(...ROAD_LINKS.map((r) => { const dx = r[2] - r[0], dz = r[3] - r[1], t = Math.max(0, Math.min(1, ((x - r[0]) * dx + (z - r[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - r[0] - dx * t, z - r[1] - dz * t); }));   // のりばへの 近道の まんなかにも 立たない（2026-12-24）
     for(const a of ATTRACTIONS){ if(!a.board || !GUIDES[a.id]) continue; const b = a.board; let best = null, bs = 1e9;
         const at = GUIDES[a.id].at; if(at){ guides.push({id: a.id, x: b.x + at[0], z: b.z + at[1]}); sol(b.x + at[0], b.z + at[1], .5); continue; }   // 立ち位置が きまっている 人（やかたは 扉の そとに 立つ）
         for(let r = 2.2; r <= 5.6; r += .4) for(let k = 0; k < 24; k++){ const t = k / 24 * 6.283, x = b.x + Math.cos(t) * r, z = b.z + Math.sin(t) * r;
             let clr = 9; for(const q of solids) clr = Math.min(clr, Math.hypot(x - q.x, z - q.z) - q.r);
-            const rd = roadDist(x, z); if(clr < .65 || rd < 1.3) continue;
+            const rd = roadDist(x, z); if(clr < .65 || rd < 1.3 || linkDist(x, z) < 1.4) continue;
             const sc = r - Math.min(clr, 2) * .5 - Math.min(rd, 3) * .5; if(sc < bs){ bs = sc; best = {id: a.id, x: +x.toFixed(2), z: +z.toFixed(2)}; } }
         if(best){ guides.push(best); sol(best.x, best.z, .5); } }
     // --- 木と 花だんを 同じ かんかくで ならべる（2026-12-23：「均等に 見栄えよく」。 たてもの・かざり・みち・のりば・レールを よけて おく）---

@@ -59,7 +59,9 @@ export function kitStage(k, h){
     } else if(k === 16){   // ぜんまいの とけいとう：おおきな はぐるま・とけいの もじばん
         for(let i = 0; i < 9; i++){ const x = 34 - i * 9, z0 = (i % 2 ? 1 : -1) * (13 + (i * 3) % 5), r = 3.2 + (i % 3) * 1.1, hit = (zz) => rd(x, zz + sh(x, zz), 0, 2.2) < r + .8 + 1.8; let z = z0; if(rail.length && hit(z)) z = -z0; if(rail.length && hit(z)) continue; grp = true; cy(S, x, 0, z, r, r, .9, i % 2 ? "#c8a040" : "#a8803a", 14); cy(S, x, .9, z, r * .82, r * .82, .35, "#6a4a1a", 14); cy(S, x, 1.2, z, .5, .5, 1.6, "#ffe27a", 6); for(let q = 0; q < 10; q++){ const a = q / 10 * TAU; s(S, x + cs(a) * (r + .35), 0, z + sn(a) * (r + .35), .9, .9, .9, "#c8a040"); } grp = false; }
         for(let x = 38; x >= -42; x -= 8) for(const sz of [-1, 1]){ cy(S, x, 0, sz * 9.4, .5, .6, 8, "#7a5a2a", 6); sp(GL, x, 8.4, sz * 9.4, .6, "#ffe27a", 1, 6); }
-        cy(GL, -40.5, 1, 0, 4.6, 4.6, .15, "#fff6d0", 18); for(let q = 0; q < 12; q++){ const a = q / 12 * TAU; sp(GL, -40.3, 5.6 + cs(a) * 3.8, sn(a) * 3.8, .22, "#3a2a10", 1, 4); }
+        // 2026-12-24：文字盤は レールの 上に 立てる（寝かせた 円盤が 線路を つらぬき、通る ときに 画面の 下が まっ白に なった）
+        cy(GL, -40.5, 7.4, 0, 3, 3, .15, "#e8d8a8", 18); GL[GL.length - 1].rz = Math.PI / 2;   // へやの 原点に あわせて おく（cy が ずらす）
+        for(let q = 0; q < 12; q++){ const a = q / 12 * TAU; sp(GL, -40.3, 7.4 + cs(a) * 2.4, sn(a) * 2.4, .2, "#3a2a10", 1, 4); }
     } else if(k === 17){   // にじいろの みずうみ：ひろい みずうみ・はすの はっぱ・にじいろの ゆかの たいる
         for(let x = 38; x >= -42; x -= 3) for(const sz of [-1, 0, 1]) s(GL, x, .03, sz * 2.8, 2.7, .04, 2.7, ["#8ae0ff", "#a8f0ff", "#ffc8e8", "#c8ffd8", "#ffe8a8"][((x / 3 | 0) + sz + 20) % 5]);
         for(let i = 0; i < 30; i++){ const x = 38 - i * 2.7, z = Z(i, 7.5, 12); cy(GL, x, .06, z, 1.4 + (i % 3) * .4, 1.4 + (i % 3) * .4, .08, i % 2 ? "#5ac88a" : "#3aa870", 12); if(i % 4 === 0) sp(GL, x, .25, z, .4, "#ff9ac8", .6, 6); }

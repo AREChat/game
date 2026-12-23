@@ -144,8 +144,8 @@ export const cheese = {
             if(!R.boarded){ R.boarded = true; record(g.sv, "cheese", R.w0, R.fast); g.save(); g.ui.toast("🚙 ジープに のりこんだ！  ← → で ハンドルを まわせるよ！", 3800); g.sfx("start"); g.lookYaw = 0; g.lookPitch = 0; }
             R.V = rideState(R, t); R.A.music = musicFor(R.V.k, R); rideBgm(g, R, t); R.A.env = "cheese"; sceneFx(g, R, R.V); thrillTick(g, R, R.V); moodTick(ZONES, g, R, R.V.k, dt, SEA);
             { const Vn = R.V, yjn = Vn.yaw + Vn.psi + (Vn.lk || 0);   /* 部屋が かわる しゅんかんに、位置が とぶ／たかさが 26m ちがう（そらから）／むきが 180°ちがう（バックで）ときも くらく して つなぐ：ぱっと 切りかわって 見えていた 2026-12-19 */
-    if(R.lastK !== undefined && R.lastK !== Vn.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(Vn.x - R.pv[0], Vn.z - R.pv[1]) : 99, jy = R.pv ? Math.abs(Vn.y - R.pv[2]) : 0, jw = R.pv ? Math.abs(Math.atan2(Math.sin(yjn - R.pv[3]), Math.cos(yjn - R.pv[3]))) : 0; if(jmp > 9 || jy > 5 || jw > 1.2){ try{ g.ui.fade(); }catch(_e){} } }
-    R.lastK = Vn.k; R.pv = [Vn.x, Vn.z, Vn.y, yjn]; }   // べつの へやへ ワープする とき（いちが とぶ）だけ くらく。まえに みえている エリアへ そのまま すすむ ときは くらく しない   // へやが かわる ところは ぱっと くらく（べつの へやへ ワープ）   // へやごとの くうきの いろ
+    if(R.lastK !== undefined && R.lastK !== Vn.k && R.lastK >= 0){ const jmp = R.pv ? Math.hypot(Vn.x - R.pv[0], Vn.z - R.pv[1]) : 99, jy = R.pv ? Math.abs(Vn.y - R.pv[2]) : 0, jw = R.pv ? Math.abs(Math.atan2(Math.sin(yjn - R.pv[3]), Math.cos(yjn - R.pv[3]))) : 0; if(jmp > 9 || jy > 5 || jw > 1.2){ try{ g.ui.dissolve(700); }catch(_e){} } }
+    R.lastK = Vn.k; R.pv = [Vn.x, Vn.z, Vn.y, yjn]; }   // べつの へやへ いちが とぶ ときは、暗くせず 直前の 景色が とけて つぎの 景色に なる（2026-12-24）。ふつうに すすむ ときは なにも しない   // へやごとの くうきの いろ
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             if(!R.fin) steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ if(R.a.ext && !R.extDone && !R._noExt){ g.endRide(true, true); return; }   /* 2026-12-23：ゴールの まえに「チーズの 川」へ。 もどってから おりる */ arrive(g, R, t); }

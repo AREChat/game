@@ -175,7 +175,7 @@ export const ghostTour = {
         R.flicker = Math.max(0, R.flicker - dt * 1.6);
         // ---- まくの ふぇーど ----
         let b = 0;   // はじまりの まっくらは なし（トンネルから そのまま）／ちかちかも しない
-        if(R.flicker > 0) b = Math.max(b, R.flicker * .16);
+        // 2026-12-24：鐘の へやなどで 0.6びょう だけ 画面が うすく 暗くなる のも やめた（一瞬 暗くなる 演出は 不要）。R.flicker は ゆれと 部屋の ひかり だけに つかう
         // 2026-12-23：おわりの くらくする 演出は やめた（そのまま つづきの「屋根裏の 影絵劇場」へ）
         R.h.blk.style.opacity = String(b);
         if(t >= P.total && !R.fin){ R.fin = 1; g.sv.coins += 15; g.ui.toast("🕯️ おやしき ツアー かんりょう！", 3600); g.sfx("gold"); }
