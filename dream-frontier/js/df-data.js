@@ -21,6 +21,7 @@ export const ZONES = {
     aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},
     wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
     skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
+    wshow: {fog: [.30, .24, .52], near: 60, far: 420, amb: [.82, .78, .96], light: [.3, .8, -.45]},   // バードスプラッシュ つづき「噴水ショー」：あかるい 夕ぐれ
     kagee: {fog: [.09, .05, .08], near: 40, far: 160, amb: [.86, .78, .76], light: [.25, .7, -.66]},   // ゴースト つづき「屋根裏の 影絵劇場」：あたたかい 灯り
     kaleido: {fog: [.05, .045, .14], near: 70, far: 420, amb: [.86, .84, 1], light: [.3, .85, -.35]},   // マイン つづき「水晶の 万華鏡」：あかるい 紫紺
     domex: {fog: [.016, .024, .085], near: 140, far: 900, amb: [.66, .68, .9], light: [.3, .85, .35]},   // スターゲイザー つづき「星座の 観測台」：しずかな 夜
@@ -118,7 +119,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]},
+    mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -248,6 +249,9 @@ export const KZ_SIM = (L) => { const M = KZ_TR.marks; return {s0: 0, hold0: 5, e
 const KG_H = [{len: 20, mark: "start"}, {len: 36, mark: "aisle"}, {len: 18, mark: "front"}, {len: 4, mark: "end"}];
 export const KG_TR = buildTrack({x: STAGES.kagee.at[0], z: STAGES.kagee.at[1], yaw: 0}, KG_H, [[0, 0, 0], [78, 0, 0]]);
 export const KG_SIM = (L) => { const M = KG_TR.marks; return {s0: 0, hold0: 4, endHold: 140, keys: [[0, 1.2], [M.aisle, 1.5], [M.front, 1.1], [L - 4, .7], [L, .4]]}; };   // 舞台の まえで とまって 影絵を 観る
+const WS_H = [{len: 30, mark: "start"}, {len: 100, turn: -14, mark: "arches"}, {len: 115, turn: 28, mark: "dance"}, {len: 112, turn: -26, mark: "curtain"}, {len: 100, turn: 12, mark: "rings"}, {len: 110, mark: "friends"}, {len: 70, mark: "heart"}, {len: 20, mark: "end"}];
+export const WS_TR = buildTrack({x: STAGES.wshow.at[0], z: STAGES.wshow.at[1], yaw: 0}, WS_H, [[0, 0, 0], [657, 0, 0]]);
+export const WS_SIM = (L) => { const M = WS_TR.marks; return {s0: 0, hold0: 4, endHold: 7, keys: [[0, 2], [M.arches, 3.8], [M.dance, 4], [M.curtain, 3.4], [M.rings, 3.9], [M.friends, 3.1], [M.heart, 3], [L - 16, 2], [L - 4, 1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
@@ -267,6 +271,17 @@ const EXT = {
                 {at: "pipes", dt: 10, text: "ここは パイプオルガンの 谷。 筒の 先から 音符が 飛び出すよ。"}, {at: "bells", dt: 8, text: "金色の 鐘の 回廊。 近づくと 大きく ゆれるね。"},
                 {at: "drums", dt: 8, text: "雲の 上の たいこ。 ドン、 ドン！ 音の 輪が 広がるよ。"}, {at: "stage", dt: 10, text: "雲の 音楽堂に 到着。 観客の 雲たちが はずんで 待っていたよ。"},
                 {at: "stage", dt: 110, text: "指揮者さんが ぼうを ふると、 鍵盤が 波のように 光るよ。"}, {m: "stop", dt: 0, text: "素敵な 演奏を ありがとう！ 虹の 鍵盤が 見送ってくれているよ。"}]}]} ,
+    splash: {bridge: "ゴールの 先に、 ゆうぐれの 海。 みんなが 噴水ショーを 用意してくれたよ！", eye: 1.35, vehicle: "log",
+        acts: [{id: "wshow", stage: "wshow", env: "wshow", music: "wshow", track: WS_TR, simType: "scripted", sim: WS_SIM, label: "つづき：フォロワーの 海の 噴水ショー", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 5, text: "ピヨ「ボートは このまま 水の 上を 進むピヨ！」"},
+                {at: "arches", dt: 6, text: "頭の 上を 水の アーチが こえていくよ。"}, {at: "arches", dt: 62, text: "ぬれないのが ふしぎ！ 右から 左から、 ぴょーん。"},
+                {at: "dance", dt: 6, text: "噴水が 音楽に 合わせて 踊りだした！"}, {at: "dance", dt: 68, text: "高く、 低く。 波みたいに つながって いくね。"},
+                {at: "curtain", dt: 0, text: "水の 幕に ハートの 絵。 近づくと… ひらいた！"}, {at: "curtain", dt: 40, text: "次は えがお。 にっこり 通してくれるよ。"}, {at: "curtain", dt: 74, text: "最後は 星の 幕。 通りぬけよう！"},
+                {at: "rings", dt: 6, text: "左右の 噴水から 大きな 虹が かかったよ。"}, {at: "rings", dt: 60, text: "虹の 下を いくつも くぐって いこう。"},
+                {at: "friends", dt: 8, text: "アカリ「来てくれて ありがとう！」"}, {at: "friends", dt: 34, text: "マユミ「いいねより、 会って 話せるのが うれしいな」"},
+                {at: "friends", dt: 60, text: "ピヨ「本当の 友だちは、 数じゃ ないピヨ」"}, {at: "friends", dt: 86, text: "校長先生「また いつでも 遊びに おいで」"},
+                {at: "heart", dt: 10, text: "見て！ 大きな 大きな ハートの 噴水だよ。"},
+                {m: "stop", dt: 0, text: "噴水ショー、 おしまい。 ハートを 胸に 帰ろうね。"}]}]},
     ghost: {bridge: "お化けの みんなが 手まねき している。 屋根裏で 影絵の お芝居が 始まるんだって。", eye: 1.35, vehicle: "none",
         acts: [{id: "kagee", stage: "kagee", env: "kagee", music: "kagee", track: KG_TR, simType: "scripted", sim: KG_SIM, label: "つづき：屋根裏の 影絵劇場", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 4, text: "ここは 屋根裏の 小さな 劇場。 お化けたちの 客席へ どうぞ。"}, {at: "aisle", dt: 14, text: "しずかに 前の ほうへ。 一番 いい 席が 空いているよ。"},
