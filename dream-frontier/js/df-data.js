@@ -25,6 +25,7 @@ export const ZONES = {
     kujira: {fog: [.07, .12, .30], near: 70, far: 420, amb: [.74, .82, 1.0], light: [.3, .8, -.45]},   // ムーンシップ つづき「光の くじら」
     zerog: {fog: [.20, .24, .42], near: 50, far: 200, amb: [.90, .92, 1.0], light: [.3, .85, -.4]},   // コスモ つづき「無重力の 部屋」
     koubou: {fog: [.96, .80, .84], near: 55, far: 190, amb: [.92, .86, .88], light: [.3, .85, -.4]},   // スイーツ つづき「お菓子工房」
+    neon: {fog: [.09, .07, .22], near: 80, far: 330, amb: [.82, .84, 1.0], light: [.3, .8, -.45]},   // ギャラクシー・ループ つづき「ネオン都市」
     migra: {fog: [.93, .62, .42], near: 60, far: 210, amb: [.96, .84, .72], light: [.35, .75, -.5]},   // サファリ つづき「夕日の 大移動」
     wshow: {fog: [.30, .24, .52], near: 60, far: 420, amb: [.82, .78, .96], light: [.3, .8, -.45]},   // バードスプラッシュ つづき「噴水ショー」：あかるい 夕ぐれ
     kagee: {fog: [.09, .05, .08], near: 40, far: 160, amb: [.86, .78, .76], light: [.25, .7, -.66]},   // ゴースト つづき「屋根裏の 影絵劇場」：あたたかい 灯り
@@ -124,7 +125,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, koubou: {at: [2600, -2600]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
+    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, koubou: {at: [2600, -2600]}, neon: {at: [-2600, -1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, domex: {at: [1300, -2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}
 };
 
@@ -272,9 +273,19 @@ export const G0_SIM = (L) => { const M = G0_TR.marks; return {s0: 0, hold0: 5, e
 const KB_H = [{len: 44, mark: "start"}, {len: 90, turn: -10, mark: "mix"}, {len: 90, turn: 14, mark: "oven"}, {len: 100, turn: -14, mark: "cream"}, {len: 90, turn: 10, mark: "choco"}, {len: 90, turn: -10, mark: "fruit"}, {len: 90, turn: 12, mark: "sprinkle"}, {len: 80, turn: -8, mark: "wrap"}, {len: 100, turn: 0, mark: "finale"}, {len: 10, mark: "end"}];
 export const KB_TR = buildTrack({x: STAGES.koubou.at[0], z: STAGES.koubou.at[1], yaw: 0}, KB_H, [[0, 0, 0], [784, 0, 0]]);
 export const KB_SIM = (L) => { const M = KB_TR.marks; return {s0: 0, hold0: 5, endHold: 11, keys: [[0, 2], [M.mix, 3.8], [M.cream, 4.0], [M.sprinkle, 4.2], [M.finale, 3.8], [L - 24, 2.6], [L - 5, 1], [L, .4]]}; };
+const NC_H = [{len: 80, mark: "start"}, {len: 260, turn: -12, mark: "cars"}, {len: 290, turn: 20, mark: "holo"}, {len: 270, turn: -18, mark: "cross"}, {len: 290, turn: 14, mark: "wave"}, {len: 230, turn: 0, mark: "bridge"}, {len: 280, turn: -12, mark: "tower"}, {len: 10, mark: "end"}];
+export const NC_TR = buildTrack({x: STAGES.neon.at[0], z: STAGES.neon.at[1], yaw: 0}, NC_H, [[0, 0, 0], [1710, 0, 0]]);
+export const NC_SIM = (L) => { const M = NC_TR.marks; return {s0: 0, hold0: 5, endHold: 11, keys: [[0, 3], [M.cars, 10.5], [M.holo, 9.5], [M.cross, 10.5], [M.wave, 11], [M.bridge, 11.5], [M.tower, 10], [L - 90, 8], [L - 24, 3], [L - 5, 1], [L, .4]]}; };
 // ---- つづきの 新エリア（a.ext）：本編が おわったあと、のりばに もどらず そのまま つづく ~3ぷん（df-game.js の startExt）----
 //   書きかた：ext = {bridge: "つなぎの せりふ", eye, vehicle, acts: [コースターの「幕」と おなじ かたち]}。 acts の events は ui.toast で 出る。
 const EXT = {
+    loop: {bridge: "星の かなたの 出口の 先に…まぶしい 町の 灯り！ 高速道路に のりこむよ。", eye: 1.25, vehicle: "loop",
+        acts: [{id: "neon", stage: "neon", env: "neon", music: "neon", track: NC_TR, simType: "scripted", sim: NC_SIM, label: "つづき：ネオン 都市 ハイウェイ", turntable: false, rails: false,
+            events: [{m: "dispatch", dt: 5.2, text: "空の 高速道路へ！ 今度は 宙返りなし。 夜の 町を 一気に かけぬけるよ。"},
+                {at: "cars", dt: 6, text: "光の 車の 流れ！ びゅんびゅん 追いぬいていくよ。"}, {at: "holo", dt: 6, text: "ホログラムの 谷。 大きな 立体の 絵が くるくる まわっているね。"},
+                {at: "cross", dt: 6, text: "頭の 上を モノレールが 行きかう！"}, {at: "wave", dt: 6, text: "光の 柱が 音楽に 合わせて おどっているよ。"},
+                {at: "bridge", dt: 6, text: "光の 川に かかる 大橋。 下を 見ると、 舟の 灯りが ゆらゆら。"}, {at: "tower", dt: 30, text: "正面は 中央タワー。 下の 階から 順に あかりが ともっていく…！"},
+                {m: "stop", dt: 0, text: "町じゅうの 灯りが きみを 迎えてくれたよ。 おつかれさま！"}]}]},
     sweets: {bridge: "ベルが 鳴った！ 「お菓子 工房へ ようこそ。 仕上げを 見ていってね！」", eye: 1.25, vehicle: "blaster",
         acts: [{id: "koubou", stage: "koubou", env: "koubou", music: "koubou", track: KB_TR, simType: "scripted", sim: KB_SIM, label: "つづき：お菓子 工房の かざりつけ", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 5.2, text: "今度は 撃たないよ。 ベルトの ケーキが どう 仕上がるか、 よく 見ていてね。"},
