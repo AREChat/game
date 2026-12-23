@@ -45,7 +45,7 @@ export function buildKoubou(K){
         for(let k = -3; k <= 3; k++){ const q = at(s + 2, k * 4); box(S, q.x, FLOOR - .4, q.z, 4.05, .4, 4.1, (i + k) & 1 ? "#f4d8c8" : "#c8a0b8", q.yaw); }
         box(S, p.x, -.7, p.z, 2.6, .12, 4.1, "#a8748a", p.yaw);
         for(const sx of [-LANE, LANE]){ const q = at(s + 2, sx); box(S, q.x, BELT - .3, q.z, 2.9, .24, 4.1, "#46425e", q.yaw); if(i % 2 === 0) box(S, q.x, FLOOR, q.z, .5, BELT - .3 - FLOOR, .5, "#8a86a8", q.yaw); }
-        for(const sx of [-13.5, 13.5]){ const q = at(s + 2, sx); box(S, q.x, FLOOR, q.z, .6, 10, 4.1, wc, q.yaw); if(i % 4 === 1){ const r = at(s + 2, sx * .965); SPH(S, r.x, 3.4, r.z, 1.5, "#fff8e8", {sx: .15}); SPH(S, r.x, 3.4, r.z, 1.2, "#8ac8ff", {sx: .2}); } }
+        for(const sx of [-13.5, 13.5]){ const q = at(s + 2, sx); box(S, q.x, FLOOR, q.z, .6, 10, 4.1, wc, q.yaw); if(i % 4 === 1){ const r = at(s + 2, sx * .965); SPH(S, r.x, 3.4, r.z, 1.5, "#fff8e8", {sx: .15}); SPH(S, r.x, 3.4, r.z, 1.2, "#8ac8ff", {sx: .34}); box(S, r.x, 2.24, r.z, .9, 2.32, .14, "#fff8e8", r.yaw); box(S, r.x, 3.33, r.z, .9, .14, 2.32, "#fff8e8", r.yaw); } }   /* 2026-12-24：青い 部分が 小さく 出て 目玉の ように 見えた → 大きな 丸窓＋十字の 窓わくに */
         if(i % 5 === 0){ box(S, p.x, 8.6, p.z, 27, .4, .4, "#8a94c8", p.yaw); for(const sx of [-7, 0, 7]){ const q = at(s + 2, sx); SPH(GL, q.x, 8.2, q.z, .3, "#ffe9a0", {seg: 8, rings: 6}); } } }
     // ① まぜる：大きな ボウル／② 焼く：オーブン／④ チョコの 滝／⑤ いちごの 筒
     for(let k = 0; k < 4; k++){ const sx = k % 2 ? 9.4 : -9.4, p = at(M.mix + 14 + k * 20, sx); cyl(S, p.x, FLOOR, p.z, 2.4, 1.4, 2.6, "#c8ccd8", 24); SPH(S, p.x, FLOOR + 2.55, p.z, 2.2, "#fff0c0", {sy: .12}); }

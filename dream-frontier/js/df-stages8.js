@@ -9,6 +9,7 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sst =
 export const KZ = {P: null};
 const PAL = ["#ff8ab8", "#ffc860", "#f8f088", "#80e8a8", "#70d0f8", "#8898ff", "#c888ff", "#f4f4ff"];
 const RGB = [[1, .55, .72], [1, .78, .38], [.97, .94, .55], [.5, .91, .66], [.44, .82, .97], [.55, .62, 1], [.78, .55, 1], [.95, .95, 1]];
+const BOW = [[1, .12, .16], [1, .5, .04], [.95, .85, .05], [.08, .85, .25], [.05, .6, 1], [.18, .22, 1], [.68, .14, 1]];   // プリズムの 7色（かさねても 白く とばない こい色）
 
 export function buildKaleido(K){
     const {mk, h} = K, {model, box, cyl, sph} = h;
@@ -54,8 +55,8 @@ export function dynKaleido(g, D, R, T){
     // ---- プリズム：白い 光が 入って、7色に 分かれて ひろがる ----
     { const z = oz + M.prism + 70; if(Math.abs(z - ez) < 150){ const px = ox, py = 7.2; const k = sst((cs - M.prism + 10) / 55);
         D.push({m: "kzGem7", x: px, y: py, z, sx: 2.2, sy: 2.2, sz: 2.2, yaw: T * .25});
-        for(let j = 0; j < 30; j++){ const u = j / 29; D.push({s: "glow", x: ox + 11 - u * 11, y: 3.4 + u * 3.8, z, w: 1.5, h: 1.5, c: [1, 1, 1], a: .7}); }
-        for(let c = 0; c < 7; c++) for(let j = 1; j < 46; j++){ const u = j / 45; if(u > k) break; D.push({s: "glow", x: px - u * (4 + c * 1.25), y: py - u * (c * 1.35 - 1.2), z: z - u * 7, w: 1.1 + u * 1.3, h: 1.1 + u * 1.3, c: RGB[c], a: .55}); } } }
+        const wa = .4 * Math.max(0, Math.min(1, (z - ez - 6) / 24));   /* 2026-12-24：白い 光は 近づくと うすれる（すぐ そばを 通る とき 画面の 一部が まっ白に なった） */ if(wa > .02) for(let j = 0; j < 30; j++){ const u = j / 29; D.push({s: "glow", x: ox + 11 - u * 11, y: 3.4 + u * 3.8, z, w: 1.3, h: 1.3, c: [1, .95, .86], a: wa}); }
+        for(let c = 0; c < 7; c++) for(let j = 4; j < 46; j += 2){ const u = j / 45; if(u > k) break; const zz = z - u * 7, a = .32 * Math.max(0, Math.min(1, (zz - ez - 3) / 14)); if(a > .02) D.push({s: "glow", x: px - u * (4 + c * 1.25), y: py - u * (c * 1.35 - 1.2), z: zz, w: .45 + u * 1.7, h: .45 + u * 1.7, c: BOW[c], a}); } } }   /* 2026-12-24：根もとで 7色が かさなって まっ白の かたまりに ならない ように（小さく・うすく・近くでは きえる） */
     // ---- 万華鏡：8つに 分かれた 左右対称の かけらが、ゆっくり まわる ----
     const room = (a, b, snow) => { for(let s = a + 12, i = 0; s < b - 6; s += 13, i++){ const z = oz + s; if(z < ez - 8 || z > ez + 95) continue; const dirn = i % 2 ? 1 : -1, base = T * .11 * dirn + i * .4;
         for(let k = 0; k < 8; k++){ const th = k / 8 * TAU + base, phi = .2 + .09 * Math.sin(T * .23 + i);

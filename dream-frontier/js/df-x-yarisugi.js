@@ -175,7 +175,7 @@ export const yarisugi = {
         // じぶんの のりものの ぶひんは ひょうじしない（かべ・はしらの すりぬけ ぼうし）
         aheadDyn(g, R, D, (off) => { const s2 = s + off; if(s2 < 2 || s2 > S.N - 3) return null; const p = pos(s2, 0); return {x: p.x - Math.cos(p.yaw) * .52, y: p.y, z: p.z + Math.sin(p.yaw) * .52, yaw: p.yaw, pit: p.pit}; }, {model: "yr_pod", sc: .75, seats: [[-1.2, 0], [0, 0], [1.2, 0], [2.4, 0]]});
         // おんどけいの とう
-        { const p = pos(Z.bed.s0 + 60, 4.6), ty = p.yaw - Math.PI / 2; if(Math.abs(s - Z.bed.s0 - 60) < 90){ D.push({m: "yr_therm", x: p.x, y: 0, z: p.z, yaw: ty}); D.push({m: "yr_merc", x: p.x, y: 1.4, z: p.z, yaw: ty, sx: 1, sy: .2 + R.merc * 15.0, sz: 1});
+        { const p = pos(Z.bed.s0 + 60, 5.7), ty = p.yaw - Math.PI / 2; if(Math.abs(s - Z.bed.s0 - 60) < 90){ D.push({m: "yr_therm", x: p.x, y: 0, z: p.z, yaw: ty}); D.push({m: "yr_merc", x: p.x, y: 1.4, z: p.z, yaw: ty, sx: 1, sy: .2 + R.merc * 15.0, sz: 1});
             if(R.merc > 0) for(let i = 0; i < 6; i++){ const u = (T * .7 + i / 6) % 1; D.push({s: "glow", x: p.x + Math.sin(i * 2.4 + T) * .9, y: 1.4 + R.merc * 15 * u, z: p.z + Math.cos(i * 2.4 + T) * .9, w: 1.1, h: 1.1, c: [1, .35, .2], a: .5 * R.merc}); } } }
         // うごく ひとびと
         for(const d of DOLLS){
