@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {deconflict} from "./df-decal.js";
-import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {stationProps} from "./df-x-station.js";
+import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {seqFade} from "./df-x-aigaku-plan.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {stationProps} from "./df-x-station.js";
 import {GO, CO, ROADS, ROAD_LINKS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, GUIDES, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
@@ -139,8 +139,11 @@ export function buildWorld(){
         if(signName && has(signName)) PR.push({img: "prop/" + signName, x: cx, y: 7.8, z: cz, h: 4.2, w: 4.2 * 1.5, two: false});
         shadow(cx, cz, 5.2);
     };
-    for(const q of aigakuScreens()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園：おおきな スクリーン（のっている あいだだけ ちかくに くる）
-    for(const q of aigakuMemories()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園・ミライとの おわかれ：ろうかの「おもいでの しゃしん」（2026-12-22）
+    for(const q of aigakuScreens()){   // AI学園：おおきな スクリーン（のっている あいだだけ ちかくに くる）。 seq が ある ものは、絵を せりふに あわせて かさねて ゆっくり きりかえる
+        if(q.seq){ q.seq.forEach((it, i) => { if(propUsable("prop/" + it.img)) PR.push({img: "prop/" + it.img, x: q.x - q.f[0] * .05 * i, y: q.y, z: q.z - q.f[1] * .05 * i, h: q.h, w: q.w, yaw: q.yaw, two: false, fade: () => seqFade(q.seq, i)}); }); continue; }
+        if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});
+    }
+    for(const q of aigakuMemories()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園・ミライとの おわかれ：ろうかの「おもいでの しゃしん」（2026-12-22）
     for(const q of meijiArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：おおきな スクリーン
     for(const q of meijiArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：思い出の 写真の ろうか
     for(const p of queueProps(propUsable)) PR.push(p);   // キューラインの ホールの かざり（たちえ）

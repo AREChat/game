@@ -45,7 +45,8 @@ export async function create(canvas, opts){
             const kk = Math.max(.45, Math.min(1, (env.amb[0] + env.amb[1] + env.amb[2]) / 3 * 1.5)), fr = (env.far || 150) * 1.12, fx = Math.sin(cam.yaw) * cp, fz = Math.cos(cam.yaw) * cp;
             const qs = B.qOnly ? Math.floor((eye[0] - 2600 + 65) / 100) : null;   // 待ち列の 中では、ほかの アトラクションの 待ち列の 立て絵は ださない
             for(const p of B.props){ const d = p.d, dx = eye[0] - d.x, dz = eye[2] - d.z; if(qs !== null && Math.floor((d.x - 2600 + 65) / 100) !== qs) continue; if(!d.far && dx * dx + dz * dz > fr * fr) continue; if(-dx * fx - dz * fz < -p.rad - 2) continue;
-                const face = d.yaw !== undefined ? d.yaw : Math.atan2(dx, dz), nk = p.near ? nearFadeK(Math.hypot(dx, dz), d.img, d.h) : 1; if(nk <= 0) continue;   // のりばの かんばんは 近づくと うすく→きえる
+                let face = d.yaw !== undefined ? d.yaw : Math.atan2(dx, dz); if(d.two && dx * Math.sin(face) + dz * Math.cos(face) < 0) face += Math.PI;   /* 2026-12-24：両面の 看板は 裏から 見ても 文字が 反対に ならない ように 向きを かえる */
+                const nk = (p.near ? nearFadeK(Math.hypot(dx, dz), d.img, d.h) : 1) * (d.fade ? d.fade() : 1); if(nk <= 0) continue;   // のりばの かんばんは 近づくと うすく→きえる
                 R.draw(spr, {m: M4.mul(M4.T(d.x, d.y || 0, d.z), M4.mul(M4.RY(face), M4.S(p.W, p.H, 1))), tex: p.tex || (p.tex = ptex(d.img)), mode: 2, cut: nk < 1 ? .02 : .42, blend: nk < 1, cull: d.two ? false : true, tint: [kk, kk, kk, nk]}); }
         }
         for(const d of dyn){

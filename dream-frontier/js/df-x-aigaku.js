@@ -6,7 +6,7 @@
 import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, WHO_OVR, WCOL} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
-import {plan, pos, screenAt, ASK1, ASK2, ASK_WIN} from "./df-x-aigaku-plan.js";
+import {plan, pos, screenAt, ASK1, ASK2, ASK_WIN, SCR_T} from "./df-x-aigaku-plan.js";
 import {buildModels, buildStage, PEOPLE, COL} from "./df-x-aigaku-art.js";
 import {dropInit, speedLines, confetti} from "./df-x-dropfx.js";
 import {fxDyn} from "./df-x-aigaku-fx.js";
@@ -61,13 +61,13 @@ const FX = [
     ["s11", 0, "memfade", 16], ["s11", "e+.5", "face", "last1"], ["s11", "e+.5", "gauge", 2], ["s11", "e+.5", "blip"], ["s11", "e+.5", "mus", .2],
     ["s12", 0, "face", "last2"], ["s13", 0, "face", "last3"], ["s14", 0, "face", "last4"], ["s14", 0, "mus", .36],
     ["s15", 0, "face", "on"], ["s15", 0, "mus", .5], ["s15", "e-.2", "face", "out"], ["s15", "e-.2", "gauge", 0], ["s15", "e-.2", "powerdown"], ["s15", "e-.2", "rise", 26], ["s15", "e+1.2", "mus", .16],
-    ["s16", 0, "face", "off"], ["s16", 0, "mus", .1],
+    ["s16", 0, "face", "off"], ["s16", 0, "mus", .1], ["s16", 2.2, "memory"],
     // ひみつの 記録：スキャン → ホログラムに かわる → ロボットだと わかる
     ["r2", .6, "scan"], ["r2", "e-1.0", "ret", "sapo"], ["r3", 0, "tag", "sapo"], ["r3", 0, "ping"],
     ["r7", .3, "ret", "hero"], ["r7", .6, "tag", "hero"], ["r7", .6, "ping"],
     ["r8", "e-1.7", "sim"], ["r8", "e-1.7", "holo", 1], ["r8", "e+.6", "holo", 0],
     ["r9", .1, "ret", "mirai"], ["r9", .4, "tag", "mirai"], ["r9", .4, "hum"],
-    ["r10", .3, "board", "1,2,3"], ["r10", .3, "blip"], ["r11", 1.0, "mus", .16],
+    ["r10", .3, "board", "1,2,3"], ["r10", .3, "blip"], ["r11", 1.0, "mus", .16], ["r11", 0, "mirror"],
     ["r12", 3.4, "board", "4"], ["r12", 3.4, "ping"],
     ["n8", 0, "mus", .1], ["n8", 4.4, "ov", "off"], ["n8", 5.4, "end"]
 ];
@@ -111,7 +111,7 @@ function fire(g, R, e){
         case "reject": R.alarm = 1; fxFlashSoft(.26, "#ff4a6a"); g.sfx("crash"); sh(.9); word(R, "認証を 拒否します", 2.4); R.vig = .6; R.vigC = "#3a0a1a"; setTimeout(() => { R.alarm = 0; }, 2600); break;
         case "success": fxFlashSoft(.3, "#8ad8ff"); g.sfx("gold"); g.sfx("whoosh"); sh(1); word(R, "世界が 動き出す！", 2.8); R.win = R.t; confetti(R, ["✨", "⭐", "💙"], 40, "burst"); break;
         case "party": g.sfx("cheer"); confetti(R, ["🎉", "🎊", "⭐", "✅"], 44, "burst"); break;
-        case "ov": case "face": case "gauge": case "rise": case "scan": case "ret": case "tag": case "sim": case "board": case "holo": endEvent(R, e.k, e.n); if(e.k === "scan") g.sfx("scan"); break;
+        case "ov": case "face": case "gauge": case "rise": case "scan": case "ret": case "tag": case "sim": case "board": case "holo": case "memory": case "mirror": endEvent(R, e.k, e.n); if(e.k === "scan") g.sfx("scan"); break;
         case "bgm": R.bgmO = e.n; break;
         case "mus": R.musO = e.n; break;
         case "ping": case "powerdown": case "blip": case "hum": g.sfx(e.k); break;
@@ -127,7 +127,7 @@ function pressAsk(g, R, why){
 export const aigaku = {
     build(K){ buildModels(K); buildStage(K); },
     init(g, R, a){
-        const P = plan(); R.t = 0; R.v = 0; R.evi = 0; R.ev = events(); R.hud = {}; R.bgmO = null; R.musO = null; R.memT0 = undefined; R.holoK = 0; R.shake = 0; R.fin = 0; R.word = null; R.zl = ""; R.alarm = 0; R.ask = null; R.pressed = 0; R.vig = 0; R.vigC = "#000";
+        SCR_T.t = 0; const P = plan(); R.t = 0; R.v = 0; R.evi = 0; R.ev = events(); R.hud = {}; R.bgmO = null; R.musO = null; R.memT0 = undefined; R.holoK = 0; R.shake = 0; R.fin = 0; R.word = null; R.zl = ""; R.alarm = 0; R.ask = null; R.pressed = 0; R.vig = 0; R.vigC = "#000";
         SAVE_OVR = {}; SAVE_COL = {}; for(const k of Object.keys(NM)){ SAVE_OVR[k] = WHO_OVR[k]; SAVE_COL[k] = WCOL[k]; WHO_OVR[k] = NM[k]; WCOL[k] = NC[k]; }
         R.A.env = "ag_cur"; R.A.music = "aigaku"; R.A.bgm = "aigaku"; g.lookYaw = 0; g.lookPitch = 0; setEnv("gate", null);
         preloadVoices(P.Z.flatMap((z) => z.lines.map((l) => "aig_" + l.k)));
@@ -142,7 +142,7 @@ export const aigaku = {
         g.ui.toast("🎓 AI学園　4Dシートで 学園の 事件を たいけん！（約20分）　クライマックスで ボタンを 押そう", 4800);
     },
     update(g, R, dt, inp){
-        const P = plan(), t = R.t, z = P.zAt(t), s = P.sAt(t), v = P.vAt(t); R.s = s; R.v = v; R.zone = z; R.frac = clamp(t / P.T, 0, 1);
+        const P = plan(), t = R.t, z = P.zAt(t), s = P.sAt(t), v = P.vAt(t); R.s = s; R.v = v; R.zone = z; R.frac = clamp(t / P.T, 0, 1); SCR_T.t = t;
         setEnv(z.env, dt); R.shake = Math.max(0, R.shake - dt * 1.5); R.vig = Math.max(0, (R.vig || 0) - dt * 1.6);
         { const h = R.hud, base = clamp((v - 10) / 14, 0, 1) * .3 + (R.alarm ? .22 + .08 * sn(t * 7.5) : 0), a = Math.min(.9, Math.max(base, R.vig)); if(h.vig){ h.vig.style.opacity = a < .02 ? "0" : a.toFixed(2); h.vig.style.setProperty("--vc", R.alarm && R.vig <= base ? "#a01028" : (R.vigC || "#000")); } }
         if(z.id !== R.zl){ R.zl = z.id; R.bgmO = null; R.musO = null; if(t > .5) g.ui.toast("🕒 " + z.clock + "　" + z.name, 2800); }
@@ -206,7 +206,7 @@ export const aigaku = {
             for(let i = 0; i < 14; i++){ const an = i / 14 * TAU; D.push({s: "star", x: p.x + cs(an) * r * .5, y: p.y + 14 + r * sn(an) - u * u * 3 + b, z: p.z + sn(an) * r * .5, w: .85 * (1 - u * .5), h: .85 * (1 - u * .5), c: cc, a: .95 * (1 - u * .7)}); } } }
     },
     hud(R){ const z = R.zone; return (z ? z.clock + "　" + z.name : "AI学園") + (R.v ? "　" + Math.round(R.v * 3.6) + " km/h" : ""); },
-    end(g, R, ok){ stopVoices(R); capHide(); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("aigaku", false); if(SAVE_OVR){ for(const k of Object.keys(SAVE_OVR)){ if(SAVE_OVR[k] === undefined) delete WHO_OVR[k]; else WHO_OVR[k] = SAVE_OVR[k]; if(SAVE_COL[k] === undefined) delete WCOL[k]; else WCOL[k] = SAVE_COL[k]; } SAVE_OVR = SAVE_COL = null; } }
+    end(g, R, ok){ SCR_T.t = -1; stopVoices(R); capHide(); try{ speedLines(R, 0); }catch(_e){} clearRoot(); bodyOn("aigaku", false); if(SAVE_OVR){ for(const k of Object.keys(SAVE_OVR)){ if(SAVE_OVR[k] === undefined) delete WHO_OVR[k]; else WHO_OVR[k] = SAVE_OVR[k]; if(SAVE_COL[k] === undefined) delete WCOL[k]; else WCOL[k] = SAVE_COL[k]; } SAVE_OVR = SAVE_COL = null; } }
 };
 function updateHud(R, z){
     const h = R.hud; if(!h.big) return; const P = plan(), w = R.word, hx = w && R.t < w.until;

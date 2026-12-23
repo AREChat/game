@@ -50,7 +50,7 @@ export async function create(canvas, opts){
     const B = {name: "three", info: "Three.js r" + source.revision + "（" + source.used + "）", layers: [], protos: {}, pools: {}, sprites: [], used: 0};
     const root = new T.Group(); scene.add(root);
     B.props = []; B.propMat = {}; B.propsOn = true; B.pGeoB = new T.PlaneGeometry(1, 1).translate(0, .5, 0);
-    const pmat = (d) => { const key = d.img + (d.two ? "*" : ""); if(B.propMat[key]) return B.propMat[key]; const tx = new T.Texture(propImg(d.img)); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); tx.needsUpdate = true; return B.propMat[key] = new T.MeshBasicMaterial({map: tx, transparent: false, alphaTest: .42, side: d.two ? T.DoubleSide : T.FrontSide}); };
+    const pmat = (d) => { const both = d.two && d.yaw === undefined, key = d.img + (both ? "*" : ""); if(B.propMat[key]) return B.propMat[key]; const tx = new T.Texture(propImg(d.img)); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); tx.needsUpdate = true; return B.propMat[key] = new T.MeshBasicMaterial({map: tx, transparent: false, alphaTest: .42, side: both ? T.DoubleSide : T.FrontSide}); };
     B.showProps = (on) => { B.propsOn = !!on; for(const p of B.props) if(!on) p.m.visible = false; };
     B.pMats = {}; B.pSprites = []; B.pGeo = new T.PlaneGeometry(1, 1); B.sGeo = new T.CircleGeometry(1, 20); B.sMat = new T.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .25, depthWrite: false});
     B.resize = (w, h, scale) => {
@@ -65,7 +65,9 @@ export async function create(canvas, opts){
         for(const L of sc.layers){ const g = build(L.prims); if(!g.n) continue; const mesh = new T.Mesh(toGeom(g, !!L.tex), mkMat(L)); mesh.frustumCulled = false; mesh.castShadow = L.id === "solid"; mesh.receiveShadow = L.id === "solid" || L.id === "ground" || L.id === "paths" || L.id === "water"; if(L.add || L.blend) mesh.renderOrder = 2; mesh.visible = !L.hidden; root.add(mesh); B.layers.push({id: L.id, mesh, scroll: L.scroll, map: mesh.material.map}); }
         for(const [name, M] of Object.entries(sc.models)){ const g = build(M.prims); if(g.n) B.protos[name] = {geo: toGeom(g, !!M.tex), mat: mkMat(M)}; }
         const gen = B.gen = (B.gen || 0) + 1;
-        const addProp = (d) => { const im = propImg(d.img); if(!im) return; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight; const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw; root.add(m); B.props.push({m, d, near: propNear(d.img), sh: m.material, mt: null}); };
+        const addProp = (d) => { const im = propImg(d.img); if(!im) return; const H = d.h, W = d.w || H * im.naturalWidth / im.naturalHeight;
+            // 2026-12-24：両面の 看板・ポスターは、表と 裏を 1まいずつ 作る（1まいを 両面に すると、裏から 見たとき 文字が 左右 反対に なる）
+            for(const back of (d.two && d.yaw !== undefined ? [0, Math.PI] : [0])){ const m = new T.Mesh(B.pGeoB, pmat(d)); m.scale.set(W, H, 1); m.position.set(d.x, d.y || 0, d.z); if(d.yaw !== undefined) m.rotation.y = d.yaw + back; root.add(m); B.props.push({m, d, near: propNear(d.img), sh: m.material, mt: null}); } };
         for(const d of (sc.props || [])){ if(propImg(d.img)) addProp(d); else if(propPending(d.img)) whenProp(d.img, () => { if(B.gen === gen) addProp(d); }); }
     };
     B.setHidden = (id, h) => { for(const l of B.layers) if(l.id === id) l.mesh.visible = !h; };
@@ -96,8 +98,8 @@ export async function create(canvas, opts){
             const fr = (env.far || 150) * 1.12, ex = cam.eye[0], ez = cam.eye[2];
             const qs3 = B.qOnly ? Math.floor((ex - 2600 + 65) / 100) : null;
             for(const p of B.props){ const d = p.d, dx = ex - d.x, dz = ez - d.z; if(qs3 !== null && Math.floor((d.x - 2600 + 65) / 100) !== qs3){ p.m.visible = false; continue; } if(!d.far && dx * dx + dz * dz > fr * fr){ p.m.visible = false; continue; }
-                if(p.near){   // のりばの かんばん：近づくと うすく なって きえる（画面いっぱいに ならない）
-                    const k = nearFadeK(Math.hypot(dx, dz), d.img, d.h); if(k <= 0){ p.m.visible = false; continue; }
+                if(p.near || d.fade){   // のりばの かんばん：近づくと うすく なって きえる（画面いっぱいに ならない）／スクリーンの 絵の ふんわり きりかえ（fade）
+                    let k = d.fade ? d.fade() : 1; if(k > 0 && p.near) k *= nearFadeK(Math.hypot(dx, dz), d.img, d.h); if(k <= 0){ p.m.visible = false; continue; }
                     if(k < 1){ if(!p.mt){ p.mt = p.sh.clone(); p.mt.transparent = true; p.mt.alphaTest = .02; } p.mt.color.copy(p.sh.color); p.mt.opacity = k; if(p.m.material !== p.mt) p.m.material = p.mt; } else if(p.m.material !== p.sh) p.m.material = p.sh; }
                 p.m.visible = true; if(d.yaw === undefined) p.m.rotation.y = Math.atan2(dx, dz); }
         }
