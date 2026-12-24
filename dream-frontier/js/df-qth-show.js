@@ -220,3 +220,46 @@ mk("meiji", {
         gl(D, hx, 3.0, 22.3, 7 + Math.sin(T * 1.2) * .6, [.55, .4, 1], .14 + (tt > LT("meiji", 5) ? .14 : 0));
     }
 });
+
+// ---------- 「危機一髪」：駅前の ステージ（2026-12-24）----------
+//  だいち・まひろ・あかりの 三人と、虹・時計・ぞうりの 台。 虫や どうぶつの かざりは おかない。
+mk("kiki", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#5a7aa8", edge: "#ffd24a", back: "#8ac8f0", curtain: "#2a5a9a", curtain2: "#ffd24a"}), {b, cy, sp, S, GL} = kit;
+        for(const [x, y, r] of [[-6.4, 4.6, .9], [-5.4, 4.8, .7], [5.6, 5.0, .8], [6.6, 4.8, .6], [1.6, 5.4, .5]]) sp(S, x, y, 23.0, r, "#ffffff", .6);
+        { const C = ["#ff6a6a", "#ffa04a", "#ffe04a", "#6ad86a", "#5ac8ff", "#6a7aff", "#b070ff"]; for(let i = 0; i < 7; i++){ const R = 6.2 - i * .24; for(let k = 0; k <= 46; k++){ const a = .2 + k / 46 * 2.74; b(GL, Math.cos(a) * R, -.6 + Math.sin(a) * R, 22.98, .24, .24, .04, C[i]); } } }
+        cy(S, -7.4, .45, Z0 - .4, .1, .14, 3.4, "#3a5a6a", 8); sp(S, -7.4, 4.3, Z0 - .4, .52, "#3a5a6a", 1); b(GL, -7.4, 3.92, Z0 - .9, .76, .76, .04, "#fff8e0"); b(S, -7.4, 4.3, Z0 - .94, .05, .26, .02, "#2a2a36"); b(S, -7.3, 4.29, Z0 - .94, .22, .05, .02, "#2a2a36");
+        b(S, 7.0, .45, Z0 - .4, 2.6, .7, 1.1, "#8a6440"); b(S, 7.0, 1.15, Z0 - .4, 2.8, .08, 1.3, "#c8a070");
+        ["#d8453a", "#2a6ab8", "#2a8a5a"].forEach((c, i) => { const x = 7.0 + (i - 1) * .85; for(const sx of [-1, 1]){ b(S, x + sx * .16, 1.23, Z0 - .4, .2, .07, .5, "#e8d8b0"); b(S, x + sx * .16, 1.3, Z0 - .5, .06, .04, .18, c); } });
+    },
+    dyn(D, T, tt, hx){
+        const sp = speaker("kiki", tt), k = (w) => sp === w;
+        const act = (m, x, z, on, sc) => D.push({m, x, y: .45 + (on ? Math.abs(Math.sin(T * 8)) * .1 : Math.sin(T * 1.5 + x) * .012), z, yaw: Math.atan2(CAMX - x, CAMZ - z) + (on ? Math.sin(T * 3) * .14 : 0), sx: sc, sy: sc, sz: sc});
+        act("kk_dai", hx - 2.4, Z0 - .4, k("kkdai"), 1.5);
+        act("kk_mahi", hx + .2, Z0 - .2, k("kkmahi"), 1.5);
+        act("kk_aka", hx + 2.7, Z0 - .4, k("kkaka"), 1.5);
+        gl(D, hx, 3.0, 22.3, 7 + Math.sin(T * 1.2) * .5, [1, .9, .6], .13 + (tt > LT("kiki", 6) ? .14 : 0));
+        for(let i = 0; i < 14; i++){ const u = (T * .2 + i * .0713) % 1, a = i * 2.4; star(D, hx + Math.sin(a) * 6.6, 5.6 - u * 4.6, Z0 + .6 + Math.cos(a) * .8, .26, rgb(hsl(i * 26, 85, 74)), .8 * Math.sin(u * 3.14)); }
+    }
+});
+
+// ---------- 「職業選択」：分かれ道の ステージ（2026-12-24）----------
+//  拓也・同僚・案内人の 三人と、大きな 時計・分かれ道の 道しるべ・五つの 仕事の しるし。 虫や どうぶつの かざりは おかない。
+mk("shoku", {
+    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#4a6a7a", edge: "#8ae0c8", back: "#a8c8d8", curtain: "#1a4a5a", curtain2: "#8ae0c8"}), {b, cy, sp, S, GL} = kit;
+        for(const [x, y, r] of [[-6.2, 4.9, .5], [-4.6, 5.4, .36], [5.2, 5.2, .5], [6.7, 4.6, .34]]) sp(GL, x, y, 22.95, r * .5, "#fff0b0", .8);
+        { for(let k = 0; k < 40; k++){ const a = k / 40 * 6.283; b(S, Math.cos(a) * 1.25, 4.2 + Math.sin(a) * 1.25, 22.97, .2, .2, .05, "#2a3a4a"); } b(GL, 0, 3.3, 22.99, 1.7, 1.7, .02, "#f4f0e8"); b(S, 0, 4.2, 22.93, .1, .85, .03, "#2a2a36"); b(S, .32, 4.14, 22.93, .66, .1, .03, "#c84a2a"); }
+        cy(S, -7.4, .45, Z0 - .4, .08, .12, 2.9, "#6a5a4a", 8); b(S, -7.9, 2.7, Z0 - .4, 1.0, .42, .08, "#2a6ab8"); b(S, -6.9, 2.1, Z0 - .4, 1.0, .42, .08, "#c84a2a");
+        b(S, 7.0, .45, Z0 - .4, 3.0, .7, 1.1, "#d8dce0"); b(S, 7.0, 1.15, Z0 - .4, 3.2, .08, 1.3, "#2a7a8a");
+        b(S, 6.0, 1.23, Z0 - .4, .6, .05, .4, "#aab4c8"); b(S, 6.0, 1.28, Z0 - .2, .6, .45, .05, "#8a94a8"); b(S, 6.75, 1.23, Z0 - .4, .5, .55, .08, "#2a5a4a"); cy(S, 7.4, 1.23, Z0 - .4, .05, .07, .4, "#2a2a36", 6); sp(S, 7.4, 1.74, Z0 - .4, .13, "#b8bec8", 1);
+        cy(S, 7.95, 1.23, Z0 - .4, .03, .03, .9, "#c8a060", 5); b(S, 7.95, 1.23, Z0 - .4, .24, .1, .2, "#e8ecf4"); for(const sd of [-1, 1]) b(S, 8.35 + sd * .09, 1.34, Z0 - .5, .14, .12, .04, "#2a2a3a");
+    },
+    dyn(D, T, tt, hx){
+        const sp = speaker("shoku", tt), k = (w) => sp === w;
+        const act = (m, x, z, on, sc) => D.push({m, x, y: .45 + (on ? Math.abs(Math.sin(T * 8)) * .1 : Math.sin(T * 1.5 + x) * .012), z, yaw: Math.atan2(CAMX - x, CAMZ - z) + (on ? Math.sin(T * 3) * .14 : 0), sx: sc, sy: sc, sz: sc});
+        act("sk_takuya", hx - 2.4, Z0 - .4, k("skt"), 1.5);
+        act("sk_co", hx + .2, Z0 - .2, k("skco"), 1.5);
+        act("sk_man", hx + 2.7, Z0 - .4, k("skman"), 1.5);
+        gl(D, hx, 3.0, 22.3, 7 + Math.sin(T * 1.2) * .5, [.8, 1, .9], .12 + (tt > LT("shoku", 6) ? .14 : 0));
+        for(let i = 0; i < 14; i++){ const u = (T * .2 + i * .0713) % 1, a = i * 2.4; star(D, hx + Math.sin(a) * 6.6, 5.6 - u * 4.6, Z0 + .6 + Math.cos(a) * .8, .26, rgb(hsl(330 + i * 4, 85, 80)), .8 * Math.sin(u * 3.14)); }
+    }
+});
