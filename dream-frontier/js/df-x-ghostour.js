@@ -145,7 +145,7 @@ const canImg = (n) => typeof Image !== "undefined" && spriteReady(n);
 export const ghostTour = {
     init(g, R, a){
         const sea = R.sea || ghostSeason(g); R.sea = sea; R.pl = plan(sea); R.ev = R.pl.E.slice().sort((p, q) => p[0] - q[0]); R.evi = 0; R.F = {}; R.tour = true; R.preshow = false; R.fin = 0; R.pop = null; R.flicker = 0;
-        const th = ROOMS[0], pz = ZONES.gh_pre; ZONES[ZKEY] = pz ? {fog: pz.fog.slice(), near: pz.near, far: pz.far, amb: pz.amb.slice(), light: [.2, .7, .2]} : {fog: th.fog.slice(), near: 7, far: 38, amb: th.amb.slice(), light: [.2, .7, .2]};   // まえぶたいの あかりから ゆっくり かえる
+        const th = ROOMS[0], pz = ZONES.gh_pre; ZONES[ZKEY] = pz ? {fog: pz.fog.slice(), near: pz.near, far: pz.far, amb: pz.amb.slice(), light: (pz.light || [.2, .7, .2]).slice()} : {fog: th.fog.slice(), near: 7, far: 38, amb: th.amb.slice(), light: [.2, .7, .2]};   // まえぶたいの あかりから ゆっくり かえる
         R.A = {env: ZKEY, xm: true, tour: true}; R.cap = null; g.lookYaw = 0; g.lookPitch = 0; R.sc = 0;
         stopVoices(R); preloadVoices(Object.keys(LINES)); for(const Q of PORTRAITS) for(const k of [Q.key, Q.ew, Q.ep]) canImg(k);   // だまし絵を はやめに よみはじめる
         bodyOn("ghosttour", true); const r = root(); clearRoot();
@@ -162,7 +162,7 @@ export const ghostTour = {
         while(R.evi < R.ev.length && R.ev[R.evi][0] <= t){ const e = R.ev[R.evi++], L = LINES[e[1]]; if(L && t - e[0] < 3.2) speak(g, R, e[1], L[0], L[1], L[2], false, {keep: true}); }
         const rt = route(sea, t), n = rt.n, th = ROOMS[n];
         // ---- あかり（おへやごとに いろが かわる）----
-        { const z = ZONES[ZKEY], k = Math.min(1, dt * 1.6); for(let i = 0; i < 3; i++){ z.fog[i] += (th.fog[i] - z.fog[i]) * k; z.amb[i] += (th.amb[i] - z.amb[i]) * k; } z.far += ((n === 8 ? 52 : 38) - z.far) * k; z.near += (7 - z.near) * k; }
+        { const z = ZONES[ZKEY], k = Math.min(1, dt * 1.6); for(let i = 0; i < 3; i++){ z.fog[i] += (th.fog[i] - z.fog[i]) * k; z.amb[i] += (th.amb[i] - z.amb[i]) * k; } z.far += ((n === 8 ? 52 : 38) - z.far) * k; z.near += (7 - z.near) * k; z.light[2] += (.2 - z.light[2]) * k; }
         // ---- おへやの できごと（いちど だけ）----
         const once = (k, u, fn) => { const key = k + n; if(!R.F[key] && rt.u >= u && rt.tl > TRANS - 1){ R.F[key] = 1; fn(); } };
         once("a", .25, () => { if(n === 1){ g.sfx("rumble"); } });
@@ -197,11 +197,12 @@ export const ghostTour = {
 };
 
 // ---------- えがく ----------
-function tourDyn(g, R, D){
+export function tourPreview(g, sea, D){ tourDyn(g, {sea, t: 0, pl: plan(sea), pop: null, F: {}}, D, true); }   // まえぶたいの 出口の むこうに、ツアーの げんかんホールを 先に 見せる（2026-12-25）
+function tourDyn(g, R, D, pv){
     const T = g.t, sea = R.sea, SE = SEASONS[sea], t = Math.min(R.t, R.pl.total), rt = route(sea, t), cam = [rt.x, 1.42 + rt.fy, rt.z], halloween = sea === "halloween", per = festPer(g, sea), F = per && FEST[per], xmas = sea === "christmas" || !!per;   // お正月・冬・春・夏・秋も、 クリスマスと おなじ ばしょに きせつの かざり
     const map = SE.map || {}, gn = (m) => GM + (map[m] || m), CZ = GT0[1];
     const nowN = rt.n;
-    if(rt.n === 0 && rt.lx < 8){   // まえぶたいの トンネルと おなじもの（けしゴムの つなぎめが ないように）
+    if(!pv && rt.n === 0 && rt.lx < 8){   // まえぶたいの トンネルと おなじもの（けしゴムの つなぎめが ないように）
         tunnelPieces((lat, y, fwd, sx, sy, sz, m) => D.push({m: GM + m, x: GT0[0] - TUN + fwd, y, z: CZ - lat, yaw: m === "wisp" ? T : 0, sx: sz, sy, sz: sx}), (lat, y, fwd, w, c, a) => D.push({s: "glow", x: GT0[0] - TUN + fwd, y, z: CZ - lat, w, h: w, c, a}), T);
     }
     // のっている ゴーストカーは 見えなくする（じぶんの のりものは ひょうじしない：2026-12-21）。 のりばで のりこむ ところは そのまま
@@ -235,7 +236,7 @@ function tourDyn(g, R, D){
     }
     // ---- ひょっこり ばあっ！（おへやの おわりに、 ともだちの おばけが よこから）----
     const cyaw = PI / 2 + gaze(rt.n, rt.u, T), fwd = [sn(cyaw), cs(cyaw)], rgt = [cs(cyaw), -sn(cyaw)];
-    if(R.pop && t - R.pop.t < 3.6){
+    if(!pv && R.pop && t - R.pop.t < 3.6){
         const k = t - R.pop.t, up = ease(k / .5) * (1 - ease((k - 2.8) / .8)), side = R.pop.n % 2 ? 1 : -1, fx = cam[0] + fwd[0] * 2.5 + rgt[0] * side * 1.25, fz = cam[2] + fwd[1] * 2.5 + rgt[1] * side * 1.25;
         if(up > .02){ D.push({m: gn(["cute", "pink", "blue"][R.pop.n % 3]), x: fx, y: .62 + sn(T * 3) * .1, z: fz, yaw: Math.atan2(cam[0] - fx, cam[2] - fz), sx: .75 * up, sy: .75 * up, sz: .75 * up, rx: sn(T * 5) * .08});
             D.push({s: "glow", x: fx, y: 1.3, z: fz, w: 2.6 * up, h: 2.6 * up, c: [.8, .95, 1], a: .22 * up}); }
@@ -251,8 +252,8 @@ function tourDyn(g, R, D){
         }
     }
     // ---- ゆきの ふるい（クリスマス）・ほし（ハロウィン）----
-    if(xmas) for(let k = 0; k < 46; k++){ const r = sg(k * 37), x = cam[0] + (((k * 53) % 19) - 9.5), z = cam[2] + (((k * 29) % 15) - 7.5), f = F && F.fall < 0 ? 1 - ((T * (.2 + r * .2) * -F.fall * 2 + r) % 1) : (T * (.25 + r * .3) * (F ? F.fall : 1) + r) % 1; D.push({s: "glow", x: x + sn(T + k) * .3, y: 5 - f * 5, z, w: .2 + r * .12, h: .2 + r * .12, c: F ? (k % 3 ? F.flake : F.cols[k % 2]) : [1, 1, 1], a: .8 * sn(f * 3.14)}); }
-    if(halloween) for(let k = 0; k < 16; k++){ const r = sg(k * 37), a = k / 16 * TAU + T * .1; D.push({s: "glow", x: cam[0] + cs(a) * (3 + r * 3), y: 1.4 + sn(T * .8 + k) * .8, z: cam[2] + sn(a) * (3 + r * 3), w: .5, h: .5, c: k % 2 ? [1, .55, .15] : [.75, .4, 1], a: .5}); }
+    if(!pv && xmas) for(let k = 0; k < 46; k++){ const r = sg(k * 37), x = cam[0] + (((k * 53) % 19) - 9.5), z = cam[2] + (((k * 29) % 15) - 7.5), f = F && F.fall < 0 ? 1 - ((T * (.2 + r * .2) * -F.fall * 2 + r) % 1) : (T * (.25 + r * .3) * (F ? F.fall : 1) + r) % 1; D.push({s: "glow", x: x + sn(T + k) * .3, y: 5 - f * 5, z, w: .2 + r * .12, h: .2 + r * .12, c: F ? (k % 3 ? F.flake : F.cols[k % 2]) : [1, 1, 1], a: .8 * sn(f * 3.14)}); }
+    if(!pv && halloween) for(let k = 0; k < 16; k++){ const r = sg(k * 37), a = k / 16 * TAU + T * .1; D.push({s: "glow", x: cam[0] + cs(a) * (3 + r * 3), y: 1.4 + sn(T * .8 + k) * .8, z: cam[2] + sn(a) * (3 + r * 3), w: .5, h: .5, c: k % 2 ? [1, .55, .15] : [.75, .4, 1], a: .5}); }
 }
 
 // ---------- おへや ----------
