@@ -1,4 +1,4 @@
-// node flow.js id [maxSec]  : queue→preshow→ride→dismount→exit を自動で通し、カメラ位置の飛びを調べる
+// node flow.js id [maxSec]  : queue→preshow→ride→dismount→exit を自動で通し、カメラ位置の飛びを調べる（DFD=1..6 で きせつを 指定：1春 2夏 3秋 4クリスマス 5お正月 6冬）
 const OUT=process.env.OUT||require('os').tmpdir();   // 画像の出力先（環境変数 OUT で変更）
 const {chromium}=require('playwright');
 const id=process.argv[2], MAX=+process.argv[3]||900;
@@ -9,8 +9,8 @@ const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
 await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1500);
 await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
-const out=await p.evaluate(async ([id,MAX])=>{
-  const g=window.__df.game, ui=window.__df.ui; g.sv.coins=100000; g.sv.entered=true; g.entry=null;
+const out=await p.evaluate(async ([id,MAX,DFD])=>{
+  const g=window.__df.game, ui=window.__df.ui; if(DFD) g._dfd=DFD; g.sv.coins=100000; g.sv.entered=true; g.entry=null;
   const a=window.__df.att.find(q=>q.id===id); if(!a) return {err:'noatt'};
   g.setAuto(true); g.auto.tgt=null; g.auto.wait=99999; g._noQueue=false; g._wk=null;
   const calls=[]; const od=ui.dissolve.bind(ui); ui.dissolve=function(ms){ const r=od(ms); calls.push([+t.toFixed(2),'DISSOLVE',g.mode,g.ride&&g.ride.a&&g.ride.a.id||null,r]); return r; }; const of=ui.fade.bind(ui); ui.fade=function(){ calls.push([+t.toFixed(2),this._quiet?'fade(quiet)':'DARK',g.mode,g.ride&&g.ride.a&&g.ride.a.id||null]); return of(); };   // 画面を くらくする／とかす 呼び出しの きろく
@@ -29,7 +29,7 @@ const out=await p.evaluate(async ([id,MAX])=>{
     if(g.mode==='walk' && rideSeen && g.ride==null){ still++; if(still>3) break; } else still=0;
   }
   return {t:+t.toFixed(1), mode:g.mode, dark:calls.filter(c=>c[1]==='DARK'), dissolves:calls.filter(c=>c[1]==='DISSOLVE'), nfade:calls.length, phases:phases.slice(0,60), jumps:jumps.slice(0,40), nj:jumps.length, pos:[g.x,g.z]};
-},[id,MAX]);
+},[id,MAX,+(process.env.DFD||0)]);
 console.log(JSON.stringify(out,null,0));
 console.log('ERR',JSON.stringify(errs.slice(0,5)));
 await b.close();})();
