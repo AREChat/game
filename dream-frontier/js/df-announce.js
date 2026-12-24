@@ -59,7 +59,7 @@ export function annTick(g, R, a){
 
 // のりものを おりる ときに（endRide から）：声を とめて、おわりの ひとこと
 export function annEnd(g, R, a, ok, silent){
-    if(!R || OWN[a.id]) return;
+    if(!R || OWN[a.id] || R.endPose) return;   // endPose：歩いて おりた（ムーンシップ・観覧車）。おわりの こえは のりばの あいさつに まかせる
     stopVoices(R); capHide();
     if(silent || !ok || !ANN_LINES[a.id] || !Snd.isOn()) return;   // silent：つづきの 新エリアへ すすむ とき（おわりの ひとことは 最後に 1回）
     const keys = Object.keys(ANN_END), k = keys[Math.floor(Math.random() * keys.length)], L = ANN_END[k];

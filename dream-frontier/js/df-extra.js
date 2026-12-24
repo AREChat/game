@@ -5,7 +5,8 @@ import {parkfx} from "./df-x-parkfx.js"; import {shopint} from "./df-x-shopint.j
 
 import {aigaku} from "./df-x-aigaku.js";
 import {meiji} from "./df-x-meiji.js";   // 2026-12-24：「明示」
-export const X = {aigaku, meiji, loop, cheese, queue, cosmo, splash, drop: tower, safari, yarisugi, parkfx, shopint, station};
+import {dock} from "./df-x-dock.js";   // 2026-12-24：歩いて 乗りこむ（ムーンシップ・観覧車）
+export const X = {aigaku, meiji, loop, cheese, queue, cosmo, splash, drop: tower, safari, yarisugi, parkfx, shopint, station, dock};
 export function buildExtra(K){ for(const k of Object.keys(X)) if(X[k].build) X[k].build(K); ghostBuild(K); buildEntrances(K); }
 
 // ---- のりばの まえの 入口（ゲート）：5つの アトラクションの めじるし。とおくからでも みつけやすい ----
