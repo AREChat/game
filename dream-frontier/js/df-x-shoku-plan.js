@@ -22,6 +22,6 @@ export const ZC = {
     farewell: {name: "一年後の 帰り道", env: "sunset", clock: "一年後", app: 4.5, vapp: 6, vhold: .22, turn: 0, scr: null, ov: "face", lead: 1.4, tail: 3.2, bgm: "shoku_end", mus: .6},
     reveal:   {name: "おまけ　五つの 仕事の 記録", env: "reveal", clock: "一年後", app: 3.5, vapp: 4, vhold: .2, turn: 0, scr: null, ov: "reveal", lead: 1.4, tail: 3.2, bgm: "shoku_odd", mus: .4}
 };
-export const IMGS = ["sk_t0", "sk_t1"].concat(Array.from({length: 18}, (_, i) => "sk_" + String(i + 1).padStart(2, "0")));
+export const IMGS = ["sk_t0", "sk_t1"].concat(Array.from({length: 17}, (_, i) => "sk_" + String(i + 1).padStart(2, "0")), "sk_18b");   // sk_18b＝黒板を 中学むけに 描き直した（名前を かえて、まえの 版を 保存した 人にも とどく）
 export const FACES = ["skm_off", "skm_line", "skm_dots", "skm_on"];
 export const P = makePlan({lines: SK_ZONES, ZC, OX, OZ, asks: ["m23", "n15"], gap: .48});   // せりふが 多いので、間を すこし みじかく（のりもの時間を AI学園と そろえる）

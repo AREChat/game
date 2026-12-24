@@ -59,7 +59,7 @@ const FX = [
     ["n99", 0, "mus", .1], ["n99", 4.4, "ov", "off"], ["n99", 5.4, "end"]
 ];
 const END = makeStoryEnd({
-    face: FACES, pic: "sk_18", startFace: "line",
+    face: FACES, pic: "sk_18b", startFace: "line",
     retics: [{k: "pc", x: 164, y: 168, r: 58}, {k: "chalk", x: 334, y: 118, r: 58}, {k: "mic", x: 508, y: 160, r: 52}, {k: "mop", x: 672, y: 134, r: 58}, {k: "glass", x: 820, y: 186, r: 58}],
     tags: [{k: "five", style: "left:8%;top:6%", html: "五つの 仕事<b>一年の 記録</b>"}, {k: "next", style: "right:8%;top:6%", html: "次の 選択<b>？？？</b>"}],
     gauge: {name: "前へ 進む 力", start: 10, color: "linear-gradient(90deg,#ffd0a0,#a0d8ff,#8affc8)"},

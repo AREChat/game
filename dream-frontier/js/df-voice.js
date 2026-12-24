@@ -2,6 +2,7 @@
 //  voice/<ファイル名>.mp3 を 鳴らして、画面の したに 字幕（だれが なにを いったか）を 出す。
 //  コスモ・クルーズ・全アトラクションの アナウンスで つかう。声は すべて この ゲームの オリジナル（音声合成）。
 import {Snd} from "./audio.js";
+import {VREV} from "./df-voice-rev.js";
 const BASE = new URL("../voice/", import.meta.url).href;
 export const WHO = {gaku: "ガク", mimi: "ミミ", gf: "ガイドの お姉さん", gm: "ガイドの お兄さん", cat: "モフゾー", mouse: "チュッピ", cmd: "キャプテン・ポッド", gov: "ゼルバ そうとく", pico: "ピコ", bot: "ロボクルー", pilot: "パイロット", nav: "ナビ", bell: "かんそくいん", luna: "ルルナ", nar: "ナレーター", ghost: "ガイドの モコ", guest: "おきゃくさん", po: "ポンコ", do: "ドスコ", lulu: "ルル", hakase: "ハカセ", bon: "ボン", baaya: "ばあや", joe: "ジョー", hiro: "ヒロ", yuna: "ユウ", manami: "アカリ", mei: "マユミ", pri: "こうちょうせんせい", piyo: "ピヨ", obake: "お化けの こ", sc: "しゃしょうさん", mjnazo: "なぞひこ", mjryu: "りゅうき", mjao: "あお", mjura: "占い師", mjnar: "語り", mjfr: "友人", mjmob: "周りの 人", mjmobm: "周りの 人", kkdai: "だいち", kkmahi: "まひろ", kkaka: "あかり", kkdad: "お父さん", kkkid: "男の子", kkgirl: "女の子", kkthief: "犯人", kkann: "お店の 放送", kkpol: "警察官", kkmom: "お母さん", kknar: "語り", skt: "拓也", skboss: "上司", sklead: "先輩の 先生", skpar: "保護者", skmgr: "店長", skdoc: "お医者さん", skderm: "皮膚科の 先生", skeye: "眼科の 先生", skdad: "お父さん", skman: "案内人", skco: "同僚", sknar: "語り", dvt: "拓也", dvkt: "健太", dva: "男A", dvb: "男B", dvc: "男C", dvdet: "刑事", dvman: "選択の 案内人", dvnar: "語り"};
 export const WHO_OVR = {};   // のりものごとに なまえを かえたい とき（バードスプラッシュの おはなし：アカリ→ほかの なまえ など）
@@ -17,7 +18,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAX_WAIT = 3.5;                 // 待ち時間の 上限（ゲーム内の びょう）
 const CH = {cur: null, q: [], cache: new Map(), log: []};
 const vol = () => clamp(.7 + Snd.getSeVol() * .6, 0, 1);   // 声は いつも 大きく（さいだい 1.0）
-const urlOf = (file) => BASE + file + ".mp3";
+const urlOf = (file) => BASE + file + (VREV[file] ? ".r" + VREV[file] : "") + ".mp3";
 
 // 声の ファイルを 先に 読みこんで おく（files は "cosmo_b1" のような 名前の 並び）
 export function preloadVoices(files){

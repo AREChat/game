@@ -24,6 +24,7 @@ const FILES = {
     ship: ["df-x-dock.js"],
     wheel: ["df-x-dock.js"],
     devil: ["df-x-story*.js", "df-x-devil*.js", "df-x-dropfx.js"],
+    aigaku: ["df-x-aigaku*.js", "df-x-dropfx.js"],
 };
 FILES.cosmo = FILES.cosmo.concat(X_COMMON);
 const KIND_FILES = {coaster: ["df-coaster.js", "df-ride.js"], track: ["df-ride.js", "df-stages.js", "df-stages2.js"]};

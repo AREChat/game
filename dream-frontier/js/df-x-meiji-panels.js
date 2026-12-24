@@ -54,7 +54,7 @@ const P = {
     feelings(x){ base(x, "#a8b0ff", "積み重なる もの", "あおの 心");
         [["悲しみ", "#6a8aff", .92], ["理不尽", "#c86aff", .74], ["孤独", "#5a6ab8", .62], ["理解", "#ffd35a", .46]].forEach(([s, c, v], i) => { const y = 108 + i * 52; text(x, s, 60, y + 27, 28, "#ffffff", 900); x.fillStyle = "rgba(255,255,255,.12)"; box(x, 190, y, 390, 36, 18); x.fill(); x.fillStyle = c; box(x, 190, y, 390 * v, 36, 18); x.fill(); });
         text(x, "笑う人の 目にも、ゆれが ある", 320, 334, 24, "#c8f0ff", 800, "center"); },
-    route(x){ base(x, "#6ae0a8", "三人で もう一度", "放課後");
+    route(x){ base(x, "#6ae0a8", "三人で もう一度", "夕方");
         dot(x, 88, 236, 18, "#7ab8ff"); text(x, "教室", 88, 290, 26, "#ffffff", 800, "center"); dot(x, 552, 236, 18, "#c8a8ff"); text(x, "黒い 布の 場所", 536, 290, 24, "#ffffff", 800, "center");
         line(x, [[108, 236], [190, 190], [280, 224], [370, 170], [452, 210], [532, 236]], "#6ae0a8", 9, [18, 12]);
         for(let i = 0; i < 3; i++) person(x, 210 + i * 66, 174, 44, ["#ffd35a", "#ff8a7a", "#8ac8ff"][i]);

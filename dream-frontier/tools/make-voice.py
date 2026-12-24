@@ -7,6 +7,11 @@ from voice_lines import L   # このフォルダの voice_lines.py
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/voice_new"
 FN = lambda i: i if i.startswith(("cosmo_", "ann_", "spl_", "saf_", "yar_", "cs3_", "tw_", "gh_", "qs_", "qa_", "stn_", "aig_", "mj_", "kk_", "sk_", "db_")) else "cheese_" + i   # cosmo_ / ann_ で はじまる ものは そのまま ファイル名に する
 os.makedirs(OUT, exist_ok=True)
+try:   # 作り直した 声は ファイル名に 版を つける（js/df-voice-rev.js）
+    VREV = dict((k, int(n)) for k, n in re.findall(r'"([A-Za-z0-9_]+)": *(\d+)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "js", "df-voice-rev.js"), encoding="utf-8").read()))
+except OSError:
+    VREV = {}
+RV = lambda i: ".r%d" % VREV[i] if i in VREV else ""
 V = {"gf": ("jf_tebukuro", 1.0, 1.0), "gm": ("jm_kumo", 1.0, 1.0), "gaku": ("jm_kumo", 1.0, 1.14), "mimi": ("jf_alpha", 1.0, 1.10),
      "cat": ("jm_kumo", 0.98, 0.82), "mouse": ("jf_nezumi", 1.05, 1.38),
      "cmd": ("jm_kumo", 0.97, 0.80), "gov": ("jm_kumo", 0.80, 0.64), "pico": ("jf_nezumi", 1.02, 1.38), "bot": ("jf_nezumi", 1.0, 1.22), "pilot": ("jm_kumo", 1.04, 1.02),
@@ -130,7 +135,7 @@ if __name__ == "__main__":
         af = "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse"
         if abs(pit - 1) > .001: af = f"asetrate={int(sr*pit)},aresample={sr},atempo={1/pit:.4f}," + af
         af += ",loudnorm=I=-18:TP=-2,afade=t=in:d=0.02"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", af, "-ac", "1", "-b:a", "56k", "-ar", "24000", f"{OUT}/{FN(i)}.mp3"], check=True)
-        d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{OUT}/{FN(i)}.mp3"]))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", af, "-ac", "1", "-b:a", "56k", "-ar", "24000", f"{OUT}/{FN(i)}{RV(FN(i))}.mp3"], check=True)
+        d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{OUT}/{FN(i)}{RV(FN(i))}.mp3"]))
         man[i] = {"w": who, "t": text, "d": round(d, 2)}; print("  ->", round(d, 2))
     json.dump(man, open(f"{OUT}/voice_manifest.json", "w"), ensure_ascii=False, indent=1)
