@@ -1,0 +1,256 @@
+# ===== 全通しプレイ: はじめから 第1章→第6章の エンディングまで(旗の 書きかえ なし) =====
+#title
+.
+A
+name ヒナタ
+A
+T
+ASSERT scene map
+ASSERT chapter 1
+#第1章 村の人たち
+WF 12 7
+A
+T
+WF 10 6
+A
+T
+WF 5 7
+A
+T
+WF 19 7
+A
+T
+#広場(祭り)→ 乗り物 → 村へ戻る
+WF 24 7
+ASSERT area 1
+WF 12 12
+WF 12 13
+T
+WF 6 5
+T
+WF 13 6
+A
+T
+ASSERT flag 2
+WF 0 7
+ASSERT area 0
+#第1章ボス(山賊)
+WF 15 7
+T
+f sahahaaaaaa
+T
+ASSERT flag 4
+#原っぱ: 宝箱
+WF 24 7
+WF 24 7
+WF 21 3
+A
+T
+ASSERT flag 8
+WF 5 4
+A
+T
+WF 1 7
+WF 0 7
+#みつば園
+WF 12 12
+WF 12 13
+T
+ASSERT area 3
+WF 7 8
+A
+T
+SOLVE
+T
+ASSERT flag 6
+WF 12 5
+A
+T
+ASSERT scene card
+ASSERT chapter 2
+#第2章
+A
+T
+ASSERT area 4
+WF 6 6
+A
+T
+WF 17 7
+A
+T
+WF 10 5
+A
+T
+WF 11 3
+T
+ASSERT area 5
+WF 14 9
+A
+T
+ASSERT party 2
+WF 4 9
+A
+T
+SOLVE
+T
+WF 19 9
+A
+T
+GRIND 5
+HEAL
+WF 12 5
+A
+T
+SOLVE
+T
+f aaaaaaaaaaaaaaaaaaaaaaaa
+T
+ASSERT scene card
+ASSERT chapter 3
+ASSERT alive 1
+A
+T
+ASSERT scene map
+ASSERT area 6
+#第3章 勤勉の像の庭: 手がかり5つ → みんなの前で推理
+WF 3 3
+A
+T
+ASSERT flag 19
+WF 17 5
+A
+T
+ASSERT flag 20
+WF 9 9
+A
+T
+ASSERT flag 21
+WF 18 11
+A
+T
+ASSERT flag 22
+WF 2 13
+A
+T
+ASSERT flag 23
+WF 5 9
+A
+T
+WF 20 8
+A
+T
+WF 13 11
+A
+T
+WF 12 10
+A
+T
+SOLVE
+T
+ASSERT scene card
+ASSERT chapter 4
+A
+T
+ASSERT area 7
+#第4章 クロモリ: 手がかり4つ → お母さんを 説得
+WF 4 8
+A
+T
+ASSERT flag 28
+WF 5 3
+A
+T
+ASSERT flag 26
+WF 20 11
+A
+T
+ASSERT flag 29
+WF 12 10
+A
+T
+ASSERT flag 30
+WF 8 13
+A
+T
+WF 16 13
+A
+T
+WF 19 9
+A
+T
+WF 21 5
+A
+T
+SOLVE
+T
+ASSERT scene card
+ASSERT chapter 5
+A
+T
+ASSERT scene map
+#第5章 ミルフィへ もどって おじいさんの 話
+WF 12 14
+ASSERT area 6
+WF 11 14
+ASSERT area 5
+#洞くつの 前に 学び舎で れべるあげ
+GRIND 11
+HEAL
+WF 12 14
+ASSERT area 4
+WF 16 12
+A
+T
+ASSERT flag 33
+#宿屋で やすむ
+WF 14 7
+A
+T
+AAB
+BBBB
+#洞くつ: れべるあげ → ボス
+WF 23 7
+WF 24 7
+ASSERT area 8
+WF 3 6
+A
+T
+GRIND 17
+HEAL
+WF 20 4
+A
+T
+f oooooooooooooooooooooooooooooooooooooooooooooooo
+T
+T
+ASSERT flag 34
+ASSERT scene card
+A
+#第6章: 乱数の種で「はい/いいえ/わからない」が きまる(27とおり)
+STORY
+ASSERT scene map
+ASSERT ch6end
+ASSERT endings 1
+ASSERT area 4
+#町の 人(えらんだ 道で かわる)と 話す → 星の記録
+WF 6 12
+A
+T
+WF 18 12
+A
+T
+WF 6 13
+A
+T
+WF 18 13
+A
+T
+WF 9 12
+A
+T
+WF 15 13
+A
+T
+WF 12 11
+A
+T
