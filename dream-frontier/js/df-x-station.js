@@ -38,7 +38,7 @@ const VOPEN = (lx) => clamp((lx - (W0 + .6)) / 2.4, 0, 1);   // つうろの お
 // きせつの ひとこと（のりば／出口）：[ファイル, はなす ひと, 字幕, 秒]
 const SEAV = {
     christmas: {b: ["stn_sb_christmas", "gf", "メリークリスマス！ 飾りつけを 楽しんでね！", 3.4], x: ["stn_sx_christmas", "gm", "メリークリスマス！ すてきな一日を すごしてね。", 3.1]},
-    newyear: {b: ["stn_sb_newyear", "gf", "あけまして おめでとうございます！ 今年も よろしくね。", 4.2], x: ["stn_sx_newyear", "gm", "よいお年を！ 今年も たくさん あそびに きてね。", 3.2]},
+    newyear: {b: ["stn_sb_newyear", "gf", "あけまして おめでとうございます！ 今年も よろしくね。", 4.2], x: ["stn_sx_newyear", "gm", "いい一年に なりますように！ また あそびに きてね。", 3.4]},
     newyear_eve: {b: ["stn_sb_newyear_eve", "gf", "もうすぐ お正月！ お正月の 飾りを 楽しんでね。", 4.2], x: ["stn_sx_newyear_eve", "gm", "よいお年を！ 来年も あそびに きてね。", 2.6]},
     winter: {b: ["stn_sb_winter", "gf", "雪の のりばへ ようこそ！ あたたかくしてね。", 3.1], x: ["stn_sx_winter", "gm", "寒いので、あたたかくして 帰ってね。", 2.5]},
     spring: {b: ["stn_sb_spring", "gf", "春の さくらの のりばへ ようこそ！ 花びらが まっているよ。", 4.1], x: ["stn_sx_spring", "gm", "春の風が 気持ちいいね。 また きてね！", 2.6]},

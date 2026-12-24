@@ -1,7 +1,8 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {rideSeasonDyn, rideSideDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
-import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC, rideSeat} from "./df-x-station.js";   // のりば ⇔ のりもの の つなぎトンネル
+import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC, rideSeat} from "./df-x-station.js";
+import {parkSeasonDyn} from "./df-x-park-season.js";   // のりば ⇔ のりもの の つなぎトンネル
 import {DOCKS, veilTo, veilStep, envMix, wheelState, pushGondola} from "./df-x-dock.js";   // 歩いて 乗りこむ（ムーンシップ・観覧車）
 import {TICKET_COST, yen} from "./df-xlib.js";
 import {closedOf, GUIDES, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
@@ -669,7 +670,7 @@ export class Game{
 
     // うごく もの（ゲスト・おばけ・4にん）は 見えている だけでなく ぶつかる（すりぬけ たいさく 2026-12-20）。 dyn() で まいフレーム つくりなおす
     dynPush(x, z){ const S = this.dynSol; if(S && S.length) for(let k = 0; k < 2; k++) for(const s of S){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + .38; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } return [x, z]; }
-    dyn(t){ const D = this.dyn0(t); bridgeDyn(this, D); rideSeat(this, D); return D; }
+    dyn(t){ const D = this.dyn0(t); bridgeDyn(this, D); rideSeat(this, D); parkSeasonDyn(this, D, lakeIn); return D; }
     dyn0(t){
         if(this.inShop){ const D0 = []; shopDyn(this, D0); return D0; }
         const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t; const DS = this.dynSol = [];

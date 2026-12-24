@@ -63,7 +63,7 @@ function glow(sea, p, t){   // なつ・うちゅうの ひかりの つぶ
 function ensure(){
     if(cv) return; cv = document.createElement("canvas"); cv.id = "dfSeaFx"; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:none";
     const v = document.getElementById("view"); (v && v.parentNode ? v.parentNode : document.body).insertBefore(cv, v ? v.nextSibling : null); cx = cv.getContext("2d");
-    badge = document.createElement("div"); badge.id = "dfSeaBadge"; badge.style.cssText = "position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:5;pointer-events:none;font:700 12px/1 system-ui,sans-serif;color:#fff;background:rgba(20,30,60,.6);padding:4px 10px;border-radius:12px;display:none;white-space:nowrap";
+    badge = document.createElement("div"); badge.id = "dfSeaBadge"; badge.style.cssText = "position:fixed;left:6px;top:124px;z-index:5;pointer-events:none;font:700 12px/1 system-ui,sans-serif;color:#fff;background:rgba(20,30,60,.6);padding:4px 10px;border-radius:12px;display:none;white-space:nowrap";
     (document.body).appendChild(badge); addEventListener("resize", size); document.addEventListener("visibilitychange", () => { vis = !document.hidden; });
 }
 function curInfo(g){

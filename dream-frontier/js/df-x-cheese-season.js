@@ -2,7 +2,7 @@
 //  はる（2〜5月）・なつ（6〜8月）・あき（9〜11月）・ふゆ（12〜1月）で、 そらの いろ・みちぞいの き・まいちる ものが かわる。
 //  ライドの ちゅうで きせつの 「どーん」（はなふぶき・ひまわり・おちばの うず・ふぶき）も ある。 おまちじかんの ひとことも きせつごと。
 //  いきものは どうぶつと おばけだけ。
-import {dfSeason, dfPeriod} from "./df-date.js";
+import {dfSeason, dfPeriod, dfNow} from "./df-date.js";
 import {decorModels} from "./df-x-season-decor.js";
 import {TAU, clamp, ease} from "./df-xlib.js";
 import {ZONES} from "./df-data.js";
@@ -70,9 +70,11 @@ const BURST = {
     winter: [[1, .5, ["❄️", "❄️", "⛄", "❄️"], 44, "❄️ ふぶき！"], [4, .45, ["⛄", "❄️", "🧊", "❄️"], 36, "⛄ ゆきだるま だー！"]]
 };
 const BURST_NY = [[1, .5, ["🎍", "🎌", "🎊", "⭐"], 40, "🎍 あけまして おめでとう！"], [4, .45, ["🎊", "🎉", "⭐", "🎍"], 36, "🎊 ことしも よろしく！"]];
+// 12/26〜12/31 は まだ 年が あけて いない（「あけまして」は 言わない）
+const BURST_EVE = [[1, .5, ["🎍", "🎌", "🎊", "⭐"], 40, "🎍 もうすぐ お正月！"], [4, .45, ["🎊", "🎉", "⭐", "🎍"], 36, "🎊 よいお年を！"]];
 const BURST_XM = [[1, .5, ["🎄", "⭐", "🎁", "❄️"], 44, "🎄 メリークリスマス！"], [4, .45, ["🔔", "🎁", "⭐", "❄️"], 36, "🔔 ジングル ベル！"]];
 export function seasonFx(g, R, V, u, once){
-    const list = R.cper === "newyear" ? BURST_NY : R.cper === "christmas" ? BURST_XM : BURST[R.csea]; if(!list) return;
+    const list = R.cper === "newyear" ? (dfNow(g).getMonth() === 11 ? BURST_EVE : BURST_NY) : R.cper === "christmas" ? BURST_XM : BURST[R.csea]; if(!list) return;
     list.forEach((b, i) => { if(V.k === (b[0] === 7 ? FIN : b[0])) once("sea" + i, b[1], () => { g.sfx("sparkle"); g.ui.toast(b[4], 1800); confetti(R, b[2], b[3], "burst"); }); });
 }
 export const seasonLines = (sea) => SEA[sea].ids;

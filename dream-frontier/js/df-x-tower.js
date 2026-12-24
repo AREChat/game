@@ -321,7 +321,7 @@ function carStep(g, R, a, dt, T){
     });
     at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100階！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
-    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : (GREET[R.per] || "⚡ ")) + P.n, 3000); });
+    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : (R.per === "newyear" && dfNow(g).getMonth() === 11 ? "🎍 もうすぐ お正月！ " : GREET[R.per] || "⚡ ")) + P.n, 3000); });
     if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
     // ---- ルルナの おしゃべり（のりものの なか）----
     at(5.2, "l01", () => say(g, R, "tw_l01"));
