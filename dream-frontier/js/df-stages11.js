@@ -41,7 +41,7 @@ export function dynMigra(g, D, R, T){
     const glow = (x, y, z, w, hh, c, a) => D.push({s: "glow", x, y, z, w, h: hh, c, a});
     // 群れ：汽車より 少し はやく 走り、うしろから 前へ 追いぬいていく。区間の はじめと おわりは 横から 寄ってきて、横へ はなれていく（きゅうに 出たり 消えたり しない）
     const herd = (m, from, to, n, lats, rel, sc, hop, freq, dust, gy) => { const k = sst((cs - from + 45) / 30) * (1 - sst((cs - to + 10) / 30)); if(cs < from - 46 || cs > to + 22) return;
-        for(const side of [-1, 1]) for(let i = 0; i < n; i++){ const lat = side * (lats[i % lats.length] + (1 - k) * 90), off = ((i * 112 / n + (side > 0 ? 3.5 : 0) + T * rel) % 112) - 14 + (i % 3) * 1.6, p = at(cs + off, lat), ph = T * freq + i * 1.7 + side;
+        for(const side of [-1, 1]) for(let i = 0; i < n; i++){ const off = ((i * 112 / n + (side > 0 ? 3.5 : 0) + T * rel) % 112) - 14 + (i % 3) * 1.6, veer = sst((cs + off - total + 66) / 16) * 8, lat = side * (lats[i % lats.length] + (1 - k) * 90 + veer), p = at(cs + off, lat), ph = T * freq + i * 1.7 + side;   // veer：丘の 手前では 外へ よける（むかえる 動物・丘の 上の 集合を すりぬけない ように）
             const inRiver = cs + off > M.river + 10 && cs + off < M.river + 100, y = (gy === undefined ? -1.6 : gy) + Math.abs(Math.sin(ph)) * hop - (inRiver ? .35 : 0);
             if(k < .03) continue; D.push({m, x: p.x, y, z: p.z, yaw: p.yaw, rx: Math.sin(ph * 2) * .06, sx: sc, sy: sc, sz: sc});
             if(dust && off < 60) for(let j = 0; j < 3; j++){ const u = (T * 1.4 + j / 3 + i * .31) % 1, q = at(cs + off - .8 - u * 3.2, lat + Math.sin(i * 3 + j) * .7); glow(q.x, -1.25 + u * 1.2 + (inRiver ? .2 : 0), q.z, .8 + u * 2.2 * dust, .6 + u * 1.4 * dust, inRiver ? [.75, .92, 1] : [.9, .66, .4], (inRiver ? .5 : .34) * (1 - u)); } } };
@@ -52,6 +52,11 @@ export function dynMigra(g, D, R, T){
     herd("mgZebra", M.river - 10, M.river + 110, 10, [6, 10], 1.4, 1.0, .5, 8, 1);
     herd("mgAnte", M.flock + 10, M.hill, 9, [6, 10, 16], 2.2, 1.0, .7, 7, .5);
     herd("mgZebra", M.flock + 30, M.hill + 10, 9, [13, 19], 1.6, 1.0, .35, 9, .8);
+    // 丘へ 向かう 道（この あたりが がらんと していたので 2026-12-25 に 追加）：みんなが 丘を めざして いっしょに 走る
+    herd("mgZebra", M.hill + 16, M.hill + 62, 8, [5.6, 9.5], 1.5, 1.0, .32, 8.5, .8);
+    herd("sf_giraffe", M.hill + 22, M.hill + 64, 4, [9, 15], 1.0, .9, .18, 4, .5);
+    herd("sf_elephant", M.hill + 30, M.hill + 66, 2, [13.5], .6, 1.05, .12, 3, 1.2);
+    herd("mgAnte", M.hill + 10, M.hill + 68, 7, [6.4, 11], 2.4, .95, .8, 7.4, .5);
     // 川の かば
     for(let i = 0; i < 8; i++){ const s = M.river + 22 + i * 10; if(Math.abs(s - cs) > 110) continue; const p = at(s, (i % 2 ? 1 : -1) * (15 + (i % 3) * 3)); D.push({m: i % 4 === 1 ? "sf_hippoO" : "sf_hippo", x: p.x, y: -2.0 + Math.sin(T * 1.1 + i) * .15, z: p.z, yaw: p.yaw + (i % 2 ? -1.2 : 1.2), sx: 1.1, sy: 1.1, sz: 1.1}); }
     // ピンクの 鳥の 大群：水べから いっせいに 飛びたつ
@@ -60,6 +65,8 @@ export function dynMigra(g, D, R, T){
     // 丘の 上：ライオンの 親子と、まわりに みんな
     if(cs > M.hill - 90){ const P = at(total + 14, 0), face = (x, z) => Math.atan2(cam.eye[0] - x, cam.eye[2] - z);
         const put = (m, lat, ds, y, sc, bob) => { const p = at(total + ds, lat); D.push({m, x: p.x, y: y + (bob ? Math.abs(Math.sin(T * 3 + lat)) * bob : 0), z: p.z, yaw: face(p.x, p.z), sx: sc, sy: sc, sz: sc}); };
+        // 丘の 手前の 道の りょうがわで むかえる 動物（2026-12-25）
+        for(const [ds, lat, m, sc, bob] of [[-48, -7.4, "mgZebra", 1.05, .12], [-43, 8, "mgAnte", 1.1, .3], [-38, -9.6, "sf_giraffe", .95, 0], [-33, 6.8, "mgZebra", 1.0, .1], [-28, -6.8, "mgAnte", 1.0, .35], [-23, 9.8, "sf_elephant", .9, 0], [-18, -8.4, "mgZebra", .85, .1], [-14, 6.6, "sf_giraffe", .75, 0], [-9, -6.6, "mgAnte", .9, .3], [-5, 7.2, "mgZebra", .9, .15]]) put(m, lat, ds, -1.6, sc, bob);
         put("sf_lion", 0, 17, -.2, 1.5); put("sf_cub", 2.2, 14, -.4, 1.5, .25); put("sf_cub", -2.4, 14.5, -.5, 1.3, .3);
         put("sf_giraffe", -8, 18, -1.6, 1.15); put("sf_giraffe", 10.5, 22, -1.6, .95); put("sf_elephant", 8, 15, -1.6, 1.2); put("mgZebra", -6, 10, -1.6, 1.1, .12); put("mgZebra", -10, 13, -1.6, 1.0, .1); put("mgAnte", 6.5, 9, -1.6, 1.1, .3); put("mgAnte", 11, 12, -1.6, 1.0, .25); void P; }
     // 夕日と うす雲（いつも 前の 低い 空）

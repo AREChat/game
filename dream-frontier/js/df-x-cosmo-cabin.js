@@ -176,7 +176,7 @@ export function drawApproach(c, W, H, k, t){
 export function drawWarp(c, W, H, k, t, col){
     c.clearRect(0, 0, W, H); if(k <= .005) return; const vx = W / 2, vy = H * .47, R = Math.hypot(W, H) * .6, cc = col || [.7, .55, 1];
     const rgb = (a, m) => "rgba(" + [0, 1, 2].map((i) => Math.round(lerp(cc[i] * 255, 255, m))).join(",") + "," + a + ")";
-    const bg = c.createRadialGradient(vx, vy, 0, vx, vy, R); bg.addColorStop(0, rgb(.95 * k, .85)); bg.addColorStop(.18, rgb(.7 * k, .25)); bg.addColorStop(1, "rgba(10,6,50," + (.82 * k) + ")"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    const bg = c.createRadialGradient(vx, vy, 0, vx, vy, R); bg.addColorStop(0, rgb(.78 * k, .55)); bg.addColorStop(.18, rgb(.7 * k, .25)); bg.addColorStop(1, "rgba(10,6,50," + (.82 * k) + ")"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.lineCap = "round";
     for(let i = 0; i < 150; i++){
         const a = i * 2.399 + ((i * 13) % 7) * .05, ph = ((t * (1.1 + (i % 5) * .22) + i * .173) % 1), r0 = R * (.04 + .9 * ph * ph), len = R * (.04 + .5 * ph) * (.4 + k);
@@ -184,5 +184,5 @@ export function drawWarp(c, W, H, k, t, col){
         c.beginPath(); c.moveTo(vx + cs(a) * r0, vy + sn(a) * r0 * .75); c.lineTo(vx + cs(a) * (r0 + len), vy + sn(a) * (r0 + len) * .75); c.stroke();
     }
     c.lineCap = "butt";
-    const g2 = c.createRadialGradient(vx, vy, 0, vx, vy, R * .22 * (.4 + k)); g2.addColorStop(0, "rgba(255,255,255," + clamp(k * 1.3 - .2, 0, 1) + ")"); g2.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+    const g2 = c.createRadialGradient(vx, vy, 0, vx, vy, R * .22 * (.4 + k)); g2.addColorStop(0, "rgba(226,232,255," + clamp(k * 1.3 - .2, 0, 1) * .5 + ")"); g2.addColorStop(1, "rgba(226,232,255,0)");   // 中央の 光は ひかえめ（まぶしくない ように 2026-12-25） c.fillStyle = g2; c.fillRect(0, 0, W, H);
 }
