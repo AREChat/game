@@ -11,6 +11,7 @@ export const BOARD = {
     splash:   {s: "move", ic: "🐦", veh: "ことりの ボート", tail: "みずしぶきに注意！ ピヨが案内するよ"},
     aigaku:   {s: "move", ic: "🎓", veh: "4Dシート", tail: "AI学園の 事件へ 出発！ しっかり つかまってね"},
     meiji:    {s: "move", ic: "🔮", veh: "4Dシート", tail: "占い師の 質問の 世界へ 出発！ しっかり つかまってね"},
+    devil:    {s: "move", ic: "📱", veh: "4Dシート", tail: "あまい 話の こわい 夜へ 出発！ しっかり つかまってね"},
     shoku:    {s: "move", ic: "💼", veh: "4Dシート", tail: "拓也の 一年へ 出発！ しっかり つかまってね"},
     kiki:     {s: "move", ic: "⚡", veh: "4Dシート", tail: "大事件の 一日へ 出発！ しっかり つかまってね"},
     yarisugi: {s: "move", ic: "🎂", veh: "やりすぎベンチ（ぶらさがり）", tail: "ぼくの一番長い誕生日へ出発！"},

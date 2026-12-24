@@ -293,6 +293,39 @@ export const SCORES = {
         for(let i = 0; i < 16; i += 4) add("pluck", root + 36 + (i % 8 ? 7 : 0), i, 1, .04);
     }},
     shoku_none: {bpm: 60, beats: 4, sub: 4, gain: 1, bar(){}},
+    // 「デビルバイト」（2026-12-24）：あまい 話の うらを しのび足で すすむ きょく（ハ短調・オリジナル・歌なし）。 intensity が あがるほど 楽器が ふえる
+    devil: {bpm: 100, beats: 4, sub: 4, gain: .95, bar(b, I, add){
+        const k = b % 8, root = [36, 36, 32, 31, 36, 39, 29, 31][k], third = [3, 3, 4, 4, 3, 4, 3, 4][k];
+        const MEL = [[[79, 0, 4], [75, 4, 2], [74, 6, 2], [72, 8, 8]], [[75, 0, 2], [77, 2, 2], [79, 4, 6], [84, 10, 6]], [[80, 0, 4], [79, 4, 2], [75, 6, 2], [72, 8, 8]], [[74, 0, 4], [71, 4, 4], [67, 8, 8]],
+            [[79, 0, 4], [84, 4, 2], [82, 6, 2], [79, 8, 8]], [[82, 0, 2], [79, 2, 2], [75, 4, 4], [79, 8, 8]], [[80, 0, 4], [77, 4, 4], [72, 8, 4], [77, 12, 4]], [[74, 0, 2], [79, 2, 2], [83, 4, 4], [86, 8, 8]]];
+        [0, third + 12, 19].forEach((q) => add("string", root + 12 + q, 0, 16, .04 + .065 * I));
+        [0, 6, 8, 14].forEach((st, i) => add("bass", root + (i === 3 ? 7 : 0), st, i % 2 ? 2 : 4, .26 + .12 * I));
+        if(I > .1) MEL[k].forEach(([m, st, len]) => add("bell", m, st, Math.min(len, 5), .075 + .055 * I));
+        if(I > .2) for(const st of [2, 6, 10, 14]) add("chip", 96, st, 1, .035 + .025 * I);   // とけいの ちくたく
+        if(I > .38){ const arp = [0, 7, third + 12, 7, 12, 7, third + 12, 7]; for(let i = 0; i < 8; i++) add("pluck", root + 24 + arp[i], i * 2, 1, .06 + .035 * I); }
+        if(I > .52){ add("timp", root, 0, 2, .34); add("timp", root, 3, 2, .2); add("snare", 60, 8, 1, .12); }
+        if(I > .7){ MEL[k].forEach(([m, st, len]) => add("brass", m - 12, st, len, .13 + .09 * I)); for(let i = 0; i < 16; i += 2) add("hat", 70, i, 1, i % 4 === 2 ? .1 : .055); add("kick", 40, 0, 1, .32); add("kick", 40, 10, 1, .24); }
+        if(k === 0 && I > .55) add("crash", 60, 0, 4, .2);
+    }},
+    // 「デビルバイト」・おわり：よあけの きょく（ゆっくりの 4びょうし・変ロ長調・オリジナル）。 たすかった あとの、あたたかい ひかり
+    devil_end: {bpm: 70, beats: 4, sub: 4, gain: .9, fadeIn: 1.8, bar(b, I, add){
+        const k = b % 8, root = [34, 29, 31, 39, 34, 38, 39, 29][k], third = [4, 4, 3, 4, 4, 3, 4, 4][k];
+        const MEL = [[[74, 0, 6], [77, 6, 2], [82, 8, 8]], [[81, 0, 6], [77, 6, 2], [72, 8, 8]], [[74, 0, 8], [79, 8, 4], [82, 12, 4]], [[82, 0, 6], [79, 6, 2], [75, 8, 8]],
+            [[77, 0, 4], [82, 4, 4], [86, 8, 8]], [[84, 0, 6], [81, 6, 2], [77, 8, 8]], [[79, 0, 4], [82, 4, 4], [87, 8, 4], [82, 12, 4]], [[81, 0, 16]]];
+        [0, third + 12, 19].forEach((q) => add("string", root + 12 + q, 0, 16, .05 + .075 * I));
+        add("bass", root, 0, 8, .2 + .13 * I); add("bass", root + 7, 8, 8, .13 + .1 * I);
+        if(I > .1) MEL[k].forEach(([m, st, len]) => add("bell", m, st, Math.min(len, 6), .085 + .055 * I));
+        if(I > .3){ const arp = [0, 7, 12, third + 12, 19, third + 12, 12, 7]; for(let i = 0; i < 8; i++) add("pluck", root + 24 + arp[i], i * 2, 2, .03 + .03 * I); }
+        if(I > .5) MEL[k].forEach(([m, st, len]) => add("flute", m - 12, st, len, .07 + .045 * I));
+    }},
+    devil_odd: {bpm: 62, beats: 4, sub: 4, gain: .85, fadeIn: 2.4, bar(b, I, add){   // おまけ：ふしぎな 案内人の、かいだんを 下りる ような きょく
+        const k = b % 4, root = [33, 29, 31, 28][k], third = [3, 4, 4, 3][k];
+        const MEL = [[[81, 0, 4], [76, 4, 4], [72, 8, 8]], [[81, 0, 4], [77, 4, 4], [72, 8, 8]], [[79, 0, 4], [74, 4, 4], [71, 8, 8]], [[79, 0, 4], [76, 4, 4], [71, 8, 8]]];
+        add("bass", root, 0, 16, .15 + .1 * I); [0, third + 12, 19].forEach((q) => add("string", root + 12 + q, 0, 16, .03 + .045 * I));
+        MEL[k].forEach(([m, st, len]) => add("bell", m, st, len, .085 + .04 * I));
+        for(let i = 0; i < 8; i++) add("pluck", root + 48 - i * 2, i * 2, 1, .028);
+    }},
+    devil_none: {bpm: 60, beats: 4, sub: 4, gain: 1, bar(){}},
     // 「明示」・おわり：あおとの しずかな ひかりの きょく（ゆっくりの 3びょうし・ハ長調・オリジナル）。 intensity が ちいさい ほど、ひとりぼっちの ように。
     meiji_end: {bpm: 76, beats: 3, sub: 4, gain: .9, fadeIn: 1.8, bar(b, I, add){
         const k = b % 8, root = [36, 33, 29, 31, 36, 40, 29, 31][k], third = [4, 3, 4, 4, 4, 3, 4, 4][k];
@@ -377,6 +410,7 @@ export function createScore(host){
         else if(inst === "bass"){ const g = env(.02, vel * .8, .2); osc("sine", f, 0, g, t, end + .3); osc("triangle", f * 2, 0, g, t, end + .3); }
         else if(inst === "brass" || inst === "horn"){ const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = .8; lp.frequency.setValueAtTime(f * 1.6, t); lp.frequency.linearRampToValueAtTime(f * (inst === "brass" ? 5.5 : 4), t + .14); const g = env(inst === "brass" ? .03 : .05, vel * .35, .1); lp.connect(g); osc("sawtooth", f, -6, lp, t, end + .2); osc("sawtooth", f, 6, lp, t, end + .2); if(inst === "horn") osc("square", f, 0, lp, t, end + .2); }
         else if(inst === "string"){ const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800; const g = env(.16, vel * .3, .25); lp.connect(g); osc("sawtooth", f, -9, lp, t, end + .5); osc("sawtooth", f, 9, lp, t, end + .5); }
+        else if(inst === "flute"){ const g = env(.07, vel * .6, .12); const o = osc("sine", f, 0, g, t, end + .2); { const h = ac.createGain(); h.gain.value = .14; h.connect(g); osc("sine", f * 2, 0, h, t, end + .2); } const v = ac.createOscillator(), d = ac.createGain(); v.frequency.value = 5.2; d.gain.value = f * .006; v.connect(d); d.connect(o.frequency); v.start(t + .15); v.stop(end + .2); }   // ふえ（これが ないと 下の ざつおん＝シンバルに なってしまう）
         else if(inst === "bell"){ const g = ac.createGain(); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1); g.connect(out); osc("sine", f, 0, g, t, t + 1.2); const g2 = ac.createGain(); g2.gain.setValueAtTime(vel * .3, t); g2.gain.exponentialRampToValueAtTime(.0001, t + .5); g2.connect(out); osc("sine", f * 3.01, 0, g2, t, t + .6); }
         else if(inst === "chip"){ const g = ac.createGain(); g.gain.setValueAtTime(vel * .5, t); g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(.07, dur * .9)); g.connect(out); osc("square", f, 0, g, t, t + Math.max(.1, dur)); }
         else if(inst === "timp"){ const g = ac.createGain(); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(.0001, t + .55); g.connect(out); const o = osc("sine", f * 2, 0, g, t, t + .6); o.frequency.exponentialRampToValueAtTime(f, t + .09); }
