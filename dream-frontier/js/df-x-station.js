@@ -46,7 +46,7 @@ const SEAV = {
     autumn: {b: ["stn_sb_autumn", "gf", "秋の もみじの のりばへ ようこそ！ 落ち葉がきれいだよ。", 3.8], x: ["stn_sx_autumn", "gm", "秋の風が すずしいね。 また きてね！", 2.5]}
 };
 const seav = (R, k) => SEAV[R.sea === "newyear" && R.eve ? "newyear_eve" : R.sea][k];
-const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0, aigaku: .5, meiji: .5, kiki: .5, shoku: .5, devil: .5};
+const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0, aigaku: .95, meiji: .95, kiki: .95, shoku: .95, devil: .95};   // 4Dシートは 前の せきの 背もたれ（.53〜.71）より 前に すわる（背もたれを とおりぬけない）
 const seatZ = (id) => SEATZ[id] == null ? 2.0 : SEATZ[id];
 const th0 = (id) => THEMES[id] || THEMES.wheel;
 const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], sweets: ["#ff9ac4", "#fff27a"], aurora: ["#3a3a8a", "#7affd8"], loop: ["#5a4aa0", "#ff6ad8"], sky: ["#cfe8ff", "#ffd24a"], wheel: ["#ffe27a", "#9ad8ff"], ship: ["#e8ecf8", "#ff6a8a"], safari: ["#6aa84a", "#ffd24a"], splash: ["#a8742a", "#5ac8ff"], cosmo: ["#46d8ff", "#ffb04a"], yarisugi: ["#e8a030", "#ff6a8a"], aigaku: ["#2a5ac8", "#6ae0ff"], meiji: ["#5a3a9a", "#ffd27a"], kiki: ["#2a6ab8", "#ffd24a"], shoku: ["#1a6a6a", "#8ae0c8"], devil: ["#3a3080", "#8ab0ff"], drop: ["#c8d0f0", "#ffd24a"], ghost: ["#5a3a7a", "#9affc0"]};
@@ -86,7 +86,7 @@ function vehicle(K, id){
         cyl(P, 0, -.1, 0, 1.2, 1.2, 4.6, c, 14, PI / 2); cyl(P, 0, .55, 0, 1.0, 1.0, 4.0, "#101a40", 12, PI / 2); box(P, 0, 1.2, 0, 1.6, .08, 3.4, "#7ad8ff"); sph(P, 0, .2, 2.3, 1.1, c, .7, 10); for(const s of [-1, 1]) box(P, s * 1.4, -.1, -1.8, .5, .12, 1.4, d, 0, 0, s * .4); seats(2, -.8, 1.6, "#2a3a6a");
     }else if(sty === "d4"){      // 4Dシート（AI学園）：2れつの ゆれる せき。 まえに モニターの フレーム
         box(P, 0, -.1, 0, W + .2, .34, 5.2, c); for(const s of [-1, 1]){ box(P, s * (W / 2 + .05), .2, 0, .12, .8, 5.0, d); box(P, s * (W / 2 + .05), .95, -.2, .08, .1, 4.2, "#ffffff"); }
-        for(let i = 0; i < 2; i++){ const z = -1.2 + i * 2.2; box(P, 0, .22, z, 1.8, .4, .9, "#10203a"); box(P, 0, .6, z - .38, 1.8, 1.0, .18, "#10203a"); box(P, 0, .7, z - .46, 1.2, .12, .06, d); box(P, 0, .78, z + .5, 1.4, .1, .1, "#ffffff"); }
+        for(let i = 0; i < 2; i++){ const z = -1.2 + i * 2.2; box(P, 0, .22, z, 1.8, .4, .9, "#10203a"); box(P, 0, .6, z - .38, 1.8, .55, .18, "#1c3a6a"); box(P, 0, .95, z - .46, 1.2, .12, .06, d); box(P, 0, .78, z + .5, 1.4, .1, .1, "#ffffff"); }
         box(P, 0, .3, 2.45, W, .42, .14, c); box(P, 0, .74, 2.5, W - .4, .08, .1, "#0a1830"); box(P, 0, .79, 2.56, W - .6, .05, .04, d);   /* まえの へりは ひくく（まえの レールが みえる） */ sph(P, -.7, .2, 2.6, .17, d, 1, 6); sph(P, .7, .2, 2.6, .17, d, 1, 6); wheels([-2.0, 2.0]);
     }else if(sty === "bench"){   // やりすぎベンチ（うえの レールに ぶらさがる）
         box(P, 0, 2.55, 0, .3, .3, 3.0, "#2a2a34"); for(const x of [-.9, .9]) box(P, x, .3, 0, .08, 2.3, .08, "#8a8aa0"); box(P, 0, .0, 0, 2.2, .35, 1.1, c); box(P, 0, .35, -.5, 2.2, .9, .18, c); box(P, 0, .55, .45, 2.0, .1, .1, d); for(const x of [-.7, .7]) box(P, x, .35, 0, .3, .12, .9, "#ffffff"); sph(P, 0, 1.3, -.5, .3, d, 1, 8);
@@ -213,6 +213,20 @@ export function bridgeDyn(g, D){
     for(let i = 0; i < BR_N; i++){ const z = from + (i + .5) * BR_SEG; D.push({m: "stn_bridge", x: cam.eye[0] + fx * z, y, z: cam.eye[2] + fz * z, yaw, sx: 1, sy: 1, sz: 1}); }
     D.push({m: "stn_gate", x: cam.eye[0] + fx * m, y, z: cam.eye[2] + fz * m, yaw, sx: 1, sy: 1, sz: 1});
     for(let i = 0; i < 6; i++){ const z = from + 3 + i * 7; D.push({s: "glow", x: cam.eye[0] + fx * z, y: y + 3.1, z: cam.eye[2] + fz * z, w: 4.2, h: 2.6, c: [1, .9, .7], a: .22}); }
+}
+// ---- 4Dシートは、ライドの 中でも おなじ 乗りものに 乗りつづける（2026-12-24）----
+//  まえは のりばの 乗りものが、ライドの はじまりの しゅんかんに 消えて「瞬間移動」に 見えた。
+//  トンネルの 中は のりばと おなじ 高さ。 出たら ゆっくり さげて 前を 見やすく（おわりの トンネルでは もとの 高さに もどる）。
+const SEAT_HIGH = EYE - .45, SEAT_LOW = 1.95;   // 目の 高さ − 乗りものの ゆか（のりばでは 乗りものの y = .45）
+export function rideSeat(g, D){
+    const R = g.ride; if(g.mode !== "ride" || !R || !R.a || STY[R.a.id] !== "d4" || R.a.kind === "queue") return;
+    g.camera(); const s = R.seatPose; if(!s) return;
+    const dt = R.seatT === undefined ? 0 : clamp(g.t - R.seatT, 0, .1); R.seatT = g.t;
+    R.seatK = clamp((R.seatK || 0) + (g.tb ? -dt / 1.2 : dt / 2.5), 0, 1);
+    const h = lerp(SEAT_HIGH, SEAT_LOW, ease(R.seatK)), yaw = s.yaw, rx = -s.pit, rz = s.roll || 0, z = seatZ(R.a.id);
+    // 目の いち（seatPose）から、乗りものの まん中の ゆかまで（ゆか (0,0,0) から 見た 目は (0, h, z)）を、乗りものの むきに あわせて ひく
+    const x1 = -h * sn(rz), y1 = h * cs(rz), y2 = y1 * cs(rx) - z * sn(rx), z2 = y1 * sn(rx) + z * cs(rx);
+    D.push({m: "stn_v_" + R.a.id, x: s.x - (x1 * cs(yaw) + z2 * sn(yaw)), y: s.y - y2, z: s.z - (-x1 * sn(yaw) + z2 * cs(yaw)), yaw, rx, rz});
 }
 export const station = {
     build(K){
@@ -361,7 +375,7 @@ function pose(R){
         else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = -.1 * (1 - e) - .05; }
         else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = TZ; y = EYE + STEP_UP * (1 - f * .5); yaw = lerp(-.1, PI / 2, f); pitch = -.1; }
         else if(u < T.sit){ const f = ease((u - T.face) / (T.sit - T.face)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 - .5 * f) + .0; y = EYE + STEP_UP * .5 * (1 - f); yaw = PI / 2; pitch = lerp(-.1, -.02, f); }
-        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = STY[R.id] === "d4" ? -.07 : (R.id === "splash" ? .03 : -.02); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
+        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = STY[R.id] === "d4" ? -.07 : (R.id === "splash" ? .03 : -.02); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7) * (1 - ease(clamp((t - 2.2) / 1.6, 0, 1))); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
         y = Math.max(y, 1.05);
         lx = lx; return {lx, lz, y, yaw, pitch, fov};
     }

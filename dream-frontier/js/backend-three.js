@@ -113,7 +113,7 @@ export async function create(canvas, opts){
                 continue;
             }
             if(d.m){ const P = B.protos[d.m]; if(!P) continue; const pool = B.pools[d.m] || (B.pools[d.m] = []); const k = used[d.m] = (used[d.m] || 0) + 1; let m = pool[k - 1]; if(!m){ m = new T.Mesh(P.geo, P.mat); m.rotation.order = "YXZ"; m.frustumCulled = false; if(P.mat.transparent) m.renderOrder = 3; root.add(m); pool.push(m); }
-                m.visible = true; m.position.set(d.x, d.y || 0, d.z); m.rotation.set(d.rx || 0, d.yaw || 0, 0, "YXZ"); m.scale.set(d.sx || 1, d.sy || 1, d.sz || 1); m.castShadow = !P.mat.transparent; m.receiveShadow = !P.mat.transparent; }
+                m.visible = true; m.position.set(d.x, d.y || 0, d.z); m.rotation.set(d.rx || 0, d.yaw || 0, d.rz || 0, "YXZ"); m.scale.set(d.sx || 1, d.sy || 1, d.sz || 1); m.castShadow = !P.mat.transparent; m.receiveShadow = !P.mat.transparent; }
             else if(d.s){ let s = B.sprites[si++]; const key = d.s + (d.add !== false); if(!s){ s = new T.Sprite(smat(d.s, d.add !== false)); s.userData.key = key; root.add(s); B.sprites.push(s); } else if(s.userData.key !== key){ s.material.dispose(); s.material = smat(d.s, d.add !== false); s.userData.key = key; } const c2 = d.c || [1, 1, 1]; s.visible = true; s.position.set(d.x, d.y, d.z); s.scale.set(d.w || d.size || 1, d.h || d.size || 1, 1); s.renderOrder = 4; s.material.opacity = (d.a === undefined ? .8 : d.a) * (d.s === "star" ? starNear(cam.eye, d) : 1); s.material.color.setRGB(c2[0], c2[1], c2[2]); }
         }
         // 影の 描きなおしは 2〜3フレームに 1回（世界ぜんたいを 影用に もう1回 描く ため、スマホで いちばん 重い 処理。2026-12-09）

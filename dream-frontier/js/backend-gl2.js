@@ -56,7 +56,7 @@ export async function create(canvas, opts){
                 R.draw(spr, {m: M4.mul(M4.T(d.x, d.y || 0, d.z), M4.mul(M4.RY(d.fixed ? d.yaw : pv.face), M4.S(W, H, 1))), tex: t, mode: 2, blend: true, cut: .05});   // fixed：かべの 絵など、 カメラの ほうを むかない
                 continue;
             }
-            if(d.m){ const M = B.models[d.m]; if(!M) continue; let m = M4.T(d.x, d.y || 0, d.z); if(d.yaw) m = M4.mul(m, M4.RY(d.yaw)); if(d.rx) m = M4.mul(m, M4.RX(d.rx)); if(d.sx || d.sy || d.sz) m = M4.mul(m, M4.S(d.sx || 1, d.sy || 1, d.sz || 1)); R.draw(M.mesh, Object.assign({}, M.opt, {m})); }
+            if(d.m){ const M = B.models[d.m]; if(!M) continue; let m = M4.T(d.x, d.y || 0, d.z); if(d.yaw) m = M4.mul(m, M4.RY(d.yaw)); if(d.rx) m = M4.mul(m, M4.RX(d.rx)); if(d.rz) m = M4.mul(m, M4.RZ(d.rz)); if(d.sx || d.sy || d.sz) m = M4.mul(m, M4.S(d.sx || 1, d.sy || 1, d.sz || 1)); R.draw(M.mesh, Object.assign({}, M.opt, {m})); }
             else if(d.s){ const face = Math.atan2(eye[0] - d.x, eye[2] - d.z), w = d.w || d.size || 1, h = d.h || d.size || 1, c = d.c || [1, 1, 1]; R.draw(spr, {m: M4.mul(M4.T(d.x, d.y - h / 2, d.z), M4.mul(M4.RY(face), M4.S(w, h, 1))), tex: tex(d.s), mode: 2, add: d.add !== false, blend: d.add === false, tint: [c[0], c[1], c[2], (d.a === undefined ? .8 : d.a) * (d.s === "star" ? Math.max(0, Math.min(1, (Math.hypot(d.x - eye[0], d.y - eye[1], d.z - eye[2]) / w - 1.2) / 1.8)) : 1)]}); }   // 近い 星は うすく（画面いっぱいの 白い 光に しない）
         }
         R.flush();

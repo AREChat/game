@@ -113,7 +113,8 @@ export function makeStory(cfg){
             const P = plan(), t = R.t, s = R.s, z = R.zone || P.zAt(t), a = pos(s, 0), b = pos(s + 3, 0), c = pos(s + 8, 0), v = R.v;
             let yaw = Math.atan2(b.x - a.x, b.z - a.z); const yaw2 = Math.atan2(c.x - b.x, c.z - b.z), turn = wrapPi(yaw2 - yaw);
             let pit = a.pit * .9, roll = clamp(turn * v * .5, -.4, .4), fov = 72 + clamp(v / 24, 0, 1) * 26, sh = R.shake * .05 + clamp(v / 24, 0, 1) * .006;
-            let focus = 0; if(z.scr && !z.fast){ focus = ease((t - z.tH) / 1.6) * (1 - ease((t - (z.t1 - 1.5)) / 1.4)); const A = screenAt(z), dx = A.base.x - a.x, dz = A.base.z - a.z; yaw += wrapPi(Math.atan2(dx, dz) - yaw) * focus; pit += (clamp(Math.atan2(A.base.y + 13.2 - (a.y + 1.55), Math.hypot(dx, dz)), -.2, .3) - pit) * focus; fov -= 4 * focus; }
+            const yaw0 = yaw, pit0 = pit; let focus = 0; if(z.scr && !z.fast){ focus = ease((t - z.tH) / 1.6) * (1 - ease((t - (z.t1 - 1.5)) / 1.4)); const A = screenAt(z), dx = A.base.x - a.x, dz = A.base.z - a.z; yaw += wrapPi(Math.atan2(dx, dz) - yaw) * focus; pit += (clamp(Math.atan2(A.base.y + 13.2 - (a.y + 1.55), Math.hypot(dx, dz)), -.2, .3) - pit) * focus; fov -= 4 * focus; }
+            const lookY = yaw - yaw0, lookP = pit - pit0;   // スクリーンを 見る ぶんは 首だけ（座席は むけない）
             const eye = [a.x + sn(t * 27) * sh, a.y + 1.55 + sn(t * 23 + 1) * sh, a.z + cs(t * 29) * sh * .6], rt = [cs(a.yaw), -sn(a.yaw)];
             const hold = focus * (.45 + .25 * R.shake);
             roll += sn(t * .9) * .03 * hold + sn(t * 2.3) * .012 * hold; pit += sn(t * 1.1 + 1) * .014 * hold; eye[1] += sn(t * 1.7) * .1 * hold;
@@ -124,6 +125,7 @@ export function makeStory(cfg){
             if(z.id === "cliff"){ const dl = t < z.tH ? 0 : 1; pit -= .07 + .1 * dl + sn(t * .8) * .02; roll += sn(t * 1.3) * .025; if(R.gust !== undefined && t - R.gust < 1.2){ const k = Math.exp(-(t - R.gust) * 3); roll += .1 * k; yaw += .04 * k; } }
             if(R.dropT !== undefined){ const u = t - R.dropT; if(u > 0 && u < 3.2){ const e = Math.sin(clamp(u / .5, 0, 1) * 1.57) * Math.exp(-Math.max(0, u - .5) * 1.1); pit -= .15 * e; fov += 18 * e; roll += sn(u * 5) * .06 * e; } }
             if(R.win !== undefined){ const u = t - R.win; if(u > 0 && u < 2.2) fov += 10 * Math.exp(-u * 1.8); }
+            R.seatPose = {x: eye[0], y: eye[1], z: eye[2], yaw: yaw - lookY, pit: pit - lookP, roll};
             return {eye, yaw: yaw + g.lookYaw, pitch: pit + g.lookPitch, roll, fov};
         },
         dyn(g, R, D){
