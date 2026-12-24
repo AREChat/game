@@ -14,8 +14,9 @@ import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seas
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki", "shoku"];
 // 乗る・おりる どちらを この のりばで する？（チーズ・ゴーストの 乗るところ／チーズの 出口は それぞれ じぶんの ものが あるので ここでは しない）
-const BOARD_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "aigaku", "meiji", "kiki", "shoku"]);
-const EXIT_ON = new Set(["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki", "shoku"]);
+// ムーンシップ・観覧車は 公園で そのまま 乗りおり する（df-x-dock.js：2026-12-24）
+const BOARD_ON = new Set(["sky", "mine", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "aigaku", "meiji", "kiki", "shoku"]);
+const EXIT_ON = new Set(["sky", "mine", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki", "shoku"]);
 export const stnOn = (id, mode) => (mode === "exit" ? EXIT_ON : BOARD_ON).has(id);
 const STX = 12000, STD = 100, STZ = 0;
 const stnX = (id) => STX + Math.max(0, STN_IDS.indexOf(id)) * STD;

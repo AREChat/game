@@ -5,7 +5,7 @@ import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens,
 import {GO, CO, ROADS, ROAD_LINKS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, GUIDES, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
-import {propReady, propAspect, propUsable} from "./df-props.js";
+import {propReady, propAspect, propUsable, propImg, registerProp} from "./df-props.js";
 import {GATE, SIGN} from "./df-x-cheese-art.js";
 import {INT} from "./df-x-shopint.js"; import {SHOPS, SHOP_CLEAR, boxShop} from "./df-x-shops.js";
 
@@ -103,7 +103,7 @@ export function buildWorld(){
         if(has(nm)){ prop(nm, x, z, (nm === "tree_slim" ? 6.2 : 5.4) * s); shadow(x, z, 1.5 * s); sol(x, z, .6 * s); return; }
         box(S, x, 0, z, .5 * s, 1.8 * s, .5 * s, "#7a5232"); cyl(S, x, 1.4 * s, z, 0, 1.9 * s, 3 * s, col || "#3f9a4a", 7); cyl(S, x, 3 * s, z, 0, 1.4 * s, 2.4 * s, "#4fb25a", 7); sol(x, z, 1.55 * s); };   // かさの はば（半径 1.9s）が 目の たかさに くるので、かさの なかへ はいれない ように あたりを ひろく（2026-12-20）
     // 木を うえない ばしょ：のりばの まわり（あたらしい はいち）と みち
-    const NOTREE = [[-71, -42, 25], [44, -16, 8], [70, -24, 12], [-39, -23.5, 13], [-32, -66, 11], [-62, 56, 14], [-38, 68, 13], [-38, 20, 8], [98, 4, 26], [110, -30, 26], [106, 25, 15], [104, 42, 16], [90, 46, 9], [104, 60, 16], [90, 59, 9]];
+    const NOTREE = [[-71, -42, 25], [44, -16, 12], [70, -24, 12], [-39, -23.5, 13], [-32, -66, 11], [-62, 56, 14], [-38, 68, 13], [-38, 20, 8], [98, 4, 26], [110, -30, 26], [106, 25, 15], [104, 42, 16], [90, 46, 9], [104, 60, 16], [90, 59, 9]];
     const roadDist = (x, z) => { let m = 1e9; for(const r of ROADS){ const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - r[0]) * dx + (z - r[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); m = Math.min(m, Math.hypot(x - (r[0] + dx * t), z - (r[1] + dz * t)) - r[4] / 2); } return m; };   // みちの ふちまでの きょり（みちの なかは マイナス）
     const free = (x, z) => !(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2]) || Math.hypot(x, z) < 34 || roadDist(x, z) < 2.4 || (z > 55 && z < 100 && Math.abs(x) < 46) || (x > 40 && x < 100 && z > 56 && z < 96));
     // （2026-12-23：ばらばらに まく 木は やめた。 木と 花だんは さいごに 同じ かんかくで ならべる）
@@ -115,17 +115,35 @@ export function buildWorld(){
 
     // --- ムーンホイール ---
     { const a = ATTRACTIONS.find((x) => x.id === "wheel"); const [cx, cz] = a.c; for(const sx of [-1, 1]){ box(S, cx + sx * 3.0, 0, cz - 5, .6, a.cy + 1, .6, "#7a8ad8", 0, .35); box(S, cx + sx * 3.0, 0, cz + 5, .6, a.cy + 1, .6, "#7a8ad8", 0, -.35); } box(S, cx, a.cy - .3, cz, 6.4, .5, .5, "#4a5a98"); sol(cx, cz, 7);   /* 車輪を ひろげて、あしを そとへ（ゴンドラの カメラの すぐ よこを ふさいでいた：2026-12-19） */
-        box(S, a.board.x - 1.2, 0, a.board.z + 1.4, 3, .5, 3, "#c8d0f0"); }
+        }
     { const M = model("wheel"); const a = ATTRACTIONS.find((x) => x.id === "wheel"), R = a.R, N = 24;
         for(const sx of [-1.5, 1.5]){
             for(let i = 0; i < N; i++){ const p = (i + .5) / N * 6.283; const seg = 2 * R * Math.sin(3.14159 / N) + .12; M.prims.push({t: "b", x: sx, y: Math.cos(p) * R, z: Math.sin(p) * R, w: .26, h: .26, d: seg, c: i % 2 ? "#ffd24a" : "#ff9ac8", rx: p, ry: 0}); }
             for(let i = 0; i < 8; i++){ const p = i / 8 * 6.283; M.prims.push({t: "b", x: sx, y: 0, z: 0, w: .15, h: R, d: .15, c: "#e8e8ff", rx: p + 3.14159 }); }
             sph(M.prims, sx, 0, 0, .7, "#ffd24a"); }
         box(M.prims, 0, -.2, -.2, 3.2, .36, .36, "#ffd24a");
-        const g = model("gondola"); box(g.prims, 0, -1.7, 0, 1.8, 1.5, 2.2, "#ff6a8a"); box(g.prims, 0, -.2, 0, 2.7, .25, 2.3, "#ffd24a"); box(g.prims, 0, -.2, 0, .12, .8, .12, "#e8e8ff"); box(g.prims, 0, -1.5, 1.0, 1.7, .9, .12, "#bfe8ff"); }
+        const g = model("gondola"); box(g.prims, 0, -2.5, 0, 1.8, .8, 2.2, "#ff6a8a"); box(g.prims, 0, -1.7, 0, 1.66, .95, 2.06, "#bfe8ff"); for(const sx of [-1, 1]) for(const sz of [-1, 1]) box(g.prims, sx * .86, -1.7, sz * 1.06, .1, 1.4, .1, "#ffd24a"); box(g.prims, 0, -.75, 0, 1.8, .45, 2.2, "#ff8aa0"); box(g.prims, 0, -.3, 0, 2.5, .25, 2.3, "#ffd24a"); box(g.prims, 0, -.1, 0, .12, .7, .12, "#e8e8ff"); }
 
     // --- ステーション（のりば）の かんばんを 全アトラクションに ---
-    for(const a of ATTRACTIONS){ if(!a.board || a.hidden) continue; const b = a.board; if(has("board_station")){ prop("board_station", b.x, b.z, 3.5); shadow(b.x, b.z, 1.3); } else { box(S, b.x, 0, b.z, .3, 3, .3, "#6a4a2a"); box(S, b.x, 2.3, b.z, 3.6, 1.3, .28, "#ffffff"); box(S, b.x, 2.3, b.z - .1, 3.4, 1.1, .1, "#ff6a8a"); } GLOW.push({t: "s", x: b.x, y: .35, z: b.z, r: b.r * .6, c: "#ffe9a0", sy: .12, seg: 12, rings: 3}); }
+    //   板の 絵に アトラクションの 名前を 書いた 絵を 作る（2026-12-24：白紙の 板に 見えて いた）
+    const signFor = (a) => {
+        const key = "board_station_" + a.id;
+        if(propReady("prop/" + key)) return key;
+        if(typeof document === "undefined" || !propReady("prop/board_station")) return "board_station";
+        const img = propImg("prop/board_station"), c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const x = c.getContext("2d"); if(!x) return "board_station";
+        x.drawImage(img, 0, 0);
+        const W = c.width, H = c.height, font = (s) => `900 ${s}px "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif`;
+        const BREAK = {yarisugi: ["やりすぎ", "アドベンチャー"], cheese: ["チーズいせきの", "ドタバタ大ぼうけん"]}, parts = a.n.split("・");   // ことばの 切れ目で 改行
+        const lines = BREAK[a.id] || (a.n.length > 8 && parts.length > 1 ? [parts.slice(0, -1).join("・"), parts[parts.length - 1]] : [a.n]);
+        let size = lines.length > 1 ? 46 : 54; x.font = font(size);
+        while(size > 20 && Math.max(...lines.map((t) => x.measureText(t).width)) > W * .74){ size -= 2; x.font = font(size); }
+        x.fillStyle = "#7a2a5a"; x.textAlign = "center"; x.textBaseline = "middle";
+        lines.forEach((t, i) => x.fillText(t, W / 2, H * .4 + (i - (lines.length - 1) / 2) * size * 1.22));
+        registerProp("prop/" + key, c); return key;
+    };
+    for(const a of ATTRACTIONS){ if(!a.board || a.hidden) continue; const b = a.board, sx = a.id === "ship" ? 48.8 : a.id === "wheel" ? 14.4 : b.x, sz = a.id === "ship" ? -4.6 : a.id === "wheel" ? -18.4 : b.z;   // 歩いて 乗る ところは 道を ふさがないように よこへ
+        if(has("board_station")){ prop(signFor(a), sx, sz, 3.5); shadow(sx, sz, 1.3); } else { box(S, sx, 0, sz, .3, 3, .3, "#6a4a2a"); box(S, sx, 2.3, sz, 3.6, 1.3, .28, "#ffffff"); box(S, sx, 2.3, sz - .1, 3.4, 1.1, .1, "#ff6a8a"); } GLOW.push({t: "s", x: a.id === "wheel" ? 15.6 : b.x, y: .35, z: a.id === "ship" ? b.z + 1.3 : a.id === "wheel" ? -15.6 : b.z, r: a.id === "ship" ? 1.2 : a.id === "wheel" ? 1.4 : b.r * .6, c: "#ffe9a0", sy: .12, seg: 12, rings: 3}); }
 
     // --- 乗り場の ゲート（のりば の うしろに ならぶ たてもの）：ステージ型の ライドと ランダム・コースター ---
     //   みちから のりばへ むかう むき(dx,dz) の さきに、2ほんの はしらと まぐさ・やね・かんばん・ひかりを たてる。まんなかは とおれる
@@ -377,9 +395,25 @@ export function buildWorld(){
 
 
     // ===== 追加ライド4つ =====
-    // (2) ムーンシップ・フライト（乗り場と ふね）
-    { box(S, 44, 0, -17, 7, .6, 6, "#8a6a4a"); for(const sx of [-1, 1]){ cyl(S, 44 + sx * 3.2, 0, -17, .15, .15, 4.4, "#c8c0b8", 6); sph(GLOW, 44 + sx * 3.2, 4.6, -17, 1.1, "#cfe8ff"); } sol(44, -18.6, 3.4);   /* 2026-12-21：ふねの マストと ほが くぐる よこ ぼうは なくした（出入りで ふねが つきぬけていた）。ささえの ポールだけ のこす */
-        const m = model("skyship"); box(m.prims, 0, 0, 0, 2.4, .9, 6, "#8a5a32"); box(m.prims, 0, .9, 0, 2.7, .3, 6.3, "#ffd24a"); cyl(m.prims, 0, 1.1, 0, .14, .16, 5.4, "#6a4a2a", 6); box(m.prims, 0, 2.4, 0, .1, 3.2, 2.8, "#fff6e0"); box(m.prims, 0, 3, 0, .06, 2, 2.2, "#ffd2e8", 0, 0, 0); sph(m.prims, 0, 6.6, 0, .35, "#ffe34a"); sph(m.prims, 0, .6, 3.3, .45, "#5ac8ff"); sph(m.prims, 0, .6, -3.3, .3, "#ff6a8a"); }
+    // (2) ムーンシップ・フライト（2026-12-24：公園から 歩いて 乗りこむ。南の 通路の 中の 扉を ぬけると 桟橋、そこに 船。通路と 船は df-x-dock が えがく）
+    {   for(const sx of [-1, 1]){ box(S, 44 + sx * 2.55, 0, -11.5, 1.1, 3.76, 9, "#3b4c86"); box(S, 44 + sx * 3.14, 0, -11.5, .08, .9, 9.1, "#e8c050"); box(S, 44 + sx * 3.12, 1.5, -11.5, .06, 1.2, 6.4, "#2a3566"); for(let i = 0; i < 4; i++) sph(GLOW, 44 + sx * 3.2, 2.1, -14.2 + i * 1.8, .26, "#ffe9a0"); }
+        box(S, 44, 3.76, -11.5, 6.6, .4, 9.4, "#2c356a"); box(S, 44, 4.16, -11.5, 4.8, .45, 8.2, "#3b4c86"); box(S, 44, 4.61, -11.5, 2.6, .3, 7.0, "#2c356a");
+        for(const [z, f] of [[-6.98, 1], [-16.02, -1]]){ for(const sx of [-1, 1]) box(S, 44 + sx * 1.66, 0, z, .22, 3.5, .14, "#e8c050"); box(S, 44, 3.46, z, 3.54, .26, .14, "#e8c050"); sph(S, 44, 4.9, z + f * .02, .28, "#ffe27a", 1, 8); sph(GLOW, 44, 4.9, z + f * .1, .5, "#fff0a0"); }
+        for(const sx of [-1, 1]){ cyl(S, 44 + sx * 3.7, 0, -6.6, .09, .12, 2.6, "#4a4a68", 6); sph(S, 44 + sx * 3.7, 2.72, -6.6, .24, "#fff0b0", 1, 6); sph(GLOW, 44 + sx * 3.7, 2.72, -6.6, .4, "#ffe9a0"); }
+        if(has("sign_ship")) PR.push({img: "prop/sign_ship", x: 44, y: 5.1, z: -7.1, h: 1.7, w: 1.7 * 1.5, two: false, keep: true});
+        // 桟橋の 板と 水の ドック、わたり板、街灯
+        for(let i = 0; i < 9; i++) box(S, 40.9 + i * .775, -.1, -18.1, .74, .22, 4.2, i % 2 ? "#a07a50" : "#946e46");
+        box(S, 44, .31, -20.5, 1.4, .07, .9, "#c09058", 0, .62, 0);
+        pln(WAT, 44, .05, -23.1, 11.4, 5.8, "#ffffff", 1.2, .6); box(S, 44, 0, -26.1, 11.8, .18, .3, "#c8c0b0");
+        for(const [x, z] of [[40.7, -16.4], [47.3, -16.4], [40.7, -20], [47.3, -20]]){ cyl(S, x, 0, z, .09, .11, 2.5, "#c8c0b8", 6); sph(S, x, 2.6, z, .2, "#cfe8ff", 1, 6); sph(GLOW, x, 2.6, z, .36, "#cfe8ff"); }
+        // ぶつかる ところ：通路の 両がわの かべ、北の 扉、桟橋と ドック
+        for(let z = -7.3; z >= -15.9; z -= .55){ for(const sx of [-1, 1]){ sol(44 + sx * 1.75, z, .3); sol(44 + sx * 2.6, z, .7); } }
+        for(let x = 42.6; x <= 45.4; x += .45) sol(x, -16.15, .28);
+        solRect(38.4, -26, 49.6, -16.4, 1.2, .2);
+    }
+    // (3) ムーンホイールの ホーム（ゴンドラの ゆかと おなじ 高さ）
+    { box(S, 18.55, 0, -21.1, 3.1, .3, 5.8, "#c8d0f0"); box(S, 17.06, .3, -21.1, .12, .06, 5.8, "#e8c050"); box(S, 17.9, 0, -17.9, 2.2, .15, .6, "#b8c0e0");
+        for(let i = 0; i < 5; i++){ const z = -23.8 + i * 1.3; cyl(S, 17.25, .3, z, .05, .06, .85, "#d8a830", 6); sph(S, 17.25, 1.18, z, .08, "#ffd24a", 1, 5); if(i < 4) box(S, 17.25, .98, z + .65, .05, .05, 1.3, "#a83a4a"); } }
     // (4) コスモ・クルーズ（ドームの たてもの）
     const MC = mark();
     { const cx = 62, cz = -60; /* 2026-12-21：コスモの ドームの たてものは なくして、基地の たてもの 1つに まとめた（ちかくに 2つ あった） */ void cx; void cz;

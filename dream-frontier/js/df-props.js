@@ -39,7 +39,7 @@ export const propPending = (name) => LATE(name) && !(cache[name] && (cache[name]
 export function whenProp(name, cb){ const r = cache[name]; if(r && r.ok){ cb(r.img); return; } (waiting[name] = waiting[name] || []).push(cb); }
 // のりばの かんばん（プレイヤーが すぐ そばに 立つ ところの 立て絵）は、近づくと うすく なって きえる（画面いっぱいに ならない ように：2026-12-19）
 //   かんばんの 絵は カメラの ほうを むくので、のりばの まんなか（おりた ばしょ・テレポートで つく ばしょ）に 立つと 3.5m の かんばんが めのまえを ふさいで いた
-const SIGN_NEAR = (img) => img === "prop/board_station" || img === "prop/signpost";
+const SIGN_NEAR = (img) => img.startsWith("prop/board_station") || img === "prop/signpost";   // 名前を 書いた かんばん（board_station_◯◯）も 同じ
 export const propNear = (img) => SIGN_NEAR(img) || /^prop\/(tree_|palm_|crystal_|rock_big|rock_pillar|reeds|fern_|mushroom_|flower_tall)/.test(img);   // 近づくと うすくなる 絵（のりばの かんばん・木・ヤシ・水晶・岩・葦：カメラの すぐ そばで 画面いっぱいに ならない）
 // かんばん：1.7m いかは 0（みえない）、3.6m いじょうは 1。木・水晶など：おおきさ（たかさ）に あわせて、ちかづくほど うすく（のこり 2わりは のこして、ぶつかる ものが ある ことは わかる）
 export const nearFadeK = (hd, img, h) => {

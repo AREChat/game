@@ -2,6 +2,7 @@
 import {rideSeasonDyn, rideSideDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
 import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC} from "./df-x-station.js";   // のりば ⇔ のりもの の つなぎトンネル
+import {DOCKS, veilTo, veilStep, envMix, wheelState, pushGondola} from "./df-x-dock.js";   // 歩いて 乗りこむ（ムーンシップ・観覧車）
 import {TICKET_COST, yen} from "./df-xlib.js";
 import {closedOf, GUIDES, ZONES, AREA_NAMES, GO, zoneAt, ATTRACTIONS, SHOWN, STAMPS, ATTR_VER, byId, QUARTET, BOAT_PTS, EZ} from "./df-data.js";
 import {dfNow} from "./df-date.js";
@@ -364,18 +365,25 @@ export class Game{
         { const cl = closedOf(a); if(cl){ this._via = null; this._noQueue = false; this.ui.say(a.n, ["🚧 " + cl.text + " だよ。", (cl.note || "ごめんね、今じゅんびちゅう。") + " 12月30日までに また あそべるように なるよ！ ほかの アトラクションへ いってみよう。"]); if(this.auto.on) this.auto.wait = 1.5; return; } }
         if(a.kind === "random"){ if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false; return this.boardRandom(a); }
         if(a.kind === "show"){ const ps = this.paradeState(); return this.ui.say("ドリーム・パレード", [ps.on ? "いま パレードの まっさいちゅう！ ひろばの ふんすいの ちかくで みていよう。" : "つぎの パレードは " + paradeNextText(ps.next) + "（あさ10じ・ひる12じ・よる19じ）。 ひろばで まっていよう！", "（ひろばの ふんすいの まわりを パレードが とおるよ）"]); }
-        if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false;   // まち時間（キューライン）：2026-11-26 から
+        if(a.id === "ship" && !this._noQueue && this.mode === "walk" && X.dock.enter(this, a)) return;   // 2026-12-24：ムーンシップは 公園の 通路へ 歩いて 入る（待ち列も 通路つながり）
+        if(a.id !== "wheel" && !this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false;   // まち時間（キューライン）：2026-11-26 から。観覧車は ホームで 待つ
         if(this._stnSkip === a.id){ this._stnSkip = null; } else if(X.station && X.station.begin(this, a, "board", this._via)) return;   // 2026-12-21：のりば（あるいて のりこむ）。おわったら _stnSkip を たてて もういちど board
         const free = !!this.auto.on;   // 自動中は コインなしで のれる（おまかせ見物）
         // のりこみの 演出（動く床／1台ずつ停止）：2026-11-27 から。オートプレイ中・まち列から出たあとの 2回目は、ここで一度だけ 見せる
         if(false && !free && !this._noBoard && this.mode === "walk"){ const bi = boardInfo(a); if(bi){ this._noQueue = false; return this.startBoarding(a, bi); } }
         this._noBoard = false;
         this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: this._via || null}; this._via = null;
-        this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; this.sfx("start");
-        this.ui.rideStart(a); if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});
+        this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(DOCKS[a.id]){ R.xm = X.dock; R.A = {env: "dock", music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; if(!DOCKS[a.id]) this.sfx("start");
+        { const q = this.ui._quiet; if(DOCKS[a.id]) this.ui._quiet = true; try{ this.ui.rideStart(a); } finally{ this.ui._quiet = q; } } if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});   // 歩いて 乗る ところ（DOCKS）は 景色を きりかえない
         if(a.kind === "coaster") coasterUpdate(this, 0, {mx: 0, my: 0, lx: 0, ly: 0, act: 0, act2: 0, esc: 0, run: 0});   // 2026-12-22：のりばから 本編へ 世界を いれかえた さいしょの 1コマに 公園の のりば（g.x,g.z）が うつって フラッシュに なっていた → さいしょの カメラを ここで つくっておく
         if(a.kind === "shoot"){ this.yaw = 0; this.pitch = 0; }
-        if(a.kind === "wheel") this.yaw = -Math.PI / 4;
+    }
+    // 2026-12-24：ムーンシップの 通路の 中。 待ち列が ある ときは そのまま 待ち列へ（おなじ 通路が つづく）、ない ときは そのまま 桟橋へ
+    dockInside(a){
+        const q = this.ui._quiet; this.ui._quiet = true;
+        try{ this.endRide(false, true); this._qEntry = a.id; if(X.queue && X.queue.begin(this, a)) return; this._qEntry = null;
+            this._noQueue = true; this._dockAt = DOCKS[a.id].sw; this.board(a); }
+        finally{ this.ui._quiet = q; this._qEntry = null; }
     }
     // ---- のりこみの 演出 ----
     startBoarding(a, bi){
@@ -400,6 +408,9 @@ export class Game{
         const R0 = this.ride; if(!R0) return;
         // 2026-12-23：出口の通路に うつる まえの あかるさを おぼえて おき、すこしずつ かえる（いっしゅんで 暗くなった ように 見えない ように）
         if(this.mode === "ride") try{ this._envBefore = JSON.parse(JSON.stringify(this.env())); }catch(_e){ this._envBefore = null; }
+        // 2026-12-24：雲を くぐる つづき（ムーンシップ・観覧車）は、トンネルも 切りかえの とけも なし（もやの 中で 景色が 入れかわる）
+        if(ok && R0.a._ext && R0.back && R0.a.cloud){ this.resumeBack(R0.back); return; }
+        if(ok && R0.a.ext && R0.a.ext.cloud && !R0.a._ext && !R0.extDone){ if(this.startExt(R0)) return; }
         // 2026-12-23：つづきが「もとの ライドへ もどる」形（チーズ）。 川の おわり → トンネル → ゴールの ホームへ もどって、おりて 出口列。
         if(ok && R0.a._ext && R0.back){
             if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }
@@ -425,13 +436,13 @@ export class Game{
     //  のりばには もどらず、おりたあと（Fn もふくむ）は ふつうの 出口へ。
     startExt(R0){
         const a = R0.a, E = a.ext; if(!E || !E.acts || !E.acts.length) return false;
-        this.ui.dissolve(1000);
+        if(!E.cloud) this.ui.dissolve(1000);
         try{ if(R0.xm && R0.xm.end) R0.xm.end(this, R0, true); }catch(_e){}
         try{ annEnd(this, R0, a, true, true); }catch(_e){}
-        const ea = Object.assign({}, a, {kind: "coaster", kind0: a.kind, acts: E.acts, _ext: true, ext: null, shoot: false, pass: 0, rank: null, eye: E.eye || a.eye || 1.3, vehicle: E.vehicle !== undefined ? E.vehicle : (a.vehicle || a.kind), stn: undefined});
-        const R = {a: ea, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: R0.via || null, noAhead: true, got10: true, rt: 99, startId: R0.startId, back: E.back ? R0 : null};
+        const ea = Object.assign({}, a, {kind: "coaster", kind0: a.kind, acts: E.acts, _ext: true, ext: null, shoot: false, pass: 0, rank: null, eye: E.eye || a.eye || 1.3, vehicle: E.vehicle !== undefined ? E.vehicle : (a.vehicle || a.kind), stn: undefined, cloud: !!E.cloud});
+        const R = {a: ea, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: R0.via || null, noAhead: true, got10: true, rt: 99, startId: R0.startId, back: E.back ? R0 : null, after: E.cloud && R0.xm && R0.xm.afterSec ? R0.xm.afterSec(R0) : 0};
         const q0 = this.ui._quiet; this.ui._quiet = true;
-        try{ this.hooks.rideEnd && this.hooks.rideEnd(); this.ride = R; coasterInit(this, R); this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0;
+        try{ this.hooks.rideEnd && this.hooks.rideEnd(); this.ride = R; coasterInit(this, R); this.mode = "ride"; if(!E.cloud){ this.lookYaw = 0; this.lookPitch = 0; } this.pitch = 0;
             this.ui.el.rideName.textContent = ea.n; this.ui.el.frame.className = "veh-" + (ea.vehicle || ea.kind); this.ui.gfx(null);
             coasterUpdate(this, 0, {mx: 0, my: 0, lx: 0, ly: 0, act: 0, act2: 0, esc: 0, run: 0}); }
         finally{ this.ui._quiet = q0; }
@@ -440,8 +451,8 @@ export class Game{
         return true;
     }
     resumeBack(R0){
-        const a = R0.a; this.ui.dissolve(1000); this.hooks.rideEnd && this.hooks.rideEnd(); delete R0._tbIn; delete R0._tbQuiet; R0.extDone = true;
-        this.ride = R0; this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0;
+        const a = R0.a, cloud = !!(a.ext && a.ext.cloud), quit = !!(this.ride && this.ride.quit); if(!cloud) this.ui.dissolve(1000); this.hooks.rideEnd && this.hooks.rideEnd(); delete R0._tbIn; delete R0._tbQuiet; R0.extDone = true; if(quit) R0.quit = true;
+        this.ride = R0; this.mode = "ride"; if(!cloud){ this.lookYaw = 0; this.lookPitch = 0; } this.pitch = 0;
         this.ui.el.rideName.textContent = a.n; this.ui.el.frame.className = "veh-" + (a.vehicle || a.kind); this.ui.gfx(null);
         R0.xm.resume(this, R0); this.save();
     }
@@ -449,6 +460,7 @@ export class Game{
         const R = this.ride; if(!R) return; const a = R.a; if(R.xm && R.xm.end) R.xm.end(this, R, ok); annEnd(this, R, a, ok); this.ride = null; this.mode = "walk"; this.ui.rideEnd(); this.hooks.rideEnd && this.hooks.rideEnd();
         const b = (R.via && R.via.board) || a.board; if(a.kind === "drop"){ this.x = a.board.x; this.z = a.board.z; } else { this.x = b.x; this.z = b.z; } if(a.stand && !(R.via && R.via.board)){ this.x = a.stand.x; this.z = a.stand.z; }
         this.yaw = Math.atan2(this.x - (a.c ? a.c[0] : this.x), this.z - (a.c ? a.c[1] : this.z)) || Math.PI; this.yaw = Math.PI; this.pitch = 0; this.lookYaw = this.lookPitch = 0;
+        if(R.endPose){ this.x = R.endPose.x; this.z = R.endPose.z; this.yaw = R.endPose.yaw; }   // 歩いて おりた ところから そのまま（ぱっと 移らない）
         if(this.auto.on && a.kind !== "queue"){ if(ok){ this.auto.wait = 2.4; this.auto.tgt = null; } else this.setAuto(false); }   // おりたら つぎへ（じぶんで おりたときは オートを とめる）
         if(ok){
             { const W = this._wk; if(W && a.kind !== "queue" && W.q && !W.skip && W.id === ((R.via && R.via.id) || a.id)){ this._wk = null; this.sv.coins += FULL_BONUS; /* 2026-12-21：おかねの ひょうじは なし */ } }
@@ -513,6 +525,7 @@ export class Game{
         } else if(this.mode === "ride") this.updateRide(dt, inp);
         else if(this.mode === "board") this.updateBoard(dt, inp);
         else if(this.mode === "dismount") this.updateDismount(dt, inp);
+        veilStep(this, dt);   // 雲の もや（ムーンシップ・観覧車の つづき）
         // 別の 舞台（火星・木星・スイーツ・オーロラ）を 走っている 間は、パークの 地名（ファンタジー・グローブ など）を 出さない
         if(this.inShop && (this.mode !== "walk" || shopOut(this) || this.auto.on)) exitShop(this, true);   // てんそう・オートで そとへ でたら もどす
         if(!this.inShop && !(this.mode === "ride" && this.ride && this.ride.A && this.ride.A.stage)){
@@ -558,6 +571,15 @@ export class Game{
         // のってから 10びょう たったら ☑（スタンプ）：ならんでいる じかん・ショーの まえの じゅんびは かぞえない
         if(!R.preshow && a.kind !== "queue" && (a.id !== "cheese" || R.boarded)){ R.rt = (R.rt || 0) + dt; if(R.rt >= 1 && !R.got10){ R.got10 = true; this.stamp(a.id); if(R.via) this.stamp(R.via.id); } }
         this.lookYaw = clamp(this.lookYaw - inp.lx, -1.5, 1.5); this.lookPitch = clamp(this.lookPitch - inp.ly, -.9, .9);
+        // 2026-12-24：歩いて 乗る のりもの（ムーンシップ・観覧車）の「おりる」は、歩いて／飛んで もどる（ぱっと 移らない）
+        if((inp.esc || inp.act2) && R.xm && R.xm.leave){ R.xm.leave(this, R); inp.esc = 0; inp.act2 = 0; }
+        if(R.a.cloud && R.a._ext && R.back){   // 雲の むこうの つづき：おわりの 少し まえ／「おりる」で 雲に 入って から 帰る
+            if(inp.esc || inp.act2){ R.quit = true; inp.esc = 0; inp.act2 = 0; this.ui.toast("雲の中へ戻ります…", 2000); }
+            const left = R.D && R.D.tb ? R.D.tb.dur - R.ct : 99;
+            if(R.quit){ veilTo(this, 1, .8, [.93, .94, 1]); if(this.veil.k > .97){ this.endRide(true); return; } }
+            else if(R.ai === R.a.acts.length - 1 && left < 3.2) veilTo(this, 1, .34, [1, .95, .93]);
+            else if(R.ct > .5) veilTo(this, 0, .34);
+        }
         if((inp.esc || inp.act2) && R.a.stn === "exit"){ R.skipReq = true; inp.esc = 0; inp.act2 = 0; }   // 出口列：Fn・「おりる」は「とばす」
         if(inp.esc || inp.act2){ const wasQ = R.a.kind === "queue"; const r0 = this.endRide(false); if(wasQ && this.auto.on) this.setAuto(false); return r0; }   // キューを じぶんで やめたら オートも とめる（また すぐ ならびなおさない）
         if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
@@ -626,9 +648,11 @@ export class Game{
     }
     wheelAng(t, a){ return Math.PI + t / a.dur * TAU; }
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
-    env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); return this.__seaTint ? this.__seaTint(z, zz, this) : zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
+    env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); if(this.__seaTint && z !== "dock") zz = this.__seaTint(z, zz, this);
+        const v = this.veil; if(v && v.k > .001) zz = envMix(zz, {fog: v.col, near: 1, far: 26, amb: zz.amb.map((c) => c + (1 - c) * .5), light: zz.light}, v.k);   // 雲の もや（2026-12-24）
+        return zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
     stageName(){ return stageName(this); }
-    parkEnvAt(x, z){ const m = this.mode, zn = this.zone, r = this.ride, sh = this.inShop; try{ this.mode = "walk"; this.ride = null; this.inShop = null; this.zone = zoneAt(x, z); return JSON.parse(JSON.stringify(this.env())); } finally{ this.mode = m; this.zone = zn; this.ride = r; this.inShop = sh; } }   // 2026-12-22：その ばしょの 公園の あかるさ（出口列の あかりを なめらかに あわせる ため）
+    parkEnvAt(x, z){ const m = this.mode, zn = this.zone, r = this.ride, sh = this.inShop, vl = this.veil; try{ this.mode = "walk"; this.ride = null; this.inShop = null; this.veil = null; this.zone = zoneAt(x, z); return JSON.parse(JSON.stringify(this.env())); } finally{ this.mode = m; this.zone = zn; this.ride = r; this.inShop = sh; this.veil = vl; } }   // 2026-12-22：その ばしょの 公園の あかるさ（出口列の あかりを なめらかに あわせる ため）
     bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.a && r.a._ext && r.A && r.A.music) return r.A.music.indexOf("score:") === 0 ? r.A.music : "score:" + r.A.music;   /* つづきの 新エリア：その場で 鳴らす 専用の 曲（df-score.js） */ if(r.A && r.A.music === "cheeseseason") return "rand:csn:" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   /* 2026-12-20：きせつの おまつり＝その きせつの 曲（ふゆ＝クリスマス／ドライブの ふゆの 曲）。ほかの のりものと おなじ しくみ */
             if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheesepre" || /^cheeseride\d?$/.test(r.A.music))) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return r.show && (r.autoShow || (r.walk != null && r.t >= r.walk - 2)) ? "cheesepre" : "cheeseq";   /* 2026-12-21：自動は さいしょから いせきの たんけん マーチ（クシコス・ポストは 手動の まちれつだけ） */   /* 2026-12-21：プレーショーの へやから のりこみ・さいしょの チーズまでは オリジナル曲「いせきの たんけん マーチ」（cheesepre） */   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
         if(r.a && r.a.kind === "queue") return "rand:q_" + (r.a.orig ? r.a.orig.id : "x") + ":" + (r.bq || 0) + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   // 待ち列の BGM：エリアが かわるたびに あたらしい きょく（さいだい 20ふん）
@@ -657,7 +681,7 @@ export class Game{
         // 風車
         D.push({m: "windmill", x: -14 + 1.1, y: 9, z: -34, rx: T * 1.2});
         // ゲスト
-        let wEye = null; if(this.mode === "ride" && this.ride && this.ride.a && this.ride.a.id === "wheel"){ const wa = this.ride.a, wg = this.wheelAng(this.ride.t, wa); wEye = [wa.c[0], wa.c[1] + Math.sin(wg) * wa.R]; }   // かんらんしゃの ゴンドラの したを 通る ゲストは カメラに かぶるので かくす
+        let wEye = null; if(this.mode === "ride" && this.ride && this.ride.a && this.ride.a.id === "wheel"){ const e = this.camPos(); wEye = [e[0], e[2]]; }   // かんらんしゃの ゴンドラの したを 通る ゲストは カメラに かぶるので かくす
         for(const g of this.guests){ let x = Math.cos(g.a) * g.r * 1.7, z = Math.sin(g.a) * g.r * 1.7 + 2; { const SS = this.world.solids; for(let k = 0; k < 2; k++) for(const s of SS){ const ex = x - s.x, ez = z - s.z, m = s.r + .55; if(Math.abs(ex) > m || Math.abs(ez) > m) continue; const d = Math.hypot(ex, ez); if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } }   /* 2026-12-21：まわる おきゃくさんが ふんすい・かんばんを すりぬけない */ const dir = g.w > 0 ? 1 : -1; if(wEye && Math.hypot(x - wEye[0], z - wEye[1]) < 4.5) continue; DS.push({x, z, r: .5}); D.push({m: g.m, p: g.m, x, y: 0, z, yaw: Math.atan2(-Math.sin(g.a) * dir, Math.cos(g.a) * dir) + (dir > 0 ? 0 : Math.PI) * 0}); }
         for(const k of Object.keys(X)) if(X[k].walkDyn && this.mode === "walk") X[k].walkDyn(this, D, ATTRACTIONS);   // 入口の ならび場など
         // 入口の 案内人
@@ -665,9 +689,9 @@ export class Game{
         // 4人
         for(const q of QUARTET){ DS.push({x: q.at[0], z: q.at[1], r: .5}); } for(const q of QUARTET) D.push({m: "npc_" + q.id, p: q.id, x: q.at[0], y: 0, z: q.at[1], yaw: Math.atan2(this.x - q.at[0], this.z - q.at[1]) });
         // ナビ
-        const ob = this.objective(); if(ob && ob.at && this.mode === "walk"){ const dx = ob.at[0] - this.x, dz = ob.at[1] - this.z, d = Math.hypot(dx, dz) || 1; const nx = this.x + dx / d * 2.4, nz = this.z + dz / d * 2.4; D.push({m: "navi", x: nx, y: 1.9 + Math.sin(T * 3) * .12, z: nz, yaw: T * 2}); }
+        const ob = this.objective(); if(ob && ob.at && this.mode === "walk" && Math.hypot(ob.at[0] - this.x, ob.at[1] - this.z) > 6){ const dx = ob.at[0] - this.x, dz = ob.at[1] - this.z, d = Math.hypot(dx, dz) || 1; const nx = this.x + dx / d * 2.4, nz = this.z + dz / d * 2.4; D.push({m: "navi", x: nx, y: 1.9 + Math.sin(T * 3) * .12, z: nz, yaw: T * 2}); }
         // かんらんしゃ
-        { const a = byId("wheel"); const t0 = riding("wheel") ? R.t : T; const ang = Math.PI + t0 / a.dur * TAU; D.push({m: "wheel", x: a.c[0], y: a.cy, z: a.c[1], rx: ang}); for(let i = 0; i < 12; i++){ const g = ang + i / 12 * TAU; D.push({m: "gondola", x: a.c[0], y: a.cy + Math.cos(g) * a.R, z: a.c[1] + Math.sin(g) * a.R}); } if(riding("wheel")) D.splice(D.length - 12, 1); }
+        { const a = byId("wheel"), W = wheelState(this, a); D.push({m: "wheel", x: a.c[0], y: a.cy, z: a.c[1], rx: W.ang}); for(let i = 0; i < 12; i++){ const g = W.ang + i / 12 * TAU, y = a.cy + Math.cos(g) * a.R, z = a.c[1] + Math.sin(g) * a.R; if(i === W.slot) pushGondola(D, a.c[0], y, z, 0, W.open); else D.push({m: "gondola", x: a.c[0], y, z}); } }
         // スターゲイザー・スカイフォール（とうの なかを うごく ゴンドラ）
         { const a = byId("drop"); const rd = riding("drop"); D.push({m: "platform", x: a.c[0], y: rd && R.tw ? R.tw.y : this.dropY(rd ? R.t : (T % 22), a), z: a.c[1]}); }
         // ゴースト
@@ -680,12 +704,13 @@ export class Game{
         for(let i = 0; i < 10; i++){ const u = (T * .8 + i / 10) % 1; D.push({s: "glow", x: Math.cos(i * 2.4) * u * 2.4, y: 1 + Math.sin(u * 3.14) * 3.4, z: Math.sin(i * 2.4) * u * 2.4, w: .5, h: .5, c: [.6, .85, 1], a: .8}); }
         for(const f of this.fx){ const k = f.t / 2.5; const letters = [["A", -1.4], ["R", 0], ["E", 1.4]]; for(let i = 0; i < 6; i++) D.push({s: "star", x: Math.cos(i + f.t * 3) * (.4 + k * 2), y: 1.5 + k * 4, z: Math.sin(i + f.t * 3) * (.4 + k * 2), w: .5, h: .5, c: [1, .9, .4], a: 1 - k}); }
         if(this.sv.done){ D.push({s: "are", x: 0, y: 6.6 + Math.sin(T) * .2, z: 0, w: 7, h: 2.6, c: [1, .95, .7], a: .95}); }
-        // ムーンシップ（のりば）と 夜空の ほし
-        { const rs = riding("ship"); if(!rs) D.push({m: "skyship", x: 44, y: 1.2 + Math.sin(T * 1.2) * .25, z: -19.2, yaw: Math.PI / 2 + Math.sin(T * .5) * .08}); else { for(let i = 0; i < 70; i++){ const a = i * 2.399, r = 40 + (i * 37 % 90); D.push({s: "star", x: Math.cos(a) * r, y: 55 + (i * 53 % 70), z: Math.sin(a) * r * .9, w: 1.1 + Math.sin(T * 3 + i) * .35, h: 1.1 + Math.sin(T * 3 + i) * .35, c: [1, .95, .7], a: .85}); } } }
+        // ムーンシップ：桟橋の 通路と 停まって いる 船（乗っている あいだは df-x-dock が えがく）
+        X.dock.parkDyn(this, D);
         // ポップタウン・スピナー
         // 自分のりもの
         if(R && R.a.kind === "coaster") stageDyn(this, D);
         if(R && R.xm && R.xm.dyn) R.xm.dyn(this, R, D);
+        if(R && this.mode === "ride" && R.a._ext && DOCKS[R.a.id]) X.dock.extDyn(this, R, D);   // 雲の むこうでも 自分の 船・ゴンドラの まま
         rideSeasonDyn(this, D);
         rideSideDyn(this, D);
         // 前を走る ほかの おきゃくさん（まち時間 5ふん いじょう。2026-12-10。かんらんしゃ・コスモ・タワーは のぞく）

@@ -109,7 +109,7 @@ export function coasterUpdate(g, dt, inp){
     const fi = 0, fo = 0, vig = 0;   // 2026-12-24：強い Gで 画面の まわりが 一瞬 暗くなる 表現は やめた（一瞬 暗くなる 演出は 不要）
     R.gfx = {fade: Math.max(fi, fo), vig};
     // ひょうじ
-    const kmh = Math.round(Math.abs(S.u) * 3.6), tot = rideTotal(R.a), left = Math.max(0, Math.ceil(tot - R.before - R.ct));
+    const kmh = Math.round(Math.abs(S.u) * 3.6), tot = rideTotal(R.a), left = Math.max(0, Math.ceil(tot - R.before - R.ct + (R.after || 0)));   // after：雲の むこうから 帰って おりる まで（ムーンシップ・観覧車）
     R.hud = A.shoot ? ("スコア " + R.score + "　コンボ ×" + mult(R) + "　" + kmh + " km/h　のこり " + left + "秒") : ((R.a.acts.length > 1 ? "第" + (R.ai + 1) + "幕「" + A.label.replace(/^第\d幕：/, "") + "」　" : "") + kmh + " km/h　" + cc.G.toFixed(1) + "G　のこり " + left + "秒");
     // おと（かぜ・レールの おと）
     const v01 = clamp(Math.abs(S.u) / Math.max(10, tb.peakV * .85), 0, 1);
