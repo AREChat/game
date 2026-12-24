@@ -111,6 +111,15 @@ export function buildStages(h){
         pln(G, B.cx, 0, B.cz, 1500, 1500, "#f4d6a8", 150, 150);
         const P = buildRails(L, tr, {rail: "#ffffff", spine: "#d8a050", pole: "#c9b89a", gateEvery: 50, gateCols: ["#ff6a8a", "#ffd24a", "#5ac8ff", "#9a7ae8", "#6ad89a"]});
         const st = P.at(14); station(L, st[0], st[1], st[2], 0, "#ffd24a", "#ff6a8a");
+        // のぼり坂の 見どころ（空だけ だったので 2026-12-25 に 追加）：ランタンの 輪を くぐり、よこに おまつりの 気球。
+        //  線路から 4m 以上 はなす。乱数(rnd)は 使わない（あとの 雲や しまの 場所が 変わらない ように）。
+        { const COLS = ["#ff6a8a", "#ffd24a", "#5ac8ff", "#9a7ae8", "#6ad89a", "#ff9a3a"];
+            [36, 52, 68, 84, 100, 114].forEach((s0, j) => { const a = P.at(s0); for(let k = 0; k <= 10; k++){ const an = (k / 10) * Math.PI; sph(S, a[0] + Math.cos(an) * 5, a[1] - .4 + Math.sin(an) * 5, a[2], .42, COLS[(j + k) % 6], 1, 8); } });
+            // てっぺんの 上に 旗の アーチ（のぼりきる 目じるし）
+            { const a = P.at(146); for(const sx of [-6, 6]) box(S, a[0] + sx, a[1] - 2, a[2], .3, 10.5, .3, "#c89a58"); box(S, a[0], a[1] + 8.4, a[2], 12.3, .16, .16, "#e8d8b0"); for(let k = 0; k < 9; k++) cyl(S, a[0] - 5.2 + k * 1.3, a[1] + 7.3, a[2], .55, 0, 1.1, COLS[k % 6], 4); }
+            [[34, -15, 2], [46, 19, -3], [60, -22, 6], [72, 14, 8], [86, -13, -2], [94, 24, 3], [108, -18, 9], [116, 15, 1], [128, -26, -4], [134, 21, 7], [152, -12, 14], [160, 13, 11]].forEach(([s0, lat, dy], j) => { const a = P.at(s0), x = a[0] + lat, y = a[1] + dy + 3, z = a[2] + (j % 3) * 4;
+                sph(S, x, y, z, 3.3, COLS[j % 6], 1.18, 14); cyl(S, x, y - .5, z, 3.42, 3.42, 1.0, COLS[(j + 2) % 6], 14); cyl(S, x, y - 4.9, z, 1.5, .5, 1.6, COLS[j % 6], 10);
+                box(S, x, y - 7.4, z, 1.7, 1.3, 1.7, "#8a5a2a"); for(const [dx, dz] of [[-.7, -.7], [.7, .7], [-.7, .7], [.7, -.7]]) box(S, x + dx, y - 6.2, z + dz, .07, 1.9, .07, "#e8d8b0"); }); }
         for(let i = 0; i < 260; i++){   // くもの うみ（ひくい 雲）
             const x = B.cx + (rnd() - .5) * 1300, z = B.cz + (rnd() - .5) * 1300, y = 1 + rnd() * 9; sph(CL, x, y, z, 14 + rnd() * 26, ["#ffffff", "#ffe9d0", "#ffd2b0", "#f6c8a0"][(rnd() * 4) | 0], .34);
         }

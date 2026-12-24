@@ -2,7 +2,7 @@
 //  AI学園（df-x-aigaku.js）と おなじ 作り：4D シートで 17の 場面を めぐる。 そうこう → スクリーンの まえで ゆっくり ものがたり。
 //  クライマックスで ボタンを 2回 押す（がめんを タップ／Aキー。おしそびれても じどうで おされる）→ おわりの 大きな 1まい → ご乗車 ありがとうございました。
 //  ものがたり ごとの せりふ・いろ・しかけ・絵は cfg で わたす（df-x-meiji.js／df-x-kiki.js）。 ひかりの ちかちかは ゆるやかに。
-import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig, isTouch} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, WHO_OVR, WCOL} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {ASK_WIN} from "./df-x-story-plan.js";
@@ -83,7 +83,7 @@ export function makeStory(cfg){
             bodyOn(cfg.id, true); const r = root(); clearRoot(); const h = R.hud;
             h.big = el("div", "xbig", "", "top:20%;font-size:clamp(28px,8.4vw,80px);color:#f4e8ff;text-shadow:0 3px 8px #000"); h.stat = el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px);line-height:1.3"); h.bar = el("div", "xbar", "<i></i>", "top:6px");
             h.vig = el("div", "xvig", "", "position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,var(--vc,#000) 128%)");
-            h.btn = el("button", "", cfg.ask[0].btn, "position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:8;display:none;padding:14px 22px;border-radius:16px;border:3px solid " + cfg.accent + ";background:rgba(24,16,48,.86);color:#fff;font:800 clamp(16px,4vw,26px) inherit;box-shadow:0 0 22px " + cfg.accent + ";cursor:pointer");
+            h.btn = el("button", "", cfg.ask[0].btn, "position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:8;display:none;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:max-content;max-width:calc(100vw - 24px);min-width:min(220px,calc(100vw - 24px));min-height:56px;padding:14px 22px;border-radius:16px;border:3px solid " + cfg.accent + ";background:rgba(24,16,48,.86);color:#fff;font:800 clamp(16px,4vw,26px) inherit;box-shadow:0 0 22px " + cfg.accent + ";cursor:pointer");
             h.btn.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); pressAsk(g, R, "tap"); });
             for(const e of [h.big, h.stat, h.bar, h.vig, h.btn]) r.appendChild(e);
             dropInit(r, R);
@@ -96,7 +96,7 @@ export function makeStory(cfg){
             { const h = R.hud, base = clamp((v - 10) / 14, 0, 1) * .3 + (R.alarm ? .22 + .08 * sn(t * 7.5) : 0), a = Math.min(.9, Math.max(base, R.vig)); if(h.vig){ h.vig.style.opacity = a < .02 ? "0" : a.toFixed(2); h.vig.style.setProperty("--vc", R.alarm && R.vig <= base ? "#a01028" : (R.vigC || "#000")); } }
             if(z.id !== R.zl){ R.zl = z.id; R.bgmO = null; R.musO = null; if(t > .5) g.ui.toast("🕒 " + z.clock + "　" + z.name, 2800); }
             while(R.evi < R.ev.length && t >= R.ev[R.evi].t){ fire(g, R, R.ev[R.evi]); R.evi++; }
-            const a = R.ask; if(a){ const open = t < a.t1 && !a.done; R.hud.btn.style.display = open ? "block" : "none"; if(open && !a.pos){ a.pos = 1; const c = document.getElementById("dfCap"), cb = c ? parseFloat(getComputedStyle(c).bottom) : NaN, b0 = innerHeight * .09; R.hud.btn.style.bottom = (isFinite(cb) && cb < b0 + 62 && cb + 98 > b0) ? Math.round(cb + 102) + "px" : "9%"; }
+            const a = R.ask; if(a){ const open = t < a.t1 && !a.done; R.hud.btn.style.display = open ? "block" : "none"; if(open && !a.pos){ a.pos = 1; const c = document.getElementById("dfCap"), cb = c ? parseFloat(getComputedStyle(c).bottom) : NaN, tp = isTouch() && innerHeight > innerWidth, b0 = tp ? 170 : innerHeight * .09; R.hud.btn.style.bottom = (isFinite(cb) && cb < b0 + 62 && cb + 98 > b0) ? Math.round(cb + 102) + "px" : tp ? "170px" : "9%"; }   /* 2026-12-25：スマホ たては、下の 操作ボタン（ぐるぐる・E・はしる・おりる）の 下に かくれて 押せなかった */
             if(open){ R.hud.btn.style.transform = "translateX(-50%) scale(" + (1 + .05 * sn(t * 8)).toFixed(3) + ")"; if(inp.act && t - a.t0 > .25) pressAsk(g, R, "key"); else if(t > a.auto) pressAsk(g, R, "auto"); } else if(!a.done){ pressAsk(g, R, "auto"); R.hud.btn.style.display = "none"; } if(a.done && t > a.t1) R.ask = null; }
             const fastZ = z.id === "timeslip" || z.id === "tunnel", moving = t < z.tH || fastZ;
             if(moving && v > 8) R.shake = Math.max(R.shake, clamp((v - 8) / 40, 0, .42));

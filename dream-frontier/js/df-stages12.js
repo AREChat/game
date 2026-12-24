@@ -9,6 +9,8 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sst =
 export const RW = {P: null};
 const at = (s, lat) => { const L = RW.P.total - .1, c = clamp(s, 0, L), f = frameAt(RW.P, c), e = s - c; return {x: f.x + Math.sin(f.yaw) * e + Math.cos(f.yaw) * lat, z: f.z + Math.cos(f.yaw) * e - Math.sin(f.yaw) * lat, yaw: f.yaw}; };
 const COL = ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8", "#c89aff", "#ff9a4a"];
+// はじまりの 道の 贈りもの箱：[道の 位置, よこの ずれ(m), 大きさ(m)]。道（はば ±2.6m）から はなして 置く
+const GIFTS = [[16, -7.4, 2.2], [28, 7.6, 1.8], [42, -8.2, 1.7], [54, 7.2, 2.4], [96, -7.6, 2.0], [106, 8.0, 2.2]];
 // 各場面の 中心（マークからの 距離）
 const scenes = () => { const M = RW_TR.marks; return {party: M.party + 34, storm: M.storm + 34, bath: M.bath + 34, dash: M.dash + 32, cake: M.cake + 34, riddle: M.riddle + 6, office: M.office + 34, gale: M.gale + 34, meal: M.meal + 32, bed: M.bed + 36, end: M.end + 58}; };
 
@@ -21,6 +23,8 @@ export function buildRewind(K){
     const SPH = (Q, x, y, z, r, c, o) => Q.push(Object.assign({t: "s", x, y, z, r, c, sx: 1, sy: 1, sz: 1, seg: 14, rings: 10}, o || {}));
     COL.forEach((c, i) => { box(model("rwBit" + i).prims, 0, 0, 0, .34, .34, .34, c); box(model("rwConf" + i).prims, 0, 0, 0, .3, .05, .22, c); SPH(model("rwOrb" + i).prims, 0, 0, 0, .3, c); });
     box(model("rwPaper").prims, 0, 0, 0, .7, .03, .9, "#ffffff");
+    { const Q = model("rwLid").prims; box(Q, 0, 0, 0, 1.14, .24, 1.14, "#ffd8a0"); box(Q, 0, .24, 0, .2, .03, 1.16, "#e8506a"); box(Q, 0, .24, 0, 1.16, .03, .2, "#e8506a"); for(const x of [-.17, .17]) SPH(Q, x, .36, 0, .15, "#e8506a", {sy: .6}); }
+    box(model("rwString").prims, 0, 0, 0, .035, 1, .035, "#fff4e0");
     box(model("rwDrop").prims, 0, 0, 0, .09, .5, .09, "#8ad8ff");
     SPH(model("rwLeaf").prims, 0, 0, 0, .26, "#e8a03a", {sy: .2, sz: 1.5});
     { const Q = model("rwHat").prims; cyl(Q, 0, 0, 0, .55, .55, .08, "#4a3a6a", 14); cyl(Q, 0, .06, 0, .28, .32, .42, "#4a3a6a", 14); cyl(Q, 0, .08, 0, .33, .33, .1, "#ffd24a", 14); }
@@ -40,6 +44,13 @@ export function buildRewind(K){
         box(S, p.x, y - .4, p.z, w + .8, w * .7 + .8, .3, "#ffd8a0", face); const c = COL[i % 6]; const q = {x: p.x - Math.sin(face) * .25, z: p.z - Math.cos(face) * .25}; box(S, q.x, y, q.z, w, w * .7, .1, c, face); }
     for(let i = 0; i < 240; i++){ const p = at(rnd() * (T + 100) - 20, (rnd() < .5 ? -1 : 1) * (8 + rnd() * 70)); sph(GL, p.x, 8 + rnd() * 30, p.z, .07 + rnd() * .1, i % 3 ? "#fff2c0" : "#c8d8ff", 1, 4); }
     const side = (s, lat) => at(s, lat);
+    // ⓪ はじまりの 道（道ばたが さびしかったので 2026-12-25 に 追加）：旗かざりと、贈りもの箱（ふたと 風船は dynRewind で もどってくる）
+    { const POLE = [8, 20, 32, 44, 56, 68, 92, 104];   // 80 は ケーキ台と かさなるので あける
+        for(const sx of [-5.6, 5.6]){ for(const s of POLE){ const p = at(s, sx); cyl(S, p.x, -2.2, p.z, .08, .11, 5.4, "#e8d8ff", 6); sph(S, p.x, 3.3, p.z, .17, "#ffd24a", 1, 6); }
+            for(let j = 0; j + 1 < POLE.length; j++){ const a = POLE[j], b = POLE[j + 1], m = at((a + b) / 2, sx); box(S, m.x, 3.0, m.z, .05, .05, b - a, "#fff4e0", m.yaw);
+                for(let q = 1; q < 6; q++){ const f = at(a + (b - a) * q / 6, sx); cyl(S, f.x, 2.46, f.z, .34, 0, .56, COL[(j + q) % 6], 4); } } }
+        GIFTS.forEach(([s, lat, w], i) => { const p = at(s, lat), c = COL[(i + 1) % 6], h2 = w * .9;
+            box(S, p.x, -2.2, p.z, w, h2, w, c, p.yaw); box(S, p.x, -2.2, p.z, w * .18, h2 + .02, w + .04, "#fff4e0", p.yaw); box(S, p.x, -2.2, p.z, w + .04, h2 + .02, w * .18, "#fff4e0", p.yaw); }); }
     // ① 誕生会：ろうそくの ケーキ台と クラッカー
     { const s = Z.party; const p = side(s, -7); cyl(S, p.x, -2.7, p.z, 2.6, 3.0, 2.4, "#fff4cc", 20); cyl(S, p.x, -.3, p.z, 2.65, 2.65, .3, "#ff9ac4", 20); for(let k = 0; k < 7; k++){ const a = k / 7 * TAU; cyl(S, p.x + Math.cos(a) * 1.7, 0, p.z + Math.sin(a) * 1.7, .11, .11, .9, COL[k % 6], 6); }
         const q = side(s, 7); for(const [dz, c] of [[-1.6, "#6ab8ff"], [1.6, "#ff6a8a"]]) cyl(S, q.x, -2.7, q.z + dz, 1.0, .15, 3.0, c, 14); }
@@ -83,6 +94,13 @@ export function dynRewind(g, D, R, T){
     for(let i = 0; i < 9; i++){ const s = RW_TR.marks.party + 8 + i * 82; if(!near(s, 130, 10)) continue; const side = i % 2 ? 1 : -1, p = at(s, side * 11.5), yaw = p.yaw + Math.PI - side * .5, y = 6.4 + Math.sin(T * .8 + i) * .4, fx = Math.sin(yaw), fz = Math.cos(yaw);
         D.push({m: "rwClock", x: p.x, y, z: p.z, yaw});
         for(const [m, spd, d] of [["rwHandL", 3.2, .52], ["rwHandS", .5, .58]]){ const a = T * spd + i; D.push({m, x: p.x + fx * d, y, z: p.z + fz * d, yaw, rz: a}); } }
+    // ⓪ 贈りもの箱の ふたが もどり、風船の 束が 帰ってくる。紙ふぶきは 空へ
+    if(cs < 150){
+        GIFTS.forEach(([s, lat, w], i) => { if(!near(s)) return; const k = back(s), top = -2.2 + w * .9;
+            rew("rwLid", s, lat, top, k, i + 300, w, {yaw: at(s, lat).yaw + (1 - k) * 2.6});
+            for(let j = 0; j < 4; j++){ const a = j / 4 * TAU + i, dx = Math.cos(a) * .7, ds = Math.sin(a) * .7, y = top + 2.0 + (j % 2) * .6; rew("rwOrb" + ((i + j) % 6), s + ds, lat + dx, y, k, i * 7 + j + 310, 2.1, {rx: 0, rz: 0, sy: 2.6});
+                if(k > .92) put("rwString", s + ds, lat + dx, top + .3, {sy: y - top - .9}); } });
+        for(let i = 0; i < 56; i++){ const u = (T * .17 + hsh(i, 21)) % 1; put("rwConf" + (i % 6), 8 + hsh(i, 22) * 104, (i % 2 ? 1 : -1) * (3.4 + hsh(i, 23) * 6), -2.2 + u * 9.5, {rx: -(T * 3 + i), rz: -(T * 2 + i), sx: .8, sy: .8, sz: .8}); } }
     // ① 紙ふぶきが クラッカーへ、ろうそくに 火が もどる
     { const s = Z.party; if(near(s)){ const k = back(s);
         for(let i = 0; i < 90; i++){ const sx = i % 2 ? 7 : -7, a = i * 2.39, r = (1 - k) * 1 + .12, lat = sx + (sx > 0 ? (i % 4 < 2 ? 0 : 0) : Math.cos(a) * 1.7 * k), y = sx > 0 ? .4 + (i % 5) * .08 : .2 + (i % 7) * .12;

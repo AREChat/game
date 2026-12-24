@@ -3,7 +3,7 @@
 //  そうこう（かぜ・ゆれ・タイムスリップ・がけの ダイブ・データ トンネル）→ スクリーンの まえで ゆっくり ものがたり、を くりかえす。
 //  クライマックスは 「人間の 判断を 優先する」ボタン（がめんを タップ／Aキー。おしそびれても じどうで おされる）。 ぜんぶ オリジナル。 ひかりの ちかちかは ゆるやかに。
 //  おわり（2026-12-22）：ごほうび → 主人公の 家 → ミライとの おわかれ（かんどう） → ひみつの 記録（ぞくっと する 種あかし）→ ご乗車 ありがとうございました。
-import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig, isTouch} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, WHO_OVR, WCOL} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {plan, pos, screenAt, ASK1, ASK2, ASK_WIN, SCR_T} from "./df-x-aigaku-plan.js";
@@ -134,7 +134,7 @@ export const aigaku = {
         bodyOn("aigaku", true); const r = root(); clearRoot(); const h = R.hud;
         h.big = el("div", "xbig", "", "top:20%;font-size:clamp(30px,9vw,84px);color:#bfe8ff;text-shadow:0 3px 8px #000"); h.stat = el("div", "xh xtop", "", "left:10px;top:94px;font-size:clamp(12px,2.6vw,17px);line-height:1.3"); h.bar = el("div", "xbar", "<i></i>", "top:6px");
         h.vig = el("div", "xvig", "", "position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,var(--vc,#000) 128%)");
-        h.btn = el("button", "", "人間の 判断を 優先する", "position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:8;display:none;padding:14px 22px;border-radius:16px;border:3px solid #8affd0;background:rgba(10,40,60,.85);color:#fff;font:800 clamp(16px,4vw,26px) inherit;box-shadow:0 0 22px #46ffb8;cursor:pointer");
+        h.btn = el("button", "", "人間の 判断を 優先する", "position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:8;display:none;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:max-content;max-width:calc(100vw - 24px);min-width:min(220px,calc(100vw - 24px));min-height:56px;padding:14px 22px;border-radius:16px;border:3px solid #8affd0;background:rgba(10,40,60,.85);color:#fff;font:800 clamp(16px,4vw,26px) inherit;box-shadow:0 0 22px #46ffb8;cursor:pointer");
         h.btn.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); pressAsk(g, R, "tap"); });
         for(const e of [h.big, h.stat, h.bar, h.vig, h.btn]) r.appendChild(e);
         dropInit(r, R);
@@ -147,7 +147,7 @@ export const aigaku = {
         { const h = R.hud, base = clamp((v - 10) / 14, 0, 1) * .3 + (R.alarm ? .22 + .08 * sn(t * 7.5) : 0), a = Math.min(.9, Math.max(base, R.vig)); if(h.vig){ h.vig.style.opacity = a < .02 ? "0" : a.toFixed(2); h.vig.style.setProperty("--vc", R.alarm && R.vig <= base ? "#a01028" : (R.vigC || "#000")); } }
         if(z.id !== R.zl){ R.zl = z.id; R.bgmO = null; R.musO = null; if(t > .5) g.ui.toast("🕒 " + z.clock + "　" + z.name, 2800); }
         while(R.evi < R.ev.length && t >= R.ev[R.evi].t){ fire(g, R, R.ev[R.evi]); R.evi++; }
-        const a = R.ask; if(a){ const open = t < a.t1 && !a.done; R.hud.btn.style.display = open ? "block" : "none"; if(open && !a.pos){ a.pos = 1; const c = document.getElementById("dfCap"), cb = c ? parseFloat(getComputedStyle(c).bottom) : NaN, b0 = innerHeight * .09; R.hud.btn.style.bottom = (isFinite(cb) && cb < b0 + 62 && cb + 98 > b0) ? Math.round(cb + 102) + "px" : "9%"; }   /* 2026-12-23：字幕（下から cb〜cb+98px の おび）に ボタンが かさなる とき（スマホ よこ）だけ 字幕の すぐ 上へ */
+        const a = R.ask; if(a){ const open = t < a.t1 && !a.done; R.hud.btn.style.display = open ? "block" : "none"; if(open && !a.pos){ a.pos = 1; const c = document.getElementById("dfCap"), cb = c ? parseFloat(getComputedStyle(c).bottom) : NaN, tp = isTouch() && innerHeight > innerWidth, b0 = tp ? 170 : innerHeight * .09; R.hud.btn.style.bottom = (isFinite(cb) && cb < b0 + 62 && cb + 98 > b0) ? Math.round(cb + 102) + "px" : tp ? "170px" : "9%"; }   /* 2026-12-25：スマホ たては、下の 操作ボタン（ぐるぐる・E・はしる・おりる）の 下に かくれて 押せなかった */   /* 2026-12-23：字幕（下から cb〜cb+98px の おび）に ボタンが かさなる とき（スマホ よこ）だけ 字幕の すぐ 上へ */
         if(open){ R.hud.btn.style.transform = "translateX(-50%) scale(" + (1 + .05 * sn(t * 8)).toFixed(3) + ")"; if(inp.act && t - a.t0 > .25) pressAsk(g, R, "key"); else if(t > a.auto) pressAsk(g, R, "auto"); } else if(!a.done){ pressAsk(g, R, "auto"); R.hud.btn.style.display = "none"; } if(a.done && t > a.t1) R.ask = null; }
         // ゾーンごとの ゆれ・かぜ
         const fastZ = z.id === "timeslip" || z.id === "tunnel", moving = t < z.tH || fastZ;

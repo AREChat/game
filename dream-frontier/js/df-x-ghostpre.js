@@ -8,7 +8,7 @@ import {ZONES} from "./df-data.js";
 import {TL} from "./df-x-thrill-lines.js";
 import {ghostSeason, SEASONS, applySeason} from "./df-ghost.js";
 import {festPer, FEST} from "./df-x-season-fest.js";
-import {ghostTour, tunnelPieces, DEPD, TUN} from "./df-x-ghostour.js";
+import {ghostTour, tunnelPieces, tourPreview, DEPD, TUN, GT0} from "./df-x-ghostour.js";
 import {QS_LINES} from "./df-qth-lines.js";
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const GP = [5200, 0, 5200];                 // ぶたいの ばしょ（とおい ところ）
@@ -32,6 +32,11 @@ const W0 = 2.6, WD = 7.6, STP = 1.7, BAR0 = 12.4, DEP = 7.0, EYE = 1.42;
 const gate = (R, k) => { if(k === "gh_01") return ENT + .2; const s6 = R.st.gh_06; if(s6 === undefined) return 0; return k === "gh_09" ? s6 + 11.7 : k === "gh_07" ? s6 + BAR0 + 1.5 : 0; };
 export const STN = {tx: 2.7, car: 5.2, gap: 3.5, hw: 9, len: 34, H: 5.4, arch: 20};   // せんろの よこいち（へやの まんなかから）・じぶんの くるまの ばしょ（とびらから）・くるまの あいだ・ホールの はば・ながさ・たかさ・トンネルの いりぐち
 const sstep = (a, b, x) => ease(clamp((x - a) / (b - a), 0, 1));
+// 2026-12-25：まえぶたいの せかい ぜんたいを、 ツアーの トンネルに ぴったり 重ねて 置く（切りかえで カメラが 別の 場所へ 移らない）。
+//  まえぶたいは +z むき、 ツアーは +x むき なので、 90ど まわして うつす（トンネルの 入口どうしが 重なる）。 待ち列の そとの 部屋（ghostRoomDyn）は そのまま。
+export function preToTour(x, z){ return [GT0[0] - TUN + (z - (GP[2] + RAD + STN.arch)), GT0[1] - (x - (GP[0] + STN.tx))]; }
+const turnD = (o) => { const p = preToTour(o.x, o.z); o.x = p[0]; o.z = p[1]; if(o.m !== undefined) o.yaw = (o.yaw || 0) + PI / 2; return o; };
+const turnCam = (c) => { const p = preToTour(c.eye[0], c.eye[2]); c.eye = [p[0], c.eye[1], p[1]]; c.yaw += PI / 2; return c; };
 // はいる：まちれつの とびらの さきの 通路 → エレベーターの いりぐち（-x がわ）→ まんなか（とびらの ほうへ むきなおる）
 export function enterPose(T){
     const [X, , Z] = GP, u = ease(clamp(T / ENT, 0, 1)), x0 = X - RAD - 6.5;
@@ -68,7 +73,7 @@ function themeOf(R){
 export const ghostPre = {
     init(g, R, a){
         R.sea = ghostSeason(g); R.th = themeOf(R); if(g._qGhostIn){ g._qGhostIn = false; R.t = ENT; }   /* 待ち列から ずっと あるいて きた：へやの まんなかから はじまる */ R.seq = SEQ[R.sea].slice(); R.intro = g._qIntro === "ghost"; g._qIntro = null; if(R.intro) R.seq = R.seq.filter((k) => k !== "gh_00");   /* 2026-12-21：ホールの ショーで モコが あいさつ ずみなら、エレベーターでは くりかえさない */ R.si = 0; R.st = {}; R.tl = 0; R.preshow = true; R.F = {}; R.pre = {step: 0, dark: 0, door: 0, stretch: 0, walk: 0, step2: 0, bar: 0, dep: 0, season: R.sea};
-        ZONES.gh_pre = {fog: R.th.fog.slice(), near: 9, far: 34, amb: R.th.amb.slice(), light: [.2, .7, .2]};
+        ZONES.gh_pre = {fog: R.th.fog.slice(), near: 9, far: 34, amb: R.th.amb.slice(), light: [.2, .7, -.2]};   /* せかいを まわした ぶん、 光の むきも まわす */
         applySeason(g, ZONES);
         R.A = {env: "gh_pre", xm: true, pre: true}; R.xmEnd = false;
         stopVoices(R); preloadVoices(R.seq);
@@ -125,11 +130,11 @@ export const ghostPre = {
     },
     camera(g, R){
         const T = R.t, P = R.pre, sh = .002, jr = () => (Math.random() - .5) * sh, [X, , Z] = GP, fovk = (typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1;
-        if(T < ENT){ const q = enterPose(T); return {eye: [q[0] + jr(), q[1] + jr(), q[2] + jr()], yaw: q[3] + g.lookYaw * .6, pitch: q[4] + g.lookPitch * .6, roll: jr() * .6, fov: fovk * 76}; }
-        if(P.walk > 0){ const q = boardPose(R, P), lk = P.dep > 0 || P.bar > 0 ? .7 : P.step2 > 0 ? .3 : .6; return {eye: [q[0] + jr(), q[1] + jr(), q[2] + jr()], yaw: q[3] + g.lookYaw * lk, pitch: q[4] + g.lookPitch * lk, roll: jr() * .6, fov: fovk * 76}; }
-        return {eye: [X + jr(), 1.6 + .03 * sn(T * 1.1) + jr(), Z], yaw: g.lookYaw + .03 * sn(T * .5), pitch: g.lookPitch, roll: jr() * .6, fov: fovk * 76};
+        if(T < ENT){ const q = enterPose(T); return turnCam({eye: [q[0] + jr(), q[1] + jr(), q[2] + jr()], yaw: q[3] + g.lookYaw * .6, pitch: q[4] + g.lookPitch * .6, roll: jr() * .6, fov: fovk * 76}); }
+        if(P.walk > 0){ const q = boardPose(R, P), lk = P.dep > 0 || P.bar > 0 ? .7 : P.step2 > 0 ? .3 : .6; return turnCam({eye: [q[0] + jr(), q[1] + jr(), q[2] + jr()], yaw: q[3] + g.lookYaw * lk, pitch: q[4] + g.lookPitch * lk, roll: jr() * .6, fov: fovk * 76}); }
+        return turnCam({eye: [X + jr(), 1.6 + .03 * sn(T * 1.1) + jr(), Z], yaw: g.lookYaw + .03 * sn(T * .5), pitch: g.lookPitch, roll: jr() * .6, fov: fovk * 76});
     },
-    dyn(g, R, D){ preDyn(g, R, D); },
+    dyn(g, R, D){ const L = []; preDyn(g, R, L); for(const o of L) D.push(turnD(o)); if(R.pre && R.pre.dep > 0) tourPreview(g, R.sea, D); },   // 走りだしたら 出口の むこうに ツアーの 部屋も 見える（切りかえで 景色が 変わらない）
     hud(R){ return "ゴースト・ギャラリー  まえぶたい" + (R && R.sea && R.sea !== "normal" ? "（" + SEASONS[R.sea].jp + "）" : ""); },
     end(g, R){ R.preshow = false; stopVoices(R); capHide(); clearRoot(); bodyOn("ghostpre", false); }
 };
@@ -137,9 +142,11 @@ export const ghostPre = {
 // まえぶたいが おわって、 ほんとうの のりものへ（このまま ふつうの ライドに なる）
 function endPre(g, R){
     try{ g.ui.dissolve(1000); }catch(_e){}   // 2026-12-23：まえぶたいの さいごの 景色から ツアーの さいしょの 景色へ、 ぱっと きりかえず（暗くも せず）とかして つなぐ
-    ghostPre.end(g, R); R.xm = ghostTour; R.A = undefined; R.t = 0; R.s = 0; R.preshow = false; R.pre = null; R.cap = null; g.lookYaw = 0; g.lookPitch = 0;
+    const ly = g.lookYaw * .7, lp = g.lookPitch * .7;   // 見まわしの むきは そのまま ひきつぐ（切りかえで 向きが はねない）
+    ghostPre.end(g, R); R.xm = ghostTour; R.A = undefined; R.t = 0; R.s = 0; R.preshow = false; R.pre = null; R.cap = null;
     g.sfx("start");
     ghostTour.init(g, R, R.a);   // ここから 10の おへやを めぐる 5ふんの ツアー
+    g.lookYaw = ly; g.lookPitch = lp;
 }
 
 function preDyn(g, R, D, org){
@@ -228,5 +235,5 @@ function stationDyn(g, R, D){
     }
     // ゴーストカーの ともしび（ぜんぶの ライト）
     for(let i = 0; i < 3; i++) glow(D, tx, 1.0, cz + i * S.gap + (i > 0 ? lead : 0) + 1.7, .8, [.8, 1, .9], .5, .8);
-    glow(D, tx, 2.0, z0 + S.arch + TUN, 5, [.75, .8, 1], .35, 5);   // トンネルの でぐちの あかり（ツアーの げんかんホールの とびら）
+    if(!(P.dep > 0)) glow(D, tx, 2.0, z0 + S.arch + TUN, 5, [.75, .8, 1], .35, 5);   // トンネルの でぐちの あかり（走りだしたら ツアーの げんかんホールの とびらが 見える）
 }

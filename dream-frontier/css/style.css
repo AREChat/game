@@ -265,3 +265,25 @@ body.dfSkipLock .xsk{display:none!important}
 body.touch #engineTag{display:none}   /* 「描画: Three.js…」の ちいさな ひょうじは、スマホでは 電波・オフライン準備・設定ボタンと かさなるので 出さない（パソコンは そのまま：2026-12-23）*/
 /* AI学園：おおきな スクリーンの 絵を かくさない ように、字幕は 下の ほうへ（2026-12-24） */
 body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
+
+/* ===== スマホ たて：知らせ・字幕・大きな字が かさならない ように（2026-12-25） ===== */
+@media(orientation:portrait){
+ /* のりものの 中の 知らせは、上の 場所の 表示（左上）と ボタンの 列の 下へ。 はばも ひろく（前は 右の ボタンを よけて 細く なり、場所の 表示に かさなった） */
+ body.touch.riding.x-mod #toast{left:10px;right:10px;top:182px;max-height:58px}
+ body.touch.riding.x-mod.x-splash #toast{right:122px}                     /* バードスプラッシュは 右に「いいね」 */
+}
+@media(orientation:portrait) and (max-width:420px){
+ body.x-loop .xbig{top:max(31%,182px)!important}                           /* 「出発！」「さかさま！！」が 左の リングの 数に かさならない 高さ */
+ body.x-loop .xbig.xinv{top:max(41%,240px)!important}
+}
+@media(orientation:portrait) and (max-height:700px){
+ /* たて長で ない 小さい スマホ：字幕を 下げて 画面の まんなかを あける（コスモは 字幕が 上なので そのまま） */
+ body.touch:not(.x-cosmo) .xcap,body.touch.riding:not(.x-cosmo) #dfCap{bottom:204px!important;left:44px!important;font-size:12.5px!important;line-height:1.45!important}
+ body.touch:not(.x-cosmo) #dfCap span{padding:4px 8px!important}
+ body.touch .xhint{font-size:11px!important}
+ body.x-splash.touch .xhint{max-width:calc(100vw - 30px)!important;right:10px!important}   /* 3行に なって 字幕に かかった */
+ body.x-loop.touch.riding #dfCap,body.x-loop.touch .xcap{bottom:230px!important}            /* 右下の 🙌 ボタンに かからない 高さ */
+}
+@media(orientation:portrait) and (max-width:420px){
+ body.touch .xfol{max-width:calc(100vw - 180px)!important}                                  /* フォロワーの 数が「👥 フォ」で 切れていた */
+}
