@@ -30,7 +30,7 @@
     function plainPage(){
         try{
             var root = new URL("../", SELF || location.href).pathname, rel = location.pathname.indexOf(root) === 0 ? location.pathname.slice(root.length) : location.pathname.replace(/^\//, "");
-            return rel === "" || /^(index|help|login|register|recovery|chat|admin|virus)\.html$/.test(rel) || /^(genre|guide)\//.test(rel);
+            return rel === "" || /^(index|help|login|register|recovery|chat|admin|virus)\.html$/.test(rel) || /^(genre|guide)\//.test(rel) || /^(game2|game4|game5|download)\/(index\.html)?$/.test(rel);
         }catch(_e){ return false; }
     }
     function tabOk(e){

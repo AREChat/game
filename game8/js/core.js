@@ -81,7 +81,7 @@ let gpSeen = false;
 function pollGamepad(){
     try{
         const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-        const gp = pads && pads[0];
+        const gp = pads && Array.prototype.find.call(pads, (x) => x && x.connected);
         if(gp){
             gpSeen = true;
             const axis = gp.axes && gp.axes.length ? gp.axes[0] : 0;
@@ -264,7 +264,7 @@ window.addEventListener("keydown", (e) => {
     const p = pads.find((x) => x && x.connected);
     if(!p){ gpMenuPrev.a = gpMenuPrev.b = gpMenuPrev.x = gpMenuPrev.st = false; return; }
     const b = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
-    const now = {a: b(0), b: b(1), x: b(2), st: b(9)};
+    const now = {a: b(1), b: b(0), x: b(3), st: b(9)};   // ニンテンドー配置：右＝A(1)・下＝B(0)・上＝X(3)（あそびかた と 同じ。2026-12-25）
     const hit = (k) => now[k] && !gpMenuPrev[k];
     const on = (id) => scrs[id].classList.contains("on");
     if(hit("st") && on("s-play")){ if(paused) closePause(); else openPause(); }
