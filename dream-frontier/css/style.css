@@ -206,7 +206,7 @@ body.touch.riding #areOffFab{display:none!important}
  body.touch .xcap,body.touch.riding #dfCap{left:50px!important;right:10px!important;width:auto!important;transform:none!important;bottom:236px!important}
  body.touch .xfol{max-width:calc(100vw - 170px)}
  body.touch .xgauge{bottom:190px!important}
- body.touch.riding:not(.x-mod) #toast{top:196px;left:20px;right:20px;width:auto;transform:none!important;max-height:110px;overflow:hidden;font-size:12px}
+ body.touch.riding:not(.x-mod) #toast{top:208px;left:20px;right:20px;width:auto;transform:none!important;max-height:110px;overflow:hidden;font-size:12px}
  body.touch .xspd,body.touch .xfl{bottom:auto!important;top:112px!important;right:12px!important}
  body.touch .xbtn:not(.xsk):not(.xlk){right:14px!important;bottom:150px!important;top:auto!important}
 }
