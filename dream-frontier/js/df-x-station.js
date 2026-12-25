@@ -9,7 +9,7 @@ import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft} from ".
 import {THEMES} from "./df-qthemes.js";
 import {ZONES} from "./df-data.js";
 import {vestDyn, VEST} from "./df-x-vest.js";
-import {stationSeason, stationYear, stationEve, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
+import {stationSeason, stationYear, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki", "shoku", "devil"];
@@ -39,13 +39,13 @@ const VOPEN = (lx) => clamp((lx - (W0 + .6)) / 2.4, 0, 1);   // つうろの お
 const SEAV = {
     christmas: {b: ["stn_sb_christmas", "gf", "メリークリスマス！ 飾りつけを 楽しんでね！", 3.4], x: ["stn_sx_christmas", "gm", "メリークリスマス！ すてきな一日を すごしてね。", 3.1]},
     newyear: {b: ["stn_sb_newyear", "gf", "あけまして おめでとうございます！ 今年も よろしくね。", 4.2], x: ["stn_sx_newyear", "gm", "いい一年に なりますように！ また あそびに きてね。", 3.4]},
-    newyear_eve: {b: ["stn_sb_newyear_eve", "gf", "もうすぐ お正月！ お正月の 飾りを 楽しんでね。", 4.2], x: ["stn_sx_newyear_eve", "gm", "よいお年を！ 来年も あそびに きてね。", 2.6]},
+    yearend: {b: ["stn_sb_newyear_eve", "gf", "もうすぐ お正月！ お正月の 飾りを 楽しんでね。", 4.2], x: ["stn_sx_newyear_eve", "gm", "よいお年を！ 来年も あそびに きてね。", 2.6]},
     winter: {b: ["stn_sb_winter", "gf", "雪の のりばへ ようこそ！ あたたかくしてね。", 3.1], x: ["stn_sx_winter", "gm", "寒いので、あたたかくして 帰ってね。", 2.5]},
     spring: {b: ["stn_sb_spring", "gf", "春の さくらの のりばへ ようこそ！ 花びらが まっているよ。", 4.1], x: ["stn_sx_spring", "gm", "春の風が 気持ちいいね。 また きてね！", 2.6]},
     summer: {b: ["stn_sb_summer", "gf", "夏まつりの のりばへ ようこそ！ 風鈴の音を 楽しんでね。", 4.3], x: ["stn_sx_summer", "gm", "暑いから、お水を 飲んでね。 また きてね！", 2.6]},
     autumn: {b: ["stn_sb_autumn", "gf", "秋の もみじの のりばへ ようこそ！ 落ち葉がきれいだよ。", 3.8], x: ["stn_sx_autumn", "gm", "秋の風が すずしいね。 また きてね！", 2.5]}
 };
-const seav = (R, k) => SEAV[R.sea === "newyear" && R.eve ? "newyear_eve" : R.sea][k];
+const seav = (R, k) => SEAV[R.sea][k];
 const SEATZ = {mine: 2.0, wheel: 1.1, sky: 1.1, ghost: 1.1, ship: .4, worldjet: .6, sweets: -.2, aurora: .5, loop: 1.7, safari: 3.0, splash: 2.0, cosmo: .8, yarisugi: 0, drop: 0, aigaku: .95, meiji: .95, kiki: .95, shoku: .95, devil: .95};   // 4Dシートは 前の せきの 背もたれ（.53〜.71）より 前に すわる（背もたれを とおりぬけない）
 const seatZ = (id) => SEATZ[id] == null ? 2.0 : SEATZ[id];
 const th0 = (id) => THEMES[id] || THEMES.wheel;
@@ -247,7 +247,7 @@ export const station = {
     },
     init(g, R, fa){
         const a = fa.orig, mode = fa.stn, sv = g.sv.stn || (g.sv.stn = {}), key = a.id + ":" + mode, n = sv[key] || 0; sv[key] = n + 1;
-        R.mode = mode; R.id = a.id; R.orig = a; R.u = 0; R.k = (g.auto && g.auto.on) || n >= 2 ? 1.6 : 1; R.skipReq = false; R.said = {}; R.sea = stationSeason(g); R.year = stationYear(g); R.eve = R.sea === "newyear" && stationEve(g);
+        R.mode = mode; R.id = a.id; R.orig = a; R.u = 0; R.k = (g.auto && g.auto.on) || n >= 2 ? 1.6 : 1; R.skipReq = false; R.said = {}; R.sea = stationSeason(g); R.year = stationYear(g);
         R.spd = 1; R.seat = false; R.ended = false;
         // 2026-12-23：スターゲイザー（エレベーター）は、よこから のりものが はいって くると ふしぜん なので、とまった ところから 立って おりる
         if(mode === "exit" && a.id === "drop"){ R.u = timeline(mode, a.id).stand - .3; R.said.stop = R.said.bar = 1; }

@@ -5,7 +5,7 @@ import {PK, LIGHT, TEXTS, textLayout, glyphModel} from "./df-x-season-decor.js";
 import {floorModels, putText} from "./df-x-station-season.js";
 const PI = Math.PI, sn = Math.sin;
 const idHash = (id) => { let h = 0; for(let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h); };
-const TXTC = {christmas: [1, .85, .35], newyear: [1, .85, .35], winter: [.8, .92, 1], spring: [1, .65, .8], summer: [.3, .85, 1], autumn: [1, .6, .2]};
+const TXTC = {christmas: [1, .85, .35], yearend: [1, .75, .35], newyear: [1, .85, .35], winter: [.8, .92, 1], spring: [1, .65, .8], summer: [.3, .85, 1], autumn: [1, .6, .2]};
 // c：{hx, qz, cz, id, space, yar, camX, camZ, year, s, apTot, pos}
 export function seasonQueueDyn(D, T, per, c){
     const k = PK[per], LC = LIGHT[per], vo = idHash(c.id), hx = c.hx, qz = c.qz, cz = c.cz;
@@ -18,7 +18,8 @@ export function seasonQueueDyn(D, T, per, c){
         if(!c.space){
             for(const sx of [-1, 1]) for(let i = 0; i < 6; i++){ const z = -9.5 + 6.2 * i; put("sx_wr_" + k, sx * 29.66, 3.3, z, sx > 0 ? -PI / 2 : PI / 2); lt(sx * 29.4, 3.3, z, i + (sx > 0 ? 1 : 0), 1.0, .3); }
             for(let i = 0; i < 19; i++){ const x = -27 + 3 * i; put("sx_sw_" + k, x, 6.25, cz + 17.4 - .25 - .13, PI); if(i % 2 === 0) lt(x, 6.0, cz + 17.1, i, .55, .5); }
-            const sp = putText(D, per, c.year, hx, 5.3, qz + cz + 17.4 - .25 - .14, PI, 13, .26); D.push({s: "glow", x: hx, y: 5.3, z: qz + cz + 17.2, w: sp.w * 1.15, h: 1.8, c: TXTC[per], a: .13});
+            if(c.stage){ for(const sx of [-5.6, 5.6]){ const sp = putText(D, per, c.year, hx + sx, 5.99, qz + 18.05, PI, 6, .12); D.push({s: "glow", x: hx + sx, y: 6.3, z: qz + 17.95, w: sp.w * 1.15, h: 1, c: TXTC[per], a: .12}); } }   /* ステージの 上の 帯（まんなかの シャンデリアを よけて 左右に） */
+            else { const sp = putText(D, per, c.year, hx, 4.7, qz + cz + 15.65, PI, 13, .26); D.push({s: "glow", x: hx, y: 5.3, z: qz + cz + 15.5, w: sp.w * 1.15, h: 1.8, c: TXTC[per], a: .13}); }   // はしらより 手まえ
         }
         const FL = floorModels(per); [-4, 3, 10].forEach((z, i) => { put(FL[(i + vo) % 3], 25.5, 0, z, -PI / 2 + (i - 1) * .25); lt(25.5, 1.0, z, i + 3, .9, .25); });
     }

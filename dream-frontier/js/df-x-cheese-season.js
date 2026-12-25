@@ -2,7 +2,7 @@
 //  はる（2〜5月）・なつ（6〜8月）・あき（9〜11月）・ふゆ（12〜1月）で、 そらの いろ・みちぞいの き・まいちる ものが かわる。
 //  ライドの ちゅうで きせつの 「どーん」（はなふぶき・ひまわり・おちばの うず・ふぶき）も ある。 おまちじかんの ひとことも きせつごと。
 //  いきものは どうぶつと おばけだけ。
-import {dfSeason, dfPeriod, dfNow} from "./df-date.js";
+import {dfSeason, dfPeriod} from "./df-date.js";
 import {decorModels} from "./df-x-season-decor.js";
 import {TAU, clamp, ease} from "./df-xlib.js";
 import {ZONES} from "./df-data.js";
@@ -32,14 +32,14 @@ export function seasonBuild(K){
     { const P = M("ch_s_snow"); sph(P, 0, .55, 0, .6, "#ffffff", 1, 10); sph(P, 0, 1.4, 0, .44, "#ffffff", 1, 10); sph(P, 0, 2.05, 0, .32, "#ffffff", 1, 9); sph(P, 0, 2.05, .3, .05, "#ff8a1a", 1.8, 5); for(const s of [-1, 1]) sph(P, s * .12, 2.14, .28, .04, "#111111", 1, 4); box(P, 0, 1.78, .0, .7, .1, .1, "#d83a4a"); cyl(P, 0, 2.3, 0, .2, .26, .34, "#2a2a3a", 8); }
     { const P = M("ch_s_pine"); cyl(P, 0, 0, 0, .15, .2, .8, "#5a3a20", 6); for(let i = 0; i < 4; i++) cyl(P, 0, .7 + i * .8, 0, .1 + (3 - i) * .03, 1.3 - i * .28, .9, i % 2 ? "#2a7a4a" : "#e8f4ff", 9); }
 }
-const PROPS_P = {christmas: ["sx_f_x1", "sx_f_x3", "sx_f_x2", "sx_f_x1"], newyear: ["sx_f_n1", "sx_f_n3", "sx_f_n2", "sx_f_n1"]};
+const PROPS_P = {christmas: ["sx_f_x1", "sx_f_x3", "sx_f_x2", "sx_f_x1"], yearend: ["sx_f_e1", "sx_f_e3", "sx_f_e2", "sx_f_e1"], newyear: ["sx_f_n1", "sx_f_n3", "sx_f_n2", "sx_f_n1"]};
 const PROPS = {spring: ["ch_s_cherry", "ch_s_cherry", "ch_s_cherry"], summer: ["ch_s_sun", "ch_s_palm", "ch_s_sun", "ch_s_melon"], autumn: ["ch_s_maple", "ch_s_maple", "ch_s_pump"], winter: ["ch_s_pine", "ch_s_snow", "ch_s_pine"]};
 export function seasonInit(g, R){
     const sea = chSeason(g), S = SEA[sea]; R.csea = sea; R.sp = null; R.cper = sea === "winter" ? dfPeriod(g) : sea;   // 冬は「クリスマス・お正月・1月の冬」に わける（2026-12-21）
     for(const k of ["cheese", "cheeseq"]){ const z = ZONES[k]; if(!z) continue; if(!BASE[k]) BASE[k] = {fog: z.fog.slice(), amb: z.amb.slice()}; z.fog = S.fog.slice(); z.amb = S.amb.slice(); }
 }
 // みちぞいの き・かざり（ライドの みちの まわり）
-const RAD = {sx_f_x1: 1.5, sx_f_x2: .9, sx_f_x3: 1.1, sx_f_n1: 1.1, sx_f_n2: .9, sx_f_n3: .9, ch_s_pine: 1.3, ch_s_snow: .8, ch_s_cherry: 1.4, ch_s_maple: 1.4, ch_s_pump: 1, ch_s_sun: .8, ch_s_palm: .9, ch_s_melon: 1};
+const RAD = {sx_f_x1: 1.5, sx_f_x2: .9, sx_f_x3: 1.1, sx_f_e1: 1.2, sx_f_e2: .9, sx_f_e3: 1.0, sx_f_n1: 1.1, sx_f_n2: .9, sx_f_n3: .9, ch_s_pine: 1.3, ch_s_snow: .8, ch_s_cherry: 1.4, ch_s_maple: 1.4, ch_s_pump: 1, ch_s_sun: .8, ch_s_palm: .9, ch_s_melon: 1};
 function props(R, P, hdg){
     const sea = R.csea, L = []; let i = 0; const ms = PROPS_P[R.cper] || PROPS[sea];
     const path = []; for(let q = 0; q < P.total; q += 2){ const c = P.at(q); path.push(c[0], c[2]); }   // ライドの みち（かざりが みちの うえや すぐ よこに ならない ように）
@@ -59,6 +59,7 @@ export function seasonDyn(g, R, D, V, P, hdg){
     if(sea === "summer"){ glow(cx + 70, cy + 45, cz + 30, 26, [1, .95, .6], .55); glow(cx + 70, cy + 45, cz + 30, 9, [1, 1, .9], .9); for(let k = 0; k < 24; k++){ const r = ((k * 41) % 100) / 100, a = k / 24 * TAU + T * .1; glow(cx + cs(a) * (3 + r * 8), cy - 1 + sn(T * 1.5 + k) * 1.4, cz + sn(a) * (3 + r * 8), .3, [1, .98, .7], .45 + .4 * sn(T * 3 + k)); } }
     if(sea === "autumn") for(let k = 0; k < 40; k++){ const r = ((k * 37) % 100) / 100, a = k / 40 * TAU + T * .06, f = (T * (.08 + r * .08) + r) % 1; glow(cx + cs(a) * (3 + r * 10) + sn(T * 1.3 + k) * 1.1, cy + 4.5 - f * 6.5, cz + sn(a) * (3 + r * 10), .26 + r * .12, [[.95, .4, .1], [.85, .2, .1], [1, .75, .15]][k % 3], .85 * sn(f * 3.14)); }
     if(R.cper === "newyear") for(let k = 0; k < 36; k++){ const r = ((k * 41) % 100) / 100, a = k / 36 * TAU + T * .05, f = (T * (.12 + r * .12) + r) % 1; glow(cx + cs(a) * (2 + r * 10) + sn(T + k) * .5, cy + 5 - f * 7, cz + sn(a) * (2 + r * 10), .2 + r * .1, k % 3 ? [1, .85, .4] : [1, .4, .3], .85 * sn(f * 3.14)); }
+    if(R.cper === "yearend") for(let k = 0; k < 30; k++){ const r = ((k * 39) % 100) / 100, a = k / 30 * TAU + T * .04, f = (T * (.05 + r * .05) + r) % 1; glow(cx + cs(a) * (3 + r * 9) + sn(T * .7 + k) * .4, cy - 1 + f * 6, cz + sn(a) * (3 + r * 9), .3 + r * .14, k % 3 ? [1, .6, .25] : [1, .85, .5], .75 * sn(f * 3.14)); }
     if(R.cper === "christmas") for(let k = 0; k < 24; k++){ const r = ((k * 43) % 100) / 100, a = k / 24 * TAU + T * .06; glow(cx + cs(a) * (3 + r * 9), cy + 1 + (k % 5) * .6 + sn(T * 3 + k) * .3, cz + sn(a) * (3 + r * 9), .24, [[1, .3, .3], [.4, 1, .5], [1, .85, .3]][k % 3], .5 + .4 * sn(T * 3 + k)); }
     if(sea === "winter") for(let k = 0; k < 80; k++){ const r = ((k * 37) % 100) / 100, a = k / 80 * TAU, f = (T * (.16 + r * .16) + r) % 1; glow(cx + cs(a) * (2 + r * 11) + sn(T + k) * .5, cy + 5 - f * 7.5, cz + sn(a) * (2 + r * 11), .16 + r * .12, [1, 1, 1], .9 * sn(f * 3.14)); }
 }
@@ -71,10 +72,10 @@ const BURST = {
 };
 const BURST_NY = [[1, .5, ["🎍", "🎌", "🎊", "⭐"], 40, "🎍 あけまして おめでとう！"], [4, .45, ["🎊", "🎉", "⭐", "🎍"], 36, "🎊 ことしも よろしく！"]];
 // 12/26〜12/31 は まだ 年が あけて いない（「あけまして」は 言わない）
-const BURST_EVE = [[1, .5, ["🎍", "🎌", "🎊", "⭐"], 40, "🎍 もうすぐ お正月！"], [4, .45, ["🎊", "🎉", "⭐", "🎍"], 36, "🎊 よいお年を！"]];
+const BURST_EVE = [[1, .5, ["🔔", "🏮", "✨", "❄️"], 40, "🔔 もうすぐ お正月！"], [4, .45, ["🏮", "🍊", "✨", "❄️"], 36, "🏮 よいお年を！"]];
 const BURST_XM = [[1, .5, ["🎄", "⭐", "🎁", "❄️"], 44, "🎄 メリークリスマス！"], [4, .45, ["🔔", "🎁", "⭐", "❄️"], 36, "🔔 ジングル ベル！"]];
 export function seasonFx(g, R, V, u, once){
-    const list = R.cper === "newyear" ? (dfNow(g).getMonth() === 11 ? BURST_EVE : BURST_NY) : R.cper === "christmas" ? BURST_XM : BURST[R.csea]; if(!list) return;
+    const list = R.cper === "newyear" ? BURST_NY : R.cper === "yearend" ? BURST_EVE : R.cper === "christmas" ? BURST_XM : BURST[R.csea]; if(!list) return;
     list.forEach((b, i) => { if(V.k === (b[0] === 7 ? FIN : b[0])) once("sea" + i, b[1], () => { g.sfx("sparkle"); g.ui.toast(b[4], 1800); confetti(R, b[2], b[3], "burst"); }); });
 }
 export const seasonLines = (sea) => SEA[sea].ids;

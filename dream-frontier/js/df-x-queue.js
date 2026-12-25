@@ -11,11 +11,11 @@ import {QX0, QZ0, HALLS, THEMES, hallX, YA_X} from "./df-qthemes.js";
 import {YA_PTS, YA_DARK_Z, YA_SPD, YA_DOOR, yaBuild, yaDyn, yaDoorDyn} from "./df-x-queue-ya.js";
 import {STAGE_LAYERS} from "./df-stages.js";
 import {hasTheme, thApproach, thBuild, thDyn, thSlots, TH, TH_SPD} from "./df-qth.js";
-import {SHOWS} from "./df-qth-show.js";
+import {SHOWS, hasStage} from "./df-qth-show.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide} from "./df-voice.js";
 import {fxModels, fxState, fxTick, fxDyn} from "./df-qth-fx.js";
 import {PA_LINES} from "./df-qth-pa.js";
-import {dfPeriod, dfNewYear} from "./df-date.js";
+import {dfPeriod, dfYearText} from "./df-date.js";
 import {decorModels} from "./df-x-season-decor.js";
 import {seasonQueueDyn} from "./df-x-season-queue.js";
 import {ZONES} from "./df-data.js";
@@ -112,11 +112,11 @@ function spaceDyn(D, T, hx){
     for(let i = 0; i < 12; i++){ const q = (T * .3 + i * .37) % 1; D.push({s: "glow", x: hx - 25 + Math.sin(i * 3) * 1.8, y: 1.3 + q * 2, z: QZ - 3.2 + Math.cos(i * 2) * 1.2, w: .35, h: .35, c: [1, .85, .4], a: Math.sin(q * Math.PI) * .8}); }   // さぎょうの ひばな
     for(let i = 0; i < 4; i++) D.push({s: "glow", x: hx + 28.6, y: 2.2, z: QZ - 5 + i * 6, w: 3.4, h: 2.4, c: [[.2, .5, 1], [.2, 1, .75], [1, .4, .7], [1, .7, .3]][i], a: .35 + .15 * Math.sin(T * 2 + i * 1.3)});
 }
-function hall(K, QX, th, L){
+function hall(K, QX, th, L, stg){
         const {box, cyl, sph, pln} = K.h, S = L.solid, G = L.ground, GL = L.glow;
         const b = (Q, x, y, z, w, h, d, c, ry) => box(Q, QX + x, y, QZ + z, w, h, d, c, ry || 0), cz = (LANES - 1) * LS / 2;
         pln(G, QX, 0, QZ + cz, 62, 34, th.space ? "#1a2248" : "#f0d8a8", 10, 6);
-        if(!th.space) for(let i = -3; i <= 3; i++) for(const sz of [-1, 1]){ b(S, i * 9, 0, cz + sz * 16, .5, 6.4, .5, "#8a5a2a"); }   // はしら
+        if(!th.space) for(let i = -3; i <= 3; i++) for(const sz of [-1, 1]){ if(stg && sz > 0 && Math.abs(i) <= 1) continue; b(S, i * 9, 0, cz + sz * 16, .5, 6.4, .5, "#8a5a2a"); }   // はしら（ステージの ある ホールは、 ステージ前の はしらを たてない＝絵を つきぬけない）
         if(!th.space) for(let i = 0; i < 14; i++) b(S, -28 + i * 4.3, 6.6, cz, 4.3, .3, 34, i % 2 ? th.stripe : "#fff4e0");                // しましまの やね
         if(!th.space) for(let i = 0; i < 40; i++){ const x = -28 + i * 1.5; cyl(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .12, .12, .1, "#ffe27a", 4); sph(GL, QX + x, 6.0, QZ + cz + (i % 2 ? 10 : -10), .2, ["#ffe27a", "#ff9aca", "#9ad8ff"][i % 3], 1, 5); }
         for(let j = 0; j <= LANES; j++){ const z = -LS / 2 + j * LS, open = j > 0 && j < LANES ? ((j - 1) % 2 === 0 ? 1 : -1) : 0, x0 = j === LANES ? 3 : open > 0 ? -18 : -13, x1 = open > 0 ? 13 : 18;   /* いちばん おくの ロープは、さいごの みち（プレーショーの へやへ）が とおる ところを あける */
@@ -163,7 +163,7 @@ const exOn = (R) => (R.show && !R.yar) || R.gx || !!R.vx;   // プレーショ�
 const exitT = (R) => exOn(R) && R.t >= R.secs ? R.t - R.secs : -1;   // プレーショーが おわってからの けいかじかん（あるいて とびらへ）
 const showShift = (R) => R.show && !R.yar ? 3 * ease(clamp((R.t - R.walk + 4) / 5, 0, 1)) : 0;
 export const queue = {
-    build(K){ ensure(); decorModels(K); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], K.mk("qh_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}))); fxModels(K); vestModels(K); { const M = K.h.model("qx_doorleaf").prims; K.h.box(M, .575, 0, 0, 1.15, 3.55, .1, "#a8682a", 0); K.h.box(M, .575, .35, .06, .8, 1.2, .04, "#c8884a", 0); K.h.box(M, .575, 1.9, .06, .8, 1.3, .04, "#c8884a", 0); K.h.box(M, 1.0, 1.7, .1, .1, .1, .1, "#ffd24a", 0); } yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
+    build(K){ ensure(); decorModels(K); const L = K.mk("qline", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); HALLS.forEach((id) => hall(K, hallX(id), THEMES[id], K.mk("qh_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}), hasStage(id))); fxModels(K); vestModels(K); { const M = K.h.model("qx_doorleaf").prims; K.h.box(M, .575, 0, 0, 1.15, 3.55, .1, "#a8682a", 0); K.h.box(M, .575, .35, .06, .8, 1.2, .04, "#c8884a", 0); K.h.box(M, .575, 1.9, .06, .8, 1.3, .04, "#c8884a", 0); K.h.box(M, 1.0, 1.7, .1, .1, .1, .1, "#ffd24a", 0); } yaBuild(K, YA_X, K.mk("qya", {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}));
         for(const id of Object.keys(TH)){ const L2 = K.mk("ql_" + id, {tex: "wood", cloudA: .8, glowTint: [.7, .7, .7, .7]}); thBuild(K, id, hallX(id), L2); if(SHOWS[id]) SHOWS[id].build(K, hallX(id), L2); STAGE_LAYERS["ql_" + id] = STAGE_LAYERS["ql_" + id].concat(STAGE_LAYERS["qh_" + id] || STAGE_LAYERS.qline); } },
     // E の えんしゅつ や うしろに ならぶ ひとの かず などは dyn で
     begin(g, a){
@@ -247,7 +247,7 @@ export const queue = {
         if(cheer > 0) for(let q = 0; q < 12; q++){ const a = q / 12 * TAU + T, rr = 1.5 + (1 - cheer) * 4, yw = hd(s, 1.2); D.push({s: "star", x: (SH + cam[0]) + Math.sin(a) * rr + Math.sin(yw) * 3, y: 1.6 + (cam[1] || 0) + (1 - cheer) * 3, z: cam[2] + Math.cos(a) * rr + Math.cos(yw) * 3, w: .5, h: .5, c: [1, .85, .4], a: cheer}); }
         // ごうかな かざり：シャンデリアの きらめき・ゆれる ふうせん・そのアトラクションの いろの ひかり・キラキラ
         if(R.th) thDyn(D, T, R.a.orig.id, QX + SH, SH + cam[0] + showShift(R), cam[2]);
-        { const per = dfPeriod(g), id0 = R.a.orig.id; seasonQueueDyn(D, T, per, {hx: QX + SH, qz: QZ, cz: (LANES - 1) * LS / 2, id: id0, space: !!(THEMES[id0] && THEMES[id0].space), yar: !!R.yar, camX: SH + cam[0] + showShift(R), camZ: cam[2], year: dfNewYear(g), s, slots: R.th ? thSlots(id0) : null, apTot: R.th ? thApproach(id0).P.total : 0, pos}); }   // きせつの かざり（2026-12-21）
+        { const per = dfPeriod(g), id0 = R.a.orig.id; seasonQueueDyn(D, T, per, {hx: QX + SH, qz: QZ, cz: (LANES - 1) * LS / 2, id: id0, space: !!(THEMES[id0] && THEMES[id0].space), yar: !!R.yar, camX: SH + cam[0] + showShift(R), camZ: cam[2], year: dfYearText(g), stage: hasStage(id0), s, slots: R.th ? thSlots(id0) : null, apTot: R.th ? thApproach(id0).P.total : 0, pos}); }   // きせつの かざり（2026-12-21）
         if(R.fx && t < R.walk - 4) fxDyn(D, g, R, T, QP, SH, s);
         if((R.show && !R.yar) || R.gx || (R.vx && !R.show)){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (R.gx || R.vx ? R.gtD - 3.0 : EXIT_SEC - 4.4)) / 2.2, 0, 1)), dx = QX + SH + DOOR_X + .45, zn = QZ + DOOR_Z - 1.17, zs = QZ + DOOR_Z + 1.17;
             D.push({m: "qx_doorleaf", x: dx, y: 0, z: zn, yaw: -Math.PI / 2 - op * 1.75}); D.push({m: "qx_doorleaf", x: dx, y: 0, z: zs, yaw: Math.PI / 2 + op * 1.75});

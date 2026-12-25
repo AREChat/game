@@ -17,7 +17,7 @@
   const save = () => lsSet(KEY, JSON.stringify(cfg));
   window.AREsettings = {get: () => Object.assign({}, cfg),
     // ドリームフロンティアの「📅 ひづけ」ボタンから きせつを かえる（0=いまの ひづけ,1=はる,2=なつ,3=あき,4=ふゆ）。 ⚙の せっていと おなじ 設定
-    setDfd: (n) => { cfg.dfd = ((n | 0) % 7 + 7) % 7; save(); try{ window.dispatchEvent(new CustomEvent("are-dfdate")); }catch(_e){} },
+    setDfd: (n) => { cfg.dfd = ((n | 0) % 8 + 8) % 8; save(); try{ window.dispatchEvent(new CustomEvent("are-dfdate")); }catch(_e){} },
     text: (k) => t(k)};
   window.addEventListener("storage", (e) => { if(e.key === KEY){ try{ Object.assign(cfg, JSON.parse(e.newValue || "{}")); }catch(_e){} } });
 
@@ -40,7 +40,7 @@
     brkMsg: {ja: "☕ 30分あそんだよ。ひとやすみ しよう！（目と手を休めてね）", en: "☕ Time for a short break! Rest your eyes and hands.", zh: "☕ 玩了一会儿啦，休息一下吧！（让眼睛和手歇歇）", ko: "☕ 잠깐 쉬어요! 눈과 손을 쉬게 해주세요."},
     mlook: {ja: "マウスで見渡す", en: "Look around with mouse", zh: "用鼠标环视", ko: "마우스로 둘러보기"},
     dfd: {ja: "📅 ひづけ（きせつ）", en: "📅 Date (season)", zh: "📅 日期（季节）", ko: "📅 날짜(계절)"},
-    dfdv: {ja: ["いまの ひづけ", "はる", "なつ", "あき", "ふゆ（クリスマス）", "お正月", "ふゆ（1月）"], en: ["Today's date", "Spring", "Summer", "Autumn", "Winter (Christmas)", "New Year", "Winter (January)"], zh: ["今天的日期", "春", "夏", "秋", "冬（圣诞）", "新年", "冬（1月）"], ko: ["오늘 날짜", "봄", "여름", "가을", "겨울(크리스마스)", "새해", "겨울(1월)"]},
+    dfdv: {ja: ["いまの ひづけ", "はる", "なつ", "あき", "ふゆ（クリスマス）", "お正月", "ふゆ（1月）", "年末"], en: ["Today's date", "Spring", "Summer", "Autumn", "Winter (Christmas)", "New Year", "Winter (January)", "Year-end"], zh: ["今天的日期", "春", "夏", "秋", "冬（圣诞）", "新年", "冬（1月）", "年末"], ko: ["오늘 날짜", "봄", "여름", "가을", "겨울(크리스마스)", "새해", "겨울(1월)", "연말"]},
     dfdS: {ja: "のりものの えんしゅつが きせつで かわるよ（つぎに のるときから）", en: "Ride shows change with the season (from your next ride).", zh: "游乐设施的演出随季节变化（下次乘坐起生效）", ko: "탈것 연출이 계절마다 바뀌어요(다음 탑승부터)."},
     wake: {ja: "画面を つけたまま", en: "Keep screen on", zh: "保持亮屏", ko: "화면 켜두기"},
     auto: {ja: "ネットで じどう保存", en: "Auto-save when online", zh: "联网时自动保存", ko: "온라인 시 자동 저장"},
@@ -300,7 +300,7 @@
       const k = e.target && e.target.dataset && e.target.dataset.k; if(!k || !p || !p.contains(e.target)) return;
       if(k === "mlook"){ cfg.mlook = cfg.mlook === false; save(); apply(); paint(); if(cfg.mlook === false){ try{ if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }catch(_e){} } }
       else if(k === "big" || k === "calm" || k === "mute" || k === "saver" || k === "vib" || k === "wake" || k === "ap" || k === "auto"){ cfg[k] = !cfg[k]; save(); apply(); paint(); if(k === "wake") wakeSync(); }
-      else if(k === "dfd"){ cfg.dfd = ((cfg.dfd || 0) + 1) % 7; save(); paint(); try{ window.dispatchEvent(new CustomEvent("are-dfdate")); }catch(_e){} }
+      else if(k === "dfd"){ cfg.dfd = ((cfg.dfd || 0) + 1) % 8; save(); paint(); try{ window.dispatchEvent(new CustomEvent("are-dfdate")); }catch(_e){} }
       else if(k === "brk"){ cfg.brk = ((cfg.brk || 0) + 1) % 3; save(); brkReset(); paint(); }
       else if(k === "fs"){ fullscreen(); }
       else if(k === "offgo"){ if(window.areOfflinePanel) window.areOfflinePanel(); }

@@ -4,6 +4,7 @@
 //  tree/gift/man：[モデル, おおきさの ばいりつ, あかりの たかさ]
 import {dfPeriod} from "./df-date.js";
 export const FEST = {
+    yearend: {tree: ["sx_f_e1", .8, 1.2], gift: ["sx_f_e3", .65, .4], man: ["sx_f_e2", .85, .7], cols: [[1, .55, .25], [1, .85, .5]], flake: [1, .9, .75], fall: .8},
     newyear: {tree: ["sx_f_n1", 1.0, 1.3], gift: ["sx_f_n3", .9, .6], man: ["sx_f_n2", .9, .7], cols: [[1, .82, .3], [1, .36, .26]], flake: [1, .85, .4], fall: .6},
     winter: {tree: ["sx_f_w3", 1.1, 1.0], gift: ["sx_f_w3", .55, .5], man: ["sx_f_w1", .95, 1.0], cols: [[.72, .86, 1], [1, 1, 1]], flake: [1, 1, 1], fall: 1.0},
     spring: {tree: ["sx_f_s1", .5, 1.8], gift: ["sx_f_s3", .8, .8], man: ["sx_f_s2", .9, .6], cols: [[1, .72, .84], [1, .92, .96]], flake: [1, .72, .86], fall: .7},

@@ -111,6 +111,7 @@ mk("sweets", {
     }
 });
 export const hasShow = (id) => !!SHOWS[id];
+export const hasStage = (id) => !!SHOWS[id] && id !== "ghost" && id !== "yarisugi";   // ホールに ステージが ある
 
 // ---------- チーズいせき：ガクと ミミと、ねこと ねずみの おいかけっこ ----------
 mk("cheese", {

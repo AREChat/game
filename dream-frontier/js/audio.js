@@ -341,6 +341,9 @@ export const Snd = {
             belt: () => [0, 1, 2, 3, 4, 5].forEach((i) => tone(95, .07, "square", .05, i * .11)),
             whoosh: () => { for(let i = 0; i < 10; i++) tone(300 + i * 90, .09, "sawtooth", .035, i * .035); },
             sparkle: () => [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, .18, "sine", .1, i * .06)),
+            // 年末・年始（2026-12-26）：ゴーン（除夜の鐘）／ドン・ドン・シャン（太鼓と 鈴）
+            joya: () => { burst(240, .22, .22, 1.4); tone(98, 5.2, "sine", .2); tone(98.8, 5.2, "sine", .12); tone(196.5, 3.8, "sine", .09); tone(263, 3.0, "sine", .06); tone(415, 1.8, "triangle", .03); },
+            taiko: () => { [0, .32, .5].forEach((t, i) => { tone(72, .5, "sine", .42, t); tone(146, .14, "triangle", .16, t); }); for(let i = 0; i < 6; i++) tone(i % 2 ? 3520 : 3136, .24, "sine", .045, .75 + i * .07); },
             rumble: () => { tone(55, .9, "sawtooth", .14); tone(70, .8, "square", .06, .05); burst(120, .9, .22, .8); },
             warp: () => { for(let i = 0; i < 14; i++) tone(180 + i * i * 9, .1, "triangle", .07, i * .03); },
             alarm: () => [0, 1, 2, 3].forEach((i) => tone(i % 2 ? 660 : 880, .16, "square", .09, i * .18)),

@@ -5,7 +5,7 @@
 //  ・のりこむとき「きせつの ひとこと」を 1かい だす。 ひづけが せっていで かわって いる ときは 「📅」バッジも でる
 //  ・チーズいせき・ゴースト・ギャラリーは それぞれ じぶんの きせつの えんしゅつが あるので、 ここでは なにも しない
 //  ・⚙ せっていの「うごきを へらす」では ほとんど うごかさず、「省エネ」では だしません。 いきものは でません。
-import {dfPeriod, dfMode} from "./df-date.js";
+import {dfPeriod, dfMode, dfNow} from "./df-date.js";
 import {LIGHT} from "./df-x-season-decor.js";
 import {floorModels} from "./df-x-station-season.js";
 import {SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ROADS, ATTRACTIONS} from "./df-data.js";
@@ -15,9 +15,10 @@ export const SEAFX = {
     autumn: {jp: "秋", ic: "🍁", mul: [1.10, .96, .80], add: [.02, .0, -.02], amb: [1.08, .97, .84], say: "🍁 秋の えんしゅつ：あかや きいろの おちばが風に乗って まうよ", cols: ["#e8601a", "#d83a1a", "#f0b020", "#b8480a"]},
     winter: {jp: "冬", ic: "❄️", mul: [.95, 1.0, 1.10], add: [.0, .012, .035], amb: [.93, 1.0, 1.1], say: "❄️ 冬の えんしゅつ：しんしんと雪が ふって くるよ", cols: ["#ffffff", "#eaf6ff", "#cfe8ff", "#ffffff"]},
     christmas: {jp: "クリスマス", ic: "🎄", mul: [.97, .99, 1.07], add: [.01, .006, .028], amb: [.96, 1.0, 1.07], say: "🎄 クリスマスの えんしゅつ：雪と きらきらの ひかりが ふるよ", cols: ["#ffffff", "#eaf6ff", "#ffe9c0", "#ffffff"]},
-    newyear: {jp: "お正月", ic: "🎍", mul: [1.06, 1.0, .94], add: [.022, .004, -.006], amb: [1.05, 1.0, .95], say: "🎍 お正月の えんしゅつ：金色の かみふぶきが きらきら まうよ", cols: ["#ffd24a", "#ff4a3a", "#ffffff", "#ffb830"]}
+    yearend: {jp: "年末", ic: "🔔", mul: [1.03, .96, 1.0], add: [.022, .002, .012], amb: [1.04, .97, .98], say: "🔔 年末の えんしゅつ：ちょうちんの あかりと 除夜の鐘で、今年を しめくくろう", cols: ["#ffffff", "#eaf6ff", "#ffd8a0", "#ffffff"]},
+    newyear: {jp: "お正月", ic: "🎍", mul: [1.06, 1.0, .94], add: [.022, .004, -.006], amb: [1.05, 1.0, .95], say: "🎍 年始の えんしゅつ：門松と 金色の かみふぶきで 新年を お祝い！", cols: ["#ffd24a", "#ff4a3a", "#ffffff", "#ffb830"]}
 };
-const SNOWY = new Set(["winter", "christmas"]);
+const SNOWY = new Set(["winter", "christmas", "yearend"]);
 const SPARK = {christmas: ["#ff5a5a", "#5aff8a", "#ffe27a", "#ffffff"], newyear: []};
 const OWN = new Set(["cheese", "cheeseq", "ghost", "gh_pre", "gh_tour", "ghost_tour"]);      // じぶんの きせつが ある ゾーン
 const SPACE = new Set(["space", "cosspace", "cos2cor", "ironbay", "cosbay", "mars", "jupiter", "saturn", "aurora", "aurora2", "skyx", "kaleido", "kagee", "wshow", "rewind", "kujira", "zerog", "koubou", "neon"]);   // うちゅう・おほしさま系
@@ -74,6 +75,7 @@ function curInfo(g){
 function frame(now){
     requestAnimationFrame(frame); const g = g0; if(!g || !vis) return;
     const t = now / 1000, dt = Math.min(.1, t - lastT || .016); lastT = t;
+    newYearMood(g, now);
     const c = cfg(), sea = dfPeriod(g), inf = curInfo(g), off = c.saver || g.inShop || inf.id && ownRide(inf.id) || OWN.has(inf.env);
     const mode = dfMode(g);
     if(badge){ const on = mode > 0 && g.mode !== "ride"; badge.style.display = on ? "block" : "none"; if(on) badge.textContent = "📅 " + SEAFX[sea].ic + " " + SEAFX[sea].jp + "の ひづけ（⚙ で もどせます）"; }
@@ -99,6 +101,22 @@ function frame(now){
     if(sea === "summer" && !space && !calm){ const gr = cx.createLinearGradient(0, 0, W * .6, H * .5); gr.addColorStop(0, "rgba(255,244,190,.16)"); gr.addColorStop(1, "rgba(255,244,190,0)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
     if(SNOWY.has(sea) && !space){ const gr = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, "rgba(220,240,255,0)"); gr.addColorStop(1, "rgba(220,240,255,.14)"); cx.fillStyle = gr; cx.fillRect(0, 0, W, H); }
 }
+// 年末・年始の ひとこと（1日1回）と 除夜の鐘（年末、パークを 歩いて いる とき ときどき）（2026-12-26）
+let bellAt = 0, greetT = 0;
+export function moodGreeting(g){
+    const per = dfPeriod(g), d = dfNow(g);
+    if(per === "yearend"){ const n = Math.round((new Date(d.getFullYear() + 1, 0, 1) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return "🔔 年末の ドリーム・フロンティア！ " + (n <= 1 ? "いよいよ 明日は " + (d.getFullYear() + 1) + "年！" : (d.getFullYear() + 1) + "年まで あと " + n + "日") + " よいお年を"; }
+    if(per === "newyear") return "🎍 あけまして おめでとうございます！ " + d.getFullYear() + "年も よろしくね";
+    return "";
+}
+function newYearMood(g, now){
+    const walk = g.mode === "walk" && !g.entry && !g.inShop && g.ui && !g.ui.busy();
+    if(!walk){ bellAt = Math.max(bellAt, now + 7000); greetT = 0; return; }
+    const per = dfPeriod(g); if(per !== "yearend" && per !== "newyear") return;
+    if(!greetT) greetT = now + 4500;
+    else if(now > greetT){ greetT = Infinity; const k = per + ":" + dfNow(g).toDateString(); let seen = ""; try{ seen = sessionStorage.getItem("df_mood"); sessionStorage.setItem("df_mood", k); }catch(_e){} if(seen !== k){ g.ui.toast(moodGreeting(g), 4600); g.sfx(per === "newyear" ? "taiko" : "joya"); bellAt = now + 26000; } }
+    if(per === "yearend" && now > bellAt){ bellAt = now + 24000; g.sfx("joya"); }
+}
 export function seasonFxInit(g){ g0 = g; g.__seaTint = seasonTint; requestAnimationFrame(frame); }
 
 // ---- のっている あいだの 3D の きせつの ひかり（2026-12-21）----
@@ -107,8 +125,8 @@ export function seasonFxInit(g){ g0 = g; g.__seaTint = seasonTint; requestAnimat
 const fr = (v) => v - Math.floor(v);
 const hh = (a, b, c, d) => fr(Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + d * 19.3) * 43758.5453);
 const SKIP_RIDE = new Set(["cheese", "ghost", "drop"]);
-const FALL = {christmas: 1.0, newyear: .6, winter: 1.1, spring: .8, summer: -.18, autumn: .9};
-const WHITE = {christmas: [1, 1, 1], winter: [1, 1, 1], spring: [1, .95, .97], newyear: [1, .96, .85], summer: [1, .98, .85], autumn: [1, .85, .6]};
+const FALL = {christmas: 1.0, yearend: .9, newyear: .6, winter: 1.1, spring: .8, summer: -.18, autumn: .9};
+const WHITE = {christmas: [1, 1, 1], winter: [1, 1, 1], spring: [1, .95, .97], yearend: [1, .93, .82], newyear: [1, .96, .85], summer: [1, .98, .85], autumn: [1, .85, .6]};
 export function rideSeasonDyn(g, D){
     const R = g.ride; if(!R || !R.a || g.mode !== "ride" || R.a.kind === "queue" || SKIP_RIDE.has(R.a.id)) return;
     const c = cfg(); if(c.saver) return;

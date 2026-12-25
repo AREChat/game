@@ -8,10 +8,10 @@ try{ window.ARE_BGM_SEASON = () => dfBgmPeriod(null); }catch(_e){}   // 2026-12-
 const NAME = {spring: ["春", "Spring", "春", "봄"], summer: ["夏", "Summer", "夏", "여름"], autumn: ["秋", "Autumn", "秋", "가을"], winter: ["冬", "Winter", "冬", "겨울"]};
 const LI = () => { try{ const l = localStorage.getItem("are_lang") || "ja"; const i = ["ja", "en", "zh", "ko"].indexOf(l); return i < 0 ? 0 : i; }catch(_e){ return 0; } };
 const ICON = {spring: "🌸", summer: "🌻", autumn: "🍁", winter: "⛄"};
-const PIC = {christmas: "🎄", newyear: "🎍", winter: "⛄", spring: "🌸", summer: "🌻", autumn: "🍁"};
+const PIC = {christmas: "🎄", yearend: "🔔", newyear: "🎍", winter: "⛄", spring: "🌸", summer: "🌻", autumn: "🍁"};
 function label(){
     const d = dfNow(null), sea = dfSeason(null), m = dfMode(null);
-    const per = dfPeriod(null), nm = per === "christmas" ? ["クリスマス", "Christmas", "圣诞", "크리스마스"] : per === "newyear" ? ["お正月", "New Year", "新年", "새해"] : NAME[sea];
+    const per = dfPeriod(null), nm = per === "christmas" ? ["クリスマス", "Christmas", "圣诞", "크리스마스"] : per === "yearend" ? ["年末", "Year-end", "年末", "연말"] : per === "newyear" ? ["お正月", "New Year", "新年", "새해"] : NAME[sea];
     const base = PIC[per] + " " + (d.getMonth() + 1) + "/" + d.getDate() + " " + nm[LI()];
     return m ? base : base;
 }
@@ -26,12 +26,12 @@ function build(){
     const b = document.createElement("button"); b.type = "button"; b.id = "dfDateBtn"; b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false"); b.setAttribute("data-fl-block", "1");
     const p = document.createElement("div"); p.id = "dfDatePanel"; p.setAttribute("role", "menu"); p.setAttribute("data-fl-block", "1");
     document.body.appendChild(b); document.body.appendChild(p);
-    const names = () => { const a = (S() && S().text) ? S().text("dfdv") : null; return Array.isArray(a) ? a : ["今の ひづけ", "春", "夏", "秋", "冬（クリスマス）", "お正月", "冬（1月）"]; };
-    const REPD = ["", "4/15", "7/20", "10/20", "12/15", "1/1", "1/15"];
+    const names = () => { const a = (S() && S().text) ? S().text("dfdv") : null; return Array.isArray(a) ? a : ["今の ひづけ", "春", "夏", "秋", "冬（クリスマス）", "お正月", "冬（1月）", "年末"]; };
+    const REPD = ["", "4/15", "7/20", "10/20", "12/15", "1/1", "1/15", "12/28"];
     const paint = () => {
         b.textContent = "📅 " + label();
         const cur = dfMode(null), nm = names();
-        p.innerHTML = ""; nm.forEach((n, i) => { const x = document.createElement("button"); x.type = "button"; x.textContent = (i ? ["", "🌸 ", "🌻 ", "🍁 ", "🎄 ", "🎍 ", "⛄ "][i] : "📅 ") + n + (i ? " " + REPD[i] : ""); x.setAttribute("role", "menuitemradio"); x.setAttribute("aria-checked", i === cur ? "true" : "false"); if(i === cur) x.className = "on"; x.addEventListener("click", (e) => { e.stopPropagation(); if(S() && S().setDfd) S().setDfd(i); paint(); close(); try{ if(window.__df && window.__df.ui && window.__df.ui.toast) window.__df.ui.toast("📅 " + label()); }catch(_e){} }); p.appendChild(x); });
+        p.innerHTML = ""; nm.forEach((n, i) => { const x = document.createElement("button"); x.type = "button"; x.textContent = (i ? ["", "🌸 ", "🌻 ", "🍁 ", "🎄 ", "🎍 ", "⛄ ", "🔔 "][i] : "📅 ") + n + (i ? " " + REPD[i] : ""); x.setAttribute("role", "menuitemradio"); x.setAttribute("aria-checked", i === cur ? "true" : "false"); if(i === cur) x.className = "on"; x.addEventListener("click", (e) => { e.stopPropagation(); if(S() && S().setDfd) S().setDfd(i); paint(); close(); try{ if(window.__df && window.__df.ui && window.__df.ui.toast) window.__df.ui.toast("📅 " + label()); }catch(_e){} }); p.appendChild(x); });
     };
     const close = () => { p.style.display = "none"; b.setAttribute("aria-expanded", "false"); };
     b.addEventListener("click", (e) => { e.stopPropagation(); const show = p.style.display !== "flex"; paint(); p.style.display = show ? "flex" : "none"; b.setAttribute("aria-expanded", show ? "true" : "false"); });

@@ -16,8 +16,8 @@ import {dfSeason, dfNow, dfPeriod} from "./df-date.js";
 import {FEST} from "./df-x-season-fest.js";
 import {decorModels} from "./df-x-season-decor.js";
 // お正月・冬(1月)・春・夏・秋の きせつの かざり（2026-12-21）：クリスマスの ひ いがいは これを 出す
-const FC = {newyear: ["🎍", "🎌", "⭐", "🎊"], winter: ["❄️", "⛄", "⭐", "✨"], spring: ["🌸", "🌷", "✨", "⭐"], summer: ["🌻", "🍉", "✨", "⭐"], autumn: ["🍁", "🍂", "🌰", "⭐"]};
-const GREET = {newyear: "🎍 あけまして おめでとう！ ", winter: "❄️ ふゆの そら！ ", spring: "🌸 はるの そら！ ", summer: "🌻 なつの そら！ ", autumn: "🍁 あきの そら！ "};
+const FC = {yearend: ["🔔", "🏮", "✨", "❄️"], newyear: ["🎍", "🎌", "⭐", "🎊"], winter: ["❄️", "⛄", "⭐", "✨"], spring: ["🌸", "🌷", "✨", "⭐"], summer: ["🌻", "🍉", "✨", "⭐"], autumn: ["🍁", "🍂", "🌰", "⭐"]};
+const GREET = {yearend: "🔔 もうすぐ お正月！ ", newyear: "🎍 あけまして おめでとう！ ", winter: "❄️ ふゆの そら！ ", spring: "🌸 はるの そら！ ", summer: "🌻 なつの そら！ ", autumn: "🍁 あきの そら！ "};
 import {PAT, buildTM, yAtPlan, floorOfY, fallVmax, doorOpenAt, flapState, musicDropTime, planShow, CUE_TEXT, isXmasDate, pickPatIndex, RIDE_END} from "./df-x-tower-plan.js";
 import {drawFx} from "./df-x-tower-fx.js";
 import {ZONES, ATTRACTIONS} from "./df-data.js";
@@ -321,7 +321,7 @@ function carStep(g, R, a, dt, T){
     });
     at(TM.top, "tp", () => { g.sfx("bell"); R.shk = .7; fxFlash(.3, "#fff6d0"); fxBoom("🛗 100階！ てっぺん！", 1.8); });
     at(TM.open, "op", () => { g.sfx("door"); g.sfx("sparkle"); fxFlash(.6, S.bg); });
-    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : (R.per === "newyear" && dfNow(g).getMonth() === 11 ? "🎍 もうすぐ お正月！ " : GREET[R.per] || "⚡ ")) + P.n, 3000); });
+    at(TM.view, "vv", () => { say(g, R, S.voice); g.sfx("sparkle"); fxBoom(S.ic + " " + S.jp + "の星空天文台！", 1.8); g.ui.toast((R.xmas ? "🎄 メリークリスマス！ " : (GREET[R.per] || "⚡ ")) + P.n, 3000); });
     if(R.musicSync) at(TM.view + 3, "ms", () => g.ui.toast("🎵 きょくに あわせて おちるよ…", 2600));
     // ---- ルルナの おしゃべり（のりものの なか）----
     at(5.2, "l01", () => say(g, R, "tw_l01"));

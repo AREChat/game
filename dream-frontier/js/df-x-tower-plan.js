@@ -366,4 +366,4 @@ export function planShow(P, T, xmasOn, seed){
 export const CUE_TEXT = {
     salvo: "🎆 はなび！", aurora: "🌌 オーロラ", snow: "❄️ ふぶき", comet: "🌠 流れ星", lantern: "🏮 ランタンが のぼるよ", rainbow: "🌈 虹", dark: "", gifts: "🎁 プレゼントの あめ！", star: "⭐ 星の ツリー", sleigh: "🎅 サンタの そりが とおるよ", bells: "🔔 リンリン リン", garland: "🎄 光の ガーランド", glitter: "✨ きらきら", gold: "🎊 金色の かみふぶき"
 };
-export const isXmasDate = (d) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 && day <= 26; };
+export const isXmasDate = (d) => { const m = d.getMonth() + 1, day = d.getDate(); return m === 12 && day <= 25; };
