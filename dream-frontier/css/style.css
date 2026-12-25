@@ -287,3 +287,15 @@ body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
 @media(orientation:portrait) and (max-width:420px){
  body.touch .xfol{max-width:calc(100vw - 180px)!important}                                  /* フォロワーの 数が「👥 フォ」で 切れていた */
 }
+/* ===== スマホ よこ：乗りはじめの 知らせが、左上の 場所の 表示に かさならない ように（2026-12-25 その2） ===== */
+@media(orientation:landscape) and (max-height:520px){
+ body.touch.riding .xtop:not(.xfol){max-width:220px;font-size:13px!important;line-height:1.25!important}   /* 長い 名前は 2行に して 左に おさめる */
+ body.touch.riding.x-mod #toast{left:236px;top:16px}       /* 場所の 表示の 右どなり。上の 進み具合の 線（〜13px）の 下 */
+ body.touch.riding:not(.x-mod) #toast{left:250px}          /* 左上の コインの 数の 右どなり */
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:720px){
+ body.touch.riding #toast{max-height:72px}                 /* はばが せまい スマホは 3〜4行まで（途中で 切れない ように） */
+}
+
+/* ===== コスモの「⏩ とばす」が、よこ向きの「▶ 自動」「E」ボタンに かさならない ように（2026-12-25 その2） ===== */
+@media(orientation:landscape) and (max-height:520px){.dfskip{bottom:auto!important;top:136px}}

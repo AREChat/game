@@ -24,8 +24,8 @@ export function buildKawa(K){
     { const Q = model("kwFork").prims; cyl(Q, 0, 1.4, 0, .11, .11, 4.6, "#c8ced8", 8); box(Q, 0, 1.4, 0, .8, .14, .14, "#c8ced8"); for(const a of [-.34, .34]) box(Q, a, .2, 0, .11, 1.2, .11, "#c8ced8"); cyl(Q, 0, 6.0, 0, .2, .2, 1.2, "#8a3a2a", 8); }
     { const Q = model("kwStatue").prims, c = "#ffcf2e", d = "#e89a10"; sph(Q, 0, .55, 0, .58, c, 1.05, 10); sph(Q, 0, 1.3, .06, .43, c, .95, 10); cyl(Q, -.26, 1.56, 0, 0, .17, .34, d, 4); cyl(Q, .26, 1.56, 0, 0, .17, .34, d, 4);
       for(const a of [-.15, .15]) box(Q, a, 1.36, .46, .13, .035, .03, "#7a4a10"); sph(Q, 0, 1.24, .48, .055, d, .8, 5); box(Q, -.25, 0, .3, .26, .2, .36, d); box(Q, .25, 0, .3, .26, .2, .36, d); box(Q, 0, .2, -.66, .14, .14, .7, d, 0, -.5); }
-    box(model("kwDrop").prims, -.5, -.5, -.5, 1, 1, 1, "#ffd23a");
-    box(model("kwStream").prims, -.5, 0, -.5, 1, 1, 1, "#ffc62e");
+    box(model("kwDrop").prims, 0, -.5, 0, 1, 1, 1, "#ffd23a");
+    box(model("kwStream").prims, 0, 0, 0, 1, 1, 1, "#ffc62e");
     // ---- チーズの 川と 岸 ----
     for(let s = -30, i = 0; s < T + 60; s += 8, i++){ const p = at(s + 4, 0);
         box(S, p.x, SURF - 1.2, p.z, 27, 1.2, 8.6, i % 2 ? "#f6b51e" : "#f9bc24", p.yaw);

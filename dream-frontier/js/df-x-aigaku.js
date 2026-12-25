@@ -122,6 +122,7 @@ function fire(g, R, e){
 }
 function pressAsk(g, R, why){
     const a = R.ask; if(!a || a.done) return; a.done = true; R.pressed = (R.pressed || 0) + (why === "auto" ? 0 : 1);
+    if(R.hud && R.hud.btn) R.hud.btn.style.display = "none";   // 2026-12-25：おした その コマから ボタンを 消す（大きな 字と 1コマだけ かさなって いた）
     g.sfx("gold"); fxFlashSoft(.2, "#8affd0"); R.shake = Math.max(R.shake, .5); R.push = R.t; word(R, "人間の 判断を 優先する！", 1.9); confetti(R, ["✅", "✨"], 16, "burst");
 }
 export const aigaku = {
