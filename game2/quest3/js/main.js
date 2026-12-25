@@ -449,12 +449,12 @@ let last = 0;
 function cheatCtx(){
     return Object.assign(ctx, {startBossRush: async () => { if(state !== "field" || !ctx.S) return; const ids = Object.keys(ctx.data.monsters).filter((i) => /^MON\d+$/.test(i) && +i.slice(3) < 500 && +i.slice(3) > 10).sort((a, b) => ctx.data.monsters[a].hp - ctx.data.monsters[b].hp); const top = ids.slice(Math.floor(ids.length * .5)); const pick = [0, .25, .5, .75, 1].map((q) => top[Math.floor(q * (top.length - 1))]).filter((v, i, a) => v && a.indexOf(v) === i); for(const id of pick){ healAll(); const res = await fight([id], {boss: true}); if(res !== "win") return; } ctx.UI.toast("ボスラッシュ ぜんぶ たおした！"); healAll(); }, gainExp, expNeed, statsOf, setEquip, story, autosave, rescue, jumpChapter: (n) => { if(!story.has(+n) || !ctx.S) return false; Save.ns = story.isSub(+n) ? "sub" : ""; state = "busy"; enterGame(+n, true).then(() => { if(state === "busy") state = "field"; }).catch((e) => { console.error(e); rescue("話へ ジャンプ"); }); return true; }});
 }
-async function codeBox(){ const was = state; await openCodeBox(cheatCtx()); applyFx(); if(state === "menu" || state === "title") { /* そのまま */ } else state = was; }
+async function codeBox(){ const was = state, n = rescues; await openCodeBox(cheatCtx()); applyFx(); if(rescues !== n || state === "menu" || state === "title") { /* そのまま */ } else state = was; }
 let rescues = 0;
 function rescue(why){
     rescues++; console.warn("[rescue]", why);
     try{ if(battle){ battle.active = false; battle.autoAll = false; battle._idle = 0; } }catch(_e){}
-    try{ for(const id of ["codeBox"]){ const e = document.getElementById(id); if(e) e.remove(); } document.querySelectorAll("body > div[style*='z-index:99']").forEach((e) => e.remove()); }catch(_e){}
+    try{ for(const id of ["codeBox"]){ const e = document.getElementById(id); if(e){ if(e.closeBox) e.closeBox(); else e.remove(); } } document.querySelectorAll("body > div[style*='z-index:99']").forEach((e) => e.remove()); }catch(_e){}
     try{ UI.hideDlg(); }catch(_e){}
     if(ctx.S && world){ state = "field"; hold = .3; try{ autosave(); }catch(_e){} UI.toast && UI.toast("うごかなく なったので もとに もどしました（セーブ済み）", 3500); }
     else state = "title";

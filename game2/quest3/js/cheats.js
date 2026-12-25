@@ -83,6 +83,7 @@ export function openCodeBox(c){
         document.body.appendChild(r);
         const inp = r.querySelector("#codeIn"), msg = r.querySelector("#codeMsg"); r.querySelector("#codeList").textContent = helpText();
         const close = () => { r.remove(); window.removeEventListener("keydown", kd, true); resolve(); };
+        r.closeBox = close;   // 「もどす」でも キー入力の 横どりを のこさずに とじる
         const go = () => { msg.textContent = run(inp.value, c); inp.value = ""; try{ c.A.se("ok"); }catch(_e){} };
         const kd = (e) => { e.stopPropagation(); if(e.key === "Escape"){ e.preventDefault(); close(); } else if(e.key === "Enter"){ e.preventDefault(); go(); } };
         window.addEventListener("keydown", kd, true);
