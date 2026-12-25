@@ -92,4 +92,4 @@ runflow2.sh は meiji / kiki / shoku / devil も 通すように した（全20�
 | スクリプト | 用途 |
 |---|---|
 | hudride.js `ポート 画面 id [秒]` | 通しの とちゅうで 長い お知らせを 出し、左上の札・ボタン・字幕などと 重なる所を 出す（例：`node tools/autotest/hudride.js 8098 1280x720 cosmo 10`。末尾に T を 付けると タッチ端末） |
-| swapsheet.js `id…` | 待ち列から 外まで 通し、世界の 入れかえ（カメラの 大きな 飛び）の 直前と 直後の 画面を 左右に 並べた 一覧画像を 作る（`OUT`・`TW`・`TH_`・`ADD`）。reallum.js は `STN=1` で のりばも 通せる |
+| swapsheet.js `id…` | 待ち列から 外まで 通し、世界の 入れかえ（カメラの 大きな 飛び）の 直前と 直後の 画面を 左右に 並べた 一覧画像を 作る（`OUT`・`TW`・`TH_`・`ADD`）。reallum.js は `STN=1` で のりばも 通せる。`UNTIL='式'`（例：`g.ride&&g.ride.fin`）で その時点まで すすめてから 実時間で 撮れる |

@@ -15,7 +15,7 @@ const mk=async()=>{ const p=await b.newPage({viewport:{width:320,height:180}}); 
   return [p,errs]; };
 let N=0; if(JUMP){ const [p0]=await mk(); N=await p0.evaluate(([JUMP,TH])=>{const g=window.__df.game, ui=window.__df.ui; let prev=null, nj=0; const upd=g.update.bind(g); g.update=function(){}; for(let i=0;i<60000;i++){ upd(.05,window.__inp); if(ui.dlg) ui.advance(); const R=g.ride; if(g.mode!=='ride'||!R){ prev=null; continue; } const e=g.camera().eye; if(prev){ const d=Math.hypot(e[0]-prev[0],e[1]-prev[1],e[2]-prev[2]); if(d>TH && ++nj===JUMP) return i; } prev=e.slice(); } return -1; },[JUMP,TH]); console.log('jump step',N); await p0.close(); if(N<0){ await b.close(); return; } }
 const [p,errs]=await mk();
-await p.evaluate((n)=>{const g=window.__df.game, ui=window.__df.ui; const upd=g.update.bind(g); for(let i=0;i<n;i++){ upd(.05,window.__inp); if(ui.dlg) ui.advance(); } window.__L.length=0; window.__rec=true; },Math.max(0,N-BACK));
+await p.evaluate(([n,u])=>{const g=window.__df.game, ui=window.__df.ui; const upd=g.update.bind(g); if(u){ const f=new Function('g','return '+u); for(let i=0;i<60000&&!f(g);i++){ upd(.05,window.__inp); if(ui.dlg) ui.advance(); } } else for(let i=0;i<n;i++){ upd(.05,window.__inp); if(ui.dlg) ui.advance(); } window.__L.length=0; window.__rec=true; },[Math.max(0,N-BACK),process.env.UNTIL||'']);   // UNTIL='式'：g の 式が 成り立つまで すすめてから 撮る（歩きの おわりなど）
 await p.waitForTimeout(SEC*1000);
 const L=await p.evaluate(()=>window.__L); await p.evaluate(()=>{window.__rec=false;});
 console.log('frames',L.length,'range',Math.min(...L.map(l=>l[0])),Math.max(...L.map(l=>l[0])));
