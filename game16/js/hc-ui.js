@@ -1,5 +1,5 @@
 // ===== ヒーローコレクションRPG：がめん（パネル）=====
-import {S, hero, stats, save, newHero, addHero, fromPool, poolOwned, poolLeft, bond, ngCheck, clean, xpNeed, addNews} from "./hc-save.js";
+import {S, hero, stats, save, newHero, addHero, fromPool, poolOwned, poolLeft, bond, ngCheck, clean, xpNeed, addNews, isKid} from "./hc-save.js";
 import {PERS, CLASSES, SKILLS, SONG_FX, FOODS, STAGES, ENEMIES, POOL, HAIRS, EYES, SKINS, HAIRC, CLOTHC, CLOTHS, ACCS, LANGS} from "./hc-data.js";
 import {X, nm, esc, fmt} from "./hc-text.js";
 import * as A from "./hc-audio.js";
@@ -57,7 +57,7 @@ export function openNews(){
 export function openHelp(){
   openPanel('<div class="hc-head"><b class="ttl">❓ ' + X("あそびかた", "How to play", "玩法", "게임 방법") + "</b>" + close + "</div>" +
     "<div class='help'><p>🏝️ " + X("しまの ヒーローを タップすると、はなす・ごはん・うたう・パーティに いれる が できるよ。ヒーローごとに こえ（おとこ・おんな・あかちゃん）・くちぐせ・せいかく・すきな うたが ちがうよ。", "Tap a hero on the island to talk, feed, sing or add to your party. Every hero has its own voice (male, female or baby), catchphrase, personality and favorite song.", "点击岛上的英雄可以聊天、喂食、唱歌、加入队伍。每位英雄都有自己的声音（男、女、宝宝）、口头禅、性格和喜欢的歌。", "섬의 히어로를 탭하면 대화·밥·노래·파티 편성을 할 수 있어요. 히어로마다 목소리(남·여·아기), 말버릇, 성격, 좋아하는 노래가 달라요.") + "</p>" +
-    "<p>✨ " + X("「つくる」で じぶんだけの ヒーローを つくれるよ（なまえ・かお・ふく・せいべつ・こえ・くちぐせ・うた）。わるい ことばは つかえないよ。", "Use “Create” to make your own hero (name, face, outfit, gender, voice, catchphrase, song). Bad words are blocked.", "用“创建”打造自己的英雄（名字、脸、服装、性别、声音、口头禅、歌曲）。不当用语无法使用。", "‘만들기’로 나만의 히어로를 만들 수 있어요(이름·얼굴·옷·성별·목소리·말버릇·노래). 나쁜 말은 쓸 수 없어요.") + "</p>" +
+    "<p>✨ " + X("「つくる」で じぶんだけの ヒーローを つくれるよ（なまえ・かお・ふく・せいべつ・こえ・くちぐせ・うた）。じぶんで うった くちぐせも 声で 言うよ。らんぼうな ことばや 下ネタも OK（こどもと 赤ちゃんの キャラは 下ネタ NG）。さべつの ことば・電話番号・URL・虫の ことばは だめ。", "Use “Create” to make your own hero (name, face, outfit, gender, voice, catchphrase, song). Your own catchphrase is spoken aloud. Rough words and dirty jokes are OK (not dirty jokes for child or baby characters). Slurs, phone numbers, URLs and bug words are blocked.", "用“创建”打造自己的英雄（名字、脸、服装、性别、声音、口头禅、歌曲）。自己输入的口头禅也会读出来。粗话和黄段子可以（儿童和婴儿角色不能用黄段子）。歧视用语、电话号码、网址和虫子词语不可用。", "‘만들기’로 나만의 히어로를 만들 수 있어요(이름·얼굴·옷·성별·목소리·말버릇·노래). 직접 쓴 말버릇도 소리 내어 말해요. 거친 말과 야한 농담도 OK(어린이·아기 캐릭터는 야한 농담 불가). 차별어·전화번호·URL·벌레 단어는 안 돼요.") + "</p>" +
     "<p>⚔️ " + X("「ぼうけん」で パーティ（4にんまで）を くんで ノイズと たたかおう。たたかう・とくぎ・うたう・ぼうぎょ・どうぐ・にげる。なかよしの ヒーローは きずなコンボが でるよ。ボスを たおすと あたらしい なかまが ふえる！", "Form a party (up to 4) in “Adventure” and fight the Noise: attack, skills, sing, guard, items, flee. Close friends can chain bond combos. Beating bosses brings new friends!", "在“冒险”中组队（最多4人）对抗噪音：攻击、技能、唱歌、防御、道具、逃跑。好友之间会触发羁绊连击。击败首领可获得新伙伴！", "‘모험’에서 파티(최대 4명)를 짜 노이즈와 싸워요. 공격·특기·노래·방어·도구·도망. 친한 친구는 우정 콤보가 나와요. 보스를 쓰러뜨리면 새 동료가 생겨요!") + "</p>" +
     "<p>🍙 " + X("ヒーローは おなかが すくよ。ごはんを あげると なかよしが あがって、たたかいでも つよくなる！", "Heroes get hungry. Feeding them raises friendship and makes them stronger in battle!", "英雄会肚子饿。喂食能增进好感，战斗中也会更强！", "히어로는 배가 고파져요. 밥을 주면 친밀도가 오르고 전투에서도 강해져요!") + "</p>" +
     "<p class='meta'>" + X("このゲームの 絵・名前・音楽・ことばは ぜんぶ ARE の オリジナルです。ほかの ゲームの 名前や 絵は つかっていません。声は Kokoro（AI音声）で つくりました。", "All art, names, music and text in this game are original to ARE. No characters or assets from other games are used. Voices are made with Kokoro (AI voice).", "本游戏的画面、名字、音乐和文字均为ARE原创，未使用其他游戏的角色或素材。声音由Kokoro（AI语音）制作。", "이 게임의 그림·이름·음악·글은 모두 ARE의 오리지널이에요. 다른 게임의 캐릭터나 소재는 쓰지 않았어요. 목소리는 Kokoro(AI 음성)로 만들었어요.") + "</p></div>");
@@ -99,7 +99,7 @@ export function paintMaker(msg){
     '<div class="fld"><label>' + X("せいかく", "Personality", "性格", "성격") + '</label><div class="seg wrap">' + PERS.map((p, i) => b("mk", nm(p.n), {k: "pers", v: i}, h.pers === i ? "on" : "")).join("") + "</div></div>" +
     '<div class="fld"><label>' + X("しょくぎょう（RPG）", "Class (RPG)", "职业（RPG）", "직업(RPG)") + '</label><div class="seg wrap">' + classes.map((c) => b("mk", CLASSES[c].icon + nm(CLASSES[c].n), {k: "cls", v: c}, h.cls === c ? "on" : "")).join("") + "</div></div>" +
     '<div class="fld"><label>' + X("くちぐせ", "Catchphrase", "口头禅", "말버릇") + ' <small>“' + esc(cat) + '”</small></label><div class="step">' + b("mk", "◀", {k: "catch", v: ((h.catch < 0 ? 0 : h.catch) + 23) % 24}, "sm") + "<span>" + (h.catch < 0 ? X("じぶんで うつ", "Custom", "自定义", "직접 입력") : (h.catch + 1) + "/24") + "</span>" + b("mk", "▶", {k: "catch", v: ((h.catch < 0 ? 0 : h.catch) + 1) % 24}, "sm") + b("mkcatch", "▶️", null, "sm") + "</div>" +
-      '<div class="step"><input id="mkCatch" maxlength="14" placeholder="' + X("じぶんの くちぐせ（ひらがな）", "Your own (hiragana)", "自己的口头禅（平假名）", "나만의 말버릇(히라가나)") + '" value="' + esc(h.catch < 0 ? h.catchFree : "") + '">' + b("mk", "OK", {k: "catchfree", v: 1}, "sm") + "</div></div>" +
+      '<div class="step"><input id="mkCatch" maxlength="14" placeholder="' + X("じぶんの くちぐせ（漢字も OK）", "Your own (any words)", "自己的口头禅（可用汉字）", "나만의 말버릇(자유롭게)") + '" value="' + esc(h.catch < 0 ? h.catchFree : "") + '">' + b("mk", "OK", {k: "catchfree", v: 1}, "sm") + "</div></div>" +
     '<div class="fld"><label>' + X("すきな うた", "Favorite song", "喜欢的歌", "좋아하는 노래") + '</label><div class="seg wrap">' + Object.keys(SONG_FX).map((k) => b("mk", SONG_FX[k].icon + nm(SONG_FX[k].n), {k: "song", v: k}, h.song === k ? "on" : "")).join("") + b("mksong", "▶", null, "sm") + "</div></div>" +
     '<div class="btnrow">' + b("mkdone", "✅ " + X("けってい！", "Done!", "完成！", "완료!")) + "</div>", "maker", !msg && mk._keep !== false);
 }
@@ -107,9 +107,10 @@ export function readMakerInputs(){ const n = $("mkName"), y = $("mkYomi"), c = $
 export function validateMaker(){
   readMakerInputs(); const h = mk.h; h.name = clean(h.name, 8); h.yomi = clean(h.yomi, 12).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
   if(!h.name) return X("なまえを いれてね", "Please enter a name.", "请输入名字", "이름을 입력해 주세요");
-  const r1 = ngCheck(h.name); if(!r1.ok) return X("その なまえは つかえません。べつの なまえに してね", "That name can’t be used. Please pick another.", "这个名字不能使用，请换一个", "그 이름은 쓸 수 없어요. 다른 이름으로 해 주세요");
-  if(h.yomi){ const r2 = ngCheck(h.yomi); if(!r2.ok) return X("その よみがなは つかえません", "That reading can’t be used.", "这个读音不能使用", "그 읽는 법은 쓸 수 없어요"); }
-  if(h.catch < 0){ const r3 = ngCheck(h.catchFree); if(!h.catchFree || !r3.ok) return X("その くちぐせは つかえません", "That catchphrase can’t be used.", "这个口头禅不能使用", "그 말버릇은 쓸 수 없어요"); }
+  const kid = {kid: isKid(h)}, kidNg = X("こどもや 赤ちゃんの キャラには、下ネタは つかえないよ", "Child and baby characters can’t use dirty words.", "儿童和婴儿角色不能使用下流话", "어린이·아기 캐릭터는 야한 말을 쓸 수 없어요");
+  const r1 = ngCheck(h.name, kid); if(!r1.ok) return r1.why === "kid" ? kidNg : X("その なまえは つかえません。べつの なまえに してね", "That name can’t be used. Please pick another.", "这个名字不能使用，请换一个", "그 이름은 쓸 수 없어요. 다른 이름으로 해 주세요");
+  if(h.yomi){ const r2 = ngCheck(h.yomi, kid); if(!r2.ok) return r2.why === "kid" ? kidNg : X("その よみがなは つかえません", "That reading can’t be used.", "这个读音不能使用", "그 읽는 법은 쓸 수 없어요"); }
+  if(h.catch < 0){ const r3 = ngCheck(h.catchFree, kid); if(!h.catchFree || !r3.ok) return r3.why === "kid" ? kidNg : X("その くちぐせは つかえません", "That catchphrase can’t be used.", "这个口头禅不能使用", "그 말버릇은 쓸 수 없어요"); }
   if(!/^[ぁ-ゖー]*$/.test(h.yomi)) return X("よみがなは ひらがなで いれてね", "Reading: hiragana only.", "读音请用平假名", "읽는 법은 히라가나로 써 주세요");
   if(!h.yomi && /^[ぁ-ゖァ-ヺー]+$/.test(h.name)) h.yomi = h.name.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
   return "";

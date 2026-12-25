@@ -1,5 +1,6 @@
 // ===== ヒーローコレクションRPG：おと（声・うた・BGM・こうかおん）=====
-//  ・声は ぜんぶ Kokoro で あらかじめ つくった 音声ファイル（男・女・赤ちゃん）。ない せりふは だまる（ブラウザの 読み上げ声は つかわない）。
+//  ・声は Kokoro で あらかじめ つくった 音声ファイル（男・女・赤ちゃん）。ない せりふは だまる。
+//    ただし じぶんで うった くちぐせに 漢字や 英字が あるときは、端末の 読み上げの 声で 言う（2026-12-26）。
 //  ・うたは「声の せりふ」を メロディーの ながさに あわせて ならべ、うしろで オリジナルの 伴奏を ならす。
 import {S} from "./hc-save.js";
 import {SONG_FX, MELODY} from "./hc-data.js";
@@ -24,11 +25,33 @@ export function catchText(h){ return h.catch >= 0 && L ? L.CATCH[h.catch] : (h.c
 export function sayCatch(h){
   const t = catchText(h); if(!t) return "";
   if(h.catch >= 0){ say(h, t); return t; }
-  // じゆうに 打った くちぐせ：ひらがな・カタカナだけ 1音ずつ つなげて 声に する
-  try{ if(V && V.isKana(t.replace(/[！!？?、。〜～ー・ ]/g, ""))) V.speak("\u0001", "", {vid: vidOf(h), name: "x", yomi: t.replace(/[！!？?、。〜～ ]/g, "")}); }catch(_e){}
+  // じゆうに 打った くちぐせ：ひらがな・カタカナだけなら ゲームの 声を 1音ずつ つなげる。漢字や 英字が まじる ときは 端末の 読み上げの 声で 言う
+  stopVoice();
+  const yomi = t.replace(/[！!？?、。〜～ 　]/g, "");
+  let ok = false;
+  try{ if(V && V.isKana(yomi.replace(/[ー・]/g, ""))) ok = V.speak("\u0001", "", {vid: vidOf(h), name: "x", yomi}); }catch(_e){}
+  if(!ok) speakDevice(h, t);
   return t;
 }
-export function stopVoice(){ try{ if(V) V.stop(); }catch(_e){} }
+// ---- 端末の 読み上げの 声（じぶんで うった 言葉 だけ）----
+const SS = window.speechSynthesis || null;
+let jaVoices = [];
+function loadVoices(){ try{ jaVoices = SS.getVoices().filter((v) => /^ja([-_]|$)/i.test(v.lang)); }catch(_e){} }
+if(SS){ loadVoices(); try{ SS.addEventListener("voiceschanged", loadVoices); }catch(_e){} }
+const isFemName = (n) => /female|haruka|ayumi|nanami|kyoko|sayaka|o-ren|mizuki|shiori|mayu|google|女/i.test(n);
+const isMaleName = (n) => !isFemName(n) && /male|ichiro|keita|otoya|hattori|daichi|naoki|男/i.test(n);
+function speakDevice(h, text){
+  try{
+    if(!SS || !window.SpeechSynthesisUtterance || !S.voiceOn || S.vol.voice <= 0) return false;
+    if(!jaVoices.length) loadVoices();
+    const u = new window.SpeechSynthesisUtterance(text); u.lang = "ja-JP";
+    const v = jaVoices.find((x) => (h.voice === "m" ? isMaleName : isFemName)(x.name)) || jaVoices[0]; if(v) u.voice = v;
+    // 男・女・赤ちゃんの ちがいは 高さと 速さで（男の声が 端末に ないときは 低くする）
+    u.pitch = h.voice === "m" ? (v && isMaleName(v.name) ? 1 : .55) : h.voice === "b" ? 1.9 : 1.2; u.rate = h.voice === "b" ? .95 : 1.05; u.volume = Math.min(1, S.vol.voice);
+    SS.speak(u); return true;
+  }catch(_e){ return false; }
+}
+export function stopVoice(){ try{ if(V) V.stop(); }catch(_e){} try{ if(SS) SS.cancel(); }catch(_e){} }
 // ---- こうかおん ----
 function tone(f, d, type, vol, at, glide){
   if(!ctx) return; const t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if(glide) o.frequency.exponentialRampToValueAtTime(Math.max(30, glide), t + d);

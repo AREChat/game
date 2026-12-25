@@ -1,6 +1,6 @@
 // ===== ヒーローコレクションRPG：ぼうけんの きろく（この 端末の localStorage だけ）=====
 import {PERS, CLASSES, POOL, FOODS, rngOf} from "./hc-data.js";
-import {check, clean} from "./hc-ng.js";
+import {check, clean, isKid} from "./hc-ng.js";
 const KEY = "g16_hero_collection_v1";
 export const S = {v: 1, lang: 0, gold: 120, day: 1, heroes: [], island: [], party: [], bonds: {}, cleared: {}, dex: {foes: {}, heroes: {}}, foods: {onigiri: 3, cookie: 2}, news: [], stats: {battles: 0, wins: 0, songs: 0, talks: 0}, nextId: 1, tut: 0, vol: {bgm: .5, sfx: .7, voice: 1}, voiceOn: true, playSec: 0};
 export function load(){
@@ -48,4 +48,4 @@ export function gainXp(h, n){
   return out;
 }
 export function addNews(txt){ S.news.unshift({d: S.day, t: txt}); if(S.news.length > 40) S.news.length = 40; save(); }
-export {check as ngCheck, clean};
+export {check as ngCheck, clean, isKid};
