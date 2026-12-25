@@ -20,7 +20,19 @@ function sv(n){   // 文字だけで できている式を 文字列に する�
 const raw = [], dyn = []; const files = fs.readdirSync(path.join(ROOT, "game")).filter((f) => f.endsWith(".js") && !/bundle|wasm/.test(f));
 for(const f of files){
   let ast; try{ ast = acorn.parse(fs.readFileSync(path.join(ROOT, "game", f), "utf8"), {ecmaVersion: "latest", sourceType: "script", allowHashBang: true}); }catch(e){ dyn.push({f, err: String(e.message).slice(0, 80)}); continue; }
+  // 「const A = (t) => rpgS("アキト", t)」の ような 短い 呼び名（夜の おはなし など）
+  const alias = new Map();
   walk(ast, (n) => {
+    if(n.type === "VariableDeclarator" && n.id.type === "Identifier" && n.init && n.init.type === "ArrowFunctionExpression" && n.init.params.length === 1){
+      const c = n.init.body; if(c && c.type === "CallExpression" && c.callee.type === "Identifier" && c.callee.name === "rpgS"){ const w = sv(c.arguments[0]); if(w !== null) alias.set(n.id.name, w); }
+    }
+  });
+  walk(ast, (n) => {
+    if(n.type === "CallExpression" && n.callee.type === "Identifier" && alias.has(n.callee.name)){ const t = sv(n.arguments[0]); if(t !== null) raw.push({who: alias.get(n.callee.name), text: t, f}); }
+    // データの 中の「line: "…が なかまに くわわった！"」（data3.js）
+    if(n.type === "Property" && n.key && n.key.name === "line"){ const t = sv(n.value); if(t !== null && /なかまに/.test(t)) raw.push({who: "", text: t, f}); }
+    // ここまでの おはなし（field.js）：["e_…", "文"] の 組
+    if(f === "field.js" && n.type === "ArrayExpression" && n.elements.length === 2 && /^e_/.test(sv(n.elements[0]) || "")){ const t = sv(n.elements[1]); if(t !== null) raw.push({who: "", text: t, f}); }
     if(n.type === "CallExpression" && n.callee.type === "Identifier" && /^rpg[NMS]$/.test(n.callee.name)){
       const k = n.callee.name; const who = k === "rpgN" ? "" : k === "rpgM" ? "me" : sv(n.arguments[0]); const t = sv(n.arguments[k === "rpgS" ? 1 : 0]);
       if(who !== null && t !== null) raw.push({who, text: t, f}); else dyn.push({f, line: n.loc ? n.loc.start.line : 0, k});
@@ -48,6 +60,16 @@ for(const f of files){
   }, raw);
   await br.close();
   // ゲームの なかの 決まった 読み上げ（せりふ表に ない もの）
+  // ゲームが 組み立てる 決まった 文：ボスを たおした／いっしょに いた 仲間の わかれ
+  const extra = await (async () => { const br2 = await chromium.launch(); const p2 = await (await br2.newContext({serviceWorkers: "block"})).newPage(); await p2.goto(BASE + "/game/index.html", {waitUntil: "load"}); await p2.waitForTimeout(2500);
+    const r = await p2.evaluate(() => { const L = [], fmt = (t) => window.tqRen ? tqRen(rpgFmt(t)) : rpgFmt(t); const keep = G.S; G.S = {sex: "m", name: "\u0001", pron: TQ_PRONS[0][0], nm: {}, f: {}, mem: [], party: ["hero"]};
+      try{ for(const k in RPG_FOES){ const e = RPG_FOES[k]; if(e && e.boss) L.push({who: "", text: fmt(e.n + "を たおした！")}); } }catch(_e){}
+      try{ for(const id of ["n001", "n002", "n003", "n004", "n005", "n007", "n008", "mira"]){ const c = RPG_CLASS[id]; if(c) L.push({who: "", text: fmt(c.n + "は ようじが あって かえっていった。（また どこかで 会えるよ）")}); } }catch(_e){}
+      for(let k = 0; k <= 6; k++) L.push({who: "", text: fmt("ここまでの おはなし。メモリは " + k + "/6 こ。")});
+      for(const t of ["（のこり 2こ）", "（のこり 1こ）", "（ぜんぶ 押した！）"]) L.push({who: "", text: fmt("ピッ！ とうめいな ボタンを 押した！" + t)});
+      G.S = keep; return L; });
+    await br2.close(); return r; })();
+  out.lines.push(...extra);
   out.lines.push({who: "アキト", text: "チートコード、成功です。声は ちゃんと 出ています。"}, {who: "me:m", text: "こんにちは。\u0001です。"}, {who: "me:f", text: "こんにちは。\u0001です。"},
     {who: "me:m", text: "こんにちは。声の 高さを かえました。"}, {who: "me:f", text: "こんにちは。声の 高さを かえました。"}, {who: "アキト", text: "そうだ！ そういうときは、AREだ！"});
   fs.writeFileSync(OUT, JSON.stringify(out));
