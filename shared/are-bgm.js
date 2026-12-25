@@ -199,7 +199,7 @@
         a.addEventListener("error", function(){ if(S.curId){ S.bad[S.curId] = 1; } nextTrack(true); });
         return a;
     }
-    function applyVol(){ if(S.a) S.a.volume = UI ? Math.max(0, Math.min(1, S.vol)) : 1; }
+    function applyVol(){ if(S.a) S.a.volume = (UI ? Math.max(0, Math.min(1, S.vol)) : 1) * (S.hostVol === undefined ? 1 : S.hostVol); }
     function revoke(){ if(S.curUrl){ try{ URL.revokeObjectURL(S.curUrl); }catch(_e){} S.curUrl = ""; } }
     function loadTrack(i, seek){
         var list = S.tracks; if(!list.length) return Promise.resolve(false);
@@ -333,6 +333,15 @@
         // ドリーム・フロンティア と game17（AREBuild）：フォルダ bgm-classical の 曲は きせつに かかわらず いつも ながす（2026-12-20）。 いまの きせつの 曲（dream-frontier_<きせつ>）と bgm-classical から ランダム
         // scope === "season"（2026-12-20：ドリフロの のりものの なか）：いまの きせつの フォルダの 曲だけ（bgm-classical・通年の 曲は まぜない）。 きせつの フォルダが ないときは ふつうの 並び
         if(S.scope === "season" && sea) return {list: sea, common: false};
+        // game16（ヒーローコレクションRPG）：メインは game16 の フォルダ。 あきないように ドリーム・フロンティアの 曲
+        // （bgm-classical・dream-frontier・いまの きせつ）も まぜる。 クリスマス（12/1〜25）は ゲームの クリスマスの 曲を つかうので ながさない（2026-12-26）
+        if(KEY === "game16"){
+            if(S.season === "christmas") return {list: [], common: false};
+            var dfs = [].concat(g["bgm-classical"] || [], g["dream-frontier"] || [], (S.season && g["dream-frontier_" + S.season]) || []);
+            var main = g.game16 || [], seen = {}; main.forEach(function(t){ seen[cleanTitle(t.title)] = 1; });   // 同じ 曲は game16 の フォルダの 方を 1回だけ
+            dfs = dfs.filter(function(t){ var k = cleanTitle(t.title); if(seen[k]) return false; seen[k] = 1; return true; });
+            return {list: mix(main, dfs), common: false};
+        }
         var cl = (KEY === "dream-frontier" || KEY === "game17") && g["bgm-classical"] && g["bgm-classical"].length ? g["bgm-classical"] : null;
         if(cl) return {list: sea ? mix(sea, cl) : (g[KEY] && g[KEY].length ? mix(g[KEY], cl) : cl), common: false};
         if(sea) return {list: g[KEY] && g[KEY].length ? mix(sea, g[KEY]) : sea, common: false};
@@ -596,6 +605,7 @@
         prev: function(){ S.gesture = true; prevTrack(); },
         scope: setScope,
         hold: function(v){ v = !!v; if(S.hold === v) return; S.hold = v; refreshOwner(); },
+        vol: function(v){ v = Math.max(0, Math.min(1, +v || 0)); if(S.hostVol === v) return; S.hostVol = v; applyVol(); },   // ゲーム側の 音量（game16 の BGM の つまみ）
         random: function(){ if(!S.tracks.length || S.tracks.length < 2) return; S.hist.push(S.idx); var j = pickIdx(); S.gesture = true; loadTrack(j, 0).then(function(ok){ if(ok && S.own && !S.paused){ var p = audio().play(); if(p && p.catch) p.catch(function(){}); } }); },
         audio: function(){ return S.a; },
         _want: function(man){ return wantFor(man).list.map(function(t){ return t.title; }); },   // しらべる用（tools/df-bgm-cheese-only.js）

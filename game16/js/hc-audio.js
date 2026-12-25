@@ -3,6 +3,8 @@
 //    ただし じぶんで うった くちぐせに 漢字や 英字が あるときは、端末の 読み上げの 声で 言う（2026-12-26）。
 //  ・うたは「声の せりふ」を メロディーの ながさに あわせて ならべ、うしろで オリジナルの 伴奏を ならす。
 //  ・BGM は 場面ごとの 曲ファイル（2026-12-26）。12/1〜25 は クリスマスの 曲。音は 大きめ（ひずまないよう リミッターつき）。
+//    タイトル・島・ヒーローづくりは、Drive の game_bgm/game16 ＋ ドリーム・フロンティアの 曲（shared/are-bgm.js）を メインに ながす。
+//    Drive の 曲が まだ 読めない とき（オフラインの 初回など）と、戦いの 場面は 下の TRACKS を つかう。
 import {S} from "./hc-save.js";
 import {periodOf, today} from "./hc-season.js";
 import {SONG_FX, MELODY} from "./hc-data.js";
@@ -27,6 +29,7 @@ export function unlock(){
 export const isReady = () => !!ctx && ctx.state === "running" && decks.length > 0 && decks.every((d) => d.primed || d.url);
 export function applyVol(){
   if(!ctx) return; bgmGain.gain.value = S.vol.bgm * .5; musicVol.gain.value = S.vol.bgm; sfxGain.gain.value = S.vol.sfx; voiceGain.gain.value = S.vol.voice * 1.25;
+  driveSync();
   const d = decks[cur]; if(d && d.url){ if(S.vol.bgm <= 0) d.a.pause(); else if(d.a.paused && !document.hidden) d.a.play().catch(() => {}); }
 }
 export function init(){
@@ -99,10 +102,10 @@ export function sfx(name){
 }
 // ---- BGM（場面ごとの 曲ファイル）----
 //  ふだん：ARE QUEST の 曲（game/bgm）。 クリスマス（12/1〜25）：ドリーム・フロンティアの クリスマスの 曲（メロディのみ・歌なし）
-const Q = "../game/bgm/", XM = "../dream-frontier/bgm/xmas/";
-const q = (...n) => n.map((x) => Q + x + ".mp3"), xm = (...n) => n.map((x) => XM + x + ".mp3");
+const Q = "../game/bgm/", XM = "../dream-frontier/bgm/xmas/", DF = "../dream-frontier/bgm/";
+const q = (...n) => n.map((x) => Q + x + ".mp3"), xm = (...n) => n.map((x) => XM + x + ".mp3"), df = (...n) => n.map((x) => DF + x + ".mp3");
 export const TRACKS = {
-  normal: {title: q("opening"), island: q("town", "field", "sea", "save"), maker: q("opening", "save"), battle: q("mainbattle", "midboss"), boss: q("secretboss", "midboss"), final: q("lastboss"), castle: q("demoncastle"), story: q("cave"), temple: q("castle"), ending: q("ending")},
+  normal: {title: q("opening"), island: [...q("town", "field"), ...df("fm_classic", "orch/01"), ...q("sea"), ...df("fm_entrance", "orch/03"), ...q("save")], maker: q("opening", "save"), battle: q("mainbattle", "midboss"), boss: q("secretboss", "midboss"), final: q("lastboss"), castle: q("demoncastle"), story: q("cave"), temple: q("castle"), ending: q("ending")},
   xmas: {title: xm(33), island: xm(31, 34, 33, 39, 36), maker: xm(36, 32), battle: xm(31, 38), boss: xm(35, 38), final: xm(37, 35), castle: xm(39, 38), story: xm(32), temple: xm(37), ending: xm(32)}
 };
 const SYNTH_OF = {title: "island", island: "island", maker: "maker", battle: "battle", boss: "battle", final: "battle", castle: "battle", story: "island", temple: "maker", ending: "island"};
@@ -148,10 +151,14 @@ function playTrack(url){
 // 場面の 曲を ながす（場面が おなじ ときは そのまま）。""＝とめる
 export function bgm(name){
   unlock(); if(!ctx) return;
-  if(!name){ scene = ""; sceneKey = ""; list = []; decks.forEach((d) => { if(d.url) stopDeck(d); }); stopSynth(); return; }
-  const set = periodOf(today()) === "xmas" ? "xmas" : "normal", key = set + ":" + name;
+  if(!name){ scene = ""; sceneKey = ""; list = []; decks.forEach((d) => { if(d.url) stopDeck(d); }); stopSynth(); driveSync(); return; }
+  scene = name;
+  const drive = driveSync();
+  const set = periodOf(today()) === "xmas" ? "xmas" : "normal", key = (drive ? "drive:" : set + ":") + name;
   if(key === sceneKey) return;
-  scene = name; sceneKey = key; list = (TRACKS[set][name] || TRACKS[set].island).filter((u) => !bad.has(u));
+  sceneKey = key;
+  if(drive){ list = []; decks.forEach((d) => { if(d.url) stopDeck(d); }); stopSynth(); return; }
+  list = (TRACKS[set][name] || TRACKS[set].island).filter((u) => !bad.has(u));
   if(!list.length){ synthBgm(SYNTH_OF[name] || "island"); return; }
   playTrack(list[nextIndex(key, list.length)]);
 }
@@ -163,7 +170,24 @@ export function stopBgm(){ bgm(""); }
 function duckTick(){
   if(!ctx) return; const sp = window.speechSynthesis;
   const singing = ctx.currentTime < singUntil, talking = (V && V._on) || (sp && sp.speaking);
-  duckGain.gain.setTargetAtTime(singing ? .04 : talking ? .35 : 1, ctx.currentTime, .12);   // うたの あいだは ほぼ 消す
+  duck = talking ? .35 : 1;
+  duckGain.gain.setTargetAtTime(singing ? .04 : duck, ctx.currentTime, .12);   // うたの あいだは ほぼ 消す
+  // Drive の 曲が 読みこめた／使えなく なった ときは、いまの 場面の 曲を えらびなおす
+  const drive = driveSync();
+  if(scene && drive !== sceneKey.startsWith("drive:")){ const n = scene; sceneKey = ""; bgm(n); }
+}
+// ---- Drive の 曲（shared/are-bgm.js）----
+const DRIVE_SCENES = {title: 1, island: 1, maker: 1};   // 戦い・物語の 場面は ゲームの 曲
+const DRIVE_SEASON = {xmas: "christmas", yearend: "winter", newyear: "NewYear", winter: "winter", spring: "spring", summer: "summer", autumn: "autumn"};
+let duck = 1;
+try{ window.ARE_BGM_SEASON = () => DRIVE_SEASON[periodOf(today())] || ""; }catch(_e){}
+let seasonSent = false;
+function driveSync(){
+  const B = window.AREBgm; if(!B || !B.vol || !ctx) return false;
+  if(!seasonSent){ seasonSent = true; try{ B.setSeason(window.ARE_BGM_SEASON); }catch(_e){} }   // あとから 読みこまれた ときにも 季節を つたえる
+  const singing = ctx.currentTime < singUntil;   // うたの あいだは とめる（iPhone は 音量を かえられない ため）
+  const want = !singing && (!scene || !!DRIVE_SCENES[scene]) && periodOf(today()) !== "xmas" && S.vol.bgm > 0;
+  try{ B.vol(S.vol.bgm * duck); B.hold(!want); return want && !!scene && B.owns(); }catch(_e){ return false; }
 }
 document.addEventListener("visibilitychange", () => {
   const d = decks[cur]; if(!d) return;
