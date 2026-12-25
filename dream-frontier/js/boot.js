@@ -41,6 +41,8 @@
         var gl2 = false; try{ gl2 = !!document.createElement("canvas").getContext("webgl2"); }catch(_e){}
         d.innerHTML = "<h2 style='margin:0 0 8px'>診断（ドリーム・フロンティア）</h2><p>この画面を スクショ または 「コピー」で 送ってください。</p><pre id='bootLog' style='white-space:pre-wrap;background:#000;padding:10px;border-radius:8px'></pre><button id='bootCopy' style='font:inherit;padding:6px 14px'>診断をコピー</button> <button onclick='location.reload()' style='font:inherit;padding:6px 14px'>再読み込み</button> <button id='bootClose' style='font:inherit;padding:6px 14px'>とじる</button>";
         document.body.appendChild(d);
+        // 2026-12-26：公開の 直後は、配信の 控えの せいで 新しい ファイルと 古い ファイルが 数分 まざることが ある（実際に 起きた）。その ときは 待てば なおると 分かるように する
+        if(errs.some(function(x){ return /does not provide an export/.test(x); })){ var w = document.createElement("p"); w.style.cssText = "background:#5a4a12;border-radius:8px;padding:10px"; w.textContent = "ゲームの 更新の とちゅうかも しれません。10分ほど まってから「再読み込み」を おしてください。"; d.insertBefore(w, document.getElementById("bootLog")); }
         var info = window.__dfInfo || {};
         var lines = ["URL: " + location.href, "WebGL2: " + (gl2 ? "OK" : "NG（この ブラウザ／端末では 3D が 使えません）"), "file:// で開いている: " + (location.protocol === "file:" ? "はい → NG（ローカルサーバーか GitHub Pages で 開いてください）" : "いいえ"),
             "描画エンジン: " + (info.backend || "（まだ 決まっていません）"), "Three.js: " + (info.threeStatus || "（未確認）"), "ブラウザ: " + navigator.userAgent, "", "【Three.js を 読みこむ 試み】"].concat(info.tried && info.tried.length ? info.tried.map(function(t){ return (t.ok ? "OK  " : "NG  ") + t.label + "  " + t.url + (t.error ? "\n      → " + t.error : ""); }) : ["（記録なし）"]).concat(["", "【コンソールの エラー】"]).concat(errs.length ? errs : ["（なし）"]).concat(["", "【ファイルの 確認】"]);

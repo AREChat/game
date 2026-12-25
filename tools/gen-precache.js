@@ -24,7 +24,7 @@ const shell = [], image = [], audio = [], voice = [], size = {};
 for(const f of shell.slice()) if(/(^|\/)index\.html$/.test(f)) shell.push(f.replace(/index\.html$/, "") || "./");
 shell.sort(); image.sort(); audio.sort(); voice.sort();
 const sum = (a) => a.reduce((t, f) => t + (size[f] || 0), 0);
-const h = {}; for(const f of shell){ try{ h[f] = crypto.createHash("md5").update(fs.readFileSync(f.endsWith("/") ? (f + "index.html") : f)).digest("hex").slice(0, 10); }catch(_e){} }
+const h = {}; for(const f of shell){ if(f === "precache-voice.json") continue;   /* この あとで 書き直すので、指紋は つけない（いつも 1版 古い 指紋に なっていた） */ try{ h[f] = crypto.createHash("md5").update(fs.readFileSync(f.endsWith("/") ? (f + "index.html") : f)).digest("hex").slice(0, 10); }catch(_e){} }
 const v = crypto.createHash("md5").update(shell.map((f) => f + (size[f] || 0) + (h[f] || "")).join("|")).digest("hex").slice(0, 8);
 // ゲームごとの内訳（「ゲームごとダウンロード」用）：登録簿（shared/games-registry.json）の folder が そのゲームの置き場所
 //   ・ARE QUEST は game/、QUEST 2・3 は game2/、…。推理ゲームには 古い版（game5/play/）も ふくめる。どのゲームにも 入らないものは「共通」
