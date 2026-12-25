@@ -95,8 +95,38 @@ export function thProps(has, id, ox, names){
     let i = 0; for(let s = 30; s < P.total - 20; s += 38, i++){
         const nm = names[i % names.length]; if(!nm || !has(nm)) continue;
         const c = at(s), psi = hd(s), sd = i % 2 ? -1 : 1, lat = sd * (5.6 + (i % 3) * 1.2);
-        out.push({img: nm, x: ox + c[0] + Math.cos(psi) * lat, y: 0, z: c[2] - Math.sin(psi) * lat, h: 2.4 + (i % 3) * .35});
+        out.push({img: nm, x: ox + c[0] + Math.cos(psi) * lat, y: 0, z: c[2] - Math.sin(psi) * lat, h: 2.4 + (i % 3) * .35, th: id, ox, s, lat});
     }
     return out;
+}
+// 道ばたの 立て絵が 通路の かざり（かべ・はしら・大きな もの）に めりこんで いたら、あいている ところへ ずらす（2026-12-26）。
+//   かざりは 立て絵より あとで できるので、ぜんぶ できてから df-world が よぶ。 prims(id)：その 通路の かたい もの
+export function fitThStands(props, prims, aspectOf){
+    const byId = new Map(); for(const p of props) if(p.th) (byId.get(p.th) || byId.set(p.th, []).get(p.th)).push(p);
+    for(const [id, list] of byId){
+        const {P} = thApproach(id), at = (s) => P.at(clamp(s, 0, P.total - .01)), hd = (s) => { const a = at(s - .8), c = at(s + .8); return Math.atan2(c[0] - a[0], c[2] - a[2]); };
+        const CELL = 6, grid = new Map(), add = (g, x, z, v) => { const k = Math.floor(x / CELL) + "," + Math.floor(z / CELL); (g.get(k) || g.set(k, []).get(k)).push(v); };
+        for(const q of prims(id)){ let r, y0 = q.y || 0, y1 = y0;
+            if(q.t === "b"){ r = Math.hypot(q.w, q.d) / 2; y1 = y0 + q.h; } else if(q.t === "c"){ r = Math.max(q.rt || 0, q.rb || 0); y1 = y0 + q.h; } else if(q.t === "s"){ r = q.r; y0 = q.y - q.r * (q.sy || 1); y1 = q.y + q.r * (q.sy || 1); } else continue;
+            if(y1 < .2 || y0 > 3.4 || r < .03) continue;
+            for(let x = q.x - r; x <= q.x + r + CELL; x += CELL) for(let z = q.z - r; z <= q.z + r + CELL; z += CELL) add(grid, Math.min(x, q.x + r), Math.min(z, q.z + r), q); }
+        const walk = new Map(); for(let s = 0; s < P.total; s += .8){ const c = at(s); add(walk, c[0], c[2], c); }
+        const near = (g, x, z, R, hit) => { for(let gx = Math.floor((x - R) / CELL); gx <= Math.floor((x + R) / CELL); gx++) for(let gz = Math.floor((z - R) / CELL); gz <= Math.floor((z + R) / CELL); gz++){ const l = g.get(gx + "," + gz); if(l) for(const v of l) if(hit(v)) return true; } return false; };
+        const hitPrim = (x, z, r) => (q) => { let ex, ez; if(q.t === "b"){ const c = Math.abs(Math.cos(q.ry || 0)), sn = Math.abs(Math.sin(q.ry || 0)); ex = (q.w * c + q.d * sn) / 2; ez = (q.w * sn + q.d * c) / 2; } else ex = ez = q.t === "c" ? Math.max(q.rt || 0, q.rb || 0) : q.r; return Math.abs(x - q.x) < ex + r && Math.abs(z - q.z) < ez + r; };
+        const done = [];
+        for(const p of list){
+            const r = Math.max(.45, Math.min(1.6, p.h * aspectOf(p.img) / 2)) * .62;
+            const free = (x, z) => !near(grid, x, z, r + 9, hitPrim(x, z, r)) && !near(walk, x - p.ox, z, 3.4, (c) => Math.hypot(x - p.ox - c[0], z - c[2]) < 3.4) && !done.some((q) => Math.hypot(q.x - x, q.z - z) < 2.2);
+            if(!free(p.x, p.z)){
+                const sd = Math.sign(p.lat) || 1; let best = null;
+                for(const ds of [0, 1.5, -1.5, 3, -3, 4.5, -4.5, 6, -6, 8, -8]){ const c = at(p.s + ds), psi = hd(p.s + ds);
+                    for(const lat of [p.lat, sd * 5.4, sd * 6.6, sd * 7.8, sd * 4.6, sd * 9, -p.lat, -sd * 5.4, -sd * 7.8]){ const x = p.ox + c[0] + Math.cos(psi) * lat, z = c[2] - Math.sin(psi) * lat; if(free(x, z)){ best = [x, z]; break; } }
+                    if(best) break; }
+                if(best){ p.x = best[0]; p.z = best[1]; } else p.drop = true;
+            }
+            done.push(p);
+        }
+    }
+    for(let i = props.length - 1; i >= 0; i--) if(props[i].drop) props.splice(i, 1);
 }
 export {TH};

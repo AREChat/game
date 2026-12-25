@@ -1,7 +1,7 @@
 // ===== ワールド：エンジンに よらない「プリミティブの せつめい」を つくる =====
 //   prim: {t:"b"|"c"|"s"|"p", x,y,z, ry,rx,rz, c(色)}  b:はこ(w,h,d) c:えんちゅう(rt,rb,h,seg) s:きゅう(r,sx,sy,sz) p:いた(w,d,ux,uy)
 import {deconflict} from "./df-decal.js";
-import {queueProps} from "./df-qthemes.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {seqFade} from "./df-x-aigaku-plan.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {ART as kikiArt} from "./df-x-kiki-art.js"; import {ART as shokuArt} from "./df-x-shoku-art.js"; import {ART as devilArt} from "./df-x-devil-art.js"; import {stationProps} from "./df-x-station.js";
+import {queueProps} from "./df-qthemes.js"; import {fitThStands} from "./df-qth.js"; import {aspectOf} from "./df-art.js"; import {screenList as aigakuScreens, memoryFrames as aigakuMemories} from "./df-x-aigaku-art.js"; import {seqFade} from "./df-x-aigaku-plan.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {ART as kikiArt} from "./df-x-kiki-art.js"; import {ART as shokuArt} from "./df-x-shoku-art.js"; import {ART as devilArt} from "./df-x-devil-art.js"; import {stationProps} from "./df-x-station.js";
 import {GO, CO, ROADS, ROAD_LINKS, SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS, ATTRACTIONS, QUARTET, GUIDES, closedOf, EZ, zoneAt} from "./df-data.js";
 import {makePath, yawOf, pitchOf} from "./df-path.js";
 import {buildStages} from "./df-stages.js";
@@ -458,6 +458,7 @@ export function buildWorld(){
     { const h = model("horse"); const P = h.prims; box(P, 0, 1.0, 0, .8, .8, 1.7, "#fff4f8"); for(const [x, z] of [[-.28, -.65], [.28, -.65], [-.28, .65], [.28, .65]]) box(P, x, 0, z, .2, 1.05, .2, "#f0dce6"); box(P, 0, 1.55, .85, .36, .95, .5, "#fff4f8", 0, -.45); box(P, 0, 2.2, 1.15, .34, .4, .72, "#fff4f8"); box(P, 0, 1.75, .6, .1, .8, .5, "#ff6a9a", 0, -.2); box(P, 0, 1.75, -.9, .14, .12, .9, "#ff6a9a"); box(P, 0, 1.9, .98, .02, .02, .02, "#222"); sph(P, .18, 2.42, 1.2, .05, "#222"); sph(P, -.18, 2.42, 1.2, .05, "#222"); box(P, 0, .9, 0, .9, .1, .9, "#ffd24a"); }
     { const m = model("sparkle"); sph(m.prims, 0, 0, 0, .12, "#fff6b0"); m.add = true; }
     buildStages({layer, model, box, cyl, sph, pln, sol, solRect});   // 新アトラクション3つの 舞台（ふだんは かくれている）と のりば
+    fitThStands(PR, (id) => (Ls["ql_" + id + "_solid"] || {prims: []}).prims, (img) => /^pk\//.test(img) ? aspectOf(img) : 1);
     for(const R of Object.values(INT)) for(const q of R.pr) PR.push(q);   // 店の 内装の かんばん（へやは パークの そと）
     // --- かざりの 立て絵（絵が あるときだけ。足すだけで、当たり判定は ほとんど ふやさない）---
     if(has("bench")) for(const [x, z] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]){ prop("bench", x, z, 1.5); shadow(x, z, 1.4); sol(x, z, .9); }

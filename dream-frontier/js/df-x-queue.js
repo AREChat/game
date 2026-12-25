@@ -7,7 +7,7 @@ import {makePath} from "./df-path.js";
 import {waitMinutes, hasQueue, started, queueSeconds, mood, record, jokeNote, fmtWait} from "./df-wait.js";
 import {digitPrims} from "./df-x-cheese-art.js";
 
-import {QX0, QZ0, HALLS, THEMES, hallX, YA_X} from "./df-qthemes.js";
+import {QX0, QZ0, HALLS, THEMES, hallX, YA_X, HALL_PLANTS} from "./df-qthemes.js";
 import {YA_PTS, YA_DARK_Z, YA_SPD, YA_DOOR, yaBuild, yaDyn, yaDoorDyn} from "./df-x-queue-ya.js";
 import {STAGE_LAYERS} from "./df-stages.js";
 import {hasTheme, thApproach, thBuild, thDyn, thSlots, TH, TH_SPD} from "./df-qth.js";
@@ -91,7 +91,7 @@ function spaceHall(K, QX, th, L, cz){
     for(let i = 0; i < 4; i++){ b(S, -29.6, 1 + i * 1.2, -4 + (i % 2) * 6, .6, .1, 4.6, "#5a68a0"); for(let q = 0; q < 3; q++) b(S, -29.5, 1.2 + i * 1.2, -5.2 + (i % 2) * 6 + q * 1.5, .5, .6, .8, ["#ff8a4a", "#4ad8ff", "#ffd24a", "#c8a0ff"][(i + q) % 4]); }
     b(S, -26.6, 0, 12.8, 3, 1.4, 2.4, "#3a4678"); b(GL, -26.6, 1.42, 12.8, 2.6, .04, 2, "#4aa8ff");   // 2026-12-21：ならぶ 人の とおる ばしょから はなした
     // みぎ：ブリーフィングの モニター（ひかる がめん）
-    for(let i = 0; i < 4; i++){ const z = -5 + i * 6; b(S, 29.4, 2.2, z, .5, 2.6, 4.2, "#101636"); b(GL, 29.1, 2.2, z, .12, 2.1, 3.7, ["#2a6aff", "#2affc0", "#ff6ab4", "#ffb04a"][i]); b(S, 29.0, 2.2, z, .06, .08, 3.4, "#0a1030"); }
+    for(let i = 0; i < 4; i++){ if(i === 2) continue; const z = -5 + i * 6; b(S, 29.4, 2.2, z, .5, 2.6, 4.2, "#101636"); b(GL, 29.1, 2.2, z, .12, 2.1, 3.7, ["#2a6aff", "#2affc0", "#ff6ab4", "#ffb04a"][i]); b(S, 29.0, 2.2, z, .06, .08, 3.4, "#0a1030"); }
     // おくの かべの おおきな ふち（ステージの うえの もん）
     for(const sx of [-1, 1]) b(S, sx * 8.9, 0, cz + 17.1, 1.2, 5.6, .5, "#2a3566"); b(S, 0, 5.4, cz + 17.1, 19, 1.0, .5, "#2a3566"); b(GL, 0, 5.4, cz + 16.8, 17, .3, .1, "#ffd24a");
 }
@@ -110,7 +110,7 @@ function spaceDyn(D, T, hx){
     D.push({m: "cs2_crate", x: hx - 22.6, y: 1.65, z: QZ - 3.6, yaw: .3, sx: .7, sy: .7, sz: .7});
     for(let i = 0; i < 4; i++){ const ph = (T * .06 + i * .25) % 1; D.push({m: i % 2 ? "cs3_do" : "cs3_po", x: hx - 28 + ph * 4, y: .02 + Math.abs(Math.sin(T * 6 + i)) * .04, z: QZ + 8 + i * 1.6, yaw: Math.PI / 2, sx: .55, sy: .55, sz: .55}); }
     for(let i = 0; i < 12; i++){ const q = (T * .3 + i * .37) % 1; D.push({s: "glow", x: hx - 25 + Math.sin(i * 3) * 1.8, y: 1.3 + q * 2, z: QZ - 3.2 + Math.cos(i * 2) * 1.2, w: .35, h: .35, c: [1, .85, .4], a: Math.sin(q * Math.PI) * .8}); }   // さぎょうの ひばな
-    for(let i = 0; i < 4; i++) D.push({s: "glow", x: hx + 28.6, y: 2.2, z: QZ - 5 + i * 6, w: 3.4, h: 2.4, c: [[.2, .5, 1], [.2, 1, .75], [1, .4, .7], [1, .7, .3]][i], a: .35 + .15 * Math.sin(T * 2 + i * 1.3)});
+    for(let i = 0; i < 4; i++) if(i !== 2) D.push({s: "glow", x: hx + 28.6, y: 2.2, z: QZ - 5 + i * 6, w: 3.4, h: 2.4, c: [[.2, .5, 1], [.2, 1, .75], [1, .4, .7], [1, .7, .3]][i], a: .35 + .15 * Math.sin(T * 2 + i * 1.3)});
 }
 function hall(K, QX, th, L, stg){
         const {box, cyl, sph, pln} = K.h, S = L.solid, G = L.ground, GL = L.glow;
@@ -128,7 +128,7 @@ function hall(K, QX, th, L, stg){
         { const DX = DOOR_X + .5, DZ0 = DOOR_Z; b(S, DX, 0, DZ0 - 1.35, .5, 4.1, .35, "#7a4a1a"); b(S, DX, 0, DZ0 + 1.35, .5, 4.1, .35, "#7a4a1a"); b(S, DX, 3.7, DZ0, .5, .45, 3.05, "#c98a1a"); b(S, DX - .05, 4.25, DZ0, .3, .5, 1.6, "#ffd24a");
           b(GL, DX + .25, 3.9, DZ0, .06, .12, 2.7, "#ffe27a"); sph(GL, QX + DX - .3, 4.5, QZ + DZ0, .38, "#ffe27a", 1, 8); pln(G, QX + DX - 1.6, .05, QZ + DZ0, 3, 3, "#ffe9a8", 1, 1); }
         b(S, 0, 0, cz + 17.4, 62, 6.4, .5, th.wall); for(let i = 0; i < 6; i++) b(S, -22 + i * 9, 1.4, cz + 17.1, 5, 3.4, .1, th.ban[i]);   // かべの バナー
-        if(!th.space) for(const [x, z] of [[-26, -6], [26, -6], [-12, 22.2], [-26, 20]]){ cyl(S, QX + x, 0, QZ + z, .5, .6, 1.2, "#c8744a", 8); sph(S, QX + x, 2.0, QZ + z, 1.2, "#58b84a", 1, 7); }
+        if(!th.space) for(const [x, z] of HALL_PLANTS){ cyl(S, QX + x, 0, QZ + z, .5, .6, 1.2, "#c8744a", 8); sph(S, QX + x, 2.0, QZ + z, 1.2, "#58b84a", 1, 7); }
         // ===== ごうかな かざり（ぜんアトラクション きょうつう）=====
         if(th.space) spaceHall(K, QX, th, L, cz); else { const GOLD = "#ffd24a", DGOLD = "#c98a1a", y_ = (Q, x, y, z, rt, rb, h, c, seg) => cyl(Q, QX + x, y, QZ + z, rt, rb, h, c, seg || 10), o_ = (Q, x, y, z, r, c, sy, seg) => sph(Q, QX + x, y, QZ + z, r, c, sy || 1, seg || 7), fl = (x, z, w, d, c, y) => pln(G, QX + x, y, QZ + z, w, d, c, 1, 1);
             // ゆか：チェッカー と 赤い じゅうたん（レーンごと）、金の ふち
