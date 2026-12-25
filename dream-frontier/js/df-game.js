@@ -78,6 +78,8 @@ function migrate(sv){
     return sv;
 }
 const DEF = () => ({stamps: {}, coins: 10000, unl: false, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
+// 2026-12-26：保存データの 位置や お金が こわれていると、始まらずに 止まったり「null円」に なったので、読めない 値だけ はじめの 値に もどす（☑は そのまま）
+function sane(sv){ const D = DEF(), num = (v) => typeof v === "number" && Number.isFinite(v); if(!(Array.isArray(sv.pos) && num(sv.pos[0]) && num(sv.pos[1]))){ sv.pos = D.pos; sv.yaw = D.yaw; } if(!num(sv.yaw)) sv.yaw = D.yaw; if(!num(sv.coins)) sv.coins = D.coins; return sv; }
 export const NEW_COIN = 50000;   // ☑の ない アトラクションに はじめて のる（5万円）
 export const FULL_BONUS = 50000;   // 待ち時間・プレーショー・乗り物を 自動（オート）でも スキップせずに ぜんぶ 楽しむ（5万円）
 export {TICKET_COST};
@@ -102,7 +104,7 @@ export class Game{
         // 自動（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
-    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(Object.assign(DEF(), j)); }catch(e){} return migrate(DEF()); }   // はじめての ひとも「いまの かたち」の しるし（mig1〜5）を つける（つけないと、さいしょの リロードで コスモクルーズの ☑ などが きえる）
+    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(sane(Object.assign(DEF(), j))); }catch(e){} return migrate(DEF()); }   // はじめての ひとも「いまの かたち」の しるし（mig1〜5）を つける（つけないと、さいしょの リロードで コスモクルーズの ☑ などが きえる）
     save(){ if(this.inShop){ this.sv.pos = [this.inShop.ret[0], this.inShop.ret[1]]; this.sv.yaw = this.inShop.ret[2]; } else { this.sv.pos = [this.x, this.z]; this.sv.yaw = this.yaw; } try{ localStorage.setItem(DF.saveKey, JSON.stringify(this.sv)); }catch(e){} }
     reset(){ this.sv = DEF(); this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.save(); }
     count(){ return STAMPS.filter((s) => this.sv.stamps[s]).length; }
