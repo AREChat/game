@@ -4025,6 +4025,8 @@ SB("ssj", 10, {title:"⑩ 桜の 季節", area:_SJ, theme:"stage", bgm:"demoncas
     const RP = {ssa:[1, 6], ssb:[1, 6], ssc:[1, 6], sse:[1, 6], ssf:[1, 6], ssg:[1, 6], ssh:[1, 6], ssi:[1, 6], ssj:[1, 6]};
     window.SUB_RP = RP;
     SUB_MAPS.forEach((s, i) => { RP[s[0]].forEach((n) => TQ_REPLAYS.push({id:"rp_" + s[0] + String(n).padStart(2, "0"), n:"🗺️ Map" + (MAIN_ORDER.indexOf(s[1]) + 1) + "サブ『" + s[4] + "』第" + n + "話から", era:s[0] + n, lv:(LD_EPS[s[0]][n - 1] || {}).lv || 30})); });
+    // 20話だった ころの コード（Map1〜3の 第11話・第16話）は、2話ずつ まとめた あとの 同じ場所（第6話・第8話）へ つなぐ。一覧には 出さない。
+    ["ssa", "ssb", "ssc"].forEach((k) => { const s = SUB_MAPS.find((x) => x[0] === k); [[11, 6], [16, 8]].forEach(([old, n]) => TQ_REPLAYS.push({id:"rp_" + k + old, n:"🗺️ Map" + (MAIN_ORDER.indexOf(s[1]) + 1) + "サブ『" + s[4] + "』第" + n + "話から", era:k + n, lv:(LD_EPS[k][n - 1] || {}).lv || 30, hidden:true})); });
     // ワープ：72〜
     let wi = 72; SUB_MAPS.forEach((s) => { for(let n = 1; n <= s[3]; n++) TQ_WARP_IDS[wi++] = s[0] + n; });
     const mainOf = (key) => SUB_MAPS.find((x) => x[0] === key)[1];
@@ -4033,7 +4035,7 @@ SB("ssj", 10, {title:"⑩ 桜の 季節", area:_SJ, theme:"stage", bgm:"demoncas
     const _rs = window.tqReplayStart;
     window.tqReplayStart = function(id){
         const r = _rs.apply(this, arguments);
-        const m = /^rp_(ss[a-j])(\d+)$/.exec(id);
+        const rp = TQ_REPLAYS.find((x) => x.id === id), m = /^(ss[a-j])(\d+)$/.exec((rp && rp.era) || "");
         if(r && r.ok && m && G.S){
             const key = m[1], n = parseInt(m[2], 10), idx = SUB_MAPS.findIndex((x) => x[0] === key);
             openMain(G.S, idx + 1);

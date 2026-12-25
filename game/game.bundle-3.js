@@ -767,7 +767,7 @@ function viewReplay(){
     let h = '<div class="win panel scroll"><h2>🔁 リプレイコード</h2>';
     if(!sel){
         h += '<div class="meta" style="margin-bottom:1cqw">どの リプレイコードを 使用しますか？（クリア後の せかいを ひとあしさきに たいけん！）</div>';
-        TQ_REPLAYS.forEach((r) => { h += '<button class="opt" data-a="rpPick" data-v="' + r.id + '">' + esc(r.n) + '</button>'; });
+        TQ_REPLAYS.forEach((r) => { if(r.hidden) return; h += '<button class="opt" data-a="rpPick" data-v="' + r.id + '">' + esc(r.n) + '</button>'; });
         h += '<div class="row" style="margin-top:1cqw"><button class="btn sub" data-a="rpBack">もどる</button></div>';
     }else{
         h += '<div class="meta">「' + esc(sel.n) + '」を はじめます。どの 冒険の書に 記録しますか？（ここに ある データは 上書きされます）</div><div class="slots">';
