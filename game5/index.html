@@ -10,8 +10,8 @@
 <script src="../protect.js"></script><script src="../shared/are-sync.js?v=1"></script><script src="../shared/are-padmap.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1050">
-<title>GAME5 | 推理ゲーム（Windows版）</title>
-<meta name="description" content="会話と証言から事件を推理する、全10章のオリジナル推理ゲーム（Windows PC向け・無料・exe 1つで起動）。">
+<title>GAME5 | 推理ゲーム</title>
+<meta name="description" content="会話と証言から事件を推理する、全10章のオリジナル推理ゲーム（ブラウザで無料で遊べます）。">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -36,7 +36,7 @@ a.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 <script src="../shared/are-offline.js" defer></script></head>
 <body>
 <main>
-  <span class="badge">🌐 ブラウザ版 公開中</span> <span class="badge" id="winBadge">💻 Windows版 v0.2.0 公開中</span>
+  <span class="badge">🌐 ブラウザ版 公開中</span> <span class="badge" id="winBadge">💻 Windows版は いまは 配っていません</span>
   <h1>GAME5　推理ゲーム</h1>
   <div id="uraTabs" role="tablist" style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" role="tab" id="tabOmote" class="tabb on">表：推理ゲーム1</button><button type="button" role="tab" id="tabUra" class="tabb">裏：推理ゲーム</button></div>
   <p class="sub">会話と証言を集めて、升目（マス目）パズルで事件を解き明かす　全10章のオリジナル推理ゲーム</p>
@@ -44,9 +44,9 @@ a.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
   <div id="omote">
   <div class="card" id="playBox">
     <b>▶ ブラウザで、いますぐ あそべます（ダウンロード不要・無料）</b><br>
-    スマホ・パソコンのブラウザで あそべる <b>ブラウザ版</b> です。下のボタンを おすだけで はじまります。<span id="pcOnlyNote"><br>パソコンでは、下の「Windows版（exe）」を ダウンロードして あそぶことも できます。</span><span id="spOnlyNote" hidden><br>スマホでは、ブラウザ版のみ あそべます。</span><br>
+    スマホ・パソコンのブラウザで あそべる <b>ブラウザ版</b> です。下のボタンを おすだけで はじまります。<span id="pcOnlyNote"></span><span id="spOnlyNote" hidden><br>スマホでは、ブラウザ版のみ あそべます。</span><br>
     <a class="btn" href="./play/index.html" style="margin-top:10px">▶ ブラウザで あそぶ</a>
-    <p class="note">セーブは この端末の ブラウザの中に 保存されます（ブラウザの「サイトデータ」を消すと、セーブも消えます）。Windows版（exe）とは、セーブは つながりません。</p>
+    <p class="note">セーブは この端末の ブラウザの中に 保存されます（ブラウザの「サイトデータ」を消すと、セーブも消えます）。</p>
   </div>
 
   <h2>どんなゲーム？</h2>
@@ -62,19 +62,16 @@ a.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
   <h2>ゲーム情報</h2>
   <div class="card"><table>
     <tr><th>ジャンル</th><td>推理ゲーム／論理パズル</td></tr>
-    <tr><th>あそぶ場所</th><td>Windows PC（キーボード・マウス）</td></tr>
-    <tr><th>ファイル</th><td>exe ファイル（1ファイルで起動・ダウンロードページで選びます）</td></tr>
-    <tr><th>章の数</th><td>全10章</td></tr>
+    <tr><th>あそぶ場所</th><td>ブラウザ（パソコン・スマホ）</td></tr>
+        <tr><th>章の数</th><td>全10章</td></tr>
     <tr><th>料金</th><td>無料の予定</td></tr>
-    <tr><th>状態</th><td>v0.2.0 公開中（セーブは あそんだ PC の中に 保存されます）</td></tr>
+    <tr><th>状態</th><td>ブラウザ版 公開中</td></tr>
   </table></div>
 
   <div id="exeSection">
-  <h2>Windows版（exe）のダウンロード</h2>
+  <h2>Windows版（exe）について</h2>
   <div class="card">
-    <a class="btn" href="https://github.com/arechat/ARE/releases" target="_blank" rel="noopener">⬇ ダウンロードはこちら</a>
-    <p class="note"><b>はじめて起動するとき：</b>署名が ないため、Windows が「PCを保護しました」と 出すことがあります。そのときは <b>「詳細情報」→「実行」</b> を 押すと 起動します。</p>
-    <p class="note">インストールは いりません。ダウンロードした exe を ダブルクリック するだけです。やめるときは、ゲームの 画面を 閉じてください。</p>
+    <p class="note">いまは、ダウンロードできる exe ファイルを 配っていません。上の「▶ ブラウザで あそぶ」を つかってください。</p>
   </div>
   </div>
 

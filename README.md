@@ -33,10 +33,7 @@ AREChat のゲーム置き場です。チャットアプリは `AREChat/ARE`、�
 - 動作確認用に、ブラウザで `…/game/index.html?mode=exe` と開くと、exe 側の表示になります。
 
 ### exe の作り方
-**毎週 金曜 20:00（日本時間）に自動で作られます**（Actions →「exe を作る」の Artifacts に出ます。タグのときだけ Releases にも置きます）。手動で作るときは：
-1. GitHub の **Actions** タブ →「exe を作る（ARE QUEST）」→ **Run workflow**。
-2. 終わったら、その実行の **Artifacts**（`ARE-QUEST-exe`）から `ARE-QUEST.exe` をダウンロード（インストール不要・ダブルクリックで起動）。
-3. `exe-v1.0.0` のようなタグを付けて push すると、**Releases** にも自動で置かれます。
+GitHub の自動実行（Actions）で exe を作る仕組みは **2026-11-26 に削除**しました。いま GitHub の Releases には exe を置いていません。
 
 パソコン（Windows）で自分で作る場合：`cd desktop && npm install && npm run dist`（`desktop/dist/` に出ます）。試しに動かすだけなら `npm start`。
 アプリの中身は `desktop/build-app.js` が `game/`・`shared/`・`protect.js` を `desktop/app/` にコピーして作るので、ゲームを直したら、exe を作り直すだけで反映されます。
@@ -51,7 +48,7 @@ AREChat のゲーム置き場です。チャットアプリは `AREChat/ARE`、�
 ## ARE QUEST の JS は「まとめて」配信している（2026-11-09）
 - `game/index.html` が読む JS 66本は、`game/game.bundle-1.js`〜`4.js` の 4本の束にまとめてある（リクエスト 93 → 32）。
 - **`game/*.js` を直したら、かならず `node tools/build-game.js` を実行して、できた `game.bundle-*.js` と `index.html` も一緒にコミットする。**
-  忘れても GitHub Actions「ARE QUEST のまとめファイルを自動で最新にする」が 1〜2分後に作り直してコミットしてくれる（それまでの間だけ 古い内容が出る）。
+  以前あった自動で作り直す仕組み（GitHub Actions）は削除したので、忘れると 古い内容のままになる。
   確認だけなら `node tools/build-game.js --check`。ローカルで `git pull` するときは、そのコミットも取りこむこと。
 - 新しい JS を足す／順番をかえる時は `tools/game-bundle-sources.txt` を直す（`---` は束の区切り）。
 - ビルドは中身を 1文字もかえない（つなげるだけ）。次のどれかだと失敗して教えてくれる：先頭が `"use strict"` でない／同じ束に同名の関数・const がある／構文エラー。
