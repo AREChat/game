@@ -85,6 +85,9 @@ async function main(){
     };
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
+        // 2026-12-25：スマホで「横向きに してね」の 画面が かぶさっている間は、ゲームを 進めない。まえは 下で 乗りものや プレーショーが 進みつづけ、見られない 場面が できた。
+        //   向きを もどすと、止まった ところから つづく（last は 上で 更新するので、時間の 飛びは ない）。押した ボタンは ためない（読みすてる）。
+        if(document.body.classList.contains("are-orient-bad")){ controls.read(); return; }
         let inp = controls.read(); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot)));
         if(inp.esc && game.mode === "ride" && game.auto.on && !ui.modal){ for(let i = 0; i < 40 && ui.dlg; i++) ui.advance(); }   // 2026-12-21：じどうで のっている ときも Insert（メニューキー）で おりられる（せりふの 表示中でも すぐ）
         if(ui.modal){ if(inp.esc || inp.act2) ui.close(); else if(ui.modal.nav) ui.modal.nav(inp); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }

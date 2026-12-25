@@ -409,7 +409,8 @@ export class Game{
         const R0 = this.ride; if(!R0) return;
         // 2026-12-23：出口の通路に うつる まえの あかるさを おぼえて おき、すこしずつ かえる（いっしゅんで 暗くなった ように 見えない ように）
         if(this.mode === "ride") try{ this._envBefore = JSON.parse(JSON.stringify(this.env())); }catch(_e){ this._envBefore = null; }
-        // 2026-12-24：雲を くぐる つづき（ムーンシップ・観覧車）は、トンネルも 切りかえの とけも なし（もやの 中で 景色が 入れかわる）
+        // 2026-12-24：雲を くぐる つづき（ムーンシップ・観覧車）は、トンネルなし（もやの 中で 景色が 入れかわる）。
+        // 2026-12-25：もやは すき間が あり、下の 海が ぱっと 出たり 消えたり 見えたので、切りかえは 短い とけ（暗くしない）で つなぐ。
         if(ok && R0.a._ext && R0.back && R0.a.cloud){ this.resumeBack(R0.back); return; }
         if(ok && R0.a.ext && R0.a.ext.cloud && !R0.a._ext && !R0.extDone){ if(this.startExt(R0)) return; }
         // 2026-12-23：つづきが「もとの ライドへ もどる」形（チーズ）。 川の おわり → トンネル → ゴールの ホームへ もどって、おりて 出口列。
@@ -437,7 +438,7 @@ export class Game{
     //  のりばには もどらず、おりたあと（Fn もふくむ）は ふつうの 出口へ。
     startExt(R0){
         const a = R0.a, E = a.ext; if(!E || !E.acts || !E.acts.length) return false;
-        if(!E.cloud) this.ui.dissolve(1000);
+        this.ui.dissolve(E.cloud ? 1200 : 1000);
         try{ if(R0.xm && R0.xm.end) R0.xm.end(this, R0, true); }catch(_e){}
         try{ annEnd(this, R0, a, true, true); }catch(_e){}
         const ea = Object.assign({}, a, {kind: "coaster", kind0: a.kind, acts: E.acts, _ext: true, ext: null, shoot: false, pass: 0, rank: null, eye: E.eye || a.eye || 1.3, vehicle: E.vehicle !== undefined ? E.vehicle : (a.vehicle || a.kind), stn: undefined, cloud: !!E.cloud});
@@ -452,7 +453,7 @@ export class Game{
         return true;
     }
     resumeBack(R0){
-        const a = R0.a, cloud = !!(a.ext && a.ext.cloud), quit = !!(this.ride && this.ride.quit); if(!cloud) this.ui.dissolve(1000); this.hooks.rideEnd && this.hooks.rideEnd(); delete R0._tbIn; delete R0._tbQuiet; R0.extDone = true; if(quit) R0.quit = true;
+        const a = R0.a, cloud = !!(a.ext && a.ext.cloud), quit = !!(this.ride && this.ride.quit); this.ui.dissolve(cloud ? 1200 : 1000); this.hooks.rideEnd && this.hooks.rideEnd(); delete R0._tbIn; delete R0._tbQuiet; R0.extDone = true; if(quit) R0.quit = true;
         this.ride = R0; this.mode = "ride"; if(!cloud){ this.lookYaw = 0; this.lookPitch = 0; } this.pitch = 0;
         this.ui.el.rideName.textContent = a.n; this.ui.el.frame.className = "veh-" + (a.vehicle || a.kind); this.ui.gfx(null);
         R0.xm.resume(this, R0); this.save();
