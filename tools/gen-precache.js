@@ -41,6 +41,10 @@ const stat = {common: {}};
 for(const g of groups) stat[g.id] = {};
 for(const [kind, arr] of [["i", image], ["a", audio], ["v", voice]]) for(const f of arr){ const o = stat[owner(f)]; o[kind] = (o[kind] || 0) + 1; o[kind + "b"] = (o[kind + "b"] || 0) + (size[f] || 0); }
 const gp = {}; for(const g of groups) gp[g.id] = {p: g.p, n: stat[g.id]}; gp.common = {p: [], n: stat.common};
+// ほかの 置き場所に あるけれど、その ゲームでも つかう ファイル（「このゲーム」の 保存に 入れる。持ち主の ゲームは そのまま なので 二重には 数えない）
+//   dream：メニューの BGM「いままでの曲」で 歩くと ARE QUEST 2 の 曲を つかう（2026-12-25：ネットなしで 鳴らなかった）
+const ALSO = {dream: ["town", "field", "cave", "sea"].map((n) => "game2/quest2/bgm/" + n + ".mp3")};
+for(const id in ALSO) if(gp[id]){ const f = ALSO[id].filter((x) => audio.indexOf(x) >= 0); gp[id].also = f; gp[id].alsoB = sum(f); }
 const data = {v, shell, image, audio, bytes: {shell: sum(shell), image: sum(image), audio: sum(audio), voice: sum(voice)}, groups: gp};
 fs.writeFileSync("precache.json", JSON.stringify(data));
 fs.writeFileSync("precache-voice.json", JSON.stringify({v, voice}));

@@ -194,12 +194,15 @@
     var lists = [d.image]; if(level !== "img") lists.push(d.audio);
     if(level === "full"){ try{ lists.push((await loadVoice()).voice || []); }catch(_e){ throw new Error("voice"); } }
     for(var k = 0; k < lists.length; k++) for(i = 0; i < lists[k].length; i++){ f = lists[k][i]; if(wanted(group, ownerOf(d, f))) out.push(f); }
+    var also = level !== "img" && d.groups && d.groups[group] && d.groups[group].also;   // ほかの 置き場所の 曲も つかう ゲーム（precache.json の also）
+    if(also) for(i = 0; i < also.length; i++) if(out.indexOf(also[i]) < 0) out.push(also[i]);
     return out;
   }
   // 容量（バイト）：precache.json の groups から 足す（声の一覧は 読まない）
   async function sizes(group, level){
     var d = await loadList(), g = d.groups || {}, t = 0, n = 0;
     for(var id in g){ if(!wanted(group, id)) continue; var s = g[id].n || {}; t += (s.ib || 0) + (level !== "img" ? (s.ab || 0) : 0) + (level === "full" ? (s.vb || 0) : 0); n += (s.i || 0) + (level !== "img" ? (s.a || 0) : 0) + (level === "full" ? (s.v || 0) : 0); }
+    if(level !== "img" && g[group] && g[group].also){ t += g[group].alsoB || 0; n += g[group].also.length; }
     return {bytes: t, files: n};
   }
   async function snapshot(fresh){
