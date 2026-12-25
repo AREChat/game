@@ -20,6 +20,16 @@ const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 const SP = [4000, 8400];            // 宇宙の 場面の げんてん（モデルは ぜんぶ dyn で 出す）
 export const ST = 60, N_POOL = 100;  // 1シーンの ながさ（びょう）／ シーンの かず
 const BX = 7, BY = 4, DASH_Z = 2.3;
+// のりば用の コックピット（ライド中と 同じ 位置・大きさ。 E＝目の 位置、 yaw＝前の 向き、 k＝下から あがる 量 0〜1）
+export function cosmoCockpit(D, E, yaw, fovDeg, Tm, k){
+    if(k <= .001) return;
+    const asp = (typeof window !== "undefined" ? window.innerWidth / Math.max(1, window.innerHeight) : 1.6), tv = Math.tan(fovDeg * PI / 360), th = tv * asp, d = DASH_Z, xo = clamp(d * th * .6, .5, 1.3), yb = E[1] - d * tv * .56 - (1 - k) * 1.6, sc = clamp(.42 + .08 * (asp - .5), .42, .56);
+    const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), at = (x, z) => ({x: E[0] + rx * x + fx * z, z: E[2] + rz * x + fz * z});
+    D.push(Object.assign({m: "cs3_dash", y: yb - .35, yaw, sx: 1.1 * clamp(asp / 1.6, .5, 1.3), sy: 1, sz: 1}, at(0, d + .35)));
+    D.push(Object.assign({m: "cs3_po", y: yb + .02, yaw: yaw + PI + .12 + .05 * Math.sin(Tm * 1.7), sx: sc, sy: sc, sz: sc}, at(xo, d + .2)));
+    D.push(Object.assign({m: "cs3_do", y: yb + .02, yaw: yaw + PI - .15 + .04 * Math.sin(Tm * 1.3), sx: sc, sy: sc, sz: sc}, at(-xo, d + .2)));
+    D.push(Object.assign({m: "cs3_fan", y: yb + .38 * sc, yaw: yaw + PI, rx: -.4, sx: sc * .9, sy: sc * .9, sz: sc * .9}, at(-xo + .5 * sc, d + .05)));
+}
 const KIND = ["slalom", "ring", "nebula", "comet", "dogfight", "trench", "gates", "wormhole", "blackhole", "junkyard", "whales", "candy", "lava", "iceCanyon", "bazaar", "meteors", "parade", "station", "sun", "garden"];
 // 場面ごとの いろ。 そらの いろ（fog）を はっきり ちがう 色に して、 どの 場面か ひとめで わかる ように（c1／c2 ＝ ひかりの 2いろ）
 const PAL = [

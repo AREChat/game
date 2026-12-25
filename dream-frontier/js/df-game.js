@@ -1,7 +1,7 @@
 // ===== ゲームロジック（描画エンジンに よらない）=====
 import {rideSeasonDyn, rideSideDyn} from "./df-x-seasonfx.js";
 import {DF} from "./config.js";
-import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC, rideSeat} from "./df-x-station.js";
+import {bridgeOn, bridgeDyn, BRIDGE_IN_SEC, rideSeat, tunnelCovers} from "./df-x-station.js";
 import {parkSeasonDyn} from "./df-x-park-season.js";   // のりば ⇔ のりもの の つなぎトンネル
 import {DOCKS, veilTo, veilStep, envMix, wheelState, pushGondola} from "./df-x-dock.js";   // 歩いて 乗りこむ（ムーンシップ・観覧車）
 import {TICKET_COST, yen} from "./df-xlib.js";
@@ -364,7 +364,7 @@ export class Game{
         return this.board(pick);
     }
     board(a){
-        this._xb = null;   // 新しい のりものに むかう ときは 出口小屋を かたづける
+        this._xb = null; this.tb = null;   // 新しい のりものに むかう ときは 出口小屋と トンネルを かたづける
         { const cl = closedOf(a); if(cl){ this._via = null; this._noQueue = false; this.ui.say(a.n, ["🚧 " + cl.text + " だよ。", (cl.note || "ごめんね、今じゅんびちゅう。") + " 12月30日までに また あそべるように なるよ！ ほかの アトラクションへ いってみよう。"]); if(this.auto.on) this.auto.wait = 1.5; return; } }
         if(a.kind === "random"){ if(!this._noQueue && X.queue && X.queue.begin(this, a)) return; if(!this._noQueue) this._wk = null; this._noQueue = false; return this.boardRandom(a); }
         if(a.kind === "show"){ const ps = this.paradeState(); return this.ui.say("ドリーム・パレード", [ps.on ? "いま パレードの まっさいちゅう！ ひろばの ふんすいの ちかくで みていよう。" : "つぎの パレードは " + paradeNextText(ps.next) + "（あさ10じ・ひる12じ・よる19じ）。 ひろばで まっていよう！", "（ひろばの ふんすいの まわりを パレードが とおるよ）"]); }
@@ -410,7 +410,7 @@ export class Game{
         //  のりばの 中の きりかえ（_quiet）は 景色が つながって いるので そのまま。ほかは 直前の 景色を とかして つぎへ。
         const R0 = this.ride; if(!R0) return;
         // 2026-12-23：出口の通路に うつる まえの あかるさを おぼえて おき、すこしずつ かえる（いっしゅんで 暗くなった ように 見えない ように）
-        if(this.mode === "ride") try{ this._envBefore = JSON.parse(JSON.stringify(this.env())); }catch(_e){ this._envBefore = null; }
+        if(this.mode === "ride") try{ this._envBefore = JSON.parse(JSON.stringify(this.env())); this._lkBefore = [this.lookYaw, this.lookPitch]; }catch(_e){ this._envBefore = null; }
         // 2026-12-24：雲を くぐる つづき（ムーンシップ・観覧車）は、トンネルなし（もやの 中で 景色が 入れかわる）。
         // 2026-12-25：もやは すき間が あり、下の 海が ぱっと 出たり 消えたり 見えたので、切りかえは 短い とけ（暗くしない）で つなぐ。
         if(ok && R0.a._ext && R0.back && R0.a.cloud){ this.resumeBack(R0.back); return; }
@@ -418,14 +418,14 @@ export class Game{
         // 2026-12-23：つづきが「もとの ライドへ もどる」形（チーズ）。 川の おわり → トンネル → ゴールの ホームへ もどって、おりて 出口列。
         if(ok && R0.a._ext && R0.back){
             if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }
-            this.tb = null; this.resumeBack(R0.back); if(X.station) this.tb = {k: "out", t0: this.t}; return;
+            this.tb = null; this.resumeBack(R0.back); if(X.station) this.tb = {k: "out", t0: this.t, env0: this._envBefore, cam0: {pitch: .01, fov: 72}}; return;
         }
         // トンネルの 中で「おりる」：つづきは とばして、もとの ライドの ゴールから つづける
         if(ok && R0._noExt && R0.a.ext && R0.a.ext.back && !R0.extDone){ R0.extDone = true; delete R0._tbIn; delete R0._tbQuiet; this.tb = null; return; }
         // 2026-12-23：のりおわりが「つづき」の 新エリアへ（のりばには もどらない）。景色を いきなり かえず、トンネルへ 走りこんで、新しい 世界は トンネルの 出口から はじまる。
         if(ok && R0.a.ext && !R0.a._ext && !R0._noExt && !R0.extDone){
             if(X.station){ if(R0._tbIn === undefined){ R0._tbIn = this.t; R0._tbQuiet = quiet; this.tb = {k: "in", t0: this.t}; return; } if(this.t - R0._tbIn < BRIDGE_IN_SEC) return; }
-            this.tb = null; if(this.startExt(R0)){ if(X.station) this.tb = {k: "out", t0: this.t}; return; }
+            this.tb = null; if(this.startExt(R0)){ if(X.station) this.tb = {k: "out", t0: this.t, env0: this._envBefore, cam0: {pitch: .01, fov: 72}}; return; }
         }
         // 2026-12-23：ゴールしたら、すぐ 景色を かえないで、まず トンネルへ 走りこむ（そのあと のりばの トンネルから もどる）
         if(ok && R0.a.kind !== "queue" && !R0.a.hidden_ && X.station && bridgeOn(R0.a.id)){
@@ -631,7 +631,14 @@ export class Game{
 
     // ---- カメラ・せかい ----
     sfx(n){ this.hooks.sfx && this.hooks.sfx(n); }
-    camera(){
+    camera(){ const c = this.camera0(); if(this.tb && this.mode === "ride") this.tunnelCam(c); return c; }
+    // つなぎトンネルの 前後で 視点の 上下・画角を なめらかに つなぐ（入る とき：まっすぐ 前へ ／ 出る とき：のりばの 見え方から）
+    tunnelCam(c){
+        const tb = this.tb, el = this.t - tb.t0;
+        if(tb.k === "in"){ const k = ease(clamp(el / 1.5, 0, 1)); c.pitch = lerp(c.pitch, .01 + this.lookPitch, k); c.fov = lerp(c.fov, 72, k); if(c.roll) c.roll *= 1 - k; }
+        else if(tb.cam0){ const k = ease(clamp(el / 1.4, 0, 1)); c.pitch = lerp(tb.cam0.pitch + this.lookPitch, c.pitch, k); c.fov = lerp(tb.cam0.fov, c.fov, k); if(c.roll) c.roll *= k; }
+    }
+    camera0(){
         const R = this.ride; let cam = {eye: [this.x, this.eyeH + Math.sin(this.bob) * .035, this.z], yaw: this.yaw, pitch: this.pitch, fov: this.fov};
         if(this.mode === "board" && this.bd) return this.bd.camera(cam);
         if(this.mode === "dismount" && this.dm) return this.dm.camera(cam);
@@ -653,9 +660,10 @@ export class Game{
     wheelAng(t, a){ return Math.PI + t / a.dur * TAU; }
     dropY(t, a){ const H = a.H, y0 = a.y0; if(t < 2) return y0; if(t < 9) return lerp(y0, H, ease((t - 2) / 7)); if(t < 11.6) return H; const F = 1.6, hF = H - 6 - y0, g = 2 * hF / (F * F); if(t < 11.6 + F){ const u = t - 11.6; return H - .5 * g * u * u; } if(t < 14.4) return lerp(y0 + 6, y0, 1 - Math.pow(1 - (t - 11.6 - F) / 1.2, 2)); return y0; }
     env(){ if(this.inShop && SHOPINT[this.inShop.id]) return SHOPINT[this.inShop.id].env; let z = this.zone || "center"; if(this.mode === "ride"){ const r = this.ride, e = (r.A && r.A.env) || r.a.env; if(e) z = e; } let zz = ZONES[z] || ZONES.center; if(this.mode === "walk" && WALK_FOG[z]) zz = Object.assign({}, zz, {near: WALK_FOG[z][0], far: WALK_FOG[z][1]}); if(this.__seaTint && z !== "dock") zz = this.__seaTint(z, zz, this);
+        const tb = this.tb; if(tb && tb.env0 && this.mode === "ride"){ const k = ease(clamp((this.t - tb.t0 - .4) / 1.6, 0, 1)); if(k < 1) zz = envMix(tb.env0, zz, k); }   // のりば（や 前の 世界）の 明るさから すこしずつ かわる
         const v = this.veil; if(v && v.k > .001) zz = envMix(zz, {fog: v.col, near: 1, far: 26, amb: zz.amb.map((c) => c + (1 - c) * .5), light: zz.light}, v.k);   // 雲の もや（2026-12-24）
         return zz; }   // あるいている ときは エリアごとに きりを つよめて、生けがきの むこうの 高い のりものを かくす（2026-12-19）
-    stageName(){ return stageName(this); }
+    stageName(){ return tunnelCovers(this) ? "tunnel" : stageName(this); }
     parkEnvAt(x, z){ const m = this.mode, zn = this.zone, r = this.ride, sh = this.inShop, vl = this.veil; try{ this.mode = "walk"; this.ride = null; this.inShop = null; this.veil = null; this.zone = zoneAt(x, z); return JSON.parse(JSON.stringify(this.env())); } finally{ this.mode = m; this.zone = zn; this.ride = r; this.inShop = sh; this.veil = vl; } }   // 2026-12-22：その ばしょの 公園の あかるさ（出口列の あかりを なめらかに あわせる ため）
     bgmKey(){ if(this.mode === "ride"){ const r = this.ride; if(r.a && r.a._ext && r.A && r.A.music) return r.A.music.indexOf("score:") === 0 ? r.A.music : "score:" + r.A.music;   /* つづきの 新エリア：その場で 鳴らす 専用の 曲（df-score.js） */ if(r.A && r.A.music === "cheeseseason") return "rand:csn:" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7)));   /* 2026-12-20：きせつの おまつり＝その きせつの 曲（ふゆ＝クリスマス／ドライブの ふゆの 曲）。ほかの のりものと おなじ しくみ */
             if(r.A && (r.A.music === "cheeseq" || r.A.music === "cheesepre" || /^cheeseride\d?$/.test(r.A.music))) return r.A.music; if(r.a && r.a.kind === "queue" && r.a.orig && r.a.orig.id === "cheese") return r.show && (r.autoShow || (r.walk != null && r.t >= r.walk - 2)) ? "cheesepre" : "cheeseq";   /* 2026-12-21：自動は さいしょから いせきの たんけん マーチ（クシコス・ポストは 手動の まちれつだけ） */   /* 2026-12-21：プレーショーの へやから のりこみ・さいしょの チーズまでは オリジナル曲「いせきの たんけん マーチ」（cheesepre） */   /* チーズいせきの キューライン：クシコス・ポストを ループ（2026-12-20） */
@@ -673,7 +681,7 @@ export class Game{
 
     // うごく もの（ゲスト・おばけ・4にん）は 見えている だけでなく ぶつかる（すりぬけ たいさく 2026-12-20）。 dyn() で まいフレーム つくりなおす
     dynPush(x, z){ const S = this.dynSol; if(S && S.length) for(let k = 0; k < 2; k++) for(const s of S){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + .38; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } return [x, z]; }
-    dyn(t){ const D = this.dyn0(t); bridgeDyn(this, D); rideSeat(this, D); parkSeasonDyn(this, D, lakeIn); return D; }
+    dyn(t){ const D = this.dyn0(t); if(tunnelCovers(this)) D.length = 0; bridgeDyn(this, D); rideSeat(this, D); parkSeasonDyn(this, D, lakeIn); return D; }
     dyn0(t){
         if(this.inShop){ const D0 = []; shopDyn(this, D0); return D0; }
         const D = [], R = this.ride, riding = (id) => R && R.a.id === id; const T = this.t; const DS = this.dynSol = [];

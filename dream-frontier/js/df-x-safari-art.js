@@ -140,8 +140,8 @@ export function buildStage(K){
     for(const sd of [-1, 1]) for(let s = BR; s < BE; s += 3) bx(S, s, 4.2 + sd * .85, P.at(s)[1] + .6, .07, .07, 3.1, "#e8d8a8");
     for(const s of [BR - 1, BE + 1]) for(const sd of [-1, 1]) cy_(S, s, 4.2 + sd * .9, 0, .18, .26, P.at(s)[1] + 1.2, "#6a4a2a", 6);
     // ---- いりぐち（ステーション）----
-    { const z = Z.gate; for(const sd of [-1, 1]){ for(let k = 0; k < 6; k++) cy_(S, 6 + k * 6, sd * 4.2, 0, .14, .2, 3.0, "#8a5a2a", 6); }
-        bx(S, 21, 0, 3.0, 8, .3, 40, "#c8503a"); bx(S, 21, 0, 3.3, 8.6, .14, 40, "#fff0c0"); for(let k = 0; k < 8; k++) bx(S, 3 + k * 5, 0, 3.0, 7.8, .5, .4, k % 2 ? "#ffd24a" : "#ff7a5a", undefined, 0, 0);
+    { const z = Z.gate; for(const sd of [-1, 1]){ for(let k = 0; k < 6; k++) cy_(S, 6 + k * 6, sd * 4.2, 0, .14, .2, 3.9, "#8a5a2a", 6); }   /* 屋根は つなぎトンネル（天井は 目の 2m上）より 上 */
+        bx(S, 21, 0, 3.9, 8, .3, 40, "#c8503a"); bx(S, 21, 0, 4.2, 8.6, .14, 40, "#fff0c0"); for(let k = 0; k < 8; k++) bx(S, 3 + k * 5, 0, 3.9, 7.8, .5, .4, k % 2 ? "#ffd24a" : "#ff7a5a", undefined, 0, 0);
         bx(S, 21, 0, .2, 6.2, .2, 40, "#a8a8b8"); for(let k = 0; k < 4; k++){ bx(S, 8 + k * 8, -4.6, 0, 2.2, 1.2, 2.2, "#8a5a2a"); sp_(S, 8 + k * 8, -4.6, 1.5, .8, ["#2f9a46", "#e8584a", "#f4c84a", "#5a9ae8"][k], 1, 8); }
         // もん（おおきな アーチ）
         for(const sd of [-1, 1]){ cy_(S, 2, sd * 4.6, 0, .5, .6, 8.4, "#7a4a22", 8); sp_(S, 2, sd * 4.6, 8.9, .8, "#2f9a46", 1.1, 8); } bx(S, 2, 0, 8.0, 10.2, .9, .9, "#e8c84a"); for(let k = 0; k < 9; k++) sp_(GL, 2, -4 + k, 9.0, .2, HCOL[k % HCOL.length], 1, 5);
