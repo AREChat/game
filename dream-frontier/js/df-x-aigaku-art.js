@@ -40,7 +40,7 @@ const nearScreen = (x, z, r) => { for(const sc of screenList()){ const ex = Math
 let MFL = null;
 export function memoryFrames(){   // ミライとの おわかれの ろうかに ならぶ「おもいでの しゃしん」（あかりが ゆっくり きえていく）。 みちから 10m 以上 はなす
     if(MFL) return MFL;
-    const z = plan().S0("farewell"), a = z.sH - 4, imgs = ["ag_s01", "ag_04", "ag_s10", "ag_06", "ag_s11", "ag_s15", "ag_s16", "ag_s14", "ag_s18", "ag_11", "ag_s07", "ag_t0"], out = []; let k = 0;
+    const z = plan().S0("farewell"), a = z.sH - 4, imgs = ["ag_s01", "ag_04", "ag_s10", "ag_06", "ag_s11", "ag_s15", "ag_s16", "ag_s14", "ag_s18", "ag_11", "ag_s07", "ag_t0b"], out = []; let k = 0;
     for(let i = 0; i < 6; i++) for(const sd of [-1, 1]){
         const s = a + i * 6.4 + (sd > 0 ? 3.2 : 0), p = pos(s, sd * 10.6), c = pos(s, 0), nx0 = c.x - p.x, nz0 = c.z - p.z, L = Math.hypot(nx0, nz0) || 1, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), ca = Math.cos(.95), sa = Math.sin(.95);
         const nx = nx0 / L * ca - fx * sa, nz = nz0 / L * ca - fz * sa;   // 正面は みちの ほうへ、すこし「おきゃくさんが きた ほう」へ むける
