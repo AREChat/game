@@ -416,8 +416,8 @@ export function buildWorld(){
     // 前を走る ほかの おきゃくさんの のりもの（df-ahead.js）：3いろ
     for(let i = 0; i < 3; i++){ const c = ["#ff6a8a", "#4aa8ff", "#ffc84a"][i], m = model("ahcar" + i); box(m.prims, 0, 0, 0, 1.7, .34, 3.1, "#3a3f5c"); box(m.prims, 0, .34, 0, 1.8, .42, 3.0, c); box(m.prims, 0, .76, -1.5, 1.8, .6, .18, c); box(m.prims, 0, .76, 1.45, 1.6, .22, .2, "#fff6e0"); box(m.prims, -.97, .76, 0, .1, .22, 2.8, "#fff6e0"); box(m.prims, .97, .76, 0, .1, .22, 2.8, "#fff6e0"); box(m.prims, -.9, .5, -1.0, .2, .5, .2, "#c8c8d8"); box(m.prims, .9, .5, -1.0, .2, .5, .2, "#c8c8d8"); sph(m.prims, 0, .5, 1.62, .13, "#ffe27a", 1, 6); }
     // ナビ（ふわふわ ほし）
-    const P2 = (P, x, y, z, a) => P.push({t: "c", x, y, z, rt: 0, rb: .07, h: .3, seg: 4, c: "#ff8ac0", rz: 1.5708, ry: -a});
-    { const n = model("navi"); sph(n.prims, 0, 0, 0, .2, "#ffd24a", 1, 8); for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283; P2(n.prims, Math.cos(a) * .3, -.04, Math.sin(a) * .3, a); } }
+    // 道案内の星：たてに 立った 5つの とがりの 星。 2026-12-26：まえの 形（黄色い 玉の まわりに 桃色の 小さな はね 6つ）は とぶ いきものの ように 見えた ので 作り直した
+    { const n = model("navi"); sph(n.prims, 0, 0, 0, .14, "#ffd24a", 1, 10); for(let i = 0; i < 5; i++){ const a = i / 5 * 6.2832; n.prims.push({t: "c", x: Math.sin(a) * .08, y: Math.cos(a) * .08, z: 0, rt: 0, rb: .11, h: .3, seg: 4, c: "#ffd24a", rz: -a}); } sph(n.prims, 0, 0, 0, .09, "#fff3b0", 1.7, 8); }
     // パレード・フロート
     for(let i = 0; i < 5; i++){ const m = model("float" + i); const col = ["#ff6a8a", "#ffd24a", "#5ac8ff", "#9a7ae8", "#6ad89a"][i]; box(m.prims, 0, .5, 0, 3, 1, 5.4, col); box(m.prims, 0, 1.5, -1.2, 2.4, 1.4, 2, "#ffffff"); sph(m.prims, 0, 3.4, -1, 1.1, col); cyl(m.prims, 0, 1.5, 1.2, 0, .9, 2.2, col, 6); for(const [x, z] of [[-1.5, -2], [1.5, -2], [-1.5, 2], [1.5, 2]]) cyl(m.prims, x, 0, z, .5, .5, .4, "#3a3a4a", 8); for(let k = 0; k < 4; k++) sph(m.prims, ((k % 2) * 2 - 1) * 1.4, 1.6 + (k >> 1) * 1.2, 2.4, .26, "#fff0a0"); }
     // きらきら スプライト用の ほか
