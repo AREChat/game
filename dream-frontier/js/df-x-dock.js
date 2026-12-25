@@ -315,16 +315,10 @@ function wheelUpdate(g, R, a, dt, inp){
         if(R.u >= 2.6){ R.ph = "fly"; R.u = 0; R.t = 0; R.preshow = false; R.tf = 0; R.boarded = true; g.sfx("start"); g.ui.toast("観覧車が回り始めます。てっぺんを目指します", 2400); }
         return;
     }
-    if(R.ph === "fly"){
-        R.tf += dt; const top = R.A0 + PI, done = wheelSpin(R, dt, top);
-        R.air = clamp((R.ang - R.A0) / (PI * .6), 0, 1); R.frac = (R.ang - R.A0) / TAU;
-        if(top - R.ang < R.om * 3.2){ veilTo(g, 1, .34); if(!R.said.cloud){ R.said.cloud = 1; g.ui.toast("てっぺんで、ゴンドラがふわりと雲の中へ…", 2800); } }
-        if(done && g.veil && g.veil.k > .97){ R.ph = "ext"; g.endRide(true); }
-        return;
-    }
-    if(R.ph === "back"){
+    if(R.ph === "fly" || R.ph === "back"){   // 観覧車は ぐるっと 1周だけ（2026-12-25：つづきの「月の村」は なし）。back＝とちゅうで「おりる」を えらんだ とき（少し 急ぐ）
         R.tf += dt; const bottom = R.A0 + TAU, done = wheelSpin(R, dt, bottom);
-        R.air = clamp((bottom - R.ang) / (PI * .6), 0, 1); R.frac = (R.ang - R.A0) / TAU;
+        R.air = clamp(Math.min(R.ang - R.A0, bottom - R.ang) / (PI * .6), 0, 1); R.frac = (R.ang - R.A0) / TAU;
+        if(R.ph === "fly" && !R.said.top && R.ang - R.A0 > PI * .85){ R.said.top = 1; g.ui.toast("てっぺんです！ パークぜんたいが 見わたせるよ", 2800); }
         if(done){ R.ph = "open"; R.u = 0; g.sfx("clack"); }
         return;
     }
@@ -347,19 +341,19 @@ function wheelLeave(g, R){
         else if(R.ph === "in"){ R.ph = "leave"; R.hold = true; R.w = R.w.back(R.s, tail); R.s = 0; R.v = 0; }
         else { R.ph = "open"; R.u = 0; R.door = 0; }
         g.ui.toast("ゴンドラから戻ります", 2200); return; }
-    if(R.ph === "fly"){ R.quit = true; R.ph = "back"; veilTo(g, 0, .5); g.ui.toast("少し急いで下まで回ります", 2400); return; }
+    if(R.ph === "fly"){ R.quit = true; R.ph = "back"; g.ui.toast("少し急いで下まで回ります", 2400); return; }
     if(R.ph === "back"){ R.quit = true; return; }
     if(R.ph === "open" || R.ph === "off"){ R.quit = true; R.skip = true; }
 }
 function wheelLeft(g, R){
-    const ext = rideTotal(R.a.ext), half = PI / R.om + 2.4, off = walker(wheelOffPts()).total / 2.4, ride = 2.6 + half + ext + half + 1.6 + off, board = 3.0 + 1.8;
+    const full = TAU / R.om + 2.4, off = walker(wheelOffPts()).total / 2.4, ride = 2.6 + full + 1.6 + off, board = 3.0 + 1.8;
     switch(R.ph){
         case "walkOn": return walkTime(R) + Math.max(0, R.secs - R.wt - walkTime(R)) + board + ride;
         case "wait": return Math.max(0, R.secs - R.wt) + board + ride;
         case "stop": return (R.stop.D - R.stop.u) + 1.8 + ride;
         case "in": return (R.w.total - R.s) / 1.6 + ride;
         case "depart": return ride - R.u;
-        case "fly": return Math.max(0, half - R.tf) + ext + half + 1.6 + off;
+        case "fly": return Math.max(0, full - R.tf) + 1.6 + off;
         case "back": return Math.max(0, R.A0 + TAU - R.ang) / R.om + 1.6 + off;
         case "open": return 1.6 - R.u + off;
         case "off": case "leave": return walkTime(R);

@@ -6,7 +6,6 @@ import {buildSweets, buildAurora, buildTerminals, dynSweets, dynAurora, genTarge
 import {buildExtra} from "./df-extra.js";
 import {buildSaturn, dynSaturn} from "./df-stages3.js";
 import {buildAurora2, dynAurora2} from "./df-stages4.js";
-import {buildWheelx, dynWheelx} from "./df-stages5.js";
 import {buildSkyx, dynSkyx} from "./df-stages6.js";
 import {buildKaleido, dynKaleido} from "./df-stages8.js";
 import {buildKagee, dynKagee} from "./df-stages9.js";
@@ -160,7 +159,7 @@ export function buildStages(h){
         const m = model("doll" + i), P = m.prims; cyl(P, 0, .4, 0, .38, .55, 1.0, c, 8); sph(P, 0, 1.75, 0, .42, "#ffe0c4", 1, 8); cyl(P, 0, 2.05, 0, .2, .46, .42, ["#ffffff", "#ffd24a", "#ff6a8a"][i % 3], 8);
         box(P, -.62, 1.0, 0, .16, .7, .16, c, 0, 0, .7); box(P, .62, 1.0, 0, .16, .7, .16, c, 0, 0, -.7); sph(P, -.14, 1.8, .36, .06, "#2a2a40"); sph(P, .14, 1.8, .36, .06, "#2a2a40");
     });
-    const K = {mk, near, bbox, rnd, h, ST, buildRails, station}; buildSweets(K); buildAurora(K); buildAurora2(K); buildSaturn(K); buildWheelx(K); buildSkyx(K); buildKaleido(K); buildKagee(K); buildWshow(K); buildMigra(K); buildRewind(K); buildKujira(K); buildZeroG(K); buildKoubou(K); buildNeon(K); buildKawa(K); ST_AZ.moon = AU_END_YAW(); buildTerminals(h); buildExtra(K);
+    const K = {mk, near, bbox, rnd, h, ST, buildRails, station}; buildSweets(K); buildAurora(K); buildAurora2(K); buildSaturn(K); buildSkyx(K); buildKaleido(K); buildKagee(K); buildWshow(K); buildMigra(K); buildRewind(K); buildKujira(K); buildZeroG(K); buildKoubou(K); buildNeon(K); buildKawa(K); ST_AZ.moon = AU_END_YAW(); buildTerminals(h); buildExtra(K);
 }
 const AU_END_YAW = () => AU_TR.end.yaw * Math.PI / 180;
 
@@ -173,7 +172,6 @@ export function stageDyn(g, D){
     else if(id === "aurora") dynAurora(g, D, R, T);
     else if(id === "saturn") dynSaturn(g, D, R, T);
     else if(id === "aurora2") dynAurora2(g, D, R, T);
-    else if(id === "wheelx") dynWheelx(g, D, R, T);
     else if(id === "skyx") dynSkyx(g, D, R, T);
     else if(id === "kaleido") dynKaleido(g, D, R, T);
     else if(id === "kagee") dynKagee(g, D, R, T);

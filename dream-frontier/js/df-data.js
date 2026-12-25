@@ -19,7 +19,6 @@ export const ZONES = {
     sweets: {fog: [1, .8, .92], near: 70, far: 300, amb: [.8, .68, .76], light: [.3, .9, .5]},
     aurora: {fog: [.2, .26, .5], near: 80, far: 380, amb: [.55, .6, .78], light: [.3, .8, .4]},
     aurora2: {fog: [.014, .028, .09], near: 120, far: 520, amb: [.5, .56, .84], light: [.3, .8, .4]},
-    wheelx: {fog: [.05, .055, .2], near: 260, far: 1150, amb: [.78, .78, .95], light: [.4, .85, .3]},   // ムーンホイール つづき「月の ウサギの 村」：しずかな 夜の 雲の うえ。月が 大きい   // 第2幕「オーロラの 谷」：もっと ふかい 夜（水晶や カーテンが 浮かびあがる）
     skyx: {fog: [.52, .76, 1], near: 320, far: 1500, amb: [.9, .9, .92], light: [.35, .85, .3]},   // スカイ・ライナー つづき「虹の 鍵盤の 橋」：明るい 青空と 雲の 海
     rewind: {fog: [.36, .24, .50], near: 55, far: 230, amb: [.90, .84, .96], light: [.3, .8, -.45]},   // やりすぎ つづき「さかさまの 一日」
     kujira: {fog: [.07, .12, .30], near: 70, far: 420, amb: [.74, .82, 1.0], light: [.3, .8, -.45]},   // ムーンシップ つづき「光の くじら」
@@ -139,7 +138,7 @@ export const ATTRACTIONS = [
 // ============ 新アトラクション3つ（すべて オリジナル）============
 // ステージ（とおくの ばしょに つくった 専用の せかい）。のっている あいだだけ 見える
 export const STAGES = {
-    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, koubou: {at: [2600, -2600]}, neon: {at: [-2600, -1300]}, kawa: {at: [3900, -1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, wheelx: {at: [1300, 1300]}, skyx: {at: [0, 2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
+    rewind: {at: [2600, -1300]}, kujira: {at: [2600, 1300]}, zerog: {at: [-2600, 1300]}, koubou: {at: [2600, -2600]}, neon: {at: [-2600, -1300]}, kawa: {at: [3900, -1300]}, mars: {at: [1200, 0]}, jupiter: {at: [-1200, 0]}, sweets: {at: [0, 1300]}, aurora: {at: [0, -1300]}, saturn: {at: [-1300, 1300]}, aurora2: {at: [-1300, -1300]}, skyx: {at: [0, 2600]}, kaleido: {at: [-1300, -2600]}, kagee: {at: [2600, 0]}, wshow: {at: [-2600, 0]}, migra: {at: [2600, -2600]},
     loop: {at: [1300, -1300]}, cheese: {at: [-2600, 0]}, qline: {at: [2600, 0]}, splash: {at: [0, -2600]}, safari: {at: [2600, 2600]}, yarisugi: {at: [-2600, 2600]}, aigaku: {at: [-2600, -2600]}, meiji: {at: [-6500, 0]}, kiki: {at: [-6500, 3200]}, shoku: {at: [-6500, 6400]}, devil: {at: [-6500, 9600]}
 };
 
@@ -203,12 +202,6 @@ export const AU2_TR = buildTrack({x: STAGES.aurora2.at[0], z: STAGES.aurora2.at[
 AU2_TR.banked = true;
 export const AU2_SIM = (L) => ({s0: 0, hold0: 5, endHold: 3, keys: [[0, 2.5], [25, 5], [100, 14], [160, 22], [300, 26], [560, 26], [795, 24], [900, 18], [1100, 17], [1335, 17], [1450, 20], [1700, 24], [2000, 22], [2115, 20], [2250, 17], [2500, 18], [2635, 17], [2800, 22], [3000, 19]]
     .map((q) => [q[0], q[0] < 30 ? q[1] : q[1] * 1.12]).filter((q) => q[0] < L - 170).concat([[L - 150, 20], [L - 90, 12], [L - 45, 6], [L - 12, 2.2], [L, .4]])});
-
-// ---- ムーンホイール つづき「月の ウサギの 村」（2026-12-23）：ゴンドラが ふわっと 浮かんで 雲の 海を こえ、月の ウサギの 村を ゆっくり めぐる（約3ぷん）----
-const WX_H = [{len: 16, mark: "start"}, {len: 200, mark: "cloud"}, {len: 120, turn: -30, mark: "moon"}, {len: 56, turn: 18, mark: "gate"}, {len: 62, mark: "street"}, {len: 62, turn: -70, mark: "plaza"}, {len: 56, turn: 70, mark: "lane"}, {len: 44, mark: "pier"}, {len: 34, mark: "end"}];
-const WX_V = [[0, 2, 0], [16, 2, 0], [60, 14, 18], [130, 40, 20], [216, 66, 12], [310, 86, 9], [352, 89.3, 0], [616, 89.3, 0], [650, 96, 16]];
-export const WX_TR = buildTrack({x: STAGES.wheelx.at[0], z: STAGES.wheelx.at[1], yaw: 0}, WX_H, WX_V);
-export const WX_SIM = (L) => { const M = WX_TR.marks; return {s0: 0, hold0: 6, endHold: 3, keys: [[0, 2], [M.cloud - 4, 5.4], [M.moon - 10, 5.4], [M.moon + 30, 7.5], [M.gate - 20, 7.5], [M.gate + 10, 3.6], [M.street, 3.2], [M.plaza + 62, 3.2], [M.lane + 56, 2.6], [M.pier, 2.6], [M.pier + 20, 1.8], [M.pier + 44, 1.3], [M.end, 3], [L - 14, 3], [L - 3, 1.2], [L, .4]]}; };
 
 export const NEW_ATTRACTIONS = [
     {id: "worldjet", n: "ジェット・ワールドツアー", area: "center", kind: "coaster", env: "mars", eye: 1.1, coin: 25,
@@ -339,15 +332,6 @@ const EXT = {
                 {at: "office", dt: 4, text: "舞いちった 書類が、ぴったり 机の 上に 重なった！"}, {at: "gale", dt: 4, text: "葉っぱは 枝へ、ぼうしは 頭へ。 雪も 空へ 帰るよ。"},
                 {at: "meal", dt: 4, text: "朝ごはんが お皿へ ぴょんと もどってきた。"}, {at: "bed", dt: 4, text: "朝の 部屋。 熱の 目もりが どんどん 下がっていく…元気に なったね！"},
                 {at: "end", dt: 4, text: "そして もう一度…「誕生日、おめでとう！」"}, {m: "stop", dt: 0, text: "さいあくで 最高の 一日を、もう一度 ありがとう！"}]}]},
-    wheel: {bridge: "あれ…？ ゴンドラが ふわっと 浮かんだよ。 月の 光が 呼んでいるみたい。", eye: 1.25, vehicle: "deck", back: true, cloud: true,
-        acts: [{id: "wheelx", stage: "wheelx", env: "wheelx", music: "wheelx", track: WX_TR, simType: "scripted", sim: WX_SIM, label: "つづき：月の ウサギの 村", turntable: false, rails: false,
-            events: [{m: "dispatch", dt: 5.2, text: "雲の 中を のぼっていくよ。 ひんやり、 やわらかい 白い 世界。"}, {at: "cloud", dt: 190, text: "雲の 海を ぬけた！ 見て、 大きな 大きな 月。"},
-                {at: "moon", dt: 20, text: "雲の 海は どこまでも ひろがっているね。 ぷかぷか 浮かぶ 小さな 島も 見えるよ。"}, {at: "gate", dt: 24, text: "あれが 月の ウサギの 村の 門。 光の 輪が ゆれているね。"},
-                {at: "street", dt: 4, text: "ウサギたちが 手を ふって 迎えてくれてる。 「こんばんは！」"}, {at: "plaza", dt: 4, text: "村の まん中で おもちつき！ ぺったん、 ぺったん。"},
-                {at: "plaza", dt: 26, text: "子どものウサギが ぴょんぴょん まわっているよ。"}, {at: "plaza", dt: 48, text: "大きな 月の 木には 金色の 実が いっぱい。 だんごの 屋台も あるよ。"},
-                {at: "lane", dt: 10, text: "ランタンを 持って お散歩している 子も いるね。"},
-                {at: "pier", dt: 6, text: "村長さん：「よく 来たね、 地球の 子。」"}, {at: "pier", dt: 26, text: "遠くに 青い 星が 見えるね。 あれが 地球。 あの 光の 中に ムーンホイールが あるんだよ。"},
-                {at: "end", dt: 3, text: "村長さん：「また おいで。 ゆっくり おやすみ。」"}, {m: "stop", dt: 0, text: "ゴンドラが そっと 帰っていくよ。 ウサギの 村の 子守うた…。"}]}]},
     sky: {bridge: "レールの 先に 虹が かかった！ そのまま 空の 上へ 進むよ。", eye: 1.4,
         acts: [{id: "skyx", stage: "skyx", env: "skyx", music: "skyx", track: SK_TR, simType: "scripted", sim: SK_SIM, label: "つづき：虹の 鍵盤の 橋", turntable: false, rails: false,
             events: [{m: "dispatch", dt: 4.5, text: "雲の 上へ ふわり。 青い 空が どこまでも 広がっているよ。"}, {at: "keys", dt: 8, text: "虹色の 鍵盤の 橋だ！ 通ると 一枚ずつ 音が 鳴るよ。"},
