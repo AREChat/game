@@ -299,3 +299,4 @@ body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
 
 /* ===== コスモの「⏩ とばす」が、よこ向きの「▶ 自動」「E」ボタンに かさならない ように（2026-12-25 その2） ===== */
 @media(orientation:landscape) and (max-height:520px){.dfskip{bottom:auto!important;top:136px}}
+@media(orientation:portrait){.dfskip{bottom:max(calc(18vh + 8px),128px)!important}}  /* 2026-12-25：小さい たて画面で「とばす」が 右下の「E」に すこし かさなって いた */
