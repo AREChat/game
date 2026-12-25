@@ -89,25 +89,25 @@ export const STAGES = [
 ];
 // てき：shape＝3Dの かたち、ぜんぶ やさしい かお（虫や 気持ち悪い ものは 出ません）
 export const ENEMIES = {
-  pururu: {n: ["ぷるる", "Puru∙ru", "噗噜噜", "푸루루"], shape: "blob", c: 0x7ad7ff, hp: 30, atk: 8, def: 3, spd: 6, exp: 8, gold: 6},
-  kokoro: {n: ["ころりん", "Cororin", "咕噜噜", "콜로린"], shape: "orb", c: 0xffa8c8, hp: 36, atk: 9, def: 4, spd: 8, exp: 10, gold: 7},
+  pururu: {n: ["ぷるる", "Puru∙ru", "噗噜噜", "푸루루"], shape: "blob", deco: "sprout", c: 0x7ad7ff, hp: 30, atk: 8, def: 3, spd: 6, exp: 8, gold: 6},
+  kokoro: {n: ["ころりん", "Cororin", "咕噜噜", "콜로린"], shape: "orb", deco: "ears", c: 0xffa8c8, hp: 36, atk: 9, def: 4, spd: 8, exp: 10, gold: 7},
   kinoko: {n: ["きのこ もどき", "Shroomie", "蘑菇仔", "버섯돌이"], shape: "mushroom", c: 0xff8a6e, hp: 52, atk: 12, def: 6, spd: 5, exp: 14, gold: 10},
   fuwari: {n: ["ふわり", "Fuwari", "飘飘", "후와리"], shape: "cloud", c: 0xf4f4ff, hp: 44, atk: 11, def: 4, spd: 11, exp: 14, gold: 9},
   pengu: {n: ["ペンぼう", "Pengy", "企鹅仔", "펭이"], shape: "penguin", c: 0x3c4a78, hp: 58, atk: 13, def: 8, spd: 8, exp: 20, gold: 14},
-  bubble: {n: ["あわあわ", "Bubbly", "泡泡", "뽀글이"], shape: "blob", c: 0xb8f0ff, hp: 52, atk: 14, def: 5, spd: 12, exp: 20, gold: 13},
+  bubble: {n: ["あわあわ", "Bubbly", "泡泡", "뽀글이"], shape: "blob", deco: "bubbles", c: 0xb8f0ff, hp: 52, atk: 14, def: 5, spd: 12, exp: 20, gold: 13},
   iwagoro: {n: ["いわごろう", "Rockoro", "岩岩哥", "바위돌이"], shape: "rock", c: 0xa89a88, hp: 110, atk: 20, def: 14, spd: 3, exp: 32, gold: 22},
   robo: {n: ["ガラクタ ロボ", "Junk Bot", "废料机器人", "고철 로봇"], shape: "cube", c: 0x9aa8b8, hp: 92, atk: 22, def: 11, spd: 9, exp: 34, gold: 24},
-  yukidama: {n: ["ゆきだま", "Snowball", "雪球", "눈덩이"], shape: "orb", c: 0xeaf6ff, hp: 104, atk: 24, def: 10, spd: 10, exp: 38, gold: 26},
+  yukidama: {n: ["ゆきだま", "Snowball", "雪球", "눈덩이"], shape: "orb", deco: "winter", c: 0xeaf6ff, hp: 104, atk: 24, def: 10, spd: 10, exp: 38, gold: 26},
   kage: {n: ["かげぼうし", "Shadowy", "影子", "그림자"], shape: "ghost", c: 0x5a5280, hp: 120, atk: 28, def: 12, spd: 14, exp: 48, gold: 32},
   hoshi: {n: ["おほしさま", "Stary", "小星星", "별님"], shape: "star", c: 0xffe27a, hp: 136, atk: 30, def: 14, spd: 13, exp: 56, gold: 36},
   dorako: {n: ["ドラこ", "Little Drake", "小龙", "아기 용"], shape: "dragon", c: 0xff7a9a, hp: 170, atk: 36, def: 18, spd: 11, exp: 72, gold: 48},
-  boss_pudd: {n: ["おおぷるる", "Great Pururu", "大噗噜噜", "큰 푸루루"], shape: "blob", c: 0x4aa8ff, hp: 150, atk: 12, def: 6, spd: 7, exp: 70, gold: 60, boss: 1, s: 1.9},
+  boss_pudd: {n: ["おおぷるる", "Great Pururu", "大噗噜噜", "큰 푸루루"], shape: "blob", deco: "crown", c: 0x4aa8ff, hp: 150, atk: 12, def: 6, spd: 7, exp: 70, gold: 60, boss: 1, s: 1.9},
   boss_kinoko: {n: ["きのこ だいおう", "Shroom King", "蘑菇大王", "버섯 대왕"], shape: "mushroom", c: 0xe85a4a, hp: 330, atk: 20, def: 10, spd: 7, exp: 120, gold: 100, boss: 1, s: 1.9},
   boss_pengu: {n: ["ビーチの ぬし", "Beach Boss", "海滩之主", "해변의 주인"], shape: "penguin", c: 0x2a8ad8, hp: 520, atk: 27, def: 14, spd: 8, exp: 190, gold: 150, boss: 1, s: 1.9},
   boss_iwa: {n: ["いわやまの ぬし", "Hill Giant", "岩山之主", "바위산의 주인"], shape: "rock", c: 0x86786a, hp: 780, atk: 35, def: 22, spd: 5, exp: 280, gold: 210, boss: 1, s: 2.2},
-  boss_yuki: {n: ["ゆきの おうさま", "Snow King", "雪之王", "눈의 왕"], shape: "orb", c: 0xbfe6ff, hp: 1000, atk: 42, def: 20, spd: 10, exp: 380, gold: 280, boss: 1, s: 2.2},
+  boss_yuki: {n: ["ゆきの おうさま", "Snow King", "雪之王", "눈의 왕"], shape: "orb", deco: "snowking", c: 0xbfe6ff, hp: 1000, atk: 42, def: 20, spd: 10, exp: 380, gold: 280, boss: 1, s: 2.2},
   boss_robo: {n: ["ビッグ ロボ", "Big Bot", "巨型机器人", "빅 로봇"], shape: "cube", c: 0x7d8aa0, hp: 1350, atk: 50, def: 28, spd: 11, exp: 520, gold: 380, boss: 1, s: 2.2},
-  boss_tsuki: {n: ["おつきさま", "Lady Moon", "月亮姬", "달님"], shape: "star", c: 0xfff0b0, hp: 1700, atk: 58, def: 30, spd: 14, exp: 700, gold: 520, boss: 1, s: 2.2},
+  boss_tsuki: {n: ["おつきさま", "Lady Moon", "月亮姬", "달님"], shape: "moon", c: 0xfff0b0, hp: 1700, atk: 58, def: 30, spd: 14, exp: 700, gold: 520, boss: 1, s: 2.2},
   boss_noise: {n: ["ノイズ キング", "Noise King", "噪音王", "노이즈 킹"], shape: "king", c: 0x8a3cff, hp: 2600, atk: 72, def: 36, spd: 15, exp: 1500, gold: 1000, boss: 1, s: 2.5}
 };
 export const HAIRS = 8, EYES = 5, SKINS = ["#ffe2c8", "#f7cba5", "#e8b184", "#c98e62", "#9a6a46", "#ffd9d4"];
