@@ -93,6 +93,11 @@ html,body{font-family:"Cinzel","Noto Serif JP",serif;color:#fff7e4;text-shadow:0
 #loading #loadMsg{margin-top:auto}
 #loading p{background:rgba(23,30,57,.62);color:#fff3d8;border-radius:12px;padding:4px 14px;text-shadow:none;text-align:center}
 #loading p:empty{display:none}
+/* タイトル画面の 重なり直し（2026-12-25）：右上の「🔄 更新」が 題名の字に、下の ボタン（オフライン準備・ホームへ）が 注意書きに かさなっていた。 題名は ボタンの下から、下は ボタンの ぶんを あける。せまい画面でも 題名を 1行に */
+#loading{padding-bottom:max(6vh,46px)}
+#loading h1{font-size:clamp(22px,8vw,60px);margin-top:max(0px,calc(40px - 8vh))}
+body:has(#loading:not(.off)) #arePwaUpdBtn{top:max(4px,env(safe-area-inset-top))}
+@media (max-width:360px){#loading{padding-bottom:max(6vh,88px)}}
 #startBtn{font-family:"Cinzel","Noto Serif JP",serif;color:#2c2635;background:linear-gradient(180deg,#f8e8bc,#c9a665);border:1px solid #fff0c8;box-shadow:0 .8em 1.8em rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.75)}
 .tb{font-family:"Cinzel","Noto Serif JP",serif;background:linear-gradient(145deg,rgba(61,75,112,.92),rgba(22,32,57,.96));border-color:rgba(238,214,155,.88);box-shadow:0 .6em 1.2em rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.24)}
 .soundSliders{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding:12px;border:1px solid rgba(238,214,155,.38);border-radius:14px;background:rgba(4,10,24,.28)}
