@@ -718,7 +718,7 @@ export class Game{
         rideSideDyn(this, D);
         // 前を走る ほかの おきゃくさん（まち時間 5ふん いじょう。2026-12-10。かんらんしゃ・コスモ・タワーは のぞく）
         if(R && this.mode === "ride"){
-            if(R.a.kind === "track" && this.paths[R.a.id] && !R.preshow){ const pa = this.paths[R.a.id]; aheadDyn(this, R, D, (off) => pathPose(pa, R.s + off, 1)); }
+            if(R.a.kind === "track" && this.paths[R.a.id] && !R.preshow && !R.xm){ const pa = this.paths[R.a.id]; aheadDyn(this, R, D, (off) => pathPose(pa, R.s + off, 1)); }   // 2026-12-25：船・ゴーストは R.s で うごかない（止まった 車を すりぬけて いた）
             else if(R.a.kind === "coaster" && R.D && R.S){ const ss = R.S.s; if(R._ps !== undefined && Math.abs(ss - R._ps) > 1e-4) R._pd = ss > R._ps ? 1 : -1; R._ps = ss; const d2 = R._pd || 1, pa = R.D.path; aheadDyn(this, R, D, (off) => pathPose(pa, ss + off * d2, d2)); }
         }
         // のりばに とまっている のりもの

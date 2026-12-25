@@ -268,9 +268,9 @@ export const MG_SIM = (L) => { const M = MG_TR.marks; return {s0: 0, hold0: 5, e
 const RW_H = [{len: 44, mark: "start"}, {len: 70, turn: -10, mark: "party"}, {len: 68, turn: 18, mark: "storm"}, {len: 68, turn: -20, mark: "bath"}, {len: 66, turn: 16, mark: "dash"}, {len: 68, turn: -14, mark: "cake"}, {len: 82, turn: 6, mark: "riddle"}, {len: 68, turn: -18, mark: "office"}, {len: 68, turn: 20, mark: "gale"}, {len: 66, turn: -16, mark: "meal"}, {len: 72, turn: 14, mark: "bed"}, {len: 70, turn: -6, mark: "end"}, {len: 10, mark: "stopx"}];
 export const RW_TR = buildTrack({x: STAGES.rewind.at[0], z: STAGES.rewind.at[1], yaw: 0}, RW_H, [[0, 0, 0], [820, 0, 0]]);
 export const RW_SIM = (L) => { const M = RW_TR.marks; return {s0: 0, hold0: 5, endHold: 10, keys: [[0, 2], [M.party, 4.2], [M.riddle, 4.8], [M.office, 4.2], [M.end, 3.6], [L - 24, 2.6], [L - 5, 1], [L, .4]]}; };
-const KJ_H = [{len: 30, mark: "start"}, {len: 60, turn: -10, mark: "shade"}, {len: 90, turn: 18, mark: "calf"}, {len: 90, turn: -16, mark: "side"}, {len: 90, turn: 8, mark: "over"}, {len: 100, turn: -14, mark: "spout"}, {len: 100, turn: 16, mark: "song"}, {len: 80, turn: -6, mark: "dawn"}, {len: 10, mark: "end"}];   // 2026-12-24：227秒 → 約120秒（指示）
+const KJ_H = [{len: 30, mark: "start"}, {len: 60, turn: -10, mark: "shade"}, {len: 90, turn: 18, mark: "calf"}, {len: 90, turn: -16, mark: "side"}, {len: 90, turn: 8, mark: "over"}, {len: 100, turn: -14, mark: "spout"}, {len: 100, turn: 16, mark: "song"}, {len: 80, turn: -6, mark: "dawn"}, {len: 10, mark: "end"}];   // 2026-12-24：227秒 → 約120秒（指示）→ 2026-12-25：90秒（指示）
 export const KJ_TR = buildTrack({x: STAGES.kujira.at[0], z: STAGES.kujira.at[1], yaw: 0}, KJ_H, [[0, 0, 0], [830, 0, 0]]);
-export const KJ_SIM = (L) => { const M = KJ_TR.marks; return {s0: 0, hold0: 3, endHold: 9, keys: [[0, 3.2], [M.shade, 6.6], [M.calf, 7.2], [M.side, 7], [M.over, 7], [M.spout, 7.4], [M.song, 7], [M.dawn, 6.4], [L - 16, 4], [L - 5, 1.8], [L, .7]]}; };
+export const KJ_SIM = (L) => { const M = KJ_TR.marks; return {s0: 0, hold0: 3, endHold: 7, keys: [[0, 4.23], [M.shade, 8.73], [M.calf, 9.53], [M.side, 9.26], [M.over, 9.26], [M.spout, 9.79], [M.song, 9.26], [M.dawn, 8.47], [L - 16, 5.29], [L - 5, 2.38], [L, .7]]}; };
 const G0_H = [{len: 56, mark: "start"}, {len: 92, turn: -8, mark: "kitchen"}, {len: 92, turn: 14, mark: "laundry"}, {len: 92, turn: -14, mark: "gym"}, {len: 92, turn: 10, mark: "garden"}, {len: 92, turn: -10, mark: "sleep"}, {len: 96, turn: 8, mark: "grav"}, {len: 10, mark: "end"}];
 export const G0_TR = buildTrack({x: STAGES.zerog.at[0], z: STAGES.zerog.at[1], yaw: 0}, G0_H, [[0, 0, 0], [622, 0, 0]]);
 export const G0_SIM = (L) => { const M = G0_TR.marks; return {s0: 0, hold0: 5, endHold: 11, keys: [[0, 2], [M.kitchen, 3.4], [M.laundry, 3.5], [M.gym, 3.6], [M.garden, 3.4], [M.sleep, 3.3], [M.grav, 3.0], [L - 24, 2.4], [L - 5, 1], [L, .4]]}; };
@@ -318,7 +318,7 @@ const EXT = {
                 {at: "grav", dt: 58, text: "ドスコ：「待て、今 押すな！」 ポチッ。 ドサドサドサーッ！"}, {m: "stop", dt: 0, text: "ポンコ：「…またの ご利用を お待ちしております～。」 ドスコ：「先に 起きろ。」"}]}]},
     ship: {bridge: "星の海の ずっと 奥から、ふしぎな 歌が きこえてくるよ…。", eye: 1.55, vehicle: "deck", back: true, cloud: true,
         acts: [{id: "kujira", stage: "kujira", env: "kujira", music: "kujira", track: KJ_TR, simType: "scripted", sim: KJ_SIM, label: "つづき：光の くじら", turntable: false, rails: false,
-            events: [{m: "dispatch", dt: 5.2, text: "ともしびの 水路を、ゆっくり すすんでいくよ。 しずかな 夜の 海。"},
+            events: [{m: "dispatch", dt: 1, text: "ともしびの 水路を、ゆっくり すすんでいくよ。 しずかな 夜の 海。"},
                 {at: "shade", dt: 4, text: "水の下に 大きな 光の 影…。 いっしょに 泳いでいるみたい。"}, {at: "calf", dt: 0, text: "子くじらが ジャンプ！ 光の しぶきが きれいだね。"},
                 {at: "side", dt: 6, text: "大きな くじらが うかびあがったよ。 船の となりを 泳いでいる！"}, {at: "over", dt: 2, text: "くじらが 船の 上を こえていく…！ 見上げて！"},
                 {at: "spout", dt: 2, text: "くじらたちの 潮ふき。 光の 雨が ふってくるよ。"}, {at: "song", dt: 2, text: "親子の くじらの 歌。 水の上に 光の 輪が ひろがっていく。"},

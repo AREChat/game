@@ -41,9 +41,10 @@ export function buildKujira(K){
     // 天の川（ななめに ひかる 星の 帯）
     for(let i = 0; i < 650; i++){ const u = rnd(), w = (rnd() - .5) * (.5 + rnd()), p = at(u * (T + 300) - 80, -150 + u * 120 + w * 50); SPH(GL, p.x, 34 + u * 46 + w * 14, p.z, .07 + rnd() * .12, ["#b8c8ff", "#e8e0ff", "#c8f0ff", "#ffffff"][i % 4], {seg: 5, rings: 3}); }
     // ともしびの 木の 門（出発の ところ）：2本の 柱と はりに、紙の ちょうちん
-    for(const s0 of [16, 30]){ const c0 = at(s0, 0); for(const sx of [-4.6, 4.6]){ const p = at(s0, sx); cyl(S, p.x, SEA - .3, p.z, .14, .2, 5.0, "#7a4a3a", 8); SPH(S, p.x, SEA + 4.8, p.z, .2, "#ffd060", {seg: 8, rings: 6}); }
-        box(S, c0.x, SEA + 4.35, c0.z, 9.9, .2, .2, "#8a5a42", c0.yaw); box(S, c0.x, SEA + 3.85, c0.z, 9.2, .1, .12, "#6a4434", c0.yaw);
-        for(let k = -3; k <= 3; k++){ const p = at(s0, k * 1.15), y = SEA + 3.3 - (k % 2 ? .18 : 0); box(S, p.x, y + .28, p.z, .03, .3, .03, "#3a2a2a", p.yaw); cyl(S, p.x, y - .24, p.z, .19, .19, .48, k % 2 ? "#ff9a80" : "#ffd27a", 10); cyl(S, p.x, y + .24, p.z, .1, .1, .07, "#3a2a2a", 8); cyl(S, p.x, y - .31, p.z, .1, .1, .07, "#3a2a2a", 8); SPH(GL, p.x, y, p.z, .3, "#4a2c10", {seg: 6, rings: 4}); } }
+    //  2026-12-25：船の 帆柱（高さ 5.25）と 横の 帆（はば ±4.75）が くぐれる 大きさに した（ちょうちんに ぶつかって いた）
+    for(const s0 of [16, 30]){ const c0 = at(s0, 0); for(const sx of [-6.2, 6.2]){ const p = at(s0, sx); cyl(S, p.x, SEA - .3, p.z, .18, .26, 9.6, "#7a4a3a", 8); SPH(S, p.x, SEA + 9.4, p.z, .24, "#ffd060", {seg: 8, rings: 6}); }
+        box(S, c0.x, SEA + 8.75, c0.z, 13.1, .24, .24, "#8a5a42", c0.yaw); box(S, c0.x, SEA + 8.2, c0.z, 12.4, .1, .12, "#6a4434", c0.yaw);
+        for(let k = -3; k <= 3; k++){ const p = at(s0, k * 1.35), y = SEA + 7.7 - (k % 2 ? .2 : 0); box(S, p.x, y + .28, p.z, .03, .5, .03, "#3a2a2a", p.yaw); cyl(S, p.x, y - .24, p.z, .19, .19, .48, k % 2 ? "#ff9a80" : "#ffd27a", 10); cyl(S, p.x, y + .24, p.z, .1, .1, .07, "#3a2a2a", 8); cyl(S, p.x, y - .31, p.z, .1, .1, .07, "#3a2a2a", 8); SPH(GL, p.x, y, p.z, .3, "#4a2c10", {seg: 6, rings: 4}); } }
     // 水に うかぶ 灯ろう（まるい 台と 紙の つつ）
     for(let i = 0; i < 80; i++){ const p = at(36 + rnd() * (T - 56), (rnd() < .5 ? -1 : 1) * (5.4 + rnd() * rnd() * 16)); cyl(S, p.x, SEA - .03, p.z, .34, .38, .09, "#4a2a3a", 10); cyl(S, p.x, SEA + .06, p.z, .2, .23, .46, ["#ffb86a", "#ff9ac0", "#ffe08a", "#a8e8ff"][i % 4], 10); cyl(S, p.x, SEA + .52, p.z, .12, .2, .05, "#5a3040", 10); SPH(S, p.x, SEA + .58, p.z, .07, "#fff6c0", {seg: 6, rings: 4}); SPH(GL, p.x, SEA + .34, p.z, .34, "#3a240e", {seg: 6, rings: 4}); }
     // 灯台の 島（大きな くじらと はんたいがわ）：まわりの さんごが 水の中で ひかる
@@ -128,7 +129,7 @@ export function dynKujira(g, D, R, T){
     const fade = (a, b, m) => sst((cs - a) / (m || 16)) * (1 - sst((cs - b) / (m || 16)));
     // くらげ：水から ふわりと うかんで 光る（はじめ〜子くじら、歌の ところ）
     for(let i = 0; i < 26; i++){ const sj = i < 14 ? M.shade - 6 + i * 9.5 : M.song - 4 + (i - 14) * 9; if(!near(sj, 90, 12)) continue;
-        const p = at(sj, (i % 2 ? 1 : -1) * (5.2 + hsh(i, 31) * 8) * pf), ph = T * .55 + i * 1.7, y = SEA + .5 + (1 + Math.sin(ph)) * (1.2 + hsh(i, 32) * 1.6), sq = 1 + Math.sin(ph * 3) * .12, sc = .8 + hsh(i, 33) * .7;
+        const p = at(sj, (i % 2 ? 1 : -1) * Math.max(6, (5.2 + hsh(i, 31) * 8) * pf)), ph = T * .55 + i * 1.7, y = SEA + .5 + (1 + Math.sin(ph)) * (1.2 + hsh(i, 32) * 1.6), sq = 1 + Math.sin(ph * 3) * .12, sc = .8 + hsh(i, 33) * .7;
         D.push({m: "kjJelly", x: p.x, y, z: p.z, yaw: i, sx: sc * sq, sy: sc * (2 - sq), sz: sc * sq}); glow(p.x, y, p.z, 2.4 * sc, [.7, .5, 1], .16); }
     // とびうお：船の まえを 弧を えがいて とびこえる
     { const k = fade(M.shade - 8, M.calf + 8); if(k > .02) for(let i = 0; i < 16; i++){ const f = (T * .42 + i * .137) % 1, dir = i % 8 < 4 ? 1 : -1, lat = dir * (-7.5 + 15 * f), s = cs + 11 + (i % 5) * 3.4, p = at(s, lat), y = SEA - .1 + Math.sin(f * Math.PI) * (1.8 + (i % 3) * .7);
