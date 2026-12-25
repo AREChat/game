@@ -2,6 +2,7 @@
 // ・かわいい 3頭身の ヒーロー（顔は えがいた テクスチャ）、うかぶ しま、バトルの ぶたい。 すべて プログラムで つくった オリジナルの かたち。
 import * as T from "../../dream-frontier/vendor/three/build/three.module.min.js";
 import {SKINS, HAIRC, CLOTHC, HAIRS, EYES, rngOf} from "./hc-data.js";
+import {makeScenery, santaHat, LOOK} from "./hc-scenery.js";
 
 const toon = (c, o) => new T.MeshToonMaterial(Object.assign({color: c}, o || {}));
 const lamb = (c, o) => new T.MeshStandardMaterial(Object.assign({color: c, roughness: .8, metalness: 0}, o || {}));
@@ -292,9 +293,10 @@ export function createWorld(canvas){
   renderer.outputColorSpace = T.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(); scene.background = new T.Color(0x9fdcff); scene.fog = new T.Fog(0x9fdcff, 40, 110);
   const camera = new T.PerspectiveCamera(48, 1, .1, 200);
-  scene.add(new T.HemisphereLight(0xeaf6ff, 0x8a7a5a, .95));
+  const hemi = new T.HemisphereLight(0xeaf6ff, 0x8a7a5a, .95); scene.add(hemi);
   const sun = new T.DirectionalLight(0xfff2d8, 1.5); sun.position.set(14, 22, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, {left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70}); sun.shadow.bias = -.0006; scene.add(sun);
+  scene.add(camera);
   const W = {renderer, scene, camera, heroes: new Map(), enemies: [], mode: "island", t: 0, tweens: [], fx: [], onTick: null};
   // ---- しま ----
   const island = new T.Group(); scene.add(island);
@@ -306,8 +308,9 @@ export function createWorld(canvas){
   const fo = new T.Group(); fo.position.y = .74; island.add(fo);
   fo.add(mesh(new T.CylinderGeometry(1.1, 1.2, .4, 24), toon(0xd8d2c4), 0, .2, 0)); fo.add(mesh(new T.CylinderGeometry(.95, .95, .3, 24), toon(0x58b8f0, {transparent: true, opacity: .9}), 0, .38, 0)); fo.add(mesh(new T.CylinderGeometry(.14, .18, 1.0, 12), toon(0xd8d2c4), 0, .8, 0)); fo.add(mesh(new T.SphereGeometry(.3, 14, 10), toon(0x8ad4ff), 0, 1.4, 0));
   const water = fo.children[1]; W.fountain = fo;
-  for(let i = 0; i < 16; i++){ const a = i / 16 * Math.PI * 2, r = 12.4 + rnd() * .8; const tr = new T.Group(); tr.position.set(Math.cos(a) * r, .65, Math.sin(a) * r); tr.add(mesh(new T.CylinderGeometry(.18, .26, 1.1, 8), toon(0x8a5a38), 0, .55, 0)); const fc = [0x4cba5a, 0x58c860, 0x3caa56][i % 3]; tr.add(mesh(new T.SphereGeometry(.85, 14, 10), toon(fc), 0, 1.6, 0)); tr.add(mesh(new T.SphereGeometry(.6, 12, 8), toon(fc), .3, 2.2, .1)); tr.scale.setScalar(.8 + rnd() * .6); island.add(tr); }
-  for(let i = 0; i < 60; i++){ const a = rnd() * 6.28, r = 4.6 + rnd() * 8; const f = mesh(new T.SphereGeometry(.09, 8, 6), toon([0xff7aa8, 0xffe27a, 0xffffff, 0xb08aff][i % 4]), Math.cos(a) * r, .7, Math.sin(a) * r); f.castShadow = false; island.add(f); }
+  const crowns = [], caps = [], flowersG = new T.Group(); island.add(flowersG);   // 季節で 色を かえる
+  for(let i = 0; i < 16; i++){ const a = i / 16 * Math.PI * 2, r = 12.4 + rnd() * .8; const tr = new T.Group(); tr.position.set(Math.cos(a) * r, .65, Math.sin(a) * r); tr.add(mesh(new T.CylinderGeometry(.18, .26, 1.1, 8), toon(0x8a5a38), 0, .55, 0)); const fc = [0x4cba5a, 0x58c860, 0x3caa56][i % 3]; const c1 = mesh(new T.SphereGeometry(.85, 14, 10), toon(fc), 0, 1.6, 0), c2 = mesh(new T.SphereGeometry(.6, 12, 8), toon(fc), .3, 2.2, .1); tr.add(c1); tr.add(c2); crowns.push({a: c1, b: c2, i}); [[c1, .87], [c2, .62]].forEach(([c, r]) => { const cap = mesh(new T.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI * .34), toon(0xffffff), c.position.x, c.position.y + .02, c.position.z); cap.visible = false; tr.add(cap); caps.push(cap); }); tr.scale.setScalar(.8 + rnd() * .6); island.add(tr); }
+  for(let i = 0; i < 60; i++){ const a = rnd() * 6.28, r = 4.6 + rnd() * 8; const f = mesh(new T.SphereGeometry(.09, 8, 6), toon([0xff7aa8, 0xffe27a, 0xffffff, 0xb08aff][i % 4]), Math.cos(a) * r, .7, Math.sin(a) * r); f.castShadow = false; flowersG.add(f); }
   const houses = new T.Group(); island.add(houses); W.houses = houses;
   const clouds = new T.Group(); scene.add(clouds); for(let i = 0; i < 7; i++){ const c = new T.Group(); [[0,0,0,1.6],[1.4,-.2,0,1.2],[-1.4,-.2,0,1.2]].forEach((p) => c.add(mesh(new T.SphereGeometry(p[3], 14, 10), new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .9}), p[0], p[1], p[2]))); c.position.set(-50 + i * 17, 16 + (i % 3) * 3, -22 - (i % 2) * 18); c.userData.v = .3 + (i % 3) * .1; c.children.forEach((o) => o.castShadow = false); clouds.add(c); }
   // ---- バトルの ぶたい ----
@@ -329,20 +332,40 @@ export function createWorld(canvas){
     camera.position.set(cam.tx + Math.sin(cam.az) * Math.cos(cam.el) * cam.d, cam.ty + Math.sin(cam.el) * cam.d, cam.tz + Math.cos(cam.az) * Math.cos(cam.el) * cam.d);
     camera.lookAt(cam.tx, cam.ty, cam.tz);
   }
+  // ---- 季節（景色・光・空の色）----
+  const obst = {base: [{x: 0, z: 0, r: 1.5}], houses: [], season: []};
+  let scenery = null, look = null;
+  const light = (l) => { const d = {hemi: [0xeaf6ff, 0x8a7a5a, .95], sun: [0xfff2d8, 1.5]}; const v = l || d; hemi.color.set(v.hemi[0]); hemi.groundColor.set(v.hemi[1]); hemi.intensity = v.hemi[2]; sun.color.set(v.sun[0]); sun.intensity = v.sun[1]; };
+  const skyNow = () => (look ? look.sky : 0x9fdcff);
+  const hat = (n) => { const u = n.userData; if(u.hat){ u.head.remove(u.hat); u.hat = null; } if(W.period === "xmas" && u.home !== "maker" && ![3, 5].includes((u.look.acc || 0) % 7)){ u.hat = santaHat(); u.head.add(u.hat); } };
+  W.setSeason = (period) => {
+    if(scenery){ island.remove(scenery.group); if(scenery.camObj) camera.remove(scenery.camObj); }
+    W.period = period; look = LOOK[period] || null; scenery = makeScenery(period); island.add(scenery.group); obst.season = scenery.obstacles;
+    if(scenery.camObj){ camera.add(scenery.camObj); scenery.camObj.userData.place(camera); }
+    if(look){
+      sea.material.color.set(look.sea); grass.material.color.set(look.grass); sand.material.color.set(look.sand); flowersG.visible = look.flowers;
+      crowns.forEach(({a, b, i}) => { a.material.color.set(look.tree[i % 3]); b.material.color.set(look.tree[i % 3]); }); caps.forEach((c) => { c.visible = look.cap; });
+    }
+    W.heroes.forEach(hat);
+    W.setMode(W.mode);
+  };
   W.setMode = (mode) => {
     W.mode = mode; if(W.resize) W.resize(); island.visible = mode === "island"; battle.visible = mode === "battle"; maker.visible = mode === "maker";
+    if(scenery && scenery.camObj) scenery.camObj.visible = mode === "island";
+    light(mode === "island" && look ? look : null);
     W.heroes.forEach((n) => { n.visible = (n.userData.home === mode) || (n.userData.home === "island" && mode === "island"); });
-    if(mode === "island"){ Object.assign(cam.goal, {az: cam.az, el: .72, d: 19, tx: 0, ty: 1, tz: 0}); scene.background.set(0x9fdcff); scene.fog.color.set(0x9fdcff); }
+    if(mode === "island"){ Object.assign(cam.goal, {az: cam.az, el: .72, d: 19, tx: 0, ty: 1, tz: 0}); scene.background.set(skyNow()); scene.fog.color.set(skyNow()); }
     if(mode === "battle"){ const bd = (canvas.clientWidth || 800) / (canvas.clientHeight || 600) < .8 ? 20 : 14; Object.assign(cam.goal, {az: .5, el: .3, d: bd, tx: 0, ty: 1.2, tz: 0}); Object.assign(cam, {az: .5, el: .3, d: bd, tx: 0, ty: 1.2, tz: 0}); }
     if(mode === "maker"){ const my = 1.0; Object.assign(cam.goal, {az: .3, el: .22, d: 6, tx: 0, ty: my, tz: 0}); Object.assign(cam, {az: .3, el: .22, d: 6, tx: 0, ty: my, tz: 0}); scene.background.set(0xbfe8ff); scene.fog.color.set(0xbfe8ff); }
   };
   W.setStageLook = (st) => { bGround.material.color.set(st.c); scene.background.set(st.sky); scene.fog.color.set(st.sky); };
-  W.resize = () => { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 600; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 62 : 48; camera.updateProjectionMatrix(); };
+  W.resize = () => { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 600; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 62 : 48; camera.updateProjectionMatrix(); if(scenery && scenery.camObj) scenery.camObj.userData.place(camera); };
   // ---- いえ ----
   W.setHouses = (n) => {
     while(houses.children.length) houses.remove(houses.children[0]);
+    obst.houses = [];
     for(let i = 0; i < n; i++){
-      const a = i / Math.max(n, 1) * Math.PI * 2 + .3, r = 9.6; const h = new T.Group(); h.position.set(Math.cos(a) * r, .65, Math.sin(a) * r); h.rotation.y = -a + Math.PI / 2;
+      const a = i / Math.max(n, 1) * Math.PI * 2 + .3, r = 9.6; obst.houses.push({x: Math.cos(a) * r, z: Math.sin(a) * r, r: 1.45}); const h = new T.Group(); h.position.set(Math.cos(a) * r, .65, Math.sin(a) * r); h.rotation.y = -a + Math.PI / 2;
       const col = [0xffb0a0, 0xffe0a0, 0xa8e0b8, 0xa8d4ff, 0xd8b8ff, 0xffc8e0][i % 6];
       h.add(mesh(new T.BoxGeometry(2.0, 1.4, 1.8), toon(col), 0, .7, 0)); const roof = mesh(new T.ConeGeometry(1.7, 1.0, 4), toon([0xe05a4a, 0x5a8ae0, 0x58b868][i % 3]), 0, 1.9, 0); roof.rotation.y = Math.PI / 4; h.add(roof);
       h.add(mesh(new T.BoxGeometry(.5, .8, .06), toon(0x8a5a38), 0, .4, .92)); h.add(mesh(new T.BoxGeometry(.4, .4, .06), toon(0xcfeeff), .65, .85, .92)); houses.add(h);
@@ -353,7 +376,7 @@ export function createWorld(canvas){
     const n = buildHero(hero.look); n.userData.hid = hero.id; n.userData.home = home || "island"; n.userData.hero = hero;
     n.userData.ai = {tx: 0, tz: 0, wait: Math.random() * 2, speed: 1.2 + Math.random() * .5, moving: false, yaw: Math.random() * 6.28, talk: 0, hop: 0};
     const a = Math.random() * 6.28, r = 3 + Math.random() * 7; n.position.set(Math.cos(a) * r, .7, Math.sin(a) * r); scene.add(n); W.heroes.set(hero.id, n);
-    n.visible = (W.mode === n.userData.home); return n;
+    n.visible = (W.mode === n.userData.home); hat(n); return n;
   };
   W.removeHero = (id) => { const n = W.heroes.get(id); if(n){ scene.remove(n); W.heroes.delete(id); } };
   W.rebuildHero = (hero) => { const o = W.heroes.get(hero.id); const pos = o ? o.position.clone() : null, home = o ? o.userData.home : "island"; W.removeHero(hero.id); const n = W.addHero(hero, home); if(pos) n.position.copy(pos); return n; };
@@ -366,7 +389,13 @@ export function createWorld(canvas){
     return null;
   };
   // ---- うごき（しま）----
-  W.walkTo = (id, x, z) => { const n = W.heroes.get(id); if(!n) return; const ai = n.userData.ai; ai.tx = x; ai.tz = z; ai.moving = true; ai.wait = 0; };
+  W.walkTo = (id, x, z) => { const n = W.heroes.get(id); if(!n) return; const ai = n.userData.ai; ai.tx = x; ai.tz = z; ai.moving = true; ai.wait = 0; ai.since = 0; };
+  // ふんすい・家・季節の かざりは すりぬけない（まわりを よけて あるく）
+  const lists = () => [obst.base, obst.houses, obst.season];
+  const blocked = (x, z) => lists().some((l) => l.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + .25));
+  const avoid = (n, ai, dt) => { for(const l of lists()) for(const o of l){ const dx = n.position.x - o.x, dz = n.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + .25; if(d >= R) continue; const rx = d > .001 ? dx / d : 1, rz = d > .001 ? dz / d : 0; n.position.x = o.x + rx * R; n.position.z = o.z + rz * R;
+    if(ai.moving){ const side = (rx * (ai.tz - n.position.z) - rz * (ai.tx - n.position.x)) >= 0 ? 1 : -1; n.position.x += -rz * side * ai.speed * dt; n.position.z += rx * side * ai.speed * dt; } } };
+  W.obstacles = obst;
   W.faceTo = (id, x, z) => { const n = W.heroes.get(id); if(!n) return; n.userData.ai.yaw = Math.atan2(x - n.position.x, z - n.position.z); n.userData.ai.moving = false; };
   W.hop = (id) => { const n = W.heroes.get(id); if(n) n.userData.ai.hop = 1; };
   W.talk = (id, sec) => { const n = W.heroes.get(id); if(n) n.userData.ai.talk = sec; };
@@ -415,7 +444,9 @@ export function createWorld(canvas){
     W.heroes.forEach((n) => { if(!n.visible) return; const u = n.userData, ai = u.ai;
       if(W.mode === "island" && u.home === "island"){
         if(ai.moving){ const dx = ai.tx - n.position.x, dz = ai.tz - n.position.z, d = Math.hypot(dx, dz); if(d < .15){ ai.moving = false; ai.wait = 1.5 + Math.random() * 4; } else { const sp = ai.speed * dt; n.position.x += dx / d * sp; n.position.z += dz / d * sp; ai.yaw = Math.atan2(dx, dz); } }
-        else if(!ai.talk){ ai.wait -= dt; if(ai.wait <= 0){ const a = Math.random() * 6.28, r = 2.2 + Math.random() * 9; ai.tx = Math.cos(a) * r; ai.tz = Math.sin(a) * r; ai.moving = true; } }
+        else if(!ai.talk){ ai.wait -= dt; if(ai.wait <= 0){ for(let k = 0; k < 6; k++){ const a = Math.random() * 6.28, r = 2.2 + Math.random() * 9; ai.tx = Math.cos(a) * r; ai.tz = Math.sin(a) * r; if(!blocked(ai.tx, ai.tz)) break; } ai.moving = true; ai.since = 0; } }
+        if(ai.moving){ ai.since = (ai.since || 0) + dt; if(ai.since > 14){ ai.moving = false; ai.wait = 1; } }
+        avoid(n, ai, dt);
         let dy = n.rotation.y; let diff = ((ai.yaw - dy + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; n.rotation.y += diff * Math.min(1, dt * 8);
       }
       const walking = ai.moving && W.mode === "island", ph = W.t * 9 + (u.hid ? u.hid.length : 0);
@@ -429,6 +460,7 @@ export function createWorld(canvas){
     for(let i = W.tweens.length - 1; i >= 0; i--){ const tw = W.tweens[i]; tw.t += dt; const k = Math.min(1, tw.t / tw.d); try{ tw.fn(k, dt); }catch(_e){} if(k >= 1){ W.tweens.splice(i, 1); tw.res(); } }
     for(let i = W.fx.length - 1; i >= 0; i--){ const f = W.fx[i]; f.age += dt; f.vy -= 6 * dt; f.s.position.x += f.vx * dt; f.s.position.y += f.vy * dt; f.s.position.z += f.vz * dt; f.s.material.opacity = Math.max(0, 1 - f.age / f.life); if(f.age >= f.life){ scene.remove(f.s); f.s.material.dispose(); W.fx.splice(i, 1); } }
     clouds.children.forEach((c) => { c.position.x += c.userData.v * dt; if(c.position.x > 70) c.position.x = -70; });
+    if(scenery && W.mode === "island") scenery.update(dt, W.t);
     if(W.mode === "island"){ water.scale.y = 1 + Math.sin(W.t * 2) * .05; if(cam.follow){ cam.goal.tx = cam.follow.position.x; cam.goal.ty = 1.3; cam.goal.tz = cam.follow.position.z; } else if(!drag) cam.goal.az += dt * .02; }
     if(W.mode === "maker"){ const hn = W.heroes.get("__maker"); if(hn) hn.rotation.y = cam.az + Math.sin(performance.now() / 900) * .25; }
     applyCam(Math.min(1, dt * 6));

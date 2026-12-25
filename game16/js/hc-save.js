@@ -2,9 +2,10 @@
 import {PERS, CLASSES, POOL, FOODS, rngOf} from "./hc-data.js";
 import {check, clean, isKid} from "./hc-ng.js";
 const KEY = "g16_hero_collection_v1";
-export const S = {v: 1, lang: 0, gold: 120, day: 1, heroes: [], island: [], party: [], bonds: {}, cleared: {}, dex: {foes: {}, heroes: {}}, foods: {onigiri: 3, cookie: 2}, news: [], stats: {battles: 0, wins: 0, songs: 0, talks: 0}, nextId: 1, tut: 0, vol: {bgm: .5, sfx: .7, voice: 1}, voiceOn: true, playSec: 0};
+export const S = {v: 1, lang: 0, gold: 120, day: 1, heroes: [], island: [], party: [], bonds: {}, cleared: {}, dex: {foes: {}, heroes: {}}, foods: {onigiri: 3, cookie: 2}, news: [], stats: {battles: 0, wins: 0, songs: 0, talks: 0}, nextId: 1, tut: 0, vol: {bgm: 1, sfx: 1, voice: 1}, voiceOn: true, playSec: 0, birth: "", gifts: {}, noticeDay: ""};
 export function load(){
-  try{ const raw = localStorage.getItem(KEY); if(raw){ const o = JSON.parse(raw); if(o && o.v === 1){ Object.assign(S, o); S.vol = Object.assign({bgm: .5, sfx: .7, voice: 1}, o.vol || {}); } } }catch(_e){}
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const o = JSON.parse(raw); if(o && o.v === 1){ Object.assign(S, o); S.vol = Object.assign({bgm: 1, sfx: 1, voice: 1}, o.vol || {}); } } }catch(_e){}
+  if(!S.volMax){ ["bgm", "sfx", "voice"].forEach((k) => { if(S.vol[k] > 0) S.vol[k] = 1; }); S.volMax = 1; }   // 2026-12-26：はじめから 最大の 音量に（0＝けして いる ものは そのまま）
   return S;
 }
 let timer = 0;
@@ -25,7 +26,7 @@ export function stats(h){
 }
 export function newHero(o){
   const id = "h" + (S.nextId++);
-  const st = {id, name: clean(o.name, 8) || "ヒーロー", yomi: clean(o.yomi, 12), sex: o.sex || "n", voice: o.voice || "m", look: Object.assign({age: "a", hair: 0, hairC: 0, skin: 0, cloth: 0, clothT: 0, eyes: 0, acc: 0, irisC: "#3a8cf0"}, o.look || {}), pers: o.pers || 0, cls: o.cls || "hero", catch: o.catch === undefined ? 0 : o.catch, catchFree: o.catchFree || "", song: o.song || "s1", lv: o.lv || 1, xp: 0, hp: 1, sp: 1, love: o.love === undefined ? 40 : o.love, hunger: 70, fav: FOODS[Math.floor(Math.random() * FOODS.length)].id, joined: S.day};
+  const st = {id, birth: o.birth || "", name: clean(o.name, 8) || "ヒーロー", yomi: clean(o.yomi, 12), sex: o.sex || "n", voice: o.voice || "m", look: Object.assign({age: "a", hair: 0, hairC: 0, skin: 0, cloth: 0, clothT: 0, eyes: 0, acc: 0, irisC: "#3a8cf0"}, o.look || {}), pers: o.pers || 0, cls: o.cls || "hero", catch: o.catch === undefined ? 0 : o.catch, catchFree: o.catchFree || "", song: o.song || "s1", lv: o.lv || 1, xp: 0, hp: 1, sp: 1, love: o.love === undefined ? 40 : o.love, hunger: 70, fav: FOODS[Math.floor(Math.random() * FOODS.length)].id, joined: S.day};
   if(st.voice === "b") st.look.age = "b";
   const s = stats(st); st.hp = s.hp; st.sp = s.sp; return st;
 }

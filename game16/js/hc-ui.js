@@ -3,6 +3,7 @@ import {S, hero, stats, save, newHero, addHero, fromPool, poolOwned, poolLeft, b
 import {PERS, CLASSES, SKILLS, SONG_FX, FOODS, STAGES, ENEMIES, POOL, HAIRS, EYES, SKINS, HAIRC, CLOTHC, CLOTHS, ACCS, LANGS} from "./hc-data.js";
 import {X, nm, esc, fmt} from "./hc-text.js";
 import * as A from "./hc-audio.js";
+import {today, parseBirth, birthText, ageOn, calendarRows, noticesFor, periodOf, PERIOD_NAME} from "./hc-season.js";
 
 const $ = (id) => document.getElementById(id);
 export const ui = {W: null, onChange: null, actions: {}};
@@ -17,12 +18,33 @@ const heartBar = (v) => '<span class="bar"><i style="width:' + Math.max(0, Math.
 export const sexName = (s) => s === "m" ? X("おとこのこ", "Boy", "男孩", "남자") : s === "f" ? X("おんなのこ", "Girl", "女孩", "여자") : X("ひみつ", "Secret", "保密", "비밀");
 export const voiceName = (v) => v === "m" ? X("おとこの こえ", "Male voice", "男声", "남자 목소리") : v === "f" ? X("おんなの こえ", "Female voice", "女声", "여자 목소리") : X("あかちゃん", "Baby voice", "宝宝声", "아기 목소리");
 
+// ---------- 生年月日（年・月・日を えらぶ）----------
+function birthFields(pre, parts){
+  const now = today().getFullYear(), opt = (v, label, sel) => '<option value="' + v + '"' + (String(sel) === String(v) ? " selected" : "") + ">" + label + "</option>";
+  let y = opt("", X("年", "Year", "年", "년"), parts.y), m = opt("", X("月", "Month", "月", "월"), parts.m), d = opt("", X("日", "Day", "日", "일"), parts.d);
+  for(let i = now; i >= 1920; i--) y += opt(i, i, parts.y);
+  for(let i = 1; i <= 12; i++) m += opt(i, i, parts.m);
+  for(let i = 1; i <= 31; i++) d += opt(i, i, parts.d);
+  return '<div class="birth"><select data-birth="' + pre + '" data-part="y" aria-label="year">' + y + '</select><select data-birth="' + pre + '" data-part="m" aria-label="month">' + m + '</select><select data-birth="' + pre + '" data-part="d" aria-label="day">' + d + "</select></div>";
+}
+export const birthParts = (s) => { const b = parseBirth(s); return b ? {y: b.y, m: b.m, d: b.d} : {y: "", m: "", d: ""}; };
+// 3つの 欄から 生年月日を 作る。"" ＝ 未登録、null ＝ まちがい（とちゅう・ない 日付・未来）
+export function birthFrom(p){
+  if(!p.y && !p.m && !p.d) return "";
+  if(!p.y || !p.m || !p.d) return null;
+  const s = p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+  if(!parseBirth(s)) return null;
+  const t = today(); return new Date(+p.y, p.m - 1, +p.d) > t ? null : s;
+}
+export const birthNg = () => X("生年月日は 年・月・日を 正しく えらんでね（えらばないなら 3つとも あけてね）", "Pick a real date for the birthday (or leave all three blank).", "请正确选择生日（不填请三项都留空）", "생년월일을 올바르게 골라 주세요(안 쓰려면 셋 다 비워 주세요)");
+
 // ---------- ヒーロー ひとり の カード ----------
 export function openHeroCard(id){
   const h = hero(id); if(!h) return; const s = stats(h), c = CLASSES[h.cls], inParty = S.party.includes(id);
   const cat = A.catchText(h), fav = FOODS.find((f) => f.id === h.fav);
   openPanel('<div class="hc-head"><span class="av">' + c.icon + "</span><div><b class='hn'>" + esc(h.name) + "</b><div class='meta'>" + nm(c.n) + " ／ Lv" + h.lv + " ／ " + nm(PERS[h.pers].n) + " ／ " + sexName(h.sex) + "</div></div>" + close + "</div>" +
     '<div class="meta">“' + esc(cat) + '”　♪ ' + nm(SONG_FX[h.song].n) + '</div>' +
+    (parseBirth(h.birth) ? '<div class="meta">🎂 ' + birthText(h.birth) + X(" 生まれ", " born", " 出生", " 출생") + (h.voice !== "b" && ageOn(h.birth, today()) !== null ? X("（" + ageOn(h.birth, today()) + "さい）", " (" + ageOn(h.birth, today()) + ")", "（" + ageOn(h.birth, today()) + "岁）", " (" + ageOn(h.birth, today()) + "살)") : "") + "</div>" : "") +
     '<div class="grid2"><div>HP ' + Math.round(h.hp) + "/" + s.hp + heartBar(h.hp / s.hp * 100) + "</div><div>♥ " + Math.round(h.love) + heartBar(h.love) + "</div><div>" + X("おなか", "Belly", "肚子", "배") + " " + Math.round(h.hunger) + heartBar(h.hunger) + "</div><div>EXP " + h.xp + "/" + xpNeed(h.lv) + heartBar(h.xp / xpNeed(h.lv) * 100) + "</div></div>" +
     '<div class="meta">⚔️' + s.atk + " 🪄" + s.mag + " 🛡️" + s.def + " 💨" + s.spd + "　" + X("すきな たべもの", "Likes", "喜欢的食物", "좋아하는 음식") + "：" + (fav ? fav.e + nm(fav.n) : "") + "</div>" +
     '<div class="btnrow">' + b("talk", "💬 " + X("はなす", "Talk", "聊天", "대화"), {id}) + b("feed", "🍙 " + X("ごはん", "Feed", "喂食", "밥"), {id}) + b("sing", "🎤 " + X("うたって", "Sing", "唱歌", "노래"), {id}) + b("party", inParty ? "➖ " + X("パーティから はずす", "Remove from party", "移出队伍", "파티에서 빼기") : "➕ " + X("パーティに いれる", "Add to party", "加入队伍", "파티에 넣기"), {id}, inParty ? "on" : "") + b("island", S.island.includes(id) ? "🏠 " + X("おるすばん", "Rest at home", "回家休息", "집에서 쉬기") : "🏝️ " + X("しまに よぶ", "Call to island", "叫到岛上", "섬으로 부르기"), {id}, "sub") + b("edit", "✏️ " + X("かえる", "Edit", "修改", "바꾸기"), {id}, "sub") + "</div>");
@@ -51,6 +73,13 @@ export function openDex(){
   const ff = Object.keys(ENEMIES).map((k) => '<span class="dx' + (S.dex.foes[k] ? "" : " off") + '"><small>' + (S.dex.foes[k] ? esc(nm(ENEMIES[k].n)) : "？？？") + "</small></span>").join("");
   openPanel('<div class="hc-head"><b class="ttl">📖 ' + X("ずかん", "Collection", "图鉴", "도감") + "</b>" + close + "</div>" + "<h4>" + X("ヒーロー", "Heroes", "英雄", "히어로") + " " + POOL.filter((p) => owned.has(p[0])).length + "/" + POOL.length + "</h4><div class='dxg'>" + hh + "</div><h4>" + X("ノイズの なかま", "Noise monsters", "噪音怪物", "노이즈 몬스터") + " " + Object.keys(S.dex.foes).length + "/" + Object.keys(ENEMIES).length + "</h4><div class='dxg'>" + ff + "</div><div class='meta'>" + X("ヒーローは ぼうけんで ボスを たおすと なかまに なるよ。 じぶんで つくった ヒーローは ずかんの わくには かぞえません。", "Defeat bosses to invite new heroes. Heroes you make yourself aren't counted in these slots.", "击败首领可邀请新英雄。自己创建的英雄不计入图鉴格子。", "보스를 쓰러뜨리면 새 히어로가 와요. 직접 만든 히어로는 칸에 포함되지 않아요.") + "</div>");
 }
+// ---------- きょうの おしらせ・行事の カレンダー ----------
+export function openNotice(list, auto){
+  const now = today(), list2 = list || noticesFor(S, S.heroes, now);
+  const cards = list2.map((n) => '<div class="notice"><div class="ni">' + n.icon + '</div><div class="nt"><b>' + esc(n.title) + "</b><p>" + esc(n.body) + "</p>" + (n.stats ? '<p class="meta">' + esc(n.stats) + "</p>" : "") + (n.got ? '<p class="gift">🎁 ' + esc(n.got) + "</p>" : "") + "</div></div>").join("");
+  const cal = "<h4>📅 " + X("行事の カレンダー", "Seasons", "活动日历", "행사 달력") + "</h4><div class='cal'>" + calendarRows().map((r) => "<div class='cr" + (r[2] === PERIOD_NAME[periodOf(now)]() ? " on" : "") + "'><span>" + r[0] + "</span><b>" + r[2] + "</b><small>" + r[1] + "</small></div>").join("") + "</div>";
+  openPanel('<div class="hc-head"><b class="ttl">📢 ' + X("おしらせ", "News", "通知", "알림") + "</b>" + close + "</div>" + (cards || '<div class="meta">' + X("きょうの おしらせは ありません。いまは " + PERIOD_NAME[periodOf(now)]() + "の 景色だよ。", "No special news today. The island shows " + PERIOD_NAME[periodOf(now)]() + " scenery.", "今天没有特别通知。现在是" + PERIOD_NAME[periodOf(now)]() + "景色。", "오늘은 특별한 알림이 없어요. 지금은 " + PERIOD_NAME[periodOf(now)]() + " 풍경이에요.") + "</div>") + (auto ? "" : cal) + '<div class="btnrow">' + b("close", "OK") + "</div>" + (auto ? cal : ""), "noticeBox");
+}
 export function openNews(){
   openPanel('<div class="hc-head"><b class="ttl">📰 ' + X("ひろばニュース", "Plaza News", "广场新闻", "광장 뉴스") + "</b>" + close + "</div><div class='list'>" + (S.news.length ? S.news.map((n) => "<div class='news'><small>Day " + n.d + "</small> " + esc(n.t) + "</div>").join("") : "<div class='meta'>" + X("まだ ニュースは ありません", "No news yet.", "暂无新闻", "아직 뉴스가 없어요") + "</div>") + "</div>");
 }
@@ -60,11 +89,14 @@ export function openHelp(){
     "<p>✨ " + X("「つくる」で じぶんだけの ヒーローを つくれるよ（なまえ・かお・ふく・せいべつ・こえ・くちぐせ・うた）。じぶんで うった くちぐせも 声で 言うよ。さべつの ことば・電話番号・URL・虫の ことばは だめ。", "Use “Create” to make your own hero (name, face, outfit, gender, voice, catchphrase, song). Your own catchphrase is spoken aloud. Slurs, phone numbers, URLs and bug words are blocked.", "用“创建”打造自己的英雄（名字、脸、服装、性别、声音、口头禅、歌曲）。自己输入的口头禅也会读出来。歧视用语、电话号码、网址和虫子词语不可用。", "‘만들기’로 나만의 히어로를 만들 수 있어요(이름·얼굴·옷·성별·목소리·말버릇·노래). 직접 쓴 말버릇도 소리 내어 말해요. 차별어·전화번호·URL·벌레 단어는 안 돼요.") + "</p>" +
     "<p>⚔️ " + X("「ぼうけん」で パーティ（4にんまで）を くんで ノイズと たたかおう。たたかう・とくぎ・うたう・ぼうぎょ・どうぐ・にげる。なかよしの ヒーローは きずなコンボが でるよ。ボスを たおすと あたらしい なかまが ふえる！", "Form a party (up to 4) in “Adventure” and fight the Noise: attack, skills, sing, guard, items, flee. Close friends can chain bond combos. Beating bosses brings new friends!", "在“冒险”中组队（最多4人）对抗噪音：攻击、技能、唱歌、防御、道具、逃跑。好友之间会触发羁绊连击。击败首领可获得新伙伴！", "‘모험’에서 파티(최대 4명)를 짜 노이즈와 싸워요. 공격·특기·노래·방어·도구·도망. 친한 친구는 우정 콤보가 나와요. 보스를 쓰러뜨리면 새 동료가 생겨요!") + "</p>" +
     "<p>🍙 " + X("ヒーローは おなかが すくよ。ごはんを あげると なかよしが あがって、たたかいでも つよくなる！", "Heroes get hungry. Feeding them raises friendship and makes them stronger in battle!", "英雄会肚子饿。喂食能增进好感，战斗中也会更强！", "히어로는 배가 고파져요. 밥을 주면 친밀도가 오르고 전투에서도 강해져요!") + "</p>" +
-    "<p class='meta'>" + X("このゲームの 絵・名前・音楽・ことばは ぜんぶ ARE の オリジナルです。ほかの ゲームの 名前や 絵は つかっていません。声は Kokoro（AI音声）で つくりました。", "All art, names, music and text in this game are original to ARE. No characters or assets from other games are used. Voices are made with Kokoro (AI voice).", "本游戏的画面、名字、音乐和文字均为ARE原创，未使用其他游戏的角色或素材。声音由Kokoro（AI语音）制作。", "이 게임의 그림·이름·음악·글은 모두 ARE의 오리지널이에요. 다른 게임의 캐릭터나 소재는 쓰지 않았어요. 목소리는 Kokoro(AI 음성)로 만들었어요.") + "</p></div>");
+    "<p>📅 " + X("しまの 景色は 季節で かわるよ（クリスマス・年末・お正月・冬・春・夏・秋）。12月1日〜25日は クリスマスの 曲。行事の日は 📢おしらせ が出て、プレゼントや お年玉も もらえるよ。ヒーローや あなたの 生年月日を とうろくすると、たんじょうびに おいわいするよ。", "The island changes with the seasons. Christmas music plays Dec 1–25. On event days a 📢 notice appears with presents. Register birthdays to celebrate them.", "岛上景色随季节变化。12月1日〜25日播放圣诞音乐。活动日会出现📢通知并赠送礼物。登记生日后会为你庆祝。", "섬의 풍경은 계절에 따라 바뀌어요. 12월 1~25일은 크리스마스 음악. 행사 날에는 📢 알림과 선물이 있어요. 생일을 등록하면 축하해 줘요.") + "</p>" +
+    "<p class='meta'>" + X("このゲームの 絵・名前・ことばは ぜんぶ ARE の オリジナルです。ほかの ゲームの 名前や 絵は つかっていません。音楽は ARE の 曲と、クリスマスは 昔からの クリスマスの 曲を ARE が 演奏した ものです。声は Kokoro（AI音声）で つくりました。", "All art, names and text are original to ARE. Music: ARE’s own tracks, plus traditional Christmas tunes performed by ARE. No characters or assets from other games are used. Voices are made with Kokoro (AI voice).", "画面、名字和文字均为ARE原创。音乐为ARE的曲目，圣诞节播放由ARE演奏的传统圣诞歌曲。未使用其他游戏的角色或素材。声音由Kokoro（AI语音）制作。", "그림·이름·글은 모두 ARE 오리지널이에요. 음악은 ARE의 곡과, 크리스마스에는 ARE가 연주한 옛 크리스마스 곡이에요. 다른 게임의 캐릭터·소재는 쓰지 않았어요. 목소리는 Kokoro(AI 음성)예요.") + "</p></div>");
 }
 export function openSettings(){
+  if(!ui.birthDraft) ui.birthDraft = birthParts(S.birth);
   const sl = (k, label) => "<label class='sl'>" + label + ' <input type="range" min="0" max="1" step="0.05" value="' + S.vol[k] + '" data-vol="' + k + '"></label>';
   openPanel('<div class="hc-head"><b class="ttl">⚙️ ' + X("せってい", "Settings", "设置", "설정") + "</b>" + close + "</div>" + sl("bgm", "🎵 " + X("おんがく", "Music", "音乐", "음악")) + sl("sfx", "🔔 " + X("こうかおん", "Effects", "音效", "효과음")) + sl("voice", "🗣️ " + X("こえ", "Voice", "声音", "목소리")) +
+    '<div class="fld"><label>🎂 ' + X("あなたの 生年月日（たんじょうびに おいわいするよ）", "Your birthday (we’ll celebrate it)", "你的出生日期（生日时会庆祝）", "나의 생년월일(생일에 축하해요)") + "</label>" + birthFields("me", ui.birthDraft) + '<div class="meta" id="birthMsg">' + (S.birth ? "✅ " + X("とうろくずみ：", "Saved: ", "已登记：", "등록됨: ") + birthText(S.birth) : X("まだ とうろく していません", "Not registered yet", "尚未登记", "아직 등록 전")) + "</div></div>" +
     '<div class="btnrow">' + b("voiceT", (S.voiceOn ? "🗣️ ON" : "🔇 OFF"), null, S.voiceOn ? "on" : "") + "</div><div class='btnrow'>" + LANGS.map((l, i) => b("lang", {ja: "日本語", en: "English", zh: "中文", ko: "한국어"}[l], {i}, S.lang === i ? "on" : "")).join("") + "</div>" +
     "<div class='btnrow'>" + b("help", "❓ " + X("あそびかた", "How to play", "玩法", "게임 방법"), null, "sub") + b("reset", "🗑️ " + X("さいしょから やりなおす", "Reset all data", "重新开始", "처음부터 다시"), null, "sub") + "</div><div class='meta'>" + X("データは この 端末の ブラウザにだけ ほぞん されます。", "Data is saved only in this browser on this device.", "数据仅保存在此设备的浏览器中。", "데이터는 이 기기의 브라우저에만 저장돼요.") + "</div>");
 }
@@ -76,6 +108,7 @@ export function startMaker(editId, onDone){
   mk.editId = editId || null; mk.onDone = onDone || null;
   if(editId){ const h = hero(editId); mk.h = JSON.parse(JSON.stringify(h)); }
   else { const r = (n) => Math.floor(Math.random() * n); mk.h = {id: "__maker", name: "", yomi: "", sex: "n", voice: "m", look: {age: "a", hair: r(8), hairC: r(10), skin: r(6), cloth: r(10), clothT: r(5), eyes: r(5), acc: 0, irisC: "#3a8cf0"}, pers: r(6), cls: "hero", catch: r(24), catchFree: "", song: "s" + (1 + r(4)), lv: 1, love: 40}; }
+  mk.h.birthDraft = birthParts(mk.h.birth);
   ui.actions.makerPreview();
   paintMaker();
 }
@@ -90,6 +123,7 @@ export function paintMaker(msg){
     '<div class="fld"><label>' + X("よみがな（こえで よむ とき つかう）", "Reading in kana (used for the voice)", "假名读音（用于语音）", "읽는 법(가나, 음성용)") + '</label><input id="mkYomi" maxlength="12" value="' + esc(h.yomi) + '" placeholder="' + X("ひらがな", "hiragana", "平假名", "히라가나") + '" autocomplete="off"></div>' +
     '<div class="fld"><label>' + X("せいべつ", "Gender", "性别", "성별") + '</label><div class="seg">' + ["m", "f", "n"].map((s) => b("mk", sexName(s), {k: "sex", v: s}, h.sex === s ? "on" : "")).join("") + "</div></div>" +
     '<div class="fld"><label>' + X("こえ（Kokoro）", "Voice (Kokoro)", "声音（Kokoro）", "목소리(Kokoro)") + '</label><div class="seg">' + ["m", "f", "b"].map((v) => b("mk", voiceName(v), {k: "voice", v}, h.voice === v ? "on" : "")).join("") + b("mkvoice", "▶", null, "sm") + "</div></div>" +
+    '<div class="fld"><label>🎂 ' + X("生年月日（えらばなくても OK）", "Birthday (optional)", "出生日期（可不填）", "생년월일(선택)") + "</label>" + birthFields("mk", h.birthDraft || birthParts(h.birth)) + "</div>" +
     stepper("hair", X("かみがた", "Hair style", "发型", "머리 모양"), L.hair, HAIRS) + '<div class="fld"><label>' + X("かみの いろ", "Hair color", "发色", "머리 색") + '</label><div class="sws">' + sw(HAIRC, L.hairC, "hairC") + "</div></div>" +
     '<div class="fld"><label>' + X("はだの いろ", "Skin", "肤色", "피부색") + '</label><div class="sws">' + sw(SKINS, L.skin, "skin") + "</div></div>" +
     stepper("eyes", X("め", "Eyes", "眼睛", "눈"), L.eyes, EYES) +
@@ -103,10 +137,11 @@ export function paintMaker(msg){
     '<div class="fld"><label>' + X("すきな うた", "Favorite song", "喜欢的歌", "좋아하는 노래") + '</label><div class="seg wrap">' + Object.keys(SONG_FX).map((k) => b("mk", SONG_FX[k].icon + nm(SONG_FX[k].n), {k: "song", v: k}, h.song === k ? "on" : "")).join("") + b("mksong", "▶", null, "sm") + "</div></div>" +
     '<div class="btnrow">' + b("mkdone", "✅ " + X("けってい！", "Done!", "完成！", "완료!")) + "</div>", "maker", !msg && mk._keep !== false);
 }
-export function readMakerInputs(){ const n = $("mkName"), y = $("mkYomi"), c = $("mkCatch"); if(n) mk.h.name = n.value; if(y) mk.h.yomi = y.value; if(c) mk._catchInput = c.value; }
+export function readMakerInputs(){ const n = $("mkName"), y = $("mkYomi"), c = $("mkCatch"); if(n) mk.h.name = n.value; if(y) mk.h.yomi = y.value; if(c) mk._catchInput = c.value; document.querySelectorAll('select[data-birth="mk"]').forEach((el) => { mk.h.birthDraft = mk.h.birthDraft || {}; mk.h.birthDraft[el.dataset.part] = el.value; }); }
 export function validateMaker(){
   readMakerInputs(); const h = mk.h; h.name = clean(h.name, 8); h.yomi = clean(h.yomi, 12).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
   if(!h.name) return X("なまえを いれてね", "Please enter a name.", "请输入名字", "이름을 입력해 주세요");
+  const birth = birthFrom(h.birthDraft || birthParts(h.birth)); if(birth === null) return birthNg(); h.birth = birth;
   const kid = {kid: isKid(h)}, kidNg = X("こどもや 赤ちゃんの キャラには、下ネタは つかえないよ", "Child and baby characters can’t use dirty words.", "儿童和婴儿角色不能使用下流话", "어린이·아기 캐릭터는 야한 말을 쓸 수 없어요");
   const r1 = ngCheck(h.name, kid); if(!r1.ok) return r1.why === "kid" ? kidNg : X("その なまえは つかえません。べつの なまえに してね", "That name can’t be used. Please pick another.", "这个名字不能使用，请换一个", "그 이름은 쓸 수 없어요. 다른 이름으로 해 주세요");
   if(h.yomi){ const r2 = ngCheck(h.yomi, kid); if(!r2.ok) return r2.why === "kid" ? kidNg : X("その よみがなは つかえません", "That reading can’t be used.", "这个读音不能使用", "그 읽는 법은 쓸 수 없어요"); }

@@ -6,6 +6,7 @@ import {createWorld, setEmo} from "./hc-3d.js";
 import * as A from "./hc-audio.js";
 import * as R from "./hc-rpg.js";
 import * as U from "./hc-ui.js";
+import {today, ymd, periodOf, noticesFor, isBirthday} from "./hc-season.js";
 
 const $ = (id) => document.getElementById(id);
 const L = window.HC_LINES;
@@ -13,7 +14,7 @@ load(); A.init();
 try{ const l = localStorage.getItem("are_lang"); const i = ["ja", "en", "zh", "ko"].indexOf(l); if(i >= 0 && !localStorage.getItem("g16_lang_set")) S.lang = i; }catch(_e){}
 let W = null;
 try{ W = createWorld($("cv")); }catch(err){ document.body.classList.add("nogl"); $("title").insertAdjacentHTML("beforeend", "<p class='warn'>WebGL が つかえません。 / WebGL is not available.</p>"); }
-if(W){ R.bindWorld(W); U.ui.W = W; }
+if(W){ R.bindWorld(W); U.ui.W = W; W.setSeason(periodOf(today())); }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // ---------- ことば（がめんの かたい ぶぶん）----------
@@ -24,7 +25,8 @@ function paintStatic(){
   $("tSub").textContent = X("ヒーローを つくって、あつめて、そだてて、いっしょに ぼうけん！", "Create, collect and raise heroes — then go on an adventure together!", "创造、收集、培养英雄，一起去冒险！", "히어로를 만들고 모으고 키우며 함께 모험해요!");
   $("bStart").textContent = S.heroes.length ? "▶ " + X("つづきから", "Continue", "继续", "이어하기") : "▶ " + X("はじめる", "Start", "开始", "시작");
   $("bHelpT").textContent = "❓ " + X("あそびかた", "How to play", "玩法", "게임 방법"); $("bSetT").textContent = "⚙️ " + X("せってい", "Settings", "设置", "설정");
-  $("tNote").textContent = X("ぜんぶ ARE の オリジナル。 こえは Kokoro（AI音声）。 わるい ことばは つかえません。", "All original to ARE. Voices by Kokoro (AI). Bad words are blocked.", "全部为ARE原创。声音由Kokoro（AI）制作。不当用语无法使用。", "모두 ARE 오리지널. 목소리는 Kokoro(AI). 나쁜 말은 쓸 수 없어요.");
+  $("bNoticeT").textContent = "📢 " + X("おしらせ", "News", "通知", "알림");
+  $("tNote").textContent = X("絵と 名前は ARE の オリジナル。 こえは Kokoro（AI音声）。 わるい ことばは つかえません。", "Art and names are original to ARE. Voices by Kokoro (AI). Bad words are blocked.", "全部为ARE原创。声音由Kokoro（AI）制作。不当用语无法使用。", "모두 ARE 오리지널. 목소리는 Kokoro(AI). 나쁜 말은 쓸 수 없어요.");
   const nav = [["navHeroes", "🧑‍🤝‍🧑", X("ヒーロー", "Heroes", "英雄", "히어로")], ["navAdv", "⚔️", X("ぼうけん", "Adventure", "冒险", "모험")], ["navShop", "🛒", X("おみせ", "Shop", "商店", "상점")], ["navDex", "📖", X("ずかん", "Dex", "图鉴", "도감")], ["navNews", "📰", X("ニュース", "News", "新闻", "뉴스")], ["navMake", "✨", X("つくる", "Create", "创建", "만들기")]];
   nav.forEach(([id, e, t]) => { $(id).innerHTML = "<i>" + e + "</i><span>" + t + "</span>"; });
   paintTop();
@@ -92,7 +94,32 @@ function setScr(name){ document.body.dataset.scr = name; $("hud").hidden = name 
 function enterIsland(){
   if(!W) return; U.closePanel(); setScr("island"); W.setMode("island"); syncIsland(); A.bgm("island"); paintTop(); paintStatic(); W.focus(null);
   const d = new Date().toDateString(); try{ if(localStorage.getItem("g16_daily") !== d){ localStorage.setItem("g16_daily", d); if(S.heroes.length){ S.gold += 30; U.toast("🎁 " + X("きょうの ボーナス コイン +30", "Daily bonus coins +30", "今日奖励金币 +30", "오늘의 보너스 코인 +30")); A.sfx("coin"); paintTop(); save(); } } }catch(_e){}
+  setTimeout(() => showNotices(true), 250);
 }
+
+// ---------- 行事の おしらせ（クリスマス・年末年始・大みそか・元日・たんじょうび）----------
+function showNotices(auto){
+  const scr = document.body.dataset.scr; if(scr !== "title" && scr !== "island") return;
+  if(auto && (U.isPanelOpen() || S.noticeDay === ymd(today()))) return;
+  const list = noticesFor(S, S.heroes, today());
+  if(auto && !list.length) return;
+  S.gifts = S.gifts || {}; let got = false;
+  list.forEach((n) => {
+    const g = n.gift; if(!g || S.gifts[g.key]) return; S.gifts[g.key] = 1; got = true;
+    const parts = []; if(g.coins){ S.gold += g.coins; parts.push("🪙+" + g.coins); }
+    if(g.food){ const f = FOODS.find((x) => x.id === g.food); if(f){ S.foods[f.id] = (S.foods[f.id] || 0) + 1; parts.push(f.e + nm(f.n) + " ×1"); } }
+    n.got = X("プレゼント：", "Gift: ", "礼物：", "선물: ") + parts.join(" ");
+  });
+  if(list.length && S.noticeDay !== ymd(today())){ S.noticeDay = ymd(today()); list.forEach((n) => addNews("📢 " + n.title)); }
+  save(); paintTop(); U.openNotice(list, auto); if(got) A.sfx("join");
+}
+// 日付が かわったら 景色と 曲を かえる（あそんだまま 年を こしても OK）。おしらせは 出せる 画面に なったら 出す
+let dayNow = ymd(today());
+setInterval(() => {
+  const d = ymd(today());
+  if(d !== dayNow){ dayNow = d; if(W) W.setSeason(periodOf(today())); A.refreshBgm(); }
+  showNotices(true);
+}, 15000);
 function startGame(){
   if(!W){ U.toast(X("この 端末では 3D 表示が 使えません。", "3D is not available on this device.", "此设备无法显示3D。", "이 기기에서는 3D를 표시할 수 없어요.")); return; }   // WebGL が ない ときは タイトルに のこる（まっさらな 画面で 止まらない）
   A.unlock(); A.sfx("ok");
@@ -110,15 +137,15 @@ U.ui.actions.makerPreview = () => {
 function finishMaker(){
   const msg = U.validateMaker(); if(msg){ A.sfx("no"); U.paintMaker(msg); return; }
   const m = U.mk.h; let h;
-  if(U.mk.editId){ h = hero(U.mk.editId); Object.assign(h, {name: m.name, yomi: m.yomi, sex: m.sex, voice: m.voice, look: m.look, pers: m.pers, cls: m.cls, catch: m.catch, catchFree: m.catchFree, song: m.song}); const s = stats(h); h.hp = Math.min(h.hp, s.hp); h.sp = Math.min(h.sp, s.sp); if(W) W.rebuildHero(h); }
+  if(U.mk.editId){ h = hero(U.mk.editId); Object.assign(h, {birth: m.birth || "", name: m.name, yomi: m.yomi, sex: m.sex, voice: m.voice, look: m.look, pers: m.pers, cls: m.cls, catch: m.catch, catchFree: m.catchFree, song: m.song}); const s = stats(h); h.hp = Math.min(h.hp, s.hp); h.sp = Math.min(h.sp, s.sp); if(W) W.rebuildHero(h); }
   else {
     h = addHero(newHero(m)); W && W.removeHero("__maker");
     if(!S.party.length) S.party.push(h.id);
     if(S.heroes.length === 1){ [[12, "healer"], [24], [1, "guard"]].forEach((q) => { const p = fromPool(q[0], q[1]); addHero(p); }); S.heroes.slice(1, 4).forEach((x) => { if(S.party.length < 4) S.party.push(x.id); }); }
     addNews(fmt(X("{a}が しまに やってきた！", "{a} arrived on the island!", "{a}来到了岛上！", "{a}이(가) 섬에 왔어요!"), {a: h.name}));
   }
-  W && W.removeHero("__maker"); A.sfx("join"); save(); U.closePanel(); U.mk.onDone && U.mk.onDone(h);
-  if(S.tut < 1){ S.tut = 1; setTimeout(() => U.toast(X("ヒーローを タップして みよう！ ぼうけんも できるよ", "Tap a hero! You can also go on adventures.", "点一下英雄吧！也可以去冒险", "히어로를 탭해 보세요! 모험도 떠날 수 있어요"), 4200), 1200); }
+  W && W.removeHero("__maker"); A.sfx("join"); if(isBirthday(m.birth, today())) S.noticeDay = ""; save(); U.closePanel(); U.mk.onDone && U.mk.onDone(h);
+  if(S.tut < 1){ S.tut = 1; const tip = () => { if(U.isPanelOpen()){ setTimeout(tip, 700); return; } U.toast(X("ヒーローを タップして みよう！ ぼうけんも できるよ", "Tap a hero! You can also go on adventures.", "点一下英雄吧！也可以去冒险", "히어로를 탭해 보세요! 모험도 떠날 수 있어요"), 4200); }; setTimeout(tip, 1200); }
 }
 
 // ---------- ぼうけん ----------
@@ -158,7 +185,7 @@ const ACT = {
     if(Math.random() < .12){ S.gold += 10; setTimeout(() => { U.toast("🪙 " + X("コインを みつけたよ！ +10", "Found coins! +10", "找到了金币！+10", "코인을 찾았어요! +10")); A.sfx("coin"); paintTop(); }, 900); } W.hop(h.id); save(); U.openHeroCard(d.id); },
   feed(e, d){ feedPanel(d.id); },
   eat(e, d){ const h = hero(d.id), f = FOODS.find((x) => x.id === d.f); if(!h || !f || !S.foods[f.id]) return; S.foods[f.id]--; const s = stats(h); h.hp = Math.min(s.hp, h.hp + s.hp * f.heal); h.hunger = Math.min(100, h.hunger + 35 + f.heal * 40); h.love = Math.min(100, h.love + f.love + (h.fav === f.id ? 6 : 0)); A.sfx("heal"); const n = W.heroes.get(h.id); if(n) setEmo(n, "h"); say(h, "eat"); setTimeout(() => { say(h, h.fav === f.id ? "happy" : "gift"); }, 1800); W.hop(h.id); save(); U.openHeroCard(d.id); U.toast((h.fav === f.id ? "♥ " : "") + f.e + " " + h.name + " " + X("おいしそう！", "yum!", "好吃！", "맛있어!")); },
-  sing(e, d){ const h = hero(d.id); if(!h) return; U.closePanel(); W.focus(h.id); const n = W.heroes.get(h.id); if(n){ setEmo(n, "h"); } W.talk(h.id, 14); A.bgm(""); A.stopVoice(); bubble(h.id, "♪ " + nm(SONG_FX[h.song].n), 3000); A.sing(h, h.song, {onLine: (i, t) => { bubble(h.id, "♪ " + t, 4500, "song"); W.hop(h.id); }, onEnd: () => { if(n) setEmo(n, "n"); h.love = Math.min(100, h.love + 3); S.gold += 8; S.stats.songs++; paintTop(); A.bgm("island"); U.toast("🎤 " + h.name + " ♪ +🪙8"); W.focus(null); save(); }}); },
+  sing(e, d){ const h = hero(d.id); if(!h) return; U.closePanel(); W.focus(h.id); const n = W.heroes.get(h.id); if(n){ setEmo(n, "h"); } W.talk(h.id, 14); A.stopVoice(); bubble(h.id, "♪ " + nm(SONG_FX[h.song].n), 3000); A.sing(h, h.song, {onLine: (i, t) => { bubble(h.id, "♪ " + t, 4500, "song"); W.hop(h.id); }, onEnd: () => { if(n) setEmo(n, "n"); h.love = Math.min(100, h.love + 3); S.gold += 8; S.stats.songs++; paintTop(); U.toast("🎤 " + h.name + " ♪ +🪙8"); W.focus(null); save(); }}); },
   party(e, d){ const i = S.party.indexOf(d.id); if(i >= 0) S.party.splice(i, 1); else if(S.party.length >= 4){ U.toast(X("パーティは 4にんまで", "Up to 4 in a party", "队伍最多4人", "파티는 최대 4명")); A.sfx("no"); return; } else { S.party.push(d.id); A.sfx("ok"); } save(); U.openHeroCard(d.id); },
   island(e, d){ const i = S.island.indexOf(d.id); if(i >= 0){ S.island.splice(i, 1); } else if(S.island.length >= 12){ U.toast(X("しまには 12にんまで", "Max 12 on the island", "岛上最多12人", "섬에는 최대 12명")); return; } else S.island.push(d.id); syncIsland(); save(); U.openHeroCard(d.id); },
   edit(e, d){ startMakerFlow(d.id); },
@@ -191,20 +218,40 @@ document.addEventListener("click", (ev) => {
   const t = ev.target.closest("[data-act]"); if(!t) return; A.unlock();
   const act = t.dataset.act; if(ACT[act]){ A.sfx(act === "close" ? "tap" : act === "mk" ? "" : "tap"); ACT[act](ev, t.dataset); }
 });
+// タイトルでは、はじめて さわった ときに 曲が はじまる（スマホは「ゆびを はなした」ときから 音が 出せる）
+const TOUCHES = ["pointerup", "touchend", "click", "keydown"];
+function firstTouch(ev){
+  A.unlock();
+  const t = ev.target && ev.target.closest ? ev.target.closest("#bStart") : null;   // 「はじめる」は すぐ しまの 曲に なる
+  if(!t && document.body.dataset.scr === "title") A.bgm("title");
+  if(A.isReady()) TOUCHES.forEach((k) => document.removeEventListener(k, firstTouch, true));
+}
+TOUCHES.forEach((k) => document.addEventListener(k, firstTouch, true));
+// あなたの 生年月日（せってい）
+document.addEventListener("change", (ev) => {
+  const el = ev.target.closest && ev.target.closest('select[data-birth="me"]'); if(!el) return;
+  U.ui.birthDraft = U.ui.birthDraft || U.birthParts(S.birth); U.ui.birthDraft[el.dataset.part] = el.value;
+  const v = U.birthFrom(U.ui.birthDraft), msg = document.getElementById("birthMsg"); if(!msg) return;
+  if(v === null){ const p = U.ui.birthDraft; msg.textContent = (p.y && p.m && p.d) ? U.birthNg() : X("年・月・日を ぜんぶ えらんでね", "Choose year, month and day.", "请选择年、月、日", "연·월·일을 모두 골라 주세요"); return; }
+  S.birth = v; save(); msg.textContent = v ? "✅ " + X("とうろく しました！", "Saved!", "已登记！", "등록했어요!") : X("とうろくを 消しました", "Removed.", "已删除", "삭제했어요");
+  if(v){ A.sfx("ok"); if(isBirthday(v, today())) S.noticeDay = ""; }   // きょうが たんじょうびなら おいわいを 出す
+});
 document.addEventListener("input", (ev) => { const r = ev.target.closest("[data-vol]"); if(r){ S.vol[r.dataset.vol] = +r.value; A.applyVol(); save(); } });
 R.handleClick && document.addEventListener("click", R.handleClick);
-$("bStart").onclick = startGame; $("bHelpT").onclick = () => U.openHelp(); $("bSetT").onclick = () => U.openSettings();
+$("bStart").onclick = startGame; $("bHelpT").onclick = () => U.openHelp(); $("bSetT").onclick = () => { U.ui.birthDraft = null; U.openSettings(); };
+$("bNoticeT").onclick = () => { A.unlock(); showNotices(false); }; $("hNotice").onclick = () => { A.unlock(); showNotices(false); };
 $("lgBtn").onclick = () => { S.lang = (S.lang + 1) % 4; try{ localStorage.setItem("g16_lang_set", "1"); localStorage.setItem("are_lang", ["ja", "en", "zh", "ko"][S.lang]); }catch(_e){} paintStatic(); save(); };
-$("exitBtn").onclick = () => { if(U.isPanelOpen()){ ACT.close(); return; } if(document.body.dataset.scr === "island"){ saveNow(); A.stopBgm(); setScr("title"); paintStatic(); W && W.setMode("island"); return; } if(document.body.dataset.scr === "maker"){ ACT.mkcancel(); return; }
+$("exitBtn").onclick = () => { if(U.isPanelOpen()){ ACT.close(); return; } if(document.body.dataset.scr === "island"){ saveNow(); A.bgm("title"); setScr("title"); paintStatic(); W && W.setMode("island"); return; } if(document.body.dataset.scr === "maker"){ ACT.mkcancel(); return; }
   try{ const bk = new URLSearchParams(location.search).get("back"); if(bk && /^https:\/\/arechat\.github\.io\//.test(bk)){ location.href = bk; return; } }catch(_e){} location.href = "../index.html"; };
 $("navHeroes").onclick = () => { A.unlock(); U.openHeroList(); }; $("navAdv").onclick = () => { A.unlock(); U.openAdventure(); }; $("navShop").onclick = () => { A.unlock(); U.openShop(); };
 $("navDex").onclick = () => { A.unlock(); U.openDex(); }; $("navNews").onclick = () => { A.unlock(); U.openNews(); }; $("navMake").onclick = () => { A.unlock(); ACT.make(); };
-$("hSet").onclick = () => { A.unlock(); U.openSettings(); };
+$("hSet").onclick = () => { A.unlock(); U.ui.birthDraft = null; U.openSettings(); };
 if(W){
   W.onTap = (x, y) => { if(document.body.dataset.scr !== "island" || U.isPanelOpen()) return; A.unlock(); const id = W.pick(x, y); if(id){ const h = hero(id); W.focus(id); W.hop(id); U.openHeroCard(id); if(h) say(h, pick(["greet", "happy", "wow"])); } else W.focus(null); };
   W.onTick = sim;
   window.addEventListener("pagehide", saveNow); document.addEventListener("visibilitychange", () => { if(document.hidden){ saveNow(); A.stopVoice(); } });
-  window.__hc = {S, W, ACT, U, R, A, enterIsland, startGame, hero};
+  window.__hc = {S, W, ACT, U, R, A, enterIsland, startGame, hero, showNotices};
 }
 setScr("title"); paintStatic();
+setTimeout(() => showNotices(true), 700);   // 行事の日は さいしょに おしらせ
 document.querySelectorAll("[data-pad-first]").forEach(() => {});

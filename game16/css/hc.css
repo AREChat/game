@@ -93,3 +93,13 @@ body.nogl #cv{display:none}
 #panel.mk{inset:auto 0 0 0;background:none}.pbox.maker{max-height:52vh;scrollbar-width:none}.pbox.maker::-webkit-scrollbar{display:none}@media (min-width:760px){.pbox.maker{max-height:84vh}}
 
 @media (max-width:759px){body[data-scr="maker"] #cv{height:47vh}}
+/* 生年月日・おしらせ */
+.birth{display:flex;gap:6px}.birth select{flex:1;min-width:0;min-height:44px;font:inherit;font-weight:800;color:#2b2240;border:3px solid #2b2240;border-radius:12px;background:#fff;padding:4px}
+.birth select:first-child{flex:1.4}
+.notice{display:flex;gap:10px;margin:10px 0;padding:10px 12px;border:3px solid #2b2240;border-radius:16px;background:linear-gradient(135deg,#fff6d8,#ffe4f0)}
+.notice .ni{font-size:2rem;line-height:1.2}.notice .nt{flex:1}.notice .nt b{display:block;font-size:1.05rem}.notice .nt p{margin:.35em 0;line-height:1.6}
+.notice .gift{font-weight:900;color:#c2306a}
+.cal{display:grid;gap:4px}.cal .cr{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:10px;background:#f4eefc}.cal .cr b{flex:1}.cal .cr small{opacity:.75}.cal .cr.on{background:#ffd84a;border:2px solid #2b2240}
+#topbar{flex-wrap:wrap}
+/* せまい スマホ（360px 以下）でも 上の バーは 1行、タイトルの ボタンは 1行 */
+@media (max-width:360px){#nav{gap:3px;padding-left:5px;padding-right:5px}#nav button{padding-left:0;padding-right:0;border-width:2px}#topbar{gap:4px;padding:0 4px}#topbar span,#topbar button{padding:4px 7px;font-size:.78rem}.row2b{gap:6px}.row2b button{font-size:.74rem;padding:2px}}

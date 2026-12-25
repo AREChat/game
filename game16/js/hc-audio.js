@@ -2,24 +2,45 @@
 //  ・声は Kokoro で あらかじめ つくった 音声ファイル（男・女・赤ちゃん）。ない せりふは だまる。
 //    ただし じぶんで うった くちぐせに 漢字や 英字が あるときは、端末の 読み上げの 声で 言う（2026-12-26）。
 //  ・うたは「声の せりふ」を メロディーの ながさに あわせて ならべ、うしろで オリジナルの 伴奏を ならす。
+//  ・BGM は 場面ごとの 曲ファイル（2026-12-26）。12/1〜25 は クリスマスの 曲。音は 大きめ（ひずまないよう リミッターつき）。
 import {S} from "./hc-save.js";
+import {periodOf, today} from "./hc-season.js";
 import {SONG_FX, MELODY} from "./hc-data.js";
 const L = window.HC_LINES, V = window.AREVoice;
-let ctx = null, master = null, bgmGain = null, sfxGain = null, voiceGain = null, bgmTimer = 0, bgmMode = "";
+let ctx = null, master = null, bgmGain = null, sfxGain = null, voiceGain = null, musicVol = null, duckGain = null, bgmTimer = 0, bgmMode = "", singUntil = 0;
+const BOOST = 1.7;   // ぜんたいを 大きく（出口の リミッターで われを ふせぐ）
 export function unlock(){
   try{
-    if(!ctx){ const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); bgmGain = ctx.createGain(); sfxGain = ctx.createGain(); voiceGain = ctx.createGain(); bgmGain.connect(master); sfxGain.connect(master); voiceGain.connect(master); applyVol(); }
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .003; lim.release.value = .15; lim.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = BOOST; master.connect(lim);
+      bgmGain = ctx.createGain(); sfxGain = ctx.createGain(); voiceGain = ctx.createGain(); musicVol = ctx.createGain(); duckGain = ctx.createGain();
+      bgmGain.connect(master); sfxGain.connect(master); voiceGain.connect(master); duckGain.connect(musicVol); musicVol.connect(master);
+      applyVol(); makeDecks(); setInterval(duckTick, 120);
+    }
     if(ctx.state === "suspended") ctx.resume();
+    primeDecks();
+    const d = decks[cur]; if(d && d.url && d.a.paused && S.vol.bgm > 0 && !document.hidden) playDeck(d);   // まえに ならせなかった 曲は、さわった ときに もう一度
   }catch(_e){}
 }
-export function applyVol(){ if(!ctx) return; bgmGain.gain.value = S.vol.bgm * .5; sfxGain.gain.value = S.vol.sfx * .8; voiceGain.gain.value = S.vol.voice; }
+export const isReady = () => !!ctx && ctx.state === "running" && decks.length > 0 && decks.every((d) => d.primed || d.url);
+export function applyVol(){
+  if(!ctx) return; bgmGain.gain.value = S.vol.bgm * .5; musicVol.gain.value = S.vol.bgm; sfxGain.gain.value = S.vol.sfx; voiceGain.gain.value = S.vol.voice * 1.25;
+  const d = decks[cur]; if(d && d.url){ if(S.vol.bgm <= 0) d.a.pause(); else if(d.a.paused && !document.hidden) d.a.play().catch(() => {}); }
+}
 export function init(){
   try{ if(V) V.init({base: "voice/", moraBase: "../shared/voice-mora/", muted: () => !S.voiceOn || S.vol.voice <= 0}); }catch(_e){}
 }
 const VID = {m: "M0", f: "F0", b: "B0"};
 export const vidOf = (h) => VID[h.voice] || "M0";
 // 声を だす（せりふ そのまま）。 戻り値：ながし 始めたか
-export function say(h, text, opt){ try{ if(!V || !S.voiceOn) return false; return V.speak(text, "", Object.assign({vid: vidOf(h)}, opt || {})); }catch(_e){ return false; } }
+export function say(h, text, opt){ try{ if(!V || !S.voiceOn) return false; const ok = V.speak(text, "", Object.assign({vid: vidOf(h)}, opt || {})); routeVoice(); return ok; }catch(_e){ return false; } }
+// Kokoro の 声の ファイルも 大きく なる 道を とおす（せっていの「こえ」の 大きさも きく）
+function routeVoice(){
+  if(!ctx || ctx.state !== "running" || !V) return;
+  (V._els || []).forEach((e) => { if(e.__hc) return; e.__hc = 1; try{ ctx.createMediaElementSource(e).connect(voiceGain); }catch(_e){} });
+}
 export function sayCat(h, cat, i){ const a = L && L.SAY[cat]; if(!a) return ""; const t = a[(i === undefined ? Math.floor(Math.random() * a.length) : i) % a.length]; say(h, t); return t; }
 export function catchText(h){ return h.catch >= 0 && L ? L.CATCH[h.catch] : (h.catchFree || ""); }
 export function sayCatch(h){
@@ -29,7 +50,7 @@ export function sayCatch(h){
   stopVoice();
   const yomi = t.replace(/[！!？?、。〜～ 　]/g, "");
   let ok = false;
-  try{ if(V && V.isKana(yomi.replace(/[ー・]/g, ""))) ok = V.speak("\u0001", "", {vid: vidOf(h), name: "x", yomi}); }catch(_e){}
+  try{ if(V && V.isKana(yomi.replace(/[ー・]/g, ""))){ ok = V.speak("\u0001", "", {vid: vidOf(h), name: "x", yomi}); routeVoice(); } }catch(_e){}
   if(!ok) speakDevice(h, t);
   return t;
 }
@@ -76,14 +97,86 @@ export function sfx(name){
     case "join": [0, 7, 12, 16].forEach((n, i) => tone(N(n + 12), .24, "triangle", .15, i * .1)); break;
   }
 }
-// ---- BGM（オリジナルの ループ）----
+// ---- BGM（場面ごとの 曲ファイル）----
+//  ふだん：ARE QUEST の 曲（game/bgm）。 クリスマス（12/1〜25）：ドリーム・フロンティアの クリスマスの 曲（メロディのみ・歌なし）
+const Q = "../game/bgm/", XM = "../dream-frontier/bgm/xmas/";
+const q = (...n) => n.map((x) => Q + x + ".mp3"), xm = (...n) => n.map((x) => XM + x + ".mp3");
+export const TRACKS = {
+  normal: {title: q("opening"), island: q("town", "field", "sea", "save"), maker: q("opening", "save"), battle: q("mainbattle", "midboss"), boss: q("secretboss", "midboss"), final: q("lastboss"), castle: q("demoncastle"), story: q("cave"), temple: q("castle"), ending: q("ending")},
+  xmas: {title: xm(33), island: xm(31, 34, 33, 39, 36), maker: xm(36, 32), battle: xm(31, 38), boss: xm(35, 38), final: xm(37, 35), castle: xm(39, 38), story: xm(32), temple: xm(37), ending: xm(32)}
+};
+const SYNTH_OF = {title: "island", island: "island", maker: "maker", battle: "battle", boss: "battle", final: "battle", castle: "battle", story: "island", temple: "maker", ending: "island"};
+let decks = [], cur = 0, scene = "", sceneKey = "", list = [];
+const bad = new Set();
+function silentWav(){ const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true); b.fill(128, 44);
+  return "data:audio/wav;base64," + btoa(String.fromCharCode.apply(null, b)); }
+let SIL = "";
+const playDeck = (d) => { try{ const p = d.a.play(); if(p && p.then) p.then(() => { d.primed = true; }, () => {}); else d.primed = true; }catch(_e){} };
+// ゆびで さわった しゅんかんに、まだの プレーヤーを 1回 ならして おく（iPhone は これが ないと あとから 鳴らせない）
+function primeDecks(){
+  decks.forEach((d) => {
+    if(d.primed || d.url || d.priming) return;
+    d.priming = true;
+    try{ d.a.src = SIL; const p = d.a.play(); if(p && p.then) p.then(() => { d.primed = true; d.priming = false; }, () => { d.priming = false; }); else { d.primed = true; d.priming = false; } }catch(_e){ d.priming = false; }
+  });
+}
+function makeDecks(){
+  SIL = silentWav();
+  for(let i = 0; i < 2; i++){
+    const a = new Audio(); a.preload = "auto"; a.setAttribute("playsinline", "");
+    const g = ctx.createGain(); g.gain.value = 0; ctx.createMediaElementSource(a).connect(g); g.connect(duckGain);
+    const d = {a, g, url: "", timer: 0, primed: false, priming: false};
+    a.addEventListener("ended", () => { if(decks[cur] === d && d.url && list.length > 1) playTrack(list[(list.indexOf(d.url) + 1) % list.length]); });
+    a.addEventListener("error", () => { if(decks[cur] === d && d.url){ bad.add(d.url); const ok = list.filter((u) => !bad.has(u)); if(ok.length) playTrack(ok[0]); else { d.url = ""; synthBgm(SYNTH_OF[scene] || "island"); } } });
+    decks.push(d);
+  }
+}
+function nextIndex(key, n){
+  let m = {}; try{ m = JSON.parse(localStorage.getItem("g16_bgm_i") || "{}"); }catch(_e){}
+  const i = ((m[key] === undefined ? -1 : m[key]) + 1) % n; m[key] = i; try{ localStorage.setItem("g16_bgm_i", JSON.stringify(m)); }catch(_e){} return i;
+}
+function fadeTo(d, v, sec){ const t = ctx.currentTime; d.g.gain.cancelScheduledValues(t); d.g.gain.setValueAtTime(d.g.gain.value, t); d.g.gain.linearRampToValueAtTime(v, t + sec); }
+function stopDeck(d){ fadeTo(d, 0, .7); clearTimeout(d.timer); d.timer = setTimeout(() => { d.a.pause(); d.url = ""; }, 750); }
+function playTrack(url){
+  stopSynth();
+  const old = decks[cur]; if(old.url) stopDeck(old); else old.a.pause(); cur = 1 - cur;
+  const d = decks[cur]; clearTimeout(d.timer); d.url = url; d.a.loop = list.length === 1; d.a.src = url;
+  d.g.gain.cancelScheduledValues(ctx.currentTime); d.g.gain.value = 0; fadeTo(d, 1, .7);
+  if(S.vol.bgm > 0 && !document.hidden) playDeck(d);
+}
+// 場面の 曲を ながす（場面が おなじ ときは そのまま）。""＝とめる
+export function bgm(name){
+  unlock(); if(!ctx) return;
+  if(!name){ scene = ""; sceneKey = ""; list = []; decks.forEach((d) => { if(d.url) stopDeck(d); }); stopSynth(); return; }
+  const set = periodOf(today()) === "xmas" ? "xmas" : "normal", key = set + ":" + name;
+  if(key === sceneKey) return;
+  scene = name; sceneKey = key; list = (TRACKS[set][name] || TRACKS[set].island).filter((u) => !bad.has(u));
+  if(!list.length){ synthBgm(SYNTH_OF[name] || "island"); return; }
+  playTrack(list[nextIndex(key, list.length)]);
+}
+// 日付が かわった とき、おなじ 場面で 曲の 組を 選びなおす
+export function refreshBgm(){ const n = scene; if(n){ sceneKey = ""; bgm(n); } }
+export const nowPlaying = () => (decks[cur] && decks[cur].url) || "";
+export function stopBgm(){ bgm(""); }
+// 声・うたの あいだは BGM を 小さく
+function duckTick(){
+  if(!ctx) return; const sp = window.speechSynthesis;
+  const singing = ctx.currentTime < singUntil, talking = (V && V._on) || (sp && sp.speaking);
+  duckGain.gain.setTargetAtTime(singing ? .04 : talking ? .35 : 1, ctx.currentTime, .12);   // うたの あいだは ほぼ 消す
+}
+document.addEventListener("visibilitychange", () => {
+  const d = decks[cur]; if(!d) return;
+  if(document.hidden){ decks.forEach((x) => x.a.pause()); } else if(d.url && S.vol.bgm > 0){ d.a.play().catch(() => {}); }
+});
+// ---- 予備の BGM（曲ファイルが 読めない ときの オリジナル ループ）----
 const BGM = {
   island: {bpm: 96, chords: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], mel: [4, 7, 9, 7, 4, 2, 4, 0, 5, 9, 12, 9, 5, 4, 2, 0], wave: "triangle"},
   battle: {bpm: 144, chords: [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]], mel: [7, 7, 10, 7, 12, 10, 7, 3, 8, 8, 12, 8, 14, 12, 8, 3], wave: "square"},
   maker: {bpm: 108, chords: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], mel: [7, 9, 12, 9, 7, 4, 7, 9, 9, 12, 14, 12, 9, 7, 4, 2], wave: "triangle"}
 };
-export function bgm(mode){
-  unlock(); if(!ctx) return; if(bgmMode === mode) return; bgmMode = mode; clearInterval(bgmTimer); if(!mode || !BGM[mode]) return;
+function synthBgm(mode){
+  if(!ctx) return; if(bgmMode === mode) return; bgmMode = mode; clearInterval(bgmTimer); if(!mode || !BGM[mode]) return;
   const B = BGM[mode], beat = 60 / B.bpm; let step = 0, next = ctx.currentTime + .1;
   const play = () => {
     if(!ctx || S.vol.bgm <= 0) { next = ctx ? ctx.currentTime + .2 : 0; return; }
@@ -99,7 +192,7 @@ export function bgm(mode){
   };
   play(); bgmTimer = setInterval(play, 200);
 }
-export function stopBgm(){ clearInterval(bgmTimer); bgmMode = ""; }
+function stopSynth(){ clearInterval(bgmTimer); bgmMode = ""; }
 // ---- うた ----
 const bufCache = new Map();
 async function loadBuf(url){
@@ -107,13 +200,14 @@ async function loadBuf(url){
   const p = fetch(url).then((r) => r.ok ? r.arrayBuffer() : Promise.reject()).then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).catch(() => null);
   bufCache.set(url, p); return p;
 }
-let singGen = 0;
-export function stopSing(){ singGen++; }
+let singGen = 0, singNodes = [];
+export function stopSing(){ singGen++; singUntil = 0; singNodes.forEach((n) => { try{ n.stop(); }catch(_e){} }); singNodes = []; }
 // h＝うたう ヒーロー、lines＝歌う 行の 数（なし＝ぜんぶ）。 onLine(i, text) で 歌詞を 出す。
+const stopSingNodes = () => { singNodes.forEach((n) => { try{ n.stop(); }catch(_e){} }); singNodes = []; };
 export async function sing(h, songId, o){
   unlock(); if(!ctx) return 0; o = o || {}; const gen = ++singGen;
   const song = L.SONGS.find((s) => s.id === songId) || L.SONGS[0], mel = MELODY[song.id], vid = vidOf(h);
-  const n = o.lines || song.lines.length, beat = 60 / (song.id === "s3" ? 78 : song.id === "s2" ? 108 : 100);
+  stopSingNodes(); const n = o.lines || song.lines.length, beat = 60 / (song.id === "s3" ? 78 : song.id === "s2" ? 108 : 100);
   const files = song.lines.slice(0, n).map((t) => { try{ return V.plan(t, "", {vid}).segs[0].f; }catch(_e){ return null; } });
   const bufs = await Promise.all(files.map((f) => f ? loadBuf("voice/" + f + ".mp3") : null));
   if(gen !== singGen) return 0;
@@ -122,14 +216,15 @@ export async function sing(h, songId, o){
     const notes = mel[i % mel.length], len = notes.reduce((a, x) => a + x[1], 0) * beat;
     // 声（メロディーの ながさに あわせて 少し のばす／ちぢめる）
     const b = bufs[i];
-    if(b && S.voiceOn){ const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = clampRate(b.duration / Math.max(.4, len * .92)); src.connect(voiceGain); src.start(t); }
+    if(b && S.voiceOn){ const src = ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = clampRate(b.duration / Math.max(.4, len * .92)); src.connect(voiceGain); src.start(t); singNodes.push(src); }
     // メロディー
-    let tt = t; notes.forEach(([d, bl]) => { const f = N(DEG[d % 8] + (d >= 7 ? 12 : 0) + 12 + root); const o2 = ctx.createOscillator(), g = ctx.createGain(); o2.type = "triangle"; o2.frequency.value = f; g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.1, tt + .03); g.gain.exponentialRampToValueAtTime(.0008, tt + bl * beat * .95); o2.connect(g); g.connect(bgmGain.gain.value > 0 ? bgmGain : sfxGain); o2.start(tt); o2.stop(tt + bl * beat); tt += bl * beat; });
+    let tt = t; notes.forEach(([d, bl]) => { const f = N(DEG[d % 8] + (d >= 7 ? 12 : 0) + 12 + root); const o2 = ctx.createOscillator(), g = ctx.createGain(); o2.type = "triangle"; o2.frequency.value = f; g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.1, tt + .03); g.gain.exponentialRampToValueAtTime(.0008, tt + bl * beat * .95); o2.connect(g); g.connect(bgmGain.gain.value > 0 ? bgmGain : sfxGain); o2.start(tt); o2.stop(tt + bl * beat); singNodes.push(o2); tt += bl * beat; });
     // 伴奏（4拍ごとに コード）
-    for(let k = 0; k < Math.ceil(len / (beat * 2)); k++){ const base = N(DEG[(k % 2) ? 4 : 0] - 12 + root), o3 = ctx.createOscillator(), g3 = ctx.createGain(); o3.type = "sine"; o3.frequency.value = base; const st = t + k * beat * 2; g3.gain.setValueAtTime(0, st); g3.gain.linearRampToValueAtTime(.11, st + .03); g3.gain.exponentialRampToValueAtTime(.0008, st + beat * 1.9); o3.connect(g3); g3.connect(sfxGain); o3.start(st); o3.stop(st + beat * 2); }
+    for(let k = 0; k < Math.ceil(len / (beat * 2)); k++){ const base = N(DEG[(k % 2) ? 4 : 0] - 12 + root), o3 = ctx.createOscillator(), g3 = ctx.createGain(); o3.type = "sine"; o3.frequency.value = base; const st = t + k * beat * 2; g3.gain.setValueAtTime(0, st); g3.gain.linearRampToValueAtTime(.11, st + .03); g3.gain.exponentialRampToValueAtTime(.0008, st + beat * 1.9); o3.connect(g3); g3.connect(sfxGain); o3.start(st); o3.stop(st + beat * 2); singNodes.push(o3); }
     if(o.onLine) setTimeout(() => { if(gen === singGen) o.onLine(i, song.lines[i]); }, Math.max(0, (t - ctx.currentTime) * 1000));
     t += len + beat * .5; total = t - t0;
   }
+  singUntil = t;
   if(o.onEnd) setTimeout(() => { if(gen === singGen) o.onEnd(); }, Math.max(0, (t - ctx.currentTime) * 1000));
   return total;
 }

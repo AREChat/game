@@ -201,7 +201,8 @@ export async function runStage(stageIdx, partyIds, rootEl){
   const hs = partyIds.map(hero).filter(Boolean);
   const res = {win: false, gold: 0, exp: 0, levels: [], recruit: false, flee: false};
   document.getElementById("bAuto").textContent = X("オート：OFF", "Auto: OFF", "自动：关", "오토: OFF"); document.getElementById("bAuto").dataset.bact = "auto";
-  W.battleClear(); W.setMode("battle"); A.bgm("battle");
+  const battleBgm = stage.id === "st8" ? "castle" : "battle";   // ばめんの 曲
+  W.battleClear(); W.setMode("battle"); A.bgm(battleBgm);
   let B = null; let won = true;
   for(let wi = 0; wi < stage.waves.length; wi++){
     document.getElementById("bWave").textContent = "WAVE " + (wi + 1) + "/" + stage.waves.length;
@@ -210,7 +211,7 @@ export async function runStage(stageIdx, partyIds, rootEl){
     if(!B){ B = {party: hs.map((h, i) => mkAlly(h, bn.party[i])), foes: [], turn: 0, cur: -1}; } else { B.party.forEach((a, i) => { a.node = bn.party[i]; a.node.userData.base = a.node.position.clone(); if(a.ko){ a.node.rotation.z = Math.PI / 2; a.node.position.y = .35; } }); }
     B.foes = defs.map((d, i) => { const f = mkFoe(d, bn.foes[i]); S.dex.foes[d.id] = 1; return f; });
     paint(B); await sleep(.4);
-    if(defs[0].boss){ log(X("ボスが あらわれた！", "A boss appears!", "首领出现了！", "보스가 나타났다!")); A.sfx("crit"); } 
+    if(defs[0].boss){ log(X("ボスが あらわれた！", "A boss appears!", "首领出现了！", "보스가 나타났다!")); A.sfx("crit"); A.bgm(defs[0].id === "boss_noise" ? "final" : "boss"); } else A.bgm(battleBgm);
     const r = await oneBattle(B, wi);
     if(r === "flee"){ res.flee = true; won = false; break; }
     if(r === "lose"){ won = false; break; }
