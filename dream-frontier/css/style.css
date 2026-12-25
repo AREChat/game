@@ -174,8 +174,7 @@ body.touch{--are-upd-right:72px}   /* 右上の「🔄 更新」は「メニュ�
  body.touch.riding #dfTools{top:auto;bottom:218px;right:18px}   /* 右上の 案内（エレベーター など）が「自動」の 下に かくれた → 「おりる」の 上へ */
  body.touch .xhint{left:160px!important;right:auto!important;transform:none!important;max-width:calc(100vw - 370px)!important}   /* 左下の スティックに 重ならない */
 }
-@media(orientation:landscape) and (min-height:521px) and (max-width:1100px){ body:not(.touch).x-mod #toast{top:56px} }   /* 知らせが 左上の 場所の 名前に 重ならない（せまい パソコン画面） */
-@media(orientation:landscape) and (min-height:521px){ body:not(.touch).x-mod.x-queue #toast{top:56px} }   /* 2026-12-26：待ち列・のりばでは、知らせが 左上の「あと約○分」の札に かぶらないように 1段 下げる（1280×720 などの パソコン画面） */
+@media(orientation:landscape) and (min-height:521px){ body:not(.touch).x-mod #toast{top:56px} }   /* パソコン画面：知らせが 左上の 札（場所の 名前・場面の 名前・「あと約○分」）に かぶらないように 1段 下げる（2026-12-26：1280×720 で のりもの中の 場面の 名前にも かぶったので、はばの 制限を なくした） */
 @media(orientation:landscape) and (min-height:521px){
  body.touch.x-mod #toast{top:56px}                                   /* タブレット：知らせが 左上の 場所の 名前に 重ならない */
  body.touch .dfcab .mon.po{left:168px} body.touch .dfcab .mon.do{right:190px}   /* コスモの 2人の 小まどが スティック・ボタンに 重ならない */
