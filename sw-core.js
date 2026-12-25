@@ -10,6 +10,36 @@ self.areCore = function(opt){
   const isImg = (p) => /\.(webp|png|jpg|jpeg|gif|svg|ico)$/i.test(p);
   const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
 
+  // 保存の一覧の「指紋」（md5 の 先頭）と、取ってきた中身が 同じかを 確かめる（ブラウザに md5 は ないので ここで 数える）
+  function md5(buf){
+    const R = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21], K = new Int32Array(64);
+    for(let i = 0; i < 64; i++) K[i] = (Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+    const src = new Uint8Array(buf), n = src.length, total = (((n + 8) >>> 6) + 1) * 64, d = new Uint8Array(total);
+    d.set(src); d[n] = 128;
+    const v = new DataView(d.buffer); v.setUint32(total - 8, (n << 3) >>> 0, true); v.setUint32(total - 4, Math.floor(n / 536870912), true);
+    let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476;
+    const M = new Int32Array(16);
+    for(let off = 0; off < total; off += 64){
+      for(let j = 0; j < 16; j++) M[j] = v.getInt32(off + j * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      for(let i = 0; i < 64; i++){
+        let F, g;
+        if(i < 16){ F = (B & C) | (~B & D); g = i; }
+        else if(i < 32){ F = (D & B) | (~D & C); g = (5 * i + 1) & 15; }
+        else if(i < 48){ F = B ^ C ^ D; g = (3 * i + 5) & 15; }
+        else{ F = C ^ (B | ~D); g = (7 * i) & 15; }
+        F = (F + A + K[i] + M[g]) | 0;
+        const s = R[(i >> 4) * 4 + (i & 3)];
+        A = D; D = C; C = B; B = (B + ((F << s) | (F >>> (32 - s)))) | 0;
+      }
+      a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+    }
+    let hex = "";
+    for(const w of [a0, b0, c0, d0]) for(let k = 0; k < 4; k++) hex += (((w >>> (k * 8)) & 255) + 256).toString(16).slice(1);
+    return hex;
+  }
+  const same = async (res, h) => { try{ return md5(await res.clone().arrayBuffer()).slice(0, h.length) === h; }catch(_e){ return false; } };
+
   // 更新のたびに全部を取り直さない：前の版の控えに「中身が同じ（ハッシュが同じ）」ファイルがあれば、ネットを使わずにコピーする
   // （モバイル回線では、更新1回につき数MBの通信が、変わったファイルの分だけになる）
   async function precache(){
@@ -23,7 +53,8 @@ self.areCore = function(opt){
     const oldH = [];
     for(const oc of olds){ try{ const r = await oc.match("__shell-hash"); oldH.push(r ? await r.json() : {}); }catch(_e){ oldH.push({}); } }
     const slow = (() => { try{ const n = self.navigator && self.navigator.connection; return !!(n && (n.saveData || /(^|-)2g$/.test(n.effectiveType || ""))); }catch(_e){ return false; } })();
-    let i = 0;
+    let i = 0, again = 3;
+    const unsure = [];   // 中身が 指紋と ちがった ファイル（次の 更新で かならず 取り直す）
     async function worker(){
       while(i < list.length){
         const f = list[i++];
@@ -36,14 +67,28 @@ self.areCore = function(opt){
             }
             if(done) continue;
           }
-          const res = await fetch(u, {cache: "no-cache"});
-          if(res && res.status === 200 && res.type === "basic") await c.put(u, res);
+          let res = await fetch(u, {cache: "no-cache"});
+          if(res && res.status === 200 && res.type === "basic"){
+            // 公開の 直後は、配信の 控えが 少しの あいだ 古い ファイルを 返すことが ある（2026-12-26）。
+            // そのまま「新しい版」として 覚えると、次に そのファイルが 変わるまで 古いまま 使い続けるので、指紋が ちがう ものは 覚えない。
+            if(H[f] && !(await same(res, H[f]))){
+              if(again > 0){
+                again--;
+                await new Promise((ok) => setTimeout(ok, 3000));
+                const r2 = await fetch(u, {cache: "reload"}).catch(() => null);
+                if(r2 && r2.status === 200 && r2.type === "basic") res = r2;
+              }
+              if(!(await same(res, H[f]))) unsure.push(f);
+            }
+            await c.put(u, res);
+          }
         }catch(_e){}
       }
     }
     // データ節約モード・2G のときは、ひとつずつ（画面の読み込みをじゃましない）
     await Promise.all(slow ? [worker()] : [worker(), worker(), worker(), worker()]);
-    try{ await c.put("__shell-hash", new Response(JSON.stringify(H), {headers: {"Content-Type": "application/json"}})); }catch(_e){}
+    const sure = Object.assign({}, H); for(const f of unsure) delete sure[f];
+    try{ await c.put("__shell-hash", new Response(JSON.stringify(sure), {headers: {"Content-Type": "application/json"}})); }catch(_e){}
   }
 
   async function lookup(req, navigate){
