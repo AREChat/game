@@ -91,11 +91,14 @@
             return '<div class="pt' + (used ? "" : " new") + '"><button type="button" class="pb" data-w="' + esc(X.NM(n)) + '" data-n="' + n.id + '"><span class="e">' + n.emoji + '</span><small>' + esc(X.NM(n)) + '</small></button>' +
                 (used ? "" : '<button type="button" class="hb" data-hint="' + n.id + '" title="' + esc(tx("hintT")) + '" aria-label="' + esc(tx("hintT")) + '">💡</button>') + '</div>';
         }).join("");
+        // けんさくの らんは 作りなおさない（打つたびに 作りなおすと 日本語入力が とぎれて「ば」が「は」に なる）。なかみだけ 入れかえる
+        var grid = box.querySelector(".grid");
+        if(grid && $("palQ")){ grid.innerHTML = tiles; return; }
         box.innerHTML = '<div class="ph"><b>' + esc(tx("pal")) + '</b><input id="palQ" type="search" placeholder="' + esc(tx("search")) + '" value="' + esc(pal.q) + '" autocomplete="off"><button type="button" data-pc="1" class="pcl">✕</button></div>' +
             '<div class="grid">' + tiles + '</div>';
     }
     var WCPal = {
-        open: function(){ var b = $("palette"); if(!b) return; palBuild(); b.classList.add("on"); },
+        open: function(){ var b = $("palette"); if(!b) return; b.innerHTML = ""; palBuild(); b.classList.add("on"); },
         close: function(){ var b = $("palette"); if(b) b.classList.remove("on"); X.variantClose(); },
         refresh: function(){ var b = $("palette"); if(b && b.classList.contains("on")) { var sc = b.querySelector(".grid"), top = sc ? sc.scrollTop : 0; palBuild(); var g2 = b.querySelector(".grid"); if(g2) g2.scrollTop = top; } }
     };
@@ -106,7 +109,7 @@
                 var hb = e.target.closest("[data-hint]"); if(hb){ riddleOpen(hb.dataset.hint); GK.sfx("tap"); return; }
         if(e.target === b) WCPal.close();
     });
-    document.addEventListener("input", function(e){ if(e.target && e.target.id === "palQ"){ pal.q = e.target.value; var pos = e.target.selectionStart; palBuild(); var i = $("palQ"); if(i){ i.focus(); try{ i.setSelectionRange(pos, pos); }catch(_e){} } } });
+    document.addEventListener("input", function(e){ if(e.target && e.target.id === "palQ"){ pal.q = e.target.value; var g = e.target.closest("#palette").querySelector(".grid"); palBuild(); if(g) g.scrollTop = 0; } });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ var r = $("riddle"); if(r && r.classList.contains("on")){ riddleClose(); e.stopPropagation(); return; } var b = $("palette"); if(b && b.classList.contains("on")){ WCPal.close(); e.stopPropagation(); } } }, true);
     // 「パレットの そざい」を タッチ → ながい？みじかい？…（chipAsk は wc-ui.js が 受け持つ）
     document.addEventListener("click", function(e){
