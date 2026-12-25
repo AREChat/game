@@ -8,6 +8,7 @@ import {buildStages} from "./df-stages.js";
 import {propReady, propAspect, propUsable, propImg, registerProp} from "./df-props.js";
 import {GATE, SIGN} from "./df-x-cheese-art.js";
 import {INT} from "./df-x-shopint.js"; import {SHOPS, SHOP_CLEAR, boxShop} from "./df-x-shops.js";
+import {XB} from "./df-x-station.js";
 
 let sd = 99; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
 const box = (P, x, y, z, w, h, d, c, ry, rx, rz) => P.push({t: "b", x, y, z, w, h, d, c, ry: ry || 0, rx: rx || 0, rz: rz || 0});
@@ -636,8 +637,11 @@ export function buildWorld(){
     { const BOARDS = ATTRACTIONS.filter((q) => q.board).map((q) => [q.board.x, q.board.z, (q.board.r || 3.6) + 5]);
         const TRK = [SKY_PTS, MINE_PTS, BOAT_PTS, SPLASH_PTS, GHOST_PTS, SAFARI_PTS, SHIP_PTS], segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - a[0]) * dx + (z - a[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
         const nearTrack = (x, z) => TRK.some((T) => T.some((q, i) => segD(x, z, q, T[(i + 1) % T.length]) < 6));
+        // 2026-12-25：ふしぎサファリは いまは 専用の 舞台で 走る（公園の SAFARI_PTS は つかっていない）のに よけていた／ムーンシップは 高い 空（高さ10以上）の 真下も よけていた → 広い 空き地ができていた。
+        //   そこにも 木と 花だんを 足す（中央の 石だたみは 足さない）。まえからの 木の 形が かわらないように、足した 木は 通し番号（treeI）を すすめない。
+        const reallyNear = (x, z) => TRK.filter((T) => T !== SAFARI_PTS && T !== SHIP_PTS).some((T) => T.some((q, i) => segD(x, z, q, T[(i + 1) % T.length]) < 6)) || SHIP_PTS.some((q, i) => i + 1 < SHIP_PTS.length && Math.min(q[2], SHIP_PTS[i + 1][2]) < 10 && segD(x, z, q, SHIP_PTS[i + 1]) < 6);
         const linkD = (x, z) => Math.min(...ROAD_LINKS.map((r) => segD(x, z, [r[0], r[1]], [r[2], r[3]])));
-        const blocked = (x, z) => { if(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2])) return true; if(Math.hypot(x, z) < 34 || roadDist(x, z) < 3.2 || linkD(x, z) < 3.2 || nearTrack(x, z)) return true;
+        const blocked = (x, z, nt = nearTrack) => { if(NOTREE.some((q) => Math.hypot(x - q[0], z - q[1]) < q[2])) return true; if(Math.hypot(x, z) < 34 || roadDist(x, z) < 3.2 || linkD(x, z) < 3.2 || nt(x, z)) return true;
             if(Math.abs(x) < 16 && z < -30) return true;   // 入園口の にぎわい通り
             if(x > -30 && x < 46 && z > 56 && z < 100) return true;   // みずうみ
             for(const b of BOARDS) if(Math.hypot(x - b[0], z - b[1]) < b[2]) return true; for(const q of SHOP_CLEAR) if(Math.hypot(x - q.x, z - q.z) < q.r) return true;
@@ -645,11 +649,20 @@ export function buildWorld(){
             for(const q of PR){ if(q.far) continue; const r = Math.max((q.w || 0) * .4, (q.h || 0) * .25, .5) + 1.6; if(Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) return true; } return false; };
         let gi = 0; const STEP = 9.5;
         for(let row = 0, z = -96; z <= 90; z += STEP, row++) for(let x = -104 + (row % 2) * STEP / 2; x <= 104; x += STEP){ gi++;
-            const px = x + (hv(gi * 3 + 1) - .5) * 2, pz = z + (hv(gi * 3 + 2) - .5) * 2; if(blocked(px, pz)) continue;
+            const px = x + (hv(gi * 3 + 1) - .5) * 2, pz = z + (hv(gi * 3 + 2) - .5) * 2; const added = blocked(px, pz); if(added && (blocked(px, pz, reallyNear) || (Math.abs(px) < 32 && Math.abs(pz) < 32))) continue; const keepI = treeI;
             if(gi % 5){ tree(px, pz, .85 + hv(gi * 5 + 3) * .4, px < -50 ? (gi % 2 ? "#5a58c8" : "#4a8a9a") : undefined); }
-            else { const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][gi % 4]; if(has(fn)) prop(fn, px, pz, 1.1); } }
+            else { const fn = ["flowerbed_pink", "flowerbed_yellow", "flowerbed_white", "flowerbed_violet"][gi % 4]; if(has(fn)) prop(fn, px, pz, 1.1); }
+            if(added) treeI = keepI; }
         // あるけない そと がわ（かきねの むこう）にも 同じように 森を つくる
         for(let row = 0, z = -150; z <= 140; z += 16, row++) for(let x = -160 + (row % 2) * 8; x <= 160; x += 16){ gi++; const px = x + (hv(gi * 3 + 1) - .5) * 4, pz = z + (hv(gi * 3 + 2) - .5) * 4; if(px > -108 && px < 108 && pz > -100 && pz < 94) continue; if(px > 108 && px < 132 && pz > -52 && pz < 26) continue; tree(px, pz, 1.1 + hv(gi * 5) * .5); } }
+    // 2026-12-25：公園がわの 出口小屋（とびらの 中と 前）に はいりこむ 木は とりのぞく（スイーツの 出口で ヤシの 葉が かべを つきぬけ、サファリの 出口の 前を 丸い 木が ふさいでいた）
+    for(const q of Object.values(XB)){ const dx = Math.sin(q[2]), dz = Math.cos(q[2]);
+        for(let i = PR.length - 1; i >= 0; i--){ const pr = PR[i]; if(!/^prop\/(tree_|palm_)/.test(pr.img)) continue;
+            const a = (pr.x - q[0]) * dx + (pr.z - q[1]) * dz, l = (pr.x - q[0]) * -dz + (pr.z - q[1]) * dx, r = Math.max((pr.h || 0) * .25, .4);
+            const gap = (a0, a1, w) => Math.hypot(a - Math.max(a0, Math.min(a1, a)), l - Math.max(-w, Math.min(w, l))) - r;
+            if(gap(-5.6, 1, 1.9) >= .2 && gap(1, 4.5, 1.5) >= .1) continue;
+            PR.splice(i, 1);
+            for(const A of [solids, SH]) for(let k = A.length - 1; k >= 0; k--){ const o = A[k]; if((o.r === undefined || o.r <= 2) && Math.abs(o.x - pr.x) < .01 && Math.abs(o.z - pr.z) < .01) A.splice(k, 1); } } }
     return {layers, models, solids, guides, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};
