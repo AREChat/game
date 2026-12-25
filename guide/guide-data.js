@@ -238,7 +238,7 @@
       T("「バードスプラッシュ」は7分間（420秒）の物語ライドです。3回の落下は、てすりをしっかりつかんで楽しみましょう。声と画面の字幕に注目すると物語がよくわかります。", "“Bird Splash” is a 7-minute (420 s) story ride with 3 drops. Enjoy the drops and follow the voices and subtitles to catch the story.", "“鸟儿飞溅”是时长7分钟（420秒）的故事型游乐设施，有3次落下。留意语音和字幕就能更好地了解故事。", "‘버드 스플래시’는 7분(420초)짜리 이야기 라이드로 낙하가 3번 있어요. 목소리와 자막에 주목하면 이야기를 잘 알 수 있어요.")
     ],
     ex: [
-      T("うまく始まらないときは、8秒ほど待つと診断画面が出ます。オフラインで遊びたいときは「オフライン準備」を先に押しましょう。", "If it does not start properly, wait about 8 seconds for the diagnostic screen. To play offline, press “Offline prep” first.", "无法正常启动时，等待约8秒会出现诊断画面。想离线游玩，请先按“离线准备”。", "잘 시작되지 않으면 8초쯤 기다리면 진단 화면이 나와요. 오프라인으로 하려면 먼저 ‘오프라인 준비’를 눌러요."),
+      T("うまく始まらないときは、診断画面が自動で出ます（読み込みが止まったときなど）。オフラインで遊びたいときは「オフライン準備」を先に押しましょう。", "If it does not start properly (for example, when loading stops), a diagnostic screen appears. To play offline, press “Offline prep” first.", "无法正常启动时（例如加载停住时），会自动出现诊断画面。想离线游玩，请先按“离线准备”。", "잘 시작되지 않을 때(로딩이 멈췄을 때 등)는 진단 화면이 자동으로 나와요. 오프라인으로 하려면 먼저 ‘오프라인 준비’를 눌러요."),
       T("10この スタンプをすべて集めると「全制覇しょうめいしょ」がもらえます。", "Collect all 10 stamps to receive the Full-Clear Certificate.", "集齐全部10个印章，就能获得“全制霸证明书”。", "10개의 스탬프를 모두 모으면 ‘전체 정복 증명서’를 받을 수 있어요.")
     ]
   };
