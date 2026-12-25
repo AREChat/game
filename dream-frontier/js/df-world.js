@@ -190,7 +190,7 @@ export function buildWorld(){
             for(let k = 0; k < 14; k++){ const a = k / 14 * 6.283; sph(S, x + Math.cos(a) * 9.1, 5.7, z + Math.sin(a) * 9.1, .9, "#fff4e0", .7, 6); } sol(x, z, 9.6); shadow(x, z, 9); }
         // かたむいた いえ（3けん）
         for(const [x, z, c1, c2, r] of [[cx - 12, cz - 12, "#6ab8ff", "#ff6a8a", .06], [cx - 12, cz + 20, "#ffd24a", "#8a6aff", -.07], [cx + 10, cz - 6, "#6ae0b8", "#ff9a5a", .05]]){
-            box(S, x, 0, z, 6, 5, 6, c1, r); box(S, x, 5, z, 6.8, .5, 6.8, c2, r);   /* からだ・ひさしの まんなかを やねと そろえた（ずれて 見えた） */ cyl(S, x, 5.5, z, 0, 4.6, 3.4, c2, 4); box(S, x - .6, 0, z + 3.05, 1.2, 2.2, .12, "#fff4d8", r); box(S, x - 2, 2.4, z + 3.05, 1.2, 1.2, .1, "#ffe9a0", r); sph(GLOW, x - 1.4, 3, z + 3.2, .9, "#ffe27a"); sol(x, z, 4.2); shadow(x, z, 5); }
+            box(S, x, 0, z, 6, 5, 6, c1, r); box(S, x, 5, z, 6.8, .5, 6.8, c2, r);   /* からだ・ひさしの まんなかを やねと そろえた（ずれて 見えた） */ cyl(S, x, 5.5, z, 0, 4.6, 3.4, c2, 4); box(S, x, 0, z + 3.05, 1.2, 2.2, .12, "#fff4d8", r); box(S, x - 1.4, 2.4, z + 3.05, 1.2, 1.2, .1, "#ffe9a0", r); sph(GLOW, x - 1.4, 3, z + 3.2, .9, "#ffe27a"); sol(x, z, 4.2); shadow(x, z, 5); }
         // バルーンの がいとう
         for(let k = 0; k < 8; k++){ const x = cx - 10 + k * 5.5, z = cz + (k % 2 ? 11 : -11); cyl(S, x, 0, z, .1, .16, 3.6, "#3a3f58", 6); sph(S, x, 4.4, z, .7, ["#ff6a8a", "#6ab8ff", "#ffd24a", "#6ae0b8"][k % 4], 1.25, 8); sph(GLOW, x, 4.4, z, 1.5, ["#ff8aaa", "#8ad0ff", "#ffe27a", "#8affd0"][k % 4]); sol(x, z, .3); }
         // 工事中の さく（ライドが あくまで）

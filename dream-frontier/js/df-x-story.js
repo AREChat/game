@@ -64,10 +64,11 @@ export function makeStory(cfg){
     }
     function pressAsk(g, R, why){
         const a = R.ask; if(!a || a.done) return; a.done = true; R.pressed = (R.pressed || 0) + (why === "auto" ? 0 : 1);
+        if(R.hud && R.hud.btn) R.hud.btn.style.display = "none";   // 2026-12-25：おした その コマから ボタンを 消す（大きな 字と 1コマ かさならない ように）
         g.sfx("gold"); fxFlashSoft(.2, "#8affd0"); R.shake = Math.max(R.shake, .5); R.push = R.t; word(R, cfg.ask[a.n - 1].word, 1.9); confetti(R, ["✨", "⭐"], 16, "burst");
     }
     function updateHud(R, z){
-        const h = R.hud; if(!h.big) return; const P = plan(), w = R.word, hx = w && R.t < w.until;
+        const h = R.hud; if(!h.big) return; const P = plan(), w = R.word, hx = w && R.t < w.until && !(R.ask && !R.ask.done && R.t < R.ask.t1);   // 2026-12-25：ボタンが 出て いる あいだは 大きな 字を 出さない（よこ向き スマホで「残り 1分」が ボタンに かさなった）
         setBig(h.big, hx ? w.text : ""); h.big.style.opacity = hx ? 1 : 0;
         h.stat.innerHTML = "<div class='sc'>" + Math.round(R.v * 3.6) + "<small> km/h</small></div><small>🕒 " + z.clock + "</small><small>　" + cfg.icon + " " + z.name + "</small>";
         h.bar.firstChild.style.width = Math.round(R.t / P.T * 100) + "%";

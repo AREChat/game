@@ -25,7 +25,7 @@ export function buildNeon(K){
     vox("ncStar", ["...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", "#.....#"], "#ffe27a");
     vox("ncNote", ["...###.", "...#.##", "...#...", "...#...", ".###...", "####...", ".##...."], "#5affd0");
     vox("ncCake", ["...#...", "...#...", ".#####.", ".#.#.#.", "#######", "#.#.#.#", "#######"], "#ffb0e0");
-    { const Q = model("ncCube").prims; for(const a of [-1.6, 1.6]) for(const b of [-1.6, 1.6]){ box(Q, a, -1.6, b, .14, 3.2, .14, "#8ad8ff"); box(Q, 0, a, b, 3.34, .14, .14, "#8ad8ff"); box(Q, a, b, 0, .14, .14, 3.34, "#8ad8ff"); } box(Q, -.5, -.5, -.5, 1, 1, 1, "#ff8ad8"); }
+    { const Q = model("ncCube").prims; for(const a of [-1.6, 1.6]) for(const b of [-1.6, 1.6]){ box(Q, a, -1.6, b, .14, 3.2, .14, "#8ad8ff"); box(Q, 0, a, b, 3.34, .14, .14, "#8ad8ff"); box(Q, a, b, 0, .14, .14, 3.34, "#8ad8ff"); } box(Q, 0, -.5, 0, 1, 1, 1, "#ff8ad8"); }
     NEON.forEach((c, i) => { box(model("ncBar" + i).prims, 0, 0, 0, 1.5, 1, .5, c); box(model("ncBand" + i).prims, 0, 0, 0, 1, 1, 1, c); });
     box(model("ncPlate").prims, 0, 0, 0, 1, 1, 1, "#12142c");
     // ---- 高速道路（高い 橋）----
