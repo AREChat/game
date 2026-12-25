@@ -27,28 +27,6 @@ const starfield = (kit, n, seed, ymin, ymax, col) => { for(let i = 0; i < n; i++
 export const SHOWS = {};
 const mk = (id, o) => { const d0 = o.dyn; if(d0 && id !== "yarisugi") o.dyn = function(D, T, tt, hx, ex, ez){ CAMX = ex === undefined ? hx : ex; CAMZ = ez === undefined ? 16.2 : ez; return d0.call(this, D, T, tt, hx); }; SHOWS[id] = Object.assign({dur: QS_LINES[id].dur, lines: QS_LINES[id].lines}, o); };
 
-// ---------- スターゲイザー・スカイフォール：かんそくじょの 展示ステージ ----------
-//  2026-12-23：ここでの 舞台ショーは やめて、塔の ロビーの プレーショー（df-x-tower.js）1本に まとめた（プレーショーが 2本に 分かれていた）。
-//  ステージは 空きスペースに しないよう、天球儀を かざった 展示として のこす。あかりは ゆっくり 光る だけ（点滅しない）。
-mk("drop", {
-    build(K, QX, L){ const kit = stage(K, QX, L, {floor: "#2a3466", edge: "#ffd24a", back: "#0c1238", curtain: "#3a2a7a", curtain2: "#5a3aa0"}), {b, cy, sp, S, GL} = kit;
-        starfield(kit, 60, 3, 1.2, 5.6, "#fff0b0"); sp(S, -4.6, 4.2, 23.0, 1.1, "#fff6d0", 1); sp(GL, -4.6, 4.2, 22.9, 1.5, "#ffe8a0", 1);
-        cy(S, 3.8, .45, Z0 + .6, .28, .34, 8.6, "#cfd6f0", 10); cy(S, 3.8, 9.0, Z0 + .6, .0, .4, .5, "#ffd24a", 8); sp(GL, 3.8, 9.4, Z0 + .6, .35, "#ffe8a0", 1);
-        cy(S, 3.8, .45, Z0 + .6, .9, 1.0, .35, "#6a76b0", 12);
-        // まんなかの 台座に 天球儀（星図の 玉）、りょうわきの ランプ
-        cy(S, 0, .45, Z0 + .5, 1.0, 1.15, 1.0, "#6a76b0", 14); cy(S, 0, 1.45, Z0 + .5, 1.2, 1.2, .18, "#ffd24a", 14);
-        cy(S, 0, 1.6, Z0 + .5, .14, .2, .35, "#ffd24a", 8); sp(S, 0, 2.45, Z0 + .5, .62, "#2a4a9a", 1);
-        for(let i = 0; i < 14; i++){ const h1 = hash(i * 7 + 1), h2 = hash(i * 11 + 3), th = h1 * TAU, ph = (h2 - .5) * 2.4; sp(GL, Math.cos(th) * Math.cos(ph) * .64, 2.45 + Math.sin(ph) * .64, Z0 + .5 + Math.sin(th) * Math.cos(ph) * .64, .05, "#fff6c0", 1); }
-        for(const sx of [-1, 1]){ cy(S, sx * 6.6, .45, Z0 - .2, .12, .16, 3.0, "#cfd6f0", 8); sp(S, sx * 6.6, 3.55, Z0 - .2, .3, "#fff6d0", 1); } },
-    dyn(D, T, tt, hx){
-        for(const sx of [-1, 1]) gl(D, hx + sx * 6.6, 3.55, Z0 - .2, 2.6, [1, .93, .65], .72);
-        for(let i = 0; i < 20; i++){ const a = T * .35 + i * TAU / 20; star(D, hx + Math.cos(a) * 1.05, 2.45 + Math.sin(a) * .32, Z0 + .5 + Math.sin(a) * .8, .16, [1, .93, .6], .75); }   // 天球儀の まわりを 回る 星の 輪
-        gl(D, hx, 2.45, Z0 + .5, 2.2, [.6, .75, 1], .28 + .05 * Math.sin(T * 1.2));
-        gl(D, hx + 3.8, 9.4, Z0 + .6, 2.4, [1, .95, .6], .55 + .12 * Math.sin(T * 1.5)); gl(D, hx - 4.6, 4.2, 22.8, 3.6, [1, .92, .6], .25 + .08 * Math.sin(T * 1.5));
-        for(let i = 0; i < 3; i++){ const p = ((T * .18 + i * .37) % 1); star(D, hx - 8 + p * 16, 6.2 - p * 3.4 + i * .4, 22.9, .8, [1, .95, .7], Math.sin(p * Math.PI) * .9); }   // ながれぼし
-    }
-});
-
 // ---------- ゴースト・ギャラリー：えの なかの おばけが のぞく ギャラリー ----------
 mk("ghost", {   // 2026-12-21：まちれつの あとの プレーショーを なくしたので、 ステージも おばけも ださない（ふつうの まちれつ）
     build(){},

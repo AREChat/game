@@ -168,7 +168,7 @@ export const queue = {
     // E の えんしゅつ や うしろに ならぶ ひとの かず などは dyn で
     begin(g, a){
         if(!started() || !hasQueue(a.id) || g.mode !== "walk" || a.kind === "quest" || a.kind === "show") return false;
-        if(g.auto.on && !(SHOWS[a.id] && (a.id === "yarisugi" || hasTheme(a.id)))) return false;   // 自動：プレーショーが ある アトラクションだけ（待ち時間は とばして ショーから 自動再生）
+        if(g.auto.on && a.id !== "drop" && !(SHOWS[a.id] && (a.id === "yarisugi" || hasTheme(a.id)))) return false;   // 自動：プレーショーが ある アトラクションだけ（待ち時間は とばして ショーから 自動再生）
         const w = waitMinutes(a.id); if(w <= 0 && !g.auto.on){ g.ui.toast("🟢 今まち時間 0分！ すぐ乗れるよ"); return false; }
         if(a.coin && !g.auto.on && g.sv.coins < a.coin){ return false; }   // コインが たりない 表示は ふつうの のりこみに まかせる
         ensure(); QP = a.id === "yarisugi" ? QPY : hasTheme(a.id) ? thPath(a.id) : QPW; SH = hallX(a.id) - QX0; const fa = {id: "q_" + a.id, n: a.n + "の キューライン", kind: "queue", vehicle: "queue", area: a.area, board: a.board, coin: 0, orig: a, desc: ""};
@@ -228,7 +228,7 @@ export const queue = {
     },
     camera(g, R){ if(g._dbgCam){ const c = g._dbgCam; return {eye: [QX + SH + c[0], c[1], QZ + c[2]], yaw: c[3], pitch: c[4], fov: 72}; }   // 点検用（ふだんは つかわない）
         const ex = exitT(R);
-        if(ex >= 0 && (R.gx || R.vx)){ const q = gxPose(R, ex), ty = ease(clamp(ex / 1.6, 0, 1)), y0 = R.gx ? hd(QP.total - 3.01, 1.4) : 0, yaw = lerpA(y0, q.yaw, ty), lk = 1 - sst(R.gExit - 2.2, R.gExit - .6, ex), fk = R.gx ? sst(R.gd1 + 1, R.gL - .5, q.s) : 0, fovk = (typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1;
+        if(ex >= 0 && (R.gx || R.vx)){ const q = gxPose(R, ex), ty = ease(clamp(ex / 1.6, 0, 1)), y0 = R.gx || !R.show ? hd(QP.total - 3.01, 1.4) : 0, yaw = lerpA(y0, q.yaw, ty), lk = 1 - sst(R.gExit - 2.2, R.gExit - .6, ex), fk = R.gx ? sst(R.gd1 + 1, R.gL - .5, q.s) : 0, fovk = (typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1;
             return {eye: [q.x, 1.62 - .02 * fk + Math.sin(g.t * 9) * .03 * q.sp, q.z], yaw: yaw + g.lookYaw * lk, pitch: g.lookPitch * .8 * lk + (R.gx ? 0 : (R.show ? .13 * (1 - ty) : 0) - .04 * sst(R.gd1, R.gL - 1, q.s)), fov: R.gx ? lerp(72, 76 * fovk, fk) : R.show ? 72 + 18 * (1 - ty) : 72}; }
         if(ex >= 0){ const c = QP.at(QP.total - 3.01), x0 = SH + c[0] + (R.gx ? 0 : 3), z0 = c[2], wk = clamp((ex - 1.2) / (EXIT_SEC - 1.2 - 1.0), 0, 1), w = wk * wk * (3 - 2 * wk), ty = ease(clamp(ex / 1.6, 0, 1)), y0 = R.gx ? hd(QP.total - 3.01, 1.4) : 0, dy = R.gx ? ((1.45 - y0 + Math.PI) % TAU + TAU) % TAU - Math.PI : 1.45, x1 = QX + SH + DOOR_X - 1.6, z1 = QZ + DOOR_Z;
             return {eye: [lerp(x0, x1, w), 1.62 + (wk > 0 && wk < 1 ? Math.sin(g.t * 9) * .03 : 0), lerp(z0, z1, w)], yaw: y0 + ty * dy + w * .12 + g.lookYaw, pitch: g.lookPitch * .8 + (R.gx ? 0 : .13 * (1 - ty)), fov: 72 + (R.gx ? 0 : 18 * (1 - ty))}; }
@@ -255,7 +255,6 @@ export const queue = {
         if(R.yar && R.vx){ const ex = exitT(R), op = ex < 0 ? 0 : ease(clamp((ex - (R.gtD - 3.0)) / 2.2, 0, 1)); yaDoorDyn(D, T, QX + SH, op, THEMES.yarisugi && THEMES.yarisugi.acc, ex < 0 ? 0 : gxPose(R, ex).z); }   // 劇場の とびら と その さきの つうろ（のりば がわと おなじ もの）
         else if(R.vx && exitT(R) >= 0) vestDyn(D, T, QX + SH + VEST.x0, QZ + DOOR_Z, THEMES[R.a.orig.id] && THEMES[R.a.orig.id].acc, 0, false);   // とびらの さきの つうろ（のりば がわと おなじ もの）
         if(R.gx && exitT(R) >= 0) ghostRoomDyn(g, D, [QX + SH + GQ.off, 0, QZ + DOOR_Z], R.gsea);   // とびらの さきの つうろと エレベーターの へや（そのまま あるいて はいる）
-        if(!R.show && R.id === "drop" && SHOWS.drop) SHOWS.drop.dyn(D, T, 0, QX + SH, SH + cam[0], cam[2]);   // 2026-12-23：舞台は 展示として のこす
         if(R.show){ const n0 = D.length; R.show.dyn(D, T, t - R.walk, QX + SH + (R.show.ox || 0), SH + cam[0] + showShift(R), cam[2]);
             // やりすぎ：ショーの あと 歩きはじめたら、道に 立っている 人の 絵は 両わきへ よける（2026-12-23）
             const ex = R.yar && R.vx ? exitT(R) : -1; if(ex > 0){ const k = ease(clamp(ex / 1.6, 0, 1)) * 3.4, mid = QX + SH + (R.show.ox || 0); for(let i = n0; i < D.length; i++){ const q = D[i]; if(q.p && String(q.p).startsWith("guest")) q.x += q.x < mid ? -k : k; } } }
