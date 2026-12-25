@@ -59,7 +59,7 @@ export function buildKoubou(K){
 }
 
 export function dynKoubou(g, D, R, T){
-    const cam = R.camOut; if(!cam || !KB.P) return; const M = R.A.track.marks, cs = R.S ? R.S.s : 0, Len = KB.P.total;
+    const cam = R.camOut && R.camOut.eye; if(!cam || !KB.P) return; const M = R.A.track.marks, cs = R.S ? R.S.s : 0, Len = KB.P.total;
     const glow = (x, y, z, w, c, a, k) => D.push({s: k || "glow", x, y, z, w, h: w, c, a});
     const hsh = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
     const pf = typeof innerWidth !== "undefined" && innerWidth < innerHeight ? .8 : 1;

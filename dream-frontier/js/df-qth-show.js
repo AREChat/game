@@ -124,7 +124,7 @@ mk("sweets", {
         cy(S, 3.6, .45, Z0 + .4, 1.5, 1.8, 2.4, "#ff7ab0", 14); cy(S, 3.6, 2.85, Z0 + .4, .5, 1.5, .9, "#ffd24a", 12); cy(S, 3.6, 3.75, Z0 + .4, .5, .5, .8, "#c8a0ff", 10); sp(GL, 3.6, 1.6, Z0 - 1.2, .4, "#fff0b0", 1);
         b(S, -3.2, .45, Z0 + .6, 2.6, 1.0, 1.4, "#ffe8c8"); b(GL, -3.2, 1.47, Z0 - .12, 2.4, .05, .05, "#ff7ab0"); },
     dyn(D, T, tt, hx){
-        const sp = speaker("sweets", tt), t3 = LT("sweets", 3), t7 = LT("sweets", 7), items = ["cs3_g_cupcake", "cs3_g_donut", "cs3_g_icecream", "cake", "cs3_g_pizza"];
+        const sp = speaker("sweets", tt), t3 = LT("sweets", 3), t7 = LT("sweets", 7), items = ["cs3_g_cupcake", "cs3_g_donut", "cs3_g_icecream", "gh_cake", "cs3_g_pizza"];
         const on = tt > t3 - .5, n = on ? 6 : 2;
         for(let i = 0; i < n; i++){ const ph = (T * .55 + i / n) % 1, x0 = hx + 3.6, x = x0 - ph * 8.5 * ((i % 2) ? 1 : .6), y = 3.9 + 5 * ph * (1 - ph) * 2.6 - ph * 3.2 + .2; D.push({m: items[(i + Math.floor(T * .55 + i / n)) % items.length], x, y: Math.max(.6, y), z: Z0 + .4 + Math.sin(i) * .6, yaw: T * 2 + i, sx: .9, sy: .9, sz: .9}); gl(D, x, Math.max(.6, y), Z0 + .4, .7, [1, .8, .9], .5); }
         for(let i = 0; i < 12; i++){ const p = (T * .4 + i * .13) % 1; star(D, hx + 3.6 + Math.cos(i * 2.4) * 1.6, 4.8 + p * 1.6, Z0 + .4 + Math.sin(i * 2.4) * 1.6, .5, rgb(hsl(i * 31, 85, 70)), Math.sin(p * Math.PI) * .9); }
