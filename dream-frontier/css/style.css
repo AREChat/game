@@ -326,3 +326,14 @@ body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
 /* ===== コスモの「⏩ とばす」が、よこ向きの「▶ 自動」「E」ボタンに かさならない ように（2026-12-25 その2） ===== */
 @media(orientation:landscape) and (max-height:520px){.dfskip{bottom:auto!important;top:136px}}
 @media(orientation:portrait){.dfskip{bottom:max(calc(18vh + 8px),128px)!important}}  /* 2026-12-25：小さい たて画面で「とばす」が 右下の「E」に すこし かさなって いた */
+
+/* ===== はじめての 案内カード：背の ひくい 画面でも「わかった！」が 下に かくれない ように（2026-12-25。このゲームだけ） ===== */
+@media(max-height:440px){
+ body #areTips{padding:8px}
+ body #areTips .c{max-height:calc(100vh - 16px);padding:10px 16px 8px}
+ body #areTips h3{font-size:1.02rem}
+ body #areTips .s{font-size:.72rem;margin:0 0 2px}
+ body #areTips ul{margin:4px 0 8px;line-height:1.45;font-size:.86rem}
+ body #areTips .ok{min-height:40px}
+ body #areTips .off{margin:2px auto 0;padding:4px}
+}
