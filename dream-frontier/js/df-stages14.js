@@ -51,7 +51,7 @@ export function buildZeroG(K){
 }
 
 export function dynZeroG(g, D, R, T){
-    const cam = R.camOut; if(!cam || !G0.P) return; const M = R.A.track.marks, cs = R.S ? R.S.s : 0;
+    const cam = R.camOut && R.camOut.eye; if(!cam || !G0.P) return; const M = R.A.track.marks, cs = R.S ? R.S.s : 0;
     const glow = (x, y, z, w, c, a, k) => D.push({s: k || "glow", x, y, z, w, h: w, c, a});
     const hsh = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
     const near = (s, b, f) => cs > s - (b || 130) && cs < s + (f || 20);

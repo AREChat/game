@@ -34,22 +34,32 @@ export const M4 = {
 };
 
 // ---------- ジオメトリ（頂点色つき・結合できる）----------
-const hex = (c) => (typeof c === "string" ? [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255] : c);
+// 「#fff」の ような 短い 書き方も 読む（2026-12-25：読めずに、白の はずの 明かりや 皿が 赤っぽく、灰色の はずの 脚や 柱が 暗い赤に なっていた）
+const hex = (c) => { if(typeof c !== "string") return c; if(c.length === 4) c = "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255]; };
 const shade = (c, k) => [Math.min(1, c[0]*k), Math.min(1, c[1]*k), Math.min(1, c[2]*k)];
+const QUAD_UV = [[0,0],[1,0],[1,1],[0,1]];
+const TRIG = {}; const trig = (seg) => TRIG[seg] || (TRIG[seg] = (() => { const c = [], s = []; for(let k = 0; k <= seg; k++){ const a = k / seg * Math.PI * 2; c.push(Math.cos(a)); s.push(Math.sin(a)); } return {c, s}; })());
 
+// 2026-12-25：頂点と三角形の 入れ物を、ふつうの 配列から 数値せんようの 入れ物（Float32Array・Uint32Array）に かえた。
+//   起動で 組み立てる 約900万点の 時間（テスト機で 約2.6秒 → 約1.2秒。下の cyl・sphere で 使いすての 配列も なくした）と、とちゅうで 使う メモリを へらす。できる形は 同じ。
+//   中身を 読むときは、使った ぶんだけを 返す verts()・idx() を つかう（v・i の 後ろには あきが ある）。
 export class Geo{
-    constructor(){ this.v = []; this.i = []; this.n = 0; }
-    vert(m, p, n, c, uv){   // 2026-12-23：起動で いちばん 時間が かかる 所。配列を つくらず、hypot を つかわない（同じ 計算）
-        let x = p[0], y = p[1], z = p[2], nx = n[0], ny = n[1], nz = n[2];
+    constructor(){ this.v = new Float32Array(704); this.i = new Uint32Array(96); this.n = 0; this.ni = 0; }
+    verts(){ return this.v.subarray(0, this.n * 11); }
+    idx(){ return this.i.subarray(0, this.ni); }
+    vert(m, p, n, c, uv){ return this.put(m, p[0], p[1], p[2], n[0], n[1], n[2], c, uv ? uv[0] : 0, uv ? uv[1] : 0); }
+    put(m, x, y, z, nx, ny, nz, c, tu, tv){   // 2026-12-23：起動で いちばん 時間が かかる 所。配列を つくらず、hypot を つかわない（同じ 計算）
         if(m){ const px = x, py = y, qx = nx, qy = ny;
             x = m[0]*px + m[4]*py + m[8]*z + m[12]; y = m[1]*px + m[5]*py + m[9]*z + m[13]; z = m[2]*px + m[6]*py + m[10]*z + m[14];
             nx = m[0]*qx + m[4]*qy + m[8]*nz; ny = m[1]*qx + m[5]*qy + m[9]*nz; nz = m[2]*qx + m[6]*qy + m[10]*nz; }
         const l = Math.sqrt(nx*nx + ny*ny + nz*nz) || 1;
-        this.v.push(x, y, z, nx/l, ny/l, nz/l, c[0], c[1], c[2], uv ? uv[0] : 0, uv ? uv[1] : 0); return this.n++;
+        const k = this.n * 11; let v = this.v;
+        if(k + 11 > v.length){ const w = new Float32Array(v.length * 2); w.set(v); this.v = v = w; }
+        v[k] = x; v[k+1] = y; v[k+2] = z; v[k+3] = nx/l; v[k+4] = ny/l; v[k+5] = nz/l; v[k+6] = c[0]; v[k+7] = c[1]; v[k+8] = c[2]; v[k+9] = tu; v[k+10] = tv; return this.n++;
     }
-    tri(a, b, c){ this.i.push(a, b, c); }
+    tri(a, b, c){ let t = this.i; const k = this.ni; if(k + 3 > t.length){ const w = new Uint32Array(t.length * 2); w.set(t); this.i = t = w; } t[k] = a; t[k+1] = b; t[k+2] = c; this.ni = k + 3; }
     quadf(m, p0, p1, p2, p3, n, c, uvs){ // 反時計回り p0,p1,p2,p3
-        const u = uvs || [[0,0],[1,0],[1,1],[0,1]];
+        const u = uvs || QUAD_UV;
         const a = this.vert(m, p0, n, c, u[0]), b = this.vert(m, p1, n, c, u[1]), d = this.vert(m, p2, n, c, u[2]), e = this.vert(m, p3, n, c, u[3]);
         this.tri(a, b, d); this.tri(a, d, e);
     }
@@ -67,25 +77,27 @@ export class Geo{
     // y: 0〜h の円柱/円すい（上の半径 rt が 0 なら円すい）
     cyl(rt, rb, h, seg, color, m, cap){
         const c = hex(color); seg = seg || 8;
-        const ring = (r, y, n, col) => { const ids = []; for(let k = 0; k <= seg; k++){ const a = k / seg * Math.PI * 2; ids.push(this.vert(m, [Math.cos(a)*r, y, Math.sin(a)*r], n(a), col, [k / seg, y / h])); } return ids; };
-        const slope = (rb - rt) / (h || 1);
-        const nf = (a) => [Math.cos(a), slope, Math.sin(a)];
-        const bot = ring(rb, 0, nf, shade(c, .92)), top = ring(rt, h, nf, c);
-        for(let k = 0; k < seg; k++){ this.tri(bot[k], top[k+1], bot[k+1]); this.tri(bot[k], top[k], top[k+1]); }
-        if(cap && rt > 0){ const ctr = this.vert(m, [0,h,0], [0,1,0], shade(c, 1.1)); const t2 = ring(rt, h, () => [0,1,0], shade(c, 1.1)); for(let k = 0; k < seg; k++) this.tri(ctr, t2[k+1], t2[k]); }
-        if(cap && rb > 0){ const ctr = this.vert(m, [0,0,0], [0,-1,0], shade(c, .6)); const b2 = ring(rb, 0, () => [0,-1,0], shade(c, .6)); for(let k = 0; k < seg; k++) this.tri(ctr, b2[k], b2[k+1]); }
+        const C = trig(seg).c, S = trig(seg).s, slope = (rb - rt) / (h || 1);
+        // 輪っか 1本ぶん（横の面は 外向き、ふたは 上下向き）。もどり値は はじめの 頂点の 番号
+        const side = (r, y, col) => { const first = this.n; for(let k = 0; k <= seg; k++) this.put(m, C[k]*r, y, S[k]*r, C[k], slope, S[k], col, k / seg, y / h); return first; };
+        const lid = (r, y, ny, col) => { const first = this.n; for(let k = 0; k <= seg; k++) this.put(m, C[k]*r, y, S[k]*r, 0, ny, 0, col, k / seg, y / h); return first; };
+        const bot = side(rb, 0, shade(c, .92)), top = side(rt, h, c);
+        for(let k = 0; k < seg; k++){ this.tri(bot + k, top + k + 1, bot + k + 1); this.tri(bot + k, top + k, top + k + 1); }
+        if(cap && rt > 0){ const col = shade(c, 1.1), ctr = this.put(m, 0, h, 0, 0, 1, 0, col, 0, 0), t2 = lid(rt, h, 1, col); for(let k = 0; k < seg; k++) this.tri(ctr, t2 + k + 1, t2 + k); }
+        if(cap && rb > 0){ const col = shade(c, .6), ctr = this.put(m, 0, 0, 0, 0, -1, 0, col, 0, 0), b2 = lid(rb, 0, -1, col); for(let k = 0; k < seg; k++) this.tri(ctr, b2 + k, b2 + k + 1); }
     }
     sphere(r, seg, rings, color, m){
-        const c = hex(color); seg = seg || 10; rings = rings || 6; const idx = [];
-        for(let j = 0; j <= rings; j++){ const p = j / rings * Math.PI, row = []; for(let k = 0; k <= seg; k++){ const a = k / seg * Math.PI * 2; const nx = Math.sin(p)*Math.cos(a), ny = Math.cos(p), nz = Math.sin(p)*Math.sin(a); row.push(this.vert(m, [nx*r, ny*r, nz*r], [nx, ny, nz], c, [k / seg, j / rings])); } idx.push(row); }
-        for(let j = 0; j < rings; j++) for(let k = 0; k < seg; k++){ const a = idx[j][k], b = idx[j][k+1], d = idx[j+1][k], e = idx[j+1][k+1]; this.tri(a, b, d); this.tri(b, e, d); }
+        const c = hex(color); seg = seg || 10; rings = rings || 6;
+        const C = trig(seg).c, S = trig(seg).s, base = this.n, row = seg + 1;
+        for(let j = 0; j <= rings; j++){ const p = j / rings * Math.PI, sp = Math.sin(p), ny = Math.cos(p); for(let k = 0; k <= seg; k++){ const nx = sp * C[k], nz = sp * S[k]; this.put(m, nx*r, ny*r, nz*r, nx, ny, nz, c, k / seg, j / rings); } }
+        for(let j = 0; j < rings; j++) for(let k = 0; k < seg; k++){ const a = base + j * row + k, b = a + 1, d = a + row, e = d + 1; this.tri(a, b, d); this.tri(b, e, d); }
     }
     // XZ平面の板（中心原点）。uvは (u,v) 繰り返し数
     plane(w, d, color, m, uvx, uvy){ const c = hex(color), x = w/2, z = d/2; this.quadf(m, [-x,0,z], [x,0,z], [x,0,-z], [-x,0,-z], [0,1,0], c, [[0,uvy||1],[uvx||1,uvy||1],[uvx||1,0],[0,0]]); }
     // XY平面の板（下端中心が原点・+Z向き）
     sprite(w, h, color, m){ const c = hex(color || [1,1,1]), x = w/2; this.quadf(m, [-x,0,0], [x,0,0], [x,h,0], [-x,h,0], [0,0,1], c, [[0,1],[1,1],[1,0],[0,0]]); }
     // 他のGeoを変換して追加
-    add(g, m){ const base = this.n; for(let k = 0; k < g.v.length; k += 11){ this.vert(m, [g.v[k], g.v[k+1], g.v[k+2]], [g.v[k+3], g.v[k+4], g.v[k+5]], [g.v[k+6], g.v[k+7], g.v[k+8]], [g.v[k+9], g.v[k+10]]); } for(const t of g.i) this.i.push(t + base); }
+    add(g, m){ const base = this.n, end = g.n * 11, ni = g.ni; for(let k = 0; k < end; k += 11){ this.vert(m, [g.v[k], g.v[k+1], g.v[k+2]], [g.v[k+3], g.v[k+4], g.v[k+5]], [g.v[k+6], g.v[k+7], g.v[k+8]], [g.v[k+9], g.v[k+10]]); } for(let t = 0; t < ni; t += 3) this.tri(g.i[t] + base, g.i[t+1] + base, g.i[t+2] + base); }
 }
 
 // ---------- レンダラ ----------
@@ -128,14 +140,14 @@ export function createRenderer(canvas, opts){
     const R = {gl, canvas, scale:1, w:1, h:1, vp:null, cam:[0,0,0], env:{light:[.4,.8,.45], amb:[.5,.55,.68], fogC:[.6,.75,.95], fogNear:30, fogFar:90}, stats:{draws:0, tris:0}, queue:[], white};
     R.mesh = (g) => {
         const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-        const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
-        const big = g.n > 65535; const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(g.i) : new Uint16Array(g.i), gl.STATIC_DRAW);
+        const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, g.verts(), gl.STATIC_DRAW);
+        const big = g.n > 65535; const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? g.idx() : new Uint16Array(g.idx()), gl.STATIC_DRAW);
         const st = 44; gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0);
         gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, st, 12);
         gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, st, 24);
         gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, st, 36);
         gl.bindVertexArray(null);
-        return {vao, count:g.i.length, type:big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, vb, ib};
+        return {vao, count:g.ni, type:big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, vb, ib};
     };
     R.free = (m) => { if(!m) return; gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); };
     R.tex = (src, opt) => {

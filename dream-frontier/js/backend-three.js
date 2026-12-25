@@ -36,7 +36,7 @@ export async function create(canvas, opts){
         const linear = (v) => LIN[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096 + .5) | 0];
         for(let i = 0; i < n; i++){ const k = i * 11, a = i * 3; pos[a] = g.v[k]; pos[a + 1] = g.v[k + 1]; pos[a + 2] = g.v[k + 2]; nor[a] = Math.round(g.v[k + 3] * 127); nor[a + 1] = Math.round(g.v[k + 4] * 127); nor[a + 2] = Math.round(g.v[k + 5] * 127); col[a] = linear(g.v[k + 6]); col[a + 1] = linear(g.v[k + 7]); col[a + 2] = linear(g.v[k + 8]); if(uv){ uv[i * 2] = g.v[k + 9]; uv[i * 2 + 1] = g.v[k + 10]; } }
         bg.setAttribute("position", new T.BufferAttribute(pos, 3)); bg.setAttribute("normal", new T.BufferAttribute(nor, 3, true)); bg.setAttribute("color", new T.BufferAttribute(col, 3, true)); if(uv) bg.setAttribute("uv", new T.BufferAttribute(uv, 2));
-        bg.setIndex(new T.BufferAttribute(n > 65535 ? new Uint32Array(g.i) : new Uint16Array(g.i), 1)); bg.computeBoundingSphere(); return bg;
+        bg.setIndex(new T.BufferAttribute(n > 65535 ? g.idx().slice() : new Uint16Array(g.idx()), 1)); bg.computeBoundingSphere(); return bg;
     };
     const build = (prims) => { const g = new Geo(); for(const p of prims) addPrim(g, p); return g; };
     const mkMat = (L) => {
