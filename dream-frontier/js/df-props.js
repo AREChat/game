@@ -26,14 +26,21 @@ export function loadProp(name){
 }
 // 全部の 絵を よみこむ（時間切れ・失敗しても そのまま すすむ）
 //  2026-12-23：待ち列の ホールなどの 絵（pk/）は 遠くの 場所でしか 使わないので、起動では 待たずに、あとから 裏で 読む（起動を 軽く）
-const LATE = (n) => n.startsWith("pk/") || n.startsWith("prop/ag_s");   // AI学園の ものがたりの 絵（20まい）も あとから
+//  2026-12-25：ドラマ型5つ（AI学園・明示・危機一髪・職業選択・デビルバイト）の ものがたりの 絵（約2.7MB）も、その 乗り物の 中でしか 見えないので あとから（「あそぶ！」が 出るまでを 短く）
+const DRAMA = /^prop\/(ag|mj|kk|sk|db)_/;
+const LATE = (n) => n.startsWith("pk/") || DRAMA.test(n);
 export function preloadProps(timeoutMs){
     const one = (n) => new Promise((res) => { const r = loadProp(n); if(r.img.complete){ res(); return; } r.img.addEventListener("load", () => res()); r.img.addEventListener("error", () => res()); });
     const now = PROP_FILES.filter((n) => !LATE(n));
     return Promise.race([Promise.all(now.map(one)), new Promise((res) => setTimeout(res, timeoutMs || 8000))]);
 }
 const waiting = {};
-export const loadLateProps = () => PROP_FILES.filter(LATE).forEach((n) => { const r = loadProp(n), done = () => { r.ok = r.img.naturalWidth > 0; if(r.ok) (waiting[n] || []).forEach((f) => f(r.img)); delete waiting[n]; }; if(r.img.complete) done(); else r.img.addEventListener("load", done, {once: true}); });   // 「あそぶ！」が 出た あとで よぶ
+const lateOne = (n) => new Promise((res) => { const r = loadProp(n), done = () => { r.ok = r.img.naturalWidth > 0; if(r.ok) (waiting[n] || []).forEach((f) => f(r.img)); delete waiting[n]; res(); };
+    if(r.img.complete) done(); else { r.img.addEventListener("load", done, {once: true}); r.img.addEventListener("error", () => res(), {once: true}); } });
+// 「あそぶ！」が 出た あとで よぶ。 ①ドラマの はじめの 場面の 絵 → ②ドラマの のこり → ③待ち列の ホールの 絵（pk/）の じゅん（前の 組が おそくても 時間切れで つぎへ すすむ）
+export const loadLateProps = () => { const late = PROP_FILES.filter(LATE), drama = late.filter((n) => DRAMA.test(n)), head = (n) => /_(t0b?|t1|0[1-4])$/.test(n);
+    const load = (list, ms) => Promise.race([Promise.all(list.map(lateOne)), new Promise((res) => setTimeout(res, ms))]);
+    load(drama.filter(head), 8000).then(() => load(drama.filter((n) => !head(n)), 15000)).then(() => late.filter((n) => !DRAMA.test(n)).forEach(lateOne)); };
 export const propUsable = (name) => LATE(name) ? !(cache[name] && cache[name].bad) : propReady(name);   // あとから 読む 絵も「ある」と して ならべる
 export const propPending = (name) => LATE(name) && !(cache[name] && (cache[name].ok || cache[name].bad));
 export function whenProp(name, cb){ const r = cache[name]; if(r && r.ok){ cb(r.img); return; } (waiting[name] = waiting[name] || []).push(cb); }

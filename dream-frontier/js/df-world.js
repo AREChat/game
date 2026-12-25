@@ -162,14 +162,14 @@ export function buildWorld(){
         if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});
     }
     for(const q of aigakuMemories()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // AI学園・ミライとの おわかれ：ろうかの「おもいでの しゃしん」（2026-12-22）
-    for(const q of meijiArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：おおきな スクリーン
-    for(const q of meijiArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：思い出の 写真の ろうか
-    for(const q of kikiArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「危機一髪」：おおきな スクリーン
-    for(const q of kikiArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「危機一髪」：思い出の 写真の 道
-    for(const q of shokuArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「職業選択」：おおきな スクリーン
-    for(const q of shokuArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「職業選択」：思い出の 写真の 道
-    for(const q of devilArt.screenList()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「デビルバイト」：おおきな スクリーン
-    for(const q of devilArt.memoryFrames()) if(propReady("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「デビルバイト」：思い出の 写真の 道
+    for(const q of meijiArt.screenList()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：おおきな スクリーン
+    for(const q of meijiArt.memoryFrames()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「明示」：思い出の 写真の ろうか
+    for(const q of kikiArt.screenList()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「危機一髪」：おおきな スクリーン
+    for(const q of kikiArt.memoryFrames()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「危機一髪」：思い出の 写真の 道
+    for(const q of shokuArt.screenList()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「職業選択」：おおきな スクリーン
+    for(const q of shokuArt.memoryFrames()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「職業選択」：思い出の 写真の 道
+    for(const q of devilArt.screenList()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「デビルバイト」：おおきな スクリーン
+    for(const q of devilArt.memoryFrames()) if(propUsable("prop/" + q.img)) PR.push({img: "prop/" + q.img, x: q.x, y: q.y, z: q.z, h: q.h, w: q.w, yaw: q.yaw, two: true});   // 「デビルバイト」：思い出の 写真の 道
     for(const p of queueProps(propUsable)) PR.push(p);   // キューラインの ホールの かざり（たちえ）
     for(const p of stationProps(propUsable)) PR.push(p);   // のりば・出口の ろうかの かざり（たちえ）
     gate("sweets", 0, 1, "#e85a9a", "#fff0b0", "sign_sweets");

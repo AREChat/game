@@ -16,9 +16,9 @@
         addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
         addEventListener("keydown", function(e){ var k = e.key, c = e.ctrlKey || e.metaKey; if(k === "F12" || (c && e.shiftKey && /^[ijcIJC]$/.test(k)) || (c && /^[uU]$/.test(k))){ e.preventDefault(); e.stopPropagation(); } }, true);
     }
-    var errs = []; window.__bootErrors = errs;
-    addEventListener("error", function(e){ var t = e.target; if(t && t !== window && (t.src || t.href)) errs.push("読みこみ失敗: " + (t.src || t.href)); else errs.push((e.message || "error") + "  @" + String(e.filename || "").split("/").slice(-2).join("/") + ":" + (e.lineno || "")); }, true);
-    addEventListener("unhandledrejection", function(e){ errs.push("promise: " + ((e.reason && e.reason.message) || e.reason)); });
+    var errs = []; window.__bootErrors = errs; var bad = 0;   // bad＝はじまらない 原因に なりうる エラーの 数（プログラムの エラー・読めない <script>。字や 絵の 読みこみ失敗は 数えない）
+    addEventListener("error", function(e){ var t = e.target; if(t && t !== window && (t.src || t.href)){ errs.push("読みこみ失敗: " + (t.src || t.href)); if(t.tagName === "SCRIPT") bad++; } else { errs.push((e.message || "error") + "  @" + String(e.filename || "").split("/").slice(-2).join("/") + ":" + (e.lineno || "")); bad++; } }, true);
+    addEventListener("unhandledrejection", function(e){ errs.push("promise: " + ((e.reason && e.reason.message) || e.reason)); bad++; });
     // 古い js と 新しい js が まざって 起動できないとき（export が ない 等）は、控えを 消して 1回だけ 自動で 読みこみ直す（2026-12-19）
     function heal(msg){
         try{
@@ -51,7 +51,19 @@
         FILES.forEach(function(f){ fetch(base + f, {cache: "no-store"}).then(function(r){ lines.push((r.ok ? "OK  " : "NG  ") + r.status + "  " + f + (!r.ok && /three\.module|MANIFEST|backend-three/.test(f) ? "   ← Three.js 版の ファイル（無くても WebGL2 版で あそべます）" : "")); log.textContent = lines.join("\n"); }).catch(function(){ lines.push("NG  通信エラー  " + f); log.textContent = lines.join("\n"); }); });
     }
     // 「あそぶ！」を まだ 押していないだけの人（じゅんび かんりょう の タイトル画面）には 出さない。読みこみが おわっていない／失敗した ときだけ 出す
-    setTimeout(function(){ if(window.__dfBoot === "ready") return; show(false); }, 8000);
+    //  2026-12-25：おそい 回線では ふつうに 読みこんでいるだけで 8びょうを こえて 診断画面が 出ていた（10Mbps で 約13びょう。確認の ファイルも もう一度 読みこんで さらに おそくなった）。
+    //  8びょう すぎても、ファイルが 届きつづけている 間は 出さない。エラーが 出た／6びょう なにも 届かない／45びょう たった ときに 出す
+    var got = 0, seen = false, prev = "", still = 0, t0 = Date.now();
+    try{ new PerformanceObserver(function(l){ got += l.getEntries().length; }).observe({type: "resource", buffered: true}); seen = true; }catch(_e){}
+    function watch(){
+        if(window.__dfBoot === "ready" || window.__dfStarted) return;
+        var m = document.getElementById("loadMsg"), now = got + "|" + (m ? m.textContent : "");
+        still = now === prev ? still + 1 : 0; prev = now;
+        var el = Date.now() - t0;
+        if(el >= 8000 && (!seen || bad > 0 || still >= 3 || el >= 45000)){ if(!document.getElementById("bootDiag")) show(false); return; }
+        setTimeout(watch, 2000);
+    }
+    setTimeout(watch, 2000);
     // よみこみが 8びょうより おそくても、じゅんび できたら じどうで 出た 診断画面は けす（2026-12-11）。
     //   「しんだん」ボタン・?diag=1・起動エラーで 出した ものは のこす
     window.__dfBootReady = function(){ window.__dfBoot = "ready"; var d = document.getElementById("bootDiag"); if(d && d.getAttribute("data-auto") === "1") d.remove(); };
