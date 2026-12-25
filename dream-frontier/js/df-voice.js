@@ -166,6 +166,24 @@ export function stopVoices(R){
     for(const au of EXTRA){ try{ au.pause(); }catch(_e){} } EXTRA.clear();
     if(R) R.voices = [];
 }
+//  2026-12-25：画面を きりかえた（べつの アプリ・タブ）ときは、声も BGM と 同じように いったん とめて、もどったら つづきから。
+//  パソコン・Android は 共通の しくみ（are-common.js）で とまるが、iPhone などでは 声を つかまえないので、声だけ しゃべりつづける おそれが あった。
+//  共通の 設定「ほかの画面で 音を とめる」を 切っている 人は、そのまま 鳴らす。
+let held = [];
+if(typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", () => {
+    if(document.hidden){
+        try{ if(window.AREsettings && window.AREsettings.get().ap === false) return; }catch(_e){}
+        held = [CH.cur && CH.cur.a, ...EXTRA].filter((a) => a && !a.paused && !a.ended);
+        for(const a of held){ try{ a.pause(); }catch(_e){} }
+        return;
+    }
+    for(const a of held){
+        const cur = CH.cur && CH.cur.a === a;
+        if(a.ended || !(cur || EXTRA.has(a))) continue;
+        try{ if(cur) CH.cur.failed = false; const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(_e){}
+    }
+    held = [];
+});
 export function voiceState(){ return {cur: CH.cur ? CH.cur.file : null, queued: CH.q.map((x) => x.file), log: CH.log.slice(-200)}; }
 export function voiceReset(){ stopVoices(); CH.cache.clear(); CH.log = []; }
 
