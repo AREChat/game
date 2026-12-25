@@ -1,13 +1,19 @@
 // チーズいせき：おりたあと「出口列」（2026-12-21）
-//  ゴール → ジープを おりる → ホームを あるいて いく → 写真ギャラリー → おみやげショップ → さよならの ひろば → 出口の とびら → そと
+//  ゴール → ジープを おりる → ホームを あるいて いく → 写真ギャラリー → おみやげショップ → さよならの ひろば → 出口の とびら → そと → 出口の つうろ → 公園
+//  2026-12-26：そとの なみきから いきなり 公園の べつの 景色に かわって いたので、なみきの さきに 出口の つうろ（公園がわの 出口小屋と おなじ もの）を つくり、その 中で つなぐ
 //  ワープは しない。 ライドの さいごの ステーション（フィナーレの へや・にしの かべ）から、そのまま あるいて つながる。
 //  ざひょうは「フィナーレの へや」の ローカル（lx＝へやの まんなかから、lz＝レールの zb から）。 へやを よこに ずらす しくみ（ROOM_OFF）に のせる
 import {SX, SZ, HALL, SCN, FIN} from "./df-x-cheese-art.js";
+import {vestDyn, VEST} from "./df-x-vest.js";
+import {XB, XFY} from "./df-x-station.js";
+import {ZONES} from "./df-data.js";
+import {THEMES} from "./df-qthemes.js";
 
-export const XIT = {x0: -61.6, x1: -123.6, zc: 5.2, hw: 6.2, st: 1.9, sp: 3.1, door: -122, lastX: -125.2};
+const XC = -127, TUN_EYE = 1.65;   // XC：出口の つうろの 入口。 TUN_EYE：公園を あるく ときの 目の 高さ
+export const XIT = {x0: -61.6, x1: -123.6, zc: 5.2, hw: 6.2, st: 1.9, sp: 3.1, door: -122, lastX: XC - VEST.dH};
 const TAU = Math.PI * 2, W = Math.PI;
 export const XIT_WALK = (XIT.lastX < -50 ? (-50 - XIT.lastX) : 0) / XIT.sp;
-export const XIT_END = XIT.st + XIT_WALK + 1.4;   // ぜんぶ あるき おわる じかん（びょう。さいごの 1.4びょうで ひかりの なかへ）
+export const XIT_END = XIT.st + XIT_WALK + .05;   // ぜんぶ あるき おわる じかん（びょう。つうろの 中で、立ちどまらずに 公園の 出口小屋へ）
 const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 
 // いま あるいている いち（フィナーレの へやの ローカル）
@@ -18,7 +24,16 @@ export function xitPose(xs){
         // きょろきょろ：ギャラリー（ひだり）・ショップ（みぎ）・さよならの ひろば（まんなか）
         const look = (a, b, amp) => amp * Math.sin(ease((lx - a) / (b - a)) * W);
         yaw = -W / 2 + look(-62, -82, .5) - look(-84, -104, .5) + look(-106, -122, .18) * Math.sin(d * .9); }
-    return {lx, lz, y, yaw};
+    const out = ease((-118 - lx) / (-118 - XC));   // とびらを でて つうろへ：目の 高さと 見え方を、公園を あるく ときに そろえる
+    y += (TUN_EYE - 2.12) * out;
+    return {lx, lz, y, yaw, fov: 74 - 4 * out};
+}
+// つうろを すすむ あいだに、明るさと 空の 色を 公園の それへ すこしずつ そろえる
+export function xitEnv(g, R, xs){
+    const k = ease((-122 - xitPose(xs).lx) / (-122 - XIT.lastX)); if(k <= 0) return;
+    if(!R.xq){ R.xq = JSON.parse(JSON.stringify(ZONES.cheese)); R.xp = g.parkEnvAt(XB.cheese[0], XB.cheese[1]); }
+    const mix = (a, b) => typeof a === "number" && typeof b === "number" ? a + (b - a) * k : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => mix(v, b[i])) : (k > .5 ? b : a);
+    const z = {}; for(const key of Object.keys(R.xp)) z[key] = key in R.xq ? mix(R.xq[key], R.xp[key]) : R.xp[key]; ZONES.stn_xo = z; R.A.env = "stn_xo";
 }
 
 // ---- 出口の ホールを つくる（ふつうの へやと おなじ しくみで よこに ずれる レイヤー 4つ）----
@@ -70,6 +85,8 @@ export function buildExit(K, ROOM_LAYERS, STAGE_LAYERS){
     { const dw = 2.8, wx = X1 - .2; b(S, wx, 0, (zL + zc + dw) / 2, 1, 6.2, zL - zc - dw, WALL); b(S, wx, 0, (zR + zc - dw) / 2, 1, 6.2, zc - dw - zR, WALL);
       b(S, wx, 4.0, zc, 1, 2.2, dw * 2, WALL); for(const sg of [-1, 1]){ b(S, wx + .4, 0, zc + sg * (dw + .15), .5, 4.2, .35, WOOD); } b(S, wx + .4, 4.0, zc, .5, .35, dw * 2 + .8, GOLD);
       outdoor();   // 2026-12-23：とびらの むこうは 白い 板だった（あるきおわりが その 中で、画面が まっしろに なった）→ そとの ひろばを つくる
+      { const gx = XC + .2; for(const sg of [-1, 1]){ b(S, gx, 0, zc + sg * 2.18, .45, 3.75, .45, WOOD); o_(GL, gx, 4.35, zc + sg * 2.18, .28, "#ffe27a", 1, 7); }   // 2026-12-26：出口の つうろの 入口の 門
+        b(S, gx, 3.75, zc, .5, .4, 4.9, GOLD); }
       const FNT = {B: ["110", "101", "110", "101", "110"], Y: ["101", "101", "010", "010", "010"], E: ["111", "100", "110", "100", "111"]}, cell = .28; let zz = zc + 1.45;
       b(S, wx + .45, 4.35, zc, .15, 1.6, 4.6, "#26262e");
       for(const ch of "BYE"){ FNT[ch].forEach((row, r) => { for(let c = 0; c < 3; c++) if(row[c] === "1") b(GL, wx + .56, 4.45 + (4 - r) * cell, zz - c * cell, .08, cell * .9, cell * .9, "#ffe27a"); }); zz -= 4 * cell; }   // てんじょう（6.0）より 下に（上の 段が かくれていた）
@@ -106,6 +123,8 @@ export function xitDyn(D, T, xs, H){
     // おみやげ屋さん（ねずみ）：てを ふる
     Mouse(D, wx(-92), 1.05 + Math.abs(Math.sin(T * 5)) * .1, wz(XIT.zc - XIT.hw + 2.1), Math.PI * .5 + .6, 1.2);
     Mouse(D, wx(-101), 1.05 + Math.abs(Math.sin(T * 5 + 2)) * .1, wz(XIT.zc - XIT.hw + 2.1), Math.PI * .5 - .2, 1.2);
+    // とびらの さきの 出口の つうろ（公園がわの 出口小屋と おなじ もの。 とびらは とじたまま。 むきは -x なので 180° まわして おく）
+    { const ox = wx(XC), oz = wz(zc); vestDyn({push: (o) => { const q = Object.assign({}, o, {x: ox - o.x, z: oz - o.z}); if(o.m) q.yaw = (o.yaw || 0) + Math.PI; D.push(q); }}, T, 0, 0, THEMES.cheese && THEMES.cheese.acc, 0, false, 0, XFY); }
     // おみおくり：ねこ と ねずみ（とびらの りょうわき）
     Cat(D, wx(-118.5), Math.abs(Math.sin(T * 4)) * .35, wz(zc - 3.9), Math.PI * .55, .8, false);
     Mouse(D, wx(-118.5), .6 + Math.abs(Math.sin(T * 4 + 1)) * .35, wz(zc + 3.9), Math.PI * .45, 1.6);

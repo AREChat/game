@@ -361,6 +361,7 @@ function carStep(g, R, a, dt, T){
     at(TM.open2, "o2", () => { g.sfx("door"); g.sfx("bell"); g.sfx("cheer"); fxFlash(.5, "#fff6d0"); confetti(R, R.xmas ? ["🎄", "⭐", "🎁", "❄️", "🔔"] : (FC[R.per] || ["🎉", "✨", "🎊", "⭐"]), 44); });
     at(TM.bye, "v15", () => say(g, R, "tw_15"));
     at(TM.again, "v31", () => say(g, R, "tw_31"));
+    at(TM.end - 1.7, "shut", () => { g.sfx("door"); g.ui.toast("🛗 とびらが しまります。出口の 階へ まいります", 1800); });
     // ---- らっか中、とびらが「ばたん！ ぱかっ！」と ひらいたり しまったり ----
     { const fl = flapState(E, TM);
         if(fl.on && fl.idx !== F.fi){
@@ -430,7 +431,7 @@ function seaLobby(D, X, Z, R, T){
 }
 function seaOutside(D, eye, R, T){ seaFall(D, eye[0], eye[1] - 6, eye[2], 14, 14, 16, 40, R, T, true); }
 
-function carDyn(D, px, py, pz, yaw, open, S, flick, g){
+export function carDyn(D, px, py, pz, yaw, open, S, flick, g){
     mdl(D, "tw_cabin", px, py, pz, yaw, 1);
     const c = Math.cos(yaw), s = Math.sin(yaw);
     for(const sg of [-1, 1]){ const lx = sg * (.875 + open * 1.0), lz = 1.9; D.push({m: "tw_door", x: px + lx * c + lz * s, y: py, z: pz - lx * s + lz * c, yaw: yaw + PI, sx: 1, sy: 1, sz: 1}); }
@@ -528,7 +529,7 @@ function lobbyScene(g, R, D){
 
 function carScene(g, R, D){
     const a = R.a, T = g.t, E = R.E, y = yAt(E, a, R.P), S = SLOTS[R.slot], eye = [a.c[0], y + 1.38, a.c[1] + 4.4];
-    TM = R.TM || TM; const open = doorOpen(E);   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）
+    TM = R.TM || TM; const open = Math.min(doorOpen(E), 1 - ease(clamp((E - (TM.end - 1.7)) / 1.2, 0, 1)));   // ドアは ほとんど あいている（しまるのは ほんの すうびょう だけ）。2026-12-26：おわりは とびらを しめてから 出口の 階へ（庭が 見えた まま べつの 場所へ かわらない ように）
     carDyn(D, eye[0], y, eye[2], 0, open, S, R.flick, g);
     lunaDyn(D, eye, y, E, T, R, S);
     sky(g, R, D, eye, S, T, E); seaOutside(D, eye, R, T);

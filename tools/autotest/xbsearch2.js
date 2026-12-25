@@ -5,7 +5,7 @@
 const {chromium}=require('playwright'); const mode=process.argv[2]||'check'; const ids=process.argv.slice(3); const over=process.env.XBJSON?JSON.parse(process.env.XBJSON):{};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
 const p=await b.newPage({viewport:{width:320,height:180}}); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,300))); await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(1500);
-await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(1000);
+await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(5000);   // 絵（看板など）が 読みこまれてから しらべる
 const XB0=await p.evaluate(async()=>{const t=await (await fetch('/dream-frontier/js/df-x-station.js')).text(); const m=t.match(/const XB = (\{[^}]*\});/); return m?(new Function('return '+m[1]))():null;}); Object.assign(XB0,over);
 const out=await p.evaluate(([mode,ids,XB])=>{const g=window.__df.game, W=g.world, att=window.__df.att;
  const lakeIn=(x,z)=>x>-28&&x<36&&z>60.4&&z<96&&!(Math.abs(x)<4.8&&z<62.6);
