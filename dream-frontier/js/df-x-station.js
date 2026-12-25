@@ -10,6 +10,7 @@ import {THEMES} from "./df-qthemes.js";
 import {ZONES} from "./df-data.js";
 import {vestDyn, VEST} from "./df-x-vest.js";
 import {cosmoCockpit} from "./df-x-cosmo.js";
+import {carDyn} from "./df-x-tower.js";
 import {stationSeason, stationYear, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
@@ -31,8 +32,8 @@ const EYE = 1.6, STEP_UP = .45;
 // 2026-12-22：出口列の さいごは ほそい つうろ（のりば がわと おなじ もの）。 つうろの 5m 目で 公園と きりかえる。 公園がわにも おなじ つうろ（出口小屋）を 立てる ので 画面は かわらない
 const EV0 = CORR_END - VEST.len, ZEX = -4.2, XSW = EV0 + VEST.dH, PARK_EYE = 1.65;
 // 公園がわの 出口小屋：とびらの いち x, z（そとへ 出る むき yaw）。 まわりに たてもの・木・ゲストが ない ばしょ（検査ずみ）
-export const XB = {wheel: [10.3, -15.8, 0], sky: [86, -40.7, 1.571], mine: [-34.4, 16.5, 2.749], ship: [44.8, -10.1, 1.963], worldjet: [48, -64, 0], sweets: [-29.1, 65.5, 3.142], aurora: [3.3, -70.3, 1.571], loop: [-32, -66, 0], safari: [46.3, 59.6, 3.142], splash: [12.9, 53.4, 1.178], cosmo: [67.4, 37.1, .393], yarisugi: [83, 4, 1.571], drop: [70.8, -14.3, 2.356], ghost: [-67.5, -51.1, 4.712], aigaku: [82.8, -33.3, 1.571], meiji: [86.5, 31, 1.571], kiki: [89, 49, 1.571], shoku: [89, 66, 1.571], devil: [89, 83, 1.571]};
-const XFY = .1, XB_FROM = VEST.len - 5.5;   // 公園がわは とびらの てまえ 5.5m ぶんだけ（うしろは かべ）
+export const XB = {wheel: [10.3, -15.8, 0], sky: [86, -40.7, 1.571], mine: [-34.4, 16.5, 2.749], ship: [44.8, -10.1, 1.963], worldjet: [48, -64, 0], sweets: [-29.1, 65.5, 3.142], aurora: [3.3, -70.3, 1.571], loop: [-32, -66, 0], safari: [46.3, 59.6, 3.142], splash: [12.9, 53.4, 1.178], cosmo: [67.4, 37.1, .393], yarisugi: [83, 4, 1.571], drop: [70.8, -14.3, 2.356], ghost: [-67.5, -51.1, 4.712], aigaku: [82.8, -33.3, 1.571], meiji: [86.5, 31, 1.571], kiki: [89, 49, 1.571], shoku: [89, 66, 1.571], devil: [89, 83, 1.571], cheese: [-62, 46, 1.571]};   // cheese は 2026-12-26 に ついか（チーズいせきの 出口列の さき）
+export const XFY = .1; const XB_FROM = VEST.len - 5.5;   // 公園がわは とびらの てまえ 5.5m ぶんだけ（うしろは かべ）
 const W0 = L0 - .3 - VEST.len + VEST.dH, WALK_V = 2.7, XWALK_V = 2.8;   // 2026-12-21：ホールの とびらを でた つうろ（dH の ところ）から あるきはじめる
 const VOPEN = (lx) => clamp((lx - (W0 + .6)) / 2.4, 0, 1);   // つうろの おくの とびらが ひらく ぐあい
 
@@ -357,7 +358,11 @@ export const station = {
         const id = R.id, X0 = stnX(id), T = g.t, mode = R.mode, u = R.u, tl = timeline(mode, id), car = carX(R);
         // のりもの
         const kCab = id === "cosmo" ? cabK(R) : 0;   // コスモ：すわると コックピットが あがり、 シャトルの はなは さがる
-        D.push({m: "stn_v_" + id, x: X0 + car, y: .45 - 2.6 * kCab, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: STY[id] === "d4" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
+        // 2026-12-26：スターゲイザーは エレベーターの かごの まま 出口の 階に つき、とびら（-z＝通路の 側）が ひらく。まえの ひくい 台は 屋根が 目の 高さに あって 画面を 横切り、立つと すり抜けていた
+        if(id === "drop" && mode === "exit"){ carDyn(D, X0 + car, .45, STZ + TZ, PI, ease(clamp((u - (tl.stand - .2)) / 1.0, 0, 1)), {lamp: [1, .88, .6]}, 0, g);
+            const lq = {x: X0 + car + .8 - .05 * sn(T * 1.7), y: .45 + 3.02 - 3.3 * .44, z: STZ + TZ - 1.4 - .04 * cs(T * 1.3)};
+            D.push({m: "tw_luna", ...lq, yaw: .45 + .35 * sn(T * .9), sx: .44, sy: .44, sz: .44}, {s: "glow", x: lq.x, y: lq.y + 1.2 * .44, z: lq.z, w: 1, h: 1, c: [1, .9, .5], a: .28}); }   // お守りの ルルナも かごの 天井に つるした まま（切りかわりで 消えない）
+        else D.push({m: "stn_v_" + id, x: X0 + car, y: .45 - 2.6 * kCab, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: STY[id] === "d4" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
         if(kCab > 0){ const P = pose(R); cosmoCockpit(D, [X0 + P.lx, P.y, STZ + P.lz], PI / 2, 72, T, kCab); }
         if(id === "safari"){ const sx = X0 + car + seatZ(id), eyeY = EYE; D.push({m: "sf_car", x: sx, y: eyeY - 1.65, z: STZ + TZ, yaw: PI / 2});
             const seated = mode === "board" ? u >= tl.sit - .3 : u < tl.stand; if(seated) for(const [m, lat, turn] of [["sf_guideF", -1.05, .7], ["sf_guideM", 1.05, -.7]]) D.push({m, x: sx + .55, y: eyeY - 1.35, z: STZ + TZ - lat, yaw: PI / 2 + PI + turn, sx: .5, sy: .5, sz: .5}); }
@@ -445,6 +450,11 @@ function pose(R){
         lx = lx; return {lx, lz, y, yaw, pitch, fov};
     }
     // おりる
+    if(R.id === "drop" && u < T.step){   // 2026-12-26：エレベーターの かごの 中で とびら（-z）を むいて 立ち、ひらいたら まっすぐ 出る（かべを 通りぬけない）
+        lx = xs; lz = TZ; y = EYE + STEP_UP * .5; yaw = PI; pitch = -.02;
+        if(u > T.turn){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lz = lerp(TZ, LANE, e); y = EYE + STEP_UP * .5 * (1 - ease(clamp((f - .2) / .5, 0, 1))); yaw = lerp(PI, PI - .1, e); pitch = lerp(-.02, -.08, e); }
+        return {lx, lz, y, yaw, pitch, fov};
+    }
     if(u < T.stop){ lx = car + SDX; lz = TZ; y = EYE + sn(u * 25) * .006 * (1 - u / T.stop); yaw = PI / 2; pitch = -.02 + .03 * (1 - u / T.stop); fov = 6 * sn(PI * clamp(u / T.stop, 0, 1)); }
     else if(u < T.stand){ lx = CX + SDX; lz = TZ; const f = ease((u - T.stop) / (T.stand - T.stop)); y = EYE + STEP_UP * .5 * f; yaw = PI / 2; pitch = -.02; if(u > T.stop && u < T.stop + .5) pitch += sn((u - T.stop) * 9) * Math.exp(-(u - T.stop) * 3.5) * .05; }
     else if(u < T.turn){ const f = ease((u - T.stand) / (T.turn - T.stand)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 + .5 * f); yaw = lerp(PI / 2, PI, f); pitch = -.08 * f; }
@@ -466,8 +476,11 @@ function finish(g, R){
     try{ g.endRide(false, true);
     if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); if(bridgeOn(a.id) && g.mode === "ride"){ g.tb = Object.assign({k: "out", t0: g.t}, sw); if(sw){ g.lookYaw = sw.look[0]; g.lookPitch = sw.look[1]; } } } }finally{ g.ui._quiet = q0; }
     if(mode === "board"){ /* done */ }
-    else{ const q = XB[R.id]; if(q){   // 公園がわの 出口小屋へ（おなじ つうろの 5m目から そのまま あるいて とびらを でる）
-            const dx = Math.sin(q[2]), dz = Math.cos(q[2]); g.x = q[0] - dx * 4; g.z = q[1] - dz * 4; g.yaw = q[2]; g.pitch = R.endPitch || 0; g.lookYaw = g.lookPitch = 0; g.bob = 0;
-            g._xb = {x: q[0], z: q[1], yaw: q[2], t0: g.t, auto: true, n: 0, id: R.id}; }
-        try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
+    else{ toExitHut(g, R.id, R.endPitch); try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
+}
+// 公園がわの 出口小屋へ（おなじ つうろの 5m目から そのまま あるいて とびらを でる）。 2026-12-26：チーズいせきの 出口列も これを つかう
+export function toExitHut(g, id, pitch){
+    const q = XB[id]; if(!q) return false;
+    const dx = Math.sin(q[2]), dz = Math.cos(q[2]); g.x = q[0] - dx * 4; g.z = q[1] - dz * 4; g.yaw = q[2]; g.pitch = pitch || 0; g.lookYaw = g.lookPitch = 0; g.bob = 0;
+    g._xb = {x: q[0], z: q[1], yaw: q[2], t0: g.t, auto: true, n: 0, id}; return true;
 }

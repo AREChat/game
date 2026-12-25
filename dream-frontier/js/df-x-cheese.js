@@ -13,7 +13,8 @@ import {waitMinutes, started, record, fmtWait} from "./df-wait.js";
 import {spriteReady, spriteImage, SPRITE_H} from "./df-sprites.js";
 import {SX, SZ, HALL, OUTQ, SCN, FIN, SIGN, queuePts, stationPt, RAIL_SKIP, buildModels, buildStage, buildPark, splitRooms, roomVisibility, layoutRooms, ORDER, ROOM_LAYERS} from "./df-x-cheese-art.js";
 import {STAGE_LAYERS} from "./df-stages.js";
-import {buildExit, xitPose, xitDyn, xitFx, XIT_END} from "./df-x-cheese-exit.js";
+import {buildExit, xitPose, xitDyn, xitFx, xitEnv, XIT_END} from "./df-x-cheese-exit.js";
+import {toExitHut} from "./df-x-station.js";
 import {plusState, plusEvents, plusFx, plusGags, P7, P8, P9, P10, doorTilt, doorBump, DOOR_G} from "./df-x-cheese-plus.js";
 import {LG} from "./df-x-cheese-plusart.js";
 import {ZONES} from "./df-data.js";
@@ -149,7 +150,7 @@ export const cheese = {
             // ---- ハンドル（シューティングは なし）：← → ／ A D ／ スティックで じゆうに まわせる（→ みぎまわり・← ひだりまわり）----
             if(!R.fin) steerTick(R, dt, inp);
             if(t >= TOT && !R.fin){ if(R.a.ext && !R.extDone && !R._noExt){ g.endRide(true, true); return; }   /* 2026-12-23：ゴールの まえに「チーズの 川」へ。 もどってから おりる */ arrive(g, R, t); }
-            if(R.fin){ const xs = t - R.finT; window.__dfSteerArrows = false; xitFx(g, R, xs); if(xs > XIT_END) g.endRide(true, true); }
+            if(R.fin){ const xs = t - R.finT; window.__dfSteerArrows = false; xitFx(g, R, xs); xitEnv(g, R, xs); if(xs > XIT_END){ g.endRide(true, true); if(g.mode === "walk"){ toExitHut(g, "cheese", -.02); g.ui.toast("👋 出口から そとへ 出たよ", 2200); } } }
         }
         // ---- がめん ----
         if(R.phoShown && R.h.photo && R.V && R.V.k === FIN && R.V.u > flashAt8() + 4.6){ R.phoShown = false; const ph = R.h.photo; ph.style.transition = "opacity .4s"; ph.style.opacity = "0"; }
@@ -163,7 +164,7 @@ export const cheese = {
         const t = R.t;
         if(t < QT && R.bw){ ensure(); const q = boardWalk(R, t); return {eye: [q[0], q[1], q[2]], yaw: q[3] + g.lookYaw * .6, pitch: q[4] + g.lookPitch * .6, fov: 72}; }
         if(t < QT){ ensure(); const s = R.sq !== undefined ? R.sq : qs(t), c = QP.at(clamp(s, 0, QP.total - .01)), yaw = hdg(QP, clamp(s, 0, QP.total - .01), 1.4), mv = qs(t + .15) - s > .002; return {eye: [c[0], 1.62 + (mv ? Math.sin(g.t * 9) * .03 : 0), c[2]], yaw: yaw + g.lookYaw, pitch: g.lookPitch * .8, fov: 72}; }
-        if(R.fin && R.finT !== undefined){ const P = xitPose(t - R.finT); return {eye: [SX + SCN[FIN].cx + P.lx, P.y, SZ + HALL.zb + P.lz], yaw: P.yaw + g.lookYaw, pitch: g.lookPitch * .8 - .02, fov: 74}; }   /* 2026-12-21：ゴールの あとは ジープを おりて 出口の みちを あるく（ワープしない） */
+        if(R.fin && R.finT !== undefined){ const P = xitPose(t - R.finT); return {eye: [SX + SCN[FIN].cx + P.lx, P.y, SZ + HALL.zb + P.lz], yaw: P.yaw + g.lookYaw, pitch: g.lookPitch * .8 - .02, fov: P.fov}; }   /* 2026-12-21：ゴールの あとは ジープを おりて 出口の みちを あるく（ワープしない） */
         const V = R.V || rideState(R, t), yj = V.yaw + V.psi, ex = V.x - Math.sin(yj) * .45, ez = V.z - Math.cos(yj) * .45;
         const kk = V.kick || 0, jx = 0, jy = 0;   // うえしたの ガタガタは なし（かわりに 演出：df-x-impactfx.js）
         const lf = Math.min(1, Math.abs(V.lk || 0) / 2.4);   // うしろを むく ときは、ジープの うしろが じゃまに ならないよう すこし たかく して、したを のぞきこむ

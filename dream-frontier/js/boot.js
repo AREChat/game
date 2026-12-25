@@ -37,10 +37,10 @@
     function show(extra){
         if(window.__dfStarted && !extra) return; var old = document.getElementById("bootDiag"); if(old) old.remove();
         var d = document.createElement("div"); d.id = "bootDiag"; if(!extra) d.setAttribute("data-auto", "1");   // 8びょうで じどうで 出た ものの しるし
-        d.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(5,8,40,.97);color:#fff;font:14px/1.6 sans-serif;padding:16px;overflow:auto";
+        d.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(5,8,40,.97);color:#fff;font:14px/1.6 sans-serif;padding:16px 16px 96px;overflow:auto";   // 下の 余白：右下や 下まん中の ボタン（ホームへ など）より 上まで スクロールできる ように
         var gl2 = false; try{ gl2 = !!document.createElement("canvas").getContext("webgl2"); }catch(_e){}
-        d.innerHTML = "<style>#areTips{display:none!important}</style>" +   // 2026-12-26：診断画面の 上に「はじめての 案内」が 重なって 読めなかったので、診断画面が 出ている 間は 案内を かくす（閉じれば また 出る）
-            "<h2 style='margin:0 0 8px'>診断（ドリーム・フロンティア）</h2><p>この画面を スクショ または 「コピー」で 送ってください。</p><pre id='bootLog' style='white-space:pre-wrap;background:#000;padding:10px;border-radius:8px'></pre><button id='bootCopy' style='font:inherit;padding:6px 14px'>診断をコピー</button> <button onclick='location.reload()' style='font:inherit;padding:6px 14px'>再読み込み</button> <button id='bootClose' style='font:inherit;padding:6px 14px'>とじる</button>";
+        d.innerHTML = "<style>#areTips,#areGear,#areOffFab{display:none!important}</style>" +   // 2026-12-26：診断画面の 上に「はじめての 案内」や ⚙・「オフライン準備」が 重なって 読めなかったので、診断画面が 出ている 間は かくす（閉じれば また 出る）
+            "<h2 style='margin:0 0 8px'>診断（ドリーム・フロンティア）</h2><p>この画面を スクショ または 「コピー」で 送ってください。</p><pre id='bootLog' style='white-space:pre-wrap;overflow-wrap:anywhere;background:#000;padding:10px;border-radius:8px'></pre><button id='bootCopy' style='font:inherit;padding:6px 14px'>診断をコピー</button> <button onclick='location.reload()' style='font:inherit;padding:6px 14px'>再読み込み</button> <button id='bootClose' style='font:inherit;padding:6px 14px'>とじる</button>";
         document.body.appendChild(d);
         // 2026-12-26：公開の 直後は、配信の 控えの せいで 新しい ファイルと 古い ファイルが 数分 まざることが ある（実際に 起きた）。その ときは 待てば なおると 分かるように する
         if(errs.some(function(x){ return /does not provide an export/.test(x); })){ var w = document.createElement("p"); w.style.cssText = "background:#5a4a12;border-radius:8px;padding:10px"; w.textContent = "ゲームの 更新の とちゅうかも しれません。10分ほど まってから「再読み込み」を おしてください。"; d.insertBefore(w, document.getElementById("bootLog")); }
