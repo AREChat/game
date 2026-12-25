@@ -19,7 +19,7 @@ const res=await p.evaluate(async ([id,STEP])=>{
   const vis=(el)=>{ for(let e=el;e&&e!==document.body;e=e.parentElement){ const s=getComputedStyle(e); if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.05) return null; } const r=el.getBoundingClientRect(); return r.width>1&&r.height>1?r:null; };
   const ov=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
   const f=(r)=>[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)];
-  const SEL='.xtop .xpill, .xh.xtop, #rideHud.on span, #hudObj, #hud, #dfDateBtn, #teleBtn, #autoBtn, .xbtn, .xcap, .xhint, .xfl, #prompt, #dlg';
+  const SEL='.xtop .xpill, .xh.xtop, #rideHud.on span, #hudObj, #hud .pill, #dfDateBtn, #teleBtn, #autoBtn, .xbtn, .xcap, .xhint, .xfl, #prompt, #dlg';
   const hits={}; let samples=0, rideSeen=false, still=0, t=0, maxSteps=3000*20;
   const n=Math.round(+STEP*20);
   for(let i=0;i<maxSteps;i++){
