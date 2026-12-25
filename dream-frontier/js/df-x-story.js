@@ -2,7 +2,7 @@
 //  AI学園（df-x-aigaku.js）と おなじ 作り：4D シートで 17の 場面を めぐる。 そうこう → スクリーンの まえで ゆっくり ものがたり。
 //  クライマックスで ボタンを 2回 押す（がめんを タップ／Aキー。おしそびれても じどうで おされる）→ おわりの 大きな 1まい → ご乗車 ありがとうございました。
 //  ものがたり ごとの せりふ・いろ・しかけ・絵は cfg で わたす（df-x-meiji.js／df-x-kiki.js）。 ひかりの ちかちかは ゆるやかに。
-import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig, isTouch} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig, isTouch, fitFov} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, WHO_OVR, WCOL} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {ASK_WIN} from "./df-x-story-plan.js";
@@ -114,7 +114,7 @@ export function makeStory(cfg){
             const P = plan(), t = R.t, s = R.s, z = R.zone || P.zAt(t), a = pos(s, 0), b = pos(s + 3, 0), c = pos(s + 8, 0), v = R.v;
             let yaw = Math.atan2(b.x - a.x, b.z - a.z); const yaw2 = Math.atan2(c.x - b.x, c.z - b.z), turn = wrapPi(yaw2 - yaw);
             let pit = a.pit * .9, roll = clamp(turn * v * .5, -.4, .4), fov = 72 + clamp(v / 24, 0, 1) * 26, sh = R.shake * .05 + clamp(v / 24, 0, 1) * .006;
-            const yaw0 = yaw, pit0 = pit; let focus = 0; if(z.scr && !z.fast){ focus = ease((t - z.tH) / 1.6) * (1 - ease((t - (z.t1 - 1.5)) / 1.4)); const A = screenAt(z), dx = A.base.x - a.x, dz = A.base.z - a.z; yaw += wrapPi(Math.atan2(dx, dz) - yaw) * focus; pit += (clamp(Math.atan2(A.base.y + 13.2 - (a.y + 1.55), Math.hypot(dx, dz)), -.2, .3) - pit) * focus; fov -= 4 * focus; }
+            const yaw0 = yaw, pit0 = pit; let focus = 0; if(z.scr && !z.fast){ focus = ease((t - z.tH) / 1.6) * (1 - ease((t - (z.t1 - 1.5)) / 1.4)); const A = screenAt(z), dx = A.base.x - a.x, dz = A.base.z - a.z; yaw += wrapPi(Math.atan2(dx, dz) - yaw) * focus; pit += (clamp(Math.atan2(A.base.y + 13.2 - (a.y + 1.55), Math.hypot(dx, dz)), -.2, .3) - pit) * focus; fov -= 4 * focus; fov = lerp(fov, fitFov(fov, Math.hypot(dx, dz), 21), focus); }
             const lookY = yaw - yaw0, lookP = pit - pit0;   // スクリーンを 見る ぶんは 首だけ（座席は むけない）
             const eye = [a.x + sn(t * 27) * sh, a.y + 1.55 + sn(t * 23 + 1) * sh, a.z + cs(t * 29) * sh * .6], rt = [cs(a.yaw), -sn(a.yaw)];
             const hold = focus * (.45 + .25 * R.shake);

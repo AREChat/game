@@ -7,6 +7,8 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 export const rng = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
 export const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// スマホを たてに した ときなど よこが せまい 画面では、大きな スクリーンの よこが きれないように たての 画角を ひろげる（度）。dist＝スクリーンまで／half＝スクリーンの よこ半分
+export const fitFov = (fov, dist, half) => { const asp = (window.innerWidth || 16) / (window.innerHeight || 9); if(asp >= 1.25 || dist < 1) return fov; return Math.max(fov, Math.min(104, 360 / Math.PI * Math.atan(half / dist / asp))); };
 
 // ---- 画面（HUD）の 部品：いちど だけ CSS を 入れる ----
 const CSS = `

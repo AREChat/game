@@ -3,7 +3,7 @@
 //  そうこう（かぜ・ゆれ・タイムスリップ・がけの ダイブ・データ トンネル）→ スクリーンの まえで ゆっくり ものがたり、を くりかえす。
 //  クライマックスは 「人間の 判断を 優先する」ボタン（がめんを タップ／Aキー。おしそびれても じどうで おされる）。 ぜんぶ オリジナル。 ひかりの ちかちかは ゆるやかに。
 //  おわり（2026-12-22）：ごほうび → 主人公の 家 → ミライとの おわかれ（かんどう） → ひみつの 記録（ぞくっと する 種あかし）→ ご乗車 ありがとうございました。
-import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig, isTouch} from "./df-xlib.js";
+import {TAU, clamp, lerp, ease, wrapPi, root, clearRoot, el, bodyOn, setBig, isTouch, fitFov} from "./df-xlib.js";
 import {speak, stopVoices, preloadVoices, capShow, capHide, fxFlashSoft, WHO_OVR, WCOL} from "./df-voice.js";
 import {ZONES} from "./df-data.js";
 import {plan, pos, screenAt, ASK1, ASK2, ASK_WIN, SCR_T} from "./df-x-aigaku-plan.js";
@@ -167,7 +167,7 @@ export const aigaku = {
         let yaw = Math.atan2(b.x - a.x, b.z - a.z); const yaw2 = Math.atan2(c.x - b.x, c.z - b.z), turn = wrapPi(yaw2 - yaw);
         let pit = a.pit * .9, roll = clamp(turn * v * .5, -.4, .4), fov = 72 + clamp(v / 24, 0, 1) * 26, sh = R.shake * .05 + clamp(v / 24, 0, 1) * .006;
         // スクリーンを みる：ひょうじの あいだ だけ、スクリーンの ほうへ むく（みちは まがっても スクリーンを みつづける）
-        const yaw0 = yaw, pit0 = pit; let focus = 0; if(z.scr && !z.fast){ focus = ease((t - z.tH) / 1.6) * (1 - ease((t - (z.t1 - 1.5)) / 1.4)); const A = screenAt(z), dx = A.base.x - a.x, dz = A.base.z - a.z; yaw += wrapPi(Math.atan2(dx, dz) - yaw) * focus; pit += (clamp(Math.atan2(A.base.y + 13.2 - (a.y + 1.55), Math.hypot(dx, dz)), -.2, .3) - pit) * focus; fov -= 4 * focus; }
+        const yaw0 = yaw, pit0 = pit; let focus = 0; if(z.scr && !z.fast){ focus = ease((t - z.tH) / 1.6) * (1 - ease((t - (z.t1 - 1.5)) / 1.4)); const A = screenAt(z), dx = A.base.x - a.x, dz = A.base.z - a.z; yaw += wrapPi(Math.atan2(dx, dz) - yaw) * focus; pit += (clamp(Math.atan2(A.base.y + 13.2 - (a.y + 1.55), Math.hypot(dx, dz)), -.2, .3) - pit) * focus; fov -= 4 * focus; fov = lerp(fov, fitFov(fov, Math.hypot(dx, dz), 21), focus); }
         const lookY = yaw - yaw0, lookP = pit - pit0;   // スクリーンを 見る ぶんは 首だけ（座席は むけない）
         const eye = [a.x + sn(t * 27) * sh, a.y + 1.55 + sn(t * 23 + 1) * sh, a.z + cs(t * 29) * sh * .6], rt = [cs(a.yaw), -sn(a.yaw)];
         // 4D の ゆれ：ひょうじの あいだは ゆったり ゆれる（かんじる きもち）。 とくべつな ばめんの ゆれも ここに
