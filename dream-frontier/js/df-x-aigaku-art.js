@@ -93,7 +93,7 @@ export function buildStage(K){
         for(let s = a + 2; s < b; s += 5.6) for(const lat of [-5.8, -9, -12.2, 5.8, 9, 12.2]){ const tilt = mess ? R_(-.35, .35) : 0, p = pos(s + R_(-.4, .4) * (mess ? 3 : 0), lat + (mess ? R_(-.5, .5) : 0));
             box(S, p.x, p.y + .7, p.z, 1.5, .1, .85, "#c8a070", p.yaw, 0, tilt); for(const [dx, dz] of [[-.65, -.35], [.65, -.35], [-.65, .35], [.65, .35]]) cyl(S, p.x + Math.cos(p.yaw) * dx + Math.sin(p.yaw) * dz, p.y, p.z - Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz, .04, .05, .7, "#5a4a3a", 5);
             bot(s, lat, .75, 1.25, false); k++; if(k % 2 === 0) man(k, s + 1.4, lat + (lat < 0 ? -1.2 : 1.2)); }
-        if(mess) for(let i = 0; i < 70; i++){ const p = pos(a + rnd() * (b - a), R_(-13, 13)); if(Math.abs(p.x - pos(a, 0).x) < 0) continue; const pp = pos(a + rnd() * (b - a), (rnd() < .5 ? -1 : 1) * R_(4.6, 14)); const m = K.h.model("ag_book" + (i % 3)); box(S, pp.x, pp.y + .04, pp.z, .34, .06, .24, ["#c84a4a", "#4a7ac8", "#3aa86a"][i % 3], R_(0, TAU)); }
+        if(mess) for(let i = 0; i < 70; i++){ const p = pos(a + rnd() * (b - a), R_(-13, 13)); if(Math.abs(p.x - pos(a, 0).x) < 0) continue; const pp = pos(a + rnd() * (b - a), (rnd() < .5 ? -1 : 1) * R_(4.6, 14)); box(S, pp.x, pp.y + .04, pp.z, .34, .06, .24, ["#c84a4a", "#4a7ac8", "#3aa86a"][i % 3], R_(0, TAU)); }
         bx(GL, a + 2, 0, 6.0, 5, .1, .3, COL[id][3]); }
     // ---- 4 としょかん ＋ サイバー こうげき ----
     { const z = PL.S0("study"), {a, b} = ROOM(z);
