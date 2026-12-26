@@ -79,7 +79,7 @@ function migrate(sv){
 }
 const DEF = () => ({stamps: {}, coins: 10000, unl: false, clues: {}, safeOpen: false, shoot: 0, played: 0, wish: 0, done: false, pos: [0, 24], yaw: Math.PI});
 // 2026-12-26：保存データの 位置や お金が こわれていると、始まらずに 止まったり「null円」に なったので、読めない 値だけ はじめの 値に もどす（☑は そのまま）
-function sane(sv){ const D = DEF(), num = (v) => typeof v === "number" && Number.isFinite(v); if(!(Array.isArray(sv.pos) && num(sv.pos[0]) && num(sv.pos[1]))){ sv.pos = D.pos; sv.yaw = D.yaw; } if(!num(sv.yaw)) sv.yaw = D.yaw; if(!num(sv.coins)) sv.coins = D.coins; return sv; }
+function sane(sv){ const D = DEF(), num = (v) => typeof v === "number" && Number.isFinite(v); if(!(Array.isArray(sv.pos) && num(sv.pos[0]) && num(sv.pos[1]))){ sv.pos = D.pos; sv.yaw = D.yaw; } if(!num(sv.yaw)) sv.yaw = D.yaw; if(!num(sv.coins)) sv.coins = D.coins; if(!sv.stamps || typeof sv.stamps !== "object" || Array.isArray(sv.stamps)) sv.stamps = {}; return sv; }
 export const NEW_COIN = 50000;   // ☑の ない アトラクションに はじめて のる（5万円）
 export const FULL_BONUS = 50000;   // 待ち時間・プレーショー・乗り物を 自動（オート）でも スキップせずに ぜんぶ 楽しむ（5万円）
 export {TICKET_COST};
@@ -185,7 +185,9 @@ export class Game{
     }
     // 自動で あるく 道すじ：こまかい ます目（かべ・池を よける）。 みつからない ときは みち（ROADS）の 道すじ
     autoRoute(t){
-        const W = this.world, b = t.board; return gridRoute(this.x, this.z, b.x, b.z, W.solids, W.bounds, lakeIn) || navRoute(this.x, this.z, b.x, b.z, W.solids) || [[b.x, b.z]];
+        // 出口小屋が 出ている あいだは、その かべも よけて 道を さがす（まえは 小屋を つきぬける 道に なり、小屋の 奥の かべに ぶつかって 1分半ほど 止まった。2026-12-26）
+        const W = this.world, b = t.board, hut = X.station && X.station.xbWalls ? X.station.xbWalls(this) : null;
+        return gridRoute(this.x, this.z, b.x, b.z, W.solids, W.bounds, lakeIn, hut) || navRoute(this.x, this.z, b.x, b.z, W.solids) || [[b.x, b.z]];
     }
     // 全制覇のあと：ふんすいの まえで しょうめいしょを もらって、しばらくして また じどうで のりはじめる
     autoCert(){

@@ -113,9 +113,16 @@ function clear(g, ax, az, bx, bz, maxCost){
     for(let t = 0; t <= n; t++){ const i = Math.round((ax + (bx - ax) * t / n - g.x0) / CELL), j = Math.round((az + (bz - az) * t / n - g.z0) / CELL); if(i < 0 || j < 0 || i >= g.nx || j >= g.nz) return false; const k = j * g.nx + i; if(g.block[k] || g.cost[k] > maxCost) return false; }
     return true;
 }
-export function gridRoute(sx, sz, tx, tz, solids, bounds, wet){
+// extra：その ときだけ ある かべ（出口小屋など）。ます目の うつしに かきこんで、もとの ます目は かえない
+function withExtra(g, extra){
+    const block = g.block.slice();
+    for(const s of extra){ const r = s.r + .48, i0 = Math.max(0, Math.floor((s.x - r - g.x0) / CELL)), i1 = Math.min(g.nx - 1, Math.ceil((s.x + r - g.x0) / CELL)), j0 = Math.max(0, Math.floor((s.z - r - g.z0) / CELL)), j1 = Math.min(g.nz - 1, Math.ceil((s.z + r - g.z0) / CELL));
+        for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++) if(Math.hypot(g.x0 + i * CELL - s.x, g.z0 + j * CELL - s.z) <= r) block[j * g.nx + i] = 1; }
+    return Object.assign({}, g, {block});
+}
+export function gridRoute(sx, sz, tx, tz, solids, bounds, wet, extra){
     if(!GRID || GRID.solids !== solids || GRID.n !== solids.length) GRID = makeGrid(solids, bounds, wet);
-    const g = GRID, S = freeNear(g, sx, sz, 6), T = freeNear(g, tx, tz, 9); if(S < 0 || T < 0) return null;
+    const g = extra && extra.length ? withExtra(GRID, extra) : GRID, S = freeNear(g, sx, sz, 6), T = freeNear(g, tx, tz, 9); if(S < 0 || T < 0) return null;
     const nx = g.nx, N = nx * g.nz, G = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), shut = new Uint8Array(N);
     const tx0 = T % nx, tz0 = (T / nx) | 0, H = (k) => { const dx = Math.abs(k % nx - tx0), dz = Math.abs(((k / nx) | 0) - tz0); return Math.max(dx, dz) + .4142 * Math.min(dx, dz); };
     const hk = [], hv = [];   // ヒープ（いちばん 小さい ものを 先に）
