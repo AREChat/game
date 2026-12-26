@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;fon
 .stamps small{display:block;color:#5a5480;font-size:12px;margin-top:2px;line-height:1.4}
 .hint{color:#5a5480;font-size:13px;margin:10px 0 0}
 .mn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#modal button.padsel{outline:4px solid #ffd27a;outline-offset:2px;box-shadow:0 0 14px #ffd27a}   /* コントローラー・キーボードで えらんでいる ボタン */
 .mn button{padding:12px 8px}
 .help{padding-left:18px;line-height:1.8;font-size:14px}
 .kpv{font-size:40px;font-weight:900;letter-spacing:6px;text-align:center;background:#1c1840;color:#7fffd0;border-radius:12px;padding:6px;margin-bottom:10px;font-family:monospace}

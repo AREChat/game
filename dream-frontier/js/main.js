@@ -58,7 +58,7 @@ async function main(){
     // 2026-12-23：ハブ共通の ひとこと吹き出し（#areQuip・画面の 下はし）が、乗車中の「おりる」ボタンや 会話の 文字に かさなっていた（スマホ 390x844・320x568 で 確認）。DF では 自前の 通知（toast）で 出す。歩いているとき以外（乗る・乗車中・降りる・会話中・メニュー中）と、［E］の ひょうじが 出ているときは 出さない。
     window.__dfQuip = (text) => { if(game.mode !== "walk" || ui.busy() || ui.el.prompt.classList.contains("on")) return; ui.toast(text, 3600); };   // boot.js の AREQuip.onSay が ここへ つなぐ（読みこみ中は まだ ない＝出さない）
     try{ ui.el.stamps.textContent = game.count() + " / " + STAMPS.length; ui.el.coins.textContent = game.sv.coins + (game.unlimited() ? " ♾" : ""); }catch(_e){}   // よみこみ中も ほんとうの スタンプの かずを 出す（まえは「0 / 26」の ままだった・2026-12-13）
-    const menuCb = {stamps: () => ui.showStamps(game), waits: () => ui.showWaits(game), pystats: () => { if(window.DfStats) window.DfStats.showPanel(); }, help: () => ui.help(), snd: () => { Snd.setOn(!Snd.isOn()); ui.toast("おと：" + (Snd.isOn() ? "ON" : "OFF")); }, sndOn: () => Snd.isOn(), bgmStyleLabel: () => Snd.bgmStyleLabel(), bgms: () => { ui.toast("BGM：" + Snd.cycleBgmStyle()); }, bgmVolume: () => Snd.getVol(), seVolume: () => Snd.getSeVol(), setBgmVolume: (v) => Snd.setVol(v), setSeVolume: (v) => Snd.setSeVol(v), q: () => { q.i = (q.i + 1) % 3; resize(); ui.toast("がしつ：" + q.levels[q.i][0]); }, quality: () => q.levels[q.i][0], diag: () => window.__showDiag && window.__showDiag(), save: () => { game.save(); ui.toast("セーブしました"); }, reset: () => { if(confirm("本当に はじめから やりなおしますか？")){ game.reset(); location.reload(); } }, engine: () => info.backend, back: inEmbed ? () => parent.postMessage({source: "dream-frontier", ev: "exit"}, "*") : null};
+    const menuCb = {tp: () => openTp(), auto: () => toggleAuto(), stamps: () => ui.showStamps(game), waits: () => ui.showWaits(game), pystats: () => { if(window.DfStats) window.DfStats.showPanel(); }, help: () => ui.help(), snd: () => { Snd.setOn(!Snd.isOn()); ui.toast("おと：" + (Snd.isOn() ? "ON" : "OFF")); }, sndOn: () => Snd.isOn(), bgmStyleLabel: () => Snd.bgmStyleLabel(), bgms: () => { ui.toast("BGM：" + Snd.cycleBgmStyle()); }, bgmVolume: () => Snd.getVol(), seVolume: () => Snd.getSeVol(), setBgmVolume: (v) => Snd.setVol(v), setSeVolume: (v) => Snd.setSeVol(v), q: () => { q.i = (q.i + 1) % 3; resize(); ui.toast("がしつ：" + q.levels[q.i][0]); }, quality: () => q.levels[q.i][0], diag: () => window.__showDiag && window.__showDiag(), save: () => { game.save(); ui.toast("セーブしました"); }, reset: () => ui.choice("はじめから", "本当に はじめから やりなおしますか？", [["やめる", null], ["はじめから やりなおす", () => { game.reset(); location.reload(); }]]), engine: () => info.backend, back: inEmbed ? () => parent.postMessage({source: "dream-frontier", ev: "exit"}, "*") : null};
     // 瞬間移動（🌀／Tキー）・オートプレイ（▶／Pキー）
     const openTp = () => { if(!started) return; if(game.mode !== "walk"){ ui.toast("のりものを おりてから つかってね"); return; } if(ui.busy()) return; ui.showTeleport(game, (id) => game.teleport(id)); };
     const toggleAuto = () => { if(!started) return; if(ui.modal || ui.dlg) return; game.setAuto(!game.auto.on); };
@@ -83,14 +83,17 @@ async function main(){
         xf.style.transition = "none"; xf.style.opacity = "1"; void xf.offsetWidth; xf.style.transition = "opacity " + (ms || 900) + "ms ease-in-out";
         requestAnimationFrame(() => requestAnimationFrame(() => { xf.style.opacity = "0"; })); return true;
     };
+    // はじめての 案内・らいえん分析は DF の まど（ui.modal）では ないので、コントローラーでも とじられるように ここで あつかう
+    const sideCard = () => { const t = $("areTips"); if(t && !t.hidden) return t.querySelector(".ok"); const p = $("pystatsPanel"); return p && p.style.display === "flex" ? p.querySelector("#pystatsClose") : null; };
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
         // 2026-12-25：スマホで「横向きに してね」の 画面が かぶさっている間は、ゲームを 進めない。まえは 下で 乗りものや プレーショーが 進みつづけ、見られない 場面が できた。
         //   向きを もどすと、止まった ところから つづく（last は 上で 更新するので、時間の 飛びは ない）。押した ボタンは ためない（読みすてる）。
         if(document.body.classList.contains("are-orient-bad")){ controls.read(); return; }
         let inp = controls.read(); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot)));
+        { const sc = sideCard(); if(sc){ if(inp.act || inp.act2 || inp.esc || inp.back) sc.click(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; } }
         if(inp.esc && game.mode === "ride" && game.auto.on && !ui.modal){ for(let i = 0; i < 40 && ui.dlg; i++) ui.advance(); }   // 2026-12-21：じどうで のっている ときも Insert（メニューキー）で おりられる（せりふの 表示中でも すぐ）
-        if(ui.modal){ if(inp.esc || inp.act2) ui.close(); else if(ui.modal.nav) ui.modal.nav(inp); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
+        if(ui.modal){ if(inp.esc || inp.act2 || inp.back) ui.close(); else if(ui.modal.nav) ui.modal.nav(inp); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
@@ -109,11 +112,12 @@ async function main(){
     }
     requestAnimationFrame(frame);
     const btn = $("startBtn"); btn.style.display = "inline-block"; setTimeout(loadLateProps, 200); setLoad(game.count() ? "つづきから あそべます（" + game.count() + "/" + STAMPS.length + "）" : "じゅんび かんりょう！"); $("loadEngine").textContent = "えんじん：" + info.backend + (info.backend.indexOf("WebGL2") === 0 && info.threeStatus.indexOf("使えません") >= 0 ? "（Three.js は 使えなかったので 代わりに 自作 WebGL2 で うごいています）" : "");
-    const go = () => { if(started) return; started = true; Snd.setBgm(game.bgmKey()); Snd.resume(); Snd.startBgm(); /* 曲を さきに 決めてから 音を ならしはじめる（ぎゃくだと はじめの 1回だけ つかわない 曲 town.mp3 を 読みこんでいた。2026-12-25） */ $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); document.querySelector(".pill") && 0; if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", ...(game.entry ? ["ここは パークの 入口。 まっすぐ すすんで「荷物検査」→「入園ゲート」の じゅんに とおろう。 ちかくに くると 出る ボタン（Eキー／タップ）で すすめるよ。"] : []), "パークには " + STAMPS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
+    const go = () => { if(started) return; started = true; Snd.setBgm(game.bgmKey()); Snd.resume(); Snd.startBgm(); /* 曲を さきに 決めてから 音を ならしはじめる（ぎゃくだと はじめの 1回だけ つかわない 曲 town.mp3 を 読みこんでいた。2026-12-25） */ $("loading").classList.add("off"); window.__dfStarted = true; last = performance.now(); controls.read(); /* はじめるのに おした A・Enter は 会話を すすめない */ if(!game.sv.played && !game.count()) ui.say("ナビ", ["ようこそ、ドリーム・フロンティアへ！", ...(game.entry ? ["ここは パークの 入口。 まっすぐ すすんで「荷物検査」→「入園ゲート」の じゅんに とおろう。 ちかくに くると 出る ボタン（Eキー／タップ）で すすめるよ。"] : []), "パークには " + STAMPS.length + "この アトラクションが あるよ。ぜんぶ のって スタンプを あつめよう！", "ふわふわ ういている ほしが つぎの もくてきちへ あんないするよ。まずは 広場の みんなに はなしかけてみよう。"]); game.zone = null; };
     btn.onclick = go; addEventListener("keydown", (e) => { if(!started && (e.code === "Enter" || e.code === "Space")) go(); });
     if(params.get("auto") === "1") go();
     // ゲームパッド：Aボタン（下・右）か＋で「あそぶ！」
-    const padStart = () => { if(started) return; try{ for(const gp of (navigator.getGamepads && navigator.getGamepads()) || []){ if(gp && gp.connected && ((gp.buttons[0] && gp.buttons[0].pressed) || (gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[9] && gp.buttons[9].pressed))){ go(); return; } } }catch(_e){} requestAnimationFrame(padStart); };
+    let padHeld = false;
+    const padStart = () => { if(started) return; try{ const down = [...((navigator.getGamepads && navigator.getGamepads()) || [])].some((gp) => gp && gp.connected && [0, 1, 9].some((i) => gp.buttons[i] && gp.buttons[i].pressed)); if(down && !padHeld){ const sc = sideCard(); if(sc) sc.click(); else { go(); return; } } padHeld = down; }catch(_e){} requestAnimationFrame(padStart); };
     padStart();
     if(window.__dfBootReady) window.__dfBootReady(); else window.__dfBoot = "ready";   // 8びょう すぎて 出ていた 診断画面も ここで けす
 }
