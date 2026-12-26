@@ -404,11 +404,10 @@ export const station = {
         const push = (o) => { const lx = o.x - L, lz = o.z, q = Object.assign({}, o, {x: b.x + dx * lx + rx * lz, z: b.z + dz * lx + rz * lz}); if(o.m) q.yaw = (o.yaw || 0) + PSI; D.push(q); };
         vestDyn({push}, g.t, 0, 0, THEMES[b.id] && THEMES[b.id].acc, open, true, XB_FROM, XFY);
         const S = g.dynSol; if(S){   // かべ・とびら・うしろの かべに ぶつかる（すりぬけない）
-            const sol = (a, l) => S.push({x: b.x + dx * a + rx * l, z: b.z + dz * a + rz * l, r: .3});
-            for(let a = -5.5; a <= 0; a += .6) for(const sd of [-1, 1]) sol(a, sd * 1.75);
-            for(let l = -1.2; l <= 1.21; l += .6) sol(-5.5, l);
-            if(open < .7) for(let l = -1.2; l <= 1.21; l += .6) sol(-.2, l); }
+            S.push(...hutWalls(b));
+            if(open < .7) for(let l = -1.2; l <= 1.21; l += .6) S.push({x: b.x - dx * .2 + rx * l, z: b.z - dz * .2 + rz * l, r: .3}); }
     },
+    xbWalls(g){ return g._xb ? hutWalls(g._xb) : null; },   // 自動の 道さがしで、出口小屋の かべを よけるため
     hud(R){ return R.mode === "exit" ? "出口列" : "のりば"; },
     end(g, R){ clearRoot(); bodyOn("queue", false); stopVoices(R); capHide(); try{ g.ui.el.frame.className = ""; g.ui.el.frame.style.opacity = ""; }catch(_e){} }
 };
@@ -477,6 +476,13 @@ function finish(g, R){
     if(mode === "board"){ g._stnSkip = a.id; g._noQueue = true; if(via) g._via = via; g.board(a); if(bridgeOn(a.id) && g.mode === "ride"){ g.tb = Object.assign({k: "out", t0: g.t}, sw); if(sw){ g.lookYaw = sw.look[0]; g.lookPitch = sw.look[1]; } } } }finally{ g.ui._quiet = q0; }
     if(mode === "board"){ /* done */ }
     else{ toExitHut(g, R.id, R.endPitch); try{ g.ui.toast("👋 出口から そとへ 出たよ", 2200); }catch(_e){} }
+}
+// 出口小屋の よこと うしろの かべ（ぶつかる まるい かたまりの ならび）。 b＝{x, z, yaw}：とびらの 位置と 向き
+function hutWalls(b){
+    const dx = Math.sin(b.yaw), dz = Math.cos(b.yaw), rx = -dz, rz = dx, out = [], sol = (a, l) => out.push({x: b.x + dx * a + rx * l, z: b.z + dz * a + rz * l, r: .3});
+    for(let a = -5.5; a <= 0; a += .6) for(const sd of [-1, 1]) sol(a, sd * 1.75);
+    for(let l = -1.2; l <= 1.21; l += .6) sol(-5.5, l);
+    return out;
 }
 // 公園がわの 出口小屋へ（おなじ つうろの 5m目から そのまま あるいて とびらを でる）。 2026-12-26：チーズいせきの 出口列も これを つかう
 export function toExitHut(g, id, pitch){
