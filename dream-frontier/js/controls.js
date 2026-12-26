@@ -6,7 +6,8 @@ export class Controls{
         this.k = {}; this.pressed = {}; this.lx = 0; this.ly = 0; this.canvas = canvas; this.locked = false; this.drag = null; this.stick = {x: 0, y: 0, id: null}; this.touchLook = null; this.touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0; this.sens = 1;
         addEventListener("keydown", (e) => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; this.padLast = false; const c = e.code; if(!this.k[c]) this.pressed[c] = true; this.k[c] = true; if(/^(Arrow|Space|Tab)/.test(c)) e.preventDefault(); });
         addEventListener("keyup", (e) => { this.k[e.code] = false; });
-        addEventListener("blur", () => { this.k = {}; });
+        addEventListener("blur", () => this.releaseAll());
+        document.addEventListener("visibilitychange", () => { if(document.hidden) this.releaseAll(); });
         addEventListener("pointerdown", () => { this.padLast = false; }, true);   // さいごに つかったのが コントローラーか どうか（まどで えらんでいる 枠を 出すか きめる）
         const lockOk = !!canvas.requestPointerLock;
         canvas.addEventListener("mousedown", (e) => { if(e.button !== 0) return; this.fireDown = true; this.pressed.Click = true; const ml = mlookOn(); if(lockOk && ml && !this.touchOnly && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)){ try{ canvas.requestPointerLock(); }catch(_e){} } this.drag = ml ? {x: e.clientX, y: e.clientY} : null; });
@@ -18,10 +19,16 @@ export class Controls{
         const onT = (e) => { for(const t of e.changedTouches){ if(t.target === stickEl || (stickEl && stickEl.contains(t.target))){ if(e.type === "touchstart") this.stick.id = t.identifier; } } };
         stickEl && stickEl.addEventListener("touchstart", (e) => { e.preventDefault(); for(const t of e.changedTouches){ this.stick.id = t.identifier; this.stickMove(t, stickEl, knob); } }, {passive: false});
         addEventListener("touchmove", (e) => { for(const t of e.changedTouches){ if(t.identifier === this.stick.id) this.stickMove(t, stickEl, knob); else if(this.touchLook && t.identifier === this.touchLook.id){ this.lx += (t.clientX - this.touchLook.x) * .006 * this.sens; this.ly += (t.clientY - this.touchLook.y) * .006 * this.sens; this.touchLook.x = t.clientX; this.touchLook.y = t.clientY; } } if(this.stick.id !== null || this.touchLook) e.preventDefault(); }, {passive: false});
-        addEventListener("touchend", (e) => { for(const t of e.changedTouches){ if(t.identifier === this.stick.id){ this.stick = {x: 0, y: 0, id: null}; if(knob) knob.style.transform = "translate(0,0)"; } if(this.touchLook && t.identifier === this.touchLook.id) this.touchLook = null; } });
+        // 指を はなした とき。通知を 下ろす・電話・画面の はしの スワイプ などで 中断された ときは touchend で なく touchcancel に なる
+        //  （2026-12-26：前は 中断されると スティックが たおれた まま 勝手に 歩き、見回しも できなくなった）
+        const lift = (e) => { for(const t of e.changedTouches){ if(t.identifier === this.stick.id){ this.stick = {x: 0, y: 0, id: null}; if(knob) knob.style.transform = "translate(0,0)"; } if(this.touchLook && t.identifier === this.touchLook.id) this.touchLook = null; } };
+        addEventListener("touchend", lift); addEventListener("touchcancel", lift);
+        this.knobEl = knob;
         canvas.addEventListener("touchstart", (e) => { for(const t of e.changedTouches){ if(!this.touchLook){ this.touchLook = {id: t.identifier, x: t.clientX, y: t.clientY}; } } }, {passive: true});
-        for(const b of root.querySelectorAll("[data-btn]")){ const n = b.dataset.btn; const dn = (e) => { e.preventDefault(); if(n === "exit"){ this.exitTap(); return; } this.pressed[n] = true; this.k[n] = true; }, up = (e) => { e.preventDefault(); this.k[n] = false; }; b.addEventListener("touchstart", dn, {passive: false}); b.addEventListener("touchend", up, {passive: false}); b.addEventListener("mousedown", dn); b.addEventListener("mouseup", up); }
+        for(const b of root.querySelectorAll("[data-btn]")){ const n = b.dataset.btn; const dn = (e) => { e.preventDefault(); if(n === "exit"){ this.exitTap(); return; } this.pressed[n] = true; this.k[n] = true; }, up = (e) => { if(e.cancelable !== false) e.preventDefault(); this.k[n] = false; }; b.addEventListener("touchstart", dn, {passive: false}); b.addEventListener("touchend", up, {passive: false}); b.addEventListener("touchcancel", up); b.addEventListener("mousedown", dn); b.addEventListener("mouseup", up); }
     }
+    // おしている もの（キー・スティック・見回しの 指・ドラッグ）を ぜんぶ はなす
+    releaseAll(){ this.k = {}; this.stick = {x: 0, y: 0, id: null}; this.touchLook = null; this.drag = null; this.fireDown = false; if(this.knobEl) this.knobEl.style.transform = "translate(0,0)"; }
     // 「おりる」：1回（2回）で おりる。 すばやく 3回で、いまの 場面を むりょうで とばす（パソコンの Delete と おなじ）：2026-12-23
     exitTap(){
         const now = performance.now(); this._xn = now - (this._xt ?? -1e9) < 450 ? (this._xn || 0) + 1 : 1; this._xt = now; clearTimeout(this._xto);

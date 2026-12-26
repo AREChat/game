@@ -1,6 +1,7 @@
 // node tools/autotest/midnight.js [id…] ：遊んでいる とちゅうで 日付が かわる（大みそか→お正月）ときの 確認
 //   にせの 時計（日本時間）を ゲーム内の 時間と いっしょに 進めて、待ち列・乗車中・降りた後 などで 0時を またがせる。
 //   例外・ない モデル（かざりが 消える）・こわれた 数値・歩きに もどれない を 数える。
+//   SWITCH=1：乗っている とちゅうで ⚙の「ひづけ」を 20秒ごとに 切りかえる（春→夏→秋→クリスマス→お正月→冬→年末）
 //   ENV: PORT / AT（乗り始めから 何秒後に 0時に するか。カンマ区切り。例 AT=5,120,400）/ FROM・TO（またぐ日時。日本時間）
 const {chromium} = require('playwright');
 const IDS = process.argv.slice(2);
@@ -24,7 +25,7 @@ const midOf = (k) => k === 0 ? MID : new Date((2027 + k) + '-01-01T00:00:00+09:0
     let total = 0, ng = 0;
     for(const id of ids) for(const at of AT){
         total++;
-        const res = await p.evaluate(async ([id, at, MID]) => {
+        const res = await p.evaluate(async ([id, at, MID, SW]) => {
             const g = window.__df.game, ui = window.__df.ui, B = window.__df.B; g.sv.coins = 100000; g.sv.entered = true; g.entry = null; if(ui.modal) ui.close();
             window.__fake = MID - at * 1000;
             const a = window.__df.att.find((q) => q.id === id); g.setAuto(true); g.auto.tgt = null; g.auto.wait = 99999; g.auto.certPending = false; g._noQueue = false; g._wk = null;
@@ -38,6 +39,7 @@ const midOf = (k) => k === 0 ? MID : new Date((2027 + k) + '-01-01T00:00:00+09:0
                 let seen = false, still = 0, crossed = false, lastK = ''; const trail = out.trail = [];
                 for(let i = 0; i < 40000; i++){
                     window.__fake += 100;
+                    if(SW && i % 400 === 0){ g._dfd = 1 + (i / 400 | 0) % 7; window.dispatchEvent(new Event('are-dfdate')); }
                     g.update(.1, inp); if(ui.dlg) ui.advance(); if(ui.modal) ui.close();
                     { const R = g.ride, k = g.mode + ':' + (R ? (R.a.kind || '') + '/' + (R.ph || '') : ''); if(k !== lastK){ lastK = k; trail.push(i + ' ' + k); if(trail.length > 14) trail.shift(); } out.steps = i; out.rt = R && +(R.t || 0).toFixed(1); }
                     if(!crossed && window.__fake >= MID){ crossed = true; out.crossedIn = g.mode + ':' + (g.ride ? (g.ride.a.kind || '') + '/' + (g.ride.R && g.ride.R.ph || g.ride.ph || '') : ''); }
@@ -56,7 +58,7 @@ const midOf = (k) => k === 0 ? MID : new Date((2027 + k) + '-01-01T00:00:00+09:0
                 for(let i = 0; i < 100; i++){ window.__fake += 100; g.update(.1, inp); if(ui.dlg) ui.advance(); if(ui.modal) ui.close(); if(i % 20 === 0){ window.__df.syncStage(); ui.hud(g); const dyn = g.dyn(g.t); for(const d of dyn) if(d.m && !d.p && !has(d.m)) miss[d.m] = (miss[d.m] || 0) + 1; B.frame(g.camera(), g.env(), dyn, g.t); } }
             }catch(e){ out.ex = String(e && e.stack || e).slice(0, 400); }
             return out;
-        }, [id, at, midOf(total - 1)]);
+        }, [id, at, midOf(total - 1), !!process.env.SWITCH]);
         await p.waitForTimeout(200);
         const bad = res.ex || res.mode !== 'walk' || res.nan || Object.keys(res.miss).length;
         if(bad) ng++;
