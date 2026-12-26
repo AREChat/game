@@ -4,9 +4,10 @@ export const mlookOn = () => !!(window.AREsettings && window.AREsettings.get().m
 export class Controls{
     constructor(canvas, root){
         this.k = {}; this.pressed = {}; this.lx = 0; this.ly = 0; this.canvas = canvas; this.locked = false; this.drag = null; this.stick = {x: 0, y: 0, id: null}; this.touchLook = null; this.touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0; this.sens = 1;
-        addEventListener("keydown", (e) => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; const c = e.code; if(!this.k[c]) this.pressed[c] = true; this.k[c] = true; if(/^(Arrow|Space|Tab)/.test(c)) e.preventDefault(); });
+        addEventListener("keydown", (e) => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; this.padLast = false; const c = e.code; if(!this.k[c]) this.pressed[c] = true; this.k[c] = true; if(/^(Arrow|Space|Tab)/.test(c)) e.preventDefault(); });
         addEventListener("keyup", (e) => { this.k[e.code] = false; });
         addEventListener("blur", () => { this.k = {}; });
+        addEventListener("pointerdown", () => { this.padLast = false; }, true);   // さいごに つかったのが コントローラーか どうか（まどで えらんでいる 枠を 出すか きめる）
         const lockOk = !!canvas.requestPointerLock;
         canvas.addEventListener("mousedown", (e) => { if(e.button !== 0) return; this.fireDown = true; this.pressed.Click = true; const ml = mlookOn(); if(lockOk && ml && !this.touchOnly && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)){ try{ canvas.requestPointerLock(); }catch(_e){} } this.drag = ml ? {x: e.clientX, y: e.clientY} : null; });
         addEventListener("mouseup", () => { this.drag = null; this.fireDown = false; });
@@ -43,16 +44,18 @@ export class Controls{
                 const gx = Math.abs(ax[0] || 0) > .18 ? ax[0] : 0, gy = Math.abs(ax[1] || 0) > .18 ? ax[1] : 0, rx = Math.abs(ax[2] || 0) > .2 ? ax[2] : 0, ry = Math.abs(ax[3] || 0) > .2 ? ax[3] : 0;
                 o.mx = Math.max(-1, Math.min(1, o.mx + gx + (b(15) ? 1 : 0) - (b(14) ? 1 : 0)));
                 o.my = Math.max(-1, Math.min(1, o.my - gy + (b(12) ? 1 : 0) - (b(13) ? 1 : 0)));
-                o.lx += rx * .045; o.ly += ry * .03;
+                o.lx += rx * .045; o.ly += ry * .03; if(ry) o.ry = ry;
+                if(gx || gy || rx || ry || gp.buttons.some((q) => q && q.pressed)) this.padLast = true;
                 if(b(NO) || b(10)) o.run = true;
-                cur.ok = cur.ok || b(OK); cur.x = cur.x || b(3); cur.plus = cur.plus || b(9);
+                cur.ok = cur.ok || b(OK); cur.no = cur.no || b(NO); cur.x = cur.x || b(3); cur.plus = cur.plus || b(9);
             }
             if(cur.ok && !prev.ok){ o.act = true; o.anyDown = true; }
             if(cur.ok) o.anyDown = true;
             if(cur.x && !prev.x) o.act2 = true;
             if(cur.plus && !prev.plus) o.esc = true;
+            if(cur.no && !prev.no) o.back = true;   // B（下）：まどを とじる（歩いている ときは これまでどおり「はしる」）
             this._gpPrev = cur;
         }catch(_e){}
-        o.K = k; o.P = P; this.lx = 0; this.ly = 0; this.pressed = {}; return o;
+        o.pad = !!this.padLast; o.K = k; o.P = P; this.lx = 0; this.ly = 0; this.pressed = {}; return o;
     }
 }

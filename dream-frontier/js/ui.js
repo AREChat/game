@@ -34,8 +34,43 @@ export class UI{
         this.modal.nav = (inp) => { const d = Math.abs(inp.mx) > .5 ? Math.sign(inp.mx) : Math.abs(inp.my) > .5 ? -Math.sign(inp.my) : 0; if(d && !held){ cur = (cur + d + bs.length) % bs.length; paint(); } held = !!d; if(inp.act) bs[cur].click(); };
     }
     // モーダル（メニュー・スタンプ帳・証明書・キーパッド）
-    open(html, onClose){ this.modal = {onClose}; this.el.modal.innerHTML = "<div class='card'>" + html + "<div class='row'><button id='mClose'>とじる</button></div></div>"; this.el.modal.classList.add("on"); $("mClose").onclick = () => this.close(); }
-    close(){ if(!this.modal) return; const m = this.modal; this.modal = null; this.el.modal.classList.remove("on"); this.el.modal.innerHTML = ""; m.onClose && m.onClose(); }
+    open(html, onClose){ this.modal = {onClose}; this.el.modal.innerHTML = "<div class='card'>" + html + "<div class='row'><button id='mClose'>とじる</button></div></div>"; this.el.modal.classList.add("on"); $("mClose").onclick = () => this.close(); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(_e){} this.modal.nav = this.padNav(this.modal); }
+    // コントローラー・キーボードで まどを そうさする：十字キー／スティックで ボタンを えらぶ・A（E）で おす・右スティックか、はしまで 行くと よみすすむ（2026-12-26：まえは メニュー・お店・瞬間移動などで、コントローラーでは なにも えらべなかった）
+    padNav(mo){
+        const root = this.el.modal; let cur = null, held = "", next = 0;
+        const list = () => [...root.querySelectorAll("button")].filter((b) => !b.disabled && b.getClientRects().length);
+        const boxes = () => [...root.querySelectorAll(".card, .card *")].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+        const seen = (b) => { const r = b.getBoundingClientRect(), y = r.top + r.height / 2; if(y < 0 || y > innerHeight) return false; for(let n = b.parentElement; n && n !== root; n = n.parentElement){ if(!/auto|scroll/.test(getComputedStyle(n).overflowY)) continue; const c = n.getBoundingClientRect(); if(y < c.top || y > c.bottom) return false; } return true; };
+        const keyOf = (b) => { const d = b.dataset; return d.buy || d.play || d.m || d.s || d.tp || d.k || b.id || ""; };
+        const select = (b) => { if(cur) cur.classList.remove("padsel"); cur = b || null; if(cur){ cur.classList.add("padsel"); cur.scrollIntoView({block: "nearest"}); this.padKey = keyOf(cur); } };
+        // さいしょに えらぶ ボタン。 お店は「とじる」（会話の A を つづけて おしても、買いものに ならないように）。 ほかは 見えている いちばん はじめの ボタン
+        const first = () => { const L = list(); const same = this.padKey && L.find((b) => keyOf(b) === this.padKey); if(same) return same; const x = root.querySelector("#mClose"); if(root.querySelector(".shList")) return x; const V = L.filter(seen); return V.find((b) => b !== x) || V[0] || null; };
+        const scroll = (dy) => { const b = boxes().reverse().find((e) => dy > 0 ? e.scrollTop + e.clientHeight < e.scrollHeight - 2 : e.scrollTop > 2); if(!b) return false; b.scrollTop += dy; return true; };
+        const move = (d) => {
+            const dx = d === "r" ? 1 : d === "l" ? -1 : 0, dy = d === "d" ? 1 : d === "u" ? -1 : 0, step = dy * Math.max(70, Math.round(innerHeight * .25));
+            if(!cur){ const f = first(); if(f) select(f); else if(dy) scroll(step); return; }
+            const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e12;
+            for(const b of list()){ if(b === cur) continue; const r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay, along = dx ? x * dx : y * dy, across = dx ? Math.abs(y) : Math.abs(x); if(along <= 4) continue; const s = along + across * 2.2; if(s < bs){ bs = s; best = b; } }
+            if(best && seen(best)) select(best); else if(dy && scroll(step)){ if(best && seen(best)) select(best); } else if(best) select(best);
+        };
+        return (inp) => {
+            if(this.modal !== mo) return;
+            if(cur && !cur.isConnected) cur = null;
+            if(inp.pad && !cur){ const f = first(); if(f) select(f); }
+            if(inp.ry) scroll(Math.round(inp.ry * 16));
+            const K = inp.K || {}, mx = inp.mx + (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0), my = inp.my;
+            const d = Math.abs(my) > .5 && Math.abs(my) >= Math.abs(mx) ? (my > 0 ? "u" : "d") : Math.abs(mx) > .5 ? (mx > 0 ? "r" : "l") : "", now = performance.now();
+            if(d && (d !== held || now > next)){ next = now + (d !== held ? 420 : 140); move(d); }
+            held = d;
+            if(inp.act){
+                const ae = document.activeElement; if(K.Enter && ae && ae.tagName === "BUTTON" && root.contains(ae)) return;   // ブラウザが そのまま おす ので、二重に おさない
+                if(!cur){ const f = first(); if(f) select(f); return; }
+                if(!seen(cur)){ cur.scrollIntoView({block: "nearest"}); return; }
+                cur.click();
+            }
+        };
+    }
+    close(){ if(!this.modal) return; const m = this.modal; this.modal = null; this.padKey = ""; this.el.modal.classList.remove("on"); this.el.modal.innerHTML = ""; m.onClose && m.onClose(); }
     // 手荷物けんさ（X線）：にもつが ベルトコンベアを ながれる。おわると けっかが でる（とじると つぎへ）
     xray(items, done){
         const list = items.map((it, i) => "<span class='xrItem' style='animation-delay:" + (i * .38).toFixed(2) + "s'>" + it.e + "</span>").join("");
@@ -88,10 +123,10 @@ export class UI{
         this.el.modal.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { const k = b.dataset.k; if(k === "←") v = v.slice(0, -1); else if(k === "OK"){ if(v.length === 3){ const ok = check(v); if(ok){ this.close(); return; } else { v = ""; } } } else if(v.length < 3) v += k; upd(); });
     }
     menu(g, cb){
-        this.open("<h2>メニュー</h2><div class='mn'><button data-m='stamps'>🏅 スタンプちょう</button><button data-m='waits'>⏱ まち時間ひょう</button><button data-m='pystats'>📊 らいえん分析（Python）</button><button data-m='help'>🎮 そうさ説明</button><button data-m='snd'>🔊 おと：" + (cb.sndOn() ? "ON" : "OFF") + "</button><button data-m='bgms'>🎼 BGM：" + cb.bgmStyleLabel() + "</button><button data-m='q'>🖼 がしつ：" + cb.quality() + "</button><button data-m='diag'>🛠 しんだん（おかしい時）</button><button data-m='save'>💾 セーブ</button><button data-m='reset'>🗑 はじめから</button>" + (cb.back ? "<button data-m='back'>↩ ARE QUEST 2 に もどる</button>" : "") + "</div><p class='hint'>ひょうじ中の えんじん：" + cb.engine() + "</p>");
+        this.open("<h2>メニュー</h2><div class='mn'><button data-m='stamps'>🏅 スタンプちょう</button><button data-m='waits'>⏱ まち時間ひょう</button>" + (cb.tp ? "<button data-m='tp'>🌀 瞬間移動</button><button data-m='auto'>" + (g.auto.on ? "⏸ 自動を 止める" : "▶ 自動で あそぶ") + "</button>" : "") + "<button data-m='pystats'>📊 らいえん分析（Python）</button><button data-m='help'>🎮 そうさ説明</button><button data-m='snd'>🔊 おと：" + (cb.sndOn() ? "ON" : "OFF") + "</button><button data-m='bgms'>🎼 BGM：" + cb.bgmStyleLabel() + "</button><button data-m='q'>🖼 がしつ：" + cb.quality() + "</button><button data-m='diag'>🛠 しんだん（おかしい時）</button><button data-m='save'>💾 セーブ</button><button data-m='reset'>🗑 はじめから</button>" + (cb.back ? "<button data-m='back'>↩ ARE QUEST 2 に もどる</button>" : "") + "</div><p class='hint'>ひょうじ中の えんじん：" + cb.engine() + "</p>");
         this.el.modal.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { const m = b.dataset.m; this.close(); cb[m] && cb[m](); });
     }
-    help(){ this.open("<h2>そうさ説明</h2><ul class='help'><li><b>T</b>（または 🌀ボタン）瞬間移動：行き先を選ぶと入口まで とぶ／<b>P</b>（または ▶ボタン）自動：歩いて つぎつぎ アトラクションに のってくれる</li><li>PC：<b>W A S D</b> いどう／<b>マウス</b> 視点（クリックで ロック）／<b>Shift</b> はしる</li><li><b>E</b>（または Space）しらべる・乗る・話す・はっしゃ</li><li>のりもの中：<b>Fn</b>（または「おりる」ボタン）で おりる／<b>マウス</b> で まわりを見る</li><li>スカイ・ライナー：<b>W</b> かそく ／<b>S</b> ブレーキ。バルーン：<b>W S</b> で たかさ。</li><li><b>Fn / M</b> メニュー</li><li>スマホ：左の スティック いどう／画面ドラッグ視点／右の ボタン</li></ul>"); }
+    help(){ this.open("<h2>そうさ説明</h2><ul class='help'><li><b>T</b>（または 🌀ボタン）瞬間移動：行き先を選ぶと入口まで とぶ／<b>P</b>（または ▶ボタン）自動：歩いて つぎつぎ アトラクションに のってくれる</li><li>PC：<b>W A S D</b> いどう／<b>マウス</b> 視点（クリックで ロック）／<b>Shift</b> はしる</li><li><b>E</b>（または Space）しらべる・乗る・話す・はっしゃ</li><li>のりもの中：<b>Fn</b>（または「おりる」ボタン）で おりる／<b>マウス</b> で まわりを見る</li><li>スカイ・ライナー：<b>W</b> かそく ／<b>S</b> ブレーキ。バルーン：<b>W S</b> で たかさ。</li><li><b>Fn / M</b> メニュー</li><li>スマホ：左の スティック いどう／画面ドラッグ視点／右の ボタン</li><li>コントローラー：左スティック いどう／右スティック 視点／<b>A</b> しらべる・乗る／<b>B</b> はしる／<b>X</b> おりる／<b>＋</b> メニュー。メニューや お店は 十字キーで えらんで <b>A</b>、<b>B</b> で とじる</li></ul>"); }
     // のりもの
     rideStart(a){ document.body.classList.add("riding"); this.el.ride.classList.add("on"); this.el.rideName.textContent = a.n; this.el.frame.className = "veh-" + (a.vehicle || a.kind || a.mode || ""); if(!this._quiet) this.dissolve(800); this.toast(a.n + "！  （「おりる」／Fn で降りる）", 2600); }
     rideSet(R, a){ if(R.xm){ this.el.rideInfo.textContent = R.xm.hud ? R.xm.hud(R) : ""; return; } if(a.kind === "coaster"){ this.el.rideInfo.textContent = R.hud || ""; this.gfx(R.gfx); return; } let s = ""; if(a.kind === "track") s = "スピード " + Math.round((R.v || 0) * 3.6) + " km/h" + (a.laps > 1 ? "　周 " + (R.lap + 1) + "/" + a.laps : ""); else if(a.kind === "shoot") s = "ヒット " + R.hits + "　のこり " + Math.max(0, Math.ceil(a.dur - R.t)) + "びょう"; else if(a.kind === "drop") s = R.t < 9 ? "じょうしょう中…" : "…"; else if(a.mode === "balloon" || a.mode === "horse") s = (R.lap1 ? "✓ 1しゅう たっせい" : "1しゅうまで " + Math.min(99, Math.round((R.ang || 0) / 6.2832 * 100)) + "%") + "　のこり " + Math.max(0, Math.ceil((R.lim || a.dur) - R.t)) + "びょう" + (a.mode === "balloon" ? "　W/S で たかさ" : ""); else s = "のこり " + Math.max(0, Math.ceil((a.dur || 0) - R.t)) + "びょう"; this.el.rideInfo.textContent = s; }
