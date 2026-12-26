@@ -3,7 +3,8 @@
 // ・30人（あなた＋ボット29）が、飛行機から とびおりて、ひろったぶきで たたかう。いちばん さいごまで 生きのこれば ビクトリー。
 // ・どんどん せまくなる「安全地帯」（外にいると ダメージ）。補給物資（金のぶき）も 空から おちてくる。
 // ・照準は「よこ方向だけ」（本編と同じ）。スマホは エイムアシストで あてやすい。虫は一切 出てきません。
-import * as T from "../vendor/three/build/three.module.js";
+import * as T from "../../dream-frontier/vendor/three/build/three.module.min.js";   // chara9.js と 同じ three.js を 使う（r160）
+import {brChef, animate, kick, flash, face, teamRing} from "./chara9.js";
 
 const $ = (id) => document.getElementById(id);
 const HALF = 120, TAU = Math.PI * 2;
@@ -211,23 +212,20 @@ function buildWorld(){
 function bldAt(x, z, m){ for(const b of S.blds){ if(x > b.x0 - (m || 0) && x < b.x1 + (m || 0) && z > b.z0 - (m || 0) && z < b.z1 + (m || 0)) return b; } return null; }
 
 // ---------- アクター ----------
-function makeChar(color){
-    const g = new T.Group(), bodyM = new T.MeshLambertMaterial({color}), headM = new T.MeshLambertMaterial({color: 0xf0c8a0});
-    const body = new T.Mesh(GEO.body, bodyM); body.position.y = .95; g.add(body);
-    const head = new T.Mesh(GEO.head, headM); head.position.y = 1.72; g.add(head);
-    const hat = new T.Mesh(GEO.hat, MAT.hat); hat.position.y = 2.02; g.add(hat);
-    const gun = new T.Mesh(GEO.gun, MAT.gun); gun.position.set(.32, 1.05, .5); g.add(gun);
+// かわいい 料理人（game16 の 3頭身ヒーローを もとに した chara9.js の キャラ）
+function makeChar(i, isPlayer){
+    const g = new T.Group(), chef = brChef(i, isPlayer); chef.scale.setScalar(.8); g.add(chef);
+    const ring = new T.Group(); g.add(ring); teamRing(ring, isPlayer ? 0x39c8ff : 0xff5a6a, .62);
     const chute = new T.Mesh(GEO.chute, MAT.chute); chute.position.y = 3.4; chute.visible = false; g.add(chute);
-    g.userData = {bodyM, headM, chute};
+    g.userData = {chef, ring, chute};
     return g;
 }
 function mkActor(i, isPlayer, name){
-    const color = isPlayer ? 0x3a6fd9 : new T.Color().setHSL(rnd(), .6, .5).getHex();
     const a = {id: i, name, isPlayer, x: 0, z: 0, y: 0, yaw: R(0, TAU), hp: 100, armor: 0, alive: true, grounded: false, slots: [null, null, null], cur: 0, am: {light: 0, med: 0, shell: 0, snip: 0}, it: {band: 0, med: 0, shS: 0, shL: 0},
         kills: 0, fireCd: 0, reloadT: 0, healT: 0, healKind: null, flash: 0, dead: 0, walk: 0, dmgDealt: 0,
         // ボット用
         sk: .5, aggr: .5, cool: 0, fightT: 0, target: null, seeT: 0, lost: 0, thinkT: R(0, .3), mode: "loot", goal: null, wait: 0, strafe: 1, strafeT: 0, stuckT: 0, lx: 0, lz: 0, land: 0, spot: null, dist: 0, err: 0};
-    a.mesh = makeChar(color); a.mesh.visible = false; scene.add(a.mesh);
+    a.mesh = makeChar(i, isPlayer); a.mesh.visible = false; scene.add(a.mesh);
     a.shadow = new T.Mesh(GEO.shadow, MAT.shadow); a.shadow.rotation.x = -Math.PI / 2; a.shadow.position.y = .05; a.shadow.visible = false; scene.add(a.shadow);
     return a;
 }
@@ -326,6 +324,7 @@ function tryFire(a, yaw, dmgMul){
         if(vic) damage(vic, d.dmg * wm * (d.pel > 1 ? 1 - .6 * (tw / d.range) : 1), a, d.n);
         tracer(ox, oz, ox + dx * tw, oz + dz * tw);
     }
+    kick(a.mesh.userData.chef, d.pel > 1 ? 1.6 : .8);
     if(a.isPlayer){ sfxShot(w.type, .22); S.muzzleT = .06; if(w.mag === 0) startReload(a); }
     else if(S.t - sndT > .05){ const dist = Math.hypot(a.x - S.player.x, a.z - S.player.z); if(dist < 50){ sfxShot(w.type, .16 / (1 + dist / 14)); sndT = S.t; } }
     return true;
@@ -541,16 +540,23 @@ function render(dt){
     }else{
         let dist = S.crouch ? 3.6 : 4.8; const t = rayWall(a.x, a.z, -sy, -cy, dist + .5); if(t < dist + .5) dist = Math.max(1.2, t - .5);
         const h = 2.7 - (S.crouch ? .5 : 0) - (dist < 3 ? (3 - dist) * .12 : 0);
-        camera.position.set(a.x - sy * dist, h, a.z - cy * dist); camera.lookAt(a.x + sy * 6, 1.3, a.z + cy * 6);
+        // 肩ごしカメラ：少し右に ずれて、30 先の ねらいの線を 見る（照準に 自分の 頭が かさならない）
+        camera.position.set(a.x - sy * dist - cy * .9, h, a.z - cy * dist + sy * .9); camera.lookAt(a.x + sy * 30, h - (dist + 30) * .13, a.z + cy * 30);
     }
     // アクター
     S.actors.forEach((v) => {
         if(!v.grounded && !v.isPlayer){ v.mesh.visible = false; v.shadow.visible = false; return; }
+        // とおくの 料理人は かくして 軽くする（きりで 見えない きょり）
+        if(!v.isPlayer && (Math.abs(v.x - a.x) > 100 || Math.abs(v.z - a.z) > 100)){ v.mesh.visible = false; v.shadow.visible = false; v.mpx = v.x; v.mpz = v.z; return; }
         v.mesh.visible = true;
         v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.yaw;
-        if(v.alive){ v.mesh.rotation.x = 0; v.mesh.position.y = v.y + (v.healT > 0 ? 0 : Math.abs(Math.sin(v.walk)) * .06); }
+        const u = v.mesh.userData, chef = u.chef, spd = dt > 0 && v.mpx !== undefined ? Math.min(12, Math.hypot(v.x - v.mpx, v.z - v.mpz) / dt) : 0;
+        v.mpx = v.x; v.mpz = v.z;
+        if(v.alive){ v.mesh.rotation.x = 0; animate(chef, S.t + v.id, dt, v.y > 0 ? 0 : spd); }
         else{ v.mesh.rotation.x = -Math.min(1.45, v.dead * 4); v.mesh.position.y = 0; if(v.dead > 4) v.mesh.visible = false; }
-        const fl = v.flash > 0; v.mesh.userData.bodyM.emissive.setHex(fl ? 0xffffff : 0); v.mesh.userData.bodyM.emissiveIntensity = fl ? .8 : 0;
+        flash(chef, v.flash > 0);
+        face(chef, !v.alive || v.flash > 0 ? "s" : v.isPlayer && S.over && S.over.win ? "h" : "n");
+        u.ring.visible = v.alive;
         v.shadow.visible = v.mesh.visible && v.alive; v.shadow.position.set(v.x, .05, v.z);
         const sc = v.y > 0 ? clamp(1 - v.y / 90, .3, 1) : 1; v.shadow.scale.setScalar(sc);
     });

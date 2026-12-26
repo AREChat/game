@@ -33,7 +33,7 @@ function drawFace(look, emo, mouthOpen){
   // まゆ
   x.strokeStyle = "rgba(60,40,40,.85)"; x.lineWidth = 7;
   const by = ey - FACE * .105;
-  [-1, 1].forEach((sx) => { const px = cx + sx * gap; x.beginPath(); if(emo === "a"){ x.moveTo(px - sx * 26, by - 8); x.lineTo(px + sx * 22, by + 14); } else if(emo === "s"){ x.moveTo(px - sx * 24, by + 10); x.lineTo(px + sx * 22, by - 6); } else { x.moveTo(px - 22, by + 2); x.quadraticCurveTo(px, by - 7, px + 22, by + 2); } x.stroke(); });
+  [-1, 1].forEach((sx) => { const px = cx + sx * gap; x.beginPath(); if(emo === "a"){ x.moveTo(px - sx * 26, by + 12); x.lineTo(px + sx * 22, by - 8); } else if(emo === "s"){ x.moveTo(px - sx * 24, by - 8); x.lineTo(px + sx * 22, by + 10); } else { x.moveTo(px - 22, by + 2); x.quadraticCurveTo(px, by - 7, px + 22, by + 2); } x.stroke(); });
   // ほっぺ
   x.fillStyle = "rgba(255,120,140,.38)"; [-1, 1].forEach((sx) => { x.beginPath(); x.ellipse(cx + sx * gap * 1.5, ey + FACE * .12, 20, 12, 0, 0, 7); x.fill(); });
   // くち

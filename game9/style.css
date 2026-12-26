@@ -187,7 +187,7 @@ body.g9br #arefp-btn{display:none!important}
 }
 
 /* ---- AREshoot 見やすさ改善：レーダー ---- */
-#radar{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(46px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;background:#000a;border:2px solid #ffffff55;z-index:5;pointer-events:none;box-shadow:0 0 12px #000a}
+#radar{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(92px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;background:#000a;border:2px solid #ffffff55;z-index:5;pointer-events:none;box-shadow:0 0 12px #000a}
 #crosshair{width:34px;height:34px;margin:-17px 0 0 -17px;filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1.5px #000);
  background:
   linear-gradient(#fff,#fff) 50% 0 / 3px 11px no-repeat,
@@ -200,3 +200,96 @@ body.g9br #arefp-btn{display:none!important}
 #bFire{width:90px;height:90px;font-size:34px}
 .weaponBtn{width:50px;height:50px}
 #bossWrap[hidden]{display:none}
+
+/* ===== AREshoot ごうか版（2026-12-26）：タイトル・札・HUD・見出し・数字 ===== */
+body{background:radial-gradient(circle at 50% 0%,#5a2a8a 0%,#2a0f52 40%,#0c0622 80%)}
+#s-title{justify-content:safe center}
+.tCols{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:center;width:100%;max-width:1040px}
+.tA,.tB{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tA{width:min(94vw,400px)}
+.tB{width:min(94vw,600px)}
+.logo{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;-webkit-text-stroke:0;filter:drop-shadow(0 3px 0 #7a2a10) drop-shadow(0 0 18px #ff8a3acc);animation:logoPop 2.6s ease-in-out infinite}
+@keyframes logoPop{50%{transform:scale(1.035) translateY(-2px)}}
+.pvWrap{position:relative;width:100%}
+#cvTitle{width:100%;height:clamp(150px,26vh,230px);display:block}
+.pvName{margin:-4px 0 0;font-size:13px;font-weight:800;color:#ffe3b0;text-shadow:0 2px 4px #000}
+.tHead{font-size:12px;margin:0}
+.stage-select{width:100%;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));max-height:min(52vh,420px);padding:6px}
+.stagebtn{position:relative;overflow:hidden;background:linear-gradient(155deg,var(--c1,#3a1c63),var(--c2,#1c1033));border:2px solid #ffffff40;box-shadow:0 4px 10px #0006,inset 0 1px 0 #ffffff55;min-height:74px}
+.stagebtn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,#ffffff30 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.stagebtn:not(.locked):hover::after,.stagebtn.next::after{animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+.stagebtn .ic{position:absolute;right:6px;bottom:2px;font-size:30px;opacity:.85;filter:drop-shadow(0 2px 3px #0008)}
+.stagebtn .sn{font-size:10.5px;color:#fff;background:#0006;border-radius:999px;padding:1px 8px}
+.stagebtn .st{font-size:13.5px;text-shadow:0 2px 3px #000a;position:relative;z-index:1}
+.stagebtn .sc{font-size:9.5px;color:#fff;opacity:.85;text-shadow:0 1px 2px #000;position:relative;z-index:1;max-width:80%}
+.stagebtn.next{border-color:#ffe25a;box-shadow:0 0 16px #ffd23a99,inset 0 1px 0 #ffffff55}
+.stagebtn.locked{background:#241a38;opacity:.55}
+@media(min-width:760px){ .tA{width:380px} .tB{width:min(600px,calc(100vw - 440px))} }
+@media(max-height:520px) and (min-width:620px){
+ .tCols{flex-wrap:nowrap;align-items:flex-start;gap:12px}
+ .tA{width:40vw;gap:5px}.tB{width:56vw;gap:6px}
+ #s-title .logo{font-size:26px;line-height:1}
+ #s-title .logo br{display:none}
+ #s-title .tA>.sub{display:none}
+ #cvTitle{height:34vh}
+ .stage-select{max-height:60vh;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+ .stagebtn{min-height:58px}
+ #s-title .row button{padding:6px 10px;font-size:12px}
+ .brEntry{gap:3px}.brEntry .big{padding:8px 14px;font-size:14px}
+ .brOpt{font-size:11px}
+}
+
+/* HUD */
+#hud{top:calc(6px + env(safe-area-inset-top))}
+#hudTitles{background:linear-gradient(90deg,transparent,#1a0a30c0 20%,#1a0a30c0 80%,transparent);padding:1px 26px}
+#hudTitles strong{font-size:14px;color:#ffe9c0}
+#hudTop{background:#1a0a30b0;border:1px solid #ffffff38;border-radius:999px;padding:4px 12px;gap:12px}
+#hpWrap{width:150px;border:2px solid #fff8;background:#3a0a18;border-radius:999px;overflow:visible}
+#hpWrap::before{content:"❤";position:absolute;left:-9px;top:50%;transform:translateY(-52%);font-size:19px;color:#ff5a7a;text-shadow:0 0 6px #ff2a5a,0 1px 2px #000;z-index:2}
+#hpBar{border-radius:999px;background:linear-gradient(#a8ff8a,#2ac85a)}
+#hpBar.low{background:linear-gradient(#ffb08a,#e8303a);animation:lowhp .5s ease-in-out infinite alternate}
+@keyframes lowhp{to{filter:brightness(1.5)}}
+#hudScore{color:#ffe25a;font-size:15px}
+#hudCombo{color:#ff9ae0;font-size:13px}
+#hudDouble{color:#ffe25a;font-size:13px;animation:lowhp .4s infinite alternate}
+#hudDouble:empty{display:none}
+#hudKills{background:#1a0a30b0;border-radius:999px;padding:2px 12px}
+#hudKills:empty{display:none}
+#bossName{font-size:14px;color:#ffe25a;text-shadow:0 0 8px #ff5a2a,0 1px 3px #000}
+#bossBar{height:13px;border:2px solid #ffd23a;border-radius:999px;background:#2a0410;box-shadow:0 0 12px #ff5a2a88}
+#bossBar::after{background:linear-gradient(#ffd86a,#ff5a2a 55%,#c81a2a);transition:width .15s}
+#exitBtn{background:#3a1c63e0;border-color:#ffffff66}
+
+/* 3Dの 上の 数字と 見出し */
+.fx9dom{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}
+.fx9pop{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:900;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;font-size:19px;color:#fff;text-shadow:-2px 0 #2a1440,2px 0 #2a1440,0 -2px #2a1440,0 2px #2a1440,0 3px 6px #000a;animation:fx9up .82s ease-out forwards}
+.fx9pop.crit{font-size:30px;color:#ffe25a}
+.fx9pop.hurt{font-size:24px;color:#ff6a7a}
+.fx9pop.bonus{font-size:24px;color:#7ae8ff}
+.fx9pop.say{font-size:17px;color:#fff6a8}
+@keyframes fx9up{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}18%{opacity:1;transform:translate(-50%,-80%) scale(1.25)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-210%) scale(1)}}
+.fx9banner{position:absolute;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;text-align:center;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;animation:fx9ban 1.8s ease both}
+.fx9banner b{white-space:pre-line;font-size:clamp(24px,6.4vw,52px);font-weight:900;line-height:1.15;color:#fff;text-shadow:-3px 0 #3a1048,3px 0 #3a1048,0 -3px #3a1048,0 3px #3a1048,0 0 22px #ff8a3a,0 6px 10px #000a}
+.fx9banner small{font-size:clamp(12px,2.6vw,17px);font-weight:800;color:#ffe9c0;background:#2a1048cc;border-radius:999px;padding:3px 16px}
+.fx9banner.title{background:linear-gradient(90deg,transparent,#1a0830d0 18%,#1a0830d0 82%,transparent)}
+.fx9banner.ready b{color:#ffe25a}
+.fx9banner.go b{font-size:clamp(46px,13vw,96px);color:#ffe25a}
+.fx9banner.combo{top:17%}
+.fx9banner.combo b{font-size:clamp(20px,5vw,34px);color:#ff9ae0}
+.fx9banner.boss{top:24%;background:repeating-linear-gradient(135deg,#a80a2acc 0 18px,#3a0414cc 18px 36px);border-block:4px solid #ffd23a}
+.fx9banner.boss b{font-size:clamp(22px,5.6vw,44px);color:#ffe25a}
+.fx9banner.gold b{color:#ffe25a;font-size:clamp(22px,5.4vw,40px)}
+.fx9banner.clear{top:20%}
+.fx9banner.clear b{font-size:clamp(32px,9vw,70px);background:linear-gradient(#fff6a8,#ffb02a 55%,#ff5a7a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #5a1038) drop-shadow(0 0 16px #ffd23a)}
+.fx9banner.over b{color:#c8d8ff}
+@keyframes fx9ban{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.14)}20%{transform:scale(1)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08) translateY(-14px)}}
+
+/* けっか */
+#s-res{background:radial-gradient(circle at 50% 30%,#4a2a6a,#140826 70%)}
+#s-res.win{background:radial-gradient(circle at 50% 30%,#ff9a4a,#8a2a6a 45%,#1a0a30 80%)}
+#resTitle{font-size:clamp(28px,7vw,46px);text-shadow:0 3px 0 #5a1038,0 0 20px #ffd23a}
+#resStars{font-size:clamp(40px,11vw,66px);color:#ffe25a;text-shadow:0 0 18px #ffb02a,0 3px 0 #7a3a00;letter-spacing:6px;animation:fx9ban 1.1s ease both;animation-fill-mode:backwards}
+@keyframes starIn{from{transform:scale(2);opacity:0}}
+#resStars{animation:starIn .6s ease-out .1s both}
+#resScore{font-size:22px;font-weight:900;margin:0;color:#ffe9c0}

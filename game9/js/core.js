@@ -3,8 +3,11 @@
 // 厨房を舞台にした3Dガンシューティング（TPS）。
 // 物理・当たり判定・索敵AI・弾道計算は C++(WebAssembly: cpp/game9.cpp) 側が行い、
 // ここ（JS側）は three.js での描画・カメラ制御・入力・HUD・画面遷移だけを担当する（game8と同じ設計方針）。
-import * as T from "../vendor/three/build/three.module.js";
+import {T, toon, basic, sprite, disposeTree, pick} from "./art9.js";
 import {STAGES, difficultyFor} from "./stages.js";
+import {makePlayer, stageEnemy, stageBoss, animate, kick, flash, face, hpBar, setHp, teamRing} from "./chara9.js";
+import {buildStage, stageFood, stageGlow} from "./stage9.js";
+import {makeFx, makeFoodBullets} from "./fx9.js";
 
 // 武器種（C++側 cpp/game9.cpp の WEAPONS テーブルと同じ並び順・同じ3種）
 const WEAPONS = [
@@ -59,29 +62,54 @@ const settings = {bgm: 1, se: 1, sens: 1.1};   // 音量は いつも 最大（2
 })();
 function saveSettings(){ try{ localStorage.setItem(SKEY, JSON.stringify(settings)); }catch(_e){} }
 
-// ---------- 効果音（アセット不要。WebAudioで短い音をその場で鳴らす） ----------
-let actx = null;
-function beep(freq, dur, type, vol){
+// ---------- 効果音（アセット不要。WebAudioで 短い音を その場で 鳴らす。大きめ＋音われ防止） ----------
+let actx = null, master = null, noiseBuf = null;
+function audioCtx(){
+    if(!actx){
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = actx.createDynamicsCompressor();
+        comp.threshold.value = -6; comp.knee.value = 4; comp.ratio.value = 16; comp.attack.value = .002; comp.release.value = .14;
+        master = actx.createGain(); master.gain.value = 1.8; master.connect(comp); comp.connect(actx.destination);
+    }
+    if(actx.state === "suspended") actx.resume();
+    return actx;
+}
+function beep(freq, dur, type, vol, slide, delay){
     try{
-        if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = type || "sine"; o.frequency.value = freq;
-        g.gain.value = (vol == null ? 1 : vol) * settings.se;
-        o.connect(g); g.connect(actx.destination);
-        o.start();
-        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
-        o.stop(actx.currentTime + dur);
+        const a = audioCtx(), t0 = a.currentTime + (delay || 0);
+        const o = a.createOscillator(), g = a.createGain();
+        o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+        if(slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+        g.gain.setValueAtTime((vol == null ? 1 : vol) * settings.se, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .02);
     }catch(_e){}
 }
-const sfxShoot = () => beep(1200, 0.045, "square", 0.14);
-const sfxHit = () => beep(300, 0.1, "sawtooth", 0.3);
-const sfxEnemyDown = () => beep(180, 0.22, "sawtooth", 0.4);
-const sfxReload = () => { beep(500, 0.08, "square", 0.2); setTimeout(() => beep(700, 0.08, "square", 0.2), 120); };
-const sfxGrenade = () => beep(90, 0.3, "sawtooth", 0.45);
-const sfxHurt = () => beep(160, 0.18, "sawtooth", 0.4);
-const sfxClear = () => { beep(523, 0.15, "triangle", 0.4); setTimeout(() => beep(784, 0.25, "triangle", 0.4), 140); };
-const sfxOver = () => { beep(220, 0.3, "sawtooth", 0.4); setTimeout(() => beep(140, 0.4, "sawtooth", 0.4), 200); };
-const sfxSwitch = () => beep(700, 0.06, "triangle", 0.22);
+function noise(dur, vol, freq, q, delay){
+    try{
+        const a = audioCtx(), t0 = a.currentTime + (delay || 0);
+        if(!noiseBuf){ noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+        s.buffer = noiseBuf; f.type = "lowpass"; f.frequency.setValueAtTime(freq, t0); f.frequency.exponentialRampToValueAtTime(Math.max(60, freq * .25), t0 + dur); f.Q.value = q || .7;
+        g.gain.setValueAtTime(vol * settings.se, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        s.connect(f); f.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + .02);
+    }catch(_e){}
+}
+const sfxShoot = (w) => { if(w === 1){ beep(1500, .05, "square", .17, 520); noise(.04, .2, 5000); }else if(w === 2){ noise(.3, .6, 2400); beep(320, .26, "sawtooth", .42, 60); beep(1900, .1, "square", .16, 500); }else{ beep(980, .09, "square", .26, 190); noise(.07, .3, 3600); } };
+const sfxHit = () => { beep(760, .06, "triangle", .42, 1250); };
+const sfxEnemyDown = () => { beep(660, .09, "triangle", .5); beep(880, .09, "triangle", .5, 0, .07); beep(1320, .18, "triangle", .5, 0, .14); noise(.16, .35, 1800); };
+const sfxReload = () => { beep(500, .07, "square", .26); beep(760, .09, "square", .26, 0, .11); };
+const sfxBoom = () => { noise(.7, 1, 1600, 1); beep(120, .55, "sine", .9, 34); beep(70, .45, "sawtooth", .4, 30, .04); };
+const sfxHurt = () => { beep(230, .18, "sawtooth", .55, 80); noise(.1, .3, 900); };
+const sfxBoss = () => { [0, .34, .68].forEach((d, i) => { beep(i === 2 ? 98 : 131, i === 2 ? .7 : .26, "sawtooth", .6, 0, d); beep(i === 2 ? 147 : 196, i === 2 ? .7 : .26, "square", .22, 0, d); }); noise(.9, .5, 700, 1, .68); };
+const sfxClear = () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, i === 5 ? .6 : .14, "triangle", .6, 0, [0, .12, .24, .36, .56, .68][i])); [262, 330, 392, 523].forEach((f) => beep(f, .7, "square", .12, 0, .68)); };
+const sfxOver = () => { [392, 330, 262, 196].forEach((f, i) => beep(f, i === 3 ? .6 : .2, "triangle", .55, 0, i * .2)); };
+const sfxSwitch = () => beep(700, .06, "triangle", .35, 1100);
+const sfxItem = () => { beep(988, .08, "square", .28); beep(1319, .2, "square", .28, 0, .08); };
+const sfxReady = () => beep(660, .16, "square", .3);
+const sfxGo = () => { beep(990, .3, "square", .36); beep(1320, .3, "triangle", .4); };
+const sfxFirework = () => { noise(.5, .35, 2600, 1); beep(rnd(700, 1100), .2, "sine", .12, 200); };
+const rnd = (a, b) => a + Math.random() * (b - a);
 
 // ---------- BGM ----------
 let bgmEl = null;
@@ -96,17 +124,18 @@ function stopBgm(){ if(bgmEl){ try{ bgmEl.pause(); }catch(_e){} bgmEl = null; } 
 
 // ---------- 3D シーン ----------
 const canvas = $("cv");
-const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:false, powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
 renderer.shadowMap.enabled = true;
 const scene = new T.Scene();
-const camera = new T.PerspectiveCamera(66, 1, 0.1, 120);
+const camera = new T.PerspectiveCamera(66, 1, 0.1, 140);
 
 function resize(){
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
+    if(typeof scene3d !== "undefined" && scene3d.fx) scene3d.fx.setScale(h * renderer.getPixelRatio());
 }
 window.addEventListener("resize", resize);
 
@@ -217,146 +246,46 @@ function paintWeaponSelect(){
     });
 }
 
-// ---------- 見た目：共通マテリアル・ジオメトリ ----------
-function makeCharacter(bodyColor, hatColor, isEnemy){
+// ---------- 舞台と キャラクター ----------
+const scene3d = {player: null, stage: null, fx: null, food: null, obst: [], slots: [], pool: [[], [], []], boss: null, dying: [], gren: [], items: [], pillar: null};
+const V1 = new T.Vector3(), V2 = new T.Vector3(), V3 = new T.Vector3();
+const WCOL = [0xffa83a, 0x8aff5a, 0x6ad8ff];
+function newEnemy(v){
+    const n = stageEnemy(G.stageIdx, v); hpBar(n, n.userData.top - .2); teamRing(n, 0xff3b52, .66); n.userData.v = v; n.visible = false; scene.add(n); return n;
+}
+function takeEnemy(v){ const n = scene3d.pool[v].pop() || newEnemy(v); n.visible = true; return n; }
+function makeBomb(){
     const g = new T.Group();
-    const body = new T.Mesh(new T.CapsuleGeometry(0.42, 0.78, 4, 10), new T.MeshStandardMaterial({color:bodyColor, roughness:0.55, metalness:0.1, emissive:bodyColor, emissiveIntensity:0.18}));
-    body.position.y = 0.95; body.castShadow = true; g.add(body);
-    const head = new T.Mesh(new T.SphereGeometry(0.28, 16, 12), new T.MeshStandardMaterial({color:0xf0c8a0, roughness:0.6, emissive:0x553322, emissiveIntensity:0.25}));
-    head.position.y = 1.72; head.castShadow = true; g.add(head);
-    const hat = new T.Mesh(new T.CylinderGeometry(0.26, 0.3, 0.32, 14), new T.MeshStandardMaterial({color:hatColor, roughness:0.5, emissive:0x444444, emissiveIntensity:0.3}));
-    hat.position.y = 2.02; hat.castShadow = true; g.add(hat);
-    // 目（向いている方向が わかる）
-    const eyeMat = new T.MeshBasicMaterial({color:0x111111});
-    [-0.1, 0.1].forEach((ex) => { const eye = new T.Mesh(new T.SphereGeometry(0.045, 8, 6), eyeMat); eye.position.set(ex, 1.76, 0.25); g.add(eye); });
-    // 銃は右手がわ（うしろから見て 画面の右）に持たせる：照準に かぶらない
-    const gun = new T.Mesh(new T.BoxGeometry(0.14, 0.14, 0.7), new T.MeshStandardMaterial({color:0x2a2a2a, metalness:0.6, roughness:0.4}));
-    gun.position.set(-0.34, 1.05, 0.5); g.add(gun);
-    // 足もとの輪：味方（あお）と敵（あか）がひと目でわかる
-    const ring = new T.Mesh(new T.RingGeometry(0.62, 0.82, 28), new T.MeshBasicMaterial({color:isEnemy ? 0xff3b3b : 0x3bd0ff, transparent:true, opacity:0.9, side:T.DoubleSide, depthWrite:false}));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
-    g.userData.hitFlashMat = [body.material, head.material];
-    if(isEnemy){
-        // 頭の上の体力ゲージ（いつもカメラの方を向く）
-        const bar = new T.Group(); bar.position.y = 2.55;
-        const bg = new T.Mesh(new T.PlaneGeometry(1.1, 0.14), new T.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.7, depthTest:false}));
-        const fg = new T.Mesh(new T.PlaneGeometry(1.0, 0.09), new T.MeshBasicMaterial({color:0xff4d4d, depthTest:false}));
-        fg.position.z = 0.005; bg.renderOrder = 998; fg.renderOrder = 999;
-        bar.add(bg); bar.add(fg); g.add(bar);
-        g.userData.hpBar = bar; g.userData.hpFg = fg;
-    }
-    return g;
+    const m = (geo, mat, x, y, z) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+    m(new T.SphereGeometry(.34, 18, 14), toon(0x2a2440), 0, 0, 0); m(new T.CylinderGeometry(.11, .11, .12, 10), toon(0xffd23a), 0, .36, 0);
+    const fuse = m(new T.CylinderGeometry(.025, .025, .22, 6), toon(0xc8a878), .06, .5, 0); fuse.rotation.z = -.5;
+    [-1, 1].forEach((k) => m(new T.SphereGeometry(.055, 8, 6), basic(0xffffff), k * .11, .05, .31));
+    const sp = new T.Sprite(new T.SpriteMaterial({map: sprite("spark"), color: 0xffe25a, transparent: true, blending: T.AdditiveBlending, depthWrite: false})); sp.position.set(.13, .62, 0); sp.scale.setScalar(.5); g.add(sp); g.userData.spark = sp;
+    g.visible = false; scene.add(g); return g;
 }
-
-const scene3d = {};
-function lighten(hex, amt){ const c = new T.Color(hex); return c.lerp(new T.Color(0xffffff), amt); }
-function makeFloorTexture(hex){
-    // 市松もよう：どれくらい動いたか・どこに壁があるかが ひと目で わかる
-    const c = document.createElement("canvas"); c.width = c.height = 128;
-    const x = c.getContext("2d");
-    const a = lighten(hex, 0.2), b = lighten(hex, 0.32);
-    x.fillStyle = "#" + a.getHexString(); x.fillRect(0, 0, 128, 128);
-    x.fillStyle = "#" + b.getHexString(); x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64);
-    x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 2; x.strokeRect(1, 1, 126, 126);
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(15, 15);
-    if(renderer.capabilities && renderer.capabilities.getMaxAnisotropy) t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    return t;
+function makeItem(kind){
+    const g = new T.Group();
+    if(kind === "gem"){ const m = new T.Mesh(new T.OctahedronGeometry(.42), toon(0x4ad8ff, {emissive: 0x2a6a9a})); m.position.y = .8; m.scale.y = 1.3; g.add(m); }
+    else{ const m = new T.Mesh(new T.CylinderGeometry(.5, .42, .12, 24), toon(0xffd23a, {emissive: 0x6a4a00})); m.position.y = .8; m.rotation.x = Math.PI / 2.4; g.add(m); const st = new T.Mesh(new T.OctahedronGeometry(.24), toon(0xfff6c0, {emissive: 0x8a7a30})); st.position.set(0, .86, .08); g.add(st); }
+    const sp = new T.Sprite(new T.SpriteMaterial({map: sprite("glow"), color: kind === "gem" ? 0x4ad8ff : 0xffd23a, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false})); sp.position.y = .8; sp.scale.setScalar(2); g.add(sp);
+    scene.add(g); return g;
 }
-function buildStageScene(stage){
-    const sky = lighten(stage.sky[0], 0.28), fogC = lighten(stage.fog, 0.30);
-    scene.background = sky;
-    scene.fog = new T.Fog(fogC, 26, 95);
-    while(scene.children.length) scene.remove(scene.children[0]);
-
-    scene.add(new T.HemisphereLight(0xffffff, lighten(stage.floorColor, 0.35).getHex(), 1.05));
-    const sun = new T.DirectionalLight(0xfff3e0, 1.1);
-    sun.position.set(14, 26, 10); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -30; sun.shadow.camera.right = 30; sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
-    sun.shadow.camera.far = 90;
-    scene.add(sun);
-    scene.add(new T.AmbientLight(0xffffff, 0.4));
-
-    const floorMat = new T.MeshStandardMaterial({map:makeFloorTexture(stage.floorColor), roughness:0.9});
-    const floor = new T.Mesh(new T.PlaneGeometry(60, 60), floorMat);
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-    scene.add(floor);
-    // 壁：床よりも はっきり明るく ＋ 上のふちに光る帯（フィールドの はしが わかる）
-    const wallMat = new T.MeshStandardMaterial({color:lighten(stage.sky[0], 0.3), roughness:0.85, emissive:lighten(stage.sky[0], 0.1), emissiveIntensity:0.35});
-    const trimMat = new T.MeshBasicMaterial({color:lighten(stage.enemyColor, 0.2)});
-    const wallH = 6;
-    [[0,-22.5,46,wallH,0],[0,22.5,46,wallH,0],[-22.5,0,46,wallH,Math.PI/2],[22.5,0,46,wallH,Math.PI/2]].forEach(([x,z,w,h,rot]) => {
-        const wall = new T.Mesh(new T.BoxGeometry(w, h, 1), wallMat);
-        wall.position.set(x, h/2, z); wall.rotation.y = rot; wall.receiveShadow = true;
-        scene.add(wall);
-    });
-    // 内がわの はしの光る線（床のふち）
-    const edge = new T.Mesh(new T.RingGeometry(1, 1.01, 4, 1), trimMat); edge.visible = false; scene.add(edge);
-    [[0,-21.9,44,0],[0,21.9,44,0],[-21.9,0,44,Math.PI/2],[21.9,0,44,Math.PI/2]].forEach(([x,z,w,rot]) => {
-        const t = new T.Mesh(new T.BoxGeometry(w, 0.12, 0.12), trimMat);
-        t.position.set(x, 0.07, z); t.rotation.y = rot; scene.add(t);
-        const t2 = new T.Mesh(new T.BoxGeometry(w, 0.12, 0.12), trimMat);
-        t2.position.set(x, 3.0, z); t2.rotation.y = rot; scene.add(t2);
-    });
-
-    scene3d.enemyMeshes = [];
-    for(let i = 0; i < 10; i++){
-        const m = makeCharacter(stage.enemyColor, 0xffffff, true);
-        m.visible = false; scene.add(m); scene3d.enemyMeshes.push(m);
-    }
-    scene3d.player = makeCharacter(0x3a6fd9, 0xffffff);
-    scene.add(scene3d.player);
-
-    scene3d.obstMeshes = [];
-    for(let i = 0; i < 18; i++){
-        const g = new T.Group();
-        const body = new T.Mesh(new T.CylinderGeometry(1, 1, 1.5, 16), new T.MeshStandardMaterial({color:0x6a4a2a, roughness:0.75, metalness:0.1}));
-        body.castShadow = true; body.receiveShadow = true; body.position.y = 0.75; g.add(body);
-        const lid = new T.Mesh(new T.CylinderGeometry(1.04, 1.04, 0.14, 16), new T.MeshStandardMaterial({color:0xcaa36a, roughness:0.6, metalness:0.3}));
-        lid.position.y = 1.5; g.add(lid);
-        g.visible = false; scene.add(g); scene3d.obstMeshes.push(g);
-    }
-
-    scene3d.ebulletMeshes = [];
-    const ebGeo = new T.SphereGeometry(0.22, 10, 8);
-    const ebMat = new T.MeshStandardMaterial({color:0xffb347, emissive:0xff8a2a, emissiveIntensity:0.8, roughness:0.4});
-    for(let i = 0; i < 60; i++){
-        const m = new T.Mesh(ebGeo, ebMat); m.castShadow = false; m.visible = false; scene.add(m); scene3d.ebulletMeshes.push(m);
-    }
-
-    scene3d.tracerLines = [];
-    const trMat0 = new T.LineBasicMaterial({color:0xfff6c8, transparent:true, opacity:0.95});
-    for(let i = 0; i < 16; i++){
-        const geo = new T.BufferGeometry();
-        geo.setAttribute("position", new T.BufferAttribute(new Float32Array(6), 3));
-        const line = new T.Line(geo, trMat0.clone());
-        line.visible = false; scene.add(line); scene3d.tracerLines.push(line);
-    }
-
-    scene3d.grenadeMeshes = [];
-    const grGeo = new T.SphereGeometry(0.3, 12, 10);
-    const grMat = new T.MeshStandardMaterial({color:0x4a2a1a, emissive:0xff4400, emissiveIntensity:0.5});
-    for(let i = 0; i < 4; i++){
-        const m = new T.Mesh(grGeo, grMat); m.visible = false; scene.add(m); scene3d.grenadeMeshes.push(m);
-    }
-    scene3d.explosionSprites = [];
-    const glowTex = makeGlowTexture();
-    for(let i = 0; i < 4; i++){
-        const spr = new T.Sprite(new T.SpriteMaterial({map:glowTex, color:0xffaa33, transparent:true, opacity:0, depthWrite:false, blending:T.AdditiveBlending}));
-        spr.scale.set(1,1,1); spr.visible = false; scene.add(spr); scene3d.explosionSprites.push(spr);
-    }
-
-    scene3d.itemMeshes = [];
-}
-function makeGlowTexture(){
-    const c = document.createElement("canvas"); c.width = c.height = 64;
-    const ctx = c.getContext("2d");
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.4, "rgba(255,180,80,.8)");
-    g.addColorStop(1, "rgba(255,180,80,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
-    return new T.CanvasTexture(c);
+function buildStageScene(idx){
+    for(const c of scene.children.slice()){ scene.remove(c); disposeTree(c); }
+    scene3d.stage = buildStage(scene, idx);
+    scene3d.fx = makeFx(scene, camera, $("s-play"));
+    scene3d.food = makeFoodBullets(scene, stageFood(idx), stageGlow(idx), MAX_EB);
+    scene3d.player = makePlayer(); teamRing(scene3d.player, 0x3bd0ff, .66); scene.add(scene3d.player);
+    scene3d.pool = [[], [], []]; scene3d.slots = new Array(MAX_ENEMY).fill(null); scene3d.dying = [];
+    for(let v = 0; v < 3; v++) for(let k = 0; k < 2; k++) scene3d.pool[v].push(newEnemy(v));
+    scene3d.boss = stageBoss(idx); hpBar(scene3d.boss, scene3d.boss.userData.top + .3); teamRing(scene3d.boss, 0xffb02a, 1.15); scene3d.boss.visible = false; scene.add(scene3d.boss);
+    scene3d.obst = [];
+    for(let i = 0; i < MAX_OBST; i++){ const m = scene3d.stage.obstacle(i); m.visible = false; m.rotation.y = i * 2.4; scene.add(m); scene3d.obst.push(m); }
+    scene3d.gren = []; for(let i = 0; i < MAX_GR; i++) scene3d.gren.push(makeBomb());
+    scene3d.items = [];
+    const pillar = new T.Mesh(new T.CylinderGeometry(1.5, 1.5, 26, 24, 1, true), new T.MeshBasicMaterial({color: 0xff5a3a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide}));
+    pillar.position.y = 13; pillar.visible = false; scene.add(pillar); scene3d.pillar = pillar;
+    resize();
 }
 
 // ---------- WASM 起動 ----------
@@ -374,6 +303,7 @@ async function boot(){
         $("boot").classList.add("off");
         paintStageSelect();
         resize();
+        startPreview();
     }catch(err){
         $("boot").textContent = "読みこみに失敗しました。再読み込みしてください。";
         console.error(err);
@@ -385,32 +315,37 @@ const HEADER = 37, MAX_OBST = 18, MAX_ENEMY = 10, MAX_EB = 60, MAX_TR = 16, MAX_
 const BUF_LEN = HEADER + MAX_OBST*3 + MAX_ENEMY*8 + MAX_EB*3 + MAX_TR*6 + MAX_GR*5;
 let G = {running:false, stageIdx:0, stage:null, curWeapon:0};
 let aimEnemies = [], aimPx = 0, aimPz = 0, obstList = [];
-let lastKills = -1, lastHp = -1, lastAmmo = -1, lastCombo = -1, lastBoss = 0, lastWeapon = -1, obstaclesPlaced = false;
+let lastKills = -1, lastHp = -1, lastCombo = -1, lastBoss = 0, lastWeapon = -1, obstaclesPlaced = false, lastReload = false;
+let prevEB = new Array(MAX_EB).fill(null), prevTr = new Array(MAX_TR).fill(0), prevGr = new Array(MAX_GR).fill(0);
+const PRAISE = ["ごちそうさま！", "まんぷく〜！", "おなかいっぱい！", "おいしかった〜", "また来るね！"];
 
 function startStage(idx){
     G.stageIdx = idx; G.stage = STAGES[idx];
     const diff = difficultyFor(idx);
-    buildStageScene(G.stage);
+    buildStageScene(idx);
     const seed = (Date.now() ^ (idx * 7919)) & 0x7fffffff;
     G9.g9_start_stage(idx, G.stage.killTarget, diff.hpMul, diff.speedMul, diff.fireMul, diff.bulletMul, seed);
     Input.yaw = 0; Input.moveF = 0; Input.moveS = 0; Input.firing = false; Input.weaponSwitch = -1;
     G.curWeapon = 0; paintWeaponSelect();
-    obstaclesPlaced = false; obstList = []; aimEnemies = []; lastKills = -1; lastHp = -1; lastAmmo = -1; lastCombo = -1; lastBoss = 0; lastWeapon = -1;
+    obstaclesPlaced = false; obstList = []; aimEnemies = []; lastKills = -1; lastHp = -1; lastCombo = -1; lastBoss = 0; lastWeapon = -1; lastReload = false;
+    prevEB = new Array(MAX_EB).fill(null); prevTr = new Array(MAX_TR).fill(0); prevGr = new Array(MAX_GR).fill(0);
+    G.intro = INTRO; G.outro = null; G.bonus = 0; G.doubleT = 0; G.lastScore = 0; G.hurtT = 0; G.happyT = 0; G.time = 0; G.pillarT = 0; G.ppx = null; G.gone = false;
     $("playTitle").textContent = G.stage.title;
     $("playSub").textContent = G.stage.composer;
     $("bossWrap").hidden = true;
     showScreen("s-play");
     resize();
+    scene3d.fx.clear();
+    scene3d.fx.banner(G.stage.title.replace("　", "\n"), "♪ " + G.stage.composer, "title", 1500);
     G.running = true;
     lastT = performance.now();
-    requestAnimationFrame(loop);
+    cancelAnimationFrame(G.raf || 0); G.raf = requestAnimationFrame(loop);
     playBgm(G.stage.track);
 }
+const INTRO = 2.3;
 
-function endStage(cleared, finalScore){
-    G.running = false;
-    stopBgm();
-    try{ if(document.exitPointerLock) document.exitPointerLock(); }catch(_e){}
+// クリア・ゲームオーバーが きまった ところで、すぐ きろくする（けっか画面は 演出の あと）
+function finishStage(cleared, finalScore){
     try{
         if(window.AREFeaturePanel){
             window.AREFeaturePanel.recordRun("game9", finalScore);
@@ -423,21 +358,34 @@ function endStage(cleared, finalScore){
         }
     }catch(_e){}
     try{ if(window.AREQuip){ if(cleared) window.AREQuip.clear(); else window.AREQuip.over(); } }catch(_e){}      // ひとこと（#152）
+    if(cleared) saveProgress(Math.min(STAGES.length - 1, G.stageIdx + 1));
+}
+function endStage(cleared, finalScore, hpRate){
+    G.running = false;
+    stopBgm();
+    try{ if(document.exitPointerLock) document.exitPointerLock(); }catch(_e){}
+    scene3d.fx.clear();
     if(cleared){
-        saveProgress(Math.min(STAGES.length - 1, G.stageIdx + 1));
-        sfxClear();
+        const stars = hpRate >= .7 ? 3 : hpRate >= .35 ? 2 : 1;
         $("resTitle").textContent = "🎉 クリア！";
-        $("resBody").textContent = G.stage.bossName + " を撃破！（スコア " + finalScore + "）";
+        $("resStars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars); $("resStars").hidden = false;
+        $("resBody").textContent = G.stage.bossName + " を まんぷくに した！";
         $("resNext").hidden = (G.stageIdx + 1 >= STAGES.length);
     }else{
-        sfxOver();
         $("resTitle").textContent = "💥 ゲームオーバー";
-        $("resBody").textContent = G.stage.title + "：スコア " + finalScore;
+        $("resStars").hidden = true;
+        $("resBody").textContent = G.stage.title + "：もう一度 ちょうせん しよう";
         $("resNext").hidden = true;
     }
+    $("s-res").classList.toggle("win", cleared);
     showScreen("s-res");
+    countUp($("resScore"), finalScore);
 }
-
+function countUp(el, n){
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => { const f = Math.min(1, (t - t0) / dur); el.textContent = "スコア " + Math.round(n * (1 - Math.pow(1 - f, 3))); if(f < 1 && scrs["s-res"].classList.contains("on")) requestAnimationFrame(step); else el.textContent = "スコア " + n; };
+    requestAnimationFrame(step);
+}
 
 // ---------- レーダー（上＝キャラの向き。あか＝敵、はいいろ＝遮蔽物、あお＝自分） ----------
 const radarCv = $("radar"), radarCtx = radarCv ? radarCv.getContext("2d") : null;
@@ -501,9 +449,16 @@ function loop(t){
     if(!G.running) return;
     let dt = (t - lastT) / 1000; lastT = t;
     if(dt > 0.05) dt = 0.05;
-    requestAnimationFrame(loop);
+    if(dt < 0) dt = 0;
+    G.raf = requestAnimationFrame(loop);
     if(window.__g9Paused) return;
+    frame(dt);
+}
+function readBuffer(){ return new Float32Array(G9.heap().buffer, G9.g9_get_buffer(), BUF_LEN); }
 
+function frame(dt){
+    G.time += dt;
+    const fx = scene3d.fx;
     const km = keyboardMove();
     let moveF = km.f, moveS = km.s;
     if(Input.moveF || Input.moveS){ moveF = clampN(moveF + Input.moveF, -1, 1); moveS = clampN(moveS + Input.moveS, -1, 1); }
@@ -514,148 +469,242 @@ function loop(t){
     if(pad.grenade) Input.grenade = true;
     if(pad.wpn) Input.weaponSwitch = (G.curWeapon + pad.wpn + WEAPONS.length) % WEAPONS.length;
 
-    const reloadPressed = Input.reload ? 1 : 0; Input.reload = false;
-    const grenadePressed = Input.grenade ? 1 : 0; Input.grenade = false;
-    const firing = (Input.firing || pad.fire) ? 1 : 0;
-    const weaponSwitch = Input.weaponSwitch; Input.weaponSwitch = -1;
-
-    // エイムアシスト：撃っているあいだ、ねらいの近くにいる敵へ、ほんの少しだけ向きを寄せる（スマホはやや強め）
-    if(firing && aimEnemies.length){
-        let best = null, bestAbs = 0.30;
-        for(const e of aimEnemies){
-            const dx = e.x - aimPx, dz = e.z - aimPz, dist = Math.hypot(dx, dz);
-            if(dist < 1.2 || dist > 30) continue;
-            let d = Math.atan2(dx, dz) - Input.yaw;
-            d = Math.atan2(Math.sin(d), Math.cos(d));
-            const a = Math.abs(d) - (e.big ? 0.05 : 0);
-            if(a < bestAbs){ bestAbs = a; best = d; }
+    const stepping = G.intro <= 0 && !G.outro;
+    let firing = 0;
+    if(stepping){
+        const reloadPressed = Input.reload ? 1 : 0; Input.reload = false;
+        const grenadePressed = Input.grenade ? 1 : 0; Input.grenade = false;
+        firing = (Input.firing || pad.fire) ? 1 : 0;
+        const weaponSwitch = Input.weaponSwitch; Input.weaponSwitch = -1;
+        // エイムアシスト：撃っているあいだ、ねらいの近くにいる敵へ、ほんの少しだけ向きを寄せる（スマホはやや強め）
+        if(firing && aimEnemies.length){
+            let best = null, bestAbs = 0.30;
+            for(const e of aimEnemies){
+                const dx = e.x - aimPx, dz = e.z - aimPz, dist = Math.hypot(dx, dz);
+                if(dist < 1.2 || dist > 30) continue;
+                let d = Math.atan2(dx, dz) - Input.yaw;
+                d = Math.atan2(Math.sin(d), Math.cos(d));
+                const a = Math.abs(d) - (e.big ? 0.05 : 0);
+                if(a < bestAbs){ bestAbs = a; best = d; }
+            }
+            if(best !== null) Input.yaw += best * Math.min(1, dt * (lastPointerTouch ? 9 : 4));
         }
-        if(best !== null) Input.yaw += best * Math.min(1, dt * (lastPointerTouch ? 9 : 4));
-    }
+        // ※ 画面の右 ＝ ワールドの −x 方向なので、横移動の向きを 逆にして 物理側へ渡す（→キーで 右、←キーで 左）
+        G9.g9_step(dt, moveF, -moveS, Input.yaw, firing, reloadPressed, grenadePressed, weaponSwitch);
+    }else{ Input.reload = false; Input.grenade = false; Input.weaponSwitch = -1; }
+    const buf = readBuffer();
 
-    // ※ 画面の右 ＝ ワールドの −x 方向なので、横移動の向きを 逆にして 物理側へ渡す（→キーで 右、←キーで 左）
-    G9.g9_step(dt, moveF, -moveS, Input.yaw, firing, reloadPressed, grenadePressed, weaponSwitch);
-    const ptr = G9.g9_get_buffer();
-    const buf = new Float32Array(G9.heap().buffer, ptr, BUF_LEN);
-
-    const running = buf[0] > 0, gameOver = buf[1] > 0, stageCleared = buf[2] > 0;
-    const score = buf[3] | 0, combo = buf[4] | 0;
+    const gameOver = buf[1] > 0, stageCleared = buf[2] > 0;
+    const cppScore = buf[3] | 0, combo = buf[4] | 0;
     const hp = buf[6], maxHp = buf[7], ammo = buf[8] | 0, maxAmmo = buf[9] | 0;
-    const reloading = buf[10] > 0, grenadeCd = buf[12];
+    const reloading = buf[10] > 0;
     const killCount = buf[13] | 0, killTarget = buf[14] | 0;
     const bossActive = buf[15] > 0, bossSpawned = buf[16] > 0, bossHp = buf[17], bossHpMax = buf[18];
-    const px = buf[20], pz = buf[21], yaw = buf[22];
+    const px = buf[20], pz = buf[21];
+    const yaw = G.intro > 0 ? Input.yaw : buf[22];
     const obstacleCount = buf[23] | 0, enemyCount = buf[24] | 0, ebCount = buf[25] | 0, trCount = buf[26] | 0, grCount = buf[27] | 0;
-    const hitFlashT = buf[28];
-    const curWeapon = buf[32] | 0, weaponSwitchT = buf[33];
+    const curWeapon = buf[32] | 0;
     const wpnAmmo = [buf[34] | 0, buf[35] | 0, buf[36] | 0];
 
-    // プレイヤー・カメラ
-    scene3d.player.position.set(px, 0, pz);
-    scene3d.player.rotation.y = yaw;
+    // 点（ひろった ごほうびの ぶんを 足す。金の お皿の あいだは 2倍）
+    if(G.doubleT > 0){ G.doubleT -= dt; if(cppScore > G.lastScore) G.bonus += cppScore - G.lastScore; }
+    G.lastScore = cppScore;
+    const score = cppScore + G.bonus;
+
+    // ---- はじめの 演出 ----
+    if(G.intro > 0){
+        const before = G.intro; G.intro -= dt;
+        if(before > .8 && G.intro <= .8){ fx.banner("READY…", "", "ready", 620); sfxReady(); }
+        if(G.intro <= 0){ fx.banner("GO!", "", "go", 650); sfxGo(); }
+    }
+
+    // ---- あなた ----
+    const player = scene3d.player;
+    const speed = (G.ppx === null || dt <= 0) ? 0 : Math.hypot(px - G.ppx, pz - G.ppz) / dt;
+    G.ppx = px; G.ppz = pz;
+    player.position.set(px, 0, pz);
+    player.rotation.y = yaw;
+    if(G.hurtT > 0) G.hurtT -= dt; if(G.happyT > 0) G.happyT -= dt;
+    face(player, G.outro ? (G.outro.cleared ? "h" : "s") : G.hurtT > 0 ? "s" : G.happyT > 0 ? "h" : firing ? "a" : "n");
+    animate(player, G.time, dt, speed);
+    if(speed > 3 && Math.random() < dt * 14) fx.dust(px, pz);
+
     // 肩ごしカメラ：キャラは画面の左よりに寄せて、まん中の照準に かぶらないようにする（ねらう先はキャラの正面の線上）
     const backX = -Math.sin(yaw), backZ = -Math.cos(yaw);
     const rightX = -Math.cos(yaw), rightZ = Math.sin(yaw);
-    let camX = px + backX * 5.2 + rightX * 1.25, camZ = pz + backZ * 5.2 + rightZ * 1.25;
+    // たて長の 画面では キャラが 大きく 見えて じゃまに なるので、カメラを 少し 引いて 上げる
+    const far = camera.aspect < 1 ? clampN(.8 / camera.aspect, 1, 1.6) : 1, side = far > 1 ? .8 : 1.25;
+    let camX = px + backX * 5.2 * far + rightX * side, camZ = pz + backZ * 5.2 * far + rightZ * side, camY = 3.3 + (far - 1) * 2.2;
+    if(G.intro > 0){ const k = Math.pow(Math.max(0, G.intro) / INTRO, 2); camX += backX * 6 * k + rightX * 5 * k; camZ += backZ * 6 * k + rightZ * 5 * k; camY += 7 * k; }
     camX = clampN(camX, -21.6, 21.6); camZ = clampN(camZ, -21.6, 21.6);   // 壁の外へ出ると、壁で画面がふさがれるので、内側に収める
-    camera.position.set(camX, 3.3, camZ);
+    camera.position.set(camX, camY, camZ);
     camera.lookAt(px + Math.sin(yaw) * 14, 1.0, pz + Math.cos(yaw) * 14);
+    if(G.outro){ const k = Math.min(1, G.outro.t / 1.2); V1.set(camX, camY, camZ); V2.set(px + Math.sin(yaw + 2.6) * 4.6, 2.4, pz + Math.cos(yaw + 2.6) * 4.6); V2.x = clampN(V2.x, -21.6, 21.6); V2.z = clampN(V2.z, -21.6, 21.6); camera.position.lerpVectors(V1, V2, k * k * (3 - 2 * k)); camera.lookAt(px, 1.5, pz); }
+    fx.applyShake();
+    camera.updateMatrixWorld();
     aimPx = px; aimPz = pz; Input.px = px; Input.pz = pz; Input.pyaw = yaw;   // 動作確認用（ゲームの動きには関係しません）
 
-    // 遮蔽物（初回のみ配置：ステージ中は不動）
+    // ---- かくれる もの（初回のみ配置：ステージ中は不動） ----
     if(!obstaclesPlaced){
         let o = HEADER;
         for(let i = 0; i < MAX_OBST; i++){
             const x = buf[o], z = buf[o+1], r = buf[o+2];
-            const m = scene3d.obstMeshes[i];
-            if(i < obstacleCount && r > 0){ m.visible = true; m.position.set(x, 0, z); m.scale.set(r, 1, r); obstList.push({x, z, r}); }
+            const m = scene3d.obst[i];
+            if(i < obstacleCount && r > 0){ m.visible = true; m.position.set(x, 0, z); m.scale.set(r, .7 + r * .24, r); obstList.push({x, z, r}); }
             else m.visible = false;
             o += 3;
         }
         obstaclesPlaced = true;
     }
 
-    // 敵
+    // ---- 敵（料理人たち）----
     let o = HEADER + MAX_OBST * 3;
     aimEnemies = [];
-    for(let i = 0; i < MAX_ENEMY; i++){
+    for(let i = 0; i < MAX_ENEMY; i++, o += 8){
         const ex = buf[o], ez = buf[o+1], eyaw = buf[o+2], ehp = buf[o+3], ehpMax = buf[o+4];
         const etype = buf[o+5] | 0, estate = buf[o+6] | 0, ehitFlash = buf[o+7];
-        const m = scene3d.enemyMeshes[i];
-        if(i < enemyCount && ehp > 0){
-            m.visible = true;
-            m.position.set(ex, 0, ez); m.rotation.y = eyaw;
-            const scl = etype === 1 ? 1.7 : 1.0;
-            m.scale.setScalar(scl);
-            aimEnemies.push({x:ex, z:ez, big:etype === 1, hp:ehp, hpMax:ehpMax});
-            if(m.userData.hpFg){
-                const r = Math.max(0.001, Math.min(1, ehp / Math.max(1, ehpMax)));
-                m.userData.hpFg.scale.x = r; m.userData.hpFg.position.x = -(1 - r) * 0.5;
-                m.userData.hpBar.lookAt(camera.position);
-            }
-            const flashOn = ehitFlash > 0;
-            m.userData.hitFlashMat.forEach((mat) => { if(mat.userData.baseEm === undefined){ mat.userData.baseEm = mat.emissive.getHex(); mat.userData.baseInt = mat.emissiveIntensity; } mat.emissive.setHex(flashOn ? 0xffffff : mat.userData.baseEm); mat.emissiveIntensity = flashOn ? 0.9 : mat.userData.baseInt; });
-        } else m.visible = false;
-        o += 8;
+        const alive = i < enemyCount && ehp > 0;
+        let s = scene3d.slots[i];
+        if(s && (!alive || etype !== s.type || ehp > s.hp + .5)){ killSlot(s); s = scene3d.slots[i] = null; }
+        if(!alive) continue;
+        if(!s){
+            const big = etype === 1;
+            const n = big ? scene3d.boss : takeEnemy(Math.floor(Math.random() * 3));
+            n.visible = true; n.position.set(ex, 0, ez); n.rotation.set(0, eyaw, 0); face(n, "n"); n.userData.hpBar.visible = true;
+            s = scene3d.slots[i] = {n, type: etype, hp: ehp, big, born: G.time, x: ex, z: ez};
+            fx.puff(ex, .8, ez, 0xffffff, big ? 16 : 7, big ? 1.8 : 1.1); fx.ring(ex, ez, big ? 0xffb02a : 0xff5a6a, big ? 4 : 1.8, big ? .8 : .45);
+        }
+        const n = s.n;
+        if(ehp < s.hp - .01){
+            const d = Math.round(s.hp - ehp);
+            fx.popup(ex + rnd(-.3, .3), (s.big ? 5.4 : 2.5) + rnd(-.2, .3), ez, String(d), d >= 60 ? "crit" : "dmg");
+            face(n, "s"); s.ouch = .25;
+        }
+        const mv = Math.hypot(ex - s.x, ez - s.z) / Math.max(dt, .001);
+        s.x = ex; s.z = ez; s.hp = ehp;
+        const age = G.time - s.born, pop = Math.min(1, age * 3);
+        n.position.set(ex, (1 - pop) * 3, ez); n.rotation.y = eyaw;
+        n.scale.setScalar((s.big ? 2.25 : 1.05) * (.35 + .65 * pop));
+        animate(n, G.time, dt, mv);
+        if(s.ouch > 0) s.ouch -= dt; else face(n, estate === 1 ? "a" : "n");
+        setHp(n, ehp / Math.max(1, ehpMax));
+        // 体力バーは 近くでも 大きく なりすぎない（画面で ほぼ 同じ 大きさ）
+        const bar = n.userData.hpBar; bar.lookAt(camera.position); n.updateMatrixWorld(true); bar.getWorldPosition(V3);
+        const bd = V3.distanceTo(camera.position);
+        bar.visible = !s.big && bd > 2.6;   // ボスの 体力は 画面の 上の バーで 見せる bar.scale.setScalar(clampN(bd * (s.big ? .12 : .065), .25, s.big ? 2.6 : 1.2) / (1.14 * n.scale.x));
+        flash(n, ehitFlash > 2);
+        if(s.big && Math.random() < dt * 10) fx.aura(ex, .2, ez, 0xffa83a);
+        aimEnemies.push({x: ex, z: ez, big: s.big, hp: ehp, hpMax: ehpMax});
+    }
+    // たおれた 料理人は くるくる 回って 帰っていく
+    for(let i = scene3d.dying.length - 1; i >= 0; i--){
+        const d = scene3d.dying[i]; d.t += dt;
+        const f = d.t / d.dur;
+        d.n.rotation.y += dt * 16; d.n.position.y = Math.sin(Math.min(1, f) * Math.PI * .8) * (d.big ? 2.2 : 1.4);
+        d.n.scale.setScalar(d.s * Math.max(.05, 1 - f * f));
+        if(f >= 1){ d.n.visible = false; if(!d.big) scene3d.pool[d.n.userData.v].push(d.n); scene3d.dying.splice(i, 1); }
     }
 
-    // 敵の弾（投射物）
+    // ---- 敵の弾（食べもの） ----
     o = HEADER + MAX_OBST * 3 + MAX_ENEMY * 8;
-    for(let i = 0; i < MAX_EB; i++){
-        const bx = buf[o], bz = buf[o+1], alive = buf[o+2] > 0;
-        const m = scene3d.ebulletMeshes[i];
-        if(i < ebCount && alive){ m.visible = true; m.position.set(bx, 1.1, bz); } else m.visible = false;
-        o += 3;
+    for(let i = 0; i < MAX_EB; i++, o += 3){
+        const bx = buf[o], bz = buf[o+1], alive = i < ebCount && buf[o+2] > 0;
+        const was = prevEB[i];
+        if(alive && !was){
+            let best = null, bd = 1.6;
+            for(const s of scene3d.slots){ if(!s) continue; const d = Math.hypot(s.x - bx, s.z - bz); if(d < bd){ bd = d; best = s; } }
+            if(best){ kick(best.n, 1); fx.puff(bx, 1.2, bz, stageGlow(G.stageIdx), 2, .5); }
+        }else if(!alive && was){
+            if(Math.hypot(was[0] - px, was[1] - pz) > 1.2) fx.hit(was[0], 1.1, was[1], stageGlow(G.stageIdx), false);
+        }
+        prevEB[i] = alive ? [bx, bz] : null;
+        scene3d.food.set(i, alive, bx, bz, G.time);
     }
+    scene3d.food.commit();
 
-    // トレーサー（プレイヤーの射撃線）
+    // ---- あなたの 弾（光の線） ----
     o = HEADER + MAX_OBST * 3 + MAX_ENEMY * 8 + MAX_EB * 3;
-    let anyShot = false;
-    for(let i = 0; i < MAX_TR; i++){
-        const ox = buf[o], oz = buf[o+1], tx = buf[o+2], tz = buf[o+3], life = buf[o+4], hit = buf[o+5] > 0;
-        const line = scene3d.tracerLines[i];
-        if(i < trCount && life > 0){
-            line.visible = true;
-            const pos = line.geometry.attributes.position.array;
-            pos[0] = ox; pos[1] = 1.05; pos[2] = oz; pos[3] = tx; pos[4] = 1.05; pos[5] = tz;
-            line.geometry.attributes.position.needsUpdate = true;
-            line.material.opacity = Math.min(1, life * 6);
-            if(hit) anyShot = true;
-        } else line.visible = false;
-        o += 6;
+    let anyHit = false;
+    for(let i = 0; i < MAX_TR; i++, o += 6){
+        const ox = buf[o], oz = buf[o+1], tx = buf[o+2], tz = buf[o+3], life = i < trCount ? buf[o+4] : 0, hit = buf[o+5] > 0;
+        if(life > prevTr[i] + .001){
+            player.updateMatrixWorld(true);
+            player.userData.muzzle.getWorldPosition(V1);
+            if(Math.hypot(ox - px, oz - pz) > 1.6) V1.set(ox, 1.05, oz);
+            V2.set(tx, 1.1, tz);
+            const col = WCOL[curWeapon] || WCOL[0], w = curWeapon === 2 ? .17 : curWeapon === 1 ? .06 : .09;
+            fx.beam(V1, V2, col, w, curWeapon === 2 ? .24 : .13);
+            fx.flash(V1, col, curWeapon === 2);
+            kick(player, curWeapon === 2 ? 1.6 : .8);
+            if(curWeapon === 2) fx.shake(.14);
+            if(hit){ anyHit = true; fx.hit(tx, 1.2, tz, col, curWeapon === 2); }else fx.hit(tx, 1.1, tz, 0xfff0c0, false);
+        }
+        prevTr[i] = life;
     }
-    if(anyShot){ $("hitmark").classList.remove("go"); void $("hitmark").offsetWidth; $("hitmark").classList.add("go"); }
+    if(anyHit){ $("hitmark").classList.remove("go"); void $("hitmark").offsetWidth; $("hitmark").classList.add("go"); sfxHit(); }
 
-    // 手榴弾・爆発
+    // ---- 手榴弾・爆発 ----
     o = HEADER + MAX_OBST * 3 + MAX_ENEMY * 8 + MAX_EB * 3 + MAX_TR * 6;
-    for(let i = 0; i < MAX_GR; i++){
-        const gx = buf[o], gz = buf[o+1], alive = buf[o+2] > 0, exploded = buf[o+3] > 0, life = buf[o+4];
-        const m = scene3d.grenadeMeshes[i], spr = scene3d.explosionSprites[i];
-        if(i < grCount && alive){
-            if(!exploded){ m.visible = true; m.position.set(gx, 1, gz); spr.visible = false; }
-            else { m.visible = false; spr.visible = true; spr.position.set(gx, 1, gz); spr.scale.setScalar(2 + (0.4 - life) * 10); spr.material.opacity = Math.max(0, life / 0.4) * 0.9; }
-        } else { m.visible = false; spr.visible = false; }
-        o += 5;
+    for(let i = 0; i < MAX_GR; i++, o += 5){
+        const gx = buf[o], gz = buf[o+1], alive = i < grCount && buf[o+2] > 0, exploded = buf[o+3] > 0, life = buf[o+4];
+        const m = scene3d.gren[i];
+        if(alive && !exploded){
+            const f = clampN((.9 - life) / .9, 0, 1);
+            m.visible = true; m.position.set(gx, .9 + Math.sin(f * Math.PI) * 1.9, gz); m.rotation.x += dt * 9; m.userData.spark.material.rotation += dt * 14;
+            if(Math.random() < dt * 30) fx.aura(gx, m.position.y - .3, gz, 0xffd23a);
+            prevGr[i] = 1;
+        }else{
+            m.visible = false;
+            if(alive && exploded && prevGr[i] !== 2){ fx.boom(gx, gz, stageGlow(G.stageIdx)); sfxBoom(); prevGr[i] = 2; }
+            if(!alive) prevGr[i] = 0;
+        }
     }
 
-    // 発射音（ammoが減った瞬間に鳴らす）
-    if(lastAmmo >= 0 && ammo < lastAmmo && !reloading) sfxShoot();
-    if(lastAmmo >= 0 && reloading && lastAmmo !== -2 && ammo === maxAmmo && lastAmmo !== maxAmmo){ /* reload complete handled below */ }
-    lastAmmo = ammo;
+    // ---- ごほうび（宝石・金の お皿）----
+    for(let i = scene3d.items.length - 1; i >= 0; i--){
+        const it = scene3d.items[i]; it.t += dt;
+        it.m.rotation.y += dt * 2.6; it.m.position.y = Math.sin(it.t * 3) * .14;
+        const near = !G.outro && Math.hypot(it.m.position.x - px, it.m.position.z - pz) < 1.3;
+        if(near){
+            sfxItem(); fx.stars(it.m.position.x, 1, it.m.position.z, 10, it.kind === "gem" ? 0x7ae8ff : 0xffd23a); G.happyT = 1.4;
+            if(it.kind === "gem"){ const add = G.doubleT > 0 ? 600 : 300; G.bonus += add; fx.popup(px, 2.8, pz, "+" + add, "bonus"); }
+            else{ G.doubleT = 10; fx.banner("✨ ごちそうタイム ✨", "10秒間 もらえる点が 2ばい！", "gold", 1500); }
+        }
+        if(near || it.t > 14){ scene.remove(it.m); disposeTree(it.m); scene3d.items.splice(i, 1); }
+        else if(it.t > 11) it.m.visible = Math.floor(it.t * 8) % 2 === 0;
+    }
 
-    if(killCount > lastKills){ sfxEnemyDown(); lastKills = killCount; }
-    if(lastHp >= 0 && hp < lastHp){ sfxHurt(); $("dmgFlash").classList.add("go"); setTimeout(() => $("dmgFlash").classList.remove("go"), 160); }
+    // ---- 音・ピンチ ----
+    if(reloading && !lastReload) sfxReload();
+    lastReload = reloading;
+    if(lastHp >= 0 && hp < lastHp){ sfxHurt(); $("dmgFlash").classList.add("go"); setTimeout(() => $("dmgFlash").classList.remove("go"), 160); G.hurtT = .5; fx.shake(.3); fx.popup(px, 2.7, pz, "-" + Math.round(lastHp - hp), "hurt"); }
     lastHp = hp;
-    if(bossActive && !lastBoss){ sfxGrenade(); }
-    lastBoss = bossActive ? 1 : 0;
+    if(lastKills >= 0 && killCount > lastKills && combo >= 3){ fx.banner(combo + " COMBO!", "", "combo", 800); G.happyT = 1; }
+    lastKills = killCount; lastCombo = combo;
 
-    // HUD
+    // ---- ボス登場 ----
+    if(bossActive && !lastBoss){
+        sfxBoss(); fx.shake(.6);
+        fx.banner("⚠ " + G.stage.bossName, "あらわる！", "boss", 2400);
+        G.pillarT = 1.8;
+    }
+    lastBoss = bossActive ? 1 : 0;
+    const pillar = scene3d.pillar;
+    if(G.pillarT > 0){
+        G.pillarT -= dt; const bs = scene3d.slots.find((s) => s && s.big);
+        if(bs){ pillar.visible = true; pillar.position.x = bs.x; pillar.position.z = bs.z; pillar.material.opacity = Math.max(0, Math.min(.42, G.pillarT * .5)); pillar.scale.setScalar(1); pillar.scale.x = pillar.scale.z = .6 + Math.sin(G.time * 18) * .08 + Math.max(0, G.pillarT - 1) * 1.6; }
+    }else pillar.visible = false;
+
+    // ---- HUD ----
     try{ if(window.AREQuip && maxHp > 0) window.AREQuip.hp(hp, maxHp); }catch(_e){}      // ひとこと：HP が ピンチ（#152）
-    $("hpBar").style.width = Math.max(0, (hp / maxHp) * 100) + "%";
+    const rate = Math.max(0, hp / maxHp);
+    $("hpBar").style.width = (rate * 100) + "%";
+    $("hpBar").classList.toggle("low", rate < .3);
     $("hpText").textContent = Math.ceil(hp) + " / " + maxHp;
-    $("hudScore").textContent = "スコア " + score;
-    $("hudCombo").textContent = combo > 1 ? ("combo " + combo) : "";
-    $("hudKills").textContent = bossSpawned ? "" : ("撃破 " + killCount + " / " + killTarget);
+    $("hudScore").textContent = "★ " + score;
+    $("hudCombo").textContent = combo > 1 ? (combo + " combo") : "";
+    $("hudDouble").textContent = G.doubleT > 0 ? "✨ 2ばい " + Math.ceil(G.doubleT) : "";
+    $("hudKills").textContent = bossSpawned ? "" : ("🍽 " + killCount + " / " + killTarget);
     $("ammoText").textContent = reloading ? "…" : (ammo + " / " + maxAmmo);
     $("reloadText").classList.toggle("on", reloading);
     $("weaponName").textContent = WEAPONS[curWeapon].name;
@@ -671,28 +720,106 @@ function loop(t){
     }
     if(bossActive){
         $("bossWrap").hidden = false;
-        $("bossName").textContent = G.stage.bossName;
+        $("bossName").textContent = "👑 " + G.stage.bossName;
         $("bossBar").style.setProperty("--w", Math.max(0, (bossHp / bossHpMax) * 100) + "%");
     }else{
         $("bossWrap").hidden = true;
     }
 
-    drawRadar(px, pz, yaw);
-    renderer.render(scene, camera);
+    // ---- おわりの 演出 ----
+    if(!G.outro && (gameOver || stageCleared)){
+        G.outro = {cleared: stageCleared && !gameOver, t: 0, score, rate, next: 0};
+        finishStage(G.outro.cleared, score);
+        stopBgm();
+        Input.firing = false; mouseDown = false;
+        if(G.outro.cleared){ sfxClear(); fx.banner("COURSE CLEAR!", "まんぷく！ ごちそうさまでした", "clear", 3000); fx.confetti(px, 3, pz, 120, 8); }
+        else{ sfxOver(); fx.banner("ざんねん…", "また 作りなおそう！", "over", 2200); fx.puff(px, 1, pz, 0xd8d0e8, 18, 1.6); }
+    }
+    if(G.outro){
+        const u = player.userData;
+        G.outro.t += dt;
+        if(G.outro.cleared){
+            u.g.position.y = Math.abs(Math.sin(G.outro.t * 6)) * .55; u.arms[1].rotation.x = -2.9; u.arms[0].rotation.x = -2.6; player.rotation.y = yaw + Math.min(1, G.outro.t) * 2.6;
+            G.outro.next -= dt;
+            if(G.outro.next <= 0){ G.outro.next = .22; fx.firework(px + rnd(-16, 16), rnd(7, 13), pz + rnd(-16, 16)); if(Math.random() < .5) sfxFirework(); fx.confetti(px + rnd(-2, 2), 4.5, pz + rnd(-2, 2), 16, 3); }
+        }else{
+            const k = Math.min(1, G.outro.t * 2); player.rotation.x = -k * 1.35; u.g.position.y = k * .25;
+        }
+    }else{
+        player.rotation.x = 0;
+        if(scene3d.stage.fireworks && Math.random() < dt * .9) fx.firework(rnd(-30, 30), rnd(14, 24), rnd(-30, 30));
+    }
 
-    if(gameOver && G.running){ endStage(false, score); }
-    else if(stageCleared && G.running){ endStage(true, score); }
+    scene3d.stage.update(dt, G.time);
+    fx.update(dt);
+    drawRadar(px, pz, yaw);
+    if(!G.noRender) renderer.render(scene, camera);
+
+    if(G.outro && G.outro.t >= (G.outro.cleared ? 3.1 : 2.0)) endStage(G.outro.cleared, G.outro.score, G.outro.rate);
+}
+function killSlot(s){
+    const fx = scene3d.fx;
+    fx.poof(s.x, s.z, s.big); sfxEnemyDown(); if(s.big){ sfxBoom(); }
+    fx.popup(s.x, s.big ? 4.4 : 2.7, s.z, s.big ? "まんぷく〜！！" : pick(PRAISE), "say");
+    flash(s.n, false); face(s.n, "h"); G.happyT = .8;
+    scene3d.dying.push({n: s.n, t: 0, dur: s.big ? 1.4 : .65, s: s.n.scale.x, big: s.big});
+    s.n.userData.hpBar.visible = false;
+    if(!s.big){
+        const r = Math.random();
+        if(r < .2 && scene3d.items.length < 4){ const kind = r < .055 ? "gold" : "gem"; const m = makeItem(kind); m.position.set(s.x, 0, s.z); scene3d.items.push({m, kind, t: 0}); }
+    }
 }
 
-// ---------- タイトル：ステージ選択 ----------
+// ---------- タイトル：ステージ選択と キャラの おひろめ ----------
+const ICONS = ["🔥", "🐂", "🍣", "☕", "❄️", "🍬", "🍳", "🍷", "⭐", "🎪", "🧀", "⚔️", "🫖", "🏁"];
+const hex6 = (n) => "#" + (n >>> 0).toString(16).padStart(6, "0");
 function paintStageSelect(){
     const box = $("stageSelect");
     box.innerHTML = STAGES.map((s, i) => {
-        const lock = i > unlocked;
-        return '<button type="button" class="stagebtn' + (lock ? " locked" : "") + '" data-i="' + i + '"' + (lock ? " disabled" : "") + '>' +
-            '<span class="st">' + (lock ? "🔒 未開放" : s.title) + '</span>' +
+        const lock = i > unlocked, cut = s.title.indexOf("　"), no = s.title.slice(0, cut), name = s.title.slice(cut + 1);
+        return '<button type="button" class="stagebtn' + (lock ? " locked" : "") + (i === unlocked ? " next" : "") + '" data-i="' + i + '"' + (lock ? " disabled" : "") +
+            ' style="--c1:' + hex6(s.sky[0]) + ';--c2:' + hex6(s.sky[1]) + '">' +
+            '<span class="ic" aria-hidden="true">' + (lock ? "🔒" : ICONS[i]) + '</span>' +
+            '<span class="sn">' + no + (i < unlocked ? " ✓" : "") + '</span>' +
+            '<span class="st">' + (lock ? "？？？" : name) + '</span>' +
             (lock ? "" : '<span class="sc">' + s.composer + '</span>') + '</button>';
     }).join("");
+}
+function startPreview(){
+    const cv = $("cvTitle"); if(!cv) return;
+    let r;
+    try{ r = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); }catch(_e){ cv.hidden = true; return; }
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 2, .1, 60);
+    sc.add(new T.HemisphereLight(0xffffff, 0x6a4a9a, 1.7));
+    const d = new T.DirectionalLight(0xffe8c8, 1.9); d.position.set(3, 5, 6); sc.add(d);
+    const back = new T.DirectionalLight(0x8ab0ff, 1.2); back.position.set(-4, 3, -4); sc.add(back);
+    const floor = new T.Mesh(new T.CircleGeometry(4.4, 40), new T.MeshBasicMaterial({map: sprite("glow"), color: 0xffb86a, transparent: true, opacity: .55, depthWrite: false})); floor.rotation.x = -Math.PI / 2; floor.scale.set(1.2, .7, 1); sc.add(floor);
+    const hero = makePlayer(); hero.position.set(-1.05, 0, .7); sc.add(hero);
+    let rivals = [], boss = null, forIdx = -1, last = performance.now(), W = 0, H = 0, born = 0;
+    function setRivals(){
+        if(forIdx === unlocked) return; forIdx = unlocked; born = performance.now();
+        [boss].concat(rivals).forEach((n) => { if(n){ sc.remove(n); disposeTree(n); } });
+        boss = stageBoss(unlocked); boss.position.set(1.15, 0, -.1); sc.add(boss);
+        rivals = [stageEnemy(unlocked, 0), stageEnemy(unlocked, 1)]; rivals[0].position.set(2.95, 0, -.9); rivals[1].position.set(-2.85, 0, -.9); rivals.forEach((n) => sc.add(n));
+        $("pvName").textContent = "つぎの ライバル：" + STAGES[unlocked].bossName;
+    }
+    const tick = (t) => {
+        requestAnimationFrame(tick);
+        const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); if(t - last < 30) return; last = t;
+        if(!scrs["s-title"].classList.contains("on") || document.hidden || !cv.clientWidth) return;
+        setRivals();
+        const w = cv.clientWidth, h = cv.clientHeight;
+        if(w !== W || h !== H){ W = w; H = h; r.setSize(w, h, false); cam.aspect = w / Math.max(1, h); const fit = Math.max(1, 2.05 / cam.aspect); cam.position.set(0, 2.2, 10.2 * fit); cam.lookAt(0, 1.45, 0); cam.updateProjectionMatrix(); }
+        const s = t / 1000, pop = Math.min(1, (performance.now() - born) / 500);
+        animate(hero, s, dt, 0);
+        hero.userData.arms[1].rotation.x = -2.5 + Math.sin(s * 6) * .25; hero.userData.arms[1].rotation.z = .45; hero.userData.arms[0].rotation.x = -.9;
+        hero.rotation.y = .28 + Math.sin(s * .7) * .16; face(hero, Math.floor(s / 3) % 3 === 2 ? "h" : "n");
+        boss.rotation.y = -.34 + Math.sin(s * .6 + 1) * .12; animate(boss, s, dt, 0); boss.scale.setScalar(1.22 * (.3 + .7 * pop)); face(boss, "a");
+        rivals.forEach((n, i) => { n.rotation.y = (i ? .42 : -.45) + Math.sin(s * .9 + i * 2) * .15; animate(n, s + i, dt, 0); n.scale.setScalar(.92 * (.3 + .7 * pop)); });
+        r.render(sc, cam);
+    };
+    requestAnimationFrame(tick);
 }
 
 // ---------- 画面のボタン ----------
@@ -737,8 +864,9 @@ $("exitBtn").addEventListener("click", () => {
     try{ const back = new URLSearchParams(location.search).get("back"); location.href = back || "../index.html"; }catch(_e){ history.back(); }
 });
 
-// 動作確認用（読むだけ）：プレイヤーの位置と、画面の「右」の向き（世界の座標で）
-window.G9Debug = {read(){ const r = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); return {x: scene3d.player.position.x, z: scene3d.player.position.z, yaw: Input.yaw, rx: r.x, rz: r.z, running: G.running, weapon: G.curWeapon}; }};
+// 動作確認用：プレイヤーの位置と、画面の「右」の向き（世界の座標で）。sim は 早送り（テスト用）
+// 自動テスト用（自分の パソコンの 中だけで 使える。公開版には 出さない）
+if(location.hostname === "127.0.0.1" || location.hostname === "localhost") window.G9Debug = {info(){ return {calls: renderer.info.render.calls, tris: renderer.info.render.triangles}; }, read(){ const r = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); return {x: scene3d.player.position.x, z: scene3d.player.position.z, intro: G.intro, outro: !!G.outro, yaw: Input.yaw, rx: r.x, rz: r.z, running: G.running, weapon: G.curWeapon}; }, sim(n){ G.noRender = true; for(let i = 0; i < n && G.running; i++) frame(1 / 30); G.noRender = false; if(G.running) renderer.render(scene, camera); return {t: G.time, score: G.lastScore + (G.bonus || 0), enemies: aimEnemies.map((e) => [Math.round(e.x), Math.round(e.z), Math.round(e.hp), e.big]), running: G.running, outro: G.outro && G.outro.cleared}; }, face(){ let best = null, bd = 1e9; for(const e of aimEnemies){ const d = Math.hypot(e.x - aimPx, e.z - aimPz); if(d < bd){ bd = d; best = e; } } if(best) Input.yaw = Math.atan2(best.x - aimPx, best.z - aimPz); return best ? [best.x, best.z, bd] : null; }};
 
 resize();
 boot();

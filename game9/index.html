@@ -22,23 +22,30 @@
 
 <main id="stage">
   <section id="s-title" class="scr on">
-    <div class="logo">ARE<br>shoot</div>
-    <p class="sub">美食の晩餐会 ｜ 3Dガンシューティング</p>
-    <div class="brEntry">
-      <button id="bBR" type="button" class="big">⚔ バトルロワイヤル <small>NEW</small></button>
-      <label class="brOpt">むずかしさ
-        <select id="brDiff"><option value="easy">かんたん（ボット15人）</option><option value="normal" selected>ふつう（ボット29人）</option><option value="hard">むずかしい（ボット29人）</option></select>
-      </label>
-      <label class="brOpt"><input type="checkbox" id="brAssist" checked> エイムアシスト（ねらいを すこし 助ける）</label>
+    <div class="tCols">
+      <div class="tA">
+        <div class="logo" data-fl-block>ARE<br>shoot</div>
+        <p class="sub">美食の晩餐会 ｜ 3Dガンシューティング</p>
+        <div class="pvWrap"><canvas id="cvTitle" aria-label="料理人と ライバルの すがた"></canvas><p id="pvName" class="pvName"></p></div>
+        <div class="brEntry">
+          <button id="bBR" type="button" class="big">⚔ バトルロワイヤル <small>NEW</small></button>
+          <label class="brOpt">むずかしさ
+            <select id="brDiff"><option value="easy">かんたん（ボット15人）</option><option value="normal" selected>ふつう（ボット29人）</option><option value="hard">むずかしい（ボット29人）</option></select>
+          </label>
+          <label class="brOpt"><input type="checkbox" id="brAssist" checked> エイムアシスト（ねらいを すこし 助ける）</label>
+        </div>
+      </div>
+      <div class="tB">
+        <p class="sub tHead">▼ ステージ（本編：料理人を まんぷくにして ボスへ）</p>
+        <div id="stageSelect" class="stage-select"></div>
+        <div class="row">
+          <button id="bHow" type="button">📖 あそびかた</button>
+          <button id="bSet" type="button">⚙ せってい</button>
+          <button id="bPad" type="button" data-are-padmap>🎮 ボタン設定（プロコン）</button>
+        </div>
+        <p class="hint">舞台を 自由に走り回り、物陰にかくれながら、ライバル料理人に ソースの光を 当てて まんぷくに させよう。虫は一切出てきません。</p>
+      </div>
     </div>
-    <p class="sub" style="font-size:12px">▼ ステージ（本編：シェフをたおして ボスへ）</p>
-    <div id="stageSelect" class="stage-select"></div>
-    <div class="row">
-      <button id="bHow" type="button">📖 あそびかた</button>
-      <button id="bSet" type="button">⚙ せってい</button>
-      <button id="bPad" type="button" data-are-padmap>🎮 ボタン設定（プロコン）</button>
-    </div>
-    <p class="hint">厨房を自由に走り回り、物陰にかくれながら、むかってくるライバルシェフを銃で撃退しよう。虫は一切出てきません。</p>
   </section>
 
   <section id="s-how" class="scr">
@@ -47,10 +54,10 @@
       <p><b>PC：</b> W/A/S/D または ↑←↓→ キー（→＝右、←＝左、↑＝前、↓＝うしろ）で移動。マウスを動かして視点とねらいを操作し、左クリックで発射。R＝リロード、Shift＝食材グレネード。1/2/3キーまたはQキーで武器を持ち替え。</p>
       <p><b>プロコン（ゲームパッド）：</b> 左スティック／十字キー＝移動、右スティック＝視点、ZR か A＝発射、R か B＝グレネード、X＝リロード、L／ZL か Y＝武器の持ち替え、＋＝タイトルにもどる。メニューは 十字キーで選んで A で決定、B でもどります。「🎮 ボタン設定」で、Xbox・Steam 配置（下＝A）にも切りかえられます。（⚔ バトルロワイヤル：ZR／R＝発射、ZL＝ダッシュ、B＝しゃがむ、A＝ひろう・ジャンプ、X＝リロード、Y＝かいふく、L＝つぎの武器）</p>
       <p><b>スマホ・タブレット：</b> 画面左ドラッグで移動、画面右ドラッグで視点操作。右下の🔥ボタンで発射、🔄でリロード、💣でグレネード。画面下の武器アイコンをタップして持ち替え。</p>
+      <p><b>ごほうび：</b> 料理人が 帰るとき、ときどき 💎宝石（+300点）や ✨金のお皿（10秒間 点が2ばい）を 落とします。近づくと ひろえます。</p>
       <p><b>武器：</b> 🔫ライフル（連射は遅いが一撃が重い）／⚡サブマシンガン（連射が速いが威力は低く射程も短い）／🎯スナイパーライフル（射程と威力は最大だが連射が非常に遅い）。弾倉は武器ごとに別々に管理されます。</p>
-      <p>敵の弾（食べもの）はゆっくり飛んでくるので、見てから動いて避けられます。大きな樽やなべの物陰にかくれれば、相手の弾を防げます。</p>
-      <p>目標の数のライバルシェフをたおすと、その皿の「鬼軍曹シェフ」（ボス）が登場。ボスをたおすとコースクリアです。体力（ライフ）が0になるとゲームオーバー。</p>
-      <p>敵をたおすと、たまに🔵パワーオーブ（連射力アップ）や💎スコアジェムをドロップします。拾いに行くのもねらいめ。</p>
+      <p>相手の弾（食べもの）はゆっくり飛んでくるので、見てから動いて避けられます。大きな樽や なべ などの物陰にかくれれば、弾を防げます。</p>
+      <p>目標の数の ライバル料理人を まんぷくに すると、その皿の ボス料理人が 登場。ボスを まんぷくに すると コースクリアです。体力（ライフ）が0になるとゲームオーバー。残った体力で ★が ふえます。</p>
       <p>クリアした次のコースが開放されます（この端末に記録されます）。</p>
       <p><b>⚔ バトルロワイヤル：</b> 30人（あなた＋ボット）が 島に とびおりて、さいごの1人を めざします。✈ 飛行機から <b>🪂（スペース）</b>で とびおり、スティック（WASD）で おりたい場所へ。たてもの・地面の ぶき（🔫⚡🔥💥🎯）、だん、かいふく（🩹💊）、シールド（🛡️🔰）を ひろって たたかいます。ぶきの ふち色が <b>レア度</b>（白＜青＜紫＜金）。<b>安全地帯</b>（青い円）の外は ストームで ダメージ。どんどん せまくなるので、うちあいながら 中へ。空から 📦<b>補給物資</b>（金のぶき）も おちてきます。</p>
       <p><b>そうさ（BR）：</b> PC＝WASD 移動／マウス 視点／左クリック 発射／R リロード／1・2・3 ぶき切りかえ（Q でも）／F かいふくを つかう／E 地面のぶきと こうかん／Shift ダッシュ／C しゃがみ（ねらいが安定）。スマホ＝左スティック 移動（めいっぱいで ダッシュ）、右ドラッグ 視点、🔥 発射、🔄 リロード、🩹 かいふく、⭐ こうかん、画面下の ぶきアイコンで 切りかえ。</p>
@@ -70,7 +77,7 @@
     <canvas id="cv"></canvas>
     <div id="crosshair" aria-hidden="true"></div>
     <div id="hitmark" aria-hidden="true"></div>
-    <canvas id="radar" width="132" height="132" aria-label="レーダー（上がキャラの向き）"></canvas>
+    <canvas id="radar" data-fl-block width="132" height="132" aria-label="レーダー（上がキャラの向き）"></canvas>
     <div id="flash" aria-hidden="true"></div>
     <div id="hud">
       <div id="hudTitles"><strong id="playTitle"></strong><small id="playSub"></small></div>
@@ -78,6 +85,7 @@
         <div id="hpWrap"><div id="hpBar"></div><span id="hpText"></span></div>
         <span id="hudScore"></span>
         <span id="hudCombo"></span>
+        <span id="hudDouble"></span>
       </div>
       <div id="hudMid">
         <span id="hudKills"></span>
@@ -103,9 +111,9 @@
     <div id="brCross" aria-hidden="true"></div><div id="brHit" aria-hidden="true"></div><div id="brStorm" aria-hidden="true"></div><div id="brDmgF" aria-hidden="true"></div>
     <div id="brDir" aria-hidden="true"><i></i></div>
     <div id="brDmg" aria-hidden="true"></div>
-    <div id="brTop"><span id="brAliveBox">👥 <b id="brAliveN">30</b></span><span id="brKillBox">⚔ <b id="brKillN">0</b></span></div>
-    <div id="brZoneT"></div>
-    <canvas id="brMap" width="132" height="132" aria-label="ミニマップ"></canvas>
+    <div id="brTop" data-fl-block><span id="brAliveBox">👥 <b id="brAliveN">30</b></span><span id="brKillBox">⚔ <b id="brKillN">0</b></span></div>
+    <div id="brZoneT" data-fl-block></div>
+    <canvas id="brMap" data-fl-block width="132" height="132" aria-label="ミニマップ"></canvas>
     <div id="brFeed"></div>
     <div id="brKillMsg"></div>
     <div id="brBig"></div>
@@ -125,6 +133,8 @@
 
   <section id="s-res" class="scr">
     <h2 id="resTitle"></h2>
+    <div id="resStars" hidden></div>
+    <p id="resScore"></p>
     <p id="resBody" class="sub"></p>
     <div class="row">
       <button id="resRetry" type="button">🔁 もう一度</button>
