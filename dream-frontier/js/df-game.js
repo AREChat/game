@@ -193,8 +193,9 @@ export class Game{
     autoCert(){
         const A = this.auto; A.certPending = false; A.tgt = null; A.last = null; A.wait = 9999; const hold = A.t;
         this.yaw = Math.atan2(-this.x, -this.z); this.ui.toast("🎉 全部制覇！ 噴水の前で しょうめいしょを もらったよ", 3200); this.sfx("stamp");
-        this.grantUnlimited(); this.ui.cert(this); this.emit("complete", {count: this.count()});
-        setTimeout(() => { if(this.ui.modal) this.ui.close(); A.wait = 1.5; if(A.on) this.ui.toast("▶ 自動を つづけるよ", 2400); }, 7000);
+        this.grantUnlimited(); this.ui.cert(this); const cm = this.ui.modal; this.emit("complete", {count: this.count()});
+        // 7秒後に閉じるのは、ここで開いた証明書の窓だけ（自分で閉じてメニューなどを開いていたら、そのままにする。2026-12-26）
+        setTimeout(() => { if(cm && this.ui.modal === cm) this.ui.close(); A.wait = 1.5; if(A.on) this.ui.toast("▶ 自動を つづけるよ", 2400); }, 7000);
     }
     // 射撃の じどうエイム（シューティング・アトラクション用）。うてる むきに なったら true
     autoShoot(dt, R){

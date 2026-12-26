@@ -56,7 +56,7 @@ export function buildModels(K){
       box(Q, 0, .34, 0, 1.8, .62, 3.6, "#3a5a6a"); box(Q, 0, .96, -.15, 1.64, .56, 1.9, "#2a4250"); for(const sx of [-1, 1]) box(Q, sx * .83, 1.04, -.15, .02, .38, 1.6, "#9ac8e8");
       box(Q, 0, 1.02, .81, 1.5, .42, .04, "#9ac8e8", 0, -.3); for(const sx of [-1, 1]) for(const z of [-1.2, 1.2]){ sph(Q, sx * .86, .34, z, .34, "#14141a", 1, 10); sph(Q, sx * .98, .34, z, .15, "#c8ccd4", 1, 8); }
       for(const sx of [-1, 1]) box(Q, sx * .6, .58, 1.81, .34, .2, .02, "#fff4c8"); }
-    { const Q = K.h.model("db_police").prims;   // 名前の ない パトカー
+    { const Q = K.h.model("db_pcar").prims;   // 名前の ない パトカー（2026-12-26：警察官の人形 db_police と 名前が 同じで、警察署に パトカーが 立っていた。名前を 分けた）
       box(Q, 0, .34, 0, 1.8, .62, 3.6, "#f4f6fa"); box(Q, 0, .34, 0, 1.82, .3, 3.62, "#20242c"); box(Q, 0, .96, -.15, 1.64, .56, 1.9, "#f4f6fa"); for(const sx of [-1, 1]) box(Q, sx * .83, 1.04, -.15, .02, .38, 1.6, "#6a9ac8");
       box(Q, -.35, 1.52, -.15, .5, .18, .36, "#ff5a5a"); box(Q, .35, 1.52, -.15, .5, .18, .36, "#4a8aff"); for(const sx of [-1, 1]) for(const z of [-1.2, 1.2]){ sph(Q, sx * .86, .34, z, .34, "#14141a", 1, 10); sph(Q, sx * .98, .34, z, .15, "#c8ccd4", 1, 8); } }
     { const Q = K.h.model("db_sink").prims;   // 古い 洗面台（赤い 水）
@@ -189,7 +189,7 @@ export function buildStage(K){
         for(let s = a - 6; s < b + 12; s += 3.2) for(const q of [-1, 1]){ if(q === SS(z) && s > z.sH - 6) continue; const h = .5 + ((s | 0) % 4) * .28; bx(S, s, q * (11.4 + ((s | 0) % 3) * .4), -.4, 1.6, h + .4, 3.0, ["#4a4456", "#3c3848", "#565064"][(s | 0) % 3], ((s | 0) % 5) * .12); }
         for(let i = 0; i < 90; i++){ const an = rnd() * TAU, r = 70 + rnd() * 110, q = pos(z.sH, 0); sph(GL, q.x + Math.cos(an) * r, q.y - 22 + rnd() * 3, q.z + Math.sin(an) * r, .34 + rnd() * .5, ["#ffe2a0", "#ffd27a", "#c8e0ff"][i % 3], 1, 5); }
         figure("db_casual", z.sH + 6, sd * 5.6, .1, 1.3); figure("db_mana", z.sH + 9, sd * 6.2, .1, 1.35); figure("db_manb", z.sH + 10.6, sd * 8.0, .1, 1.3); figure("db_manc", z.sH + 8, sd * 8.6, .1, 1.35); figure("db_kenta", z.sH + 12.6, sd * 6.6, .1, 1.3);
-        put("db_police", z.sH + 22, sd * 10.2, 0, .5, 1.3); put("db_police", z.sH + 28, sd * 8.2, 0, -.3, 1.3);
+        put("db_pcar", z.sH + 22, sd * 10.2, 0, .5, 1.3); put("db_pcar", z.sH + 28, sd * 8.2, 0, -.3, 1.3);
         const q = pos(b + 40, -SS(z) * 16); sph(GL, q.x, q.y + 18, q.z, 3.2, "#f4f4ff", 1, 16); }
     // ---- 警察署 ----
     { const z = PL.S0("home"), {a, b} = ROOM(z), sd = -SS(z);
