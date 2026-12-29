@@ -211,11 +211,17 @@ function shipUpdate(g, R, dt, inp){
         if(done) finish(g, R, !R.quit);
     }
 }
+// 桟橋の いち → 道の いち を まぜる（w=0 が 桟橋、1 が 道）。出る とき・着く ときに 船と 視点が 1コマで かたむかないように（2026-12-30）
+function mixDock(q, w){
+    const d = DOCKS.ship.dock; if(!d || w >= 1) return q;
+    const e = w * w * (3 - 2 * w); let dy = q.yaw - d.yaw; dy = Math.atan2(sn(dy), cs(dy));
+    return {x: lerp(d.x, q.x, e), y: lerp(d.y, q.y, e), z: lerp(d.z, q.z, e), yaw: d.yaw + dy * e, pit: q.pit * e};
+}
 function shipPose(g, R){
     const L = R.leg;
-    if(R.ph === "fly" || R.ph === "ext"){ const k = clamp(R.tf / 2.5, 0, 1); return poseAt(L.out, R.sf, sn(g.t * 1.2) * .08 * k); }
-    if(R.ph === "back"){ const k = clamp((L.back.total - R.sf) / 12, 0, 1); return poseAt(L.back, R.sf, sn(g.t * 1.2) * .08 * k); }
-    if(R.ph === "home"){ const k = clamp((R.home.total - R.sf) / 12, 0, 1), q = poseAt(R.home, R.sf, sn(g.t * 1.2) * .08 * k); q.yaw = R.hy; return q; }
+    if(R.ph === "fly" || R.ph === "ext"){ const k = clamp(R.tf / 2.5, 0, 1); return mixDock(poseAt(L.out, R.sf, sn(g.t * 1.2) * .08 * k), clamp(R.tf / 3, 0, 1)); }
+    if(R.ph === "back"){ const k = clamp((L.back.total - R.sf) / 12, 0, 1); return mixDock(poseAt(L.back, R.sf, sn(g.t * 1.2) * .08 * k), clamp((L.back.total - R.sf) / 4, 0, 1)); }
+    if(R.ph === "home"){ const k = clamp((R.home.total - R.sf) / 12, 0, 1), q = poseAt(R.home, R.sf, sn(g.t * 1.2) * .08 * k); q.yaw = R.hy; return mixDock(q, clamp((R.home.total - R.sf) / 4, 0, 1)); }
     return DOCKS.ship.dock && {x: DOCKS.ship.dock.x, y: DOCKS.ship.dock.y, z: DOCKS.ship.dock.z, yaw: DOCKS.ship.dock.yaw, pit: 0};
 }
 function shipLeave(g, R){

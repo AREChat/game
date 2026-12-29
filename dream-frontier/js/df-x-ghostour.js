@@ -98,6 +98,8 @@ export function route(sea, t){
     return {n, b, lx, lr, x: b + lx, z: GT0[1] - lr, fy: floorY(n, lx), tl, u: ru, r};
 }
 const gaze = (n, u, T) => [0, .5 * sn(u * TAU * 1.5), .55 * sn(u * TAU * 1.2 + 1), .42 * sn(u * TAU * 1.6), -.4 * sn(u * TAU * 1.4), .38 * sn(u * TAU * 1.7), .5 * sn(u * TAU * 1.5 + 2), .4 * sn(u * TAU * 1.3), .35 * sn(u * TAU * 1.6), .32 * sn(u * TAU * 1.4)][n] + .02 * sn(T * .6);
+// 部屋の さかいで 向きが 1コマで とばない よう、ろうかを わたる あいだに「まえの 部屋の おわりの 向き」から「つぎの 部屋の はじめの 向き」へ ゆっくり かえる（2026-12-30）
+const gazeOf = (rt, T) => rt.n > 0 && rt.tl < TRANS ? lerp(gaze(rt.n - 1, 1, T), gaze(rt.n, 0, T), ease(rt.tl / TRANS)) : gaze(rt.n, rt.u, T);
 
 // ---------- だまし絵の 肖像画（2026-12-11 「おやしきの あるじ」、 2026-12-13 かいろうの 10まい ぜんぶ）----------
 //  ごせんぞの かいろう（へや1）の かべの がくぶちは ぜんぶ、 どこから 見ても こっちを 見る 肖像画。
@@ -189,7 +191,7 @@ export const ghostTour = {
     camera(g, R){
         const T = g.t, t = Math.min(R.t, R.pl.total), rt = route(R.sea, t), n = rt.n, sh = (R.flicker || 0) * .02;
         const jr = () => (Math.random() - .5) * sh;
-        return {eye: [rt.x + jr(), 1.42 + rt.fy + .025 * sn(T * 1.1) + jr(), rt.z + jr()], yaw: PI / 2 + gaze(n, rt.u, T) + g.lookYaw, pitch: g.lookPitch + .01 * sn(T * .8), roll: .012 * sn(T * .7), fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
+        return {eye: [rt.x + jr(), 1.42 + rt.fy + .025 * sn(T * 1.1) + jr(), rt.z + jr()], yaw: PI / 2 + gazeOf(rt, T) + g.lookYaw, pitch: g.lookPitch + .01 * sn(T * .8), roll: .012 * sn(T * .7), fov: ((typeof window !== "undefined" && window.innerWidth < window.innerHeight) ? 1.3 : 1) * 76};
     },
     dyn(g, R, D){ tourDyn(g, R, D); },
     hud(R){ return "ゴースト・ギャラリー  お屋敷ツアー"; },
@@ -235,7 +237,7 @@ function tourDyn(g, R, D, pv){
         ROOMFN[n]({D, P, GH, G, b, T, near, lxc, fl, cam, rt, R, halloween, xmas, n, H, th, gn, sea, t});
     }
     // ---- ひょっこり ばあっ！（おへやの おわりに、 ともだちの おばけが よこから）----
-    const cyaw = PI / 2 + gaze(rt.n, rt.u, T), fwd = [sn(cyaw), cs(cyaw)], rgt = [cs(cyaw), -sn(cyaw)];
+    const cyaw = PI / 2 + gazeOf(rt, T), fwd = [sn(cyaw), cs(cyaw)], rgt = [cs(cyaw), -sn(cyaw)];
     if(!pv && R.pop && t - R.pop.t < 3.6){
         const k = t - R.pop.t, up = ease(k / .5) * (1 - ease((k - 2.8) / .8)), side = R.pop.n % 2 ? 1 : -1, fx = cam[0] + fwd[0] * 2.5 + rgt[0] * side * 1.25, fz = cam[2] + fwd[1] * 2.5 + rgt[1] * side * 1.25;
         if(up > .02){ D.push({m: gn(["cute", "pink", "blue"][R.pop.n % 3]), x: fx, y: .62 + sn(T * 3) * .1, z: fz, yaw: Math.atan2(cam[0] - fx, cam[2] - fz), sx: .75 * up, sy: .75 * up, sz: .75 * up, rx: sn(T * 5) * .08});

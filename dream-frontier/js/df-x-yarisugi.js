@@ -8,7 +8,7 @@ import {ZONES} from "./df-data.js";
 import {course, zoneAtS, pos, buildModels, buildStage, GATES, movieScreen, buildMovieModels} from "./df-x-yarisugi-art.js";
 import {YAR_LINES as LINES} from "./df-x-yarisugi-lines.js";
 import {PAL} from "./df-x-yarisugi-dark.js";
-import {armMove} from "./df-x-yarisugi-arm.js";
+import {armMove, zoneLens} from "./df-x-yarisugi-arm.js";
 import {aheadDyn} from "./df-ahead.js";
 import {buildExtraModels, extraEvents, extraFire, extraUpdate, extraCam, extraDyn, bossPos} from "./df-x-yarisugi-fx.js";
 import {dropInit, speedLines, waveWall, confetti, heartbeat} from "./df-x-dropfx.js";
@@ -52,6 +52,22 @@ export const rideSeconds = () => ensure().T + START_WAIT;
 function sAt(rt){ const S = ensure(); if(rt <= 0) return 0; if(rt >= S.T) return S.N; let lo = 0, hi = S.N; while(lo < hi - 1){ const m = (lo + hi) >> 1; if(S.tm[m] <= rt) lo = m; else hi = m; } return lo + (rt - S.tm[lo]) / (S.tm[lo + 1] - S.tm[lo]); }
 function vAt(s){ const S = ensure(), i = clamp(Math.floor(s), 0, S.N - 1), k = s - i; return lerp(S.v[i], S.v[i + 1], clamp(k, 0, 1)); }
 
+// ---- ゾーンごとの ゆれ・向きの 強さ。さかいで 1コマで 入れかえると 視点が とぶ（2026-12-30 まで 最大 1.6m・28°）ので、少しずつ うつす ----
+const ARM_IN = {gale: 1, tummy: .8, riddle: .75, dash: 1, storm: 1, bath: .35, cake: .5};   // アームの ゆさぶり
+const ARM_KF = {tummy: .35, dash: .55, bath: .75, gale: .85, office: .8, movie: .3};        // へやの なかを とびまわる はば
+function camTargets(zn, s){
+    const L = zoneLens(zn, s);
+    return {in: ARM_IN[zn.id] || .12, kf: ARM_KF[zn.id] || 1, gale: zn.id === "gale" ? 1 : 0, bath: zn.id === "bath" ? 1 : 0, dash: zn.id === "dash" ? 1 : 0, riddle: zn.id === "riddle" ? 1 : 0, storm: zn.id === "storm" ? 1 : 0, fov: L.fov, sway: L.sway};
+}
+function smoothCam(R, dt, zn){
+    const tg = camTargets(zn, R.s);
+    if(!R.cm) R.cm = tg; else { const f = 1 - Math.exp(-dt * 4); for(const k in tg) R.cm[k] += (tg[k] - R.cm[k]) * f; }
+    // ねつおに：出た しゅんかん・ばめんで 場所が かわる しゅんかんに、視線が 1コマで ふりむかないように、位置と 出ぐあいを ならす
+    const bp = bossPos(R, C()), on = !!(bp && bp.sc > .3);
+    if(on){ if(!R.bl || R.blw < .02) R.bl = {x: bp.x, y: bp.y, z: bp.z, sc: bp.sc}; else { const f = 1 - Math.exp(-dt * 5); for(const k of ["x", "y", "z", "sc"]) R.bl[k] += (bp[k] - R.bl[k]) * f; } }
+    R.blw = (R.blw || 0) + ((on ? 1 : 0) - (R.blw || 0)) * (1 - Math.exp(-dt * 3));
+}
+
 // ---- ふりつけ：[ゾーン, ゾーンの はじめからの きょり(m), せりふ / しかけ] ----
 function events(){
     const Z = ensure().Z, E = [], at = (z, off, id) => E.push({s: Z[z].s0 + off, id, k: "v"}), fx = (z, off, k, n) => E.push({s: Z[z].s0 + off, k, n});
@@ -90,7 +106,7 @@ let SAVE_OVR = null;
 export const yarisugi = {
     build(K){ buildModels(K); buildMovieModels(K); buildExtraModels(K); const r = buildStage(K); DOLLS = r.DOLLS; window.__yarDbg = {DOLLS, tAt: (q) => { const S = ensure(), i = clamp(Math.floor(q), 0, S.N - 1); return START_WAIT + lerp(S.tm[i], S.tm[i + 1], clamp(q - i, 0, 1)); }, zones: () => ensure().Z, bossNow: (R) => bossPos(R, C()), total: () => ensure().N}; },
     init(g, R, a){
-        PAT = window.__yarPat !== undefined ? window.__yarPat : (PAT + 1 + Math.floor(Math.random() * 2)) % 3; ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.zg = null; R.zgE = 0; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null;
+        PAT = window.__yarPat !== undefined ? window.__yarPat : (PAT + 1 + Math.floor(Math.random() * 2)) % 3; ensure(); R.t = 0; R.s = 0; R.v = 0; R.evi = 0; R.ev = events(); R.fired = {}; R.hud = {}; R.shake = 0; R.fin = 0; R.cap = null; R.zl = ""; R.temp = 36.5; R.spin = 0; R.gates = 0; R.merc = 0; R.word = null; R.beat = 0; R.thunder = -9; R.sun = 0; R.boss = null; R.zg = null; R.zgE = 0; R.jt = 0; R.jn = 0; R.jolt = null; R.fb = []; R.mascot = null; R.roll0 = R.dive = R.spinBoost = R.digT = R.ringT = R.beamT = undefined; R.beamDone = false; R.eye = null; R.cm = null; R.bl = null; R.blw = 0; R.bk = null;
         SAVE_OVR = {}; for(const k of Object.keys(NAMES)) SAVE_OVR[k] = WHO_OVR[k]; Object.assign(WHO_OVR, NAMES);
         R.A.env = "yar_cur"; R.A.music = "yarisugi"; g.lookYaw = 0; g.lookPitch = 0; setEnv(R, "hall", null);
         preloadVoices(Object.keys(LINES).map((k) => "yar_" + k));
@@ -134,35 +150,43 @@ export const yarisugi = {
         { const IN = {gale: 1, tummy: .8, riddle: .8, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || 0;
           if(IN > 0 && t > START_WAIT + 2 && t - (R.jt || 0) > 2.4 + ((R.jn || 0) * 1.7) % 1.6){ R.jn = (R.jn || 0) + 1; R.jt = t; R.jolt = {t0: t, dir: R.jn % 2 ? 1 : -1, k: IN}; R.shake = Math.max(R.shake, .5 * IN); R.vig = Math.max(R.vig || 0, .4 * IN); R.vigC = "#000"; if(R.jn % 2) g.sfx("whoosh"); } }
         extraUpdate(g, R, dt, zn, C());
+        smoothCam(R, dt, zn);
         capShow(R, g);   // 声の 1本道を すすめて 字幕を 出す（これが なくて、1本目いがいの せりふが 鳴らず 字幕も 出なかった：2026-12-19）
         updateHud(R);
     },
     camera(g, R){
         const S = ensure(), P = S.Cs.path, s = R.s, a = P.at(s), b = P.at(s + 2.6), c = P.at(s + 6), t = R.t, v = R.v, zn = R.zone || zoneAtS(s);
-        const yaw = Math.atan2(b[0] - a[0], b[2] - a[2]), yaw2 = Math.atan2(c[0] - b[0], c[2] - b[2]); let dy = yaw2 - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-        let pit = Math.atan2(c[1] - a[1], Math.hypot(c[0] - a[0], c[2] - a[2])) * .8;
+        // 向きは 道の 先を 見て 決める。終点の 手まえ 6m からは 最後の 向きを たもつ（先の 点が 同じ場所に なって 向きが 北へ とんだ：2026-12-30）
+        const sd = Math.max(0, Math.min(s, P.total - 6)), da = sd === s ? a : P.at(sd), db = sd === s ? b : P.at(sd + 2.6), dc = sd === s ? c : P.at(sd + 6);
+        const cm = R.cm || camTargets(zn, s);
+        const yaw = Math.atan2(db[0] - da[0], db[2] - da[2]), yaw2 = Math.atan2(dc[0] - db[0], dc[2] - db[2]); let dy = yaw2 - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        let pit = Math.atan2(dc[1] - da[1], Math.hypot(dc[0] - da[0], dc[2] - da[2])) * .8;
         let sh = R.shake * .05 + clamp(v / 14, 0, 1) * .006, roll = clamp(dy * v * .45, -.45, .45) + Math.sin(t * 31) * sh * .02, fov = 72 + clamp(v / 12, 0, 1) * 24;
         const bedK = zn.id === "bed" ? clamp((s - (S.Z.bed.s0 + 36)) / 10, 0, 1) * clamp((S.Z.bed.s0 + 76 - s) / 10, 0, 1) : 0; pit += bedK * .42;
-        if(zn.id === "gale") roll += Math.sin(t * 2.1) * .07 + Math.sin(t * 5.3) * .02;
-        if(zn.id === "tummy") roll += R.spin;
-        if(zn.id === "bath"){ const k = Math.max(0, 1 - (t - R.beat) * 4); pit += k * .05; fov -= k * 3; }
-        if(zn.id === "dash"){ pit += Math.sin(t * 9) * .02; roll += Math.sin(t * 7) * .03; fov += 10; }
-        if(zn.id === "riddle") fov += 4;
+        roll += (Math.sin(t * 2.1) * .07 + Math.sin(t * 5.3) * .02) * cm.gale;
+        roll += R.spin || 0;   // おなかの 中の ゆらゆら（ほかの ゾーンでは 0 へ もどる）
+        { const k = Math.max(0, 1 - (t - R.beat) * 4) * cm.bath; pit += k * .05; fov -= k * 3; }
+        pit += Math.sin(t * 9) * .02 * cm.dash; roll += Math.sin(t * 7) * .03 * cm.dash; fov += 10 * cm.dash;
+        fov += 4 * cm.riddle;
         if(zn.id === "cake"){ const k = clamp((s - (S.Z.cake.s0 + 10)) / 40, 0, 1); pit += k * .12 * Math.sin(k * 3.14); }
-        if(zn.id === "storm"){ roll += Math.sin(t * 1.7) * .05; const k = Math.max(0, 1 - (t - R.thunder) * 3); sh += k * .05; }
-        const eye = [a[0] + Math.sin(t * 27) * sh, a[1] + 1.55 + Math.sin(t * 23 + 1) * sh + (zn.id === "dash" ? Math.abs(Math.sin(t * 8)) * .06 : 0), a[2] + Math.cos(t * 29) * sh * .6];
+        { roll += Math.sin(t * 1.7) * .05 * cm.storm; const k = Math.max(0, 1 - (t - R.thunder) * 3); sh += k * .05 * cm.storm; }
+        const eye = [a[0] + Math.sin(t * 27) * sh, a[1] + 1.55 + Math.sin(t * 23 + 1) * sh + Math.abs(Math.sin(t * 8)) * .06 * cm.dash, a[2] + Math.cos(t * 29) * sh * .6];
         const xc = extraCam(R, zn, S, s, t); R.eye = eye; eye[1] += xc.lift;
-        { const IN = {gale: 1, tummy: .8, riddle: .75, dash: 1, storm: 1, bath: .35, cake: .5}[zn.id] || .12, ar = clamp((t - START_WAIT) / 2, 0, 1) * IN;   // アームの ゆさぶり：かたむき・のめり・ふわっと
+        { const ar = clamp((t - START_WAIT) / 2, 0, 1) * cm.in;   // アームの ゆさぶり：かたむき・のめり・ふわっと
           xc.roll += (Math.sin(t * 1.9) * .2 + Math.sin(t * 3.3 + 1) * .09) * ar; xc.pit += (Math.sin(t * 1.4 + 2) * .07 + Math.sin(t * 2.7) * .03) * ar; eye[1] += Math.sin(t * 2.4) * .34 * ar; xc.yaw += Math.sin(t * 1.1 + .5) * .07 * ar;
           const j = R.jolt; if(j){ const u = t - j.t0; if(u < 1.3){ const e = Math.exp(-u * 3.4) * Math.sin(Math.min(u, .3) / .3 * Math.PI / 2); xc.pit -= .2 * e * j.k; xc.roll += j.dir * .26 * e * j.k; xc.yaw += j.dir * .14 * e * j.k; xc.fov += 9 * e * j.k; eye[1] -= .5 * e * j.k; } } } const arm = clamp(t / 3, 0, 1); eye[1] += Math.sin(t * .8) * .22 * arm; xc.roll += Math.sin(t * .55 + 1) * .05 * arm; xc.pit += Math.sin(t * .7) * .035 * arm;
         // ---- レールの ない アーム：のりものが へやの なかを じゆうに とびまわる（よこ・たて・みまわし・ボスを みる）----
-        { const kf = clamp((t - START_WAIT) / 3, 0, 1) * clamp((S.N - 4 - s) / 14, 0, 1) * ({tummy: .35, dash: .55, bath: .75, gale: .85, office: .8, movie: .3}[zn.id] || 1), rt = [Math.cos(yaw), -Math.sin(yaw)];
+        { const kf = clamp((t - START_WAIT) / 3, 0, 1) * clamp((S.N - 4 - s) / 14, 0, 1) * cm.kf, rt = [Math.cos(yaw), -Math.sin(yaw)];
           const wx = (1.5 * Math.sin(t * .42) + .55 * Math.sin(t * .97 + 1)) * kf, dw = (1.5 * .42 * Math.cos(t * .42) + .55 * .97 * Math.cos(t * .97 + 1)) * kf;
           eye[0] += rt[0] * wx; eye[2] += rt[1] * wx; eye[1] += (.45 + .55 * Math.sin(t * .38) + .25 * Math.sin(t * .83 + 2)) * kf;
           xc.yaw += Math.atan2(dw, Math.max(v, 4)) * 1.4 + Math.sin(t * .31 + .7) * .3 * kf; xc.pit += Math.sin(t * .5 + 1) * .09 * kf;
-          const bp = bossPos(R, C()); if(bp && bp.sc > .3){ const dx = bp.x - eye[0], dz = bp.z - eye[2], cy = yaw + xc.yaw; let rel = Math.atan2(dx, dz) - cy; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-            if(Math.abs(rel) < 1.4){ xc.yaw += rel * .45; const rp = Math.atan2(bp.y - eye[1], Math.hypot(dx, dz)) - (pit + xc.pit); xc.pit += clamp(rp, -.4, .4) * .35; } } }
-        { const am = armMove(R, S, s, t, {pos, bossPos: (r) => bossPos(r, C())}), fw = [Math.sin(yaw), Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)];   // アームの ふりまわし
+          // ねつおにの ほうを すこし 見る。向きと 上下の「くわえる ぶん」は 少しずつ かえる（見えた・見えなくなった しゅんかんに 1コマで とばないように）
+          let ty = 0, tp = 0; const bp = (R.blw || 0) > .01 ? R.bl : null; if(bp){ const dx = bp.x - eye[0], dz = bp.z - eye[2], cy = yaw + xc.yaw; let rel = Math.atan2(dx, dz) - cy; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+            const w = R.blw * clamp((1.4 - Math.abs(rel)) / .5, 0, 1);
+            if(w > 0){ ty = rel * .45 * w; const rp = Math.atan2(bp.y - eye[1], Math.hypot(dx, dz)) - (pit + xc.pit); tp = clamp(rp, -.4, .4) * .35 * w; } }
+          const bk = R.bk || (R.bk = {t, y: 0, p: 0}), bdt = clamp(t - bk.t, 0, .1); if(bdt > 0){ const f = 1 - Math.exp(-bdt * 6); bk.y += (ty - bk.y) * f; bk.p += (tp - bk.p) * f; bk.t = t; }   // 同じ コマで 2回 よばれても 値は かわらない
+          xc.yaw += bk.y; xc.pit += bk.p; }
+        { const am = armMove(R, S, s, t, {pos, bossPos: (r) => (r.blw || 0) > .01 ? r.bl : null, bossW: R.blw || 0, lens: cm}), fw = [Math.sin(yaw), Math.cos(yaw)], rt = [Math.cos(yaw), -Math.sin(yaw)];   // アームの ふりまわし
           xc.yaw += am.yaw; xc.pit += am.pit; xc.roll += am.roll; xc.fov += am.fov; eye[1] += am.lift; eye[0] += -fw[0] * am.back + rt[0] * am.side; eye[2] += -fw[1] * am.back + rt[1] * am.side; R.armW = am.w;
           if(am.look){ const dx = am.look.x - eye[0], dz = am.look.z - eye[2]; let rel = Math.atan2(dx, dz) - yaw; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); const wl = am.look.w;   // オービット：ターゲットを ずっと みつづける
             xc.yaw += (rel - xc.yaw) * wl; xc.pit += (clamp(Math.atan2(am.look.y - eye[1], Math.hypot(dx, dz)) - pit, -.8, .8) - xc.pit) * wl; } }

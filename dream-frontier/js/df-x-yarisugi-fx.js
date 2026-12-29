@@ -95,7 +95,8 @@ export function extraUpdate(g, R, dt, zn, C){
 export function extraCam(R, zn, S, s, t){
     const o = {yaw: 0, pit: 0, roll: 0, fov: 0, lift: 0};
     if(R.roll0 !== undefined){ const u = (t - R.roll0) / 3.6; if(u >= 0 && u <= 1){ o.roll += Math.sin(u * Math.PI * 2) * .6; o.fov += Math.sin(u * Math.PI) * 10; } }
-    if(R.dive !== undefined){ const u = (t - R.dive) / 2.6; if(u >= 0 && u <= 1){ o.pit -= Math.sin(Math.min(1, u * 1.4) * Math.PI * .9) * .34; o.fov += Math.sin(u * Math.PI) * 24; o.lift += Math.sin(u * Math.PI) * .18; } }
+    if(R.dive !== undefined){ const u = (t - R.dive) / 2.6; if(u >= 0 && u <= 1){ o.pit -= Math.sin(Math.min(1, u * 1.4) * Math.PI * .9) * .34 * clamp((1 - u) / .286, 0, 1);   // のこった かたむきは 少しずつ もどす（2026-12-30：1コマで もどって かくっと していた）
+        o.fov += Math.sin(u * Math.PI) * 24; o.lift += Math.sin(u * Math.PI) * .18; } }
     if(R.spinBoost !== undefined){ const u = (t - R.spinBoost) / 5; if(u >= 0 && u <= 1) o.fov += Math.sin(u * Math.PI) * 12; }
     if(zn.id === "storm"){ const off = s - S.Z.storm.s0, back = sstep(30, 38, off) * (1 - sstep(96, 104, off)); o.yaw += back * Math.PI; o.roll += Math.sin(back * Math.PI) * .45 * (back > 0 && back < 1 ? 1 : 0); o.fov += Math.sin(back * Math.PI) * 6; }
     // ふわっ：さいしょに ぎゅっと しずんで（G）、すっと ういて、ゆっくり ただよう

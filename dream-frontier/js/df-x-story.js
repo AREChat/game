@@ -121,9 +121,11 @@ export function makeStory(cfg){
             roll += sn(t * .9) * .03 * hold + sn(t * 2.3) * .012 * hold; pit += sn(t * 1.1 + 1) * .014 * hold; eye[1] += sn(t * 1.7) * .1 * hold;
             if(z.id === "farewell" || z.id === "reveal"){ roll += sn(t * .5) * .012; pit += sn(t * .7 + 1) * .008; eye[1] += sn(t * .9) * .03; }
             if(R.launch !== undefined){ const u = t - R.launch; if(u > 0 && u < 2.2){ const e = Math.sin(clamp(u / .4, 0, 1) * 1.57) * Math.exp(-u * 1.6); pit += .22 * e; fov += 8 * e; } }
-            if(z.id === "timeslip"){ const k = cfg.warpRoll != null ? cfg.warpRoll : 1; roll += (sn(t * .55) * .55 + sn(t * 1.7) * .1) * k; fov += 14 * k; eye[0] += rt[0] * sn(t * 1.3) * .6 * k; eye[2] += rt[1] * sn(t * 1.3) * .6 * k; }
-            if(z.id === "tunnel"){ const sw = R.swerve !== undefined ? Math.max(0, 1 - Math.abs(t - R.swerve - 1.2) / 1.2) : 0, wv = sn(t * .9) * 1.4 + sn(t * 2.1) * .5 + sw * 1.2 * sn(t * 4); eye[0] += rt[0] * wv; eye[2] += rt[1] * wv; roll += wv * .09; fov += 12; }
-            if(z.id === "cliff"){ const dl = t < z.tH ? 0 : 1; pit -= .07 + .1 * dl + sn(t * .8) * .02; roll += sn(t * 1.3) * .025; if(R.gust !== undefined && t - R.gust < 1.2){ const k = Math.exp(-(t - R.gust) * 3); roll += .1 * k; yaw += .04 * k; } }
+            // 場面ごとの ゆれは、場面の はじめと おわりで 少しずつ 強く／弱くする（さかいで 画角・傾きが 1コマで とんでいた：2026-12-30）
+            const zk = ease(clamp((t - z.t0) / 1.4, 0, 1)) * (1 - ease(clamp((t - (z.t1 - 1.4)) / 1.4, 0, 1)));
+            if(z.id === "timeslip"){ const k = (cfg.warpRoll != null ? cfg.warpRoll : 1) * zk; roll += (sn(t * .55) * .55 + sn(t * 1.7) * .1) * k; fov += 14 * k; eye[0] += rt[0] * sn(t * 1.3) * .6 * k; eye[2] += rt[1] * sn(t * 1.3) * .6 * k; }
+            if(z.id === "tunnel"){ const sw = R.swerve !== undefined ? Math.max(0, 1 - Math.abs(t - R.swerve - 1.2) / 1.2) : 0, wv = (sn(t * .9) * 1.4 + sn(t * 2.1) * .5 + sw * 1.2 * sn(t * 4)) * zk; eye[0] += rt[0] * wv; eye[2] += rt[1] * wv; roll += wv * .09; fov += 12 * zk; }
+            if(z.id === "cliff"){ const dl = ease(clamp((t - z.tH) / 1.2, 0, 1)); pit -= (.07 + .1 * dl + sn(t * .8) * .02) * zk; roll += sn(t * 1.3) * .025 * zk; if(R.gust !== undefined && t - R.gust < 1.2){ const k = Math.exp(-(t - R.gust) * 3); roll += .1 * k; yaw += .04 * k; } }
             if(R.dropT !== undefined){ const u = t - R.dropT; if(u > 0 && u < 3.2){ const e = Math.sin(clamp(u / .5, 0, 1) * 1.57) * Math.exp(-Math.max(0, u - .5) * 1.1); pit -= .15 * e; fov += 18 * e; roll += sn(u * 5) * .06 * e; } }
             if(R.win !== undefined){ const u = t - R.win; if(u > 0 && u < 2.2) fov += 10 * Math.exp(-u * 1.8); }
             R.seatPose = {x: eye[0], y: eye[1], z: eye[2], yaw: yaw - lookY, pit: pit - lookP, roll};
