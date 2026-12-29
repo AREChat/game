@@ -1,6 +1,6 @@
 // node abort.js id… : 乗車の「とちゅうで おりる（Q・Fn・Insert）」を、いろいろな 時刻で 試す（2026-12-23）。
 //  のりばを とばして 乗車に はいり、乗車（のりばから かぞえて）T 秒の ところで おりる 操作（inp.esc）を 1回 おし、その あと 3秒 歩いて 実時間で 1.4秒 まって、つぎを しらべる：
-//   STUCK（60秒 たっても 歩ける 状態に もどらない）／RIDE（g.ride が のこる）／POS（位置が NaN・遠すぎ・建物の かべの 中）／OVERLAY（画面の 80%以上を おおう 暗幕・白幕が のこる：実効の 濃さ>0.25）／
+//   STUCK（150秒 たっても 歩ける 状態に もどらない。待ち列を 歩いて もどる ときは 1分半ほど かかる）／RIDE（g.ride が のこる）／POS（位置が NaN・遠すぎ・建物の かべの 中）／OVERLAY（画面の 80%以上を おおう 暗幕・白幕が のこる：実効の 濃さ>0.25）／
 //   HUD（ライド用の ひょうじ .xpill .xhint .xbig .xh .xmap #dfCap .xsk が のこる）／CLASS（body の riding・x-mod が のこる）／BLANK（画面写真が まっくろ・まっしろ・のっぺり）／
 //   NEXT（そのあと ムーンホイール（かスカイ）に 乗って 15秒 すすめて 乗車状態に ならない）／ERR（ページの エラー）。
 //  T は 既定 2,8,20,45,80,140,220,330,450,700,1000 のうち 乗車時間より みじかい もの。 TS="30,95" で 指定。 暗幕の ある 場面は SP の 表で 追加（drop 45・130・137 / ghost 95・412 など）。
@@ -17,7 +17,7 @@ for(const arg of ids){ const [id,pat]=arg.split(':'); const TS=(process.env.TS?p
     const inp=()=>({mx:0,my:0,lx:0,ly:0,act:0,act2:0,esc:0,run:0}); g.board(a); let rideT0=null, n=0, st=''; const sm=[];
     while(n++<400000){ g.update(DT,inp()); if(ui.dlg) ui.advance(); if(g.mode==='ride'||g.mode==='board'||g.mode==='dismount'){ if(rideT0===null) rideT0=g.t; if(g.t-rideT0>=T) break; } else if(rideT0!==null && g.mode==='walk' && !g.ride){ return {ended:true,at:+(g.t-rideT0).toFixed(1)}; } if(n>399000) return {ended:true,at:-1}; }
     const pre={mode:g.mode,x:g.x,z:g.z,stn:g.ride&&g.ride.a&&g.ride.a.stn||'',kind:g.ride&&g.ride.a&&g.ride.a.kind||''}; const e=inp(); e[KEY]=true; g.update(DT,e);   // おりる 操作 1回（KEY: act2＝Q・Fn・画面の「おりる」ボタン／esc＝メニューキー。どちらも 乗車中は おりる）
-    let walkAt=null; for(let i=0;i<1200;i++){ g.update(DT,inp()); if(ui.dlg) ui.advance(); if(g.mode==='walk'&&!g.ride&&!g.dm){ walkAt=i*DT; break; } }
+    let walkAt=null; for(let i=0;i<Math.round(150/DT);i++){ g.update(DT,inp()); if(ui.dlg) ui.advance(); if(g.mode==='walk'&&!g.ride&&!g.dm){ walkAt=i*DT; break; } }
     const mid={mode:g.mode,x:g.x,z:g.z}; for(let i=0;i<60;i++){ const q=inp(); q.my=1; g.update(DT,q); }   // 3秒 歩く
     const S=g.world.solids||[]; let inside=null; for(const s of S){ const d=Math.hypot(g.x-s.x,g.z-s.z); if(d<s.r+.15){ inside={x:s.x,z:s.z,r:s.r,d:+d.toFixed(2)}; break; } }
     return {ended:false,pre,walkAt,mode:g.mode,ride:!!g.ride,dm:!!g.dm,x:g.x,z:g.z,jump:+Math.hypot(mid.x-pre.x,mid.z-pre.z).toFixed(1),inside,cls:document.body.className};},[id,pat,T,DT,KEY]);

@@ -185,6 +185,9 @@ function ensure(){
     return ac;
 }
 
+// 電話などの 割り込みの あと、音の しくみが "suspended"（iPhone では "interrupted"）の まま 止まって いる ことが ある。
+// はじまった あとで 動いて いなければ、画面に もどった とき・次に 画面や キーに さわった ときに もう一度 動かす（2026-12-30）
+function wake(){ if(!unlocked || !ac || ac.state === "running" || ac.state === "closed") return; try{ const pr = ac.resume(); if(pr && pr.catch) pr.catch(() => {}); }catch(_e){} }
 const score = createScore({ac: () => (unlocked && on && !(window.AREBgm && window.AREBgm.owns && window.AREBgm.owns()) && ensure()) ? ac : null, bus: () => bgmBus});
 let wind = null;
 function ensureWind(){
@@ -306,10 +309,11 @@ export const Snd = {
         if(seBus){ bgmBus.gain.value = bgmVol; seBus.gain.value = seVol; }
         document.addEventListener("visibilitychange", () => {
             if(document.hidden){ keepPos = true; clearTimeout(keepTimer); fadeToken++; pendingAudio = null; if(activeAudio) activeAudio.pause(); stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; }
-            else{ syncBgm(); clearTimeout(keepTimer); keepTimer = setTimeout(() => { keepPos = false; }, 4000); }
+            else{ wake(); syncBgm(); clearTimeout(keepTimer); keepTimer = setTimeout(() => { keepPos = false; }, 4000); }
         });
+        for(const ev of ["pointerdown", "touchend", "keydown"]) addEventListener(ev, wake, {capture: true, passive: true});
     },
-    resume(){ unlocked = true; if(ensure() && ac.state === "suspended") ac.resume(); syncBgm(); },
+    resume(){ unlocked = true; if(ensure()) wake(); syncBgm(); },
     setOn(value){ on = !!value; savePrefs(); if(!on){ fadeToken++; pendingAudio = null; Object.values(tracks).forEach((audio) => { audio.pause(); audio.volume = 0; }); activeAudio = null; activeKey = ""; stopSynthBgm(); score.stop(); if(wind) wind.gn.gain.value = 0; } else syncBgm(); },
     isOn: () => on,
     setVol(value){ /* 音量は 最大に 固定 */ },
