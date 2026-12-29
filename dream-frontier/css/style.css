@@ -342,3 +342,11 @@ body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
  body #areTips .ok{min-height:40px}
  body #areTips .off{margin:2px auto 0;padding:4px}
 }
+
+/* 2026-12-30：iPhone の 横向きの 切り欠き（画面の 左右の ふち）に、そうさの ボタンや 左上の 表示が かからない ように、ふちの 分だけ 内がわへ よせる。
+   ふちが ない 端末では 0 なので 今までと 同じ。位置の 指定は 画面の 大きさごとに いくつも あるので、margin で まとめて 足す（どの 指定にも 効く）。
+   下の ふちは 動かさない（共通の「⚙」「ホームへ」が 行き場を なくして 重なる ことを 確かめた ため）。 */
+#stick,[data-are-padmap],#dfDateBtn,.xtop,.xhint{margin-left:env(safe-area-inset-left,0px)}
+#touch .tb,#dfTools,.xbtn,.dfskip,.dfcabbtn,.xmap{margin-right:env(safe-area-inset-right,0px)}
+#hud,#rideHud{margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
+body.touch{--are-upd-right:calc(72px + env(safe-area-inset-right,0px))}   /* 「メニュー」が 内がわへ よる 分、「🔄 更新」も 左へ */
