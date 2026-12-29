@@ -449,7 +449,8 @@ export const dock = {
         if(walking){
             const p = R.w.at(R.s), bob = (R.v || 0) > .3 && R.s < R.w.total - .05 ? sn(g.t * 9) * .028 : 0;
             const enterK = R.ph === "enter" ? clamp(R.u / .8, 0, 1) : 1;
-            const pit = (R.pit0 || 0) * (1 - enterK);
+            const offK = R.a.id === "wheel" && R.ph === "off" ? 1 - clamp((R.u - 2.4) / .8, 0, 1) : 0;   // 観覧車を おりる とき、ゴンドラの 中の 向きから 少しずつ 前を むく
+            const pit = (R.pit0 || 0) * (1 - enterK) - .08 * offK;
             return {eye: [p[0], p[2] + bob, p[1]], yaw: R.yaw + g.lookYaw, pitch: pit + g.lookPitch * .8, fov: R.ph === "enter" ? lerp(R.fov0, 72, enterK) : 72};
         }
         // 船の 上
