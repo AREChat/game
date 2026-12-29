@@ -31,7 +31,8 @@ export class UI{
         const bs = [...m.querySelectorAll("[data-ch]")]; bs.forEach((b) => b.onclick = () => { const f = opts[+b.dataset.ch][1]; this.close(); if(f) f(); });
         // キーボード・コントローラー：やじるし（スティック）で えらんで、けってい キーで おす
         let cur = 0, held = false; const paint = () => bs.forEach((b, i) => b.style.outline = i === cur ? "3px solid #ffd27a" : "none"); paint();
-        this.modal.nav = (inp) => { const d = Math.abs(inp.mx) > .5 ? Math.sign(inp.mx) : Math.abs(inp.my) > .5 ? -Math.sign(inp.my) : 0; if(d && !held){ cur = (cur + d + bs.length) % bs.length; paint(); } held = !!d; if(inp.act) bs[cur].click(); };
+        // 2026-12-30：ボタンは 横に ならぶのに、キーボードの ← → だけ 効かなかった（A/D・W/S は 効いた）。ほかの まどと 同じように ← → でも えらべる。
+        this.modal.nav = (inp) => { const K = inp.K || {}, mx = inp.mx + (K.ArrowRight ? 1 : 0) - (K.ArrowLeft ? 1 : 0); const d = Math.abs(mx) > .5 ? Math.sign(mx) : Math.abs(inp.my) > .5 ? -Math.sign(inp.my) : 0; if(d && !held){ cur = (cur + d + bs.length) % bs.length; paint(); } held = !!d; if(inp.act) bs[cur].click(); };
     }
     // モーダル（メニュー・スタンプ帳・証明書・キーパッド）
     open(html, onClose){ this.modal = {onClose}; this.el.modal.innerHTML = "<div class='card'>" + html + "<div class='row'><button id='mClose'>とじる</button></div></div>"; this.el.modal.classList.add("on"); $("mClose").onclick = () => this.close(); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(_e){} this.modal.nav = this.padNav(this.modal); }

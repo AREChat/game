@@ -53,6 +53,9 @@ async function main(){
     addEventListener("resize", resize); resize();
     const inEmbed = window.parent !== window;
     const game = new Game(world, ui, {emit: (ev, d) => { if(inEmbed){ try{ parent.postMessage({source: "dream-frontier", ev, data: d}, "*"); }catch(e){} } }, sfx: (n) => Snd.sfx(n), zone: () => Snd.setBgm(game.bgmKey()), ride: (o) => Snd.ride(o), clack: (v, c) => Snd.clack(v, c), rideEnd: () => Snd.rideStop()});
+    // ほかの端末の記録を 受け取った時（同じタブ）と、ほかのタブが 保存した時：手元の記録を 読み直す（df-game.js adoptSave）
+    addEventListener("are-data-synced", (e) => { if(e.detail && e.detail.names && e.detail.names.indexOf(DF.saveKey) >= 0) game.adoptSave(); });
+    addEventListener("storage", (e) => { if(e.key === DF.saveKey) game.adoptSave(); });
     $("engineTag").textContent = "描画: " + info.backend + "　v" + DF.version;
     window.__df = {game, B, ui, controls, info, world, att: ATTRACTIONS};
     // 2026-12-23：ハブ共通の ひとこと吹き出し（#areQuip・画面の 下はし）が、乗車中の「おりる」ボタンや 会話の 文字に かさなっていた（スマホ 390x844・320x568 で 確認）。DF では 自前の 通知（toast）で 出す。歩いているとき以外（乗る・乗車中・降りる・会話中・メニュー中）と、［E］の ひょうじが 出ているときは 出さない。
@@ -85,8 +88,21 @@ async function main(){
     };
     // はじめての 案内・らいえん分析は DF の まど（ui.modal）では ないので、コントローラーでも とじられるように ここで あつかう
     const sideCard = () => { const t = $("areTips"); if(t && !t.hidden) return t.querySelector(".ok"); const p = $("pystatsPanel"); return p && p.style.display === "flex" ? p.querySelector("#pystatsClose") : null; };
+    // 2026-12-30：スマホは、ほかの アプリに 切りかえた あとなどに 3Dの 表示（WebGL）が 失われる ことが ある。
+    //  まえは 空色だけの 画面に なって 説明も なく、乗りものは 裏で 進みつづけた。自作 WebGL2 版は、表示が もどっても 空色のままだった。
+    //  失われている あいだは ゲームを 止める。Three.js 版は もどれば そのまま つづき。3秒 もどらない時と、作り直せない時は「読み込み直す」を 出す。
+    let gpuLost = false, gpuTimer = 0, gpuBox = null;
+    const gpuNotice = () => {
+        if(gpuBox) return;
+        gpuBox = document.createElement("div"); gpuBox.id = "dfGpuLost"; gpuBox.setAttribute("role", "alertdialog");
+        gpuBox.innerHTML = '<p><b>画面の 表示が 止まりました</b></p><p>下の ボタンで 読み込み直してね。<br>スタンプや おかねは のこります。</p><button type="button">読み込み直す</button>';
+        document.body.appendChild(gpuBox); const rb = gpuBox.querySelector("button"); rb.onclick = () => location.reload(); rb.focus();
+    };
+    { const cv = $("view");
+      cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); gpuLost = true; clearTimeout(gpuTimer); gpuTimer = setTimeout(gpuNotice, 3000); });
+      cv.addEventListener("webglcontextrestored", () => { clearTimeout(gpuTimer); if(B.name === "webgl2"){ gpuNotice(); return; } gpuLost = false; if(gpuBox){ gpuBox.remove(); gpuBox = null; } }); }
     function frame(now){
-        requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
+        requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(gpuLost){ const i = controls.read(); if(gpuBox && i.act) location.reload(); return; } if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
         // 2026-12-25：スマホで「横向きに してね」の 画面が かぶさっている間は、ゲームを 進めない。まえは 下で 乗りものや プレーショーが 進みつづけ、見られない 場面が できた。
         //   向きを もどすと、止まった ところから つづく（last は 上で 更新するので、時間の 飛びは ない）。押した ボタンは ためない（読みすてる）。
         if(document.body.classList.contains("are-orient-bad")){ controls.read(); return; }

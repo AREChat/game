@@ -104,9 +104,12 @@ export class Game{
         // 自動（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
-    load(){ try{ const j = JSON.parse(localStorage.getItem(DF.saveKey) || "null"); if(j && j.stamps) return migrate(sane(Object.assign(DEF(), j))); }catch(e){} return migrate(DEF()); }   // はじめての ひとも「いまの かたち」の しるし（mig1〜5）を つける（つけないと、さいしょの リロードで コスモクルーズの ☑ などが きえる）
-    save(){ if(this.inShop){ this.sv.pos = [this.inShop.ret[0], this.inShop.ret[1]]; this.sv.yaw = this.inShop.ret[2]; } else { this.sv.pos = [this.x, this.z]; this.sv.yaw = this.yaw; } try{ localStorage.setItem(DF.saveKey, JSON.stringify(this.sv)); }catch(e){} }
+    load(){ try{ const raw = localStorage.getItem(DF.saveKey); this._raw = raw; const j = JSON.parse(raw || "null"); if(j && j.stamps) return migrate(sane(Object.assign(DEF(), j))); }catch(e){} return migrate(DEF()); }   // はじめての ひとも「いまの かたち」の しるし（mig1〜5）を つける（つけないと、さいしょの リロードで コスモクルーズの ☑ などが きえる）
+    save(){ if(this.inShop){ this.sv.pos = [this.inShop.ret[0], this.inShop.ret[1]]; this.sv.yaw = this.inShop.ret[2]; } else { this.sv.pos = [this.x, this.z]; this.sv.yaw = this.yaw; } try{ const cur = localStorage.getItem(DF.saveKey); if(cur !== null && this._raw !== undefined && cur !== this._raw){ this.adoptSave(); return; }   /* 2026-12-30：自分が 最後に 読み書きした 中身と ちがう＝ほかの所（バックアップの読み込みなど）が 書いた。上書きしない */ const out = JSON.stringify(this.sv); localStorage.setItem(DF.saveKey, out); this._raw = out; }catch(e){} }
     reset(){ this.sv = DEF(); this.x = this.sv.pos[0]; this.z = this.sv.pos[1]; this.yaw = this.sv.yaw; this.save(); }
+    // 2026-12-30：ほかの端末の記録（are-sync）や、ほかのタブの保存が 届いたら、手元の記録を 読み直す。まえは 古い記録を 持ったまま 10秒ごとの 自動保存で 上書きし、
+    //   サーバーにも 古い方を 送っていた（受け取った スタンプや おかねが 消える）。今いる場所は 変えない。中身だけ 入れかえる（同じ 入れ物の まま）。
+    adoptSave(){ try{ const raw = localStorage.getItem(DF.saveKey); if(raw !== null){ const j = JSON.parse(raw); if(!j || !j.stamps) return; } }catch(e){ return; } const next = this.load(), sv = this.sv; for(const k of Object.keys(sv)) delete sv[k]; Object.assign(sv, next); }
     count(){ return STAMPS.filter((s) => this.sv.stamps[s]).length; }
     // ---- コインと「時短チケット」（2026-12-06）----
     //  ふつうに のる：おかねは いらない。 ☑が ない（新）アトラクションに のると 5万円。 ぜんぶ スキップせずに 楽しむと 5万円。
