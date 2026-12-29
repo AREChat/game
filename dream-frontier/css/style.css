@@ -29,6 +29,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;fon
 #fade.go{animation:fd .8s ease}
 @keyframes fd{0%{opacity:1}100%{opacity:0}}
 #modal{position:fixed;inset:0;background:rgba(10,8,40,.65);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+/* 2026-12-30：3Dの 表示が 失われて もどらない ときの 案内（main.js） */
+#dfGpuLost{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(88vw,360px);max-height:90vh;overflow:auto;background:#1c1f45;color:#fff;border:3px solid #fff;border-radius:18px;padding:12px 18px 16px;text-align:center;line-height:1.7}
+#dfGpuLost p{margin:6px 0}
+#dfGpuLost button{font:inherit;font-weight:800;border:3px solid #2b2350;background:#ffd24a;color:#2b2350;border-radius:12px;padding:10px 22px;cursor:pointer}
 #modal.on{display:flex}
 .card{background:var(--card);color:var(--ink);border-radius:20px;border:3px solid var(--ink);padding:18px 20px;max-width:640px;width:100%;max-height:92vh;overflow:auto}
 .card h2{margin:0 0 10px;font-size:20px}
@@ -338,3 +342,11 @@ body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
  body #areTips .ok{min-height:40px}
  body #areTips .off{margin:2px auto 0;padding:4px}
 }
+
+/* 2026-12-30：iPhone の 横向きの 切り欠き（画面の 左右の ふち）に、そうさの ボタンや 左上の 表示が かからない ように、ふちの 分だけ 内がわへ よせる。
+   ふちが ない 端末では 0 なので 今までと 同じ。位置の 指定は 画面の 大きさごとに いくつも あるので、margin で まとめて 足す（どの 指定にも 効く）。
+   下の ふちは 動かさない（共通の「⚙」「ホームへ」が 行き場を なくして 重なる ことを 確かめた ため）。 */
+#stick,[data-are-padmap],#dfDateBtn,.xtop,.xhint{margin-left:env(safe-area-inset-left,0px)}
+#touch .tb,#dfTools,.xbtn,.dfskip,.dfcabbtn,.xmap{margin-right:env(safe-area-inset-right,0px)}
+#hud,#rideHud{margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
+body.touch{--are-upd-right:calc(72px + env(safe-area-inset-right,0px))}   /* 「メニュー」が 内がわへ よる 分、「🔄 更新」も 左へ */
