@@ -440,11 +440,11 @@ function pose(R){
     const bob = (k) => Math.sin(u * 7.6) * .028 * k;
     if(R.mode === "board"){
         if(u < T.walk){ const f = u / T.walk, lx0 = lerp(W0, xs, f); lx = lx0; lz = LANE + sn(u * 1.1) * .1; y = EYE + bob(1); yaw = PI / 2 + sn(u * .8) * .05 * (1 - f); pitch = -.02 + .04 * sn(u * .6); }
-        else if(u < T.turn){ const f = ease((u - T.walk) / (T.turn - T.walk)); lx = xs; lz = LANE; yaw = lerp(PI / 2, 0, f); pitch = -.06 * f; }
-        else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = -.1 * (1 - e) - .05; }
+        else if(u < T.turn){ const f = ease((u - T.walk) / (T.turn - T.walk)); lx = xs; lz = LANE; yaw = lerp(PI / 2, 0, f); pitch = lerp(-.02 + .04 * sn(T.walk * .6), -.06, f); }   // 歩きの おわりの 上下の 向きから つなぐ
+        else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(LANE, TZ, e); const up = ease(clamp((f - .35) / .4, 0, 1)); y = EYE + STEP_UP * up + bob(1) * (1 - up); yaw = lerp(0, -.1, e); pitch = lerp(-.06, -.1, e) - .06 * sn(PI * clamp(f * 1.3, 0, 1)); }   // 足もとを 見て またぐ。前後の 場面と 同じ 向きから はじめて おわる（2026-12-30：1コマで かくっと していた）
         else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = TZ; y = EYE + STEP_UP * (1 - f * .5); yaw = lerp(-.1, PI / 2, f); pitch = -.1; }
         else if(u < T.sit){ const f = ease((u - T.face) / (T.sit - T.face)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 - .5 * f) + .0; y = EYE + STEP_UP * .5 * (1 - f); yaw = PI / 2; pitch = lerp(-.1, -.02, f); }
-        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = STY[R.id] === "d4" ? -.07 : (R.id === "splash" ? .03 : -.02); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7) * (1 - ease(clamp((t - 2.2) / 1.6, 0, 1))); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
+        else{ lx = car + SDX; lz = TZ; y = EYE + .0; yaw = PI / 2; pitch = lerp(-.02, STY[R.id] === "d4" ? -.07 : (R.id === "splash" ? .03 : -.02), ease(clamp((u - T.sit) / .6, 0, 1))); if(u > T.go){ const t = u - T.go; pitch += Math.min(.05, t * .02); fov = clamp(t * 2.2, 0, 7) * (1 - ease(clamp((t - 2.2) / 1.6, 0, 1))); y += sn(u * 31) * .004 * clamp(t / 2, 0, 1); } }
         y = Math.max(y, 1.05);
         lx = lx; return {lx, lz, y, yaw, pitch, fov};
     }
@@ -456,7 +456,7 @@ function pose(R){
     }
     if(u < T.stop){ lx = car + SDX; lz = TZ; y = EYE + sn(u * 25) * .006 * (1 - u / T.stop); yaw = PI / 2; pitch = -.02 + .03 * (1 - u / T.stop); fov = 6 * sn(PI * clamp(u / T.stop, 0, 1)); }
     else if(u < T.stand){ lx = CX + SDX; lz = TZ; const f = ease((u - T.stop) / (T.stand - T.stop)); y = EYE + STEP_UP * .5 * f; yaw = PI / 2; pitch = -.02; if(u > T.stop && u < T.stop + .5) pitch += sn((u - T.stop) * 9) * Math.exp(-(u - T.stop) * 3.5) * .05; }
-    else if(u < T.turn){ const f = ease((u - T.stand) / (T.turn - T.stand)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 + .5 * f); yaw = lerp(PI / 2, PI, f); pitch = -.08 * f; }
+    else if(u < T.turn){ const f = ease((u - T.stand) / (T.turn - T.stand)); lx = xs; lz = TZ; y = EYE + STEP_UP * (.5 + .5 * f); yaw = lerp(PI / 2, PI, f); pitch = lerp(-.02, -.08, f); }
     else if(u < T.step){ const f = (u - T.turn) / (T.step - T.turn), e = ease(f); lx = xs; lz = lerp(TZ, LANE, e); const dn = ease(clamp((f - .2) / .5, 0, 1)); y = EYE + STEP_UP * (1 - dn); yaw = lerp(PI, PI - .1, e); pitch = -.08; }
     else if(u < T.face){ const f = ease((u - T.step) / (T.face - T.step)); lx = xs; lz = LANE; y = EYE; yaw = lerp(PI - .1, PI / 2, f); pitch = lerp(-.08, -.02, f); }
     else{ const d = (u - T.face) * XWALK_V, x = Math.min(xs + d, XSW); lx = x; const sw = ease(clamp((x - 26) / 12, 0, 1)); lz = lerp(LANE, XLANE, sw); lz = lerp(lz, ZEX, ease(clamp((x - 50) / 9, 0, 1))); y = EYE + bob(1) * (1 - ease(clamp((x - 60) / 6, 0, 1))) + (PARK_EYE - EYE) * ease(clamp((x - 56) / 9, 0, 1));
