@@ -12,6 +12,9 @@ import {vestDyn, VEST} from "./df-x-vest.js";
 import {cosmoCockpit} from "./df-x-cosmo.js";
 import {carDyn} from "./df-x-tower.js";
 import {stationSeason, stationYear, seasonModels, seasonStatic, seasonDyn} from "./df-x-station-season.js";
+import {sample} from "./df-coaster.js";
+import {course as safCourse} from "./df-x-safari-art.js";
+import {course as yarCourse} from "./df-x-yarisugi-art.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki", "shoku", "devil"];
@@ -190,6 +193,8 @@ function bridgeModel(K){
     for(const s of [-1, 1]){ box(P, s * 2.0, 0, 0, .4, 3.8, BR_SEG, "#e2e0f6"); box(P, s * .6, 0, 0, .14, .14, BR_SEG, "#c8c8d8"); box(P, s * 1.75, 1.3, 0, .1, .5, .12, "#ffd24a"); }
     box(P, 0, 3.55, 0, 3.6, .3, BR_SEG, "#ffffff"); box(P, 0, -.05, 0, 3.6, .09, BR_SEG, "#b4b4cc");   /* ゆかは 地面レイヤー（.01）より 上 */ box(P, 0, 3.4, 0, .5, .1, .5, "#fff0c0");
     for(const z of [-1.4, 0, 1.4]) box(P, 0, .02, z, 2.0, .04, .3, "#5a4a3a");
+    const F = K.h.model("stn_apron").prims;   // トンネルの 手まえの ゆか（かべ・天井なし。中と 同じ レールと まくらぎ）
+    for(const s of [-1, 1]) box(F, s * .6, 0, 0, .14, .14, BR_SEG, "#c8c8d8"); box(F, 0, -.05, 0, 3.6, .09, BR_SEG, "#b4b4cc"); for(const z of [-1.4, 0, 1.4]) box(F, 0, .02, z, 2.0, .04, .3, "#5a4a3a");
     const Q = K.h.model("stn_gate").prims;   // トンネルの 口の かざり（そとに 立つ 門）
     const R_ = K.h.model("stn_door").prims;   // りょうびらきの とびら（かたがわ 1まい。 はばは トンネルの 半分）
     box(R_, 0, 0, 0, 1.9, 3.56, .16, "#6a58a8");
@@ -232,19 +237,47 @@ function tunVehicle(g, D, cam, yaw, el, out){
 }
 // 「入る」トンネルの 口を くぐったら、外の 舞台は かくす（かざりや 柱が トンネルの 中へ すりぬけて 出ない）。 口を くぐる しゅんかんなので 目立たない
 export function tunnelCovers(g){ const B = g.tb; return !!(B && B.k === "in" && g.mode === "ride" && g.ride && BR_IN.d0 - BR_IN.v * (g.t - B.t0) <= .5); }
-export function bridgeDyn(g, D){
-    const B = g.tb; if(!B || g.mode !== "ride" || !g.ride) return;
-    const out = B.k === "out", C = out ? BR_OUT : BR_IN, el = g.t - B.t0, d = C.d0 - C.v * el;
-    if(out && d <= C.end){ g.tb = null; return; }
-    const cam = g.camera(); if(!cam || !Number.isFinite(cam.eye[0] + cam.eye[1] + cam.eye[2] + cam.yaw)) return;
-    const yaw = cam.yaw - g.lookYaw, fx = Math.sin(yaw), fz = Math.cos(yaw), y = cam.eye[1] - EYE, m = Math.max(d, C.end);
-    const at = (z) => [cam.eye[0] + fx * z, cam.eye[2] + fz * z];
+// つなぎトンネル 1つぶんを 置く。 (ex, ez)＝もとに なる 位置、m＝口（門）までの きょり、out＝出る とき、el＝はじまってからの 秒
+function tunnelAt(D, ex, y, ez, yaw, m, out, el){
+    const fx = Math.sin(yaw), fz = Math.cos(yaw), at = (z) => [ex + fx * z, ez + fz * z];
     const from = out ? m - BR_SEG * BR_N : m;   // 出る とき：出口（まえ）が m ／ 入る とき：入口が m
     for(let i = 0; i < BR_N; i++){ const [x, z] = at(from + (i + .5) * BR_SEG); tunSeg(D, x, y, z, yaw); }
     { const [x, z] = at(m); D.push({m: "stn_gate", x, y, z, yaw, sx: 1, sy: 1, sz: 1}); }
     // とびら：出る ときは 出口に、 入る ときは 奥に。 切りかわる しゅんかんは どちらも 16 先で しまっている
     { const [x, z] = at((out ? m : BR_DOOR + BR_IN.v * (BRIDGE_IN_SEC - Math.min(el, BRIDGE_IN_SEC))) - .2); tunDoor(D, x, y, z, yaw, out ? doorOpen(el) : 0); }
     for(let i = 0; i < 6; i++){ const [x, z] = at(from + 3 + i * 7); D.push({s: "glow", x, y: y + 3.1, z, w: 4.2, h: 2.6, c: [1, .9, .7], a: .22}); }
+}
+// 2026-12-31：本編の 終わりで 線路が とぎれ、その先が 地面と 空（海と 空）だけに なる 時間（約8〜10秒）が あった
+//  （サファリ・やりすぎ・ジェット・オーロラ。 つづきの エリアや 新しい 幕を 足したあと、線路の 先が 空いた ままに なっていた）。
+//  線路の 先に つなぎトンネルの 口を はじめから 置く。場所と 形は、このあと 出る「入る」トンネルの 1コマ目と 同じ なので そのまま つながる。
+//  アトラクション側の ファイルは かえない（かえると ☑が はずれる）。 eye＝止まった ときの 目の 高さ（レールから）
+const END_GATE = {safari: {course: safCourse, eye: 1.55}, yarisugi: {course: yarCourse, eye: 1.43}, worldjet: {}, aurora: {}};
+const END_FAR = 400;   // これより 手まえから 置く（遠い ときは もやの 中で 見えない）
+const endMemo = new WeakMap();
+function anchorOn(key, path, s, eye){
+    let q = endMemo.get(key);
+    if(!q){ const P = path.at(s), B = path.at(s - 4); q = {s, x: P[0], y: P[1] + eye - EYE, z: P[2], yaw: Math.atan2(P[0] - B[0], P[2] - B[2])}; endMemo.set(key, q); }
+    return q;
+}
+function endGate(g, D){
+    const R = g.ride, a = R.a, E = END_GATE[a.id]; if(!E || a.kind === "queue" || a.stn || a._ext) return;
+    let q, now;
+    if(E.course){ const C = E.course(); q = anchorOn(C, C.path, Math.ceil(C.total), E.eye); now = R.s; }
+    else{ if(!R.D || !R.S || !a.acts || R.ai < a.acts.length - 1) return; q = endMemo.get(R.D) || anchorOn(R.D, R.D.path, sample(R.D.tb, R.D.tb.dur).s, a.eye === undefined ? 1.1 : a.eye); now = R.S.s; }   // 最後の 幕だけ（乗り終わると ai は 1つ 先に すすむ）
+    if(!(q.s - now <= END_FAR)) return;
+    const going = g.tb && g.tb.k === "in", gap = going ? Math.max(0, BR_IN.d0 - BR_IN.v * (g.t - g.tb.t0)) : BR_IN.d0;   // トンネルが 近づいて きたら、手まえの ゆかは 口の 手まえ まで
+    const fx = Math.sin(q.yaw), fz = Math.cos(q.yaw);
+    for(let z = 0; z < gap - .01; z += BR_SEG){ const len = Math.min(BR_SEG, gap - z); D.push({m: "stn_apron", x: q.x + fx * (z + len / 2), y: q.y, z: q.z + fz * (z + len / 2), yaw: q.yaw, sx: 1, sy: 1, sz: len / BR_SEG}); }
+    if(!going) tunnelAt(D, q.x, q.y, q.z, q.yaw, BR_IN.d0, false, 0);
+}
+export function bridgeDyn(g, D){
+    if(g.mode === "ride" && g.ride && !tunnelCovers(g)) endGate(g, D);
+    const B = g.tb; if(!B || g.mode !== "ride" || !g.ride) return;
+    const out = B.k === "out", C = out ? BR_OUT : BR_IN, el = g.t - B.t0, d = C.d0 - C.v * el;
+    if(out && d <= C.end){ g.tb = null; return; }
+    const cam = g.camera(); if(!cam || !Number.isFinite(cam.eye[0] + cam.eye[1] + cam.eye[2] + cam.yaw)) return;
+    const yaw = cam.yaw - g.lookYaw;
+    tunnelAt(D, cam.eye[0], cam.eye[1] - EYE, cam.eye[2], yaw, Math.max(d, C.end), out, el);
     tunVehicle(g, D, cam, yaw, el, out);
 }
 // のりば（ホールの 中）の レールの トンネル。 sw＝きりかえの しゅんかんの カメラの lx。 その しゅんかんに 走行中と 同じ 絵に なる
