@@ -21,6 +21,8 @@ const midOf = (k) => k === 0 ? MID : new Date((2027 + k) + '-01-01T00:00:00+09:0
     await p.goto('http://localhost:' + (process.env.PORT || 8098) + '/dream-frontier/index.html'); await p.waitForTimeout(3000);
     await p.evaluate(() => document.getElementById('startBtn').click()); await p.waitForTimeout(2000);
     await p.evaluate(() => { const t = document.getElementById('areTips'); if(t) t.remove(); });
+    // あとから 読みこむ 絵（コスモの 惑星 など）は、下の 同期の ループでは 読みおわらないので、先に 読みこんで おく（2026-12-31：cs3_pl2 の「ない模型」は 見かけだけだった）
+    await p.evaluate(async () => { const m = await import('./js/df-sprites.js'); for(const n of ['cos_planet_a', 'cos_planet_b', 'cos_planet_c', 'cos_pico', 'cos_starship', 'cos_dart', 'cos_egg_a', 'cos_egg_b', 'cos_egg_c']) m.spriteReady(n); await new Promise((r) => setTimeout(r, 2500)); });
     const ids = IDS.length ? IDS : await p.evaluate(() => ['wheel', 'sky', 'drop', 'mine', 'ghost', 'splash', 'safari', 'yarisugi', 'aigaku', 'ship', 'cosmo', 'worldjet', 'sweets', 'aurora', 'loop', 'cheese', 'meiji', 'kiki', 'shoku', 'devil'].filter((i) => window.__df.att.some((a) => a.id === i)));
     let total = 0, ng = 0;
     for(const id of ids) for(const at of AT){

@@ -398,7 +398,7 @@ export function buildWorld(){
         // かべの あたり判定（円の ならび）
         for(let x = x0; x <= x1; x += 1.6){ if(!(x > 76.5 && x < 81.5)) sol(x, z0 + .4, 1); sol(x, z1 - .4, 1); }   /* ドアの すきまは 手前の かべ だけ（うしろの かべは ふさぐ） */ for(let z = z0; z <= z1; z += 1.6){ sol(x0 + .4, z, 1); sol(x1 - .4, z, 1); }
         // 正面の 絵（かべより 1.5m 手前）を 歩いて 通りぬけないよう、絵の 面にも あたりを つける（入口の すきまは 通れる：2026-12-24）
-        for(let k = 0; k < 15; k++){ sol(76.1 - k * 1.2, 12.9, .3); sol(81.1 + k * 1.2, 12.9, .3); } }
+        for(let k = 0; k < 32; k++){ sol(76.1 - k * .56, 12.9, .3); sol(81.1 + k * .56, 12.9, .3); } }   // 2026-12-31：間隔が 1.2m だと、画面の 更新が おそい 端末（1秒 30回 いか）で まっすぐ 歩くと 絵を 通りぬけた → .56m に つめた
     shift(MG, GO[0], GO[1]);
     // --- ゴースト（おばけ）---
     { const g = model("ghost"); sph(g.prims, 0, .5, 0, .65, "#f0f4ff", 1.15); cyl(g.prims, 0, -.9, 0, .65, .5, 1.3, "#f0f4ff", 9); for(const s of [-1, 1]) sph(g.prims, s * .24, .75, .55, .13, "#2a2a40"); sph(g.prims, 0, .35, .6, .12, "#2a2a40"); g.prims.forEach((p) => { p.y += 1.2; }); g.blend = true; g.tint = [1, 1, 1, .85]; }
@@ -439,6 +439,7 @@ export function buildWorld(){
         // ぶつかる ところ：通路の 両がわの かべ、北の 扉、桟橋と ドック
         for(let z = -7.3; z >= -15.9; z -= .55){ for(const sx of [-1, 1]){ sol(44 + sx * 1.75, z, .3); sol(44 + sx * 2.6, z, .7); } }
         for(let x = 42.6; x <= 45.4; x += .45) sol(x, -16.15, .28);
+        for(const sx of [-1, 1]) sol(44 + sx * 2.25, -15.8, .68);   // 2026-12-31：通路と 北の 扉の 角が あいていて、走って ななめに 押すと 16cm かべに 入れた（角を 1つの 大きい 丸で ふさぐ）
         solRect(38.4, -26, 49.6, -16.4, 1.2, .2);
     }
     // (3) ムーンホイールの ホーム（ゴンドラの ゆかと おなじ 高さ）
@@ -524,7 +525,7 @@ export function buildWorld(){
     { for(const [A, i0] of [[S, ENT0.S], [GLOW, ENT0.GL], [SH, ENT0.SH], [W, ENT0.W], [PR, ENT0.PR], [solids, ENT0.so]]) for(let i = i0; i < A.length; i++){ const q = A[i]; q.z = EZ(q.z); if(q.ry) q.ry = -q.ry; if(q.yaw !== undefined) q.yaw = Math.PI - q.yaw; } }   // 入園口まるごと（チケット・荷物検査・きんぞくたんち・ゲート・アーチ）を、みなみの 水路・のりばから きたの はし（乗り物の ない ところ）へ ひっくりかえして うつす（2026-12-19）
     if(has("lamp_garden")) for(const sx of [-1, 1]) for(const z of [36, 43, 52]){ const x = sx * 5.4; prop("lamp_garden", x, z, 1.7); sph(GLOW, x, 1.2, z, .4, "#ffe9a0"); }   // ゲートへ のびる 道の 低い 庭園灯
     if(has("trashcan")) for(const [x, z] of [[-21, 1.5], [21, 1.5], [-3.5, 20], [3.5, 20]]){ prop("trashcan", x, z, 1.4); shadow(x, z, .7); sol(x, z, .5); }
-    if(has("balloons")) for(const [x, z] of [[-6.5, -9.5], [6.5, -9.5], [-3.2, 29], [3.2, 29]]){ prop("balloons", x, z, 3.3); }
+    if(has("balloons")) for(const [x, z] of [[-6.5, -9.5], [6.5, -9.5], [-3.2, 29], [3.2, 29]]){ prop("balloons", x, z, 3.3); sol(x, z, .35); }   // 2026-12-31：中まで 歩けて 画面が 風船だけに なった → ひもの 所に 小さな 当たり（近づくと うすく なる：df-props.js）
     if(has("reeds")) for(let i = 0; i < 18; i++){ const a = (i + .5) / 18 * 6.283; const x = Math.cos(a) * 23.6, z = 79 + Math.sin(a) * 14; if(Math.sin(a) > .5 && Math.abs(x) < 9) continue; prop("reeds", x, z, 1.8 + hv(i + 80) * .5); }
     if(has("mushroom_big") && has("fern_glow")) for(let i = 0; i < 26; i++){ const x = -38 - hv(i * 3 + 700) * 54, z = 6 + hv(i * 3 + 701) * 34; if(Math.hypot(x + 65, z - 22) < 7 || (Math.abs(x + 40) < 6 && Math.abs(z - 22) < 7)) continue; if(i % 2) prop("mushroom_big", x, z, 1.3 + hv(i + 900) * 1.0); else prop("fern_glow", x, z, 1.5 + hv(i + 901) * .7); }
     if(has("grass_tuft_a") && has("flower_tall_a")) for(let i = 0; i < 70; i++){ const x = (hv(i * 3 + 300) - .5) * 220, z = (hv(i * 3 + 301) - .5) * 200; if(!free(x, z)) continue; const q = i % 5; if(q < 2) prop(q ? "grass_tuft_b" : "grass_tuft_a", x, z, 1.0 + hv(i + 600) * .6); else prop(["flower_tall_a", "flower_tall_b", "bush_round"][q - 2], x, z, q === 4 ? 1.8 : 1.5); }
@@ -670,7 +671,8 @@ export function buildWorld(){
     for(const [x, z, r] of [[109, 25, 5.3], [109.5, 42.5, 4.5], [109.5, 60.5, 4.5],   // 明示・危機一髪・職業選択：まんなか（正面と うしろ）
         [108.2, -24.5, 2.6], [105, -27.4, 1], [105, -32.6, 1], [100, -20.2, .9], [112.4, -13.7, .8]]) sol(x, z, r);   // AI学園：校舎の つなぎ目と 角
     // コスモ基地の 大きな 絵は、まんなかしか 当たりが なくて、両はしを 歩いて 通りぬけられた
-    { const q = PR.find((p) => p.img === "chara/cos_base_f"); if(q) for(const d of [-8.6, 8.6]) sol(q.x + Math.cos(q.yaw || 0) * d, q.z - Math.sin(q.yaw || 0) * d, 1.2); }
+    { const q = PR.find((p) => p.img === "chara/cos_base_f"); if(q) for(let d = 6.4; d <= 9.5; d += .6) for(const sd of [-d, d]) sol(q.x + Math.cos(q.yaw || 0) * sd, q.z - Math.sin(q.yaw || 0) * sd, .5); }   // 2026-12-31：両はしの 丸 1こずつでは、まん中の 大きな 丸との あいだを おして 通りぬけた → 小さな 丸を ならべる
+    sol(15, -17, .5);   // 2026-12-31：観覧車の 土台と 案内人の あいだの 細い すき間に はさまると、案内人の 顔が 画面いっぱいに なった → すき間を ふさぐ
     // インフォメーション：大きな 丸1つの 当たりが パレードの 山車の 通り道（広場の わ）に はみ出していて、
     //   うしろで 山車に はさまれると 1.6m ぱっと とんだ。前と 横の 広さは そのままに、うしろだけ 短くする（parade.js で 発見）
     { const i = solids.findIndex((s) => s.x === 0 && s.z === -12 && s.r === 4); if(i >= 0){ solids.splice(i, 1); sol(0, -11, 3); for(const sx of [-1.6, 1.6]) sol(sx, -11.6, 2.8); } }

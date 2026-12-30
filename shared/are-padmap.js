@@ -45,11 +45,23 @@
     // ---- パッドに かぶせる ----
     var panelOpen = false;
     var NONE = {pressed: false, touched: false, value: 0};
+    // 設定画面を とじた しゅんかんに おしていた ボタンは、はなすまで ゲームに 伝えない（2026-12-31：A で「とじる」と、おしたままの A が ゲームの「決定」に なっていた）
+    var held = {}, heldN = 0;
+    function holdPressed(){
+        var r = realGet();
+        for(var i = 0; i < r.length; i++){
+            var p = r[i]; if(!p) continue;
+            for(var j = 0; j < p.buttons.length; j++){ var k = p.index + ":" + j; if(p.buttons[j] && p.buttons[j].pressed && !held[k]){ held[k] = {pad: p.index, btn: j}; heldN++; } }
+        }
+    }
+    function releaseHeld(p){
+        for(var k in held){ var h = held[k]; if(h.pad !== p.index) continue; var b = p.buttons[h.btn]; if(!b || !b.pressed){ delete held[k]; heldN--; } }
+    }
     function wrap(p){
         if(!p) return p;
         var btns = [], n = Math.max(p.buttons.length, 17);
         for(var i = 0; i < n; i++){
-            var s = cfg.map[i] != null ? cfg.map[i] : i, b = panelOpen ? NONE : (p.buttons[s] || NONE);   // 設定画面を ひらいている あいだは ゲームには なにも 伝えない
+            var s = cfg.map[i] != null ? cfg.map[i] : i, b = panelOpen || held[p.index + ":" + s] ? NONE : (p.buttons[s] || NONE);   // 設定画面を ひらいている あいだは ゲームには なにも 伝えない
             btns[i] = {pressed: !!b.pressed, touched: !!b.touched || !!b.pressed, value: +b.value || 0};
         }
         var ax = Array.prototype.slice.call(p.axes || []);
@@ -60,7 +72,7 @@
     }
     navigator.getGamepads = function(){
         var raw = realGet(), out = [];
-        for(var i = 0; i < raw.length; i++) out[i] = isDefault() && !panelOpen ? raw[i] : wrap(raw[i]);
+        for(var i = 0; i < raw.length; i++){ if(heldN && raw[i]) releaseHeld(raw[i]); out[i] = isDefault() && !panelOpen && !heldN ? raw[i] : wrap(raw[i]); }
         return out;
     };
 
@@ -113,7 +125,7 @@
     function reset(){ cfg.map = ident(); cfg.swap = false; save(); status = "もとの 配置に もどしました。"; paint(); }
     function close(){
         panelOpen = false; cap = -1; wiz = -1; cancelAnimationFrame(raf);
-        if(box){ box.remove(); box = null; }
+        if(box){ holdPressed(); box.remove(); box = null; }
         window.removeEventListener("keydown", onKey, true);
     }
     function onKey(e){
@@ -159,8 +171,8 @@
         if(box) return;
         panelOpen = true; sel = ROWS.length; cap = -1; wiz = -1; status = ""; prev = {};
         var p0 = rawPad(); if(p0) for(var q = 0; q < p0.buttons.length; q++) prev[q] = !!p0.buttons[q].pressed;   // ひらいた しゅんかんに おしていた ボタンは むし
-        box = el("div", "position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#fff");
-        box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "ボタン設定");
+        box = el("div", "position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#fff");
+        box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "ボタン設定");   // z-index は 浮いている ボタン（ホームへ・📥・⚙・✉）より 手前（2026-12-31：行の 上に のって、押すと ホームへ 移る おそれ）
         var win = el("div", "background:#10162e;border:3px solid #ffd86b;border-radius:14px;padding:14px 16px;width:min(94vw,560px);max-height:94vh;overflow:auto");
         win.appendChild(el("div", "font-weight:bold;font-size:20px;color:#ffd86b;text-align:center", "🎮 ボタン設定（プロコン・ゲームパッド）"));
         win.appendChild(el("div", "font-size:12px;opacity:.88;margin:6px 0 8px;line-height:1.5", "「ゲームが 受けとる ボタン」を、じぶんが おしたい ボタンに かえられます。行を えらんで Enter（パッドは A）→ おしたい ボタンを おすと 入れかわります。この画面だけは、いつもの 配置（A＝決定・B＝もどる・十字＝えらぶ）で 操作します。マウスは いりません。"));
