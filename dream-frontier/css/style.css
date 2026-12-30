@@ -42,6 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;fon
 .stamps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .stamps li{border:2px dashed #b9b3d8;border-radius:12px;padding:8px 10px;background:#f4f1ff;opacity:.7}
 .stamps li.got{opacity:1;border:2px solid #e0a000;background:#fff7d8}
+.stamps li,.cert{color:#2b2350;text-shadow:none}   /* 明るい 下地の 箱は こい 文字に（くらい カードの うすい 文字色が そのまま 入り、名前や しょうめいしょの 文が 読めなかった：2026-12-30） */
 .stamps small{display:block;color:#5a5480;font-size:12px;margin-top:2px;line-height:1.4}
 .hint{color:#5a5480;font-size:13px;margin:10px 0 0}
 .mn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -279,6 +280,7 @@ body:has(#modal.on) #arePwaUpdBtn{opacity:0!important;pointer-events:none!import
 /* のりもの シーンを スキップ ボタン（2026-12-20） */
 /* 全部☑までは 時短チケットの スキップボタンを 出さない（2026-12-20） */
 body.dfSkipLock .xsk{display:none!important}
+.xbtn.xsk:empty{visibility:hidden}   /* 文字が まだ 入っていない 空の ボタンは 見せない（ムーンシップの 通路で、値段を 知らないまま おせて 10万円 へった：2026-12-30） */
 
 /* 画面の はばが せまい（380px いか）：「つぎの もくてき」の 右がわの よけいな すきま（メニューは 下の だんなので 要らない）を へらし、2ぎょうまでに おさめる（320px で 幅51px の たて ならびに つぶれ、「瞬間移動」「更新」に かさなっていた：2026-12-23）*/
 @media(max-width:380px){
