@@ -363,16 +363,17 @@
     b.onclick = open; document.body.appendChild(b);
     // ゲームの ボタン（⚙ 共通せってい・出す・パス など）の上に のらないよう、空いている角へ動かす。4つの角がぜんぶ ふさがっていたら かくす
     // （ふつうの ページでは、スクロールで ずらせる 本文には かまわず、画面に はりついた ボタンだけを よける）
-    var CORNERS = [["left", "bottom"], ["right", "bottom"], ["right", "top"], ["left", "top"]], cur = 0, timer = 0;
-    function put(c){ b.style.left = b.style.right = b.style.top = b.style.bottom = "auto"; b.style[c[0]] = "max(6px,env(safe-area-inset-" + c[0] + "))"; b.style[c[1]] = "max(6px,env(safe-area-inset-" + c[1] + "))"; }
+    var CORNERS = [["left", "bottom"], ["right", "bottom"], ["right", "top"], ["left", "top"], ["center", "bottom"]], cur = 0, timer = 0;   // さいごは 下の まんなか（4つの角が ぜんぶ ふさがっているとき）
+    function put(c){ b.style.left = b.style.right = b.style.top = b.style.bottom = "auto"; if(c[0] === "center") b.style.left = Math.max(0, (innerWidth - b.offsetWidth) / 2) + "px"; else b.style[c[0]] = "max(6px,env(safe-area-inset-" + c[0] + "))"; b.style[c[1]] = "max(6px,env(safe-area-inset-" + c[1] + "))"; }
     function pinned(e){ for(var n = e; n && n.nodeType === 1; n = n.parentElement){ var p = getComputedStyle(n).position; if(p === "fixed" || p === "sticky") return true; } return false; }
     function hits(){
       var r = b.getBoundingClientRect(), scrolls = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) > innerHeight + 24;
-      var list = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],#hud,#hudr');
+      // 2026-12-30：ゲームの 丸い そうさボタン（.tb）と 移動スティックも よける（よこ向きの スマホで「E」ボタンの 上に のっていた）。丸の ふちは 少しの 重なりなら よい
+      var list = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],#hud,#hudr,.tb,[data-fl-block]');
       for(var i = 0; i < list.length; i++){
         var e = list[i]; if(e === b || (panel && panel.contains(e))) continue;
-        var q = e.getBoundingClientRect();
-        if(q.width < 4 || q.height < 4 || q.left >= r.right - 2 || q.right <= r.left + 2 || q.top >= r.bottom - 2 || q.bottom <= r.top + 2) continue;
+        var q = e.getBoundingClientRect(), pad = e.classList.contains("tb") ? 8 : 2;
+        if(q.width < 4 || q.height < 4 || q.left >= r.right - pad || q.right <= r.left + pad || q.top >= r.bottom - pad || q.bottom <= r.top + pad) continue;
         var cs = getComputedStyle(e);
         if(cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
         if(cs.pointerEvents === "none" && !/^hud/.test(e.id)) continue;

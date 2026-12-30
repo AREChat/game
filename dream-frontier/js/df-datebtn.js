@@ -20,7 +20,10 @@ function build(){
     const st = document.createElement("style");
     st.textContent = "#dfDateBtn{position:fixed;left:6px;top:90px;z-index:6;font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #888;background:rgba(10,16,40,.7);color:#fff;cursor:pointer;font-family:inherit}" +
         "@media(max-width:300px){#dfDateBtn{font-size:11px;padding:5px 6px}}" +
-        "#dfDatePanel{position:fixed;left:6px;top:122px;z-index:7;display:none;flex-direction:column;gap:4px;padding:8px;border-radius:10px;border:1px solid #888;background:rgba(10,16,40,.92);color:#fff;font-size:13px;min-width:150px}" +
+        "#dfDatePanel{position:fixed;left:6px;top:122px;z-index:11;display:none;flex-direction:column;gap:4px;padding:8px;border-radius:10px;border:1px solid #888;background:rgba(10,16,40,.92);color:#fff;font-size:13px;min-width:150px}" +
+        "#dfDatePanel.open{display:flex}" +
+        // 2026-12-30：横向きの スマホ（高さ 390px など）では、8こ 並ぶ 下の 2〜4こが 画面の 外に 出て、まん中の 3こは 歩く スティックの 下に かくれて 押せなかった。背の 低い 画面は 2列に する（z-index は スティックの 10 より 前へ）。
+        "@media(max-height:520px){#dfDatePanel{margin-left:env(safe-area-inset-left,0px)}#dfDatePanel.open{display:grid;grid-template-columns:repeat(2,auto)}#dfDatePanel button{white-space:nowrap}}" +
         "#dfDatePanel button{font:inherit;text-align:left;padding:7px 10px;border-radius:8px;border:1px solid #556;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}#dfDatePanel button.on{border-color:#ffd86b;background:rgba(255,216,107,.22);font-weight:700}";
     document.head.appendChild(st);
     const b = document.createElement("button"); b.type = "button"; b.id = "dfDateBtn"; b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false"); b.setAttribute("data-fl-block", "1");
@@ -33,8 +36,8 @@ function build(){
         const cur = dfMode(null), nm = names();
         p.innerHTML = ""; nm.forEach((n, i) => { const x = document.createElement("button"); x.type = "button"; x.textContent = (i ? ["", "🌸 ", "🌻 ", "🍁 ", "🎄 ", "🎍 ", "⛄ ", "🔔 "][i] : "📅 ") + n + (i ? " " + REPD[i] : ""); x.setAttribute("role", "menuitemradio"); x.setAttribute("aria-checked", i === cur ? "true" : "false"); if(i === cur) x.className = "on"; x.addEventListener("click", (e) => { e.stopPropagation(); if(S() && S().setDfd) S().setDfd(i); paint(); close(); try{ if(window.__df && window.__df.ui && window.__df.ui.toast) window.__df.ui.toast("📅 " + label()); }catch(_e){} }); p.appendChild(x); });
     };
-    const close = () => { p.style.display = "none"; b.setAttribute("aria-expanded", "false"); };
-    b.addEventListener("click", (e) => { e.stopPropagation(); const show = p.style.display !== "flex"; paint(); p.style.display = show ? "flex" : "none"; b.setAttribute("aria-expanded", show ? "true" : "false"); });
+    const close = () => { p.classList.remove("open"); b.setAttribute("aria-expanded", "false"); };
+    b.addEventListener("click", (e) => { e.stopPropagation(); const show = !p.classList.contains("open"); paint(); p.classList.toggle("open", show); b.setAttribute("aria-expanded", show ? "true" : "false"); });
     document.addEventListener("click", (e) => { if(!p.contains(e.target) && e.target !== b) close(); });
     window.addEventListener("are-dfdate", paint); paint();
     setInterval(() => { b.textContent = "📅 " + label(); }, 60000);
