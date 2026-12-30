@@ -252,6 +252,7 @@ function tunnelAt(D, ex, y, ez, yaw, m, out, el){
 //  線路の 先に つなぎトンネルの 口を はじめから 置く。場所と 形は、このあと 出る「入る」トンネルの 1コマ目と 同じ なので そのまま つながる。
 //  アトラクション側の ファイルは かえない（かえると ☑が はずれる）。 eye＝止まった ときの 目の 高さ（レールから）
 const END_GATE = {safari: {course: safCourse, eye: 1.55}, yarisugi: {course: yarCourse, eye: 1.43}, worldjet: {}, aurora: {}};
+const END_LAP = 4;   // コースの 線路は 終点の 少し 手まえで 切れる（約2.5m）ので、ゆかを 手まえから かさねて すきまを なくす
 const END_FAR = 400;   // これより 手まえから 置く（遠い ときは もやの 中で 見えない）
 const endMemo = new WeakMap();
 function anchorOn(key, path, s, eye){
@@ -267,7 +268,7 @@ function endGate(g, D){
     if(!(q.s - now <= END_FAR)) return;
     const going = g.tb && g.tb.k === "in", gap = going ? Math.max(0, BR_IN.d0 - BR_IN.v * (g.t - g.tb.t0)) : BR_IN.d0;   // トンネルが 近づいて きたら、手まえの ゆかは 口の 手まえ まで
     const fx = Math.sin(q.yaw), fz = Math.cos(q.yaw);
-    for(let z = 0; z < gap - .01; z += BR_SEG){ const len = Math.min(BR_SEG, gap - z); D.push({m: "stn_apron", x: q.x + fx * (z + len / 2), y: q.y, z: q.z + fz * (z + len / 2), yaw: q.yaw, sx: 1, sy: 1, sz: len / BR_SEG}); }
+    for(let z = E.course ? -END_LAP : 0; z < gap - .01; z += BR_SEG){ const len = Math.min(BR_SEG, gap - z); D.push({m: "stn_apron", x: q.x + fx * (z + len / 2), y: q.y, z: q.z + fz * (z + len / 2), yaw: q.yaw, sx: 1, sy: 1, sz: len / BR_SEG}); }
     if(!going) tunnelAt(D, q.x, q.y, q.z, q.yaw, BR_IN.d0, false, 0);
 }
 export function bridgeDyn(g, D){
