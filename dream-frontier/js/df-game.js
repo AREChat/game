@@ -161,6 +161,7 @@ export class Game{
         if(this.mode !== "walk" || this.ui.busy()){ this.ui.toast("いまは とべないよ（のりものを おりて、おはなしを おえてから）"); return false; }
         const a = byId(id); if(!a) return false;
         const p = this.standOf(a); this.x = p[0]; this.z = p[1]; this.yaw = this.entranceYaw(a); this.pitch = 0; this.bob = 0;
+        this._xb = null; this.tb = null;   // 2026-12-30：降りた直後の「出口小屋を 自動で 歩いて 出る」途中で とぶと、とんだ先でも 勝手に 歩き続けた（最大 約18m）。自動の 歩きと 小屋は ここで かたづける
         // 入口が たてもの・のりものの かべに すこし かさなる ところは、そとへ おしだす
         for(let k = 0; k < 2; k++) for(const s of this.world.solids){ const ex = this.x - s.x, ez = this.z - s.z, d = Math.hypot(ex, ez), m = s.r + .5; if(d < m && d > .0001){ this.x = s.x + ex / d * m; this.z = s.z + ez / d * m; } }
         this.auto.tgt = null; this.auto.wait = Math.max(this.auto.wait, 1.2); this._tp = id;   // 瞬間移動の すぐあとに オートを おしたら、この アトラクションに のる
@@ -283,8 +284,9 @@ export class Game{
     }
 
     // パレードの 山車（5だい・ながさ5.4×はば3）は、ひろばの わ（はんけい17）を ぐるっと まわる。たっている ひとの 体を とおりぬけて カメラが 山車の なかに はいらない ように、山車の かたちの そとへ おしだす（2026-12-19）
-    paradePush(k){
+    paradePush(k, dt){
         const HU = 3.2, HV = 2.0;   // 山車の はんぶん（ながさ 2.7・はば 1.5）＋ プレイヤーの はんけい .38 ＋ すこし よゆう
+        const x0 = this.x, z0 = this.z;
         for(let i = 0; i < 5; i++){
             const a = -(k * 1.5 / 17) - i * (TAU / 5), fx = Math.cos(a) * 17, fz = Math.sin(a) * 17, tx = Math.sin(a), tz = -Math.cos(a), nx = Math.cos(a), nz = Math.sin(a);
             const rx = this.x - fx, rz = this.z - fz, u = rx * tx + rz * tz, v = rx * nx + rz * nz;
@@ -293,7 +295,14 @@ export class Game{
                 if(dv <= du){ const d = v < 0 ? -dv : dv; this.x += nx * d; this.z += nz * d; } else { const d = u < 0 ? -du : du; this.x += tx * d; this.z += tz * d; }
             }
         }
+        // 2026-12-30：1コマで 動かす 量に 上限。はじまる しゅんかんに 通り道に いると、山車が 体の 上に 出て 1コマで 最大 約2m はじかれた（ぱっと 移る）。
+        //  はじめの 1.5秒は ゆっくりめ（秒速6m）、そのあとは 走りこんでも もぐらない 速さ（秒速12m）で、するっと 外へ 出す。
+        const ex = this.x - x0, ez = this.z - z0, el = Math.hypot(ex, ez), lim = (k < 1.5 ? 6 : 12) * (dt || 1 / 60);
+        if(el > lim){ this.x = x0 + ex / el * lim; this.z = z0 + ez / el * lim; }
     }
+
+    // 2026-12-30：はじまる しゅんかんに 通り道に いると、外へ 出る 約0.2秒の あいだ 山車の 内がわ（灰色の 面）が 画面いっぱいに 見えた。体が かさなっている 間は、その 山車の 形を 描かない。
+    insideFloat(a){ const rx = this.x - Math.cos(a) * 17, rz = this.z - Math.sin(a) * 17; return Math.abs(rx * Math.sin(a) - rz * Math.cos(a)) < 2.9 && Math.abs(rx * Math.cos(a) + rz * Math.sin(a)) < 1.7; }
 
     // ---- 近くの もの ----
     scan(){
@@ -531,7 +540,7 @@ export class Game{
             }
             // パレードを 見る
             const ps = this.paradeState();
-            if(ps.on) this.paradePush(ps.k);   // 山車（だし）が ひとの からだを とおりぬけない
+            if(ps.on) this.paradePush(ps.k, dt);   // 山車（だし）が ひとの からだを とおりぬけない
             this.watch = 0;   // パレードは スタンプに かぞえない
             wvTick(this); if(ps.on && !this._pshow){ this._pshow = true; this.ui.toast("🎉 ドリーム・パレードが はじまったよ！ 広場に あつまれ！"); this.sfx("fan"); } if(!ps.on) this._pshow = false;
             if(this.t - (this._sv || 0) > 10){ this._sv = this.t; this.save(); }
@@ -722,7 +731,7 @@ export class Game{
         else { const a = byId("ghost"); for(let i = 0; i < 2; i++){ const gx = 79 + GO[0] + Math.sin(T * .5 + i * 3) * 6, gz = 28 + GO[1] + Math.cos(T * .4 + i * 2) * 6; DS.push({x: gx, z: gz, r: 1.05}); D.push({m: "ghost", x: gx, y: 1.6 + Math.sin(T + i) * .4, z: gz, yaw: T + i}); } }
         // （2026-12-20：パークの みちの そばに いた かざりの どうぶつ（キリン・ゾウ・ふわふわ・ライオン）は、じゃまなので なくした）
         // パレード
-        { const ps = this.paradeState(); if(ps.on){ for(let i = 0; i < 5; i++){ const a = -(ps.k * 1.5 / 17) - i * (TAU / 5); D.push({m: "float" + i, x: Math.cos(a) * 17, y: 0 + Math.sin(T * 3 + i) * .03, z: Math.sin(a) * 17, yaw: Math.atan2(Math.sin(a) * 1, -Math.cos(a)) + Math.PI / 2 * 0 + Math.PI}); for(let k = 0; k < 4; k++){ const aa = a + (k - 1.5) * .06; D.push({s: "star", x: Math.cos(aa) * 17, y: 3 + Math.sin(T * 4 + k + i) * 1.2 + k * .5, z: Math.sin(aa) * 17, w: .8, h: .8, c: [1, .9, .5], a: .9}); } } } }
+        { const ps = this.paradeState(); if(ps.on){ for(let i = 0; i < 5; i++){ const a = -(ps.k * 1.5 / 17) - i * (TAU / 5); if(!(this.mode === "walk" && this.insideFloat(a))) D.push({m: "float" + i, x: Math.cos(a) * 17, y: 0 + Math.sin(T * 3 + i) * .03, z: Math.sin(a) * 17, yaw: Math.atan2(Math.sin(a) * 1, -Math.cos(a)) + Math.PI / 2 * 0 + Math.PI}); for(let k = 0; k < 4; k++){ const aa = a + (k - 1.5) * .06; D.push({s: "star", x: Math.cos(aa) * 17, y: 3 + Math.sin(T * 4 + k + i) * 1.2 + k * .5, z: Math.sin(aa) * 17, w: .8, h: .8, c: [1, .9, .5], a: .9}); } } } }
         // ふんすいの スパークル
         for(let i = 0; i < 10; i++){ const u = (T * .8 + i / 10) % 1; D.push({s: "glow", x: Math.cos(i * 2.4) * u * 2.4, y: 1 + Math.sin(u * 3.14) * 3.4, z: Math.sin(i * 2.4) * u * 2.4, w: .5, h: .5, c: [.6, .85, 1], a: .8}); }
         for(const f of this.fx){ const k = f.t / 2.5; const letters = [["A", -1.4], ["R", 0], ["E", 1.4]]; for(let i = 0; i < 6; i++) D.push({s: "star", x: Math.cos(i + f.t * 3) * (.4 + k * 2), y: 1.5 + k * 4, z: Math.sin(i + f.t * 3) * (.4 + k * 2), w: .5, h: .5, c: [1, .9, .4], a: 1 - k}); }

@@ -98,15 +98,17 @@
         t2: function(s){ s.left = "max(6px,env(safe-area-inset-left))"; s.top = "calc(max(6px,env(safe-area-inset-top)) + 42px)"; },
         b2: function(s){ s.left = "max(6px,env(safe-area-inset-left))"; s.bottom = "calc(max(6px,env(safe-area-inset-bottom)) + 42px)"; },
         lm: function(s){ s.left = "max(6px,env(safe-area-inset-left))"; s.top = "50%"; s.transform = "translateY(-50%)"; },
-        rm: function(s){ s.right = "max(6px,env(safe-area-inset-right))"; s.top = "50%"; s.transform = "translateY(-50%)"; }
+        rm: function(s){ s.right = "max(6px,env(safe-area-inset-right))"; s.top = "50%"; s.transform = "translateY(-50%)"; },
+        bh: function(s){ s.left = "calc(max(6px,env(safe-area-inset-left)) + 104px)"; s.bottom = "max(6px,env(safe-area-inset-bottom))"; },   // 「ホームへ」の 右どなり（2026-12-30）
+        bh2: function(s){ s.left = "calc(max(6px,env(safe-area-inset-left)) + 144px)"; s.bottom = "max(6px,env(safe-area-inset-bottom))"; }
     };
     // 動かして よい ボタン（上から 大事な じゅん）と、ほしい 場所の じゅん
     var FLOATERS = [
         {id: "areDock", slots: ["tl", "bl", "tc", "bc", "t2", "b2", "tr", "br", "lm", "rm"]},
         {id: "areGameBackBtn", slots: ["tl", "bl", "t2", "b2", "tc", "bc", "tr", "br", "lm", "rm"]},
-        {id: "areNetBadge", slots: ["tr", "tc", "br", "bc", "tl", "bl", "rm", "lm", "t2", "b2"]},
+        {id: "areNetBadge", slots: ["tr", "tc", "br", "bc", "tl", "bl", "rm", "lm", "t2", "b2", "bh2"]},
         {id: "arefp-btn", slots: ["br", "bl", "tr", "bc", "tl", "rm", "lm", "tc", "b2", "t2"]},
-        {id: "areGear", slots: ["bl", "br", "tl", "bc", "tr", "lm", "rm", "tc", "b2", "t2"]},
+        {id: "areGear", slots: ["bl", "br", "tl", "bc", "tr", "lm", "rm", "tc", "b2", "t2", "bh"]},   // bh：とても 小さい よこ画面で「ホームへ」の 下に かくれないように
         // 学習サイトへの ちいさな リンク：いちばん あとまわし。どこにも 入らない ときは かくす（ゲームの ボタンの じゃまを しない）
         {id: "areStudyLink", slots: ["br", "bl", "bc", "tr", "tl", "tc"], hide: true}
     ];

@@ -1,6 +1,6 @@
 // node tools/autotest/parade.js : パレードの 最中の こわれ方を 調べる
 //   ① 通り道の まわりに 立ちっぱなし（180秒）② 通り道で でたらめに 歩く ③ 自動モードで 広場を 通る
-//   見る所：1コマで 大きく とぶ（0.6m より上。はじめの 2コマは 立ち位置あわせ なので 数えない）／建物などの 当たりの 中に 入る／池に 入る／はしの外／山車と かさなる／自動が 立ち往生
+//   見る所：1コマで 大きく とぶ（0.9m より上。はじめの 2コマは 立ち位置あわせ なので 数えない）。over は 山車と かさなった コマ数：2026-12-30 から はじまりの 約0.3秒は 少しずつ 押し出すので 0 には ならない（形は 描かない）／建物などの 当たりの 中に 入る／池に 入る／はしの外／山車と かさなる／自動が 立ち往生
 //   ENV: PORT（8098）
 const {chromium} = require('playwright');
 const PORT = process.env.PORT || 8098;
@@ -45,7 +45,7 @@ const PORT = process.env.PORT || 8098;
       const dx = C[0] - A[0], dz = C[1] - A[1], L2 = dx * dx + dz * dz; if(!L2) continue; const t = Math.max(0, Math.min(1, -(A[0] * dx + A[1] * dz) / L2)); if(Math.hypot(A[0] + dx * t, A[1] + dz * t) < 12 && Math.sqrt(L2) > 60) far.push([a, c]); }
     for(let n = 0; n < Math.min(60, far.length); n++){
       const [a, c] = far[Math.floor(n * far.length / Math.min(60, far.length))]; const A = g.standOf(a); g.x = A[0]; g.z = A[1]; g.mode = 'walk'; g.ride = null;
-      g.setAuto(false); g.setAuto(true); g.auto.wait = 0; g.auto.tgt = c; g.auto.route = null; g.auto.stuck = 0; g.auto.redo = 0;
+      g.setAuto(false); g.setAuto(true); g.auto.wait = 0; g.auto.tgt = c; g.auto.route = g.autoRoute(c); g.auto.ri = 0; g.auto.walkT = 0; g.auto.lastChk = 0; g.auto.lastPos = [g.x, g.z]; g.auto.side = 0; g.auto.stuck = 0; g.auto.redo = 0;   // 本物と おなじく 道すじを 作ってから（道すじ なしだと 壁へ まっすぐ 歩く）
       const C = g.standOf(c); let ok = false, still = 0, ms = 0, k0 = (n * 17) % 120; auto.n++;
       for(let f = 0; f < 20 * 150; f++){ const k = (k0 + f * .05) % 180; g._paradeSec = T0 + k; const px = g.x, pz = g.z; g.update(.05, inp); if(ui.dlg) ui.advance(); if(ui.modal) ui.close();
         const d = Math.hypot(g.x - px, g.z - pz); if(d < .02) still += .05; else still = 0; ms = Math.max(ms, still);
