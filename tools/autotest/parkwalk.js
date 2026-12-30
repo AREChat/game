@@ -1,6 +1,7 @@
 // node tools/autotest/parkwalk.js : 公園を「実際の歩きの処理（game.move）」で 歩ける所 ぜんぶ まわって、
 //   ① 体の高さで 物の中に 入れてしまう所（すり抜け） ② 入ると 出られない所 ③ 世界の はしから 出る所 を 調べる。
 //   ENV: PORT（8098） STEP（ます目の 大きさ m・0.5） OUT（/tmp/parkwalk） DFD（季節 1〜7） DEPTH（物に 何m 入ったら 数えるか・0.1） TOP（出す数）
+//        DYN=1 で、動かない 置き物（季節の 飾りなど の 模型）も 調べる
 const {chromium} = require('playwright'); const fs = require('fs');
 const PORT = process.env.PORT || 8098, STEP = +(process.env.STEP || .5), OUT = process.env.OUT || '/tmp/parkwalk', DEPTH = +(process.env.DEPTH || .1), TOP = +(process.env.TOP || 40);
 (async () => {
@@ -12,7 +13,7 @@ const PORT = process.env.PORT || 8098, STEP = +(process.env.STEP || .5), OUT = p
   await p.evaluate(() => document.getElementById('startBtn').click());
   await p.waitForFunction(() => { const l = document.getElementById('loading'); return !l || l.classList.contains('off'); }, null, {timeout: 60000}).catch(() => {});
   await p.waitForTimeout(2500);
-  const out = await p.evaluate(([STEP, DEPTH, DFD]) => {
+  const out = await p.evaluate(([STEP, DEPTH, DFD, DYN]) => {
     const g = window.__df.game, ui = window.__df.ui, W = window.__df.world, B = window.__df.B;
     if(DFD) g._dfd = DFD; g.sv.entered = true; g.entry = null; g.setAuto(false); for(let k = 0; k < 40 && ui.dlg; k++) ui.advance();
     g.mode = 'walk'; g.ride = null; window.__df.syncStage(); g.dyn(0);
@@ -57,12 +58,17 @@ const PORT = process.env.PORT || 8098, STEP = +(process.env.STEP || .5), OUT = p
     let np = 0;
     for(const l of W.layers){ if(/glow|cloud|water/i.test(l.id) || !vis[l.id]) continue; const off = vis[l.id];
       l.prims.forEach((pr, i) => { if(pr.t !== 'b' && pr.t !== 'c' && pr.t !== 's') return; const s = size(pr); add((pr.x || 0) + off[0], (pr.z || 0) + off[1], s, {pr, off, id: l.id, i}); np++; }); }
+    // 動かない 置き物（g.dyn の うち、時間が たっても 同じ 場所の 模型）
+    let nd = 0; if(DYN){ const D1 = g.dyn(0).filter((d) => d.m), D2 = g.dyn(7.7).filter((d) => d.m);
+      const still = D1.filter((d) => D2.some((e) => e.m === d.m && Math.abs(e.x - d.x) < .02 && Math.abs(e.z - d.z) < .02));
+      for(const d of still){ const M = W.models[d.m]; if(!M || M.add || M.blend) continue; const sx = d.sx || 1, sy = d.sy || 1, sz = d.sz || 1;
+        M.prims.forEach((pr, i) => { if(pr.t !== 'b' && pr.t !== 'c' && pr.t !== 's') return; const s = size(pr) * Math.max(sx, sz); add(d.x, d.z, s + Math.hypot(pr.x || 0, pr.z || 0) * Math.max(sx, sz), {pr, off: [0, 0], id: 'dyn:' + d.m, i, dyn: {d, sx, sy, sz}}); nd++; }); } }
     const hits = {}, phits = {}; const PR = W.props || [];
     const PH = new Map(); PR.forEach((pr, i) => { const k = Math.floor(pr.x / CS) + ',' + Math.floor(pr.z / CS); let a = PH.get(k); if(!a) PH.set(k, a = []); a.push([pr, i]); });
     for(const k of q){
       const x = PX[k], z = PZ[k];
       for(const it of H.get(Math.floor(x / CS) + ',' + Math.floor(z / CS)) || []){
-        const pr = it.pr; let best = 9, by = 0; for(const y of [.55, 1.0, 1.5]){ const d = dist(pr, x - it.off[0], y, z - it.off[1]); if(d < best){ best = d; by = y; } }
+        const pr = it.pr; let best = 9, by = 0; for(const y of [.55, 1.0, 1.5]){ let d; if(it.dyn){ const q = it.dyn; const [lx, ly, lz] = inv(x, y, z, {x: q.d.x, y: q.d.y || 0, z: q.d.z, ry: q.d.yaw || 0, rx: q.d.rx || 0}); d = dist(pr, lx / q.sx, ly / q.sy, lz / q.sz) * Math.min(q.sx, q.sy, q.sz); } else d = dist(pr, x - it.off[0], y, z - it.off[1]); if(d < best){ best = d; by = y; } }
         if(best < -DEPTH){ const id = it.id + '#' + it.i; const h = hits[id] || (hits[id] = {id, d: 0, n: 0, desc: pr.t + ' ' + (pr.t === 'b' ? [pr.w, pr.h, pr.d].map((v) => +v.toFixed(2)).join('x') : pr.t === 'c' ? 'r' + (+pr.rt).toFixed(2) + '/' + (+(pr.rb === undefined ? pr.rt : pr.rb)).toFixed(2) + ' h' + (+pr.h).toFixed(2) : 'r' + (+pr.r).toFixed(2)) + ' ' + pr.c + ' @' + [pr.x, pr.y, pr.z].map((v) => +(v || 0).toFixed(1)).join(',')}); h.n++; if(best < h.d){ h.d = best; h.at = [+x.toFixed(2), +z.toFixed(2)]; h.y = by; } }
       }
       const ci = Math.floor(x / CS), cj = Math.floor(z / CS);
@@ -78,11 +84,11 @@ const PORT = process.env.PORT || 8098, STEP = +(process.env.STEP || .5), OUT = p
     cx.fillStyle = '#f33'; for(const h of Object.values(hits)) if(h.at) cx.fillRect(Math.round((h.at[0] - x0) / STEP) - 1, Math.round((h.at[1] - z0) / STEP) - 1, 3, 3);
     cx.fillStyle = '#fd0'; for(const h of Object.values(phits)) if(h.at) cx.fillRect(Math.round((h.at[0] - x0) / STEP) - 1, Math.round((h.at[1] - z0) / STEP) - 1, 3, 3);
     cx.fillStyle = '#f0f'; for(const [x, z] of trap) cx.fillRect(Math.round((x - x0) / STEP), Math.round((z - z0) / STEP), 2, 2);
-    return {start, cells: q.length, nprims: np, nsolids: W.solids.length, secs: +((performance.now() - t0) / 1000).toFixed(1), trap: trap.length, trapS: trap.slice(0, 20), outside: outside.length, outsideS: outside.slice(0, 20), hits: Object.values(hits).sort((a, b) => b.n - a.n), phits: Object.values(phits).sort((a, b) => b.n - a.n), map: cv.toDataURL('image/png')};
-  }, [STEP, DEPTH, +(process.env.DFD || 0)]);
+    return {start, cells: q.length, ndyn: nd, nprims: np, nsolids: W.solids.length, secs: +((performance.now() - t0) / 1000).toFixed(1), trap: trap.length, trapS: trap.slice(0, 20), outside: outside.length, outsideS: outside.slice(0, 20), hits: Object.values(hits).sort((a, b) => b.n - a.n), phits: Object.values(phits).sort((a, b) => b.n - a.n), map: cv.toDataURL('image/png')};
+  }, [STEP, DEPTH, +(process.env.DFD || 0), !!process.env.DYN]);
   fs.writeFileSync(`${OUT}/map.png`, Buffer.from(out.map.split(',')[1], 'base64')); delete out.map;
   fs.writeFileSync(`${OUT}/parkwalk.json`, JSON.stringify(out));
-  console.log(`歩けるます ${out.cells}（物 ${out.nprims}・当たり ${out.nsolids}・${out.secs}秒）  出られない所 ${out.trap}  はしの外 ${out.outside}  すり抜け（立体）${out.hits.length}  すり抜け（絵）${out.phits.length}`);
+  console.log(`歩けるます ${out.cells}（物 ${out.nprims}・置き物の部品 ${out.ndyn}・当たり ${out.nsolids}・${out.secs}秒）  出られない所 ${out.trap}  はしの外 ${out.outside}  すり抜け（立体）${out.hits.length}  すり抜け（絵）${out.phits.length}`);
   if(out.trap) console.log('出られない', JSON.stringify(out.trapS)); if(out.outside) console.log('はしの外', JSON.stringify(out.outsideS));
   for(const h of out.hits.slice(0, TOP)) console.log(` S n=${h.n} d=${h.d.toFixed(2)} y=${h.y} at=${h.at} ${h.id} ${h.desc}`);
   for(const h of out.phits.slice(0, TOP)) console.log(` P n=${h.n} d=${h.d} at=${h.at} ${h.img} w=${h.w} h=${h.h} @${h.x},${h.z}`);
