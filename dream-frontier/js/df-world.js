@@ -664,6 +664,16 @@ export function buildWorld(){
             if(gap(-5.6, 1, 1.9) >= .2 && gap(1, 4.5, 1.5) >= .1) continue;
             PR.splice(i, 1);
             for(const A of [solids, SH]) for(let k = A.length - 1; k >= 0; k--){ const o = A[k]; if((o.r === undefined || o.r <= 2) && Math.abs(o.x - pr.x) < .01 && Math.abs(o.z - pr.z) < .01) A.splice(k, 1); } } }
+    // 2026-12-30：大きな 建物の 当たりは 丸を ならべた形なので、すき間（くぼみ）から 中へ 歩いて 入れた所が あった
+    //   （「明示」の 正面は 0.8m、危機一髪・職業選択・AI学園も 少し。公園の 歩きを 全部 調べる parkwalk.js で 発見）。
+    //   まわりの 飾りや 木の 置き場所が 変わらないように、いちばん 最後に 足す。
+    for(const [x, z, r] of [[109, 25, 5.3], [109.5, 42.5, 4.5], [109.5, 60.5, 4.5],   // 明示・危機一髪・職業選択：まんなか（正面と うしろ）
+        [108.2, -24.5, 2.6], [105, -27.4, 1], [105, -32.6, 1], [100, -20.2, .9], [112.4, -13.7, .8]]) sol(x, z, r);   // AI学園：校舎の つなぎ目と 角
+    // コスモ基地の 大きな 絵は、まんなかしか 当たりが なくて、両はしを 歩いて 通りぬけられた
+    { const q = PR.find((p) => p.img === "chara/cos_base_f"); if(q) for(const d of [-8.6, 8.6]) sol(q.x + Math.cos(q.yaw || 0) * d, q.z - Math.sin(q.yaw || 0) * d, 1.2); }
+    // インフォメーション：大きな 丸1つの 当たりが パレードの 山車の 通り道（広場の わ）に はみ出していて、
+    //   うしろで 山車に はさまれると 1.6m ぱっと とんだ。前と 横の 広さは そのままに、うしろだけ 短くする（parade.js で 発見）
+    { const i = solids.findIndex((s) => s.x === 0 && s.z === -12 && s.r === 4); if(i >= 0){ solids.splice(i, 1); sol(0, -11, 3); for(const sx of [-1.6, 1.6]) sol(sx, -11.6, 2.8); } }
     return {layers, models, solids, guides, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};
