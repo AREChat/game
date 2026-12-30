@@ -674,6 +674,8 @@ export function buildWorld(){
     // インフォメーション：大きな 丸1つの 当たりが パレードの 山車の 通り道（広場の わ）に はみ出していて、
     //   うしろで 山車に はさまれると 1.6m ぱっと とんだ。前と 横の 広さは そのままに、うしろだけ 短くする（parade.js で 発見）
     { const i = solids.findIndex((s) => s.x === 0 && s.z === -12 && s.r === 4); if(i >= 0){ solids.splice(i, 1); sol(0, -11, 3); for(const sx of [-1.6, 1.6]) sol(sx, -11.6, 2.8); } }
+    // おかしの 近くの うかぶ のりもの（かざり。df-game.js の blastercar）：東の はしの 角に 体が 0.2m 入れた（parkwalk.js DYN=1 で 発見）
+    for(const z of [67.35, 68.65]) sol(-42.2, z, .5);
     return {layers, models, solids, guides, props: PR, bounds: {x0: -115, x1: 115, z0: -126, z1: 108}};
 }
 export {makePath};
