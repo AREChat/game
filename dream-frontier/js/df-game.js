@@ -126,7 +126,10 @@ export class Game{
         if(!hit && !this.ride.skipReq){ this.ride.skipReq = true; hit = true; }
         return hit;
     }
-    useTicket(can){ const r = this._useTicket(can); if(r && this._wk) this._wk.skip = true; return r; }
+    useTicket(can){ const r = this._useTicket(can); if(r && this._wk) this._wk.skip = true; if(r && !this._free) this.ticketPaid(); return r; }
+    // 買った あとは、出ている 時短ボタンの ねだんを「無料」に する（2026-12-30：「🎫10万円」の ままで、また とられそうに 見えた）。
+    //  アトラクション側の ファイルを かえると その ☑が はずれるので、ここ 1か所で 書きかえる
+    ticketPaid(){ const R = this.ride; if(R && R.tk !== undefined){ R.tk = "無料"; if(R.h && R.h.skip) R.h.skip._lb = null; } try{ for(const e of document.querySelectorAll(".xsk")) if(e.textContent) e.textContent = e.textContent.replace(/🎫[^）]*）/, "🎫無料）"); }catch(_e){} }
     _useTicket(can){
         // can：「いま ほんとうに とばせるか」を かえす 関数。とばせない ときは おかねを へらさない（ゴールの ちょくぜんなど）
         if(typeof can === "function" && !can()){ this.ui.toast("ここは もう とばせないよ（お金は へらないよ）", 1800); return false; }
