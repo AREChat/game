@@ -573,6 +573,7 @@ export class Game{
             { const S = this.world.solids, r = .38; if(S.length > 64){ for(let k = 0; k < 2; k++) for(let i = 64; i < S.length; i++){ const s = S[i], ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } } }
             { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
             { const f = lakeFix(this.x, this.z, x, z); x = f[0]; z = f[1]; }
+            { const b = this.world.bounds; x = clamp(x, b.x0, b.x1); z = clamp(z, b.z0, b.z1); }   // 押し出された あとも 公園の はしを こえない（南の はしで 10cm こえられた：2026-12-31）
             this.x = x; this.z = z;
             return;
         }

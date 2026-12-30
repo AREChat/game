@@ -15,6 +15,11 @@ import {stationSeason, stationYear, seasonModels, seasonStatic, seasonDyn} from 
 import {sample} from "./df-coaster.js";
 import {course as safCourse} from "./df-x-safari-art.js";
 import {course as yarCourse} from "./df-x-yarisugi-art.js";
+import {P as mjPlan} from "./df-x-meiji-plan.js";
+import {P as kkPlan} from "./df-x-kiki-plan.js";
+import {P as skPlan} from "./df-x-shoku-plan.js";
+import {P as dbPlan} from "./df-x-devil-plan.js";
+import {plan as agPlan} from "./df-x-aigaku-plan.js";
 
 const sn = Math.sin, cs = Math.cos, PI = Math.PI;
 export const STN_IDS = ["wheel", "sky", "mine", "ship", "worldjet", "sweets", "aurora", "loop", "safari", "splash", "cosmo", "yarisugi", "drop", "ghost", "aigaku", "meiji", "kiki", "shoku", "devil"];
@@ -251,7 +256,13 @@ function tunnelAt(D, ex, y, ez, yaw, m, out, el){
 //  （サファリ・やりすぎ・ジェット・オーロラ。 つづきの エリアや 新しい 幕を 足したあと、線路の 先が 空いた ままに なっていた）。
 //  線路の 先に つなぎトンネルの 口を はじめから 置く。場所と 形は、このあと 出る「入る」トンネルの 1コマ目と 同じ なので そのまま つながる。
 //  アトラクション側の ファイルは かえない（かえると ☑が はずれる）。 eye＝止まった ときの 目の 高さ（レールから）
-const END_GATE = {safari: {course: safCourse, eye: 1.55}, yarisugi: {course: yarCourse, eye: 1.43}, worldjet: {}, aurora: {}};
+// 2026-12-31（朝の回）：ものがたり型の 5本も 同じ。さいごの おまけ場面の おわりで 前が 地面と 空だけに なり、到着の 口が きゅうに 出ていた。
+//  止まる 場所（T の ときの 道のり）の 先に、さいごの 場面（reveal）の はじめから 口を 置く。
+const storyEnd = (get) => { let C = null; return () => { if(!C){ const P = get(); C = {path: P.path, total: P.sAt(P.T)}; } return C; }; };
+const story = (get) => ({course: storyEnd(get), eye: 1.55, zone: "reveal"});
+const END_GATE = {safari: {course: safCourse, eye: 1.55}, yarisugi: {course: yarCourse, eye: 1.43}, worldjet: {}, aurora: {},
+    meiji: story(() => mjPlan.plan()), kiki: story(() => kkPlan.plan()), shoku: story(() => skPlan.plan()), devil: story(() => dbPlan.plan()), aigaku: story(agPlan)};
+const END_RISE = 2.4;   // ものがたり型の 到着の 口が せり上がる 秒
 const END_LAP = 4;   // コースの 線路は 終点の 少し 手まえで 切れる（約2.5m）ので、ゆかを 手まえから かさねて すきまを なくす
 const END_FAR = 400;   // これより 手まえから 置く（遠い ときは もやの 中で 見えない）
 const endMemo = new WeakMap();
@@ -262,14 +273,18 @@ function anchorOn(key, path, s, eye){
 }
 function endGate(g, D){
     const R = g.ride, a = R.a, E = END_GATE[a.id]; if(!E || a.kind === "queue" || a.stn || a._ext) return;
+    if(E.zone && !(R.zone && R.zone.id === E.zone)) return;
     let q, now;
-    if(E.course){ const C = E.course(); q = anchorOn(C, C.path, Math.ceil(C.total), E.eye); now = R.s; }
+    if(E.course){ const C = E.course(); q = anchorOn(C, C.path, E.zone ? C.total : Math.ceil(C.total), E.eye); now = R.s; }
     else{ if(!R.D || !R.S || !a.acts || R.ai < a.acts.length - 1) return; q = endMemo.get(R.D) || anchorOn(R.D, R.D.path, sample(R.D.tb, R.D.tb.dur).s, a.eye === undefined ? 1.1 : a.eye); now = R.S.s; }   // 最後の 幕だけ（乗り終わると ai は 1つ 先に すすむ）
     if(!(q.s - now <= END_FAR)) return;
     const going = g.tb && g.tb.k === "in", gap = going ? Math.max(0, BR_IN.d0 - BR_IN.v * (g.t - g.tb.t0)) : BR_IN.d0;   // トンネルが 近づいて きたら、手まえの ゆかは 口の 手まえ まで
-    const fx = Math.sin(q.yaw), fz = Math.cos(q.yaw);
-    for(let z = E.course ? -END_LAP : 0; z < gap - .01; z += BR_SEG){ const len = Math.min(BR_SEG, gap - z); D.push({m: "stn_apron", x: q.x + fx * (z + len / 2), y: q.y, z: q.z + fz * (z + len / 2), yaw: q.yaw, sx: 1, sy: 1, sz: len / BR_SEG}); }
+    const fx = Math.sin(q.yaw), fz = Math.cos(q.yaw), n0 = D.length;
+    for(let z = E.course && !E.zone ? -END_LAP : 0; z < gap - .01; z += BR_SEG){ const len = Math.min(BR_SEG, gap - z); D.push({m: "stn_apron", x: q.x + fx * (z + len / 2), y: q.y, z: q.z + fz * (z + len / 2), yaw: q.yaw, sx: 1, sy: 1, sz: len / BR_SEG}); }
     if(!going) tunnelAt(D, q.x, q.y, q.z, q.yaw, BR_IN.d0, false, 0);
+    // ものがたり型は、場面の はじめに ぱっと 出ないように、ゆかから せり上がる
+    const rise = E.zone ? ease(clamp((R.t - R.zone.t0) / END_RISE, 0, 1)) : 1;
+    if(rise < 1) for(let i = n0; i < D.length; i++){ const d = D[i]; d.y = q.y - .1 + (d.y - q.y + .1) * rise; if(d.m) d.sy = (d.sy === undefined ? 1 : d.sy) * rise; if(d.h !== undefined) d.h *= rise; }
 }
 export function bridgeDyn(g, D){
     if(g.mode === "ride" && g.ride && !tunnelCovers(g)) endGate(g, D);

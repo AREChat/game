@@ -47,6 +47,9 @@ async function pickBackend(world){
 async function main(){
     const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); try{ registerPanels(); registerMeijiPanels(); registerKikiPanels(); registerShokuPanels(); registerDevilPanels(); }catch(e){ console.warn(e); } const world = buildWorld(); const B = await pickBackend(world);
     const controls = new Controls($("view"), document.body);
+    // 2026-12-31：マウスや 指で おした ボタンに 選択（フォーカス）が のこると、あとで Enter を おしたとき、ブラウザが そのボタンを もう一度 おしていた
+    //  （▶ 自動を 止めたあと、Enter で 案内人に 話しかけると、また 自動が はじまる など）。クリックの あとは 選択を はずす（キーボードで おした時は detail が 0 なので そのまま）。
+    addEventListener("click", (e) => { if(!e.detail) return; const b = e.target && e.target.closest && e.target.closest("button"); if(b) setTimeout(() => { if(document.activeElement === b) b.blur(); }, 0); }, true);
     const q = {levels: [["ひくい", .55], ["ふつう", .8], ["たかい", 1]], i: params.get("q") ? +params.get("q") : (matchMedia("(pointer:coarse)").matches ? 0 : 2)};
     let adapt = 1;   // 自動で 解像度を さげる 倍率（重いとき 0.5 まで）
     const resize = () => { const dpr = Math.max(1, window.devicePixelRatio || 1), qualityScale = q.levels[q.i][1] * adapt; B.resize(Math.floor(innerWidth), Math.floor(innerHeight), qualityScale * (B.name === "webgl2" ? Math.min(dpr, 2) : 1)); };
@@ -101,6 +104,15 @@ async function main(){
     { const cv = $("view");
       cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); gpuLost = true; clearTimeout(gpuTimer); gpuTimer = setTimeout(gpuNotice, 3000); });
       cv.addEventListener("webglcontextrestored", () => { clearTimeout(gpuTimer); if(B.name === "webgl2"){ gpuNotice(); return; } gpuLost = false; if(gpuBox){ gpuBox.remove(); gpuBox = null; } }); }
+    // 2026-12-31：⚙（共通せってい）・📅 ひづけ・📥 オフライン準備の まどは、ゲームの キーを 受け取らない。まえは 開いた まま メニューキー（コントローラーの ＋・B）を おすと、
+    //  まどは 閉じずに、下の 乗りものを おりて しまった。開いて いる ときは、まどを とじる だけに する。
+    const closeSidePanels = () => {
+        let hit = false;
+        const dp = $("dfDatePanel"); if(dp && dp.classList.contains("open")){ dp.classList.remove("open"); const db = $("dfDateBtn"); if(db) db.setAttribute("aria-expanded", "false"); hit = true; }
+        const off = $("areOffPanel"); if(off){ const all = off.querySelectorAll("button"); if(all.length) all[all.length - 1].click(); if(off.isConnected) off.remove(); hit = true; }   // さいごの ボタン＝とじる（保存中なら 止める）
+        const gx = document.querySelector('#arePanel [data-k="x"]'); if(gx){ gx.click(); hit = true; }
+        return hit;
+    };
     function frame(now){
         requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if(gpuLost){ const i = controls.read(); if(gpuBox && i.act) location.reload(); return; } if(!started) { B.frame({eye: [0, 12, 40], yaw: Math.PI + Math.sin(now / 6000) * .5, pitch: -.12, fov: 65}, game.env(), game.dyn(now / 1000), now / 1000); return; }
         // 2026-12-25：スマホで「横向きに してね」の 画面が かぶさっている間は、ゲームを 進めない。まえは 下で 乗りものや プレーショーが 進みつづけ、見られない 場面が できた。
@@ -108,6 +120,7 @@ async function main(){
         if(document.body.classList.contains("are-orient-bad")){ controls.read(); return; }
         let inp = controls.read(); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot)));
         { const sc = sideCard(); if(sc){ if(inp.act || inp.act2 || inp.esc || inp.back) sc.click(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; } }
+        if((inp.esc || inp.back) && closeSidePanels()){ inp.esc = false; inp.back = false; }
         if(inp.esc && game.mode === "ride" && game.auto.on && !ui.modal){ for(let i = 0; i < 40 && ui.dlg; i++) ui.advance(); }   // 2026-12-21：じどうで のっている ときも Insert（メニューキー）で おりられる（せりふの 表示中でも すぐ）
         if(ui.modal){ if(inp.esc || inp.act2 || inp.back) ui.close(); else if(ui.modal.nav) ui.modal.nav(inp); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
