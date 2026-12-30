@@ -299,6 +299,7 @@ export class Game{
         //  はじめの 1.5秒は ゆっくりめ（秒速6m）、そのあとは 走りこんでも もぐらない 速さ（秒速12m）で、するっと 外へ 出す。
         const ex = this.x - x0, ez = this.z - z0, el = Math.hypot(ex, ez), lim = (k < 1.5 ? 6 : 12) * (dt || 1 / 60);
         if(el > lim){ this.x = x0 + ex / el * lim; this.z = z0 + ez / el * lim; }
+        if(el > 0){ const w = this.solidPush(this.x, this.z); this.x = w[0]; this.z = w[1]; }   // 2026-12-31：押し出した 先が 固定の 物の 中なら もどす
     }
 
     // 2026-12-30：はじまる しゅんかんに 通り道に いると、外へ 出る 約0.2秒の あいだ 山車の 内がわ（灰色の 面）が 画面いっぱいに 見えた。体が かさなっている 間は、その 山車の 形を 描かない。
@@ -571,7 +572,7 @@ export class Game{
             let x = F[idx], z = F[idx + 1];
             // wasm の しょうがいぶつは 64こ まで（それ いじょうは おぼえられない）。ワールドには 300こ いじょう あるので、のこりを ここで 判定する（かべの すりぬけ たいさく 2026-12-09）
             { const S = this.world.solids, r = .38; if(S.length > 64){ for(let k = 0; k < 2; k++) for(let i = 64; i < S.length; i++){ const s = S[i], ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } } }
-            { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
+            { const q = this.dynPush(x, z); if(q[0] !== x || q[1] !== z){ const w = this.solidPush(q[0], q[1]); x = w[0]; z = w[1]; } }
             { const f = lakeFix(this.x, this.z, x, z); x = f[0]; z = f[1]; }
             { const b = this.world.bounds; x = clamp(x, b.x0, b.x1); z = clamp(z, b.z0, b.z1); }   // 押し出された あとも 公園の はしを こえない（南の はしで 10cm こえられた：2026-12-31）
             this.x = x; this.z = z;
@@ -579,7 +580,7 @@ export class Game{
         }
         const W = this.world, r = .38; let x = this.x + dx, z = this.z + dz;
         for(let k = 0; k < 2; k++) for(const s of W.solids){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } }
-        { const q = this.dynPush(x, z); x = q[0]; z = q[1]; }
+        { const q = this.dynPush(x, z); if(q[0] !== x || q[1] !== z){ const w = this.solidPush(q[0], q[1]); x = w[0]; z = w[1]; } }
         { const f = lakeFix(this.x, this.z, x, z); x = f[0]; z = f[1]; }   // みずうみには はいれない（なかに いたら きしへ）
         const b = W.bounds; x = clamp(x, b.x0, b.x1); z = clamp(z, b.z0, b.z1); this.x = x; this.z = z;
     }
@@ -699,6 +700,8 @@ export class Game{
         return "rand:" + (r.a ? r.a.id : "x") + ":" + (r.startId || (r.startId = Math.random().toString(36).slice(2, 7))); } return "walk:" + (this.zone || "center"); }
 
     // うごく もの（ゲスト・おばけ・4にん）は 見えている だけでなく ぶつかる（すりぬけ たいさく 2026-12-20）。 dyn() で まいフレーム つくりなおす
+    // 山車・案内人などに 押された あと、固定の 物の 中へ 入っていたら もどす（2026-12-31：パレードの 山車に はさまれると 小物に 0.33m 入れた）
+    solidPush(x, z){ const r = .38; for(let k = 0; k < 2; k++) for(const s of this.world.solids){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + r; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } return [x, z]; }
     dynPush(x, z){ const S = this.dynSol; if(S && S.length) for(let k = 0; k < 2; k++) for(const s of S){ const ex = x - s.x, ez = z - s.z, d = Math.hypot(ex, ez), m = s.r + .38; if(d < m && d > .0001){ x = s.x + ex / d * m; z = s.z + ez / d * m; } } return [x, z]; }
     dyn(t){ const D = this.dyn0(t); if(tunnelCovers(this)) D.length = 0; bridgeDyn(this, D); rideSeat(this, D); parkSeasonDyn(this, D, lakeIn); return D; }
     dyn0(t){

@@ -1,6 +1,6 @@
 // node tools/autotest/seam.js : 当たり判定の「円の ならび」で できた かべを、つなぎ目から まっすぐ 押しつづけて すり抜けられるか。
 //   ふつうの 歩き（.26m/コマ）と 走り（.41m/コマ）、まっすぐ と ななめで、実際の 歩きの 処理（game.move）を つかう。
-//   ENV: PORT（8098） TOP（出す数・40）
+//   ENV: PORT（8098） TOP（出す数・40） ONESIDE=1（むこう側が 別の かべの 当たりでも 調べる＝2026-12-31 追加。30回/秒の 歩幅 .17 も 調べる）
 const {chromium} = require('playwright');
 const PORT = process.env.PORT || 8098, TOP = +(process.env.TOP || 40);
 (async () => {
@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 8098, TOP = +(process.env.TOP || 40);
   await p.evaluate(() => document.getElementById('startBtn').click());
   await p.waitForFunction(() => { const l = document.getElementById('loading'); return !l || l.classList.contains('off'); }, null, {timeout: 60000}).catch(() => {});
   await p.waitForTimeout(1500);
-  const out = await p.evaluate(() => {
+  const out = await p.evaluate(([ONE]) => {
     const g = window.__df.game, ui = window.__df.ui, W = window.__df.world;
     g.sv.entered = true; g.entry = null; g.setAuto(false); for(let k = 0; k < 40 && ui.dlg; k++) ui.advance(); g.mode = 'walk'; g.ride = null; g.dyn(0);
     const S = W.solids, R = .38, found = [], bd = W.bounds; let pairs = 0;
@@ -48,9 +48,9 @@ const PORT = process.env.PORT || 8098, TOP = +(process.env.TOP || 40);
       for(const side of [1, -1]){
         const nx = -uz * side, nz = ux * side;   // かべに むかう むきは -n
         const sx = mx + nx * (h + .5), sz = mz + nz * (h + .5), gx = mx - nx * (h + .5), gz = mz - nz * (h + .5);
-        if(deep(sx, sz) > .001 || deep(gx, gz) > .001) continue;   // 両がわが あいている 所だけ
+        if(deep(sx, sz) > .001 || (!ONE && deep(gx, gz) > .001)) continue;   // 両がわが あいている 所だけ（ONESIDE は 出発がわだけ）
         if(sx < bd.x0 || sx > bd.x1 || sz < bd.z0 || sz > bd.z1 || lake(sx, sz) || lake(gx, gz)) continue;
-        for(const sp of [.26, .41]) for(const ang of [0, .35, -.35]){
+        for(const sp of ONE ? [.17, .26, .41] : [.26, .41]) for(const ang of [0, .35, -.35]){
           g.x = sx; g.z = sz; const c = Math.cos(ang), s = Math.sin(ang), vx = (-nx * c - (-nz) * s) * sp, vz = ((-nx) * s + (-nz) * c) * sp;
           let md = 0; const path = [[sx, sz]];
           for(let f = 0; f < 60; f++){ g.move(vx, vz); path.push([g.x, g.z]); const t = (g.x - mx) * nx + (g.z - mz) * nz, along = (g.x - mx) * ux + (g.z - mz) * uz; md = Math.max(md, deep(g.x, g.z));
@@ -62,7 +62,7 @@ const PORT = process.env.PORT || 8098, TOP = +(process.env.TOP || 40);
     }
     found.sort((a, b) => b.score - a.score || b.md - a.md);
     return {solids: S.length, pairs, n: found.length, seen: found.filter((f) => f.vis > .12 || f.bb).length, found};
-  });
+  }, [!!process.env.ONESIDE]);
   console.log(`当たりの円 ${out.solids}・かさなる組 ${out.pairs}・通れる つなぎ目 ${out.n}（そのうち 見た目で 物や絵を すり抜ける ${out.seen}）`);
   for(const f of out.found.filter((q) => process.env.ALL || q.vis > .12 || q.bb).slice(0, TOP)) console.log(JSON.stringify(f));
   if(errs.length) console.log('PAGEERR', errs.slice(0, 3).join(' | '));
