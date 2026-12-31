@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;fon
 .card .row{text-align:center;margin-top:12px}
 .card button{font:inherit;font-weight:800;border:3px solid var(--ink);background:var(--gold);color:var(--ink);border-radius:12px;padding:8px 18px;cursor:pointer}
 .card button:active{transform:translateY(2px)}
-.stamps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.stamps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px}
 .stamps li{border:2px dashed #b9b3d8;border-radius:12px;padding:8px 10px;background:#f4f1ff;opacity:.7}
 .stamps li.got{opacity:1;border:2px solid #e0a000;background:#fff7d8}
 .stamps li,.cert{color:#2b2350;text-shadow:none}   /* 明るい 下地の 箱は こい 文字に（くらい カードの うすい 文字色が そのまま 入り、名前や しょうめいしょの 文が 読めなかった：2026-12-30） */
