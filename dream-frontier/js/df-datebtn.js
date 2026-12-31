@@ -2,6 +2,7 @@
 //  「🎮 ボタン設定」の すぐ下に、 いまの ひづけ（きせつ）を 出す。 おすと、 いまの ひづけ・はる・なつ・あき・ふゆ を えらべる。
 //  ⚙ せっていの「ひづけ」と おなじ 設定（AREsettings の dfd）。 えらぶと、 つぎに のる のりものから そのきせつの えんしゅつ・BGM に なる。
 import {dfNow, dfSeason, dfMode, dfBgmPeriod, dfPeriod} from "./df-date.js";
+import {moodGreeting} from "./df-x-seasonfx.js";
 const S = () => window.AREsettings;
 // ドライブの BGM（are-bgm.js）に 「いまの きせつ」を 教える（フォルダ dream-frontier_spring／summer／autumn／winter の 曲を まぜる）。 ひづけを かえると are-dfdate で すぐ きりかわる
 try{ window.ARE_BGM_SEASON = () => dfBgmPeriod(null); }catch(_e){}   // 2026-12-21：christmas（12/1〜12/25）／""（12/26〜11/30＝ふつうの 曲）
@@ -40,6 +41,23 @@ function build(){
     b.addEventListener("click", (e) => { e.stopPropagation(); const show = !p.classList.contains("open"); paint(); p.classList.toggle("open", show); b.setAttribute("aria-expanded", show ? "true" : "false"); });
     document.addEventListener("click", (e) => { if(!p.contains(e.target) && e.target !== b) close(); });
     window.addEventListener("are-dfdate", paint); paint();
-    setInterval(() => { b.textContent = "📅 " + label(); }, 60000);
+    setInterval(() => { b.textContent = "📅 " + label(); midnightHello(); }, 5000);
+}
+// 2026-12-31：公園を 歩いたまま 0時を またぐと、年末の あいさつを 出した あとは 数え直さない 作りの ため、「あけまして おめでとう」が 出なかった。
+//  開いた 日から 日づけが かわった ときだけ、ここで 出す（df-x-seasonfx.js は 乗り物の ☑ の 計算に 入る ファイルなので 変えない）。
+//  ふつうは 先に df-x-seasonfx.js が 出す（出したら df_mood に のこる）。歩ける 状態が 3回（約15秒）つづいても まだの ときだけ 出す。
+const dayKey = () => dfPeriod(null) + ":" + dfNow(null).toDateString();
+let greeted = dayKey(), waitN = 0;
+function midnightHello(){
+    const k = dayKey(); if(k === greeted || dfMode(null)){ waitN = 0; return; }   // 📅 で 自分で 季節を えらんで いる ときは 何も しない
+    const per = dfPeriod(null); if(per !== "yearend" && per !== "newyear"){ greeted = k; return; }
+    let seen = ""; try{ seen = sessionStorage.getItem("df_mood") || ""; }catch(_e){}
+    if(seen === k){ greeted = k; return; }
+    const d = window.__df, g = d && d.game;
+    const free = window.__dfStarted && g && g.mode === "walk" && !g.entry && !g.inShop && !d.ui.busy() && !document.hidden && !document.body.classList.contains("are-orient-bad");
+    if(!free){ waitN = 0; return; }
+    if(++waitN < 3) return;
+    greeted = k; try{ sessionStorage.setItem("df_mood", k); }catch(_e){}
+    d.ui.toast(moodGreeting(g), 4600); g.sfx(per === "newyear" ? "taiko" : "joya");
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
