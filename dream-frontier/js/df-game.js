@@ -123,6 +123,8 @@ export class Game{
         if(this.mode !== "ride" || !this.ride) return false;
         let hit = false; this._free = true;
         try{ for(const e of document.querySelectorAll(".xsk, .dfskip, .bs")){ if(e.getClientRects().length && getComputedStyle(e).display !== "none"){ e.click(); hit = true; break; } } }catch(_e){} finally{ this._free = false; }
+        // 2026-12-31：観覧車の ホームで 順番を 待つ 間は、時短ボタンが 隠れている（☑が そろう 前）と 何も 起きなかった（観覧車は skipReq を 見ない）
+        if(!hit && this.ride.a && this.ride.a.id === "wheel" && this.ride.secs > 0 && (this.ride.ph === "walkOn" || this.ride.ph === "wait")){ this.ride.skipWait = true; hit = true; }
         if(!hit && !this.ride.skipReq){ this.ride.skipReq = true; hit = true; }
         return hit;
     }
