@@ -364,3 +364,9 @@ body.touch{--are-upd-right:calc(72px + env(safe-area-inset-right,0px))}   /* 「
 #modal table.wtbl .wbar{display:inline-flex;align-items:flex-end;gap:1px;height:20px}
 #modal table.wtbl .wbar i{display:block;width:3px;background:#ffd27a}
 #modal table.wtbl .wbar i.cur{background:#fff;box-shadow:0 0 4px #fff}
+
+/* 2027-01-01：スマホ・タブレットで 歩いて いる とき、知らせ（#toast）が［E］の あんないに かぶさって かくれて いた（あけましての あいさつ中に「［E］インフォメーション」が 見えない など）。あんないは 下の あいて いる ところへ。 */
+@media(orientation:portrait){ body.touch:not(.riding) #prompt{top:auto;bottom:30%;width:max-content;max-width:88vw} }
+@media(orientation:landscape){ body.touch:not(.riding) #prompt{top:auto;bottom:26%;width:max-content;max-width:42vw} }
+/* とても せまい 画面（はば 300px まで）：「はしる」が スティックに かさなって いた → スティックと「はしる」を 少し 小さく */
+@media(max-width:300px){ body.touch #stick{left:10px;width:108px;height:108px} body.touch #knob{left:23px;top:23px} body.touch #bAct{right:12px;width:72px;height:72px} body.touch #bRun{right:90px;bottom:40px;width:48px;height:48px} body.touch.riding #bExit{right:96px} }
