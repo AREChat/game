@@ -41,23 +41,30 @@ function build(){
     b.addEventListener("click", (e) => { e.stopPropagation(); const show = !p.classList.contains("open"); paint(); p.classList.toggle("open", show); b.setAttribute("aria-expanded", show ? "true" : "false"); });
     document.addEventListener("click", (e) => { if(!p.contains(e.target) && e.target !== b) close(); });
     window.addEventListener("are-dfdate", paint); paint();
-    setInterval(() => { b.textContent = "📅 " + label(); midnightHello(); }, 5000);
+    setInterval(() => { b.textContent = "📅 " + label(); }, 5000);
 }
-// 2026-12-31：公園を 歩いたまま 0時を またぐと、年末の あいさつを 出した あとは 数え直さない 作りの ため、「あけまして おめでとう」が 出なかった。
-//  開いた 日から 日づけが かわった ときだけ、ここで 出す（df-x-seasonfx.js は 乗り物の ☑ の 計算に 入る ファイルなので 変えない）。
-//  ふつうは 先に df-x-seasonfx.js が 出す（出したら df_mood に のこる）。歩ける 状態が 3回（約15秒）つづいても まだの ときだけ 出す。
+// 2026-12-31：年末・お正月の あいさつ（df-x-seasonfx.js）の 出そこないを ここで おぎなう（df-x-seasonfx.js は ☑ の 計算に 入る ファイルなので 変えない）。
+//  ① 公園を 歩いたまま 0時を またぐと、年末の あいさつを 出した あとは 数え直さない ため「あけまして おめでとう」が 出なかった。
+//  ② 同じ日の 2回目に 開いて タイトル画面で 少し 待つと、画面の うらで 出て「出した こと」に なり、始めても 見えなかった。
+//  ふつうは 歩いて 約5秒で df-x-seasonfx.js が 出す（出したら df_mood に のこる）。見える 形で まだの ときだけ、歩ける 状態が 約8秒 つづいたら ここで 出す。
 const dayKey = () => dfPeriod(null) + ":" + dfNow(null).toDateString();
-let greeted = dayKey(), waitN = 0;
-function midnightHello(){
-    const k = dayKey(); if(k === greeted || dfMode(null)){ waitN = 0; return; }   // 📅 で 自分で 季節を えらんで いる ときは 何も しない
-    const per = dfPeriod(null); if(per !== "yearend" && per !== "newyear"){ greeted = k; return; }
-    let seen = ""; try{ seen = sessionStorage.getItem("df_mood") || ""; }catch(_e){}
-    if(seen === k){ greeted = k; return; }
+const mood = () => { try{ return sessionStorage.getItem("df_mood") || ""; }catch(_e){ return ""; } };
+const moodAtLoad = mood();
+let handled = "", titleMood = "", titleAt = 0, startAt = 0, waitN = 0;
+try{ sessionStorage.getItem("df_mood"); }catch(_e){ handled = dayKey(); }   // 記録を 読めない ブラウザでは、開いた日の 分は df-x-seasonfx.js に まかせる（2回 出さない）
+function seasonHello(){
+    if(!window.__dfStarted){ const m = mood(); if(m !== titleMood){ titleMood = m; titleAt = performance.now(); } return; }
+    if(!startAt) startAt = performance.now();
+    const k = dayKey(); if(k === handled || dfMode(null)){ waitN = 0; return; }   // 📅 で 自分で 季節を えらんで いる ときは 何も しない
+    const per = dfPeriod(null); if(per !== "yearend" && per !== "newyear"){ handled = k; return; }
+    const hidden = titleMood === k && moodAtLoad !== k && startAt - titleAt > 2500;   // タイトル画面の うらで 出た（出て すぐ 始めた 人には 残りが 見えるので 数えない）
+    if(mood() === k && !hidden){ handled = k; return; }
     const d = window.__df, g = d && d.game;
-    const free = window.__dfStarted && g && g.mode === "walk" && !g.entry && !g.inShop && !d.ui.busy() && !document.hidden && !document.body.classList.contains("are-orient-bad");
+    const free = g && g.mode === "walk" && !g.entry && !g.inShop && !d.ui.busy() && !document.hidden && !document.body.classList.contains("are-orient-bad");
     if(!free){ waitN = 0; return; }
-    if(++waitN < 3) return;
-    greeted = k; try{ sessionStorage.setItem("df_mood", k); }catch(_e){}
+    if(++waitN < 8) return;
+    handled = k; try{ sessionStorage.setItem("df_mood", k); }catch(_e){}
     d.ui.toast(moodGreeting(g), 4600); g.sfx(per === "newyear" ? "taiko" : "joya");
 }
+setInterval(seasonHello, 1000);
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
