@@ -26,9 +26,11 @@
             const s = document.createElement("script");
             s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
             s.onload = () => { window.loadPyodide({indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"}).then(resolve, reject); };
-            s.onerror = () => reject(new Error("pyodide.jsの読みこみに失敗しました"));
+            s.onerror = () => { s.remove(); reject(new Error("pyodide.jsの読みこみに失敗しました")); };
             document.head.appendChild(s);
         });
+        // 2026-12-31：失敗は 覚えて おかない（まえは 一度 失敗すると、つながった あとに 開きなおしても ずっと「失敗しました」の ままだった）
+        pyReadyPromise.catch(() => { pyReadyPromise = null; });
         return pyReadyPromise;
     }
 
@@ -73,7 +75,7 @@
         return JSON.parse(analyzeFn(JSON.stringify(log)));
     }
 
-    const AREA_JA = {sky: "そら", lagoon: "湖", grove: "森", center: "ちゅうおう"};
+    const AREA_JA = {center: "セントラル・ガーデン", grove: "ファンタジー・グローブ", lagoon: "ブルー・ラグーン", yarisugi: "やりすぎタウン", sky: "そら"};   // 公園の 看板と 同じ 名前（df-data.js の AREA_NAMES）
     function areaName(k){ return AREA_JA[k] || k; }
 
     function ensurePanel(){
@@ -103,8 +105,8 @@
                 .map((k) => areaName(k) + ": " + "■".repeat(Math.min(r.areas[k], 24)) + " " + r.areas[k]).join("\n");
             body.textContent =
                 "ゲットしたスタンプ数: " + r.n + "\n" +
-                "ごうけいコイン: " + r.totalCoins + "G\n" +
-                "1こあたりの平均コイン: " + r.avgCoin + "G\n" +
+                "もらったお金の合計: " + r.totalCoins + "円\n" +
+                "1こあたりの平均: " + r.avgCoin + "円\n" +
                 "いちばん人気のエリア: " + areaName(r.topArea) + "（" + r.topAreaCount + "こ）\n" +
                 "スタンプの間かく（平均）: " + r.avgGapSec + "秒\n" +
                 "\nエリアべつスタンプ数:\n" + areaLines;
