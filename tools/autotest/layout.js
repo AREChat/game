@@ -5,7 +5,7 @@ const {chromium}=require('playwright'); const ids=process.argv.slice(2); const V
 for(const arg of ids){ const [id,pat]=arg.split(':');
  for(const [vw,vh] of VPS){
   const tch=vw<=900; const ctx=await b.newContext({viewport:{width:vw,height:vh},hasTouch:tch,isMobile:tch,deviceScaleFactor:tch?2:1}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,200)));   // スマホ・タブレットは タッチ端末として あつかう（body.touch の CSS が はたらく）
-  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(1500);
+  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForFunction(()=>{ const s=document.getElementById('startBtn'); return s && s.style.display==='inline-block'; },null,{timeout:120000});   // 2027-01-01：準備が おわる まえに 押すと 始まらない（読みこみ画面が 出たまま 測って いた）
   await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForTimeout(800); await p.evaluate(()=>{const t=document.getElementById('areTips'); if(t) t.remove();});
   // 読みこみ画面（#loading の h1「ドリーム・フロンティア」）が きえるのを まつ（まえは またずに 通しを はじめ、横長で 読みこみ画面の もじを ひろって「重なり」と 誤検出した）
   await p.waitForFunction(()=>{ const l=document.getElementById('loading'); if(!l) return true; const cs=getComputedStyle(l); return cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05||l.classList.contains('off'); },null,{timeout:15000}).catch(()=>console.log('  警告：読みこみ画面が きえなかった '+arg+' '+vw+'x'+vh)); await p.evaluate(()=>{ const l=document.getElementById('loading'); if(l) l.style.display='none'; }); await p.waitForTimeout(700);   // 通しの 最中は 画面が 描かれない ので、きえる 途中（transition）の まま 測らないよう、はっきり かくす
