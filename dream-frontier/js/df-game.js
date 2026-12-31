@@ -608,7 +608,11 @@ export class Game{
         }
         if((inp.esc || inp.act2) && R.a.stn === "exit"){ R.skipReq = true; inp.esc = 0; inp.act2 = 0; }   // 出口列：Fn・「おりる」は「とばす」
         if(inp.esc || inp.act2){ const wasQ = R.a.kind === "queue"; const r0 = this.endRide(false); if(wasQ && this.auto.on) this.setAuto(false); return r0; }   // キューを じぶんで やめたら オートも とめる（また すぐ ならびなおさない）
-        if(R.xm){ R.xm.update(this, R, dt, inp); this.shake = 0; return; }
+        if(R.xm){ const yaw0 = R.yaw, ph0 = R.ph; R.xm.update(this, R, dt, inp); this.shake = 0;
+            // 2027-01-01：観覧車の ゴンドラへ 乗りこむ 後半は、歩く 向き（東）と いすの 向きが 引っぱり合い、とちゅうの 1コマで 約10度 ぱっと 回っていた。歩く 向きを 使わず、いすの 向き（df-x-dock.js の WH.yaw＝-60度）へ 少しずつ 回す。
+            //  df-x-dock.js を 直すと 観覧車と ムーンシップの ☑が はずれるので、ここで ならす（つぎに df-x-dock.js の 中身を かえる 回で、そちらへ うつして ここから けす）
+            if(this.ride === R && R.a.id === "wheel" && ph0 === "in" && (R.ph === "in" || R.ph === "depart") && R.w && R.s > R.w.total * .35){ const k = clamp((R.s - R.w.total * .35) / (R.w.total * .25), 0, 1), max = 2.2 * k * dt, d = ((-Math.PI / 3 - yaw0) % TAU + TAU + Math.PI) % TAU - Math.PI; R.yaw = yaw0 + clamp(d, -max, max); }
+            return; }
         const free = (R.a.kind === "shoot") || !!(R.A && R.A.shoot);
         if(!free && !inp.looking){ this.lookYaw *= Math.pow(.4, dt); this.lookPitch *= Math.pow(.4, dt); }
         const ev = (list, frac) => { for(const e of list || []){ if(!R.texts[e.s] && frac >= e.s){ R.texts[e.s] = 1; if(!annHas(a.id, e.text)) this.ui.toast(e.text, 3200); /* 声と おなじ 文は 字幕で 出す（二重に 出さない） */ if(e.ev === "drop") this.shake = .6; if(e.ev === "splash"){ this.shake = 1; this.fxSplash = this.t; } if(e.ev === "climb" || e.ev === "drop" || e.ev === "splash") this.sfx(e.ev); } } };
