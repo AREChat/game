@@ -170,20 +170,26 @@ export function stopVoices(R){
 //  パソコン・Android は 共通の しくみ（are-common.js）で とまるが、iPhone などでは 声を つかまえないので、声だけ しゃべりつづける おそれが あった。
 //  共通の 設定「ほかの画面で 音を とめる」を 切っている 人は、そのまま 鳴らす。
 let held = [];
-if(typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", () => {
-    if(document.hidden){
-        try{ if(window.AREsettings && window.AREsettings.get().ap === false) return; }catch(_e){}
-        held = [CH.cur && CH.cur.a, ...EXTRA].filter((a) => a && !a.paused && !a.ended);
-        for(const a of held){ try{ a.pause(); }catch(_e){} }
-        return;
-    }
+//  2026-12-31：スマホで「横向きに してね」が 出ている 間も、声だけ 流れつづけた（ゲームは 止まるので、もどすと 話が 先に 進んで いた）。
+//  別の アプリへ 切りかえた ときと 同じように 止めて、向きと 画面の 両方が もどったら つづきから。
+const holdVoices = () => { for(const a of [CH.cur && CH.cur.a, ...EXTRA]) if(a && !a.paused && !a.ended){ try{ a.pause(); }catch(_e){} if(held.indexOf(a) < 0) held.push(a); } };
+const releaseVoices = () => {
+    if(document.hidden || (document.body && document.body.classList.contains("are-orient-bad"))) return;
     for(const a of held){
         const cur = CH.cur && CH.cur.a === a;
         if(a.ended || !(cur || EXTRA.has(a))) continue;
         try{ if(cur) CH.cur.failed = false; const pr = a.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(_e){}
     }
     held = [];
-});
+};
+if(typeof document !== "undefined" && document.addEventListener){
+    document.addEventListener("visibilitychange", () => {
+        if(!document.hidden){ releaseVoices(); return; }
+        try{ if(window.AREsettings && window.AREsettings.get().ap === false) return; }catch(_e){}
+        holdVoices();
+    });
+    addEventListener("are-orient", (e) => { if(e.detail && e.detail.ok === false) holdVoices(); else releaseVoices(); });
+}
 export function voiceState(){ return {cur: CH.cur ? CH.cur.file : null, queued: CH.q.map((x) => x.file), log: CH.log.slice(-200)}; }
 export function voiceReset(){ stopVoices(); CH.cache.clear(); CH.log = []; }
 
