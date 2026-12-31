@@ -110,12 +110,12 @@ function buildRoom(h, s, th, cx, cz){
     case "resto_g":
         dineLayout({kind: "mush", cc: "#d84a3a", tc: "#9a6a40", diner: .5, dish: ["#9affc8", "#ffd24a", "#f0a060"], r: .7});
         for(const [x, z] of [[-10.6, -7], [10.6, -7], [-10.6, 7.5], [10.6, 7.5]]){ cyl(S, cx + x, 0, cz + z, .6, .8, H, "#5a3a22", 10); sph(S, cx + x, H - .3, cz + z, 1.4, "#2f8f4a", .5, 8); circ(cx + x, cz + z, .95); }
-        for(let i = 0; i < 12; i++){ const sd = i % 2 ? 1 : -1, px = cx + sd * (9.6 + hv(i) * 1.2), pz = cz - 7.5 + Math.floor(i / 2) * 2.6 + hv(i + 5) * .6, hh = .5 + hv(i + 9) * .9; cyl(S, px, 0, pz, 0, .26, hh, i % 2 ? "#7affea" : "#c08aff", 5); halo(px, hh * .6, pz, .8, i % 2 ? "#40e0d0" : "#a070ff"); }
+        for(let i = 0; i < 12; i++){ const sd = i % 2 ? 1 : -1, px = cx + sd * (9.6 + hv(i) * 1.2), pz = cz - 7.5 + Math.floor(i / 2) * 2.6 + hv(i + 5) * .6, hh = .5 + hv(i + 9) * .9; cyl(S, px, 0, pz, 0, .26, hh, i % 2 ? "#7affea" : "#c08aff", 5); halo(px, hh * .6, pz, .8, i % 2 ? "#40e0d0" : "#a070ff"); circ(px, pz, .3); }
         for(let i = 0; i < 6; i++){ const px = cx - 7.5 + i * 3, pz = cz - 1.5 + hv(i) * 4; sph(S, px, H - .6, pz, .3, "#9affd0", 1, 6); halo(px, H - .6, pz, 1.1, "#80ffc0"); }
         break;
     case "resto_l": {
         dineLayout({cc: "#2a6fd0", tc: "#f4fbff", diner: .55, kind: "stool", dish: ["#ff8a5a", "#fff", "#ffd24a"]});
-        wbx("w", 0, .9, .3, 12, 3.2, .5, "#4aa8ff"); wbx("w", 0, 1.0, .58, 11.6, 2.8, .08, "#1a78d0"); for(let i = 0; i < 14; i++){ const [fx, fz] = wp("w", -5 + hv(i) * 10, .7 + hv(i + 2) * .3); sph(S, fx, 1.3 + hv(i + 4) * 2, fz, .17 + hv(i + 8) * .1, i % 2 ? "#ff9a3a" : "#ffe14a", .6, 6); } for(let i = 0; i < 8; i++){ const [fx, fz] = wp("w", -5.5 + i * 1.5, .65); sph(S, fx, .25, fz, .22 + hv(i) * .2, "#e8d8a8", .5, 6); } wrc("w", 0, .55, 12, 1.0); halo(x0 + 1, 2.2, cz, 3, "#4ac8ff");
+        wbx("w", 0, .9, .3, 12, 3.2, .5, "#4aa8ff"); wbx("w", 0, 1.0, .58, 11.6, 2.8, .08, "#1a78d0"); for(let i = 0; i < 14; i++){ const [fx, fz] = wp("w", -5 + hv(i) * 10, .7 + hv(i + 2) * .3); sph(S, fx, 1.3 + hv(i + 4) * 2, fz, .17 + hv(i + 8) * .1, i % 2 ? "#ff9a3a" : "#ffe14a", .6, 6); } for(let i = 0; i < 8; i++){ const [fx, fz] = wp("w", -5.5 + i * 1.5, .65); sph(S, fx, .25, fz, .22 + hv(i) * .2, "#e8d8a8", .5, 6); } wrc("w", 0, .55, 12, 1.0); halo(x0 + 1, 2.2, cz, 2.2, "#4ac8ff");
         for(const side of ["e"]) for(let k = 0; k < 3; k++){ wbx(side, -5 + k * 5, 0, .7, 3.0, .5, 1.0, "#1f5fb8"); wbx(side, -5 + k * 5, .5, .35, 3.0, 1.0, .25, "#1f5fb8"); wrc(side, -5 + k * 5, .7, 3.0, 1.1); }
         for(const sd of ["n", "s"]) for(let i = 0; i < 7; i++){ if(sd === "s" && Math.abs(-9 + i * 3) < 2.4) continue; wbx(sd, -9 + i * 3, 3.2, .12, 1.9, .05, .04, "#4af0ff"); }
         wbx("e", 0, 3.4, .1, 11, .06, .04, "#ff6ab8"); halo(x1 - .3, 3.5, cz, 1.2, "#ff6ab8");
