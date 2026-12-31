@@ -276,6 +276,11 @@ body:not(.touch).riding .xhint{max-width:calc(100vw - 300px);margin-left:auto;ma
 @media(max-height:520px){.xrScreen{height:100px}.xrItem{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.xrBelt,.xrScan{animation:none}}
 body:has(#modal.on) #arePwaUpdBtn{opacity:0!important;pointer-events:none!important}   /* ちゅうもん画面・メニューの うえに 更新ボタンが かさならない */
+body:has(#modal.on) :is(#areDock,#areGear,#areOffFab,#areNetBadge,#areStudyLink,#areGameBackBtn,#arefp-btn,#areBgmNow,#areBgmBtn),body:has(#pystatsPanel.on) :is(#areDock,#areGear,#areOffFab,#areNetBadge,#areStudyLink,#areGameBackBtn,#arefp-btn,#areBgmNow,#areBgmBtn,#arePwaUpdBtn){visibility:hidden!important;pointer-events:none!important}   /* まどを 開いている あいだは、浮いた ボタン（ホームへ・⚙・オフライン準備など）が 文字や ボタンに かさならないように かくす。とじれば また 出る */
+@media(orientation:portrait) and (max-width:700px){   /* たて長の スマホ：歩いて 話している ときの せりふ窓を 右の「瞬間移動」「自動」の 下へ（文字の 右はしが ボタンに かくれた：2026-12-31） */
+ body.touch:not(.riding) #dlg{top:214px}
+ body.touch:not(.riding):has(#dlg.on) :is(#areDock,#areGear){visibility:hidden!important}   /* 話している あいだだけ かくす */
+}
 
 /* のりもの シーンを スキップ ボタン（2026-12-20） */
 /* 全部☑までは 時短チケットの スキップボタンを 出さない（2026-12-20） */

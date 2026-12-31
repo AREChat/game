@@ -89,13 +89,13 @@
             '<div id="pystatsBody" style="font-size:.85em;line-height:1.7;white-space:pre-wrap"></div>' +
             '<button id="pystatsClose" type="button" style="margin-top:1em;width:100%;padding:.6em;font-size:1em">とじる</button></div>';
         document.body.appendChild(el);
-        el.querySelector("#pystatsClose").addEventListener("click", () => { el.style.display = "none"; });
-        el.addEventListener("pointerdown", (e) => { if(e.target === el) el.style.display = "none"; });
+        el.querySelector("#pystatsClose").addEventListener("click", () => { el.style.display = "none"; el.classList.remove("on"); });
+        el.addEventListener("pointerdown", (e) => { if(e.target === el){ el.style.display = "none"; el.classList.remove("on"); } });
         return el;
     }
 
     async function showPanel(){
-        const el = ensurePanel(); el.style.display = "flex";
+        const el = ensurePanel(); el.style.display = "flex"; el.classList.add("on");
         const body = el.querySelector("#pystatsBody");
         body.textContent = "Python（Pyodide）で解析中…";
         try{

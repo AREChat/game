@@ -45,7 +45,7 @@ async function pickBackend(world){
 }
 
 async function main(){
-    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); try{ registerPanels(); registerMeijiPanels(); registerKikiPanels(); registerShokuPanels(); registerDevilPanels(); }catch(e){ console.warn(e); } const world = buildWorld(); const B = await pickBackend(world);
+    const ui = new UI(); ui.bind(); Snd.init(); setLoad("きや たてものの 絵を よみこんでいます…"); await Promise.all([preloadTexImages(6000), preloadProps(8000)]); try{ registerPanels(); registerMeijiPanels(); registerKikiPanels(); registerShokuPanels(); registerDevilPanels(); }catch(e){ console.warn(e); } try{ (await import("./df-panel-fix.js")).fixPanels(); }catch(e){ console.warn(e); }   /* 資料の画面の 見た目の 直し。読めなくても ゲームは 始まる */ const world = buildWorld(); const B = await pickBackend(world);
     const controls = new Controls($("view"), document.body);
     // 2026-12-31：マウスや 指で おした ボタンに 選択（フォーカス）が のこると、あとで Enter を おしたとき、ブラウザが そのボタンを もう一度 おしていた
     //  （▶ 自動を 止めたあと、Enter で 案内人に 話しかけると、また 自動が はじまる など）。クリックの あとは 選択を はずす（キーボードで おした時は detail が 0 なので そのまま）。
