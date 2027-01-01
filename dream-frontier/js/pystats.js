@@ -87,7 +87,7 @@
         el.innerHTML = '<div style="max-width:440px;width:92%;background:#15213a;border:2px solid #4fb8e8;border-radius:12px;padding:1.2em;max-height:86vh;overflow:auto">' +
             '<h2 style="margin:0 0 .6em;font-size:1.1em">📊 らいえん分析（Pythonで集計）</h2>' +
             '<div id="pystatsBody" style="font-size:.85em;line-height:1.7;white-space:pre-wrap"></div>' +
-            '<button id="pystatsClose" type="button" style="margin-top:1em;width:100%;padding:.6em;font-size:1em">とじる</button></div>';
+            '<button id="pystatsClose" type="button" style="position:sticky;bottom:0;margin-top:1em;width:100%;padding:.6em;font-size:1em;box-shadow:0 0 0 .6em #15213a">とじる</button></div>';
         document.body.appendChild(el);
         el.querySelector("#pystatsClose").addEventListener("click", () => { el.style.display = "none"; el.classList.remove("on"); });
         el.addEventListener("pointerdown", (e) => { if(e.target === el){ el.style.display = "none"; el.classList.remove("on"); } });
