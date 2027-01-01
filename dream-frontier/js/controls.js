@@ -11,7 +11,7 @@ export class Controls{
         addEventListener("pointerdown", () => { this.padLast = false; }, true);   // さいごに つかったのが コントローラーか どうか（まどで えらんでいる 枠を 出すか きめる）
         const lockOk = !!canvas.requestPointerLock;
         canvas.addEventListener("mousedown", (e) => { if(e.button !== 0) return; this.fireDown = true; this.pressed.Click = true; const ml = mlookOn(); if(lockOk && ml && !this.touchOnly && !("ontouchstart" in window && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)){ try{ canvas.requestPointerLock(); }catch(_e){} } this.drag = ml ? {x: e.clientX, y: e.clientY} : null; });
-        addEventListener("mouseup", () => { this.drag = null; this.fireDown = false; });
+        addEventListener("mouseup", () => { this.drag = null; this.fireDown = false; if(this._mb){ this.k[this._mb] = false; this._mb = null; }   /* 2027-01-01：画面の ボタンを マウスで おしたまま 外へ ずらして はなすと、「はしる」が おしっぱなしに なった */ });
         document.addEventListener("pointerlockchange", () => { this.locked = document.pointerLockElement === canvas; });
         addEventListener("mousemove", (e) => { const s = .0024 * this.sens; if(this.locked){ this.lx += e.movementX * s; this.ly += e.movementY * s; } else if(this.drag){ this.lx += (e.clientX - this.drag.x) * s * 1.2; this.ly += (e.clientY - this.drag.y) * s * 1.2; this.drag = {x: e.clientX, y: e.clientY}; } });
         // タッチ
@@ -25,7 +25,7 @@ export class Controls{
         addEventListener("touchend", lift); addEventListener("touchcancel", lift);
         this.knobEl = knob;
         canvas.addEventListener("touchstart", (e) => { for(const t of e.changedTouches){ if(!this.touchLook){ this.touchLook = {id: t.identifier, x: t.clientX, y: t.clientY}; } } }, {passive: true});
-        for(const b of root.querySelectorAll("[data-btn]")){ const n = b.dataset.btn; const dn = (e) => { e.preventDefault(); if(n === "exit"){ this.exitTap(); return; } this.pressed[n] = true; this.k[n] = true; }, up = (e) => { if(e.cancelable !== false) e.preventDefault(); this.k[n] = false; }; b.addEventListener("touchstart", dn, {passive: false}); b.addEventListener("touchend", up, {passive: false}); b.addEventListener("touchcancel", up); b.addEventListener("mousedown", dn); b.addEventListener("mouseup", up); }
+        for(const b of root.querySelectorAll("[data-btn]")){ const n = b.dataset.btn; const dn = (e) => { e.preventDefault(); if(n === "exit"){ this.exitTap(); return; } this.pressed[n] = true; this.k[n] = true; }, up = (e) => { if(e.cancelable !== false) e.preventDefault(); this.k[n] = false; }; b.addEventListener("touchstart", dn, {passive: false}); b.addEventListener("touchend", up, {passive: false}); b.addEventListener("touchcancel", up); b.addEventListener("mousedown", (e) => { this._mb = n; dn(e); }); b.addEventListener("mouseup", up); }
     }
     // おしている もの（キー・スティック・見回しの 指・ドラッグ）を ぜんぶ はなす
     releaseAll(){ this.k = {}; this.stick = {x: 0, y: 0, id: null}; this.touchLook = null; this.drag = null; this.fireDown = false; if(this.knobEl) this.knobEl.style.transform = "translate(0,0)"; }
@@ -36,10 +36,12 @@ export class Controls{
         this._xto = setTimeout(() => { this._xn = 0; this.pressed.exit = true; }, 450);   // つづけて おされないか すこし まってから「おりる」
     }
     stickMove(t, el, knob){ const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (t.clientX - cx) / (r.width / 2), dy = (t.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if(l > 1){ dx /= l; dy /= l; } this.stick.x = dx; this.stick.y = dy; if(knob) knob.style.transform = "translate(" + dx * r.width * .3 + "px," + dy * r.height * .3 + "px)"; }
-    read(){
+    read(dt){
         const k = this.k, P = this.pressed; const dz = (v) => Math.abs(v) < .15 ? 0 : v;
+        // 向きを 回す 速さは 時間で そろえる（2027-01-01：まえは 1コマごとで、画面の 更新が 1秒144回の 端末では 2.4倍 速く、30回の 端末では 半分だった）。1秒60回のときは これまでと 同じ
+        const fr = dt > 0 ? Math.min(3, dt * 60) : 1;
         let mx = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + dz(this.stick.x), my = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - dz(this.stick.y);
-        const ax = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), turn = window.__dfSteerArrows ? 0 : ax * .035;   // チーズいせき：← → は ハンドル（みまわしでは ない）
+        const ax = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), turn = window.__dfSteerArrows ? 0 : ax * .035 * fr;   // チーズいせき：← → は ハンドル（みまわしでは ない）
         const o = {ax: window.__dfSteerArrows ? ax : 0, mx: Math.max(-1, Math.min(1, mx)), my: Math.max(-1, Math.min(1, my)), lx: this.lx + turn, ly: this.ly, run: !!(k.ShiftLeft || k.ShiftRight || k.run), act: !!(P.KeyE || P.Space || P.Enter || P.act || (P.Click && this.wantClickAct)), act2: !!(P.KeyX || P.exit), esc: !!(P.Escape || P.KeyM || P.menu), looking: !!(this.locked || this.drag || this.touchLook), anyDown: !!(k.KeyE || k.Space || k.Enter || k.act || this.fireDown)};
         // ゲームパッド（Switch Proコン ほか）：左スティック／十字キー＝いどう　右スティック＝みまわし　A(右)＝はなす／のる　B＝はしる　X＝おりる　＋＝メニュー
         try{
@@ -51,7 +53,7 @@ export class Controls{
                 const gx = Math.abs(ax[0] || 0) > .18 ? ax[0] : 0, gy = Math.abs(ax[1] || 0) > .18 ? ax[1] : 0, rx = Math.abs(ax[2] || 0) > .2 ? ax[2] : 0, ry = Math.abs(ax[3] || 0) > .2 ? ax[3] : 0;
                 o.mx = Math.max(-1, Math.min(1, o.mx + gx + (b(15) ? 1 : 0) - (b(14) ? 1 : 0)));
                 o.my = Math.max(-1, Math.min(1, o.my - gy + (b(12) ? 1 : 0) - (b(13) ? 1 : 0)));
-                o.lx += rx * .045; o.ly += ry * .03; if(ry) o.ry = ry;
+                o.lx += rx * .045 * fr; o.ly += ry * .03 * fr; if(ry) o.ry = ry * fr;
                 if(gx || gy || rx || ry || gp.buttons.some((q) => q && q.pressed)) this.padLast = true;
                 if(b(NO) || b(10)) o.run = true;
                 cur.ok = cur.ok || b(OK); cur.no = cur.no || b(NO); cur.x = cur.x || b(3); cur.plus = cur.plus || b(9);
