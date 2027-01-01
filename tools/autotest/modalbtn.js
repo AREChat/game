@@ -1,5 +1,5 @@
-// node tools/autotest/modalbtn.js   どの まど（メニュー・そうさ説明・スタンプちょう・まち時間ひょう・しょうめいしょ・きんこ・瞬間移動・手荷物けんさ・お店）でも、
-//  開いた ときに「とじる」ボタンが 切れずに 全部 見えるか（小さい 画面・「文字を大きく」も）。ENV: PORT, VPS, BIG=1, OUT=画像の出力先（NG だけ）
+// node tools/autotest/modalbtn.js   どの まど（メニュー・そうさ説明・スタンプちょう・まち時間ひょう・しょうめいしょ・きんこ・瞬間移動・手荷物けんさ・お店・らいえん分析）でも、
+//  開いた ときに「とじる」ボタンが 切れずに 全部 見えるか、まどが 横に はみ出さないか（小さい 画面・「文字を大きく」も）。ENV: PORT, VPS, BIG=1, OUT=画像の出力先（NG だけ）
 const {chromium} = require('playwright');
 const VPS = (process.env.VPS || '568x320,667x375,844x390,320x568,390x844,1280x720').split(',').map((s) => s.split('x').map(Number));
 (async () => {
@@ -26,10 +26,16 @@ for(const [w, h] of VPS){
       const card = document.querySelector('#modal .card'), x = document.getElementById('mClose'); if(!card || !x) return {skip: 'no window'};
       const a = x.getBoundingClientRect(), k = card.getBoundingClientRect();
       const ok = a.top >= Math.max(0, k.top) - .5 && a.bottom <= Math.min(innerHeight, k.bottom) + .5 && a.left >= 0 && a.right <= innerWidth + .5 && a.height > 10;
-      return {ok, btn: [Math.round(a.top), Math.round(a.bottom)], card: [Math.round(k.top), Math.round(k.bottom)], sh: card.scrollHeight - card.clientHeight}; }, name);
+      const wide = card.scrollWidth - card.clientWidth; return {ok: ok && wide <= 1, wide, btn: [Math.round(a.top), Math.round(a.bottom)], card: [Math.round(k.top), Math.round(k.bottom)], sh: card.scrollHeight - card.clientHeight}; }, name);
     if(r.skip){ bad.push(name + ':' + r.skip); continue; }
-    n++; if(!r.ok){ ng++; bad.push(name + ' とじる' + JSON.stringify(r.btn) + ' まど' + JSON.stringify(r.card) + ' はみ' + r.sh); if(process.env.OUT) await p.screenshot({path: process.env.OUT + '/mb_' + name + '_' + w + 'x' + h + '.png'}); }
+    n++; if(!r.ok){ ng++; bad.push(name + ' とじる' + JSON.stringify(r.btn) + ' まど' + JSON.stringify(r.card) + ' はみ' + r.sh + ' 横' + r.wide); if(process.env.OUT) await p.screenshot({path: process.env.OUT + '/mb_' + name + '_' + w + 'x' + h + '.png'}); }
   }
+  // らいえん分析（べつの まど）：記録が 多い ときの 長さで、「とじる」が 見えるか
+  const s = await p.evaluate(() => { window.__df.game.ui.close(); if(!window.DfStats) return {skip: 'no stats'}; window.DfStats.showPanel();
+    document.querySelector('#pystatsBody').textContent = Array.from({length: 13}, (_, i) => 'ブルー・ラグーン: ■■■■■■ ' + i).join('\n');
+    const x = document.getElementById('pystatsClose'), a = x.getBoundingClientRect(), k = x.parentElement.getBoundingClientRect();
+    return {ok: a.top >= Math.max(0, k.top) - .5 && a.bottom <= Math.min(innerHeight, k.bottom) + .5 && a.height > 10, btn: [Math.round(a.top), Math.round(a.bottom)], card: [Math.round(k.top), Math.round(k.bottom)]}; });
+  if(s.skip) bad.push('pystats:' + s.skip); else { n++; if(!s.ok){ ng++; bad.push('pystats とじる' + JSON.stringify(s.btn) + ' まど' + JSON.stringify(s.card)); } }
   console.log(w + 'x' + h + (process.env.BIG ? ' big' : ''), bad.length ? bad.join(' | ') : 'ぜんぶ見える', errs.length ? 'ERR ' + errs[0] : '');
   await c.close();
 }
