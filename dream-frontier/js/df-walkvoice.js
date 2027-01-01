@@ -18,7 +18,9 @@ export function wvTick(g){
         const ps = g.paradeState();
         if(!ps.on){ st.cyc = -1; }
         else {
-            const cyc = Math.floor((g.t - 35) / 150); if(st.cyc !== cyc){ st.cyc = cyc; st.done = {}; }
+            // 2027-01-01：パレード 1回に つき、せりふは 1本ずつ 1回だけ。まえは むかしの「150秒ごとの パレード」の 区切りが 残っていて、
+            //   区切りが せりふの 直後に 来ると 同じ せりふが もう一度 鳴った。 しばらく（200秒より 長く）見て いなければ、次の 回の パレード。
+            const now = Date.now(); if(st.cyc !== 1 || now - st.at > 200000){ st.cyc = 1; st.done = {}; } st.at = now;
             if(!st.pre && Math.hypot(g.x - PLAZA[0], g.z - PLAZA[1]) < NEAR + 25){ st.pre = true; preloadVoices(PARADE.map((L) => L.id)); }
             if(Math.hypot(g.x - PLAZA[0], g.z - PLAZA[1]) < NEAR){
                 for(let i = 0; i < PARADE.length; i++){
