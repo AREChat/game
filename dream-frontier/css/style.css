@@ -370,3 +370,17 @@ body.touch{--are-upd-right:calc(72px + env(safe-area-inset-right,0px))}   /* 「
 @media(orientation:landscape){ body.touch:not(.riding) #prompt{top:auto;bottom:26%;width:max-content;max-width:42vw} }
 /* とても せまい 画面（はば 300px まで）：「はしる」が スティックに かさなって いた → スティックと「はしる」を 少し 小さく */
 @media(max-width:300px){ body.touch #stick{left:10px;width:108px;height:108px} body.touch #knob{left:23px;top:23px} body.touch #bAct{right:12px;width:72px;height:72px} body.touch #bRun{right:90px;bottom:40px;width:48px;height:48px} body.touch.riding #bExit{right:96px} }
+/* 2027-01-01：⚙の「動きを へらす」「省エネ」は、すべての アニメを 一瞬で 終わらせる。出し入れを アニメだけで している 表示が 一度も 見えなかったので、
+   うごかさずに ふつうと 同じ 時間だけ 出す（場所の名前・場面の カード・のりこみの 数字・手荷物けんさの にもつ）。コスモの 色の まくは うすいまま に する */
+@keyframes calmShow{0%,98%{opacity:1}100%{opacity:0}}
+body.are-calm #areaName.show{animation-name:calmShow;animation-duration:3.4s!important}
+body.are-calm .dfcard{animation-name:calmShow;animation-duration:3.9s!important}
+body.are-calm #dfBoard .bn.pop{animation-name:calmShow;animation-duration:.6s!important}
+body.are-calm .dfwash{opacity:.36}
+body.are-calm .xrScreen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;align-content:center;padding-bottom:22px}
+body.are-calm .xrItem{position:static;transform:none;animation:none}
+/* 2027-01-01：まどの「とじる」は、いつも まどの 下に 見えるように する（小さい 画面では 下で 半分 切れたり、長い 一覧を さいごまで スクロールしないと とじられなかった） */
+#modal .card:has(> .row){padding-bottom:0}
+#modal .card > .row:last-child{position:sticky;bottom:0;z-index:3;margin-top:4px;padding:10px 0 12px;background:linear-gradient(180deg,rgba(11,19,39,0) 0,rgba(11,19,39,.97) 12px)}
+#modal .card{scroll-padding-bottom:72px}   /* コントローラー・キーボードで えらんだ ボタンが、下の「とじる」の 帯に かくれないように */
+@media(max-height:640px){#modal .tp{max-height:none;overflow:visible}}   /* 瞬間移動の 一覧は、短い 画面では まど 1つだけで スクロール（二重スクロールだと 最後の 行が 帯の 下に のこる） */
