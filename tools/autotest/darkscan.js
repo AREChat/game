@@ -22,7 +22,7 @@ const DARK = 14, WHITE = 232, JUMP = 45, MAX = +(process.env.MAX || 1800);   // 
       await p.evaluate(() => { const t = document.getElementById('areTips'); if(t) t.remove(); window.__hold = true; });
       await p.evaluate(([ATT, Q]) => {
         const g = window.__df.game, ui = window.__df.ui, B = window.__df.B; g.sv.coins = 100000; g.sv.entered = true; g.entry = null; g.setAuto(false);
-        const a = window.__df.att.find((q) => q.id === ATT); if(!Q){ g._noQueue = true; g._qDone = true; g._stnSkip = a.id; } for(let k = 0; k < 40 && ui.dlg; k++) ui.advance(); g.board(a);
+        const a = window.__df.att.find((q) => q.id === ATT); if(!Q){ const s0 = a.stand || a.board; if(s0){ g.x = s0.x; g.z = s0.z; } g._noQueue = true; g._qDone = true; g._stnSkip = a.id; } for(let k = 0; k < 40 && ui.dlg; k++) ui.advance(); g.board(a);   /* 2027-01-02：本番どおり、乗り場の前から乗る（入園口の位置から乗ると、ムーンシップの開始直後に「飛び」の まちがった 指摘が 出た） */
         if(Q && g.ride && g.ride.a.kind === 'queue'){ const R = g.ride; R.t = Math.max(0, (R.show ? R.walk : R.secs) - 4); }
         let after = -1;
         const c2 = document.createElement('canvas'); c2.width = 32; c2.height = 18; const x = c2.getContext('2d', {willReadFrequently: true});

@@ -15,7 +15,7 @@ const PORT = process.env.PORT || 8098;
   await p.evaluate(() => document.getElementById('startBtn').click());
   await p.waitForFunction(() => { const l = document.getElementById('loading'); return !l || l.classList.contains('off'); }, null, {timeout: 60000}).catch(() => {});
   await p.waitForTimeout(1500);
-  await p.evaluate(() => { const t = document.getElementById('areTips'); if(t) t.remove(); });
+  await p.evaluate(() => { const t = document.getElementById('areTips'); if(t){ const ok = t.querySelector('.ok'); if(ok) ok.click(); t.remove(); } });   // 案内は「わかった」を 押してから 消す（消すだけだと キーが 止められた ままに なる）
   const states = () => p.evaluate(() => window.__acs.map((c) => c.state).join(','));
   console.log('はじめ', await states(), '（ゲームの 音:', await p.evaluate(() => window.__dfAudioDbg && window.__dfAudioDbg().state), '）');
   let ng = 0;

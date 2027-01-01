@@ -124,7 +124,7 @@ async function main(){
         if((inp.esc || inp.back) && closeSidePanels()){ inp.esc = false; inp.back = false; }
         if(inp.esc && game.mode === "ride" && game.auto.on && !ui.modal){ for(let i = 0; i < 40 && ui.dlg; i++) ui.advance(); }   // 2026-12-21：じどうで のっている ときも Insert（メニューキー）で おりられる（せりふの 表示中でも すぐ）
         if(ui.modal){ if(inp.esc || inp.act2 || inp.back) ui.close(); else if(ui.modal.nav) ui.modal.nav(inp); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
-        else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
+        else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc || (controls.locked && inp.P && inp.P.LockClick)) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }   /* 2027-01-02：「マウスで見渡す」で ロック中は、会話の わくを クリックできないので、クリックでも 送る */
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
         { const si = game.inShop ? game.inShop.id : null; if(si !== curShop){ if(curShop) for(const id of INT_LAYERS[curShop] || []) B.setHidden(id, true); if(si) for(const id of INT_LAYERS[si] || []) B.setHidden(id, false); curShop = si; } }

@@ -384,3 +384,13 @@ body.are-calm .xrItem{position:static;transform:none;animation:none}
 #modal .card > .row:last-child{position:sticky;bottom:0;z-index:3;margin-top:4px;padding:10px 0 12px;background:linear-gradient(180deg,rgba(11,19,39,0) 0,rgba(11,19,39,.97) 12px)}
 #modal .card{scroll-padding-bottom:72px}   /* コントローラー・キーボードで えらんだ ボタンが、下の「とじる」の 帯に かくれないように */
 @media(max-height:640px){#modal .tp{max-height:none;overflow:visible}}   /* 瞬間移動の 一覧は、短い 画面では まど 1つだけで スクロール（二重スクロールだと 最後の 行が 帯の 下に のこる） */
+/* パソコンの 細い・低い まど（2027-01-02）：字幕が 操作の 案内・ボタン・左上の 札に かさならない ように する。タッチ端末の 置き方は 上の ままで かえない。 */
+@media(max-height:440px) and (min-width:560px){
+ body:not(.touch):not(.x-aigaku):not(.x-cosmo).riding #dfCap{font-size:16px!important;bottom:max(23%,104px)!important}   /* 乗り場の 長い 字幕が「フォロワー」の 札・下の 乗り物の 名前に かぶった */
+ body.x-splash.riding:not(.touch):not(.x-aigaku):not(.x-cosmo) #dfCap{bottom:max(23%,92px)!important;left:calc(50% - 50px)!important;font-size:15px!important}   /* バードスプラッシュ：下の 乗り物の 名前が ないので すこし 下へ（上の「フォロワー」に かぶらない）。右の「いいね！」に かからないよう 左へ よせる */
+ body.x-splash:not(.touch) .xfol{top:124px!important}   /* バードスプラッシュ：長い せりふの 字幕と かさならない ように「フォロワー」を すこし 上へ */
+ body.x-cheese:not(.touch) .xcap{bottom:max(19%,88px)!important}   /* チーズいせき：字幕が「← → ハンドル」「E：歓声」の 札に かぶった */
+}
+@media(orientation:landscape) and (min-width:621px) and (max-width:1100px){ body.x-cosmo:not(.touch) #dfCap{width:min(calc(100vw - 340px),720px)!important;font-size:16px!important} }   /* コスモ：上の 字幕が 右の「きゃくしつ」「とばす」に かぶらない はば */
+@media(max-width:620px){ body.x-cosmo:not(.touch) #dfCap{top:132px!important} }   /* コスモ（細い まど）：字幕を「きゃくしつ」の ボタンの 下へ */
+@media(max-width:600px){ body:not(.touch) .xtop:not(.xfol){max-width:calc(100vw - 96px)} }   /* 長い 場面の 名前が 右の「更新」ボタンに かぶらない はば（タッチ端末は 前から 同じ） */
