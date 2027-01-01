@@ -86,7 +86,8 @@ async function main(){
     window.__dfXfade = function(ms){
         if(!xf || !xfx || !lastFa) return false; const nowT = performance.now(); if(nowT - xfT < 120) return true; xfT = nowT;   // おなじ きりかえで 2回 よばれても 1回
         try{ B.frame(lastFa[0], lastFa[1], lastFa[2], lastFa[3]); const cv = $("view"); if(xf.width !== cv.width || xf.height !== cv.height){ xf.width = cv.width; xf.height = cv.height; } xfx.drawImage(cv, 0, 0); }catch(_e){ return false; }
-        xf.style.transition = "none"; xf.style.opacity = "1"; void xf.offsetWidth; xf.style.transition = "opacity " + (ms || 900) + "ms ease-in-out";
+        // 2027-01-01：⚙の「動きを へらす」「省エネ」は transition を 一瞬に するので、とかしが 急な 切りかえに なっていた。ここは 「!important」で 指定して 守る（色が うすく なるだけで、うごきは ない）
+        xf.style.setProperty("transition", "none", "important"); xf.style.opacity = "1"; void xf.offsetWidth; xf.style.setProperty("transition", "opacity " + (ms || 900) + "ms ease-in-out", "important");
         requestAnimationFrame(() => requestAnimationFrame(() => { xf.style.opacity = "0"; })); return true;
     };
     // はじめての 案内・らいえん分析は DF の まど（ui.modal）では ないので、コントローラーでも とじられるように ここで あつかう
