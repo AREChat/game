@@ -1,4 +1,5 @@
 // ===== テクスチャ（すべて コードで えがく。画像ファイルは いらない）=====
+import {loadImageRetry} from "./df-sprites.js";
 let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const mkc = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
 const noise = (x, w, h, base, cols, n, s) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for(let i = 0; i < n; i++){ x.fillStyle = cols[(rnd() * cols.length) | 0]; x.fillRect(rnd() * w, rnd() * h, s, s); } };
@@ -24,9 +25,7 @@ export const TEX_IMAGES = ["grass", "cobble", "water", "dirt", "tile", "wood"];
 export function preloadTexImages(timeoutMs){
     const one = (n) => new Promise((res) => {
         const im = new Image(); im.decoding = "async";
-        im.onload = () => { try{ const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); if(c.width >= 64 && c.height >= 64) IMG_TEX[n] = c; }catch(_e){} res(); };
-        im.onerror = () => res();
-        im.src = new URL("../img/tex/" + n + ".webp", import.meta.url).href;
+        loadImageRetry(im, new URL("../img/tex/" + n + ".webp", import.meta.url).href, (ok) => { if(ok) try{ const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); if(c.width >= 64 && c.height >= 64) IMG_TEX[n] = c; }catch(_e){} res(); });   // 一瞬の 失敗は 読み直す（df-sprites.js）
     });
     return Promise.race([Promise.all(TEX_IMAGES.map(one)), new Promise((res) => setTimeout(res, timeoutMs || 6000))]);
 }
