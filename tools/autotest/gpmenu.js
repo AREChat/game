@@ -7,7 +7,8 @@ await p.addInitScript(()=>{ const pad={id:'Test Pad (STANDARD GAMEPAD)',index:0,
 await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html?tips=1&q=0'); await p.waitForSelector('#areTips',{timeout:30000}); await p.waitForFunction(()=>getComputedStyle(document.getElementById('startBtn')).display!=='none',null,{timeout:60000});
 const frames=(n)=>p.evaluate((n)=>new Promise(res=>{ let i=0; const f=()=>{ if(++i>=n) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }),n);
 const btn=(i,v)=>p.evaluate(([i,v])=>{ const q=window.__pad.buttons[i]; q.pressed=v; q.value=v?1:0; },[i,v]);
-const press=async(i)=>{ await btn(i,true); await frames(3); await btn(i,false); await frames(3); };
+// ボタンは 2フレームだけ おす（2027-01-01：テスト機は 1フレーム 約0.16秒。3フレームだと 約0.5秒の「おしっぱなし」に なり、くりかえし入力で 行きすぎて NG が 出た）
+const press=async(i)=>{ await btn(i,true); await frames(2); await btn(i,false); await frames(3); };
 const axis=async(i,v,n)=>{ await p.evaluate(([i,v])=>{ window.__pad.axes[i]=v; },[i,v]); await frames(n); await p.evaluate((i)=>{ window.__pad.axes[i]=0; },i); await frames(3); };
 const st=()=>p.evaluate(()=>{ const ui=window.__df.ui, g=window.__df.game, m=ui.el.modal; const s=m.querySelector('.padsel'); const ch=[...m.querySelectorAll('[data-ch]')].find(x=>x.style.outline&&!/none/.test(x.style.outline)); const h=m.querySelector('h2'); const ps=document.getElementById('pystatsPanel'); return {open:!!ui.modal, title:h?h.textContent:'', sel:s?(s.textContent.trim().slice(0,24)):(ch?ch.textContent:null), dlg:ui.dlg?ui.dlg.i:null, tips:!!document.getElementById('areTips'), py:!!(ps&&ps.style.display==='flex'), mode:g.mode, auto:!!g.auto.on, coins:g.sv.coins, loading:!document.getElementById('loading').classList.contains('off'), x:+g.x.toFixed(1), z:+g.z.toFixed(1)}; });
 const A=1,B=0,X=3,PLUS=9,UP=12,DOWN=13,LEFT=14,RIGHT=15; let ok=0, ng=0;

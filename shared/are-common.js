@@ -83,14 +83,23 @@
     b.classList.toggle("are-big", !!cfg.big); b.classList.toggle("are-calm", !!cfg.calm || !!cfg.saver);
     b.classList.remove("are-hc1", "are-hc2"); if(cfg.hc) b.classList.add("are-hc" + cfg.hc);
     document.querySelectorAll("img:not([loading])").forEach((i) => { i.loading = "lazy"; });
-    try{ document.querySelectorAll("audio,video").forEach((m) => { m.muted = !!cfg.mute; }); }catch(_e){}
-    try{ if(typeof bnodes !== "undefined") bnodes.forEach((g) => { g.gain.value = boostK(); }); }catch(_e){}
+    try{ new Set([...document.querySelectorAll("audio,video"), ...live]).forEach(setMute); }catch(_e){}   // 画面に 置いていない 曲（new Audio）も いっしょに
+    try{ if(typeof bnodes !== "undefined") bnodes.forEach((g) => { g.gain.value = outK(); }); }catch(_e){}   // プログラムで 鳴らす 効果音
     if(cfg.mute){ try{ window.AREVoice && AREVoice.stop(); }catch(_e){} }
   }
   // 音を消す：あとから鳴らす音にも 効くように
+  //  2027-01-01：①プログラムで 鳴らす 効果音が 消えなかった ②遊びながら 消しても 曲が 鳴りつづけた ③消した まま 始めて 戻すと 曲だけ 消えた まま、を 直した。
+  //  自分で 消した ものには しるし（__areMuted）を つけて、戻すときは それだけ 戻す（ゲームが じぶんで 消している 音は そのまま）
+  const live = new Set();   // いま 鳴っている 曲（画面に 置いていない ものも 切りかえられるように）
+  function setMute(m){
+    try{
+      if(cfg.mute){ if(!m.muted){ m.muted = true; m.__areMuted = 1; } }
+      else if(m.__areMuted){ m.muted = false; m.__areMuted = 0; }
+    }catch(_e){}
+  }
   try{
     const op = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function(){ if(cfg.mute) this.muted = true; try{ if(!this.__areB && typeof mediaHook === "function") mediaHook(this); }catch(_e){} return op.apply(this, arguments); };
+    HTMLMediaElement.prototype.play = function(){ setMute(this); try{ live.add(this); if(!this.__areW){ this.__areW = 1; this.addEventListener("pause", () => { if(this.paused) live.delete(this); }); } }catch(_e){} try{ if(!this.__areB && typeof mediaHook === "function") mediaHook(this); }catch(_e){} return op.apply(this, arguments); };
   }catch(_e){}
 
   // 音量の 上限（「最大」は 1.0 まで。 さらに 下の 「音の ブースト」で 大きく する）
@@ -191,12 +200,16 @@
   const boostK = () => BOOST[cfg.vol == null ? 2 : cfg.vol] || 1;
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const bnodes = [];
+  const outK = () => cfg.mute ? 0 : (IOS ? 1 : boostK());   // 出口の 大きさ（「音を消す」は 0）
   function boostCtx(c){
-    if(IOS) return;
     try{
-      const gain = c.createGain(), comp = c.createDynamicsCompressor();
-      comp.threshold.value = -4; comp.knee.value = 3; comp.ratio.value = 20; comp.attack.value = .002; comp.release.value = .09;
-      gain.gain.value = boostK(); gain.connect(comp); comp.connect(c.destination);
+      const gain = c.createGain(); gain.gain.value = outK();
+      if(IOS) gain.connect(c.destination);   // iPhone／iPad は 大きくせず そのまま 通す（「音を消す」の ためだけに はさむ）
+      else{
+        const comp = c.createDynamicsCompressor();
+        comp.threshold.value = -4; comp.knee.value = 3; comp.ratio.value = 20; comp.attack.value = .002; comp.release.value = .09;
+        gain.connect(comp); comp.connect(c.destination);
+      }
       Object.defineProperty(c, "destination", {get(){ return gain; }, configurable: true});
       c.__areGain = gain; bnodes.push(gain);
     }catch(_e){}

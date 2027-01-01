@@ -146,7 +146,7 @@
     var cfg = {title: function(){ return true; }, host: null}, attached = false;
     var layerEl = null, styleEl = null, timers = [], cleanups = [], hostMem = [];
     function calm(){
-        try{ if(window.AREsettings && window.AREsettings().calm) return true; }catch(_e){}
+        try{ if(window.AREsettings && window.AREsettings.get().calm) return true; }catch(_e){}
         try{ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(_e){ return false; }
     }
     function isTitle(){ try{ return !!cfg.title(); }catch(_e){ return false; } }
@@ -307,7 +307,7 @@
     var actx = null, SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 988, 1047];
     function jingle(id){
         if(lsGet(LSMUTE) === "1") return;
-        try{ if(window.AREsettings && window.AREsettings().mute) return; }catch(_e){}
+        try{ if(window.AREsettings && window.AREsettings.get().mute) return; }catch(_e){}
         try{
             var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
             if(!actx) actx = new AC(); if(actx.state === "suspended" && actx.resume) actx.resume();
