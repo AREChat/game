@@ -115,7 +115,7 @@ export const yarisugi = {
         h.vig = el("div", "xvig", "", "position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,var(--vc,#000) 128%)"); R.vig = 0; R.vigC = "#000";
         for(const e of [h.big, h.stat, h.bar, h.vig]) r.appendChild(e);
         dropInit(r, R);
-        g.ui.toast("🎂 やりすぎアドベンチャー　ぼくの一番長い誕生日を まるごと たいけん！（約5分）　もよう：" + PAL[PAT].name, 4600);
+        g.ui.toast("🎂 やりすぎアドベンチャー　ぼくの一番長い誕生日を まるごと たいけん！（約9分）　もよう：" + PAL[PAT].name, 4600);
     },
     update(g, R, dt, inp){
         const S = ensure(), Z = S.Z, t = R.t; R.rt = Math.max(0, t - START_WAIT);

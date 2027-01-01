@@ -233,6 +233,9 @@ function cabK(R){ const T = timeline(R.mode, R.id), u = R.u;
 const OWN_VEHICLE = new Set(["safari", "cosmo"]);
 function tunVehicle(g, D, cam, yaw, el, out){
     const R = g.ride, a = R && R.a, id = a && (a.orig ? a.orig.id : a.id); if(!id || a.kind === "queue" || a.stn || !STY[id] || STY[id] === "d4" || !bridgeOn(id)) return;
+    // ゴンドラ・ぶら下がりベンチは 目より 上に わく や レールが あり、しずめる／せり上げると それが 目の 位置を 通って、
+    // 画面を 大きな 色の 帯が 横切る（ちかちか）。止まった 位置では もともと 画面に 映らないので、トンネル中は 描かない（2027-01-02）。ゴーストは 持ち主の 指示でも 非表示
+    if(STY[id] === "gond" || STY[id] === "bench") return;
     if(OWN_VEHICLE.has(id) && !(out && a._ext) && !tunnelCovers(g)) return;   // じぶんの のりもので 走る ライド（新エリアでは のりものが かわるので しずめる）
     const k = out ? ease(clamp((el - .25) / 1.1, 0, 1)) : 1 - ease(clamp(el / 1.2, 0, 1)); if(k >= .999) return;
     const fx = Math.sin(yaw), fz = Math.cos(yaw), f = -seatZ(id), eyeY = cam.eye[1];

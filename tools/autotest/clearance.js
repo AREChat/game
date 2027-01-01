@@ -24,7 +24,7 @@ const PORT = process.env.PORT || 8098, R = +(process.env.R || .65), STEP = +(pro
         g.sv.coins = 100000; g.sv.entered = true; g.entry = null; g.setAuto(false);
         if(PICK.length){ g._cs3Pick = PICK; g._cosPat = PAT || "c5"; }
         if(CHRO.length) g._chRo = CHRO;
-        const a = window.__df.att.find((q) => q.id === ATT); g._noQueue = true; g._qDone = true; g._stnSkip = a.id; for(let k = 0; k < 40 && ui.dlg; k++) ui.advance(); { let s = SEED; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; } g.board(a);
+        const a = window.__df.att.find((q) => q.id === ATT); { const s0 = a.stand || a.board; if(s0){ g.x = s0.x; g.z = s0.z; } }   /* 本番どおり、乗り場の前から乗る（入園口の位置から一直線に歩くと、建物を通った扱いになっていた） */ g._noQueue = true; g._qDone = true; g._stnSkip = a.id; for(let k = 0; k < 40 && ui.dlg; k++) ui.advance(); { let s = SEED; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; } g.board(a);
         const skipL = GLOW ? /cloud|water/i : /glow|cloud|water/i;
         const inv = (px, py, pz, q) => { let x = px - (q.x || 0), y = py - (q.y || 0), z = pz - (q.z || 0);
           if(q.ry){ const c = Math.cos(q.ry), s = Math.sin(q.ry), X = c * x - s * z, Z = s * x + c * z; x = X; z = Z; }
