@@ -63,5 +63,25 @@ const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
     await p.evaluate(()=>{ window.__df.game.sv.wish++; window.__df.game.save(); }); const nxt=await read(p); ok(nxt.wish===89, '③そのあとの 保存は ふつうに できる '+JSON.stringify(nxt));
     ok(errs.length===0,'③ページの エラーなし '+JSON.stringify(errs.slice(0,3))); await ctx.close();
   }
+  // ④ 同じ端末で 別の人に 切りかわる（are-sync が 前の人の 記録を 消す）。前の人の 記録を 書きもどさず、新しい人の サーバーへ 送らない（2027-01-01）
+  {
+    const ctx=await b.newContext({viewport:{width:320,height:180},serviceWorkers:'block'}); const posts=[];
+    await ctx.route(SB+'/**',async(route)=>{ const rq=route.request(), u=decodeURIComponent(rq.url()); const json=(o)=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},body:JSON.stringify(o)});
+      if(rq.method()==='OPTIONS') return json({});
+      if(u.includes('guest_status_me')){ await sleep(3000); return json({guest:false}); }   // 通信に すこし 時間が かかる（ゲームが 前の人の 記録を 読んだ あとに 消える）
+      if(rq.method()==='POST'&&u.includes('user_prefs')){ try{ for(const r of JSON.parse(rq.postData()||'[]')) if(r.value&&r.value.k===KEY) posts.push(r.value.v); }catch(e){} return json([]); }
+      return json([]); });   // 新しい人は サーバーに 何も ない
+    await ctx.addInitScript((K)=>{ try{ if(!localStorage.getItem('__seeded')){ localStorage.setItem('__seeded','1');
+        localStorage.setItem(K,JSON.stringify({stamps:{},coins:777777,wish:9,entered:true,entryDay:new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}));
+        localStorage.setItem('are_gs_meta_games',JSON.stringify({uid:'00000000-0000-0000-0000-00000000000a',keys:{}})); }
+      localStorage.setItem('sb-kzrrnuzzvwijujhlbtln-auth-token',JSON.stringify({access_token:'test',refresh_token:'test',expires_at:4102444800,user:{id:'00000000-0000-0000-0000-00000000000b'}})); }catch(e){} },KEY);
+    const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+    await p.goto('http://localhost:'+PORT+'/dream-frontier/index.html'); await boot(p);
+    await waitSave(p,23); await sleep(3500);   // 自動保存 2回分（1回目で 消えたことに 気づき、2回目で 新しく 書く）と 送信
+    const after=await read(p); const bad=posts.filter(v=>{ try{ return JSON.parse(v).coins===777777; }catch(e){ return true; } });
+    ok(after.coins!==777777&&after.wish===0, '④別の人に 切りかわったら、前の人の 記録を 書きもどさない '+JSON.stringify(after));
+    ok(bad.length===0, '④前の人の 記録を 新しい人の サーバーへ 送らない（前の人の 送信 '+bad.length+'件／全 '+posts.length+'件）');
+    ok(errs.length===0,'④ページの エラーなし '+JSON.stringify(errs.slice(0,3))); await ctx.close();
+  }
   console.log('NG',ng); await b.close();
 })();
