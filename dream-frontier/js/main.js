@@ -119,12 +119,12 @@ async function main(){
         // 2026-12-25：スマホで「横向きに してね」の 画面が かぶさっている間は、ゲームを 進めない。まえは 下で 乗りものや プレーショーが 進みつづけ、見られない 場面が できた。
         //   向きを もどすと、止まった ところから つづく（last は 上で 更新するので、時間の 飛びは ない）。押した ボタンは ためない（読みすてる）。
         if(document.body.classList.contains("are-orient-bad")){ controls.read(); return; }
-        let inp = controls.read(dt); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot)));
+        let inp = controls.read(dt); controls.wantClickAct = !!(game.mode === "ride" && game.ride && (game.ride.a.kind === "shoot" || (game.ride.A && game.ride.A.shoot) || (controls.locked && game.ride.ask && !game.ride.ask.done)));   /* 2027-01-02：ドラマ型の「A・タップ」の ボタンは、マウスで見渡すの ロック中は おせないので、クリックを そのまま うけつける */
         { const sc = sideCard(); if(sc){ if(inp.act || inp.act2 || inp.esc || inp.back) sc.click(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; } }
         if((inp.esc || inp.back) && closeSidePanels()){ inp.esc = false; inp.back = false; }
         if(inp.esc && game.mode === "ride" && game.auto.on && !ui.modal){ for(let i = 0; i < 40 && ui.dlg; i++) ui.advance(); }   // 2026-12-21：じどうで のっている ときも Insert（メニューキー）で おりられる（せりふの 表示中でも すぐ）
         if(ui.modal){ if(inp.esc || inp.act2 || inp.back) ui.close(); else if(ui.modal.nav) ui.modal.nav(inp); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
-        else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
+        else if(ui.dlg){ if(inp.act || inp.act2 || inp.esc || (controls.locked && inp.P && inp.P.LockClick)) ui.advance(); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }   /* 2027-01-02：「マウスで見渡す」で ロック中は、会話の わくを クリックできないので、クリックでも 送る */
         else if(game.mode === "walk" && inp.esc){ ui.menu(game, menuCb); inp = {mx: 0, my: 0, lx: 0, ly: 0}; }
         game.update(dt, inp); ui.hud(game);
         { const si = game.inShop ? game.inShop.id : null; if(si !== curShop){ if(curShop) for(const id of INT_LAYERS[curShop] || []) B.setHidden(id, true); if(si) for(const id of INT_LAYERS[si] || []) B.setHidden(id, false); curShop = si; } }
