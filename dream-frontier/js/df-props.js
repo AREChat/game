@@ -1,7 +1,7 @@
 // ===== 立て絵・建物の正面の絵（img/prop/<名前>.webp ・ img/bld/<名前>.webp）=====
 // ・木・花・岩・水晶・街灯・雲・山などを「1まいの絵」で たてる ための 共通部品（人の絵 = df-sprites.js と おなじ かんがえ）。
 // ・読みこめた 絵だけが「使える」。読めない ものは、世界を つくる ときに 今までの 箱・円すいの 形にもどる（なので 絵が なくても ゲームは 動く）。
-import {queuePropFiles} from "./df-qthemes.js"; import {PK_INDEX} from "./df-art-index.js"; import {propFiles as aigakuProps} from "./df-x-aigaku-art.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {ART as kikiArt} from "./df-x-kiki-art.js"; import {ART as shokuArt} from "./df-x-shoku-art.js"; import {ART as devilArt} from "./df-x-devil-art.js";
+import {loadImageRetry} from "./df-sprites.js"; import {queuePropFiles} from "./df-qthemes.js"; import {PK_INDEX} from "./df-art-index.js"; import {propFiles as aigakuProps} from "./df-x-aigaku-art.js"; import {ART as meijiArt} from "./df-x-meiji-art.js"; import {ART as kikiArt} from "./df-x-kiki-art.js"; import {ART as shokuArt} from "./df-x-shoku-art.js"; import {ART as devilArt} from "./df-x-devil-art.js";
 const SIGNS = ["wheel", "drop", "randcoaster", "parade", "ghost", "splash", "safari", "ship", "cosmo", "sweets", "cheese", "aigaku", "meiji", "kiki", "shoku", "devil"].map((i) => "prop/sign_" + i);
 // お店・入園口の 絵（dream-frontier/tools/gen-shop-art.py で つくる）：名ふだに 文字の 入った お店と、かんばん
 const SHOP_ART = ["stall_resto_c", "stall_toy", "stall_sweets", "stall_bake", "stall_gift", "stall_hat", "stall_ticket", "resto_grove", "resto_lagoon", "resto_yari", "resto_east"].map((n) => "bld/" + n)
@@ -20,8 +20,7 @@ const cache = {};
 export function loadProp(name){
     if(cache[name]) return cache[name];
     const rec = cache[name] = {img: new Image(), ok: false, bad: false};
-    rec.img.onload = () => { rec.ok = rec.img.naturalWidth > 0; }; rec.img.onerror = () => { rec.bad = true; };
-    rec.img.src = new URL("../img/" + name + ".webp", import.meta.url).href;
+    rec.done = new Promise((res) => loadImageRetry(rec.img, new URL("../img/" + name + ".webp", import.meta.url).href, (ok) => { rec.ok = ok && rec.img.naturalWidth > 0; rec.bad = !rec.ok; res(); }));   // done：読めた／読み直しても だめ の どちらかで おわる
     return rec;
 }
 // 全部の 絵を よみこむ（時間切れ・失敗しても そのまま すすむ）
@@ -30,13 +29,12 @@ export function loadProp(name){
 const DRAMA = /^prop\/(ag|mj|kk|sk|db)_/;
 const LATE = (n) => n.startsWith("pk/") || DRAMA.test(n);
 export function preloadProps(timeoutMs){
-    const one = (n) => new Promise((res) => { const r = loadProp(n); if(r.img.complete){ res(); return; } r.img.addEventListener("load", () => res()); r.img.addEventListener("error", () => res()); });
+    const one = (n) => loadProp(n).done;
     const now = PROP_FILES.filter((n) => !LATE(n));
     return Promise.race([Promise.all(now.map(one)), new Promise((res) => setTimeout(res, timeoutMs || 8000))]);
 }
 const waiting = {};
-const lateOne = (n) => new Promise((res) => { const r = loadProp(n), done = () => { r.ok = r.img.naturalWidth > 0; if(r.ok) (waiting[n] || []).forEach((f) => f(r.img)); delete waiting[n]; res(); };
-    if(r.img.complete) done(); else { r.img.addEventListener("load", done, {once: true}); r.img.addEventListener("error", () => res(), {once: true}); } });
+const lateOne = (n) => { const r = loadProp(n); return Promise.resolve(r.done).then(() => { if(r.ok) (waiting[n] || []).forEach((f) => f(r.img)); delete waiting[n]; }); };   // registerProp の canvas は done が なく、はじめから ok
 // 「あそぶ！」が 出た あとで よぶ。 ①ドラマの はじめの 場面の 絵 → ②ドラマの のこり → ③待ち列の ホールの 絵（pk/）の じゅん（前の 組が おそくても 時間切れで つぎへ すすむ）
 export const loadLateProps = () => { const late = PROP_FILES.filter(LATE), drama = late.filter((n) => DRAMA.test(n)), head = (n) => /_(t0b?|t1|0[1-4])$/.test(n);
     const load = (list, ms) => Promise.race([Promise.all(list.map(lateOne)), new Promise((res) => setTimeout(res, ms))]);

@@ -130,7 +130,9 @@ function resolveKey0(name){
     return walkPick(season);
 }
 let bgmTimer = null, step = 0, key = "town", activeAudio = null, activeKey = "", pendingAudio = null, fadeToken = 0;
-const tracks = {}, failedTracks = {}; let gapName = "";
+const tracks = {}, failedTracks = {}; let gapName = "";   // failedTracks：読めなかった 時刻。RETRY_MS たったら もう一度 読みに いく（2027-01-02：前は 一度 失敗すると 開き直すまで その曲が 鳴らなかった）
+const RETRY_MS = 20000;
+function markFailed(name){ failedTracks[name] = Date.now(); }
 // 火星・木星（ジェット・ワールドツアー）だけは、本物のクラシック音源をこの自前フォルダから読む（他のエリアは従来どおりgame2/quest2/bgm/）
 const LOCAL_BGM = {safariride: 1, cheesepre: 1, mars: 1, jupiter: 1, cheeseq: 1, cheeseride: 1, fm_classic: 1, fm_entrance: 1, fm_spring: 1, fm_summer: 1};   // チーズいせき：ならぶ間（0:00〜6:00）／ライド（6:00〜さいごまで）は、曲の 切りだし
 const RESTART = {cheeseq: 1, cheeseride0: 1, cheeseride: 1, cheeseride2: 1};   // はじまるたびに あたまから
@@ -224,7 +226,7 @@ function startSynthBgm(){
 }
 
 function getTrack(name){
-    if(failedTracks[name]) return null;
+    if(failedTracks[name]){ if(Date.now() - failedTracks[name] < RETRY_MS) return null; delete failedTracks[name]; delete tracks[name]; }
     if(tracks[name]) return tracks[name];
     try{
         const isX = /^(xmas|orch|spl)_\d\d$/.test(name);
@@ -234,10 +236,10 @@ function getTrack(name){
         if(isX) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} plReset(plOf(name.split("_")[0] === "orch" ? "orch" : name.split("_")[0] === "spl" ? "spl" : "xmas", rawKey)); if(walkShuffleOn(rawKey)) walkReset(); if(key === name){ const k = resolveKey(rawKey); key = k; syncBgm(); } });
         else if(/^fm_/.test(name)) audio.addEventListener("ended", () => { try{ audio.currentTime = 0; }catch(_e){} if(key === name && walkShuffleOn(rawKey)){ walkReset(); const k = resolveKey(rawKey); key = k; syncBgm(); } });   // 歩く曲：おわったら つぎの 曲へ（ふだんの 長い曲は ループ） audio.preload = "auto"; audio.volume = 0;
         if(/^fm_/.test(name)){ let seeked = false; audio.addEventListener("loadedmetadata", () => { if(seeked) return; seeked = true; try{ const d = audio.duration; if(d > 180) audio.currentTime = Math.random() * (d - 120); }catch(_e){} }); }   // さいしょに ひらく ときは ランダムな 場所から（毎回 同じ 曲から はじまらない）
-        audio.addEventListener("error", () => { failedTracks[name] = true; if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
+        audio.addEventListener("error", () => { markFailed(name); if(key === name){ activeAudio = null; activeKey = ""; startSynthBgm(); } });
         tracks[name] = audio;
         return audio;
-    }catch(_e){ failedTracks[name] = true; return null; }
+    }catch(_e){ markFailed(name); return null; }
 }
 
 // いま鳴らしてよい曲（next と、うすれていく previous）いがいは、ぜんぶ止める。
@@ -266,7 +268,7 @@ async function syncBgm(){
     pendingAudio = next; next.volume = 0; if(RESTART[requestKey] && !(keepPos && next === activeAudio)){ try{ next.currentTime = 0; }catch(_e){} }   // 2026-12-20：ブラウザを はなれて もどった ときは、同じ 曲を つづきから（あたまに もどさない）
     try{ await next.play(); }
     // AbortError＝さいせいが はじまる 前に 別の曲へ かわった だけ（曲は こわれて いない）。こわれた あつかいに すると、ページを ひらきなおすまで その曲が 二度と ならなかった（チーズいせき・2026-12-13）
-    catch(error){ if(pendingAudio === next) pendingAudio = null; if(error && (error.name === "NotAllowedError" || error.name === "AbortError")) return; failedTracks[requestKey] = true; startSynthBgm(); return; }
+    catch(error){ if(pendingAudio === next) pendingAudio = null; if(error && (error.name === "NotAllowedError" || error.name === "AbortError")) return; markFailed(requestKey); startSynthBgm(); return; }
     if(token !== fadeToken){ next.pause(); next.volume = 0; if(pendingAudio === next) pendingAudio = null; return; }
     pendingAudio = null; activeAudio = next; activeKey = key; dfNow(key); stopSynthBgm();
     const startedAt = performance.now();
