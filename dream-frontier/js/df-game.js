@@ -100,7 +100,7 @@ export class Game{
         this.guests = Array.from({length: 6}, (_, i) => ({m: "guest" + i, r: 5 + i * 1.7, a: i * 1.1, w: (i % 2 ? 1 : -1) * (.07 + i * .01), y: 0}));
         this.cut = null; this.entry = null;
         // 毎日さいしょは ゲートの そと から：荷物検査 → 入園ゲート → パークへ（2026-12-10）。きょう もう 入園ずみなら、ぜんかいの ばしょから つづき
-        if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 0; this.z = EZ(60); this.yaw = 0; this.pitch = .15; this.entry = {st: 0}; }
+        if(!(typeof window !== "undefined" && window.__dfNoEntry) && this.sv.entryDay !== jstDay()){ this.x = 1.3; this.z = EZ(60); this.yaw = 0; this.pitch = .15; this.entry = {st: 0}; }   /* 2027-01-02：まん中（x=0）から まっすぐ 歩くと、きんぞくたんちの まん中の はしらに 正面から ぶつかって 止まった。右の 通り道の 前から 始める */
         // 自動（じどうで アトラクションに のって、それを ながめる）の じょうたい
         this.auto = {on: false, tgt: null, wait: 0, t: 0, walkT: 0, stuck: 0, lastChk: 0, lastPos: [0, 0], side: 0, sideT: 0, last: null};
     }
