@@ -409,3 +409,9 @@ body.are-calm .xrItem{position:static;transform:none;animation:none}
  body.x-splash.touch .xfol{top:122px!important}                                          /* 「フォロワー」は 日づけボタンと スティックの あいだに 小さく */
  body.x-splash.touch .xfol .xpill{font-size:12px!important;line-height:1.3!important;padding:2px 10px!important}
 }
+
+/* ===== 歩き中の 小さい 画面：瞬間移動の すぐあとの お知らせが、［E］の あんないや エリアの 名前に かぶさらない ように（2027-01-02） ===== */
+@media(orientation:landscape) and (max-height:340px){ body.touch:not(.riding) #prompt{bottom:42px} }   /* よこ：［E］の あんないを 下へ */
+@media(orientation:portrait) and (min-width:341px) and (max-width:500px){ body.touch #areaName{top:max(43%,340px)} }   /* ふつうの たて長スマホも 同じ */
+@media(orientation:portrait) and (max-width:340px){ body.touch #areaName{top:54%} }                     /* はばの せまい たて：エリアの 名前を お知らせの 下へ */
+@media(orientation:landscape) and (max-height:520px){ body.touch #hudObj{max-width:56%;font-size:12px} }  /* よこ向きの スマホ：「つぎの もくてき」を 1行に おさめて「更新」に かからない ように */

@@ -14,7 +14,7 @@ export class UI{
     area(n){ const e = this.el.area; e.textContent = n; e.classList.remove("show"); void e.offsetWidth; e.classList.add("show"); }
     hud(g){
         this.el.stamps.textContent = g.count() + " / " + STAMPS.length; this.el.coins.textContent = g.sv.coins + "円" + (g.unlimited() ? " ♾" : "");
-        const o = g.objective(); if(this._mqN === undefined){ try{ this._mqN = matchMedia("(max-width:380px)"); }catch(_e){ this._mqN = null; } }   // せまい 画面は 地区名を はぶいた みじかい ことば（320px で 幅51px の たてならびに つぶれていた：2026-12-23）
+        const o = g.objective(); if(this._mqN === undefined){ try{ this._mqN = matchMedia("(max-width:500px), (orientation:landscape) and (max-height:520px)"); }catch(_e){ this._mqN = null; } }   // せまい 画面は 地区名を はぶいた みじかい ことば（320px で 幅51px の たてならびに つぶれていた：2026-12-23。390px の たて・背の ひくい 横向きでも「更新」の 下に かくれた：2027-01-02）
         this.el.obj.textContent = o ? "▶ " + ((this._mqN && this._mqN.matches && o.short) || o.text) : "";
         const n = g.near; this.el.prompt.textContent = (!this.busy() && n && g.mode === "walk") ? "［E］ " + n.label : ""; this.el.prompt.classList.toggle("on", !!this.el.prompt.textContent);
         const ba = $("bAuto"); if(ba){ const on = !!g.auto.on; if(ba.dataset.on !== (on ? "1" : "0")){ ba.dataset.on = on ? "1" : "0"; ba.classList.toggle("on", on); ba.textContent = on ? "⏸ 自動中" : "▶ 自動"; } }
