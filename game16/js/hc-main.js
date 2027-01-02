@@ -10,6 +10,8 @@ import {today, ymd, periodOf, noticesFor, isBirthday} from "./hc-season.js";
 
 const $ = (id) => document.getElementById(id);
 const L = window.HC_LINES;
+// 画面の 下半分が パネルの とき、せっていの ボタンは 右上の 空き（r3）にも にげられる ように（入力らんに かぶせない）
+window.AREFloatSlots = Object.assign({}, window.AREFloatSlots, {areGear: ["bl", "br", "tl", "bc", "tr", "lm", "rm", "tc", "b2", "t2", "bh", "r3"]});
 load(); A.init();
 try{ const l = localStorage.getItem("are_lang"); const i = ["ja", "en", "zh", "ko"].indexOf(l); if(i >= 0 && !localStorage.getItem("g16_lang_set")) S.lang = i; }catch(_e){}
 let W = null;
@@ -137,7 +139,7 @@ U.ui.actions.makerPreview = () => {
 function finishMaker(){
   const msg = U.validateMaker(); if(msg){ A.sfx("no"); U.paintMaker(msg); return; }
   const m = U.mk.h; let h;
-  if(U.mk.editId){ h = hero(U.mk.editId); Object.assign(h, {birth: m.birth || "", name: m.name, yomi: m.yomi, sex: m.sex, voice: m.voice, look: m.look, pers: m.pers, cls: m.cls, catch: m.catch, catchFree: m.catchFree, song: m.song}); const s = stats(h); h.hp = Math.min(h.hp, s.hp); h.sp = Math.min(h.sp, s.sp); if(W) W.rebuildHero(h); }
+  if(U.mk.editId){ h = hero(U.mk.editId); Object.assign(h, {birth: m.birth || "", name: m.name, yomi: m.yomi, sex: m.sex, voice: m.voice, look: m.look, pers: m.pers, cls: m.cls, catch: m.catch, catchFree: m.catchFree, catchYomi: m.catchYomi || "", song: m.song}); const s = stats(h); h.hp = Math.min(h.hp, s.hp); h.sp = Math.min(h.sp, s.sp); if(W) W.rebuildHero(h); }
   else {
     h = addHero(newHero(m)); W && W.removeHero("__maker");
     if(!S.party.length) S.party.push(h.id);
@@ -195,8 +197,8 @@ const ACT = {
     if(["hair", "eyes", "clothT", "acc", "hairC", "skin", "cloth"].includes(d.k)) L2[d.k] = +d.v;
     else if(d.k === "age") L2.age = d.v;
     else if(d.k === "pers") h.pers = +d.v;
-    else if(d.k === "catch"){ h.catch = +d.v; h.catchFree = ""; }
-    else if(d.k === "catchfree"){ const v = U._catchInput || ""; const c = document.getElementById("mkCatch"); const val = c ? c.value : v; const ok = ngCheck(val, {kid: isKid(h)}); if(!val || !ok.ok){ U.paintMaker(ok.why === "kid" ? X("こどもや 赤ちゃんの キャラには、下ネタは つかえないよ", "Child and baby characters can’t use dirty words.", "儿童和婴儿角色不能使用下流话", "어린이·아기 캐릭터는 야한 말을 쓸 수 없어요") : X("その くちぐせは つかえません", "That catchphrase can’t be used.", "这个口头禅不能使用", "그 말버릇은 쓸 수 없어요")); A.sfx("no"); return; } h.catch = -1; h.catchFree = val.slice(0, 14); }
+    else if(d.k === "catch"){ h.catch = +d.v; h.catchFree = ""; h.catchYomi = ""; }
+    else if(d.k === "catchfree"){ const v = U._catchInput || ""; const c = document.getElementById("mkCatch"); const val = c ? c.value : v; const ok = ngCheck(val, {kid: isKid(h)}); if(!val || !ok.ok){ U.paintMaker(ok.why === "kid" ? X("こどもや 赤ちゃんの キャラには、下ネタは つかえないよ", "Child and baby characters can’t use dirty words.", "儿童和婴儿角色不能使用下流话", "어린이·아기 캐릭터는 야한 말을 쓸 수 없어요") : X("その くちぐせは つかえません", "That catchphrase can’t be used.", "这个口头禅不能使用", "그 말버릇은 쓸 수 없어요")); A.sfx("no"); return; } h.catch = -1; h.catchFree = val.slice(0, 14); h.catchYomi = (U.mk._catchYomi || "").trim().slice(0, 20); }
     else h[d.k] = d.v;
     A.sfx("tap"); U.ui.actions.makerPreview(); U.paintMaker();
     if(d.k === "voice") A.say(h, L.SAY.greet[0]);
@@ -204,7 +206,8 @@ const ACT = {
   mkrand(){ U.readMakerInputs(); const h = U.mk.h, r = (n) => Math.floor(Math.random() * n); Object.assign(h.look, {hair: r(8), hairC: r(10), skin: r(6), cloth: r(10), clothT: r(5), eyes: r(5), acc: r(3) ? 0 : 1 + r(6)}); h.pers = r(6); h.catch = r(24); h.song = "s" + (1 + r(4)); A.sfx("pop"); U.ui.actions.makerPreview(); U.paintMaker(); },
   mkcancel(){ if(!S.heroes.length){ U.toast(X("さいしょの ヒーローを つくろう！", "Let’s make your first hero!", "先创建第一位英雄吧！", "첫 히어로를 만들어요!")); return; } W && W.removeHero("__maker"); enterIsland(); },
   mkvoice(){ U.readMakerInputs(); A.say(U.mk.h, pick(L.SAY.greet)); },
-  mkcatch(){ U.readMakerInputs(); const h = U.mk.h; if(h.catch < 0){ const c = document.getElementById("mkCatch"); const r = c && ngCheck(c.value, {kid: isKid(h)}); if(c && !r.ok){ A.sfx("no"); return; } if(c) h.catchFree = c.value.slice(0, 14); } A.sayCatch(h); },
+  mkcatch(){ U.readMakerInputs(); const h = U.mk.h; if(h.catch < 0){ const c = document.getElementById("mkCatch"); const r = c && ngCheck(c.value, {kid: isKid(h)}); if(c && !r.ok){ A.sfx("no"); return; } if(c) h.catchFree = c.value.slice(0, 14); h.catchYomi = (U.mk._catchYomi || "").trim().slice(0, 20);
+      if(h.catchFree && !A.catchKana(h)){ U.toast(X("よみがなを ひらがなで いれると、声で 言うよ", "Add a kana reading to hear it.", "填入假名读音后就会说出声", "가나 읽기를 넣으면 소리로 말해요")); const y = document.getElementById("mkCatchYomi"); if(y) y.focus(); return; } } A.sayCatch(h); },
   mksong(){ U.readMakerInputs(); A.stopVoice(); A.sing(U.mk.h, U.mk.h.song, {lines: 1}); },
   mkdone(){ finishMaker(); },
   go(e, d){ goAdventure(+d.i); },

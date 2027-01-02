@@ -108,7 +108,7 @@ const stepper = (key, label, val, n, names) => '<div class="fld"><label>' + labe
 export function startMaker(editId, onDone){
   mk.editId = editId || null; mk.onDone = onDone || null;
   if(editId){ const h = hero(editId); mk.h = JSON.parse(JSON.stringify(h)); }
-  else { const r = (n) => Math.floor(Math.random() * n); mk.h = {id: "__maker", name: "", yomi: "", sex: "n", voice: "m", look: {age: "a", hair: r(8), hairC: r(10), skin: r(6), cloth: r(10), clothT: r(5), eyes: r(5), acc: 0, irisC: "#3a8cf0"}, pers: r(6), cls: "hero", catch: r(24), catchFree: "", song: "s" + (1 + r(4)), lv: 1, love: 40}; }
+  else { const r = (n) => Math.floor(Math.random() * n); mk.h = {id: "__maker", name: "", yomi: "", sex: "n", voice: "m", look: {age: "a", hair: r(8), hairC: r(10), skin: r(6), cloth: r(10), clothT: r(5), eyes: r(5), acc: 0, irisC: "#3a8cf0"}, pers: r(6), cls: "hero", catch: r(24), catchFree: "", catchYomi: "", song: "s" + (1 + r(4)), lv: 1, love: 40}; }
   mk.h.birthDraft = birthParts(mk.h.birth);
   ui.actions.makerPreview();
   paintMaker();
@@ -134,11 +134,12 @@ export function paintMaker(msg){
     '<div class="fld"><label>' + X("せいかく", "Personality", "性格", "성격") + '</label><div class="seg wrap">' + PERS.map((p, i) => b("mk", nm(p.n), {k: "pers", v: i}, h.pers === i ? "on" : "")).join("") + "</div></div>" +
     '<div class="fld"><label>' + X("しょくぎょう（RPG）", "Class (RPG)", "职业（RPG）", "직업(RPG)") + '</label><div class="seg wrap">' + classes.map((c) => b("mk", CLASSES[c].icon + nm(CLASSES[c].n), {k: "cls", v: c}, h.cls === c ? "on" : "")).join("") + "</div></div>" +
     '<div class="fld"><label>' + X("くちぐせ", "Catchphrase", "口头禅", "말버릇") + ' <small>“' + esc(cat) + '”</small></label><div class="step">' + b("mk", "◀", {k: "catch", v: ((h.catch < 0 ? 0 : h.catch) + 23) % 24}, "sm") + "<span>" + (h.catch < 0 ? X("じぶんで うつ", "Custom", "自定义", "직접 입력") : (h.catch + 1) + "/24") + "</span>" + b("mk", "▶", {k: "catch", v: ((h.catch < 0 ? 0 : h.catch) + 1) % 24}, "sm") + b("mkcatch", "▶️", null, "sm") + "</div>" +
-      '<div class="step"><input id="mkCatch" maxlength="14" placeholder="' + X("じぶんの くちぐせ（漢字も OK）", "Your own (any words)", "自己的口头禅（可用汉字）", "나만의 말버릇(자유롭게)") + '" value="' + esc(h.catch < 0 ? h.catchFree : "") + '">' + b("mk", "OK", {k: "catchfree", v: 1}, "sm") + "</div></div>" +
+      '<div class="step"><input id="mkCatch" maxlength="14" placeholder="' + X("じぶんの くちぐせ（漢字も OK）", "Your own (any words)", "自己的口头禅（可用汉字）", "나만의 말버릇(자유롭게)") + '" value="' + esc(h.catch < 0 ? h.catchFree : "") + '">' + b("mk", "OK", {k: "catchfree", v: 1}, "sm") + "</div>" +
+      '<div class="step"><input id="mkCatchYomi" maxlength="20" autocomplete="off" aria-label="' + X("くちぐせの よみがな", "Catchphrase reading", "口头禅读音", "말버릇 읽는 법") + '" placeholder="' + X("漢字や英語なら よみがな（声になる）", "Kana reading (for the voice)", "假名读音（用于语音）", "가나 읽기(음성용)") + '" value="' + esc(h.catch < 0 ? h.catchYomi || "" : "") + '"></div></div>' +
     '<div class="fld"><label>' + X("すきな うた", "Favorite song", "喜欢的歌", "좋아하는 노래") + '</label><div class="seg wrap">' + Object.keys(SONG_FX).map((k) => b("mk", SONG_FX[k].icon + nm(SONG_FX[k].n), {k: "song", v: k}, h.song === k ? "on" : "")).join("") + b("mksong", "▶", null, "sm") + "</div></div>" +
     '<div class="btnrow">' + b("mkdone", "✅ " + X("けってい！", "Done!", "完成！", "완료!")) + "</div>", "maker", !msg && mk._keep !== false);
 }
-export function readMakerInputs(){ const n = $("mkName"), y = $("mkYomi"), c = $("mkCatch"); if(n) mk.h.name = n.value; if(y) mk.h.yomi = y.value; if(c) mk._catchInput = c.value; document.querySelectorAll('select[data-birth="mk"]').forEach((el) => { mk.h.birthDraft = mk.h.birthDraft || {}; mk.h.birthDraft[el.dataset.part] = el.value; }); }
+export function readMakerInputs(){ const n = $("mkName"), y = $("mkYomi"), c = $("mkCatch"); if(n) mk.h.name = n.value; if(y) mk.h.yomi = y.value; if(c) mk._catchInput = c.value; const cy = $("mkCatchYomi"); if(cy) mk._catchYomi = cy.value; document.querySelectorAll('select[data-birth="mk"]').forEach((el) => { mk.h.birthDraft = mk.h.birthDraft || {}; mk.h.birthDraft[el.dataset.part] = el.value; }); }
 export function validateMaker(){
   readMakerInputs(); const h = mk.h; h.name = clean(h.name, 8); h.yomi = clean(h.yomi, 12).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
   if(!h.name) return X("なまえを いれてね", "Please enter a name.", "请输入名字", "이름을 입력해 주세요");
@@ -146,6 +147,11 @@ export function validateMaker(){
   const kid = {kid: isKid(h)}, kidNg = X("こどもや 赤ちゃんの キャラには、下ネタは つかえないよ", "Child and baby characters can’t use dirty words.", "儿童和婴儿角色不能使用下流话", "어린이·아기 캐릭터는 야한 말을 쓸 수 없어요");
   const r1 = ngCheck(h.name, kid); if(!r1.ok) return r1.why === "kid" ? kidNg : X("その なまえは つかえません。べつの なまえに してね", "That name can’t be used. Please pick another.", "这个名字不能使用，请换一个", "그 이름은 쓸 수 없어요. 다른 이름으로 해 주세요");
   if(h.yomi){ const r2 = ngCheck(h.yomi, kid); if(!r2.ok) return r2.why === "kid" ? kidNg : X("その よみがなは つかえません", "That reading can’t be used.", "这个读音不能使用", "그 읽는 법은 쓸 수 없어요"); }
+  if(h.catch < 0){
+    h.catchYomi = clean(h.catchYomi, 20).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    if(h.catchYomi){ const r4 = ngCheck(h.catchYomi, kid); if(!r4.ok) return r4.why === "kid" ? kidNg : X("その くちぐせは つかえません", "That catchphrase can’t be used.", "这个口头禅不能使用", "그 말버릇은 쓸 수 없어요"); }
+    if(h.catchYomi && !/^[ぁ-ゖー！!？?、。〜～・ ]*$/.test(h.catchYomi)) return X("くちぐせの よみがなは ひらがなで いれてね", "Catchphrase reading: kana only.", "口头禅读音请用假名", "말버릇 읽기는 가나로 써 주세요");
+  }
   if(h.catch < 0){ const r3 = ngCheck(h.catchFree, kid); if(!h.catchFree || !r3.ok) return r3.why === "kid" ? kidNg : X("その くちぐせは つかえません", "That catchphrase can’t be used.", "这个口头禅不能使用", "그 말버릇은 쓸 수 없어요"); }
   if(!/^[ぁ-ゖー]*$/.test(h.yomi)) return X("よみがなは ひらがなで いれてね", "Reading: hiragana only.", "读音请用平假名", "읽는 법은 히라가나로 써 주세요");
   if(!h.yomi && /^[ぁ-ゖァ-ヺー]+$/.test(h.name)) h.yomi = h.name.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));

@@ -26,6 +26,7 @@ h2{margin:0;font-size:22px;text-shadow:0 0 14px rgba(255,62,165,.7)}
 .sub{margin:0;color:#e4e8ff;font-size:14px;max-width:34em;line-height:1.65;text-shadow:0 1px 6px #000}
 .hint{margin:0;color:#c3c9f5;font-size:12px;max-width:36em;line-height:1.6;text-shadow:0 1px 4px #000}
 .badge20{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:2px 12px;border:2px solid #ff7a8a;border-radius:999px;color:#ff9aa6;font-weight:900;font-size:13px;background:rgba(20,8,40,.5);width:auto}
+@media (max-width:440px){.badge20{top:calc(56px + env(safe-area-inset-top))}}   /* せまい画面では上のボタン（🎮🔊）の下へ（2027-01-02） */
 /* タイトル */
 #s-title{gap:12px}
 .logo{display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:900;width:auto;animation:logoFloat 4s ease-in-out infinite}

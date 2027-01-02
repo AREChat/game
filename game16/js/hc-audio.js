@@ -1,6 +1,6 @@
 // ===== ヒーローコレクションRPG：おと（声・うた・BGM・こうかおん）=====
 //  ・声は Kokoro で あらかじめ つくった 音声ファイル（男・女・赤ちゃん）。ない せりふは だまる。
-//    ただし じぶんで うった くちぐせに 漢字や 英字が あるときは、端末の 読み上げの 声で 言う（2026-12-26）。
+//    声は ぜんぶ Kokoro（2027-01-02：端末の 読み上げは つかわない）。じぶんで うった くちぐせは、よみがな（かな）を 1音ずつ つなげる。
 //  ・うたは「声の せりふ」を メロディーの ながさに あわせて ならべ、うしろで オリジナルの 伴奏を ならす。
 //  ・BGM は 場面ごとの 曲ファイル（2026-12-26）。12/1〜25 は クリスマスの 曲。音は 大きめ（ひずまないよう リミッターつき）。
 //    タイトル・島・ヒーローづくりは、Drive の game_bgm/game16 ＋ ドリーム・フロンティアの 曲（shared/are-bgm.js）を メインに ながす。
@@ -46,36 +46,21 @@ function routeVoice(){
 }
 export function sayCat(h, cat, i){ const a = L && L.SAY[cat]; if(!a) return ""; const t = a[(i === undefined ? Math.floor(Math.random() * a.length) : i) % a.length]; say(h, t); return t; }
 export function catchText(h){ return h.catch >= 0 && L ? L.CATCH[h.catch] : (h.catchFree || ""); }
+// じぶんで うった くちぐせを 声に できる かなの 読み（よみがな が あれば それ、なければ 打った 文字）。できないときは ""
+export function catchKana(h){
+  const src = (h.catchYomi || h.catchFree || "").replace(/[！!？?、。,.〜～・「」『』（）()♪☆★♡♥ 　]/g, "");
+  return src && V && V.isKana(src) && V.morae(src).length ? src : "";
+}
 export function sayCatch(h){
   const t = catchText(h); if(!t) return "";
   if(h.catch >= 0){ say(h, t); return t; }
-  // じゆうに 打った くちぐせ：ひらがな・カタカナだけなら ゲームの 声を 1音ずつ つなげる。漢字や 英字が まじる ときは 端末の 読み上げの 声で 言う
+  // じゆうに 打った くちぐせ：ゲームの 声（Kokoro）を 1音ずつ つなげる。読めない ときは 声なし（ふきだしは でる）
   stopVoice();
-  const yomi = t.replace(/[！!？?、。〜～ 　]/g, "");
-  let ok = false;
-  try{ if(V && V.isKana(yomi.replace(/[ー・]/g, ""))){ ok = V.speak("\u0001", "", {vid: vidOf(h), name: "x", yomi}); routeVoice(); } }catch(_e){}
-  if(!ok) speakDevice(h, t);
+  const yomi = catchKana(h);
+  if(yomi){ try{ if(S.voiceOn){ V.speak("\u0001", "", {vid: vidOf(h), name: "x", yomi}); routeVoice(); } }catch(_e){} }
   return t;
 }
-// ---- 端末の 読み上げの 声（じぶんで うった 言葉 だけ）----
-const SS = window.speechSynthesis || null;
-let jaVoices = [];
-function loadVoices(){ try{ jaVoices = SS.getVoices().filter((v) => /^ja([-_]|$)/i.test(v.lang)); }catch(_e){} }
-if(SS){ loadVoices(); try{ SS.addEventListener("voiceschanged", loadVoices); }catch(_e){} }
-const isFemName = (n) => /female|haruka|ayumi|nanami|kyoko|sayaka|o-ren|mizuki|shiori|mayu|google|女/i.test(n);
-const isMaleName = (n) => !isFemName(n) && /male|ichiro|keita|otoya|hattori|daichi|naoki|男/i.test(n);
-function speakDevice(h, text){
-  try{
-    if(!SS || !window.SpeechSynthesisUtterance || !S.voiceOn || S.vol.voice <= 0) return false;
-    if(!jaVoices.length) loadVoices();
-    const u = new window.SpeechSynthesisUtterance(text); u.lang = "ja-JP";
-    const v = jaVoices.find((x) => (h.voice === "m" ? isMaleName : isFemName)(x.name)) || jaVoices[0]; if(v) u.voice = v;
-    // 男・女・赤ちゃんの ちがいは 高さと 速さで（男の声が 端末に ないときは 低くする）
-    u.pitch = h.voice === "m" ? (v && isMaleName(v.name) ? 1 : .55) : h.voice === "b" ? 1.9 : 1.2; u.rate = h.voice === "b" ? .95 : 1.05; u.volume = Math.min(1, S.vol.voice);
-    SS.speak(u); return true;
-  }catch(_e){ return false; }
-}
-export function stopVoice(){ try{ if(V) V.stop(); }catch(_e){} try{ if(SS) SS.cancel(); }catch(_e){} }
+export function stopVoice(){ try{ if(V) V.stop(); }catch(_e){} }
 // ---- こうかおん ----
 function tone(f, d, type, vol, at, glide){
   if(!ctx) return; const t = ctx.currentTime + (at || 0), o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if(glide) o.frequency.exponentialRampToValueAtTime(Math.max(30, glide), t + d);
@@ -168,8 +153,8 @@ export const nowPlaying = () => (decks[cur] && decks[cur].url) || "";
 export function stopBgm(){ bgm(""); }
 // 声・うたの あいだは BGM を 小さく
 function duckTick(){
-  if(!ctx) return; const sp = window.speechSynthesis;
-  const singing = ctx.currentTime < singUntil, talking = (V && V._on) || (sp && sp.speaking);
+  if(!ctx) return;
+  const singing = ctx.currentTime < singUntil, talking = !!(V && V._on);
   duck = talking ? .35 : 1;
   duckGain.gain.setTargetAtTime(singing ? .04 : duck, ctx.currentTime, .12);   // うたの あいだは ほぼ 消す
   // Drive の 曲が 読みこめた／使えなく なった ときは、いまの 場面の 曲を えらびなおす
