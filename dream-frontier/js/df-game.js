@@ -150,6 +150,7 @@ export class Game{
     // ---- 瞬間移動：すべてのアトラクションの 入口へ とぶ ----
     tpList(){ return SHOWN.filter((a) => a.board); }   // パレードへは とべない（2026-12-07）
     entranceYaw(a){
+        if(a.archDir) return Math.atan2(a.archDir[0], a.archDir[1]);   // 入口の アーチが ある ところは、アーチを 正面に
         const p = this.standOf(a);
         try{
             if(a.c) return Math.atan2(a.c[0] - p[0], a.c[1] - p[1]);
@@ -163,6 +164,7 @@ export class Game{
         if(this.mode !== "walk" || this.ui.busy()){ this.ui.toast("いまは とべないよ（のりものを おりて、おはなしを おえてから）"); return false; }
         const a = byId(id); if(!a) return false;
         const p = this.standOf(a); this.x = p[0]; this.z = p[1]; this.yaw = this.entranceYaw(a); this.pitch = 0; this.bob = 0;
+        if(a.archDir && !(typeof innerWidth === "number" && innerWidth < innerHeight)){ this.x -= a.archDir[0] * 3; this.z -= a.archDir[1] * 3; }   // 2027-01-02：着いた とたん、目の前が アーチの はしらに なる ところが あった（明示・危機一髪・職業選択・デビルバイト）。アーチを 正面に して、よこ画面は 3m 手前から かんばんを 見せる（［E］は とどく）。たて画面は かんばんが はみ出すので、そのままの 場所
         this._xb = null; this.tb = null;   // 2026-12-30：降りた直後の「出口小屋を 自動で 歩いて 出る」途中で とぶと、とんだ先でも 勝手に 歩き続けた（最大 約18m）。自動の 歩きと 小屋は ここで かたづける
         // 入口が たてもの・のりものの かべに すこし かさなる ところは、そとへ おしだす
         for(let k = 0; k < 2; k++) for(const s of this.world.solids){ const ex = this.x - s.x, ez = this.z - s.z, d = Math.hypot(ex, ez), m = s.r + .5; if(d < m && d > .0001){ this.x = s.x + ex / d * m; this.z = s.z + ez / d * m; } }
