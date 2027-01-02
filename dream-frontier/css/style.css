@@ -415,3 +415,10 @@ body.are-calm .xrItem{position:static;transform:none;animation:none}
 @media(orientation:portrait) and (min-width:341px) and (max-width:500px){ body.touch #areaName{top:max(43%,340px)} }   /* ふつうの たて長スマホも 同じ */
 @media(orientation:portrait) and (max-width:340px){ body.touch #areaName{top:54%} }                     /* はばの せまい たて：エリアの 名前を お知らせの 下へ */
 @media(orientation:landscape) and (max-height:520px){ body.touch #hudObj{max-width:56%;font-size:12px} }  /* よこ向きの スマホ：「つぎの もくてき」を 1行に おさめて「更新」に かからない ように */
+
+/* ===== コスモクルーズ：とても 背の ひくい よこ向き（568×320 など）で、場面の 名前の 札が 字幕に かぶさらない ように（2027-01-02） ===== */
+@media(orientation:landscape) and (max-height:340px){
+ body.x-cosmo.touch.riding #dfCap{left:150px!important;right:166px!important;width:auto!important;transform:none!important}   /* 字幕を 横に 広げて 2〜3行に */
+ body.x-cosmo .dfcard{top:134px!important}                                                                                  /* 札は 字幕の 下へ */
+ body.x-cosmo.touch.riding .xtop:not(.xfol){font-size:11px!important;line-height:1.15!important;max-width:210px}                                       /* 左上の 札が「ボタン設定」に かからない 2行に */
+}
