@@ -99,13 +99,13 @@ export const UI = {
             const tm = setTimeout(end, ms || 2400); this._card = end;
         });
     },
-    // 戦闘にはいる演出：フラッシュ→画面がうずを巻いて暗くなる（close）／戦闘が始まると円形にひらく（open）
+    // 戦闘にはいる演出：ふんわり光る→画面がうずを巻いて暗くなる（close）／戦闘が始まると円形にひらく（open）
     async encounterClose(){
         if(this.fast) return; const w = $("wipe"); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         // 「！」が とびだして 画面が ゆれる（敵に きづかれた！）
         { const b = document.createElement("div"); b.id = "bangMark"; b.textContent = "！"; document.body.appendChild(b); document.body.classList.add("bangshake"); await sleep(620); document.body.classList.remove("bangshake"); b.remove(); }
         document.body.classList.add("encounter"); w.hidden = false; w.style.background = "transparent";
-        for(let i = 0; i < 2; i++){ this.flash(); await sleep(150); }
+        this.flash(); await sleep(260);
         const t0 = performance.now(), D = 560;
         await new Promise((res) => { const f = (now) => { const k = Math.min(1, (now - t0) / D); const r = (1 - k * k) * 75; const a = k * 540;
             w.style.background = "conic-gradient(from " + a + "deg at 50% 50%, #000 0 12.5%, transparent 12.5% 25%, #000 25% 37.5%, transparent 37.5% 50%, #000 50% 62.5%, transparent 62.5% 75%, #000 75% 87.5%, transparent 87.5% 100%)";
@@ -120,7 +120,7 @@ export const UI = {
             if(k < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
         w.hidden = true; w.style.maskImage = w.style.webkitMaskImage = "none";
     },
-    flash(){ const f = $("flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 90); },
+    flash(){ const f = $("flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 320); },
     floater(text, x, y, color){ const d = document.createElement("div"); d.className = "fl"; d.textContent = text; d.style.left = x + "px"; d.style.top = y + "px"; d.style.color = color || "#fff"; $("floaters").appendChild(d); setTimeout(() => d.remove(), 1000); },
     setHud(ch, obj, gold){ $("hudCh").textContent = ch || ""; $("hudObj").textContent = obj ? "▶ " + obj : ""; $("hudGold").textContent = gold !== undefined ? gold + " G" : ""; },
     anyOpen(){ return this.dlgOpen() || this.menuOpen() || !!this._card; }

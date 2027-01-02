@@ -60,7 +60,7 @@ label{font-size:1.8cqw;color:#cbd7ff;display:block;margin:.5cqw 0 .2cqw}
 #msg .who{position:absolute;left:2cqw;top:-2.4cqw;background:linear-gradient(180deg,#1a2fa8,#0a1a6b);border:.3cqw solid var(--line);border-radius:.8cqw;padding:.1cqw 1.6cqw;font-size:2cqw;color:var(--gold);white-space:nowrap}
 #msg.hasp .who{left:16cqw}
 #msg .nx{position:absolute;right:1.6cqw;bottom:.4cqw;animation:bl .8s infinite;color:var(--gold)}
-@keyframes bl{50%{opacity:.2}}
+@keyframes bl{50%{transform:translateY(.25em)}}   /* ▼ は 点滅させず、上下に ゆれる */
 #por{position:absolute;left:3cqw;bottom:16.9cqw;width:15cqw;height:30cqw;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 .5cqw .8cqw rgba(0,0,0,.6))}
 #por img,#por canvas{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
 #por canvas{image-rendering:pixelated;width:12cqw;height:auto}
@@ -101,7 +101,8 @@ body.touch #pad,body.padon #pad{display:block}
 body.padoff #pad{display:none}
 #dp{position:absolute;left:2.5cqw;bottom:2.5cqw;width:21cqw;height:21cqw}
 #dp button,#ab button{position:absolute;pointer-events:auto;width:7cqw;height:7cqw;border-radius:50%;border:.3cqw solid #fffa;background:rgba(10,26,107,.55);color:#fff;font-size:3cqw;touch-action:none}
-#dp .u{left:7cqw;top:0}#dp .d{left:7cqw;bottom:0}#dp .l{left:0;top:7cqw}#dp .r{right:0;top:7cqw}
+#dp .u{left:33.33%;top:0}#dp .d{left:33.33%;bottom:0}#dp .l{left:0;top:33.33%}#dp .r{right:0;top:33.33%}
+@media (pointer:coarse){ #dp{width:max(21cqw,132px);height:max(21cqw,132px)} }   /* 小さい画面でも ▼ が ◀▶ に かくれない */
 #ab{position:absolute;right:2.5cqw;bottom:2.5cqw;width:21cqw;height:16cqw}
 #ab .a{right:0;bottom:0;width:9cqw;height:9cqw;font-size:2.6cqw}#ab .b{left:0;top:0;width:8cqw;height:8cqw;font-size:2.2cqw}
 body[data-mode=talk] #dp,body[data-mode=choice] #dp,body[data-mode=battle] #pad,body[data-mode=title] #pad,body[data-mode=menu] #dp{display:none}
@@ -112,7 +113,7 @@ body[data-mode=map] #top,body[data-mode=battle] #top{bottom:auto;top:8.2cqw;righ
 #toast{position:absolute;left:50%;top:7cqw;transform:translateX(-50%);max-width:70cqw;padding:.8cqw 2cqw;font-size:2cqw;display:none;z-index:9;text-align:center;white-space:pre-wrap}
 #toast.on{display:block}
 #toast.low{top:auto;bottom:.6cqw;max-width:92cqw;font-size:1.5cqw;padding:.4cqw 1.6cqw;opacity:.9;pointer-events:none}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,232,170,.75),rgba(255,214,120,0) 68%);opacity:0;pointer-events:none;transition:opacity .45s ease}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:#000d;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:5vw;padding:6vw;flex-direction:column;gap:3vw}
 #rot button{font:inherit;font-size:4vw;padding:1.5vw 5vw;border-radius:2vw;border:2px solid #fff;background:#1a2fa8;color:#fff}
 @media (orientation:portrait) and (max-width:900px){body.needrot #rot{display:flex}}
@@ -160,6 +161,13 @@ body[data-mode=map] #top,body[data-mode=battle] #top{bottom:auto;top:8.2cqw;righ
   #pad button { min-width: 44px; min-height: 44px; }
 }
 #pad .b { white-space: nowrap; letter-spacing: -.05em; }
+/* 指（や コントローラ）で 会話中：A・メニューが 文章に、下の ボタン列が A に 重ならないように */
+body:is(.touch,.padon):is([data-mode=talk],[data-mode=script]) #msg{padding-right:max(24cqw,96px)}
+@media (orientation:landscape){ body:is(.touch,.padon):is([data-mode=talk],[data-mode=script]) #msg{bottom:max(5.4cqw,calc(1cqw + 36px))} }
+body:is(.touch,.padon):is([data-mode=talk],[data-mode=script]) #msg .nx{right:max(24cqw,96px)}
+body:is(.touch,.padon):is([data-mode=talk],[data-mode=script]) #top{right:auto;left:10cqw}
+/* たて向き：ボタン列（全画面・声・BGM・おわる）は ゲーム画面の 下の くろい 余白へ 出す（画面に かぶらない） */
+@media (orientation:portrait){ body > #top#top{position:fixed;left:50%;right:auto;bottom:auto;top:calc(50% + min(28.125vw,50vh) + 8px);transform:translateX(-50%);white-space:nowrap} }
 
 .tq-bang{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:80;font:900 min(34vh,34vw)/1 sans-serif;color:#ff3b2f;-webkit-text-stroke:.05em #fff;text-shadow:0 .06em .12em #000;pointer-events:none;animation:tqbang .62s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes tqbang{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg);opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:1}}

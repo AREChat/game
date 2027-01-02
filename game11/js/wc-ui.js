@@ -500,5 +500,5 @@
         kbToggle: kbToggle, buildZukan: buildZukan, buildChips: buildChips, save: save, fit: fit, D: D, SANDBOX: SANDBOX, labels: labels};
     if(window.WCUI2) window.WCUI2.start(window.__wc);
     // タイトルでは 言語ボタンだけ見せる
-    setInterval(function(){ var b = window.__wcLangBtn; if(b) b.style.display = (S.scr === "play") ? "none" : ""; }, 300);
+    setInterval(function(){ var b = window.__wcLangBtn; if(b) b.style.display = (S.scr === "title") ? "" : "none"; }, 300);
 })();

@@ -1403,7 +1403,7 @@ function toast(text, ms, low){
     const t = $("toast"); t.textContent = text; t.classList.toggle("low", !!low); t.classList.add("on");   // low: 下に出す（名前の入力欄などに かぶらない）
     clearTimeout(G.toastT); G.toastT = setTimeout(() => t.classList.remove("on"), ms || 2600);
 }
-function flash(){ const f = $("flash"); f.style.opacity = "0.9"; setTimeout(() => { f.style.opacity = "0"; }, 90); }
+function flash(){ const f = $("flash"); f.style.opacity = "0.55"; setTimeout(() => { f.style.opacity = "0"; }, 360); }   // ふんわり 光るだけ（白く ピカッと しない）
 function setBg(key){
     const el = $("bg");
     if(!key){ el.classList.remove("on"); return; }
@@ -1804,6 +1804,8 @@ document.addEventListener("change", (e) => {
     ["pointerup", "pointercancel", "pointerleave"].forEach((n) => document.addEventListener(n, stop));
 })();
 $("btnFs").addEventListener("click", toggleFullscreen);
+// たて向きでは ボタン列を ゲーム画面の 外（下の 余白）に 置く。よこ向きに したら 画面の 中へ もどす
+(function(){ const top = $("top"), stage = $("stage"), mq = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null; if(!top || !stage || !mq) return; const place = () => { const out = mq.matches; if(out && top.parentNode !== document.body) document.body.appendChild(top); else if(!out && top.parentNode !== stage) stage.insertBefore(top, $("toast")); }; if(mq.addEventListener) mq.addEventListener("change", place); else if(mq.addListener) mq.addListener(place); place(); })();
 $("btnBgm").addEventListener("click", () => { ACT.sBgm(); });
 $("btnVoice").addEventListener("click", () => { G.set.voice = !G.set.voice; if(!G.set.voice) tqSpeakStop(); tqSettingsSave(); $("btnVoice").textContent = G.set.voice ? "声：オン" : "声：オフ"; });
 $("rotOk").addEventListener("click", () => document.body.classList.remove("needrot"));
