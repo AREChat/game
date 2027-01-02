@@ -7,8 +7,8 @@ const VPS=(process.env.VPS||'844x390,667x375').split(',').map(s=>s.split('x').ma
 for(const id of ids) for(const [vw,vh] of VPS){
   const tch=vw<=900; const ctx=await b.newContext({viewport:{width:vw,height:vh},hasTouch:tch,isMobile:tch,deviceScaleFactor:1}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
   await p.addInitScript(()=>{ window.__raf=window.requestAnimationFrame.bind(window); window.__hold=false; window.requestAnimationFrame=(cb)=>window.__raf((ts)=>{ if(window.__hold){ window.requestAnimationFrame(cb); return; } cb(ts); }); });
-  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForTimeout(1500);
-  await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForFunction(()=>{const l=document.getElementById('loading'); return !l||l.classList.contains('off')||getComputedStyle(l).display==='none';},null,{timeout:20000}).catch(()=>{}); await p.waitForTimeout(600);
+  await p.goto('http://localhost:'+(process.env.PORT||8098)+'/dream-frontier/index.html'); await p.waitForFunction(()=>{ const s=document.getElementById('startBtn'); return s && s.style.display==='inline-block'; },null,{timeout:120000});   // 2027-01-02：準備が おわる まえに 押すと タイトルの まま 調べて いた
+  await p.evaluate(()=>document.getElementById('startBtn').click()); await p.waitForFunction(()=>{const l=document.getElementById('loading'); return !l||l.classList.contains('off')||getComputedStyle(l).display==='none';},null,{timeout:20000}).catch(()=>{}); await p.waitForTimeout(600); await p.evaluate(()=>{ const l=document.getElementById('loading'); if(l) l.style.display='none'; });
   await p.evaluate(([id,FULL])=>{ const t=document.getElementById('areTips'); if(t) t.remove(); const g=window.__df.game, ui=window.__df.ui; g.sv.coins=100000; g.sv.entered=true; g.entry=null; g.setAuto(false); const a=window.__df.att.find(q=>q.id===id); g._noQueue=true; if(!FULL) g._stnSkip=a.id; for(let k=0;k<40&&ui.dlg;k++) ui.advance(); window.__t0=g.t; g.board(a); window.__hold=true; },[id,!!process.env.FULL]);
   const found={}; let shots=0;
   for(const T of TS){
