@@ -27,13 +27,14 @@ button.big{font-size:19px;font-weight:800;padding:15px 26px;background:linear-gr
 .item.off{opacity:.55}
 #s-play{padding:0;gap:0;background:#000}
 #cv{height:100%;width:auto;max-width:100%;aspect-ratio:9/16;background:#000;touch-action:none}
-#hud{position:absolute;left:0;right:0;top:calc(34px + env(safe-area-inset-top));display:flex;justify-content:center;gap:18px;font-weight:800;font-size:18px;text-shadow:0 2px 6px #000;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:calc(78px + env(safe-area-inset-top));display:flex;justify-content:center;gap:18px;font-weight:800;font-size:18px;text-shadow:0 2px 6px #000;pointer-events:none}
 #hud span{background:#0008;border-radius:10px;padding:2px 12px}
 .cutin{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(22px,6vw,34px);font-weight:900;color:#fff;text-shadow:0 0 18px #ffcf3a,0 3px 0 #a04000;opacity:0;pointer-events:none;transform:scale(.7);transition:.25s}
 .cutin.on{opacity:1;transform:scale(1)}
-.help{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s}
+.help{position:absolute;left:0;right:0;top:21%;padding:0 14px;text-align:center;font-size:15px;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .6s}
+@media (orientation:landscape){ .help{top:auto;bottom:4%;padding:0 190px} }
 .bigscore{font-size:64px;font-weight:900;color:#ffe27a;text-shadow:0 0 22px #ffb03a}
-#hName{max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#hName{max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 
 #exitBtn{position:fixed;left:8px;top:calc(36px + env(safe-area-inset-top));z-index:30;padding:4px 10px;font-size:13px;border-radius:999px}
 

@@ -293,3 +293,16 @@ body{background:radial-gradient(circle at 50% 0%,#5a2a8a 0%,#2a0f52 40%,#0c0622 
 @keyframes starIn{from{transform:scale(2);opacity:0}}
 #resStars{animation:starIn .6s ease-out .1s both}
 #resScore{font-size:22px;font-weight:900;margin:0;color:#ffe9c0}
+/* せまい たて画面（指で 遊ぶ）：下の ボタンの 列と、武器の枠・体力・弾の表示が 重ならないように 段を 分ける */
+@media (pointer:coarse) and (max-width:600px){
+  #brSlots{bottom:calc(92px + env(safe-area-inset-bottom))}
+  #brItems{bottom:calc(148px + env(safe-area-inset-bottom))}
+  #brBars{bottom:calc(170px + env(safe-area-inset-bottom))}
+  #brAmmo{bottom:calc(150px + env(safe-area-inset-bottom))}
+  #brAmmo .a{font-size:16px}
+  #brPrompt{bottom:calc(232px + env(safe-area-inset-bottom))}
+}
+/* 対戦中は 浮きボタン（ホームへ・共通せってい）を 出さない（画面の まん中に 重なり、まちがって 押すと 対戦が 消える。もどるは 左上の ボタン） */
+body:has(#s-br.on) #areDock,body:has(#s-br.on) #areGear{display:none!important}
+@media (orientation:portrait) and (max-width:600px){ #brZoneT{top:calc(126px + env(safe-area-inset-top))} }
+body:has(#s-br.on) #arePwaUpdBtn{display:none!important}

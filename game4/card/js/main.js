@@ -73,7 +73,7 @@ function logEv(ev){
     }catch(_e){}
 }
 function showLog(){
-    let d = $("logPanel"); if(!d){ d = document.createElement("div"); d.id = "logPanel"; d.style.cssText = "position:fixed;inset:8% 6%;z-index:50;background:rgba(6,12,50,.96);border:2px solid #8fb4ff;border-radius:12px;padding:12px 16px;overflow:auto;color:#fff;font-size:15px;line-height:1.6"; document.body.appendChild(d); }
+    let d = $("logPanel"); if(!d){ d = document.createElement("div"); d.id = "logPanel"; d.setAttribute("data-fl-block", ""); d.style.cssText = "position:fixed;inset:8% 6%;z-index:50;background:rgba(6,12,50,.96);border:2px solid #8fb4ff;border-radius:12px;padding:12px 16px;overflow:auto;color:#fff;font-size:15px;line-height:1.6"; document.body.appendChild(d); }
     d.innerHTML = "<b>📜 対戦ログ</b><br>" + (matchLog.length ? matchLog.slice().reverse().map((x) => "・" + x).join("<br>") : "まだ ありません") + '<br><button type="button" id="logX" class="sub" style="margin-top:8px">とじる</button>';
     d.querySelector("#logX").onclick = () => d.remove();
 }

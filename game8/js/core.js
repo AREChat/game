@@ -214,7 +214,7 @@ function paintSettings(){
     const sec = $("s-set");
     sec.innerHTML =
         '<h2>⚙ せってい</h2>' +
-        '<div class="panel">' +
+        '<div class="panel" data-fl-block>' +
         '<h3>ジャンプ・ダッシュのボタン</h3>' +
         '<p>いまのキー：<b id="jkLabel">' + keyLabel(settings.jumpKey) + '</b></p>' +
         '<button type="button" id="jkRemap">🔁 キーを変える</button>' +

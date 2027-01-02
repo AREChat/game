@@ -156,7 +156,7 @@
             }catch(_e){}
         }, {capture: true, passive: true});
     }
-    var WIN_RE = /(ゲームクリア|ステージクリア|クリア[!！]|クリアしました|勝利|大成功|ゴール[!！]|優勝|YOU WIN|VICTORY|CLEAR(?:ED)?!?|成功しました|エンディング|通关|胜利|클리어|승리)/i;
+    var WIN_RE = /(ゲームクリア(?![\s　]*(?:数|回|条件|[0-9０-９：:]))|ステージクリア(?![\s　]*(?:数|回|条件|[0-9０-９：:]))|クリア[!！]|クリアしました|勝利(?![\s　]*(?:数|回|率|条件|[0-9０-９：:]))|大成功|ゴール[!！]|優勝|YOU WIN|VICTORY|CLEAR(?:ED)?!?|成功しました|エンディング|通关|胜利|클리어|승리)/i;
     var LOSE_RE = /(ゲームオーバー|GAME ?OVER|敗北|やられた|しっぱい|失敗しました|もういちど|失败|游戏结束|패배|게임 오버)/i;
     var seenNodes = typeof WeakSet === "function" ? new WeakSet() : null, lastJ = 0, pending = false;
     function visible(e){ try{ if(!e.isConnected) return false; var r = e.getBoundingClientRect(); if(r.width < 20 || r.height < 12) return false; var s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && s.opacity !== "0"; }catch(_e){ return false; } }
@@ -165,6 +165,7 @@
         if(seenNodes && seenNodes.has(e)) return;
         var t = (e.innerText || "").slice(0, 300); if(!t || t.length > 280) return;
         var win = WIN_RE.test(t), lose = !win && LOSE_RE.test(t); if(!win && !lose) return;
+        if(/[⬜☐]|実績|戦績|旅の記録/.test(t) && !/(勝利|クリア|優勝)[!！]/.test(t)) return;   // 記録や 実績の 一覧では 祝わない
         if(!visible(e)) return;
         if(Date.now() - lastJ < 3500) return;
         if(seenNodes) seenNodes.add(e);

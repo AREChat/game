@@ -34,13 +34,13 @@ export const Input = {
             stickZone.addEventListener("pointerdown", (e) => { sid = e.pointerId; stickZone.setPointerCapture(sid); const r = stickZone.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; upd(e); e.preventDefault(); });
             stickZone.addEventListener("pointermove", (e) => { if(e.pointerId === sid) upd(e); });
             const end = (e) => { if(e.pointerId !== sid) return; sid = null; this._stick = {x:0, y:0}; if(knob) knob.style.transform = ""; };
-            stickZone.addEventListener("pointerup", end); stickZone.addEventListener("pointercancel", end);
+            stickZone.addEventListener("pointerup", end); stickZone.addEventListener("pointercancel", end); stickZone.addEventListener("lostpointercapture", end);
         }
         root.querySelectorAll("[data-btn]").forEach((b) => {
             const n = b.dataset.btn;
             b.addEventListener("pointerdown", (e) => { this._touchBtn[n] = true; this._fake[n] = true; b.classList.add("on"); e.preventDefault(); });
             const up = () => { this._touchBtn[n] = false; b.classList.remove("on"); };
-            b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
+            b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up); b.addEventListener("lostpointercapture", up);
             b.addEventListener("contextmenu", (e) => e.preventDefault());
         });
         // 画面のドラッグでカメラを回す（スティック・ボタン・UI以外）

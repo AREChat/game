@@ -129,3 +129,5 @@ body.playing #lgBtn{display:none}
 .setHead button{min-height:38px;padding:6px 16px;font-size:.95em}
 #setBox,#calBox{background:rgba(10,4,30,.94)}
 .setFoot textarea{height:44px}
+/* せまい画面：くわしい欄を スクロールしても「あそぶ！」が いつも 見える */
+@media (max-width:760px){ .detail #bGo{position:sticky;bottom:0;z-index:2;flex:0 0 auto} .dBest{min-height:0} }

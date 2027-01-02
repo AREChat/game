@@ -30,7 +30,7 @@ function pkShFire(g){
     if(!g || g.phase !== "play" || g.banner.t > 0.9 && g.banner.big) return;
     if(g.reload > 0) return;
     if(g.ammo <= 0){ g.reload = 0.9; return; }
-    g.ammo--; g.shots++; g.flash = 0.08; pkBeep(520 + G.rnd() * 60, 0.03, 0.03);
+    g.ammo--; g.shots++; g.flash = 0.08; g.flashBig = false; pkBeep(520 + G.rnd() * 60, 0.03, 0.03);
     // うしろ（あとから でた もの）を さきに あてる
     const x = g.ax, y = g.ay; let hit = null;
     for(let i = g.foes.length - 1; i >= 0; i--){ const f = g.foes[i]; if(Math.hypot(f.x - x, f.y - y) <= f.r + 4){ hit = f; break; } }
@@ -47,7 +47,7 @@ function pkShHit(g, f){
     if(f.kind === "bomb"){ g.bombs = Math.min(3, g.bombs + 1); g.ammo = g.cfg.mag; pkShPop(g, f.x, f.y - 22, "ボム ＋1 ・ 弾 かいふく", "#9ad1ff"); }
 }
 function pkShBomb(g){
-    if(!g || g.phase !== "play" || g.bombs <= 0) return; g.bombs--; g.flash = 0.35; pkBeep(200, 0.25, 0.06);
+    if(!g || g.phase !== "play" || g.bombs <= 0) return; g.bombs--; g.flash = 0.35; g.flashBig = true; pkBeep(200, 0.25, 0.06);
     g.foes.filter((f) => f.kind === "noise" || f.kind === "chase" || f.kind === "gold").forEach((f) => { g.kills++; g.score += f.pts; pkShPop(g, f.x, f.y, "+" + f.pts, "#ffb86b"); });
     g.foes = g.foes.filter((f) => !(f.kind === "noise" || f.kind === "chase" || f.kind === "gold"));
     if(g.boss) g.boss.hp -= 5;
@@ -160,8 +160,9 @@ function pkShDraw(g){
     if(g.banner.t > 0){ x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, H / 2 - 44, W, 88); x.fillStyle = "#fff"; x.font = "bold 34px sans-serif"; x.fillText(g.banner.text, W / 2, H / 2 - 10); if(g.banner.sub){ x.font = "14px sans-serif"; x.fillText(g.banner.sub, W / 2, H / 2 + 26); } }
     // ねらい
     x.strokeStyle = g.reload > 0 ? "#ffb347" : "#ff4d4d"; x.lineWidth = 2; x.beginPath(); x.arc(g.ax, g.ay, 15, 0, 7); x.moveTo(g.ax - 22, g.ay); x.lineTo(g.ax - 6, g.ay); x.moveTo(g.ax + 6, g.ay); x.lineTo(g.ax + 22, g.ay); x.moveTo(g.ax, g.ay - 22); x.lineTo(g.ax, g.ay - 6); x.moveTo(g.ax, g.ay + 6); x.lineTo(g.ax, g.ay + 22); x.stroke();
-    if(g.flash > 0){ x.fillStyle = "rgba(255,255,255," + Math.min(0.5, g.flash * 3) + ")"; x.fillRect(0, 0, W, H); }
-    if(g.hurt > 0){ x.fillStyle = "rgba(255,0,0," + Math.min(0.35, g.hurt) + ")"; x.fillRect(0, 0, W, H); }
+    // うった ときは ねらいに 小さな 輪、ボムは まん中から 輪が ひろがる（画面ぜんたいは 光らせない）
+    if(g.flash > 0){ const big = g.flashBig, k = 1 - Math.min(1, g.flash / (big ? 0.35 : 0.08)); x.strokeStyle = "rgba(255,226,140," + (0.9 - k * 0.6) + ")"; x.lineWidth = big ? 7 : 3; x.beginPath(); x.arc(big ? W / 2 : g.ax, big ? H / 2 : g.ay, big ? 40 + k * 280 : 9 + k * 16, 0, 7); x.stroke(); }
+    if(g.hurt > 0){ const gr = x.createRadialGradient(W / 2, H / 2, H * .38, W / 2, H / 2, W * .62); gr.addColorStop(0, "rgba(255,40,40,0)"); gr.addColorStop(1, "rgba(255,40,40," + Math.min(0.45, g.hurt) + ")"); x.fillStyle = gr; x.fillRect(0, 0, W, H); }
     // HUD
     x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = "bold 14px sans-serif";
     x.fillText("SCORE " + g.score + "　STAGE " + g.stage + "/3　" + (g.mode === "wave" ? "あと " + Math.max(0, Math.ceil(g.cfg.wave - g.st)) + "秒でボス" : "BOSS！") + "　COMBO " + g.combo, 8, H - 18);

@@ -149,3 +149,5 @@ body[data-scr=pause] #touch,body[data-scr=res] #touch{display:none!important}
  .scr{gap:6px}.stc{min-height:52px;padding:5px 8px;flex-basis:90px}.stc b{font-size:12px}.hc{padding:4px 2px;font-size:11px}.hc .ic{width:28px;height:28px;border-width:2px}.hinfo{min-height:0;font-size:12px;padding:6px 10px;line-height:1.45}.hinfo br{display:none}
  h2{font-size:18px}h3{display:none}button.big{padding:10px 22px;font-size:17px}.briefbox{padding:10px 14px;gap:6px}.briefbox p{font-size:12.5px;line-height:1.55}.rank{font-size:56px}.rtable{font-size:12.5px}.panel p{font-size:12.5px;margin:.3em 0;line-height:1.55}
 }
+/* 戦闘中は 浮きボタンを 出さない（体力・時間の 表示に 重なる。終了は 右上の ＋ から） */
+body[data-scr="play"] #areDock,body[data-scr="play"] #areNetBadge,body[data-scr="play"] #areGear,body[data-scr="play"] #arePwaUpdBtn,body[data-scr="play"] #gfxSnd{display:none!important}
