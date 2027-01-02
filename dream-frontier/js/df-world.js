@@ -151,6 +151,7 @@ export function buildWorld(){
     const gate = (id, dx, dz, col, col2, signName) => {
         const a = ATTRACTIONS.find((q) => q.id === id), b = a.board, L = Math.hypot(dx, dz); dx /= L; dz /= L;
         const px = -dz, pz = dx, cx = b.x + dx * 4.6, cz = b.z + dz * 4.6, ry = Math.atan2(px, pz) + Math.PI / 2;
+        a.archDir = [dx, dz];   // 瞬間移動で 着いた時に、アーチの ほうを 向くための 向き（2027-01-02）
         for(const sd of [-1, 1]){ const x = cx + px * sd * 3.6, z = cz + pz * sd * 3.6; cyl(S, x, 0, z, .95, 1.25, 7.2, col, 10); cyl(S, x, 7.2, z, .0, 1.5, 2.4, col2, 10); sph(S, x, 9.9, z, .5, "#fff3b0"); sph(GLOW, x, 9.9, z, 1.6, "#ffe9a0"); sol(x, z, 1.35); }
         box(S, cx, 6.2, cz, 8.2, 1.4, 1.2, col, ry); box(S, cx, 7.6, cz, 9, .5, 1.6, col2, ry);
         for(let i = 0; i < 9; i++){ const k = (i - 4) / 4 * 3.7; sph(GLOW, cx + px * k, 5.6, cz + pz * k, .32, ["#ff6a6a", "#ffd24a", "#6ad86a", "#6ac8ff", "#c88aff"][i % 5]); sph(S, cx + px * k, 5.6, cz + pz * k, .16, "#ffffff"); }
