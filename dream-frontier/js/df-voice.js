@@ -215,14 +215,27 @@ const mkEl = (css) => { const e = document.createElement("div"); e.style.cssText
 //   よぶ がわは そのまま（ひかりの つぶ・音・ゆれ・文字の 演出は のこる）。
 export function fxFlash(_a, _color){}
 export function fxFlashSoft(_a, _color){}
+// 2行に わける ときは、ことばの 切れ目（空白か、！？。… の うしろ）で わける。長い ほうの 行が いちばん 短く なる 場所を えらぶ
+function boomSplit(str, cw){
+    const ch = [...str]; let best = null, bw = Infinity;
+    for(let i = 1; i < ch.length; i++){
+        const sp = ch[i] === " " || ch[i] === "　", pun = /[！？!?。、…]/.test(ch[i - 1]) && !/[！？!?。、…]/.test(ch[i]);
+        if(!sp && !pun) continue;
+        const a = ch.slice(0, i).join("").trim(), b = ch.slice(i).join("").trim(); if(!a || !b) continue;
+        const w = Math.max(cw(a), cw(b)); if(w < bw){ bw = w; best = [a, b]; }
+    }
+    return best;
+}
 export function fxBoom(text, secs){
     if(!boomEl) boomEl = mkEl("position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:6;font-weight:900;font-size:clamp(30px,9vw,80px);color:#fff;white-space:nowrap;text-shadow:0 0 18px #46c8ff,0 5px 0 #2a5ad8,0 0 40px #ffd23a;font-family:inherit");
     boomEl.textContent = text;
     boomEl.style.top = (window.innerHeight <= 520 && window.innerWidth > window.innerHeight) ? "46%" : "34%";   // スマホ よこ：右がわの ひょうじ（階数・スコアなど y=114〜156）に かさなる ので すこし 下へ（2026-12-23、ドロップ 844x390 で 確認）
     // ながい ことばは 画面に おさまる 大きさに ちぢめる（はみだして 見切れていた：2026-12-19）。ぱっと ひろがる ぶん（×1.1）も 見こむ
-    { const vw = window.innerWidth || 640, wch = [...String(text)].reduce((a, ch) => a + (ch.charCodeAt(0) < 128 ? .58 : /\p{Extended_Pictographic}/u.test(ch) ? 1.3 : 1), 0), base = Math.max(30, Math.min(80, vw * .09)), k = vw * .86 / 1.1 / 1.04;
-        let fs = Math.min(base, k / Math.max(1, wch)), two = false; if(fs < base * .6){ two = true; fs = Math.min(base, k / Math.max(1, Math.ceil(wch / 2))); }   // 1行で ちいさく なりすぎる ときは 2行に わける
-        boomEl.style.fontSize = Math.max(14, fs).toFixed(1) + "px"; boomEl.style.whiteSpace = two ? "normal" : "nowrap"; boomEl.style.width = two ? "86vw" : "auto"; boomEl.style.textAlign = "center"; boomEl.style.lineHeight = "1.15"; }
+    { const vw = window.innerWidth || 640, cw = (str) => [...str].reduce((a, ch) => a + (ch.charCodeAt(0) < 128 ? .58 : /\p{Extended_Pictographic}/u.test(ch) ? 1.3 : 1), 0), wch = cw(String(text)), base = Math.max(30, Math.min(80, vw * .09)), k = vw * .86 / 1.1 / 1.04;
+        let fs = Math.min(base, k / Math.max(1, wch)), two = false, cut = null;
+        if(fs < base * .6){ two = true; cut = boomSplit(String(text), cw); fs = Math.min(base, k / Math.max(1, cut ? Math.max(cw(cut[0]), cw(cut[1])) : Math.ceil(wch / 2))); }   // 1行で ちいさく なりすぎる ときは 2行に わける
+        if(cut) boomEl.textContent = cut[0] + "\n" + cut[1];
+        boomEl.style.fontSize = Math.max(14, fs).toFixed(1) + "px"; boomEl.style.whiteSpace = cut ? "pre-line" : two ? "normal" : "nowrap"; boomEl.style.width = two ? "86vw" : "auto"; boomEl.style.textAlign = "center"; boomEl.style.lineHeight = "1.15"; }
     boomEl.style.transition = "none"; boomEl.style.opacity = "1"; boomEl.style.transform = "translate(-50%,-50%) scale(.4)"; const my = ++boomT;
     setTimeout(() => { if(boomEl && my === boomT){ boomEl.style.transition = "transform .3s cubic-bezier(.2,1.6,.4,1)"; boomEl.style.transform = "translate(-50%,-50%) scale(1.1)"; } }, 40);
     setTimeout(() => { if(boomEl && my === boomT){ boomEl.style.transition = "opacity .5s"; boomEl.style.opacity = "0"; } }, (secs || 1.1) * 1000);
