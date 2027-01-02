@@ -103,6 +103,7 @@ def fix_counters(t):
     def f(m):
         n = int(m.group(1).translate(z)); d = n % 10; u = m.group(2)
         if n > 9999: return m.group(0)
+        if n in (1, 2) and u == "にん": return "ひとり" if n == 1 else "ふたり"
         if d == 4 and u in ("じ", "じかん", "にん"): r = "よ"
         elif d == 9 and u in ("じ", "じかん"): r = "く"
         elif d == 4 and u == "がつ": r = "し"
@@ -113,10 +114,23 @@ def fix_counters(t):
     t = re.sub(r"([０-９0-9]+)(じかん|じ|にん|がつ)", f, t)
     t = re.sub(r"(?<![０-９0-9])[１1][０0]かい", "じっかい", t)
     return t
+def fix_words(seg):
+    # 2027-01-02：ひらがなの 文は 空白で ことばが 分かれている。空白を けすと「はなして」の は を「わ」、
+    #   「ロボは」の は を「は」と 読みちがえる ことが あるので、ことばの 形を 見て 先に 直しておく
+    #   ・ことばの 頭の は → カタカナの ハ   ・ことばの おしまいの 助詞の は → わ
+    out = []
+    for w in re.split(r"\s+", seg):
+        if not w: continue
+        if len(w) > 1 and w[0] == "は": w = "ハ" + w[1:]   # 頭の「へ」は そのままで 正しく 読める（ヘにすると「エ」と 読まれる）
+        if len(w) > 1 and w[-1] == "は":
+            toks = pyopenjtalk.run_frontend(w)
+            if toks and toks[-1]["string"] == "は" and toks[-1]["pos"] == "助詞": w = w[:-1] + "わ"
+        out.append(w)
+    return "".join(out)
 def phon(text):
     text = fix_counters(text.replace("　", " ")); parts = re.split(r"([、。！？!?])", text); s = ""
     for i in range(0, len(parts), 2):
-        seg = read_fix(re.sub(r"\s+", "", parts[i])); p = parts[i + 1] if i + 1 < len(parts) else ""
+        seg = read_fix(fix_words(parts[i])); p = parts[i + 1] if i + 1 < len(parts) else ""
         if seg: s += chunk_ph(seg)
         s += {"、": ", ", "。": ". ", "！": "! ", "!": "! ", "？": "? ", "?": "? ", "": " "}[p]
     return s.strip()
