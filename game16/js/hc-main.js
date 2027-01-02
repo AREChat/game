@@ -145,13 +145,13 @@ function finishMaker(){
     addNews(fmt(X("{a}が しまに やってきた！", "{a} arrived on the island!", "{a}来到了岛上！", "{a}이(가) 섬에 왔어요!"), {a: h.name}));
   }
   W && W.removeHero("__maker"); A.sfx("join"); if(isBirthday(m.birth, today())) S.noticeDay = ""; save(); U.closePanel(); U.mk.onDone && U.mk.onDone(h);
-  if(S.tut < 1){ S.tut = 1; const tip = () => { if(U.isPanelOpen()){ setTimeout(tip, 700); return; } U.toast(X("ヒーローを タップして みよう！ ぼうけんも できるよ", "Tap a hero! You can also go on adventures.", "点一下英雄吧！也可以去冒险", "히어로를 탭해 보세요! 모험도 떠날 수 있어요"), 4200); }; setTimeout(tip, 1200); }
+  if(S.tut < 1){ S.tut = 1; const tip = () => { if(U.isPanelOpen()){ setTimeout(tip, 700); return; } U.toast(X("ヒーローを タップして みよう！ ぼうけんも できるよ", "Tap a hero! You can also go on adventures.", "点一下英雄吧！也可以去冒险", "히어로를 탭해 보세요! 모험도 떠날 수 있어요"), 4200, true); }; setTimeout(tip, 1200); }
 }
 
 // ---------- ぼうけん ----------
 async function goAdventure(i){
   const pt = S.party.map(hero).filter(Boolean); if(!pt.length){ U.toast(X("パーティが いないよ", "No party!", "没有队伍！", "파티가 없어요!")); return; }
-  U.closePanel(); setScr("battle"); A.sfx("ok");
+  U.closePanel(); U.hideTip(); setScr("battle"); A.sfx("ok");
   const res = await R.runStage(i, S.party.slice(0, 4), $("btl"));
   setScr("island"); W.setMode("island"); syncIsland(); A.bgm("island"); W.focus(null); paintTop();
   showResult(res, i);

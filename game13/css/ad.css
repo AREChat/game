@@ -143,3 +143,7 @@ h2{margin:0;font-size:22px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button.pink{background:linear-gradient(#ff6b9a,#d63c78);border-color:#ff9bbd;color:#fff}
 #shClose{width:100%;margin-top:10px}
+
+/* プレイ中：共通の 浮きボタンは かくす（下の タブや カードに 重ねない。音は 右上の 🔇で 切れる）。更新は 所持金を かくさない 上の列へ */
+body.g13play #areGear,body.g13play #arefp-btn,body.g13play #areNetBadge,body.g13play #gfxSnd,body.g13play #areDock{display:none!important}
+body.g13play{--are-upd-top:calc(max(6px,env(safe-area-inset-top)) + 10px);--are-upd-right:calc(env(safe-area-inset-right) + 106px)}

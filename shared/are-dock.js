@@ -100,7 +100,8 @@
         lm: function(s){ s.left = "max(6px,env(safe-area-inset-left))"; s.top = "50%"; s.transform = "translateY(-50%)"; },
         rm: function(s){ s.right = "max(6px,env(safe-area-inset-right))"; s.top = "50%"; s.transform = "translateY(-50%)"; },
         bh: function(s){ s.left = "calc(max(6px,env(safe-area-inset-left)) + 104px)"; s.bottom = "max(6px,env(safe-area-inset-bottom))"; },   // 「ホームへ」の 右どなり（2026-12-30）
-        bh2: function(s){ s.left = "calc(max(6px,env(safe-area-inset-left)) + 144px)"; s.bottom = "max(6px,env(safe-area-inset-bottom))"; }
+        bh2: function(s){ s.left = "calc(max(6px,env(safe-area-inset-left)) + 144px)"; s.bottom = "max(6px,env(safe-area-inset-bottom))"; },
+        r3: function(s){ s.right = "max(6px,env(safe-area-inset-right))"; s.top = "calc(max(6px,env(safe-area-inset-top)) + 92px)"; }   // 上の バーの すぐ下の 右（ゲームが AREFloatSlots で えらぶ ときだけ 使う）
     };
     // 動かして よい ボタン（上から 大事な じゅん）と、ほしい 場所の じゅん
     var FLOATERS = [
@@ -160,15 +161,16 @@
                 for(var lv = 0; lv < LEVELS.length && !done; lv++){
                     if(x.f.hide && lv > 0){ x.e.classList.add("are-fl-h"); placed.push({l: -9, t: -9, r: -9, b: -9}); x.e.setAttribute("data-fl", "hidden"); done = true; break; }
                     setLevel(x.e, lv);
-                    for(var k = 0; k < x.f.slots.length && !done; k++){
-                        placeAt(x.e, x.f.slots[k]);
+                    var slots = (window.AREFloatSlots || {})[x.f.id] || x.f.slots;   // ゲームが 場面ごとに ほしい 場所の じゅんを 足せる
+                    for(var k = 0; k < slots.length && !done; k++){
+                        placeAt(x.e, slots[k]);
                         var r = rectOf(x.e);
                         if(r.l < -.5 || r.t < -.5 || r.r > innerWidth + .5 || r.b > innerHeight + .5) continue;
                         var bad = false;
                         for(var i = 0; i < obs.length && !bad; i++) if(hit(r, obs[i], 1)) bad = true;
                         for(var m = 0; m < ex.length && !bad; m++) if(hit(r, ex[m], 0)) bad = true;
                         for(var j = 0; j < placed.length && !bad; j++) if(hit(r, placed[j], 0)) bad = true;
-                        if(!bad){ placed.push(r); done = true; x.e.setAttribute("data-fl", x.f.slots[k] + "/" + lv); }
+                        if(!bad){ placed.push(r); done = true; x.e.setAttribute("data-fl", slots[k] + "/" + lv); }
                     }
                 }
                 if(!done){   // どこにも 入らない（ありえない はずだが）：いちばん ちいさい ●を すみに
