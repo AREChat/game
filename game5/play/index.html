@@ -14,6 +14,19 @@
 <title>推理ゲーム</title>
   
   <link rel="stylesheet" href="./assets/index-EX1.css">
+  <style>
+  /* 上の段（章の題・難しさ・セーブ・タイトルへ）が、左上の「ボタン設定」や右上の「更新」の下に かくれないように する */
+  #ui .topbar{right:84px; padding-left:104px}
+  @media (max-width:700px){ #ui .topbar{top:42px; padding-left:0} }
+  /* 横向きのスマホ：1段に おさまるように 小さくする（入らないときは 章の題を …で 省く） */
+  @media (max-height:520px) and (min-width:701px){
+    :root{--are-upd-top:max(6px,env(safe-area-inset-top))}
+    #ui .topbar{flex-wrap:nowrap; gap:5px; right:80px; padding-left:98px}
+    #ui .topbar .chip{font-size:12px; padding:3px 9px; min-width:0; flex:0 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    #ui .topbar .diff{display:flex; gap:4px; flex:0 0 auto}
+    #ui .topbar .seg,#ui .topbar .btn.small{padding:5px 8px; font-size:12px; white-space:nowrap; flex:0 0 auto}
+  }
+  </style>
 <script src="../../shared/are-offline.js" defer></script></head>
 <body>
 <canvas id="canvas"></canvas>
@@ -22,6 +35,28 @@
 <script defer src="./assets/index-EX1.js"></script>
 <script src="../../shared/are-pad.js"></script>
 <a href="https://arechat.github.io/LearnLab124/" target="_blank" rel="noopener" tabindex="-1" id="areStudyLink" style="position:fixed;right:6px;bottom:2px;z-index:5;font-size:10px;line-height:1.2;color:#888;opacity:.55;text-decoration:none;background:transparent">LearnLab124（学習サイト）</a>
+<script>
+// 上の段が 2行3行に なったら、問題の わくを その下へ ずらす（かさならないように）
+(function(){
+  var ui = document.getElementById("ui"), raf = 0;
+  if(!ui) return;
+  function place(){
+    raf = 0;
+    var bar = ui.querySelector(".topbar"), box = ui.querySelector(".puzzle");
+    // 「ホームへ」や 電波バッジが、上の段や 見出し（セーブ など）の 上に かぶらないように、よける目印を つける
+    ui.querySelectorAll(".topbar, h2").forEach(function(e){ if(!e.hasAttribute("data-fl-block")) e.setAttribute("data-fl-block", ""); });
+    if(!box) return;
+    if(!bar){ box.style.top = ""; box.style.maxHeight = ""; return; }
+    var top = bar.offsetTop + bar.offsetHeight + 8;
+    box.style.top = ""; box.style.maxHeight = "";
+    if(top > box.offsetTop){ box.style.top = top + "px"; box.style.maxHeight = "calc(100% - " + (top + 8) + "px)"; }
+  }
+  function soon(){ if(!raf) raf = requestAnimationFrame(place); }
+  new MutationObserver(soon).observe(ui, {childList: true, subtree: true});
+  window.addEventListener("resize", soon);
+  soon();
+})();
+</script>
 <script src="../../shared/title-secrets.js"></script>
 <script>TitleSecrets.attach({title:function(){return !!(TitleSecrets.visible("#ui button")&&/はじめから/.test((document.getElementById("ui")||{}).textContent||"")&&!!document.querySelector("#ui")&&document.querySelectorAll("#ui button").length>=4);},host:function(){return document.body;}});</script>
 <script src="../../shared/first-tips.js" defer></script>

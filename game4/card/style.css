@@ -60,3 +60,5 @@ body.flash::after{content:"";position:fixed;inset:0;background:#fff;opacity:.0;a
 
 .dk .dkart{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:6px}
 #menu.screen{background:linear-gradient(rgba(5,8,30,.55),rgba(5,8,30,.7)),url(img/board_bg.webp) center/cover,rgba(5,8,30,.55)}
+/* せまい画面：相手と自分の帯が 画面の 右に はみ出さないように、2段に おりかえす */
+@media (max-width:700px){:root{--are-upd-top:calc(max(6px,env(safe-area-inset-top)) + 70px)}.pbox{white-space:normal;flex-wrap:wrap;row-gap:2px;max-width:100%;box-sizing:border-box}.pbox>*{white-space:nowrap}#hudTop{right:calc(8px + env(safe-area-inset-right))}}
