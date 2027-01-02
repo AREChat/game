@@ -14,7 +14,7 @@ import {aheadDyn, pathPose} from "./df-ahead.js";
 import {yawOf, pitchOf} from "./df-path.js";
 import {navRoute, gridRoute} from "./df-nav.js";
 import {pathOf} from "./df-world.js";
-import {coasterInit, coasterUpdate, coasterCamera, stageName} from "./df-ride.js";
+import {coasterInit, coasterUpdate, coasterCamera, stageName, rideTotal} from "./df-ride.js";
 import {annTick, annEnd, annHas} from "./df-announce.js";
 import {ghostDyn} from "./df-ghost.js"; import {ghostPre} from "./df-x-ghostpre.js";
 import {fxFlash} from "./df-voice.js";
@@ -399,6 +399,7 @@ export class Game{
         if(false && !free && !this._noBoard && this.mode === "walk"){ const bi = boardInfo(a); if(bi){ this._noQueue = false; return this.startBoarding(a, bi); } }
         this._noBoard = false;
         this._tp = null; const R = {a, t: 0, s: 0, lap: 0, text: null, texts: {}, alt: .3, spd: 1, hits: 0, targets: [], fire: 0, spawn: 0, done: false, fade: 1, via: this._via || null}; this._via = null;
+        if(a.kind === "coaster" && a.ext && a.ext.acts) R.after = rideTotal(a.ext) + BRIDGE_IN_SEC;   // 画面の「のこり秒」は、そのまま 続く 追加エリアも ふくめた 全体の 秒数（ユーザー指示：2026-12-24）
         this.sv.played++; this.ride = R; if(a.kind === "coaster") coasterInit(this, R); else if(DOCKS[a.id]){ R.xm = X.dock; R.A = {env: "dock", music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(X[a.kind]){ R.xm = X[a.kind]; R.A = {stage: a.id, env: a.id, music: a.id, xm: true}; R.auto = !!this.auto.on; } else if(a.id === "ghost"){ R.xm = ghostPre; R.auto = !!this.auto.on; } this.mode = "ride"; this.lookYaw = 0; this.lookPitch = 0; this.pitch = 0; if(!DOCKS[a.id]) this.sfx("start");
         { const q = this.ui._quiet; if(DOCKS[a.id]) this.ui._quiet = true; try{ this.ui.rideStart(a); } finally{ this.ui._quiet = q; } } if(R.xm) R.xm.init(this, R, a); this.emit("ride", {id: a.id});   // 歩いて 乗る ところ（DOCKS）は 景色を きりかえない
         if(a.kind === "coaster") coasterUpdate(this, 0, {mx: 0, my: 0, lx: 0, ly: 0, act: 0, act2: 0, esc: 0, run: 0});   // 2026-12-22：のりばから 本編へ 世界を いれかえた さいしょの 1コマに 公園の のりば（g.x,g.z）が うつって フラッシュに なっていた → さいしょの カメラを ここで つくっておく
