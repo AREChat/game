@@ -75,7 +75,8 @@ export function buildStage(K){
     // ---- チョコの 谷（にげる。 高い ところ）----
     { const z = PL.S0("cliff"), Hc = pos(z.sH, 0).y, p0 = pos(z.sH + (z.s1 - z.sH) * .5, 0);
         cyl(S, p0.x, -2, p0.z, 19, 21, Hc + 1.4, "#6a3e28", 10); cyl(S, p0.x, Hc - 3, p0.z, 19.6, 19.6, 1.2, "#f4e4c8", 14);
-        for(let s = z.s0 + 20; s < z.s1 + 6; s += 5){ const p = pos(s, 0); if(p.y < Hc - 6) continue; bx(S, s, 0, -.3, 13, .4, 5.4, "#8a5a3a"); for(const sd of [-1, 1]){ bx(S, s, sd * 6.3, .1, .7, .1, 5.0, "#fff0d8"); } if(((s / 5) | 0) % 3 === 0) bx(S, s, 0, .1, 11, .05, .8, "#5a3422"); }
+        const sl = (s) => { const a = pos(s - 2.7, 0), b = pos(s + 2.7, 0); return {mid: (a.y + b.y) / 2, pit: Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))}; };   // 2027-01-02：坂の 板と てすりは 坂の 向きに かたむける（水平の板が 乗り物を すり抜けていた）
+        for(let s = z.s0 + 20; s < z.s1 + 6; s += 5){ const p = pos(s, 0); if(p.y < Hc - 6) continue; const k0 = sl(s), up = k0.mid - p.y, rx = -k0.pit; bx(S, s, 0, up - .44, 13, .4, 5.5, "#8a5a3a", 0, rx); for(const sd of [-1, 1]){ bx(S, s, sd * 6.3, up + .06, .7, .1, 5.2, "#fff0d8", 0, rx); } if(((s / 5) | 0) % 3 === 0) bx(S, s, 0, up - .03, 11, .05, .8, "#5a3422", 0, rx); }
         for(let s = z.sH - 24; s < z.s1 + 4; s += 5) for(const sd of [-1, 1]){ cy_(S, s, sd * 7.2, 0, .1, .12, 1.3, "#fff0d8", 6); sp_(S, s, sd * 7.2, 1.45, .22, "#ffd27a", 1, 6); }
         { const pp2 = []; for(let q = 0; q < PL.path.total; q += 10){ const t = pos(q, 0); pp2.push([t.x, t.z]); }
           for(let i = 0; i < 24; i++){ const a = i / 24 * TAU, r = 260 + R_(0, 90), px = p0.x + Math.cos(a) * r, pz = p0.z + Math.sin(a) * r, rb = 60 + R_(0, 40), hh = 190 + R_(0, 80); if(pp2.some((t) => Math.hypot(t[0] - px, t[1] - pz) < rb * .6 + 50)) continue;

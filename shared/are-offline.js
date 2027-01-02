@@ -113,7 +113,7 @@
     }catch(_e){}
   }
   var avoidT = 0;
-  function sigAvoidSoon(){ clearTimeout(avoidT); avoidT = setTimeout(sigAvoid, 400); }
+  function sigAvoidSoon(){ if(avoidT) return; avoidT = setTimeout(function(){ avoidT = 0; sigAvoid(); }, 400); }   // 画面が 細かく 書きかわり 続けても 後回しに されない ように
   function sigChip(lv){
     var bg = lv >= 5 ? "#1b8a3a" : lv === 4 ? "#1565c0" : "#e65100", lit = lv >= 5 ? 4 : lv === 4 ? 3 : 2, s = "";
     for(var i = 1; i <= 4; i++) s += '<i style="display:inline-block;width:3px;height:' + (2 + i * 2) + 'px;margin-right:1px;border-radius:1px;background:#fff;opacity:' + (i <= lit ? 1 : 0.3) + '"></i>';

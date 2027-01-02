@@ -148,8 +148,9 @@ export function buildStage(K){
         for(let i = 0; i < 9; i++) man(i + 1, a + 2 + i * 3.6, (i % 2 ? sd : -sd) * R_(6.4, 7.8)); }
     // ---- 大セールの 吹き抜け（上へ 上へ）----
     { const z = PL.S0("cliff"), Hc = pos(z.sH, 0).y, sd = -SS(z);
-        for(let s = z.s0 + 12; s < z.s1 + 4; s += 5.2){ const p = pos(s, 0); if(p.y < 3) continue; bx(S, s, 0, -.34, 9.4, .34, 5.4, "#c8b090");
-            for(const q of [-1, 1]){ bx(S, s, q * 4.6, .9, .14, .14, 5.2, "#e8ecf4"); for(let k = -1; k <= 1; k++) cy_(S, s + k * 1.7, q * 4.6, 0, .05, .05, .95, "#e8ecf4", 5); } }
+        const sl = (s) => { const a = pos(s - 2.7, 0), b = pos(s + 2.7, 0); return {mid: (a.y + b.y) / 2, pit: Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))}; };   // 2027-01-02：坂の 板と てすりは 坂の 向きに かたむける（水平の板が 乗り物を すり抜けていた）
+        for(let s = z.s0 + 12; s < z.s1 + 4; s += 5.2){ const p = pos(s, 0); if(p.y < 3) continue; const k0 = sl(s), up = k0.mid - p.y; bx(S, s, 0, up - .38, 9.4, .34, 5.5, "#c8b090", 0, -k0.pit);
+            for(const q of [-1, 1]){ bx(S, s, q * 4.6, up + .9, .14, .14, 5.4, "#e8ecf4", 0, -k0.pit); for(let k = -1; k <= 1; k++) cy_(S, s + k * 1.7, q * 4.6, 0, .05, .05, .95, "#e8ecf4", 5); } }
         for(let s = z.s0 + 10; s < z.s1 + 8; s += 9) for(const q of [-1, 1]){ const p = pos(s, 0), o = pos(s, q * 16);
             for(let y = 4; y < p.y + 9; y += 7){ box(S, o.x, y - .4, o.z, 4.6, .4, 9.2, "#e8d8c0", o.yaw); const e = pos(s, q * 13.8); box(S, e.x, y, e.z, .1, .9, 9.2, "#c8b090", e.yaw); box(GL, e.x, y + .9, e.z, .14, .12, 9.2, (y | 0) % 2 ? "#ff8a5a" : "#ffd24a", e.yaw); }
             if(((s / 9) | 0) % 2 === 0){ const bn = pos(s, q * 12.6); box(S, bn.x, p.y + 1.2, bn.z, .12, 5.4, 1.9, q > 0 ? "#e8483a" : "#ffb030", bn.yaw); for(let k = 0; k < 3; k++) box(GL, bn.x - Math.cos(bn.yaw) * q * .1, p.y + 2.0 + k * 1.4, bn.z + Math.sin(bn.yaw) * q * .1, .04, .8, 1.1, "#ffffff", bn.yaw); } }
