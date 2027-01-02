@@ -31,7 +31,7 @@ export const stnOn = (id, mode) => (mode === "exit" ? EXIT_ON : BOARD_ON).has(id
 const STX = 12000, STD = 100, STZ = 0;
 const stnX = (id) => STX + Math.max(0, STN_IDS.indexOf(id)) * STD;
 // のりものの かたち／しゅるい
-const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "gond", aigaku: "d4", meiji: "d4", kiki: "d4", shoku: "d4", devil: "d4"};
+const STY = {wheel: "gond", sky: "gond", mine: "cart", ship: "ship", worldjet: "jet", sweets: "candy", aurora: "wing", loop: "seat", safari: "train", splash: "boat", cosmo: "shuttle", yarisugi: "bench", drop: "lift", ghost: "sofa", aigaku: "d4", meiji: "d4", kiki: "d4", shoku: "d4", devil: "d4"};
 // ざひょう
 const L0 = -6, L1 = 34, ZN = -9, ZS = 9, HH = 7;             // ホーム：lx -6〜34、lz -9〜9、たかさ 7
 const TZ = 4.0, EDGE = 1.6, CX = 18;          // レールの lz／ホームの ふち／のりものの ちゅうしん lx／カメラの すわる ところ（ちゅうしんから）
@@ -63,6 +63,42 @@ const CARCOL = {mine: ["#8a5a30", "#46e6ff"], worldjet: ["#d8e8ff", "#ff6a4a"], 
 
 // ---- のりものの モデル（まえが +z）。ゆかの たかさが y=0 ----
 const cyr = (P, x, y, z, rt, rb, h, c, seg, rx, ry, rz) => P.push({t: "c", x, y, z, rt, rb, h, c, seg: seg || 10, rx: rx || 0, ry: ry || 0, rz: rz || 0});
+// ドラマ型の 乗りもの（まえが +z・ゆかが y=0・乗る人の 目は z=.95、高さ 約1.15〜1.95）。
+//  まえと 横は 低く（目の前を ふさがない）、背の高い かざりは うしろ（z が -2 より 小さい所）にだけ 置く。
+const D4_SHAPE = {
+    meiji: (P, box, sph, cyl, c, d) => {   // 月の舟：まるい へさきと とも、うしろに 大きな 月の 円ばん、まえに 水晶玉
+        box(P, 0, -.1, 0, 2.2, .34, 3.4, c); for(const z of [-1.7, 1.7]) cyl(P, 0, -.1, z, 1.1, 1.1, .34, c, 20);
+        for(const s of [-1, 1]){ for(let k = 0; k < 6; k++){ const z = -1.6 + k * .64; cyl(P, s * 1.02, .24, z, .06, .06, .6, d, 8); sph(P, s * 1.02, .9, z, .09, d, 1, 8); } box(P, s * 1.02, .8, 0, .06, .05, 3.3, "#ffffff"); }
+        cyl(P, 0, 1.35, -2.72, 1.1, 1.1, .16, d, 24, PI / 2); cyl(P, 0, 1.35, -2.56, .76, .76, .05, c, 24, PI / 2); cyl(P, .34, 1.62, -2.5, .42, .42, .04, d, 18, PI / 2); for(const x of [-.6, .6]) box(P, x, .2, -2.65, .14, .5, .14, d);
+        for(const z of [-1.2, 1.0]) for(const x of [-.48, .48]){ cyl(P, x, .24, z, .4, .44, .2, "#2a1a4a", 16); box(P, x, .44, z - .38, .68, .48, .14, "#4a2a7a"); cyl(P, x, .86, z - .45, .26, .26, .14, "#4a2a7a", 14, PI / 2); }
+        cyl(P, 0, .24, 2.45, .12, .18, .22, d, 10); sph(P, 0, .66, 2.45, .2, "#bfe4ff", 1, 12);
+    },
+    kiki: (P, box, sph, cyl, c, d) => {    // 救助ボート：ふくらむ 丸い ふち、うしろに うきわ、まえに 小さな ライト
+        box(P, 0, -.1, 0, 2.0, .3, 4.6, c);
+        for(const s of [-1, 1]){ cyl(P, s * 1.02, .3, -2.3, .3, .3, 4.6, d, 14, PI / 2); box(P, s * 1.02, .58, 0, .07, .05, 4.4, "#ffffff"); for(const z of [-2.3, 2.3]) sph(P, s * 1.02, .3, z, .31, d, 1, 12); }
+        for(const z of [-2.33, 2.33]) cyl(P, 1.02, .3, z, .3, .3, 2.04, d, 14, 0, 0, PI / 2);
+        for(const z of [-1.3, .9]){ box(P, 0, .2, z, 1.6, .22, .6, "#c98a4a"); for(const x of [-.45, .45]){ cyl(P, x, .42, z - .34, .2, .23, .54, "#ff7a3a", 12); box(P, x, .62, z - .13, .32, .08, .03, "#ffffff"); } }
+        cyl(P, 0, .2, -2.62, .06, .06, 1.1, "#c8c8d8", 8); for(let k = 0; k < 12; k++){ const a = k / 12 * TAU; sph(P, cs(a) * .46, 1.75 + sn(a) * .46, -2.62, .15, k % 4 < 2 ? "#ff5a3a" : "#ffffff", 1, 8); }
+        cyl(P, 0, .5, 2.34, .1, .12, .14, "#2a2a34", 10); sph(P, 0, .72, 2.34, .14, "#fff2b0", 1, 8);
+    },
+    shoku: (P, box, sph, cyl, c, d) => {   // 5つの とびら（えらべる 5つの 仕事）と、事務の いす・机の カウンター
+        box(P, 0, -.1, 0, 2.2, .34, 5.0, c); box(P, 0, .24, -2.02, 2.2, .22, .44, d); box(P, 0, .24, -2.45, 2.2, .46, .42, d);
+        ["#ff8a5a", "#ffd24a", "#6ad89a", "#5ac8ff", "#c89aff"].forEach((col, i) => { const x = -.92 + i * .46; box(P, x, .7, -2.6, .38, 1.22, .1, col); box(P, x, 1.5, -2.54, .24, .28, .02, "#ffffff"); sph(P, x + .12, 1.18, -2.52, .045, "#fff27a", 1, 6); });
+        box(P, 0, 1.92, -2.6, 2.34, .12, .16, "#ffffff"); for(const x of [-1.15, 1.15]) box(P, x, .7, -2.6, .08, 1.24, .14, "#ffffff");
+        for(const s of [-1, 1]){ box(P, s * 1.0, .8, -.1, .34, .08, 3.5, "#d8b880"); for(const z of [-1.75, -.1, 1.55]) box(P, s * 1.0, .24, z, .08, .58, .08, "#c8c8d8"); box(P, s * 1.0, .88, -1.2, .22, .12, .3, "#ffffff"); box(P, s * 1.0, .88, .1, .18, .06, .26, "#26262e"); }
+        for(const z of [-1.2, 1.0]) for(const x of [-.46, .46]){ cyl(P, x, .24, z, .07, .07, .22, "#c8c8d8", 8); box(P, x, .44, z, .68, .13, .6, "#2a2a3a"); box(P, x, .55, z - .34, .09, .3, .06, "#c8c8d8"); box(P, x, .82, z - .38, .6, .32, .1, d); }
+        box(P, 0, .24, 2.45, 2.0, .34, .12, c); box(P, 0, .58, 2.45, 2.0, .06, .18, "#ffffff");
+    },
+    devil: (P, box, sph, cyl, c, d) => {   // 古い 荷馬車：板の かこい、大きな 4つの 車輪、うしろに ほろの わくと ランタン
+        box(P, 0, -.1, 0, 2.0, .34, 5.0, "#5a3a20");
+        for(const s of [-1, 1]){ for(let k = 0; k < 3; k++) box(P, s * 1.0, .24 + k * .22, 0, .1, .18, 4.8, k % 2 ? "#7a4a28" : "#6a4020"); for(const z of [-2.35, 0, 2.35]) box(P, s * 1.04, .24, z, .07, .68, .16, c);
+            for(const z of [-1.55, 1.55]){ cyl(P, s > 0 ? 1.28 : -1.12, .12, z, .6, .6, .16, "#3a2414", 18, 0, 0, PI / 2); for(const a of [0, PI / 4, PI / 2, PI * .75]) box(P, s * 1.3, .12 - cs(a) * .52, z - sn(a) * .52, .035, 1.04, .07, "#c8a060", 0, a); sph(P, s * 1.32, .12, z, .13, d, 1, 8); } }
+        for(const x of [-1, 1]) box(P, x * 1.0, .24, -2.55, .11, 1.62, .11, "#8a8aa0"); box(P, 0, 1.84, -2.55, 2.1, .1, .11, "#8a8aa0"); cyl(P, 1.0, 2.08, -2.55, .18, .18, 2.0, "#d8d0b8", 12, 0, 0, PI / 2);
+        for(const x of [-.7, .7]){ box(P, x, 1.7, -2.55, .03, .14, .03, "#2a2a34"); sph(P, x, 1.55, -2.55, .15, "#ffd27a", 1.15, 8); }
+        for(const z of [-1.2, 1.0]){ box(P, 0, .24, z, 1.8, .24, .7, "#4a2a18"); box(P, 0, .48, z - .38, 1.8, .58, .1, "#7a4a28"); box(P, 0, .55, z - .31, 1.6, .38, .05, c); }
+        box(P, 0, .24, 2.48, 2.0, .38, .12, "#6a4020"); for(const x of [-.8, .8]) sph(P, x, .76, 2.48, .13, "#ffd27a", 1.1, 8);
+    }
+};
 function vehicle(K, id){
     const {box, sph} = K.h, cyl = cyr, P = K.h.model("stn_v_" + id).prims, sty = STY[id] || "cart", [c, d] = CARCOL[id] || ["#cfd8ff", "#ffd24a"], W = 2.2;
     const seats = (n, z0, dz, col) => { for(let i = 0; i < n; i++){ const z = z0 + i * dz; box(P, 0, .0, z, 1.7, .5, .8, col); box(P, 0, .5, z - .3, 1.7, .75, .18, col); box(P, 0, .5, z, 1.5, .12, .7, "#ffffff"); } };
@@ -94,10 +130,19 @@ function vehicle(K, id){
         for(const z of [-1.4, .4, 2.0]) box(P, 0, .2, z, 1.7, .14, .7, "#e8c070"); sph(P, 0, .5, 3.6, .34, "#ffd24a", 1, 8); box(P, 0, .4, 3.95, .3, .15, .5, "#ff8a3a");   // ことりの あたま：まえの レールが みえる よう とおく ひくく
     }else if(sty === "shuttle"){ // コスモ・シャトル（カプセル）
         cyl(P, 0, -.1, 0, 1.2, 1.2, 4.6, c, 14, PI / 2); cyl(P, 0, .55, 0, 1.0, 1.0, 4.0, "#101a40", 12, PI / 2); box(P, 0, 1.2, 0, 1.6, .08, 3.4, "#7ad8ff"); sph(P, 0, .2, 2.3, 1.1, c, .7, 10); for(const s of [-1, 1]) box(P, s * 1.4, -.1, -1.8, .5, .12, 1.4, d, 0, 0, s * .4); seats(2, -.8, 1.6, "#2a3a6a");
+    }else if(sty === "d4" && D4_SHAPE[id]){   // 2027-01-02：ドラマ型の 乗りものは 1本ずつ ちがう 形（持ち主の指示：色ちがいだけの 同じ形は NG）
+        D4_SHAPE[id](P, box, sph, cyl, c, d);
     }else if(sty === "d4"){      // 4Dシート（AI学園）：2れつの ゆれる せき。 まえに モニターの フレーム
         box(P, 0, -.1, 0, W + .2, .34, 5.2, c); for(const s of [-1, 1]){ box(P, s * (W / 2 + .05), .2, 0, .12, .8, 5.0, d); box(P, s * (W / 2 + .05), .95, -.2, .08, .1, 4.2, "#ffffff"); }
         for(let i = 0; i < 2; i++){ const z = -1.2 + i * 2.2; box(P, 0, .22, z, 1.8, .4, .9, "#10203a"); box(P, 0, .6, z - .38, 1.8, .55, .18, "#1c3a6a"); box(P, 0, .95, z - .46, 1.2, .12, .06, d); box(P, 0, .78, z + .5, 1.4, .1, .1, "#ffffff"); }
         box(P, 0, .3, 2.45, W, .42, .14, c); box(P, 0, .74, 2.5, W - .4, .08, .1, "#0a1830"); box(P, 0, .79, 2.56, W - .6, .05, .04, d);   /* まえの へりは ひくく（まえの レールが みえる） */ sph(P, -.7, .2, 2.6, .17, d, 1, 6); sph(P, .7, .2, 2.6, .17, d, 1, 6); wheels([-2.0, 2.0]);
+    }else if(sty === "sofa"){    // ゴースト：古い 長いすの 乗りもの（2027-01-02。まえは スカイ・ライナーと 同じ ゴンドラの 色ちがいだった）
+        box(P, 0, -.1, 0, W, .3, 4.4, "#2a1a3a"); for(const x of [-1, 1]) for(const z of [-2.1, 2.1]) sph(P, x * (W / 2), -.14, z, .15, "#d8b060", 1, 8);
+        for(const z of [-1.25, 1.0]){ const back = z < 0 ? 1.3 : .26;   // うしろの いすは 背の高い せもたれ、前の いすは 低い せもたれ
+            box(P, 0, .2, z, 1.72, .34, .8, c); box(P, 0, .54, z - .5, 1.72, back, .22, c); cyl(P, .86, .54 + back, z - .5, .19, .19, 1.72, c, 12, 0, 0, PI / 2);
+            for(const x of [-1, 1]){ box(P, x * .98, .2, z - .05, .2, .5, 1.05, c); cyl(P, x * .98, .74, z - .57, .15, .15, 1.05, "#7a52a0", 10, PI / 2); sph(P, x * .98, .74, z + .5, .11, d, 1, 6); }
+            for(const x of [-.5, 0, .5]) sph(P, x, .54 + back * .6, z - .38, .055, d, 1, 6); }
+        box(P, 0, .2, 2.2, W - .2, .26, .12, c); for(const x of [-1, 1]){ cyl(P, x * .9, .2, 2.2, .045, .045, .5, "#d8b060", 8); sph(P, x * .9, .8, 2.2, .12, d, 1.3, 8); }
     }else if(sty === "bench"){   // やりすぎベンチ（うえの レールに ぶらさがる）
         box(P, 0, 4.4, 0, .3, .3, 3.0, "#2a2a34"); for(const x of [-.9, .9]) box(P, x, .3, 0, .08, 4.1, .08, "#8a8aa0"); box(P, 0, .0, 0, 2.2, .35, 1.1, c); box(P, 0, .35, -.5, 2.2, .9, .18, c); box(P, 0, .55, .45, 2.0, .1, .1, d); for(const x of [-.7, .7]) box(P, x, .35, 0, .3, .12, .9, "#ffffff"); sph(P, 0, 1.3, -.5, .3, d, 1, 8);
     }else{                       // lift など
@@ -235,7 +280,7 @@ function tunVehicle(g, D, cam, yaw, el, out){
     const R = g.ride, a = R && R.a, id = a && (a.orig ? a.orig.id : a.id); if(!id || a.kind === "queue" || a.stn || !STY[id] || STY[id] === "d4" || !bridgeOn(id)) return;
     // ゴンドラ・ぶら下がりベンチは 目より 上に わく や レールが あり、しずめる／せり上げると それが 目の 位置を 通って、
     // 画面を 大きな 色の 帯が 横切る（ちかちか）。止まった 位置では もともと 画面に 映らないので、トンネル中は 描かない（2027-01-02）。ゴーストは 持ち主の 指示でも 非表示
-    if(STY[id] === "gond" || STY[id] === "bench") return;
+    if(STY[id] === "gond" || STY[id] === "bench" || id === "ghost") return;
     if(OWN_VEHICLE.has(id) && !(out && a._ext) && !tunnelCovers(g)) return;   // じぶんの のりもので 走る ライド（新エリアでは のりものが かわるので しずめる）
     const k = out ? ease(clamp((el - .25) / 1.1, 0, 1)) : 1 - ease(clamp(el / 1.2, 0, 1)); if(k >= .999) return;
     const fx = Math.sin(yaw), fz = Math.cos(yaw), f = -seatZ(id), eyeY = cam.eye[1];
@@ -414,7 +459,7 @@ export const station = {
         if(id === "drop" && mode === "exit"){ carDyn(D, X0 + car, .45, STZ + TZ, PI, ease(clamp((u - (tl.stand - .2)) / 1.0, 0, 1)), {lamp: [1, .88, .6]}, 0, g);
             const lq = {x: X0 + car + .8 - .05 * sn(T * 1.7), y: .45 + 3.02 - 3.3 * .44, z: STZ + TZ - 1.4 - .04 * cs(T * 1.3)};
             D.push({m: "tw_luna", ...lq, yaw: .45 + .35 * sn(T * .9), sx: .44, sy: .44, sz: .44}, {s: "glow", x: lq.x, y: lq.y + 1.2 * .44, z: lq.z, w: 1, h: 1, c: [1, .9, .5], a: .28}); }   // お守りの ルルナも かごの 天井に つるした まま（切りかわりで 消えない）
-        else D.push({m: "stn_v_" + id, x: X0 + car, y: .45 - 2.6 * kCab, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: STY[id] === "d4" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
+        else D.push({m: "stn_v_" + id, x: X0 + car, y: .45 - 2.6 * kCab, z: STZ + TZ, yaw: PI / 2, sx: 1, sy: STY[id] === "d4" || STY[id] === "sofa" ? 1 : .55, sz: 1});   // のりものは ひくめ（まえの レールが みえる）
         if(kCab > 0){ const P = pose(R); cosmoCockpit(D, [X0 + P.lx, P.y, STZ + P.lz], PI / 2, 72, T, kCab); }
         if(id === "safari"){ const sx = X0 + car + seatZ(id), eyeY = EYE; D.push({m: "sf_car", x: sx, y: eyeY - 1.65, z: STZ + TZ, yaw: PI / 2});
             const seated = mode === "board" ? u >= tl.sit - .3 : u < tl.stand; if(seated) for(const [m, lat, turn] of [["sf_guideF", -1.05, .7], ["sf_guideM", 1.05, -.7]]) D.push({m, x: sx + .55, y: eyeY - 1.35, z: STZ + TZ - lat, yaw: PI / 2 + PI + turn, sx: .5, sy: .5, sz: .5}); }
