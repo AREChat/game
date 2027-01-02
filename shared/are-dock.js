@@ -67,6 +67,20 @@
         return true;
     }
     function pinned(e){ for(var n = e; n && n.nodeType === 1; n = n.parentElement){ var p = getComputedStyle(n).position; if(p === "fixed" || p === "sticky") return true; } return false; }
+    // 見えている 部分だけの 四角（スクロールする パネルの 中で かくれた ボタンは「場所ふさぎ」に しない：2027-01-02 game16 の つくる画面）
+    function seen(e){
+        var r = e.getBoundingClientRect(), box = {l: r.left, t: r.top, r: r.right, b: r.bottom}, pos = getComputedStyle(e).position;
+        for(var n = e.parentElement; n && n !== document.body && n !== document.documentElement && pos !== "fixed"; n = n.parentElement){
+            var s = getComputedStyle(n);
+            if(s.overflowX !== "visible" || s.overflowY !== "visible"){
+                var c = n.getBoundingClientRect();
+                box.l = Math.max(box.l, c.left); box.t = Math.max(box.t, c.top); box.r = Math.min(box.r, c.right); box.b = Math.min(box.b, c.bottom);
+                if(box.r - box.l < 2 || box.b - box.t < 2) return null;
+            }
+            pos = s.position;
+        }
+        return box;
+    }
     var HOME_RE = /(ホームへ|ゲーム一覧|ホーム|🏠|Home|主页|홈|All games)/i;
     function ownHas(re, own){
         var list = document.querySelectorAll('button,a,[role="button"]');
@@ -126,7 +140,7 @@
             if(movable.some(function(m){ return m.contains(e); })) continue;
             if(!vis(e)) continue;
             if(scrolls && !pinned(e)) continue;                                  // スクロールで ずれる 本文の ボタンは 気にしない（はりついた ものだけ よける）
-            var r = rectOf(e); if(r.r - r.l > innerWidth * .9 && r.b - r.t > innerHeight * .5) continue;   // 画面ぜんたいを おおう 大きな 枠は 対象外
+            var r = seen(e); if(!r || (r.r - r.l > innerWidth * .9 && r.b - r.t > innerHeight * .5)) continue;   // 画面ぜんたいを おおう 大きな 枠は 対象外
             out.push(r);
         }
         return out;
@@ -154,6 +168,8 @@
             var els = []; FLOATERS.forEach(function(f){ var e = document.getElementById(f.id); if(e && f.hide) e.classList.remove("are-fl-h"); if(e && vis0(e)) els.push({f: f, e: e}); });
             var movable = els.map(function(x){ return x.e; });
             var obs = obstacleList(movable), placed = [];
+            // 動きの アニメ（transition）が あると、動きの 途中の 場所を 測って しまう ので、測る あいだは 止める（2027-01-02 game14：音ボタンが 電波の しるしに かさなった）
+            var kept = els.map(function(x){ var v = [x.e.style.getPropertyValue("transition"), x.e.style.getPropertyPriority("transition")]; x.e.style.setProperty("transition", "none", "important"); return v; });
             // いまの かたち（ようす）が まえと 同じなら、うごかさない（ちらつき防止）… まずは 全部 もとの かたちに もどして はかる
             els.forEach(function(x){ clearPlace(x.e); });
             els.forEach(function(x){
@@ -177,6 +193,7 @@
                     setLevel(x.e, 3); placeAt(x.e, "bl"); placed.push(rectOf(x.e)); x.e.setAttribute("data-fl", "force");
                 }
             });
+            els.forEach(function(x, i){ void x.e.offsetWidth; if(kept[i][0]) x.e.style.setProperty("transition", kept[i][0], kept[i][1]); else x.e.style.removeProperty("transition"); });
         }catch(_e){}
         running = false;
     }
@@ -193,7 +210,7 @@
         try{
             new MutationObserver(function(recs){
                 for(var i = 0; i < recs.length; i++){   // 自分が うごかした ボタンの 変化では やりなおさない（むげんループ 防止）
-                    var t = recs[i].target; if(t && t.nodeType === 1 && (t.closest ? t.closest("#areDock,#areNetBadge,#areAutoSave,#areGameBackBtn,#arefp-btn,#areGear,#areStudyLink") : null)) continue;
+                    var t = recs[i].target; if(t && t.nodeType === 1 && (t.closest ? t.closest("#areDock,#areNetBadge,#areAutoSave,#areGameBackBtn,#arefp-btn,#areGear,#areStudyLink,#gfxSnd") : null)) continue;
                     schedule(); return;
                 }
             }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"]});

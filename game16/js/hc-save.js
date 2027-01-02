@@ -28,7 +28,7 @@ export function stats(h){
 }
 export function newHero(o){
   const id = "h" + (S.nextId++);
-  const st = {id, birth: o.birth || "", name: clean(o.name, 8) || "ヒーロー", yomi: clean(o.yomi, 12), sex: o.sex || "n", voice: o.voice || "m", look: Object.assign({age: "a", hair: 0, hairC: 0, skin: 0, cloth: 0, clothT: 0, eyes: 0, acc: 0, irisC: "#3a8cf0"}, o.look || {}), pers: o.pers || 0, cls: o.cls || "hero", catch: o.catch === undefined ? 0 : o.catch, catchFree: o.catchFree || "", song: o.song || "s1", lv: o.lv || 1, xp: 0, hp: 1, sp: 1, love: o.love === undefined ? 40 : o.love, hunger: 70, fav: FOODS[Math.floor(Math.random() * FOODS.length)].id, joined: S.day};
+  const st = {id, birth: o.birth || "", name: clean(o.name, 8) || "ヒーロー", yomi: clean(o.yomi, 12), sex: o.sex || "n", voice: o.voice || "m", look: Object.assign({age: "a", hair: 0, hairC: 0, skin: 0, cloth: 0, clothT: 0, eyes: 0, acc: 0, irisC: "#3a8cf0"}, o.look || {}), pers: o.pers || 0, cls: o.cls || "hero", catch: o.catch === undefined ? 0 : o.catch, catchFree: o.catchFree || "", catchYomi: clean(o.catchYomi, 20), song: o.song || "s1", lv: o.lv || 1, xp: 0, hp: 1, sp: 1, love: o.love === undefined ? 40 : o.love, hunger: 70, fav: FOODS[Math.floor(Math.random() * FOODS.length)].id, joined: S.day};
   if(st.voice === "b") st.look.age = "b";
   const s = stats(st); st.hp = s.hp; st.sp = s.sp; return st;
 }
