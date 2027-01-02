@@ -16,10 +16,14 @@ export function aheadCount(R){
     return w >= 6 ? 3 : w >= 3 ? 2 : 1;
 }
 const SEATS = [[-.42, .15], [.42, .15], [-.42, -.85], [.42, -.85]];   // よこ・まえうしろ（クルマの なか）
+// 2027-01-02：前を走る のりものも、アトラクションごとに ちがう 形に する（まえは どこでも 同じ 車の 色ちがい）。 形は df-world.js の ahcar_<id>。サファリは 自分が のる ジープと 同じ
+const RIDE_CAR = {sky: "ahcar_sky", mine: "ahcar_mine", worldjet: "ahcar_worldjet", sweets: "ahcar_sweets", aurora: "ahcar_aurora", loop: "ahcar_loop", safari: "sf_car"};
+const RIDE_UP = {safari: -.1};
+const rideId = (g) => { const a = g && g.ride && g.ride.a; return a ? (a.orig ? a.orig.id : a.id) : ""; };
 const FWD = (yaw) => [Math.sin(yaw), Math.cos(yaw)], RGT = (yaw) => [-Math.cos(yaw), Math.sin(yaw)];
 // 1だい（くるま＋のっている ひと 4にん）を D に ならべる
 export function pushCar(D, g, p, k, opt){
-    const T = g.t, o = opt || {}, f = FWD(p.yaw), r = RGT(p.yaw), pit = p.pit || 0, up = o.up || 0, model = o.model || "ahcar" + (k % 3), sc = o.sc || 1;
+    const T = g.t, o = opt || {}, f = FWD(p.yaw), r = RGT(p.yaw), pit = p.pit || 0, id = rideId(g), up = o.up || (o.model ? 0 : RIDE_UP[id] || 0), model = o.model || RIDE_CAR[id] || "ahcar" + (k % 3), sc = o.sc || 1;
     D.push({m: model, x: p.x, y: p.y + up, z: p.z, yaw: p.yaw, rx: -pit, sx: sc, sy: sc, sz: sc});
     if(o.deco) o.deco(D, g, p, k);   // そらの へやの ふうせん など、のりものに くっつく かざり
     if(o.noRiders) return;
