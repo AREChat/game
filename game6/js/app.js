@@ -13,6 +13,7 @@
   var app = document.getElementById("app"), barTitle = document.getElementById("barTitle");
   var btnBack = document.getElementById("btnBack"), selDiff = document.getElementById("diff"), btnSnd = document.getElementById("btnSnd");
   var TITLE = "推理ゲーム";
+  window.AREFloatAvoid = {areGear: "section.hero p,#barTitle,#diffWrap", areDock: "section.hero p,#barTitle,#diffWrap", areNetBadge: "section.hero p"};   // 浮きボタンを タイトルの 説明文に 重ねない
   var LEVELNAME = ["とてもかんたん", "かんたん", "ふつう", "むずかしい", "とてもむずかしい"];
   var BASE = {easy: 1, normal: 2, hard: 3};
   var NCH = S.CH.length, EPN = PL.EPS;

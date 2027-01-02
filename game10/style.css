@@ -79,3 +79,8 @@ button:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}
 #s-gen .gbtn .st{font-size:13px;letter-spacing:1px;color:#ffd35a}
 #s-gen input,#s-gen select{font:inherit;color:#fff;background:#0f1b3f;border:1px solid #6f95e8;border-radius:12px;padding:10px 12px;min-width:0;max-width:44vw;-webkit-user-select:text;user-select:text}
 #s-gen input{width:11em}
+
+/* プレイ中：更新ボタンは 上の列（🎮の左）へ。「のこり○歩」を かくさない */
+@media(orientation:portrait){body.g10play{--are-upd-top:calc(env(safe-area-inset-top) + 15px);--are-upd-right:calc(var(--tb) + 18px + env(safe-area-inset-right))}}
+/* プレイ中は 📊と⚙を かくす（盤面や 方向キーに 重ねない。タイトルや ステージ選びでは 出る） */
+body.g10play #arefp-btn,body.g10play #areGear{display:none!important}

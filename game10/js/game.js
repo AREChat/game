@@ -15,7 +15,7 @@
 
     // ---------- 画面 ----------
     var scr = {title: $("s-title"), how: $("s-how"), sel: $("s-sel"), gen: $("s-gen"), play: $("s-play")};
-    function show(k){ Object.keys(scr).forEach(function(n){ scr[n].classList.toggle("on", n === k); }); where = k; document.body.classList.toggle("g10play", k === "play"); if(window.GKI) GKI.mode(k === "play" ? "keys" : "menu"); if(k === "play") setTimeout(resize, 30); }
+    function show(k){ Object.keys(scr).forEach(function(n){ scr[n].classList.toggle("on", n === k); }); where = k; document.body.classList.toggle("g10play", k === "play"); window.AREFloatSlots = k === "play" ? {gfxSnd: ["r3", "lm", "rm", "bl", "br"]} : null; /* 🎵は プレイ中は 盤面の 上の 右へ */ if(window.GKI) GKI.mode(k === "play" ? "keys" : "menu"); if(k === "play") setTimeout(resize, 30); }
     var where = "title";
     function paintLevels(){
         $("levels").innerHTML = LEVELS.map(function(lv, i){

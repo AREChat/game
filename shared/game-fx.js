@@ -165,7 +165,7 @@
         if(seenNodes && seenNodes.has(e)) return;
         var t = (e.innerText || "").slice(0, 300); if(!t || t.length > 280) return;
         var win = WIN_RE.test(t), lose = !win && LOSE_RE.test(t); if(!win && !lose) return;
-        if(/[⬜☐]|実績|戦績|旅の記録/.test(t) && !/(勝利|クリア|優勝)[!！]/.test(t)) return;   // 記録や 実績の 一覧では 祝わない
+        if(/[⬜☐]|実績|戦績|旅の記録|じっせき|かいほう|[?？]{3}/.test(t) && !/(勝利|クリア|優勝)[!！]/.test(t)) return;   // 記録や 実績の 一覧では 祝わない
         if(!visible(e)) return;
         if(Date.now() - lastJ < 3500) return;
         if(seenNodes) seenNodes.add(e);

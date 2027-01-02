@@ -9,8 +9,9 @@ const $ = (id) => document.getElementById(id);
 export const ui = {W: null, onChange: null, actions: {}};
 let panelOpen = false;
 export const isPanelOpen = () => panelOpen;
-export function toast(msg, ms){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), ms || 2200); }
-export function openPanel(html, cls, keep){ const p = $("panel"), bx = $("pbox"), top = bx.scrollTop; p.classList.toggle("mk", cls === "maker"); bx.className = "pbox " + (cls || ""); bx.innerHTML = html; p.hidden = false; panelOpen = true; bx.scrollTop = keep ? top : 0; }
+export function toast(msg, ms, tip){ const t = $("toast"); t.dataset.tip = tip ? "1" : ""; t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), ms || 2200); }
+export function hideTip(){ const t = $("toast"); if(t && t.dataset.tip === "1") t.classList.remove("on"); }   // ヒントは ほかの 画面を ひらいたら けす
+export function openPanel(html, cls, keep){ hideTip(); const p = $("panel"), bx = $("pbox"), top = bx.scrollTop; p.classList.toggle("mk", cls === "maker"); bx.className = "pbox " + (cls || ""); bx.innerHTML = html; p.hidden = false; panelOpen = true; bx.scrollTop = keep ? top : 0; }
 export function closePanel(){ $("panel").hidden = true; panelOpen = false; A.stopSing(); A.stopVoice(); }
 const b = (act, label, d, cls) => '<button type="button" class="btn ' + (cls || "") + '" data-act="' + act + '"' + (d ? " " + Object.keys(d).map((k) => "data-" + k + '="' + esc(d[k]) + '"').join(" ") : "") + ">" + label + "</button>";
 const close = '<button type="button" class="btn sub" data-act="close">' + "✖" + "</button>";

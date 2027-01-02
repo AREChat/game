@@ -302,7 +302,7 @@ body{background:radial-gradient(circle at 50% 0%,#5a2a8a 0%,#2a0f52 40%,#0c0622 
   #brAmmo .a{font-size:16px}
   #brPrompt{bottom:calc(232px + env(safe-area-inset-bottom))}
 }
-/* 対戦中は 浮きボタン（ホームへ・共通せってい）を 出さない（画面の まん中に 重なり、まちがって 押すと 対戦が 消える。もどるは 左上の ボタン） */
-body:has(#s-br.on) #areDock,body:has(#s-br.on) #areGear{display:none!important}
+/* 対戦中は 浮きボタン（ホームへ・共通せってい・📊 など）を 出さない（画面の まん中に 重なり、まちがって 押すと 対戦が 消える。もどるは 左上の ボタン） */
+body:has(#s-br.on) #areDock,body:has(#s-br.on) #areGear,body:has(#s-br.on) #arefp-btn,body:has(#s-play.on) #areDock,body:has(#s-play.on) #areGear,body:has(#s-play.on) #arefp-btn,body:has(#s-play.on) #areNetBadge{display:none!important}
 @media (orientation:portrait) and (max-width:600px){ #brZoneT{top:calc(126px + env(safe-area-inset-top))} }
-body:has(#s-br.on) #arePwaUpdBtn{display:none!important}
+body:has(#s-br.on) #arePwaUpdBtn,body:has(#s-play.on) #arePwaUpdBtn{display:none!important}

@@ -122,7 +122,7 @@
 
     // ---------- 画面の きりかえ ----------
     function show(id){
-        G.scr = id; ["title", "how", "setup", "game", "end", "coll"].forEach(function(k){ $("s-" + k).classList.toggle("on", k === id); });
+        G.scr = id; ["title", "how", "setup", "game", "end", "coll"].forEach(function(k){ $("s-" + k).classList.toggle("on", k === id); }); document.body.classList.toggle("g13play", id === "game");
         document.documentElement.lang = L(); text();
         if(id === "title") title(); else if(id === "setup") buildSetup(); else if(id === "game") renderAll(); else if(id === "coll") buildColl();
         var show2 = id !== "game"; $("lgBtn").style.display = show2 ? "" : "none"; padSync();
