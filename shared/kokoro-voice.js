@@ -82,13 +82,14 @@
   }
 
   // ---- ブラウザでの 再生 ----
-  const A = {VOICES, voiceFor, famOf, norm, plan, morae, isKana, fileOf, MORAE, version: 1, _have: null, _base: "voice/", _moraBase: "voice/mora/", _gen: 0, _els: [], _o: {}, _on: false, stats: {hit: 0, miss: 0}, onMiss: null, muted: () => false};
+  const A = {VOICES, voiceFor, famOf, norm, plan, morae, isKana, fileOf, MORAE, version: 1, _have: null, _rev: {}, _base: "voice/", _moraBase: "voice/mora/", _gen: 0, _els: [], _o: {}, _on: false, stats: {hit: 0, miss: 0}, onMiss: null, muted: () => false};
   A.init = function(o){
     o = o || {}; A._base = o.base || "voice/"; A._moraBase = o.moraBase || (A._base + "mora/"); A._o = o; if(typeof o.muted === "function") A.muted = o.muted;
-    A._ready = fetch(A._base + "manifest.json", {cache: "no-cache"}).then((r) => r.ok ? r.json() : {files: []}).catch(() => ({files: []})).then((m) => { A._have = new Set(m.files || []); A._moraHave = new Set(m.morae || []); return A; });
+    A._ready = fetch(A._base + "manifest.json", {cache: "no-cache"}).then((r) => r.ok ? r.json() : {files: []}).catch(() => ({files: []})).then((m) => { A._have = new Set(m.files || []); A._rev = m.rev || {}; A._moraHave = new Set(m.morae || []); return A; });
     return A._ready;
   };
   A.has = (f) => !!(A._have && A._have.has(f));
+  A.url = (f) => A._base + f + (A._rev[f] ? ".r" + A._rev[f] : "") + ".mp3";   // 作り直した 声は 名前が かわる（manifest.json の rev）
   A.speaking = () => A._on;
   const duck = (on) => { try{ if(root.AREDuck){ if(on && !A._dk){ A._dk = 1; root.AREDuck.on(); } else if(!on && A._dk){ A._dk = 0; root.AREDuck.off(); } } }catch(_e){} };   // ナレーション 7：BGM 3
   A.stop = function(){ A._gen++; A._on = false; duck(false); A._els.forEach((e) => { try{ e.onended = e.onerror = null; e.pause(); }catch(_e){} }); A._els = []; };
@@ -102,7 +103,7 @@
       const nm = morae(o.yomi || (isKana(o.name) ? o.name : ""));
       for(const s of p.segs){
         if(s.name){ nm.forEach((m) => { if(A._moraHave && A._moraHave.has(m)) urls.push(A._moraBase + p.fam + "/" + m + ".mp3"); }); continue; }
-        if(A.has(s.f)){ urls.push(A._base + s.f + ".mp3"); hit++; } else { miss++; if(A.onMiss) try{ A.onMiss({text: s.t, who: String(who || ""), vid: p.vid, f: s.f}); }catch(_e){} }
+        if(A.has(s.f)){ urls.push(A.url(s.f)); hit++; } else { miss++; if(A.onMiss) try{ A.onMiss({text: s.t, who: String(who || ""), vid: p.vid, f: s.f}); }catch(_e){} }
       }
       A.stats.hit += hit; A.stats.miss += miss;
       if(!urls.length) return false;
