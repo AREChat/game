@@ -11,7 +11,7 @@
     // 電波バッジ（📶 5G など）は、ドリーム・フロンティアでは 季節の おしらせ・のりものの 見出しや 上の バー・ライド名などの もじと かさならない ばしょへ よける（2026-12-13）
     //   ほかの ボタン（ホームへ など）の うごきは かえない。しくみは ../shared/are-dock.js の AREFloatAvoid
     //   ⚙（設定）ボタンも、のりものの 左うえの 表示（スピード・ならび時間など）の うえに のらない ばしょへ よける（スマホ たてで かさなっていた 2026-12-19）
-    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,#engineTag,.xh,.xbig,.xpill,.xmap", areGear: "#engineTag,.xh,.xpill,.xmap,#rideName,#rideInfo", areBgmNow: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#hud .pill,.xh,.xbig,.xpill,.xmap"};   // 「♪ 〇〇の 曲」の ひょうじが 画面うえの 通知（toast）に かさなっていた（AI学園 横長スマホ：2026-12-23）;
+    window.AREFloatAvoid = {areNetBadge: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#dfCap,#hud .pill,#engineTag,.xh,.xbig,.xpill,.xmap", areGear: "#engineTag,.xh,.xpill,.xmap,#rideName,#rideInfo", areBgmNow: "#toast,#dfSeaBadge,#areaName,#prompt,#dlg,#rideName,#rideInfo,#hud .pill,.xh,.xbig,.xpill,.xmap,.sto"};   // 「♪ 〇〇の 曲」の ひょうじが 画面うえの 通知（toast）に かさなっていた（AI学園 横長スマホ：2026-12-23）;
     if(!dev){
         addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
         addEventListener("keydown", function(e){ var k = e.key, c = e.ctrlKey || e.metaKey; if(k === "F12" || (c && e.shiftKey && /^[ijcIJC]$/.test(k)) || (c && /^[uU]$/.test(k))){ e.preventDefault(); e.stopPropagation(); } }, true);

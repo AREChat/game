@@ -328,6 +328,12 @@ body.x-aigaku:not(.touch) #dfCap{bottom:max(74px,8vh)!important}
 /* ===== スマホ よこ：乗りはじめの 知らせが、左上の 場所の 表示に かさならない ように（2026-12-25 その2） ===== */
 @media(orientation:landscape) and (max-height:520px){
  body.touch.riding .xtop:not(.xfol){max-width:220px;font-size:13px!important;line-height:1.25!important}   /* 長い 名前は 2行に して 左に おさめる */
+}
+/* 物語の のりもの（職業選択・危機一髪・明示・悪魔）：左上は「速さ」と「時・場所」の 2行だけ。3行に 折りかえすと 下の「ボタン設定」に かさなる（2027-01-02） */
+body.x-shoku .xtop,body.x-kiki .xtop,body.x-meiji .xtop,body.x-devil .xtop{white-space:nowrap}
+@media(max-height:520px),(max-width:500px){ body.x-shoku .xtop small,body.x-kiki .xtop small,body.x-meiji .xtop small,body.x-devil .xtop small{font-size:11.5px} }
+@media(orientation:portrait) and (max-width:600px){ body.x-mod .sto{top:132px!important;width:min(94vw,87vh)!important} }   /* たて画面：さいごの 絵は 左上の ボタンと 右上の ボタンの 下に 大きめに（2027-01-02） */
+@media(orientation:landscape) and (max-height:520px){
  body.touch.riding.x-mod #toast{left:236px;top:16px}       /* 場所の 表示の 右どなり。上の 進み具合の 線（〜13px）の 下 */
  body.touch.riding:not(.x-mod) #toast{left:250px}          /* 左上の コインの 数の 右どなり */
 }

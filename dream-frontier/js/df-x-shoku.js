@@ -3,6 +3,7 @@
 //  虫は 一切 出さない。 ひかりの ちかちかは ゆるやかに。
 import {makeStory} from "./df-x-story.js";
 import {makeStoryEnd} from "./df-x-story-end.js";
+import {faceFx} from "./df-x-shoku-face.js";
 import {P, FACES} from "./df-x-shoku-plan.js";
 import {ART, buildModels, buildStage} from "./df-x-shoku-art.js";
 import {fxDyn, dynModels} from "./df-x-shoku-fx.js";
@@ -58,13 +59,13 @@ const FX = [
     ["r3c", .2, "board", "6"], ["r3c", .2, "ping"], ["r5", .3, "sparkle"], ["r8", .3, "hum"], ["r10", .2, "tag", "next"], ["r10", .3, "blip"], ["r12", .5, "sparkle"], ["r12", 0, "mus", .18],
     ["n99", 0, "mus", .1], ["n99", 4.4, "ov", "off"], ["n99", 5.4, "end"]
 ];
-const END = makeStoryEnd({
+const END = faceFx(makeStoryEnd({
     face: FACES, pic: "sk_18b", startFace: "line",
     retics: [{k: "pc", x: 164, y: 168, r: 58}, {k: "chalk", x: 334, y: 118, r: 58}, {k: "mic", x: 508, y: 160, r: 52}, {k: "mop", x: 672, y: 134, r: 58}, {k: "glass", x: 820, y: 186, r: 58}],
     tags: [{k: "five", style: "left:8%;top:6%", html: "五つの 仕事<b>一年の 記録</b>"}, {k: "next", style: "right:8%;top:6%", html: "次の 選択<b>？？？</b>"}],
     gauge: {name: "前へ 進む 力", start: 10, color: "linear-gradient(90deg,#ffd0a0,#a0d8ff,#8affc8)"},
     board: {head: "拓也の 仕事の 記録", rows: [["0001", "エンジニア", "2か月", "記録ずみ"], ["0002", "中学の 講師", "3か月", "記録ずみ"], ["0003", "家電の 販売員", "1週間", "記録ずみ"], ["0004", "ビルの 清掃", "皮膚炎", "記録ずみ"], ["0005", "会社の 事務", "目のため", "記録ずみ"], ["次", "営業", "一年", "継続中", 1]]}
-});
+}));
 export const shoku = makeStory({
     id: "shoku", title: "職業選択", icon: "💼", vp: "sk_", P, env: ENV, nm: NM, nc: NC, fx: FX,
     ask: [{btn: "もっと 時間を！", word: "待って ください！"}, {btn: "背中を 押す", word: "一歩 前へ！"}],

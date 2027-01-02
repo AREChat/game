@@ -111,8 +111,9 @@ export function buildStage(K){
         for(let i = 0; i < 5; i++) man(i + 1, a + 4 + i * 5.3, -SS(z) * R_(7.4, 8.4)); }
     // ---- 非常階段（犯人を 追って 上へ）----
     { const z = PL.S0("cliff"), Hc = pos(z.sH, 0).y, sd = -SS(z);
-        for(let s = z.s0 + 14; s < z.s1 + 4; s += 5.2){ const p = pos(s, 0); if(p.y < 3) continue; bx(S, s, 0, -.34, 9.4, .34, 5.4, "#6a6e7a");
-            for(const q of [-1, 1]){ bx(S, s, q * 4.6, .9, .14, .14, 5.2, "#c8ccd8"); for(let k = -1; k <= 1; k++) cy_(S, s + k * 1.7, q * 4.6, 0, .05, .05, .95, "#c8ccd8", 5); } }
+        const sl = (s) => { const a = pos(s - 2.7, 0), b = pos(s + 2.7, 0); return {mid: (a.y + b.y) / 2, pit: Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))}; };   // 2027-01-02：坂の 板と てすりは 坂の 向きに かたむける（水平の板が 乗り物を すり抜けていた）
+        for(let s = z.s0 + 14; s < z.s1 + 4; s += 5.2){ const p = pos(s, 0); if(p.y < 3) continue; const k0 = sl(s), up = k0.mid - p.y; bx(S, s, 0, up - .38, 9.4, .34, 5.5, "#6a6e7a", 0, -k0.pit);
+            for(const q of [-1, 1]){ bx(S, s, q * 4.6, up + .9, .14, .14, 5.4, "#c8ccd8", 0, -k0.pit); for(let k = -1; k <= 1; k++) cy_(S, s + k * 1.7, q * 4.6, 0, .05, .05, .95, "#c8ccd8", 5); } }
         for(let s = z.s0 + 10; s < z.s1 + 8; s += 9){ const p = pos(s, 0); const q = pos(s, sd * 11.5); cyl(S, q.x, -1, q.z, 0, 0, .1, "#000000", 4);
             box(S, q.x, -1, q.z, 7, p.y + 9, 8.4, ["#9a8a7a", "#8a7a70", "#a89888"][((s / 9) | 0) % 3], q.yaw);
             for(let y = 1.6; y < p.y + 7; y += 3.2) for(let k = -1; k <= 1; k++){ const w = pos(s + k * 2.6, sd * 7.9); box(GL, w.x, y, w.z, .08, 1.4, 1.5, (k + (y | 0)) % 3 ? "#ffe2a8" : "#8ab8e8", w.yaw); } }

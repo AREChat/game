@@ -90,6 +90,25 @@ READ_FIX = [("てきのふね", "てきの船"), ("ふるひを", "降る日を"
 def read_fix(seg):
     for a, b in READ_FIX: seg = seg.replace(a, b)
     return seg
+# 2027-01-02：ことばの 読み違いを 直す（読みの ときだけ。字幕は そのまま）
+#   光が→コウガ／案内人→アンナイジン／何の→ナニノ／笑い声「ははは」→ワワワ などに なるのを 直す
+PRE_FIX = [
+    (r"ふは{2,}", lambda m: "フ" + "ハ" * (len(m.group(0)) - 1)),
+    (r"(?<![ぁ-ゖ一-鿿])は{2,}(?=[。！？!?…ー～〜）」、]|$)", lambda m: "ハ" * len(m.group(0))),
+    (r"(?<![ぁ-ゖ一-鿿])はあっ", "ハアッ"),
+    ("案内人", "あんないにん"), ("何の", "なんの"), ("何ですか", "なんですか"), ("何なの", "なんなの"), ("何だ", "なんだ"), ("何とか", "なんとか"),
+    ("光が", "ひかりが"), ("光は", "ひかりは"), ("七色", "なないろ"), ("オレンジ色", "オレンジいろ"), ("時を くら", "ときを くら"),
+    ("趣味 悪", "しゅみ わる"), ("あなた方", "あなたがた"), ("先生方", "せんせいがた"),
+]
+# 「方」は 人を さすときは「かた」、向きや くらべる ときは「ほう」なので、せりふ ごとに 直す
+LINE_FIX = {
+    "kk_c6": [("あの方", "あのかた")], "kk_h3": [("あの方", "あのかた")], "kk_k15": [("すごい 方", "すごい かた")],
+    "kk_s6": [("穏やかな 方", "穏やかな かた")], "qa_devil_5": [("苦手な 方は", "苦手な かたわ")],
+    "kk_j11": [("はるか 下", "はるか した")], "db_n14": [("山道", "やまみち")],
+}
+def pre_fix(text, i=None):
+    for a, b in PRE_FIX + LINE_FIX.get(i, []): text = re.sub(a, b, text)
+    return text
 def _kn(n):   # 0〜9999 を 漢数字に（読みの ため）
     D = "〇一二三四五六七八九"; o = ""
     for v, u in ((1000, "千"), (100, "百"), (10, "十")):
@@ -113,6 +132,9 @@ def fix_counters(t):
         return (_kn(n - d) if n - d else "") + r + u
     t = re.sub(r"([０-９0-9]+)(じかん|じ|にん|がつ)", f, t)
     t = re.sub(r"(?<![０-９0-9])[１1][０0]かい", "じっかい", t)
+    # 2027-01-02：「１かい」が「イチカイ」と 読まれる（6・8 も 同じ）
+    for d, y in (("[１1]", "いっかい"), ("[６6]", "ろっかい"), ("[８8]", "はっかい")):
+        t = re.sub(r"(?<![０-９0-9])" + d + "かい", y, t)
     return t
 def fix_words(seg):
     # 2027-01-02：ひらがなの 文は 空白で ことばが 分かれている。空白を けすと「はなして」の は を「わ」、
@@ -127,8 +149,8 @@ def fix_words(seg):
             if toks and toks[-1]["string"] == "は" and toks[-1]["pos"] == "助詞": w = w[:-1] + "わ"
         out.append(w)
     return "".join(out)
-def phon(text):
-    text = fix_counters(text.replace("　", " ")); parts = re.split(r"([、。！？!?])", text); s = ""
+def phon(text, i=None):
+    text = fix_counters(pre_fix(text.replace("　", " "), i)); parts = re.split(r"([、。！？!?])", text); s = ""
     for i in range(0, len(parts), 2):
         seg = read_fix(fix_words(parts[i])); p = parts[i + 1] if i + 1 < len(parts) else ""
         if seg: s += chunk_ph(seg)
@@ -143,7 +165,7 @@ if __name__ == "__main__":
     for i, tp in L.items():
         who, text = tp[0], tp[1]; st = tp[2] if len(tp) > 2 else ""   # 3つめ：声の きもち（s＝さけぶ／c＝なきさけぶ／a＝おこる）
         if not want(i): continue
-        v, sp, pit = V[who + "_" + st] if st else V[who]; ph = phon(text); print(i, ph)
+        v, sp, pit = V[who + "_" + st] if st else V[who]; ph = phon(text, i); print(i, ph)
         s, sr = k.create(ph, voice=v, speed=sp, lang="ja", is_phonemes=True)
         wav = f"/tmp/{i}.wav"; sf.write(wav, s, sr)
         af = "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse"

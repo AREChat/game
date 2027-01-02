@@ -23,5 +23,5 @@ export const ZC = {
     reveal:   {name: "おまけ　五つの 仕事の 記録", env: "reveal", clock: "一年後", app: 3.5, vapp: 4, vhold: .2, turn: 0, scr: null, ov: "reveal", lead: 1.4, tail: 3.2, bgm: "shoku_odd", mus: .4}
 };
 export const IMGS = ["sk_t0", "sk_t1"].concat(Array.from({length: 17}, (_, i) => "sk_" + String(i + 1).padStart(2, "0")), "sk_18b");   // sk_18b＝黒板を 中学むけに 描き直した（名前を かえて、まえの 版を 保存した 人にも とどく）
-export const FACES = ["skm_off", "skm_line", "skm_dots", "skm_on"];
+export const FACES = ["skmb_off", "skmb_line", "skmb_dots", "skmb_on"];   // 眉・目・口の ない 下地（df-x-shoku-face.js が 描く）
 export const P = makePlan({lines: SK_ZONES, ZC, OX, OZ, asks: ["m23", "n15"], gap: .48});   // せりふが 多いので、間を すこし みじかく（のりもの時間を AI学園と そろえる）
