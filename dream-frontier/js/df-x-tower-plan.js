@@ -7,9 +7,10 @@
 //  ・いやな いきものは ひとつも でない。 ぜんぶ ひかり・ゆき・プレゼント・ほしの えんしゅつ。
 import {clamp, lerp, ease} from "./df-xlib.js";
 
-export const RIDE_END = 90;                  // エレベーターの なかの のりじかん（びょう）：1分30秒（2026-12-20：さいごの むだな 20びょうを けして 90びょうに）
+export const RIDE_END = 108;                 // エレベーターの なかの のりじかん（びょう）：1分48秒（2027-01-02：てっぺんから 前へ すべり出す「星の回廊」18びょうを たした）
 export const TOP_FLOOR = 100;
 export const LOOK_SEC = 8;                   // てっぺんの みわたし（びょう）
+export const GAL_SEC = 18;                   // てっぺんから 前へ すべり出して、うしろへ 引きもどされる 時間（星の回廊）
 export const fallDur = (F) => 4.6 + (F || 1.7) * 1.9;   // さいごの らっかの ながさ（びょう）：ゆっくり 7〜8びょうで おちる（2026-12-20）
 export const preOf = (nd) => 1.0 + 2.2 + 3.0 * nd + 1.4;   // warn → fall（ガクンの かんかく 3びょう）
 export const tailOf = (P) => { const FD = fallDur(P.F), nd = (P.d || []).length || 2; return FD + 10.7 + (P.hang ? FD * .24 + 4.45 : 0); };   // fall → end（ちゃくち・ドア・ひとこと）
@@ -189,19 +190,20 @@ export function buildTM(P, musicTf, seed){
     const pre = preOf(nd);                                    // warn → fall
     const F = fallDur(P.F), hang = 0;
     const tail = tailOf(P);                                   // fall → end（ちゃくち・ドア・ひとこと。 フィナーレは なし）
-    const lo = LO_TF + pre;
+    const lo = LO_TF + GAL_SEC + pre;
     let tf = RIDE_END - tail;
     if(musicTf != null && isFinite(musicTf)) tf = clamp(musicTf, lo, RIDE_END - tail);
     tf = Math.max(tf, lo);
     T.warn = tf - pre; T.close = T.warn + 1.0;
-    const avail = T.warn - C.t - LOOK_SEC;                    // てっぺんの みわたし いがいの うごきの じかん
+    const avail = T.warn - C.t - LOOK_SEC - GAL_SEC;          // てっぺんの みわたし・星の回廊 いがいの うごきの じかん
     // ---- A：1かい → 100かい ----
     const stall = P.st && P.st.length ? {left: 1, at: 0, used: false} : null;
     openSeg(C, legs, ev, stops, P, avail, r);
     const durA = C.t - T.rise1;
     // ---- てっぺん：10びょうの みわたし ----
     T.top = C.t; T.open = T.top + .8; T.view = T.open + 1.1; T.lkEnd = T.top + LOOK_SEC;
-    legs.push({t0: T.top, t1: T.lkEnd, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .05, fq: 3.3}); C.t = T.lkEnd; C.f = TOP_FLOOR;
+    legs.push({t0: T.top, t1: T.lkEnd, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .05, fq: 3.3});
+    T.gal0 = T.lkEnd; T.gal1 = T.gal0 + GAL_SEC; legs.push({t0: T.gal0, t1: T.gal1, k: "hold", a: TOP_FLOOR, b: TOP_FLOOR, sw: .02, fq: 2.2}); C.t = T.gal1; C.f = TOP_FLOOR;
     // ---- B：のぼる・おちる・とまる…（あと ガクンの まえまで 100かいに もどる）----
     if(stall) stall.at = C.t + (T.warn - C.t) * .3;
     fillSeg(C, legs, ev, stops, P.mv in MV_A ? P.mv : "chaos", T.warn - C.t, TOP_FLOOR, r, stall);
@@ -238,6 +240,19 @@ export function buildTM(P, musicTf, seed){
     legs.push({t0: T.bounce, t1: T.rest, k: "sq", a: "bn", b: "m0"});
     T.end = RIDE_END; T.finale = T.open2 + 1.0; T.legs = legs.sort((x, y) => x.t0 - y.t0); T.ev = ev.sort((x, y) => x.t - y.t);
     return T;
+}
+
+// ---- 前後の うごき：かごが 前（扉の むき）へ 何m 出て いるか ----
+//   星の回廊：ゆっくり 前へ → はずみを つけて → うしろへ 引きもどされる。 ガクンと ちゃくちでは 前へ ぐっと 出て もどる
+export const galZ = (u) => u <= .8 || u >= GAL_SEC ? 0 : u < 6.2 ? 13 * ease((u - .8) / 5.4) : u < 13.2 ? 13 + 4 * ease((u - 6.2) / 7) : u < 14 ? 17 + .8 * Math.sin((u - 13.2) / .8 * Math.PI) : u < 17 ? 17 * (1 - ease((u - 14) / 3)) : -.12 * Math.sin(clamp(u - 17, 0, 1) * Math.PI);
+export function zOffAt(E, T){
+    if(!T || T.gal0 == null) return 0;
+    let z = E > T.gal0 && E < T.gal1 ? galZ(E - T.gal0) : 0;
+    const lurch = (t0, dur, A) => { const v = (E - t0) / dur; if(v > 0 && v < 1) z += A * Math.sin(v * Math.PI); };
+    for(const d of T.drops) lurch(d.t, d.dur * .55, .8);
+    for(const v of T.ev) if(v.k === "jolt") lurch(v.t, .9, .55);
+    lurch(T.land, 1.0, .45);
+    return z;
 }
 
 // ---- たかさ：かい（1〜100）→ y。 yAt は のりものの ゆれ（スウェイ）も ふくむ ----
@@ -310,7 +325,7 @@ export function musicDropTime(mus, T0, P){
     try{
         if(!mus || !isFinite(mus.dur) || !isFinite(mus.pos) || mus.dur < 60) return null;
         const nd = (P.d || []).length || 2, pre = preOf(nd);
-        const lo = LO_TF + pre, hi = RIDE_END - tailOf(P);
+        const lo = LO_TF + GAL_SEC + pre, hi = RIDE_END - tailOf(P);
         const cand = [.5, .625, .75, .875].map((q) => mus.dur * q).concat([mus.dur - 9]);
         const rem = (c) => c - mus.pos - T0;                                // いま からの のこり
         let best = null;
@@ -361,7 +376,8 @@ export function planShow(P, T, xmasOn, seed){
     cues.push({t: T.open2 + .6, k: "salvo", dur: 8, seed: 21}); cues.push({t: T.open2 + 5, k: "gold", dur: 2, seed: 22}); cues.push({t: T.open2 + 8, k: "salvo", dur: 8, seed: 23});
     if(xmasOn || P.xm){ cues.push({t: T.open2 + 1, k: "snow", dur: 14, seed: 24}); cues.push({t: T.open2 + 3, k: "gifts", dur: 10, seed: 25}); cues.push({t: T.open2 + 6, k: "bells", dur: 6, seed: 26}); }
     cues.sort((x, y) => x.t - y.t);
-    return cues;
+    // 星の回廊の あいだは、いなずまと くらく なる 演出を 入れない（大きな 文字や かげで、まわりの 景色が かくれない ように）
+    return T.gal0 == null ? cues : cues.filter((c) => !((c.k === "bolt" || c.k === "dark") && c.t > T.gal0 - 1.6 && c.t < T.gal1 + .3));
 }
 export const CUE_TEXT = {
     salvo: "🎆 はなび！", aurora: "🌌 オーロラ", snow: "❄️ ふぶき", comet: "🌠 流れ星", lantern: "🏮 ランタンが のぼるよ", rainbow: "🌈 虹", dark: "", gifts: "🎁 プレゼントの あめ！", star: "⭐ 星の ツリー", sleigh: "🎅 サンタの そりが とおるよ", bells: "🔔 リンリン リン", garland: "🎄 光の ガーランド", glitter: "✨ きらきら", gold: "🎊 金色の かみふぶき"
