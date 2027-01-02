@@ -422,8 +422,8 @@
         if(G.practice){ setTimeout(function(){ if(G.scr === "play" && !G.paused){ G.beginning = false; var s = G.scr; G.scr = "x"; begin(); } }, 300); return; }
         var tot = G.g + G.o + G.m, acc = tot ? (G.g + G.o * .5) / tot * 100 : 0, cleared = G.gauge >= cfg.clearAt || cfg.noFail, fc = G.m === 0, ap = fc && G.o === 0, rank = rankOf(acc, ap);
         var r = {clear: cleared, fc: fc, ap: ap, score: G.score}, prev = getBest(G.song, G.diff), isNew = false, crown = crownOf(r), canSave = !G.auto && cfg.rate === 1 && !cfg.noFail;
-        if(canSave){ if(!prev || G.score > prev.score){ isNew = true; setBest(G.song, G.diff, {score: G.score, acc: acc, combo: G.maxCombo, rank: rank, crown: crownRank(crown) >= crownRank(prev && prev.crown) ? crown : prev && prev.crown}); }
-            else if(crownRank(crown) > crownRank(prev.crown)){ prev.crown = crown; setBest(G.song, G.diff, prev); } bumpStats(G.g + G.o); }
+        if(canSave){ if(G.score > 0 && (!prev || G.score > prev.score)){ isNew = true; setBest(G.song, G.diff, {score: G.score, acc: acc, combo: G.maxCombo, rank: rank, crown: crownRank(crown) >= crownRank(prev && prev.crown) ? crown : prev && prev.crown}); }   // 0点は ベスト更新に しない
+            else if(prev && crownRank(crown) > crownRank(prev.crown)){ prev.crown = crown; setBest(G.song, G.diff, prev); } bumpStats(G.g + G.o); }
         $("reSong").textContent = (G.song.name[lang] || G.song.name.en || G.song.name.ja) + "　" + t("diff")[G.diff] + (G.auto ? " " + t("bigAuto") : "") + (cfg.rate !== 1 ? " ×" + cfg.rate : "");
         $("reClear").textContent = ap ? t("ap") : fc ? t("fc") : cleared ? t("clear") : t("fail"); $("reRank").textContent = rank;
         var rows = t("rows"), vals = [G.score, G.g, G.o, G.m, G.roll, G.balloons, G.maxCombo, acc.toFixed(1) + "%", Math.round(G.gauge) + "%"];

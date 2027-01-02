@@ -24,6 +24,33 @@
         if(a.length > 1 && i === p) i = (i + 1 + Math.floor(Math.random() * (a.length - 1))) % a.length;
         ls(k, String(i)); return a[i][LI[lang()]];
     }
+    // ボタンや 太鼓の 上に かぶらない 高さを えらぶ（いつもの 下 → もう少し上 → 上のほう → まん中 → いちばん下 の 順。どこも だめなら いつもの 場所）
+    var SPOTS = [["bottom", "calc(max(8px,env(safe-area-inset-bottom)) + 74px)"], ["bottom", "calc(max(8px,env(safe-area-inset-bottom)) + 150px)"], ["top", "calc(max(6px,env(safe-area-inset-top)) + 90px)"], ["top", "44%"], ["bottom", "6px"]];
+    function obstacles(){
+        var out = [], els = document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[data-fl-block]');
+        for(var i = 0; i < els.length; i++){
+            var e = els[i]; if(e === bubble) continue;
+            var r = e.getBoundingClientRect(); if(r.width < 2 || r.height < 2) continue;
+            var cs = getComputedStyle(e); if(cs.visibility === "hidden" || +cs.opacity === 0) continue;
+            if(r.width > innerWidth * .95 && r.height > innerHeight * .6) continue;
+            var cx = r.left + r.width / 2, cy = r.top + r.height / 2, top = document.elementFromPoint(cx, cy);
+            if(!top || !(top === e || e.contains(top) || top.contains(e))) continue;   // 上に 別の 画面が かぶって 見えていないものは 気にしない
+            out.push(r);
+        }
+        return out;
+    }
+    function place(){
+        try{
+            var obs = obstacles(), i, k, b;
+            for(i = 0; i < SPOTS.length; i++){
+                bubble.style.top = bubble.style.bottom = "auto"; bubble.style[SPOTS[i][0]] = SPOTS[i][1];
+                b = bubble.getBoundingClientRect();
+                for(k = 0; k < obs.length; k++) if(obs[k].left < b.right && obs[k].right > b.left && obs[k].top < b.bottom && obs[k].bottom > b.top) break;
+                if(k === obs.length) return;
+            }
+            bubble.style.top = "auto"; bubble.style.bottom = SPOTS[0][1];
+        }catch(_e){}
+    }
     function show(text, cat){
         if(typeof API.onSay === "function"){ try{ API.onSay(text, cat); return; }catch(_e){} }
         if(!document.body) return;
@@ -32,7 +59,9 @@
             bubble.style.cssText = "position:fixed;left:50%;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 74px);transform:translateX(-50%) translateY(8px);z-index:2147483100;max-width:min(86vw,420px);padding:8px 14px;border-radius:16px;background:rgba(20,22,48,.92);color:#fff;border:1px solid rgba(140,160,255,.7);font:700 14px/1.45 system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;box-shadow:0 4px 14px rgba(0,0,0,.4)";
             document.body.appendChild(bubble);
         }
-        bubble.textContent = "💬 " + text; bubble.style.opacity = "1"; bubble.style.transform = "translateX(-50%) translateY(0)";
+        bubble.textContent = "💬 " + text;
+        // 画面の 切りかえ（結果の画面など）が おわってから 場所を えらんで 出す
+        setTimeout(function(){ place(); bubble.style.opacity = "1"; bubble.style.transform = "translateX(-50%) translateY(0)"; }, 30);
         clearTimeout(hideT); hideT = setTimeout(function(){ bubble.style.opacity = "0"; bubble.style.transform = "translateX(-50%) translateY(8px)"; }, 3800 + Math.min(2500, text.length * 40));
     }
     function say(cat, opt){

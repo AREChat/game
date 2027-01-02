@@ -338,7 +338,7 @@ function highlights(){
 // ---------- 起動 ----------
 async function boot(){
     try{
-        const canvas = $("gl"); R = createRenderer(canvas, {keep: qs.get("keep") === "1"}); if(!R){ document.body.insertAdjacentHTML("beforeend", "<p style='position:fixed;inset:30% 8%;z-index:99;text-align:center'>このブラウザでは WebGL2 が使えません。別のブラウザで ひらいてください。</p>"); return; }
+        const canvas = $("gl"); R = createRenderer(canvas, {keep: qs.get("keep") === "1"}); if(!R){ const b = $("btnStart"); b.disabled = true; b.insertAdjacentHTML("beforebegin", "<p role='alert' style='margin:8px auto;color:#ffd36a;font-weight:700'>このブラウザでは 3D（WebGL2）が使えないため、対戦を始められません。別のブラウザで ひらいてください。</p>"); return; }   // 題字に 重ならないように わくの 中に 出す
         D = await (await fetch("data/cards.json")).json(); for(const c of D.cards) db[c.id] = c;
         resize(); addEventListener("resize", resize); buildMeshes(); back = buildBackdrop(R, "field");
         buildMenu(); showRec(); Snd.init(); Snd.play("title");

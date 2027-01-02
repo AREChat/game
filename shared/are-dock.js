@@ -107,6 +107,7 @@
         {id: "areDock", slots: ["tl", "bl", "tc", "bc", "t2", "b2", "tr", "br", "lm", "rm"]},
         {id: "areGameBackBtn", slots: ["tl", "bl", "t2", "b2", "tc", "bc", "tr", "br", "lm", "rm"]},
         {id: "areNetBadge", slots: ["tr", "tc", "br", "bc", "tl", "bl", "rm", "lm", "t2", "b2", "bh2"]},
+        {id: "areAutoSave", slots: ["tr", "br", "bc", "tc", "t2", "b2", "bl", "tl", "rm", "lm"]},   // オフライン用の じどうほぞんの「📥 ○%」も ボタンに かぶせない
         {id: "arefp-btn", slots: ["br", "bl", "tr", "bc", "tl", "rm", "lm", "tc", "b2", "t2"]},
         {id: "areGear", slots: ["bl", "br", "tl", "bc", "tr", "lm", "rm", "tc", "b2", "t2", "bh"]},   // bh：とても 小さい よこ画面で「ホームへ」の 下に かくれないように
         // 学習サイトへの ちいさな リンク：いちばん あとまわし。どこにも 入らない ときは かくす（ゲームの ボタンの じゃまを しない）
@@ -190,7 +191,7 @@
         try{
             new MutationObserver(function(recs){
                 for(var i = 0; i < recs.length; i++){   // 自分が うごかした ボタンの 変化では やりなおさない（むげんループ 防止）
-                    var t = recs[i].target; if(t && t.nodeType === 1 && (t.closest ? t.closest("#areDock,#areNetBadge,#areGameBackBtn,#arefp-btn,#areGear,#areStudyLink") : null)) continue;
+                    var t = recs[i].target; if(t && t.nodeType === 1 && (t.closest ? t.closest("#areDock,#areNetBadge,#areAutoSave,#areGameBackBtn,#arefp-btn,#areGear,#areStudyLink") : null)) continue;
                     schedule(); return;
                 }
             }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"]});

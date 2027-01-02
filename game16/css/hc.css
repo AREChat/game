@@ -23,7 +23,7 @@ body[data-scr="battle"] #lgBtn{display:none}
 .menu{display:flex;flex-direction:column;gap:10px;align-items:center;width:min(86vw,360px)}
 .menu .big,.btn{min-height:46px;padding:10px 16px;border:3px solid #2b2240;border-radius:16px;background:#ffd84a;color:#2b2240;font-weight:900;box-shadow:0 4px 0 #2b2240}
 .menu .big{width:100%;font-size:1.3rem;background:#ff7aa8;color:#fff}
-.row2b{display:flex;gap:10px;width:100%}.row2b button{flex:1;min-height:44px;border:3px solid #2b2240;border-radius:14px;background:#fff;font-weight:800;box-shadow:0 3px 0 #2b2240}
+.row2b{display:flex;gap:10px;width:100%}.row2b button{flex:1;white-space:nowrap;padding:0 4px;font-size:.88rem;min-height:44px;border:3px solid #2b2240;border-radius:14px;background:#fff;font-weight:800;box-shadow:0 3px 0 #2b2240}
 button:active{transform:translateY(2px)}
 /* HUD */
 #hud{position:fixed;inset:0;z-index:12;pointer-events:none}
@@ -42,7 +42,7 @@ button:active{transform:translateY(2px)}
 .pbox{width:min(100vw,560px);max-height:80vh;overflow-y:auto;overflow-x:hidden;background:#fffaf2;border:4px solid #2b2240;border-bottom:0;border-radius:22px 22px 0 0;padding:14px 14px max(18px,env(safe-area-inset-bottom));touch-action:pan-y;user-select:none;animation:up .18s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.3}}
 @media (prefers-reduced-motion:reduce){.pbox{animation:none}}
-@media (min-width:760px){#panel{align-items:center;justify-content:flex-end;padding-right:24px;background:rgba(43,34,64,.1)}.pbox{border-bottom:4px solid #2b2240;border-radius:22px;max-height:84vh}}
+@media (min-width:760px){#panel{align-items:center;justify-content:flex-end;padding-right:84px;background:rgba(43,34,64,.1)}.pbox{border-bottom:4px solid #2b2240;border-radius:22px;max-height:84vh}}
 .hc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hc-head .ttl,.hc-head .hn{flex:1;font-size:1.15rem;font-weight:900}.hc-head>div{flex:1;min-width:0}
 .av{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#ffe0ee;border:3px solid #2b2240;font-size:1.5rem;flex:none}
 .meta{font-size:.8rem;color:#5a4e78;margin:4px 0;overflow-wrap:anywhere}
@@ -103,3 +103,7 @@ body.nogl #cv{display:none}
 #topbar{flex-wrap:wrap}
 /* せまい スマホ（360px 以下）でも 上の バーは 1行、タイトルの ボタンは 1行 */
 @media (max-width:360px){#nav{gap:3px;padding-left:5px;padding-right:5px}#nav button{padding-left:0;padding-right:0;border-width:2px}#topbar{gap:4px;padding:0 4px}#topbar span,#topbar button{padding:4px 7px;font-size:.78rem}.row2b{gap:6px}.row2b button{font-size:.74rem;padding:2px}}
+/* タイトルの説明文は、ことばの とちゅうで 折り返さない（1文字だけ 次の行に 落ちないように） */
+#tSub,#tNote{text-wrap:balance;word-break:auto-phrase}
+/* 横向きのスマホ：タイトルの 文字と ボタンが 上下で 切れないように 小さくする（入らないときは スクロール） */
+@media (max-height:520px){#title{justify-content:safe center;overflow-y:auto;gap:6px;padding-top:12px;padding-bottom:10px}#title .logo .l1{font-size:2.5rem}#title .logo .l2{font-size:1.5rem;margin-top:2px}#title .kids{font-size:1.8rem}#title .sub{font-size:.88rem}#title .menu{gap:8px}#title .menu .big{min-height:40px;padding:6px 16px}#title .row2b button{min-height:38px}}
