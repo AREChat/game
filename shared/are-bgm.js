@@ -333,11 +333,15 @@
         // ドリーム・フロンティア と game17（AREBuild）：フォルダ bgm-classical の 曲は きせつに かかわらず いつも ながす（2026-12-20）。 いまの きせつの 曲（dream-frontier_<きせつ>）と bgm-classical から ランダム
         // scope === "season"（2026-12-20：ドリフロの のりものの なか）：いまの きせつの フォルダの 曲だけ（bgm-classical・通年の 曲は まぜない）。 きせつの フォルダが ないときは ふつうの 並び
         if(S.scope === "season" && sea) return {list: sea, common: false};
-        // game16（ヒーローコレクションRPG）：メインは game16 の フォルダ。 あきないように ドリーム・フロンティアの 曲
-        // （bgm-classical・dream-frontier・いまの きせつ）も まぜる。 クリスマス（12/1〜25）は ゲームの クリスマスの 曲を つかうので ながさない（2026-12-26）
+        // game16（ヒーローコレクションRPG）：メインは game16 の フォルダ。 あきないように ドリーム・フロンティアの 曲も まぜる（2026-12-26）。
+        // ドリフロ本体の 歩くときと 同じ えらび方：bgm-classical ＋ いまの きせつの フォルダ（その フォルダが ないときだけ 通年の dream-frontier）。
+        // 通年の フォルダの アトラクション せんようの 曲・クリスマスの 曲・春夏の 曲は 入れない（2027-01-02：お正月に クリスマスの 曲が まざって いた）。
+        // クリスマス（12/1〜25）は ゲームの クリスマスの 曲を つかうので ドライブの 曲は ながさない
         if(KEY === "game16"){
             if(S.season === "christmas") return {list: [], common: false};
-            var dfs = [].concat(g["bgm-classical"] || [], g["dream-frontier"] || [], (S.season && g["dream-frontier_" + S.season]) || []);
+            var dfOnly = /^(cheeseq|cheeseride\d?|cheesepre|safariride|mars|jupiter|adventure-march-(jungle|iseki)|fm_(xmas|spring|summer))$|クシコス/i;
+            var dfSea = S.season && g["dream-frontier_" + S.season] && g["dream-frontier_" + S.season].length ? g["dream-frontier_" + S.season] : null;
+            var dfs = [].concat(g["bgm-classical"] || [], dfSea || (g["dream-frontier"] || []).filter(function(t){ return !dfOnly.test(String(t.title || "").replace(/\s*\(\d+\)\s*$/, "").trim()); }));
             var main = g.game16 || [], seen = {}; main.forEach(function(t){ seen[cleanTitle(t.title)] = 1; });   // 同じ 曲は game16 の フォルダの 方を 1回だけ
             dfs = dfs.filter(function(t){ var k = cleanTitle(t.title); if(seen[k]) return false; seen[k] = 1; return true; });
             return {list: mix(main, dfs), common: false};
