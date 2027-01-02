@@ -63,8 +63,8 @@ export function openAdventure(){
 }
 // ---------- おみせ ----------
 export function openShop(){
-  const rows = FOODS.map((f) => '<div class="row2"><span class="fe">' + f.e + "</span><span class='rn'><b>" + nm(f.n) + "</b> <small>" + X("もっている", "Have", "持有", "보유") + " " + (S.foods[f.id] || 0) + "</small></span>" + b("buy", "🪙" + f.price, {id: f.id}, S.gold >= f.price ? "" : "dim") + "</div>").join("");
-  openPanel('<div class="hc-head"><b class="ttl">🛒 ' + X("ごはんの おみせ", "Food Shop", "美食商店", "음식 가게") + " 　🪙 " + S.gold + "</b>" + close + "</div>" + rows);
+  const rows = FOODS.map((f) => '<div class="row2"><span class="fe">' + f.e + "</span><span class='rn'><b>" + nm(f.n) + "</b> <small>" + X("もっている", "Have", "持有", "보유") + " " + (S.foods[f.id] || 0) + "</small></span>" + b("buy", "💴" + f.price + "円", {id: f.id}, S.gold >= f.price ? "" : "dim") + "</div>").join("");
+  openPanel('<div class="hc-head"><b class="ttl">🛒 ' + X("ごはんの おみせ", "Food Shop", "美食商店", "음식 가게") + " 　💴 " + S.gold + "円</b>" + close + "</div>" + rows);
 }
 // ---------- ずかん ----------
 export function openDex(){

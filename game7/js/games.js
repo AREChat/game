@@ -404,8 +404,8 @@
   };
 
   // ===== ⑤ ゴールデン・フィーバー（超激レア） =====
-  var F = {id: "fever", icon: "🤑", name: "ゴールデン・フィーバー", chance: 10, dur: 30, coinRate: 2, desc: "降りそそぐコインと宝石を、スワイプで集めまくれ！（コイン2倍）",
-    help: "ゆびを左右にスライドして、コインと宝石をキャッチ！"};
+  var F = {id: "fever", icon: "🤑", name: "ゴールデン・フィーバー", chance: 10, dur: 30, coinRate: 2, desc: "降りそそぐお金と宝石を、スワイプで集めまくれ！（コイン2倍）",
+    help: "ゆびを左右にスライドして、お金と宝石をキャッチ！"};
   F.init = function(){
     F._mode = G7W.ready ? "wasm" : "js";
     F.items = []; F.bx = W / 2; F.tx = W / 2; F.parts = []; F.acc = 0; F.pile = []; S.combo = 0; F.n = 0; C.setIntensity(3);

@@ -10,6 +10,8 @@ export function load(){
 }
 let timer = 0;
 export function save(){ clearTimeout(timer); timer = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_e){} }, 250); }
+// ほかの画面（チャットの AREShop）で 円を移したら、ここの持ち金も合わせる（古い数で上書きしない）
+window.addEventListener("storage", (e) => { if(e.key !== KEY || !e.newValue) return; try{ const o = JSON.parse(e.newValue); if(o && typeof o.gold === "number"){ S.gold = o.gold; window.dispatchEvent(new Event("g16-gold")); } }catch(_e){} });
 export function saveNow(){ clearTimeout(timer); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_e){} }
 export function resetAll(){ try{ localStorage.removeItem(KEY); }catch(_e){} location.reload(); }
 export const hero = (id) => S.heroes.find((h) => h.id === id);

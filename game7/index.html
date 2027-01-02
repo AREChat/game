@@ -26,7 +26,7 @@
   <section id="s-title" class="scr on">
     <div class="logo">OFFLINE<br>PARADISE</div>
     <p class="sub">電波がなくても、いつでも あそべる ミニゲーム</p>
-    <div class="wallet">🪙 <b id="coinN">0</b>　<span id="equipped"></span></div>
+    <div class="wallet">💴 <b id="coinN">0</b> 円　<span id="equipped"></span></div>
     <button class="big" id="bRoulette" type="button">🎰 ルーレットで はじめる</button>
     <div class="row"><button id="bPick" type="button">えらんで あそぶ</button><button id="bColl" type="button">🏆 図鑑・ショップ</button></div>
     <div class="row"><button id="bHow" type="button">📖 あそびかた</button><button id="bSet" type="button">⚙ せってい</button></div>
@@ -40,7 +40,7 @@
     <h2>ゲームをえらぶ</h2><div id="pickList" class="list"></div><button id="pickBack" type="button">もどる</button>
   </section>
   <section id="s-coll" class="scr">
-    <h2>図鑑・ショップ</h2><div class="wallet">🪙 <b id="coinN2">0</b></div><div id="collList" class="grid"></div><p class="hint">買ったものは、タイトルでかざられるよ。タップで つけかえ。</p><button id="collBack" type="button">もどる</button>
+    <h2>図鑑・ショップ</h2><div class="wallet">💴 <b id="coinN2">0</b> 円</div><div id="collList" class="grid"></div><p class="hint">買ったものは、タイトルでかざられるよ。タップで つけかえ。</p><button id="collBack" type="button">もどる</button>
   </section>
   <section id="s-play" class="scr">
     <canvas id="cv" width="360" height="640"></canvas>
@@ -80,7 +80,7 @@
             {id:"g7_first", title:"はじめてのプレイ", desc:"1回 あそぶ", icon:"🎮", field:"plays", op:"gte", value:1},
             {id:"g7_20plays", title:"やりこみ中", desc:"20回 あそぶ", icon:"🔁", field:"plays", op:"gte", value:20},
             {id:"g7_100plays", title:"常連さん", desc:"100回 あそぶ", icon:"🏅", field:"plays", op:"gte", value:100},
-            {id:"g7_coins1000", title:"コインもちさん", desc:"コインを 1000 ためる", icon:"🪙", field:"coins", op:"gte", value:1000},
+            {id:"g7_coins1000", title:"おかねもちさん", desc:"円を 1000 ためる", icon:"💴", field:"coins", op:"gte", value:1000},
             {id:"g7_collect5", title:"コレクター見習い", desc:"アイテムを 5こ 手に入れる", icon:"🎁", field:"ownedCount", op:"gte", value:5},
             {id:"g7_collectAll", title:"図鑑コンプリート", desc:"アイテムを すべて 手に入れる", icon:"👑", field:"ownedCount", op:"gte", value:12},
             {id:"g7_bestscore300", title:"ハイスコア！", desc:"どれかの ミニゲームで 300点 こえる", icon:"⭐", field:"bestScoreMax", op:"gte", value:300}

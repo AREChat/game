@@ -31,7 +31,7 @@ function paintStatic(){
   nav.forEach(([id, e, t]) => { $(id).innerHTML = "<i>" + e + "</i><span>" + t + "</span>"; });
   paintTop();
 }
-function paintTop(){ S.day = 1 + Math.floor(S.playSec / 600); $("hGold").textContent = "🪙 " + S.gold; $("hDay").textContent = "📅 " + S.day; $("hCount").textContent = "🧑 " + S.heroes.length + "/30"; }
+function paintTop(){ S.day = 1 + Math.floor(S.playSec / 600); $("hGold").textContent = "💴 " + S.gold + "円"; $("hDay").textContent = "📅 " + S.day; $("hCount").textContent = "🧑 " + S.heroes.length + "/30"; }
 
 // ---------- ふきだし ----------
 const bubbles = new Map();
@@ -93,7 +93,7 @@ const toast2 = (t) => U.toast("📰 " + t, 3200);
 function setScr(name){ document.body.dataset.scr = name; $("hud").hidden = name !== "island"; $("btl").hidden = name !== "battle"; $("title").hidden = name !== "title"; }
 function enterIsland(){
   if(!W) return; U.closePanel(); setScr("island"); W.setMode("island"); syncIsland(); A.bgm("island"); paintTop(); paintStatic(); W.focus(null);
-  const d = new Date().toDateString(); try{ if(localStorage.getItem("g16_daily") !== d){ localStorage.setItem("g16_daily", d); if(S.heroes.length){ S.gold += 30; U.toast("🎁 " + X("きょうの ボーナス コイン +30", "Daily bonus coins +30", "今日奖励金币 +30", "오늘의 보너스 코인 +30")); A.sfx("coin"); paintTop(); save(); } } }catch(_e){}
+  const d = new Date().toDateString(); try{ if(localStorage.getItem("g16_daily") !== d){ localStorage.setItem("g16_daily", d); if(S.heroes.length){ S.gold += 30; U.toast("🎁 " + X("きょうの ボーナス +30円", "Daily bonus +30 yen", "今日奖励 +30日元", "오늘의 보너스 +30엔")); A.sfx("coin"); paintTop(); save(); } } }catch(_e){}
   setTimeout(() => showNotices(true), 250);
 }
 
@@ -106,7 +106,7 @@ function showNotices(auto){
   S.gifts = S.gifts || {}; let got = false;
   list.forEach((n) => {
     const g = n.gift; if(!g || S.gifts[g.key]) return; S.gifts[g.key] = 1; got = true;
-    const parts = []; if(g.coins){ S.gold += g.coins; parts.push("🪙+" + g.coins); }
+    const parts = []; if(g.coins){ S.gold += g.coins; parts.push("💴+" + g.coins + "円"); }
     if(g.food){ const f = FOODS.find((x) => x.id === g.food); if(f){ S.foods[f.id] = (S.foods[f.id] || 0) + 1; parts.push(f.e + nm(f.n) + " ×1"); } }
     n.got = X("プレゼント：", "Gift: ", "礼物：", "선물: ") + parts.join(" ");
   });
@@ -162,7 +162,7 @@ function showResult(res, i){
   const lines = [];
   lines.push("<div class='big'>" + (res.win ? "🎉 " + X("しょうり！", "Victory!", "胜利！", "승리!") : res.flee ? "🏃 " + X("にげきった", "Escaped", "逃脱了", "도망쳤다") : "😢 " + X("まけちゃった…", "Defeated…", "败北…", "패배…")) + "</div>");
   lines.push("<div class='meta'>" + esc(nm(st.n)) + "</div>");
-  lines.push("<div>🪙 +" + res.gold + "　EXP +" + res.exp + "</div>");
+  lines.push("<div>💴 +" + res.gold + "円　EXP +" + res.exp + "</div>");
   res.levels.forEach((l) => lines.push("<div class='lvup'>⬆️ " + esc(l.h.name) + " → Lv" + l.lv + "</div>"));
   if(recruitH){ lines.push("<div class='recruit'>🆕 " + fmt(X("{n}が なかまに なった！", "{n} joined you!", "{n}成为了伙伴！", "{n}이(가) 동료가 되었어요!"), {n: "<b>" + esc(recruitH.name) + "</b>"}) + " (" + nm(CLASSES[recruitH.cls].n) + ")</div>"); }
   U.openPanel(lines.join("") + '<div class="btnrow"><button type="button" class="btn" data-act="close">OK</button></div>');
@@ -182,10 +182,10 @@ const ACT = {
   card(e, d){ U.openHeroCard(d.id); },
   talk(e, d){ const h = hero(d.id); if(!h) return; const key = d.id; const now = performance.now(); if(!lastTalkAt[key] || now - lastTalkAt[key] > 15000){ h.love = Math.min(100, h.love + 1); lastTalkAt[key] = now; } S.stats.talks++; setEmo(W.heroes.get(h.id), "h"); setTimeout(() => W.heroes.get(h.id) && setEmo(W.heroes.get(h.id), "n"), 1500);
     const r = Math.random(); if(h.hunger < 25) say(h, "hungry"); else if(r < .45) speakCatch(h); else say(h, pick(["happy", "greet", "laugh", "friend", "wow"]));
-    if(Math.random() < .12){ S.gold += 10; setTimeout(() => { U.toast("🪙 " + X("コインを みつけたよ！ +10", "Found coins! +10", "找到了金币！+10", "코인을 찾았어요! +10")); A.sfx("coin"); paintTop(); }, 900); } W.hop(h.id); save(); U.openHeroCard(d.id); },
+    if(Math.random() < .12){ S.gold += 10; setTimeout(() => { U.toast("💴 " + X("お金を みつけたよ！ +10円", "Found money! +10 yen", "找到了钱！+10日元", "돈을 찾았어요! +10엔")); A.sfx("coin"); paintTop(); }, 900); } W.hop(h.id); save(); U.openHeroCard(d.id); },
   feed(e, d){ feedPanel(d.id); },
   eat(e, d){ const h = hero(d.id), f = FOODS.find((x) => x.id === d.f); if(!h || !f || !S.foods[f.id]) return; S.foods[f.id]--; const s = stats(h); h.hp = Math.min(s.hp, h.hp + s.hp * f.heal); h.hunger = Math.min(100, h.hunger + 35 + f.heal * 40); h.love = Math.min(100, h.love + f.love + (h.fav === f.id ? 6 : 0)); A.sfx("heal"); const n = W.heroes.get(h.id); if(n) setEmo(n, "h"); say(h, "eat"); setTimeout(() => { say(h, h.fav === f.id ? "happy" : "gift"); }, 1800); W.hop(h.id); save(); U.openHeroCard(d.id); U.toast((h.fav === f.id ? "♥ " : "") + f.e + " " + h.name + " " + X("おいしそう！", "yum!", "好吃！", "맛있어!")); },
-  sing(e, d){ const h = hero(d.id); if(!h) return; U.closePanel(); W.focus(h.id); const n = W.heroes.get(h.id); if(n){ setEmo(n, "h"); } W.talk(h.id, 14); A.stopVoice(); bubble(h.id, "♪ " + nm(SONG_FX[h.song].n), 3000); A.sing(h, h.song, {onLine: (i, t) => { bubble(h.id, "♪ " + t, 4500, "song"); W.hop(h.id); }, onEnd: () => { if(n) setEmo(n, "n"); h.love = Math.min(100, h.love + 3); S.gold += 8; S.stats.songs++; paintTop(); U.toast("🎤 " + h.name + " ♪ +🪙8"); W.focus(null); save(); }}); },
+  sing(e, d){ const h = hero(d.id); if(!h) return; U.closePanel(); W.focus(h.id); const n = W.heroes.get(h.id); if(n){ setEmo(n, "h"); } W.talk(h.id, 14); A.stopVoice(); bubble(h.id, "♪ " + nm(SONG_FX[h.song].n), 3000); A.sing(h, h.song, {onLine: (i, t) => { bubble(h.id, "♪ " + t, 4500, "song"); W.hop(h.id); }, onEnd: () => { if(n) setEmo(n, "n"); h.love = Math.min(100, h.love + 3); S.gold += 8; S.stats.songs++; paintTop(); U.toast("🎤 " + h.name + " ♪ +💴8円"); W.focus(null); save(); }}); },
   party(e, d){ const i = S.party.indexOf(d.id); if(i >= 0) S.party.splice(i, 1); else if(S.party.length >= 4){ U.toast(X("パーティは 4にんまで", "Up to 4 in a party", "队伍最多4人", "파티는 최대 4명")); A.sfx("no"); return; } else { S.party.push(d.id); A.sfx("ok"); } save(); U.openHeroCard(d.id); },
   island(e, d){ const i = S.island.indexOf(d.id); if(i >= 0){ S.island.splice(i, 1); } else if(S.island.length >= 12){ U.toast(X("しまには 12にんまで", "Max 12 on the island", "岛上最多12人", "섬에는 최대 12명")); return; } else S.island.push(d.id); syncIsland(); save(); U.openHeroCard(d.id); },
   edit(e, d){ startMakerFlow(d.id); },
@@ -208,7 +208,7 @@ const ACT = {
   mksong(){ U.readMakerInputs(); A.stopVoice(); A.sing(U.mk.h, U.mk.h.song, {lines: 1}); },
   mkdone(){ finishMaker(); },
   go(e, d){ goAdventure(+d.i); },
-  buy(e, d){ const f = FOODS.find((x) => x.id === d.id); if(!f) return; if(S.gold < f.price){ U.toast(X("コインが たりない", "Not enough coins", "金币不足", "코인이 부족해요")); A.sfx("no"); return; } S.gold -= f.price; S.foods[f.id] = (S.foods[f.id] || 0) + 1; A.sfx("coin"); save(); paintTop(); U.openShop(); },
+  buy(e, d){ const f = FOODS.find((x) => x.id === d.id); if(!f) return; if(S.gold < f.price){ U.toast(X("円が たりない", "Not enough yen", "日元不足", "엔이 부족해요")); A.sfx("no"); return; } S.gold -= f.price; S.foods[f.id] = (S.foods[f.id] || 0) + 1; A.sfx("coin"); save(); paintTop(); U.openShop(); },
   lang(e, d){ S.lang = +d.i; try{ localStorage.setItem("g16_lang_set", "1"); localStorage.setItem("are_lang", ["ja", "en", "zh", "ko"][S.lang]); }catch(_e){} paintStatic(); U.openSettings(); save(); },
   voiceT(){ S.voiceOn = !S.voiceOn; A.stopVoice(); U.openSettings(); save(); },
   help(){ U.openHelp(); },
@@ -249,6 +249,7 @@ $("hSet").onclick = () => { A.unlock(); U.ui.birthDraft = null; U.openSettings()
 if(W){
   W.onTap = (x, y) => { if(document.body.dataset.scr !== "island" || U.isPanelOpen()) return; A.unlock(); const id = W.pick(x, y); if(id){ const h = hero(id); W.focus(id); W.hop(id); U.openHeroCard(id); if(h) say(h, pick(["greet", "happy", "wow"])); } else W.focus(null); };
   W.onTick = sim;
+  window.addEventListener("g16-gold", paintTop);   // チャットで 円を移した（hc-save.js）
   window.addEventListener("pagehide", saveNow); document.addEventListener("visibilitychange", () => { if(document.hidden){ saveNow(); A.stopVoice(); } });
   window.__hc = {S, W, ACT, U, R, A, enterIsland, startGame, hero, showNotices};
 }

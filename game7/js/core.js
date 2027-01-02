@@ -1,11 +1,13 @@
 "use strict";
-// OFFLINE PARADISE：ルーレット・共通のコイン・図鑑・音・入力・ゲームの進行（ミニゲーム本体は games.js）
+// OFFLINE PARADISE：ルーレット・共通の円・図鑑・音・入力・ゲームの進行（ミニゲーム本体は games.js）
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var KEY = "game7_save_v1";
   var save = {coins: 0, own: {}, eq: "", best: {}, plays: 0, mute: false};
   try{ var o = JSON.parse(localStorage.getItem(KEY) || "null"); if(o && typeof o === "object"){ save.coins = +o.coins || 0; save.own = o.own || {}; save.eq = o.eq || ""; save.best = o.best || {}; save.plays = +o.plays || 0; save.mute = !!o.mute; } }catch(_e){}
   function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(_e){} }
+  // ほかの画面（チャットの AREShop）で 円を移したら、ここの持ち金も合わせる（古い数で上書きしない）
+  window.addEventListener("storage", function(e){ if(e.key !== KEY || !e.newValue) return; try{ var o = JSON.parse(e.newValue); if(o && typeof o.coins === "number"){ save.coins = o.coins; paintWallet(); } }catch(_e){} });
 
   var ITEMS = [
     ["🎩", "シルクハット", 50], ["🕶️", "サングラス", 80], ["👑", "王冠", 150], ["🪽", "天使のつばさ", 200], ["🌈", "にじ", 250], ["🚀", "ロケット", 300],
@@ -58,7 +60,7 @@
   function paintColl(){
     $("collList").innerHTML = ITEMS.map(function(x, i){
       var own = save.own[x[0]], eq = save.eq === x[0];
-      return '<button type="button" class="item' + (own ? " own" : "") + (eq ? " eq" : "") + (!own && save.coins < x[2] ? " off" : "") + '" data-i="' + i + '"><span class="ic">' + (own ? x[0] : "❔") + '</span>' + (own ? x[1] + (eq ? "（着用）" : "") : x[1] + "<br>🪙 " + x[2]) + '</button>';
+      return '<button type="button" class="item' + (own ? " own" : "") + (eq ? " eq" : "") + (!own && save.coins < x[2] ? " off" : "") + '" data-i="' + i + '"><span class="ic">' + (own ? x[0] : "❔") + '</span>' + (own ? x[1] + (eq ? "（着用）" : "") : x[1] + "<br>💴 " + x[2] + "円") + '</button>';
     }).join("");
     $("collList").querySelectorAll(".item").forEach(function(b){ b.onclick = function(){
       var x = ITEMS[+b.dataset.i];
@@ -125,14 +127,14 @@
     try{ if(window.AREFeaturePanel) window.AREFeaturePanel.recordRun("game7", sc); }catch(_e){}
     $("rTitle").textContent = g.icon + " " + g.name;
     $("rScore").textContent = sc;
-    $("rInfo").innerHTML = (rec ? "🎉 ベストスコア こうしん！<br>" : "ベスト：" + best + "<br>") + (jackpot ? "📡 通信回復ジャックポット！ コイン 2 倍！<br>" : "") + (fromRoulette ? "🎰 ルーレットボーナス ×1.5" : "");
-    $("rCoin").innerHTML = "🪙 +" + gain + "（ぜんぶで " + save.coins + "）";
+    $("rInfo").innerHTML = (rec ? "🎉 ベストスコア こうしん！<br>" : "ベスト：" + best + "<br>") + (jackpot ? "📡 通信回復ジャックポット！ 円が 2 倍！<br>" : "") + (fromRoulette ? "🎰 ルーレットボーナス ×1.5" : "");
+    $("rCoin").innerHTML = "💴 +" + gain + "円（ぜんぶで " + save.coins + "円）";
     SFX[rec ? "fan" : "good"](); show("s-res");
     try{ if(window.AREQuip) setTimeout(function(){ if(rec && sc > 0) window.AREQuip.best(); else if(sc > 0) window.AREQuip.clear(); else window.AREQuip.over(); }, 700); }catch(_e){}      // ひとこと（#152）
     if(core.onEnd) core.onEnd();
   }
 
-  // 電波が戻ったら：ジャックポット（このゲームのコインが2倍）
+  // 電波が戻ったら：ジャックポット（このゲームの円が2倍）
   window.addEventListener("online", function(){
     paintNet();
     if(running && !jackpot){ jackpot = true; cutin("📡 通信回復おめでとう！\nスコア報酬 2 倍！", 2200); SFX.fan(); }
